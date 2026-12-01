@@ -1,5 +1,16 @@
 import { day, shift } from './sports.mjs';
 
+const californiaTime = new Intl.DateTimeFormat('en', {
+  timeZone:'America/Los_Angeles', timeZoneName:'longOffset'
+});
+
+function taiwanDateAfterCaliforniaClose(date) {
+  // The offset at local midday also applies to the 18:30 sales cutoff on DST transition days.
+  const midday = new Date(date + 'T20:00:00Z');
+  const offset = californiaTime.formatToParts(midday).find(part => part.type === 'timeZoneName').value.slice(3);
+  return day(date + 'T18:30:00' + offset);
+}
+
 export const lotteries = {
   daily539:{ name:'今彩 539', count:5, max:39, zone:'台灣' },
   marksix:{ name:'香港六合彩', count:6, max:49, zone:'香港' },
@@ -14,7 +25,7 @@ export function draw(game, period, date, main, special = null, drawAt = null) {
     || (game === 'marksix') !== (special !== null) || new Set(all).size !== all.length
     || all.some(n => !Number.isInteger(n) || n < 1 || n > max)) return null;
   return { period:period == null ? null : String(period), localDate:date,
-    taiwanDate:drawAt ? day(drawAt) : game === 'fantasy5' ? shift(date,1) : date,
+    taiwanDate:drawAt ? day(drawAt) : game === 'fantasy5' ? taiwanDateAfterCaliforniaClose(date) : date,
     drawAt, numbers, special:special === null ? null : Number(special) };
 }
 

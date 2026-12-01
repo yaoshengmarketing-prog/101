@@ -229,13 +229,11 @@ dialog::backdrop { background:#06130dd0 }
   .page-head { padding:25px 0 17px }
   .dashboard { grid-template-columns:minmax(0,1fr) minmax(300px,360px); align-items:start; gap:24px }
   .side-column {
-    display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0; position:sticky; top:16px;
-    max-height:calc(100dvh - 32px); overflow:auto; scrollbar-width:thin;
+    display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0;
     padding:2px;
   }
   .thumbnail { flex:0 1 100px }
   .dashboard[data-sport="lottery"] { grid-template-columns:minmax(0,1fr) }
-  .dashboard[data-sport="lottery"] .side-column { position:static; max-height:none; overflow:visible }
   .panel,.inactive-details { padding:14px }
   .matchup { padding:10px 0 }
   .match-top { min-height:38px }
@@ -253,7 +251,7 @@ dialog::backdrop { background:#06130dd0 }
 .lottery .section-head { margin-bottom:0 }
 .numerical-source { overflow-wrap:anywhere }
 .export-rows { flex:1; grid-auto-rows:minmax(min-content,1fr) }
-.export-row { grid-template-columns:140px minmax(0,1fr) 116px minmax(0,1fr) 150px; min-height:68px }
+.export-row { grid-template-columns:140px minmax(0,1fr) 180px minmax(0,1fr) 125px; min-height:68px }
 .export-row .team-name { display:block; font-size:25px; line-height:1.15; overflow-wrap:anywhere }
 .export-row .row-source { font-size:16px; line-height:1.1; text-align:right; color:var(--muted); justify-self:end }
 .export-card .export-draw { flex-wrap:wrap; gap:5px 12px }
@@ -288,3 +286,31 @@ dialog::backdrop { background:#06130dd0 }
 .export-lottery .is-conflict > :is(.export-draw-head,small) { grid-column:1/-1 }
 .export-lottery .is-conflict .ball { width:36px; height:36px; font-size:23px }
 .export-lottery .is-conflict .export-special { gap:6px; margin-inline-start:0; padding-inline-start:8px }
+
+.stale { display:inline-block; color:#b42318; font-weight:700 }
+[data-theme="dark"] .stale { color:#ff9c93 }
+.latest-draws { order:-1; padding:6px 8px }
+.latest-draws h2 { font-size:.875rem }
+.latest-draws a {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:0 .4em; color:var(--ink);
+  font-size:clamp(.6875rem,3vw,.8125rem); text-decoration:none; padding-block:3px;
+}
+.latest-draws a + a { border-top:1px solid var(--line) }
+.latest-draws a > span { color:var(--muted) }
+.latest-draws b { font-variant-numeric:tabular-nums }
+.latest-draws a:hover strong { text-decoration:underline }
+#lottery { scroll-margin-top:1rem }
+@media (min-width:960px) {
+  .latest-draws { display:none }
+}
+.league-sources { font-size:var(--small); color:var(--muted); margin-top:8px }
+.standings-table { overflow-x:auto; margin-block:4px 8px; max-width:100% }
+.standings-table table { border-collapse:collapse; width:100%; text-align:right; font-variant-numeric:tabular-nums }
+.standings-table th,.standings-table td { padding:3px 4px; white-space:nowrap; border-bottom:1px solid var(--line) }
+.standings-table :is(th,td):nth-child(2) { text-align:left }
+.export-row .mid { white-space:nowrap }
+.export-pagination { display:flex; align-items:center; gap:16px; font-size:22px }
+.export-brief h2 { font-size:23px }
+
+.export-sources { display:flex; flex-wrap:wrap; gap:4px 15px; font-size:16px }
+.export-sources .league-sources { display:inline; margin-left:5px; font-size:inherit }

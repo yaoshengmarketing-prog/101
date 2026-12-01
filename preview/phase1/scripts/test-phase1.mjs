@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { day, leagues, espnGames, espnSummary, referenceGames } from './sports.mjs';
+import { day, leagues, espnGames, espnStandings, espnSummary, fotmobGames, fotmobStandings, referenceGames } from './sports.mjs';
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
 import { build, freezePregame, verify } from './build-phase1.mjs';
 
@@ -139,7 +139,9 @@ test('備援也失敗仍生成完整輸出，時間戳變更不改寫，跨日�
     const options = {dataDir,fetcher,interval:0};
     const first = await build({...options,now:new Date(now)});
     assert.equal(first.today.leagues[0].games.length,1);
-    assert.equal(first.today.leagues[1].schedule.status,'missing');
+    const status = JSON.parse(await readFile(join(dataDir,'status.json'),'utf8'));
+    assert.equal(status.schedule[soccer.id].status,'missing');
+    assert.equal(status.lastSuccessAt,null);
     assert.ok(first.today.lottery.every(row => row.status === 'missing' && !row.groups.length));
     assert.ok(first.report.requests.some(row => row.source === 'FotMob' && row.status === 'failed' && row.attempts.length === 2));
     await verify(dataDir);
@@ -218,6 +220,87 @@ test('彩球歷史同一期只新增一次，首頁可更新核對狀態', async
     const second = await build(options);
     assert.equal(second.today.lottery[0].status,'verified');
     assert.equal(await readFile(archive,'utf8'),original);
+    await verify(dataDir);
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+});
+
+test('FotMob 隊名共用譯名表，足球積分榜包含和局、進失球與負分差', () => {
+  const table = { table:[{data:{table:{all:[
+    {name:'Paderborn',idx:14,played:11,wins:2,draws:3,losses:6,scoresStr:'8-15',goalConDiff:-7,pts:9},
+    {name:'RB Leipzig',idx:5,played:11,wins:6,draws:3,losses:2,scoresStr:'18-12',goalConDiff:6,pts:21}
+  ]}}}] };
+  const [row,leipzig] = fotmobStandings(table);
+  assert.equal(row.team.name,'帕德博恩（柏達邦）');
+  assert.equal(leipzig.team.name,'RB萊比錫');
+  assert.deepEqual([row.played,row.wins,row.draws,row.losses,row.goalsFor,row.goalsAgainst,row.difference,row.points],
+    [11,2,3,6,8,15,-7,9]);
+  const [game] = fotmobGames({fixtures:{allMatches:[{id:1,
+    status:{utcTime:now},home:{id:2,name:'Paderborn'},away:{id:3,name:'RB Leipzig'}}]}});
+  assert.equal(game.home.name,row.team.name);
+  assert.equal(game.away.name,leipzig.team.name);
+});
+
+test('ESPN 讀取 NBA 分區排名、主客場與近十場', () => {
+  const standings = {children:[{name:'Eastern Conference',standings:{entries:[{
+    team:{abbreviation:'BOS'},
+    stats:[{name:'wins',value:10},{name:'losses',value:5},{name:'playoffSeed',value:3},
+      {type:'home',displayValue:'6-2'},{type:'road',displayValue:'4-3'},{type:'lasttengames',displayValue:'7-3'}]
+  }]}}]};
+  const [{conference,rank,home,away,lastTen}] = espnStandings(standings,nba);
+  assert.deepEqual([conference,rank,home,away,lastTen],['east',3,'6-2','4-3','7-3']);
+});
+
+test('未對照的備援隊名讓抓取輸出驗證失敗', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-team-'));
+  try {
+    const fixtures = {allMatches:[{id:111,status:{utcTime:now},
+      home:{id:1,name:'Everton'},away:{id:2,name:'Unmapped Football Club'}}]};
+    const fetcher = async url => {
+      if (url === soccer.backup) return new Response('<script id="__NEXT_DATA__">' +
+        JSON.stringify({props:{pageProps:{fixtures}}}) + '</script>');
+      return new Response(null,{status:503});
+    };
+    await assert.rejects(build({dataDir,fetcher,interval:0,now:new Date(now)}), /隊名未正確對照.*Unmapped Football Club/);
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+});
+
+test('成功批次只有取得時間變動時，四類大檔和詳細來源報告的位元組、mtime 都相同', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-timestamps-'));
+  try {
+    const fetcher = async url => {
+      if (url.includes('/scoreboard?')) return Response.json({events:[]});
+      if (url.includes('Daily539Result')) return Response.json({rtCode:0,content:{daily539Res:[{
+        period:115000289,lotteryDate:'2026-11-30',drawNumberSize:[1,2,3,4,5]
+      }]}});
+      if (url.includes('hkjc.com/graphql')) return Response.json({data:{lotteryDraws:[{
+        year:2026,no:125,drawDate:'2026-11-28',drawResult:{drawnNo:[1,2,3,4,5,6],xDrawnNo:7}
+      }]}});
+      if (url.includes('calottery.com')) return Response.json({MostRecentDraw:{
+        DrawDate:'2026-11-30',DrawNumber:12077,WinningNumbers:[1,2,3,4,5]
+      }});
+      return new Response(null,{status:503});
+    };
+    const options = {dataDir,fetcher,interval:0};
+    const files = ['today.json','today.js','daily/2026-12-01.json','lottery/2026.json','sources-report.json'];
+    const snapshot = () => Promise.all(files.map(async file => {
+      const path = join(dataDir,file);
+      return [await readFile(path),(await stat(path)).mtimeMs];
+    }));
+    await build({...options,now:new Date(now)});
+    const before = await snapshot();
+    const statusPath = join(dataDir,'status.json');
+    const firstStatus = JSON.parse(await readFile(statusPath,'utf8'));
+    assert.equal(firstStatus.complete,true);
+    const result = await build({...options,now:new Date('2026-12-01T06:00:00Z')});
+    const secondStatus = JSON.parse(await readFile(statusPath,'utf8'));
+    assert.equal(result.changed,false);
+    assert.deepEqual(await snapshot(),before);
+    assert.ok(secondStatus.lastSuccessAt > firstStatus.lastSuccessAt);
+    assert.ok(Object.keys(secondStatus.sources).every(url => secondStatus.sources[url] > firstStatus.sources[url]));
     await verify(dataDir);
   } finally {
     await rm(dataDir,{recursive:true,force:true});

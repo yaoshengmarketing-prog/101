@@ -30,5 +30,6 @@ export const hongKongNames = {
 export const additionalTeamNames = {
   90:{ sourceName:'Deportivo', zhTW:'拉科魯尼亞' },
   2697:{ sourceName:'Le Mans', zhTW:'利曼' },
+  11420:{ sourceName:'RB Leipzig', zhTW:'RB萊比錫' },
   10388:{ sourceName:'SV Elversberg', zhTW:'艾禾斯堡' },
 };
