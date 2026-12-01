@@ -79,9 +79,9 @@ small,.small { font-size:var(--small); color:var(--muted) }
 .panel,.inactive-details,.empty { padding:var(--s3) }
 .section-head { margin-bottom:var(--s2); flex-wrap:wrap }
 .highlights .section-head { margin-bottom:4px }
-.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr); margin:0; text-align:center }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; text-align:center }
 .metric { display:flex; flex-direction:column-reverse; align-items:center; border-inline-end:1px solid var(--line); min-width:0 }
-.metric:last-child { border:0 }
+.metric-live { border:0 }
 .metric dt { font-size:var(--small); color:var(--muted) }
 .metric dd { margin:0; font:700 1.85rem/1.05 var(--num); letter-spacing:.015em }
 .metric-live dd { color:var(--live) }
@@ -267,13 +267,21 @@ dialog::backdrop { background:#06130dd0 }
 .export-brief small { font-size:15px }
 
 
-.highlights .metric-next dd,.export-card .metric-next dd {
-  font:700 clamp(.85rem, 2vw, 1.2rem)/1.2 var(--num);
+.metric-next {
+  grid-column:1/-1;
+  margin-top:var(--s2);
+  padding-top:var(--s2);
+  border-top:1px solid var(--line);
+  text-align:start;
   overflow-wrap:anywhere;
 }
-.metric-next dd small { display:block; margin-top:.25em; font-size:.7em; font-weight:400 }
-.next-match { display:block; margin-top:.2em; font-size:.84em }
-.export-card .metric-next dd { font-size:24px }
+.metric-next dt { display:inline; margin-inline-end:.5em; color:var(--muted); font-size:var(--small) }
+.metric-next dd { display:inline; margin:0; font-weight:700 }
+.metric-next small { display:block; margin-top:.25em; font-weight:400 }
+.next-match { display:block; margin-top:.2em }
+.export-card .metric-next { font-size:25px }
+.export-card .metric-next dt,.export-card .metric-next small { font-size:20px }
+.export-card .next-match { display:inline; margin-inline-start:1em }
 .export-lottery .export-draw.is-conflict {
   grid-template-columns:repeat(2,minmax(0,1fr));
 }

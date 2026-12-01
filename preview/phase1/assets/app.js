@@ -88,9 +88,13 @@
     const complete = leagues.every(league => league.schedule.status === 'ok');
     return `<dl class="metrics">
       ${[['有賽聯賽',leagues.filter(league => league.matches.length).length],
-        ['比賽場次',matches.length],['進行中',matches.filter(game => game.status === 'live').length],
-        ['下一場',next ? `${when(next)}<span class="next-match">${esc(next.away.name)} vs ${esc(next.home.name)}</span><small>${source(next.provenance)}</small>` : null]].map(([label,value],i) =>
-        `<div class="metric ${i === 2 ? 'metric-live' : i === 3 ? 'metric-next' : ''}"><dt>${label}</dt><dd>${(i < 3 && !complete) || value === null ? '—' : value}</dd></div>`).join('')}
+        ['比賽場次',matches.length],['進行中',matches.filter(game => game.status === 'live').length]].map(([label,value],i) =>
+        `<div class="metric${i === 2 ? ' metric-live' : ''}"><dt>${label}</dt><dd>${complete ? value : '—'}</dd></div>`).join('')}
+      <div class="metric-next"><dt>下一場</dt>
+        <dd>${next ? `<time datetime="${esc(next.start)}">${when(next)}</time>
+          <span class="next-match">${esc(next.away.name)} vs ${esc(next.home.name)}</span>
+          <small>${source(next.provenance)}</small>` : '—'}</dd>
+      </div>
     </dl>`;
   }
 
