@@ -29,6 +29,12 @@
   const shortDate = date => `${monthDay(date)}（${weekday.format(new Date(date + 'T00:00:00Z'))}）`;
   const timeStamp = date => shortDate(localDay(date)) + ' ' + hm(date);
   const teamLabel = team => esc(!team?.unmapped && /\p{Script=Han}/u.test(team?.name ?? '') ? team.name : '隊名尚未對照');
+  function matchupName(team, football, tag) {
+    const label = teamLabel(team);
+    const [, name, alias] = football ? label.match(/^(.+?)（([^（）]+)）$/) ?? [] : [];
+    return `<${tag} class="team-name">${name ?? label}</${tag}>${alias ? `<small class="team-alias">（${alias}）</small>` : ''}`;
+  }
+
   const obtainedAt = value => update?.sources?.[value?.url] ?? value?.updatedAt;
   const source = value => {
     if (!value?.source) return missing;
@@ -60,8 +66,8 @@
     const last = update ? update.lastSuccessAt : data.generatedAt;
     const at = Date.parse(last);
     const now = Date.now();
-    const stale = !Number.isFinite(at) || now - at > 2*3600000 || now > nextScheduled(at);
-    return `${last ? monthDay(localDay(last)) + ' ' + hm(last) + ' 更新（台灣時間）' : '更新時間尚未取得'}
+    const stale = Number.isFinite(at) && (now - at > 2*3600000 || now > nextScheduled(at) + 3600000);
+    return `${Number.isFinite(at) ? monthDay(localDay(last)) + ' ' + hm(last) + ' 更新（台灣時間）' : '更新時間尚未取得'}
       ${stale ? '<span class="stale">資料可能過期</span>' : ''}`;
   }
 
@@ -144,13 +150,13 @@
     </dl>`;
   }
 
-  function team(game, side) {
+  function team(game, side, football) {
     const info = game[side];
     const sideIndex = side === 'away' ? 0 : 1;
     const prior = game.pregame.sides?.[sideIndex];
     const badge = info.abbreviation ? `<span class="badge" aria-hidden="true">${esc(info.abbreviation)}</span>` : '';
     const label = side === 'away' ? '客' : '主';
-    const detail = `<div><strong>${teamLabel(info)}</strong><small>${label}${prior?.record ? ` · ${prior.record.value.join('–')}` : ''}
+    const detail = `<div>${matchupName(info,football,'strong')}<small>${label}${prior?.record ? ` · ${prior.record.value.join('–')}` : ''}
       ${(game.backToBack?.[sideIndex] ?? prior?.backToBack)?.value ? ' · 背靠背' : ''}</small></div>`;
     return `<div class="team ${side}">${side === 'away' ? badge+detail : detail+badge}</div>`;
   }
@@ -194,7 +200,7 @@
       : ['live','final'].includes(game.status) ? missing : '<span class="vs">vs</span>';
     return `<article class="match" data-status="${game.status}">
       <div class="match-top"><b>${kickoff(game)}</b>${status(game)}</div>
-      <div class="matchup">${team(game,'away')}${score}${team(game,'home')}</div>
+      <div class="matchup">${team(game,'away',league.sport === 'football')}${score}${team(game,'home',league.sport === 'football')}</div>
       ${gameDetails(game,league)}
       </article>`;
   }
@@ -297,7 +303,7 @@
       ${idle.map(league => `<section class="inactive-item"><div class="league-head"><h3>${esc(league.name)}</h3>${pinButton(league)}</div>
         <p>${scheduleFor(league).status === 'ok' ? '今日無賽' : missing} · 下一場 ${league.next ? when(league.next) : missing}</p>
         ${standings(league)}${leagueSources(league)}</section>`).join('')}
-      ${baseball ? '<section class="inactive-item"><h3>MLB／日職／中職</h3><p>休賽中 · 開季前上線</p><a href="/101/live/">棒球即時數據 →</a></section>' : ''}</details>` : '';
+      ${baseball ? '<section class="inactive-item"><h3>MLB／日職／中職</h3><p>休賽中 · 開季前上線</p><a href="/101/live/">棒球數據（試營運） →</a></section>' : ''}</details>` : '';
   }
 
   const ball = (value, special = false) => `<span class="ball${special ? ' special' : ''}">${String(value).padStart(2,'0')}</span>`;
@@ -399,7 +405,7 @@
     const upcoming = finished || !filtered(data.date).some(league => league.matches.length) &&
       filtered(data.tomorrow).some(league => league.matches.length);
     const listingDate = upcoming ? data.tomorrow : data.date;
-    const allGames = filtered(listingDate).flatMap(league => league.matches.map(game => ({...game,league:league.name}))).sort(compare);
+    const allGames = filtered(listingDate).flatMap(league => league.matches.map(game => ({...game,league:league.name,sport:league.sport}))).sort(compare);
     const pageSize = 5;
     const pageCount = Math.max(1,Math.ceil(allGames.length/pageSize));
     const page = Math.max(1,Math.min(pageCount,Math.trunc(Number(params.get('page'))) || 1));
@@ -420,14 +426,14 @@
       ${lotteryOnly ? `<section class="export-draws">${data.lottery.map(draw => `<article class="export-draw ${draw.status === 'conflict' ? 'is-conflict' : ''}">
         <div class="export-draw-head"><h2>${esc(draw.name)}</h2>${check(draw)}</div>
         <small>${drawDate(draw)}</small>${drawGroups(draw)}</article>`).join('')}</section>`
-        : `<div class="export-pagination"><strong>本張 ${games.length} 場</strong>
+        : `<div class="export-pagination"><strong>${upcoming ? '明天' : '今天'}共 ${allGames.length} 場</strong><span>本張 ${games.length} 場</span>
           ${pageCount > 1 ? `<span>第 ${page}／${pageCount} 張</span>
             ${page > 1 ? pageLink(page-1,'上一張') : ''}${page < pageCount ? pageLink(page+1,'下一張') : ''}` : ''}
           </div><section class="export-rows">${games.map(game => `<article class="export-row">
           <div><strong>${esc(game.league)}</strong><br><small>${kickoff(game)} 開賽</small></div>
-          <div class="left"><span class="team-name">${teamLabel(game.away)}</span><small class="export-side">客</small></div>
+          <div class="left">${matchupName(game.away,game.sport === 'football','span')}<small class="export-side">客</small></div>
           <div class="mid">${game.score?.join(' : ') ?? (['live','final'].includes(game.status) ? '<small>尚未取得</small>' : 'vs')}</div>
-          <div><span class="team-name">${teamLabel(game.home)}</span><small class="export-side">主</small></div>
+          <div>${matchupName(game.home,game.sport === 'football','span')}<small class="export-side">主</small></div>
           <div class="row-source">${status(game)}</div>
           </article>`).join('') || '<p class="empty">此日賽程尚未列出，請查看首頁賽程狀態。</p>'}</section>`}
       ${hasDraws ? `<section class="export-brief"><h2>最新開獎</h2>${data.lottery.map(draw => {

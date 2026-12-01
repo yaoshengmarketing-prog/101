@@ -117,6 +117,7 @@ small,.small { font-size:var(--small); color:var(--muted) }
 .team { display:flex; align-items:center; gap:6px; min-width:0; font-size:var(--label); line-height:1.25 }
 .team.home { justify-content:flex-end; text-align:right }
 .team strong { display:block; overflow-wrap:anywhere }
+.team-alias { display:block; color:var(--muted) }
 .team small { display:block; margin-top:2px; font-size:.75rem }
 .badge { display:grid; place-items:center; flex:none; width:31px; height:29px; border-radius:6px; background:var(--gray); color:#fff; font:700 .875rem/1 var(--num) }
 .badge.red { background:var(--red) }.badge.purple { background:var(--purple) }.badge.blue { background:var(--blue) }.badge.green { background:var(--green) }
@@ -161,6 +162,10 @@ dialog::backdrop { background:#06130dd0 }
 .card-preview iframe { border:0; display:block; width:1080px; height:1350px; transform-origin:top left; transform:scale(calc(100cqw / 1080px)) }
 .export-page { width:1080px }
 .export-card { width:1080px; height:1350px; padding:58px; display:flex; flex-direction:column; gap:18px; border-top:17px solid var(--brand) }
+@media (width < 1080px) {
+  .export-page { width:auto }
+  .export-card { zoom:calc(100vw / 1080px) }
+}
 .export-brand { display:flex; align-items:center; justify-content:space-between }
 .export-label { padding:4px 12px; border-radius:6px; background:var(--sample-bg); color:var(--sample); font-size:22px; font-weight:700 }
 .export-card .brand { font-size:48px }

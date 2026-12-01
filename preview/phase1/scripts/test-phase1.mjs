@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { day, leagues, espnGames, espnStandings, espnSummary, fotmobGames, fotmobStandings, referenceGames } from './sports.mjs';
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
 import { build, freezePregame, verify } from './build-phase1.mjs';
@@ -11,6 +12,69 @@ const nba = leagues[0];
 const soccer = leagues[1];
 const now = '2026-12-01T05:00:00Z';
 const metadata = source => ({ source, updatedAt:now, url:'https://example.test/' + source });
+
+async function renderCard(snapshot, status, clock, search = '') {
+  const script = await readFile(new URL('../assets/app.js', import.meta.url),'utf8');
+  const root = {classList:{toggle() {}}};
+  await new Promise(resolve => {
+    root.setAttribute = resolve;
+    runInNewContext(script,{
+      URL,URLSearchParams,
+      Date:class extends Date {
+        static now() { return Date.parse(clock); }
+      },
+      location:{href:'https://example.test/card/',search},
+      document:{
+        currentScript:{dataset:{feed:'../data/today.json'}},
+        documentElement:{dataset:{}},
+        getElementById:id => id === 'daily-card' ? root : null
+      },
+      matchMedia:() => ({matches:false,addEventListener() {}}),
+      fetch:async url => ({ok:true,json:async () => url.pathname.endsWith('/status.json') ? status : snapshot}),
+      setTimeout() {}
+    });
+  });
+  return root.innerHTML;
+}
+
+test('圖卡過期警示保留排程寬限，且嚴格比較時間門檻', async () => {
+  const date = '2026-12-01';
+  const status = {date,lastSuccessAt:date + 'T10:20:00Z'};
+  const snapshot = {schema:1,date,tomorrow:'2026-12-02',leagues:[],lottery:[]};
+  for (const [time,stale] of [
+    ['10:35:00',false],
+    ['11:19:00',false],
+    ['11:23:00',false],
+    ['11:23:01',true],
+    ['12:21:00',true]
+  ]) {
+    const html = await renderCard(snapshot,status,date + 'T' + time + 'Z');
+    assert.match(html,/18:20 更新/);
+    assert.equal(html.includes('資料可能過期'),stale,time);
+  }
+});
+
+test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async () => {
+  const snapshot = {
+    schema:1,date:'2026-12-01',tomorrow:'2026-12-02',lottery:[],
+    leagues:[{id:'eng.1',sport:'football',name:'英超',games:Array.from({length:9},(_,id) => ({
+      id,start:'2026-12-02T00:00:00Z',status:'scheduled',pregame:{},
+      away:{name:'伊普斯維奇（葉士域治）'},home:{name:'考文垂'}
+    }))}]
+  };
+  const first = await renderCard(snapshot,null,now);
+  const second = await renderCard(snapshot,null,now,'?page=2');
+  assert.match(first,/<span class="team-name">伊普斯維奇<\/span><small class="team-alias">（葉士域治）<\/small>/);
+  assert.match(first,/明天共 9 場/);
+  assert.match(second,/明天共 9 場/);
+  assert.match(first,/第 1／2 張/);
+  assert.match(second,/第 2／2 張/);
+  for (const html of [first,second]) {
+    const rows = [...html.matchAll(/class="export-row"/g)].length;
+    assert.ok(html.includes(`本張 ${rows} 場`));
+  }
+});
+
 const fixtureEvent = (id,date,state = 'pre',awayId = '1') => {
   const status = { type:{ state, name:state === 'post' ? 'STATUS_FINAL' : 'STATUS_SCHEDULED' } };
   return { id, date, status, competitions:[{ status, competitors:[
