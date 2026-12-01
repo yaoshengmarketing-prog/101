@@ -1611,10 +1611,6 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Kevin Porter Jr.",
-                      "status": "每日觀察"
-                    },
-                    {
                       "name": "Paolo Banchero",
                       "status": "缺陣"
                     },
@@ -3049,7 +3045,7 @@
         {
           "id": "401879221",
           "start": "2026-12-01T20:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "373",
             "key": "ipswich town",
@@ -3064,7 +3060,7 @@
           },
           "score": [
             0,
-            1
+            2
           ],
           "espnId": "401879221",
           "provenance": {
@@ -3109,7 +3105,24 @@
             },
             "sides": null
           },
-          "stats": null
+          "stats": {
+            "value": [
+              {
+                "shots": 13,
+                "onTarget": 2,
+                "possession": 53.8
+              },
+              {
+                "shots": 21,
+                "onTarget": 8,
+                "possession": 46.2
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879221"
+            }
+          }
         },
         {
           "id": "401879222",
@@ -3570,6 +3583,23 @@
           },
           {
             "team": {
+              "id": "388",
+              "key": "coventry city",
+              "abbreviation": "COV",
+              "name": "科芬特里城（高雲地利）"
+            },
+            "wins": 5,
+            "losses": 8,
+            "rank": 14,
+            "played": 13,
+            "draws": 0,
+            "goalsFor": 15,
+            "goalsAgainst": 24,
+            "difference": -9,
+            "points": 15
+          },
+          {
+            "team": {
               "id": "393",
               "key": "nottingham forest",
               "abbreviation": "NFO",
@@ -3577,7 +3607,7 @@
             },
             "wins": 3,
             "losses": 6,
-            "rank": 14,
+            "rank": 15,
             "played": 12,
             "draws": 3,
             "goalsFor": 12,
@@ -3593,30 +3623,13 @@
               "name": "伊普斯維奇（葉士域治）"
             },
             "wins": 3,
-            "losses": 6,
-            "rank": 15,
-            "played": 12,
+            "losses": 7,
+            "rank": 16,
+            "played": 13,
             "draws": 3,
             "goalsFor": 17,
-            "goalsAgainst": 24,
-            "difference": -7,
-            "points": 12
-          },
-          {
-            "team": {
-              "id": "388",
-              "key": "coventry city",
-              "abbreviation": "COV",
-              "name": "科芬特里城（高雲地利）"
-            },
-            "wins": 4,
-            "losses": 8,
-            "rank": 16,
-            "played": 12,
-            "draws": 0,
-            "goalsFor": 13,
-            "goalsAgainst": 24,
-            "difference": -11,
+            "goalsAgainst": 26,
+            "difference": -9,
             "points": 12
           },
           {
@@ -6405,10 +6418,6 @@
               },
               "injuries": {
                 "value": [
-                  {
-                    "name": "Kevin Porter Jr.",
-                    "status": "每日觀察"
-                  },
                   {
                     "name": "Paolo Banchero",
                     "status": "缺陣"
