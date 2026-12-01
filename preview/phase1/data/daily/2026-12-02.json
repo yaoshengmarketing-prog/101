@@ -3049,7 +3049,7 @@
         {
           "id": "401879221",
           "start": "2026-12-01T20:00Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "373",
             "key": "ipswich town",
@@ -3062,14 +3062,17 @@
             "abbreviation": "COV",
             "name": "科芬特里城（高雲地利）"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401879221",
           "provenance": {
             "source": "ESPN",
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201"
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -5313,24 +5316,6 @@
           ],
           "special": null,
           "provenance": {
-            "source": "Lottery.net",
-            "url": "https://www.lottery.net/california/fantasy-5/numbers"
-          }
-        },
-        {
-          "period": null,
-          "localDate": "2026-11-30",
-          "taiwanDate": "2026-12-01",
-          "drawAt": null,
-          "numbers": [
-            7,
-            9,
-            20,
-            24,
-            29
-          ],
-          "special": null,
-          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -5378,24 +5363,6 @@
               ],
               "special": null,
               "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-11-29",
-              "taiwanDate": "2026-11-30",
-              "drawAt": null,
-              "numbers": [
-                5,
-                7,
-                19,
-                21,
-                33
-              ],
-              "special": null,
-              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -5427,24 +5394,6 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-11-28",
-              "taiwanDate": "2026-11-29",
-              "drawAt": null,
-              "numbers": [
-                2,
-                18,
-                27,
-                28,
-                32
-              ],
-              "special": null,
-              "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -7021,7 +6970,7 @@
         "start": "2026-12-01T20:00Z",
         "teams": "ipswich town|coventry city",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
