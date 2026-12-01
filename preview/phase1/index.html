@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>運彩 101｜每日賽事數據預覽</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="NBA、足球五大聯賽賽程、即時比分及彩球開獎總覽。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/app.js" data-feed="./data/today.json"></script>
+</head>
+<body>
+  <a class="skip" href="#schedule">跳至今日賽事</a>
+  <div class="preview-banner"><div class="wrap"><span aria-hidden="true">ⓘ</span> 預覽版 · NBA、足球五大聯賽與彩球</div></div>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="mast-row">
+        <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>運彩 <b>101</b><small>每日賽事數據<span class="fresh" id="fresh"></span></small></span></a>
+        <div class="controls">
+          <button class="theme" type="button" id="theme" aria-label="切換深色模式" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+        </div>
+      </div>
+      <div class="nav-row">
+        <nav class="sports" aria-label="運動篩選">
+          <button data-sport="all" aria-pressed="true">全部</button><button data-sport="basketball" aria-pressed="false">籃球</button><button data-sport="football" aria-pressed="false">足球</button><button data-sport="baseball" aria-pressed="false">棒球</button><button data-sport="lottery" aria-pressed="false">彩球</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="page-head">
+      <div><p class="date-line" id="date-line"></p><h1>今日賽事總覽</h1></div>
+    </div>
+    <div class="dashboard" id="dashboard" aria-busy="true">
+      <div class="match-column">
+        <section class="pin-panel" id="pins" aria-labelledby="pin-title"></section>
+        <section id="schedule" tabindex="-1" aria-live="polite"></section>
+      </div>
+      <div class="side-column">
+        <section class="panel highlights" id="highlights" aria-labelledby="highlights-title"></section>
+        <div id="recent-top" class="recent-top"></div>
+        <section class="panel feature" id="feature"></section>
+        <section class="panel lottery" id="lottery"></section>
+        <section id="inactive"></section>
+      </div>
+    </div>
+    <p class="empty" id="load-error" hidden>資料尚未取得</p>
+    <noscript>請啟用 JavaScript 查看賽事與開獎結果。</noscript>
+  </main>
+  <footer class="wrap footer">
+    <div class="footer-links">
+      <strong>運彩 101</strong>
+      <a href="/101/live/">棒球即時數據</a>
+      <a href="/101/football/">足球數據</a>
+      <button data-info="sources">資料來源</button>
+    </div>
+    <p>數據僅供參考，本站不提供投注。</p>
+  </footer>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><form method="dialog"><button class="theme" aria-label="關閉">×</button></form></div>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

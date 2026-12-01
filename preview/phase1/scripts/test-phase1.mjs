@@ -1,0 +1,225 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { day, leagues, espnGames, espnSummary, referenceGames } from './sports.mjs';
+import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
+import { build, freezePregame, verify } from './build-phase1.mjs';
+
+const nba = leagues[0];
+const soccer = leagues[1];
+const now = '2026-12-01T05:00:00Z';
+const metadata = source => ({ source, updatedAt:now, url:'https://example.test/' + source });
+const fixtureEvent = (id,date,state = 'pre',awayId = '1') => {
+  const status = { type:{ state, name:state === 'post' ? 'STATUS_FINAL' : 'STATUS_SCHEDULED' } };
+  return { id, date, status, competitions:[{ status, competitors:[
+    { homeAway:'home', team:{ id:'2', abbreviation:'BOS', displayName:'Boston Celtics' }, score:'10' },
+    { homeAway:'away', team:{ id:awayId, abbreviation:'ATL', displayName:'Atlanta Hawks' }, score:'12' },
+  ] }] };
+};
+
+test('ESPN 賽程依台灣午夜分日，比分依客左主右排列', () => {
+  const events = [fixtureEvent('1','2026-11-30T15:59:00Z','post'), fixtureEvent('2','2026-11-30T16:00:00Z')];
+  const parsed = espnGames({events},nba);
+  assert.deepEqual(parsed[0].score,[12,10]);
+  assert.equal(parsed[0].away.name,'老鷹');
+  assert.equal(parsed[1].score,null);
+  assert.deepEqual(parsed.map(event => day(event.start)),['2026-11-30','2026-12-01']);
+  assert.throws(() => espnGames({},nba), /賽程列表/);
+});
+
+test('足球隊名依球隊 ID 顯示台灣用語與不同的港譯', () => {
+  const event = fixtureEvent('42','2026-12-01T00:00:00Z');
+  const teams = event.competitions[0].competitors;
+  teams[0].team = { id:'113', displayName:'Lecce' };
+  teams[1].team = { id:'112', displayName:'Lazio' };
+  const [game] = espnGames({events:[event]},soccer);
+  assert.equal(game.away.name,'拉齊歐（拉素）');
+  assert.equal(game.home.name,'萊切');
+});
+
+test('Basketball Reference 美東冬令時間轉台灣，讀取已結束比分', () => {
+  const row = `<tr><th data-stat="date_game" csk="202612010BOS">Dec 1</th>
+    <td data-stat="game_start_time">7:30p</td><td data-stat="visitor_team_name"><a href="/teams/ATL/2027.html">Atlanta</a></td>
+    <td data-stat="home_team_name"><a href="/teams/BOS/2027.html">Boston</a></td>
+    <td data-stat="visitor_pts">112</td><td data-stat="home_pts">110</td></tr>`;
+  const [game] = referenceGames(row,'2026-12-01');
+  assert.equal(game.start,'2026-12-02T00:30:00.000Z');
+  assert.deepEqual(game.score,[112,110]);
+});
+
+test('ESPN 先發必須雙方各 11 人，賽後統計須比對賽事與雙方比分', () => {
+  const event = fixtureEvent('42','2026-12-01T00:00:00Z','post');
+  const [game] = espnGames({events:[event]},soccer);
+  const players = Array.from({length:11},(_,i) => ({ starter:true, athlete:{displayName:'球員 '+i} }));
+  const rosters = ['1','2'].map(id => ({ team:{id}, roster:[...players] }));
+  const statistics = [{name:'totalShots',displayValue:'8'},{name:'shotsOnTarget',displayValue:'0'},
+    {name:'possessionPct',displayValue:'50%'}];
+  const payload = { header:{ id:'42', competitions:event.competitions }, rosters,
+    boxscore:{ teams:['1','2'].map(id => ({team:{id},statistics})) } };
+  assert.deepEqual(espnSummary(payload,game,'lineup').map(list => list.length),[11,11]);
+  assert.deepEqual(espnSummary(payload,game,'stats')[0],{shots:8,onTarget:0,possession:50});
+  assert.equal(espnSummary(payload,{...game,score:[0,1]},'stats'),null);
+  rosters[0].roster.pop();
+  assert.equal(espnSummary(payload,game,'lineup'),null);
+});
+
+test('彩球核對四態、正號次序與特別號', () => {
+  const html = '<li><a href="/games/daily539/draws/115000289">115000289</a><p>2026/11/30（週一）</p>' +
+    [5,4,3,2,1].map(n => `<span class="ball ball-main">${n}</span>`).join('') + '</li>';
+  const a = starResults(html,'daily539');
+  const b = taiwanResults({rtCode:0,content:{daily539Res:[{period:115000289,
+    lotteryDate:'2026-11-30',drawNumberSize:[1,2,3,4,5]}]}});
+  const sources = rows => rows.map((data,i) => ({data,provenance:metadata('source-' + i)}));
+  const check = rows => reconcile('daily539',sources(rows),'2026-12-01',now);
+  assert.equal(check([]).status,'missing');
+  assert.equal(check([a]).status,'pending');
+  assert.equal(check([a,b]).status,'verified');
+  assert.equal(check([a,[{...b[0],numbers:[1,2,3,4,6]}]]).status,'conflict');
+  assert.equal(check([a,[{...b[0],period:'115000288'}]]).status,'pending');
+  assert.equal(check([a,[{...b[0],localDate:'2026-11-29'}]]).status,'verified');
+  const hk = draw('marksix','26/101','2026-11-20',[1,2,3,4,5,6],7);
+  const conflict = reconcile('marksix',sources([[hk],[{...hk,special:8}]]),'2026-12-01',now);
+  assert.equal(conflict.status,'conflict');
+  assert.equal(reconcile('marksix',sources([[hk],[{...hk,period:'26/100'}]]),'2026-12-01',now).status,'pending');
+  assert.deepEqual(conflict.groups.map(row => row.special),[7,8]);
+  assert.equal(draw('fantasy5','12','2026-11-30',[1,2,3,4,5]).taiwanDate,'2026-12-01');
+});
+
+test('Fantasy 5 按加州開獎日比較，舊期號不會套到最新一期', () => {
+  const newer = [7,9,20,24,29], older = [5,7,19,21,33];
+  const star = starResults(`<li><a href="/games/fantasy5/draws/12076">12076</a><p>2026/11/30（週一）</p>
+    ${older.map(n => `<span class="ball ball-main">${n}</span>`).join('')}</li>`,'fantasy5');
+  const net = lotteryNet([[30,newer],[29,older]].map(([date,numbers]) =>
+    `<a href="/california/fantasy-5/numbers/11-${date}-2026">結果</a>
+    <ul>${numbers.map(n => `<li class="ca-fantasy-5 ball">${n}</li>`).join('')}</ul>`).join(''));
+  const usa = lotteryUSA([[30,newer],[29,older]].map(([date,numbers]) =>
+    `<tr class="c-results-table__item c-draw-card"><th class="c-draw-card__draw-date-sub">Nov ${date}, 2026</th>
+    <td><ul>${numbers.map(n => `<li class="c-ball c-ball--sm">${n}</li>`).join('')}</ul></td></tr>`).join(''));
+  const sources = [star,net,usa].map((data,i) => ({data,provenance:metadata('source-' + i)}));
+  const pending = reconcile('fantasy5',sources.slice(0,2),'2026-12-01',now);
+  assert.equal(pending.status,'pending');
+  assert.equal(pending.period,null);
+  const latest = reconcile('fantasy5',sources,'2026-12-01',now);
+  assert.equal(latest.status,'verified');
+  assert.equal(latest.localDate,'2026-11-30');
+  assert.equal(latest.taiwanDate,'2026-12-01');
+  assert.deepEqual(latest.groups.map(row => row.numbers),[newer,newer]);
+  const [previous] = latest.recentDraws;
+  assert.equal(previous.localDate,'2026-11-29');
+  assert.equal(previous.status,'verified');
+  assert.equal(previous.period,'12076');
+  assert.deepEqual(previous.groups.map(row => row.numbers),[older,older,older]);
+});
+
+test('開打後賽前資料凍結，先發保留首次取得時間', () => {
+  const lineup = {value:[['球員 A'],['球員 B']],firstAt:now};
+  const nextTime = '2026-12-01T06:00:00Z';
+  const before = freezePregame({status:'scheduled'},null,{lineup,sides:[{record:'原戰績'}]});
+  const updated = freezePregame({status:'scheduled'},before,{lineup:{...lineup,firstAt:nextTime},sides:[{record:'賽前更新'}]});
+  assert.equal(updated.lineup.firstAt,now);
+  const live = freezePregame({status:'live'},updated,{lineup:null,sides:[{record:'即時戰績'}]});
+  assert.equal(live.locked,true);
+  assert.deepEqual(live.sides,[{record:'賽前更新'}]);
+  assert.deepEqual(freezePregame({status:'scheduled'},live,{sides:[{record:'異動'}]}),live);
+  assert.deepEqual(freezePregame({status:'final'},null,{lineup}),{locked:true,lineup:null,sides:null});
+});
+
+test('備援也失敗仍生成完整輸出，時間戳變更不改寫，跨日保留舊檔', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-test-'));
+  try {
+    const fetcher = async url => {
+      if (url.includes('/nba/scoreboard?')) {
+        const events = url.endsWith('20261130') ? [fixtureEvent('51','2026-12-01T00:00:00Z')] : [];
+        return Response.json({events});
+      }
+      return new Response(null,{status:503});
+    };
+    const options = {dataDir,fetcher,interval:0};
+    const first = await build({...options,now:new Date(now)});
+    assert.equal(first.today.leagues[0].games.length,1);
+    assert.equal(first.today.leagues[1].schedule.status,'missing');
+    assert.ok(first.today.lottery.every(row => row.status === 'missing' && !row.groups.length));
+    assert.ok(first.report.requests.some(row => row.source === 'FotMob' && row.status === 'failed' && row.attempts.length === 2));
+    await verify(dataDir);
+    const daily = join(dataDir,'daily','2026-12-01.json');
+    const baseline = await readFile(daily,'utf8');
+    const before = (await stat(daily)).mtimeMs;
+    const again = await build({...options,now:new Date('2026-12-01T06:00:00Z')});
+    assert.equal(again.changed,false);
+    assert.equal((await stat(daily)).mtimeMs,before);
+    const tomorrow = await build({...options,now:new Date('2026-12-01T17:00:00Z')});
+    assert.equal(tomorrow.today.date,'2026-12-02');
+    assert.equal(await readFile(daily,'utf8'),baseline);
+    assert.equal((await stat(daily)).mtimeMs,before);
+    await verify(dataDir);
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+});
+
+test('NBA 依前一台灣日出賽判斷背靠背，已完場僅補目前戰績', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-nba-'));
+  try {
+    const fetcher = async url => {
+      if (url.includes('/nba/scoreboard?')) {
+        const fixtures = {
+          '20261129':[fixtureEvent('1','2026-11-30T00:00:00Z','post')],
+          '20261130':[fixtureEvent('2','2026-12-01T00:00:00Z','post')],
+          '20261201':[fixtureEvent('3','2026-12-02T00:00:00Z')]
+        };
+        return Response.json({events:fixtures[url.slice(-8)] ?? []});
+      }
+      if (url.endsWith('/nba/standings')) {
+        const stats = [{name:'wins',value:8},{name:'losses',value:4}];
+        return Response.json({standings:{entries:['BOS','ATL'].map(abbreviation => ({team:{abbreviation},stats}))}});
+      }
+      if (url.endsWith('/nba/injuries')) {
+        return Response.json({injuries:['Boston Celtics','Atlanta Hawks'].map(displayName => ({displayName,injuries:[]}))});
+      }
+      return new Response(null,{status:503});
+    };
+    const { today } = await build({dataDir,fetcher,interval:0,now:new Date(now)});
+    const [final,scheduled] = today.leagues[0].games;
+    assert.equal(final.pregame.sides,null);
+    assert.deepEqual(final.currentRecords[0].value,[8,4]);
+    assert.equal(final.currentRecords[0].provenance.source,'ESPN');
+    assert.equal(final.backToBack[0].value,true);
+    assert.equal(scheduled.backToBack[0].value,true);
+    assert.deepEqual(scheduled.pregame.sides[0].record.value,[8,4]);
+    assert.deepEqual(scheduled.pregame.sides[0].injuries.value,[]);
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+});
+
+test('彩球歷史同一期只新增一次，首頁可更新核對狀態', async () => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-lottery-'));
+  try {
+    let secondAvailable = false;
+    const fetcher = async url => {
+      if (url.includes('Daily539Result') && url.includes('month=2026-12')) {
+        return Response.json({rtCode:0,content:{daily539Res:[{period:115000290,
+          lotteryDate:'2026-12-01T00:00:00',drawNumberSize:[1,2,3,4,5]}]}});
+      }
+      if (secondAvailable && url === 'https://star539.com/games/daily539') {
+        return new Response('<li><a href="/games/daily539/draws/115000290">115000290</a><p>2026/12/01（週二）</p>' +
+          [1,2,3,4,5].map(n => `<span class="ball ball-main">${n}</span>`).join('') + '</li>');
+      }
+      return new Response(null,{status:503});
+    };
+    const options = { dataDir, fetcher, interval:0, now:new Date(now) };
+    const first = await build(options);
+    assert.equal(first.today.lottery[0].status,'pending');
+    const archive = join(dataDir,'lottery','2026.json');
+    const original = await readFile(archive,'utf8');
+    secondAvailable = true;
+    const second = await build(options);
+    assert.equal(second.today.lottery[0].status,'verified');
+    assert.equal(await readFile(archive,'utf8'),original);
+    await verify(dataDir);
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+});

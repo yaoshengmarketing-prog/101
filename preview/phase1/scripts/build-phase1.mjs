@@ -1,0 +1,366 @@
+import { readFileSync } from 'node:fs';
+import { readFile, writeFile, rename, mkdir, readdir } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, referenceGames,
+  espnGames, espnStandings, espnInjuries, espnSummary, cbsStandings, cbsInjuries,
+  fotmobPage, fotmobGames, fotmobStandings, fotmobSummary } from './sports.mjs';
+import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
+  californiaResults, reconcile } from './lottery.mjs';
+
+const directory = fileURLToPath(new URL('../data/',import.meta.url));
+const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
+const hkQuery = {
+  method:'POST', headers:{'Content-Type':'application/json', Origin:'https://bet.hkjc.com'},
+  body:JSON.stringify({ operationName:'marksixResult', variables:{ lastNDraw:5, drawType:'All' }, query:
+    readFileSync(new URL('./marksix.graphql',import.meta.url),'utf8').trim() }),
+};
+const json = JSON.parse;
+const identity = value => value;
+const gamesKey = game => [game.away.key, game.home.key].join('|');
+const dateKey = game => [day(game.start),gamesKey(game)].join('|');
+const timestampFields = new Set(['updatedAt','generatedAt','firstSeenAt','firstAt']);
+const comparable = value => JSON.stringify(value, (key, item) => timestampFields.has(key) ? undefined : item);
+const same = (a,b) => comparable(a) === comparable(b);
+const jsText = value => 'window.__PHASE1__=' + JSON.stringify(value).replaceAll('<','\\u003c') + ';\n';
+const jsonText = value => JSON.stringify(value,null,2) + '\n';
+
+async function read(file) {
+  try { return json(await readFile(file,'utf8')); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+
+async function atomic(file, content) {
+  await mkdir(dirname(file), {recursive:true});
+  const temporary = file + '.' + process.pid + '.tmp';
+  await writeFile(temporary,content);
+  await rename(temporary,file);
+}
+
+async function writeChanged(file, value, prior) {
+  if (same(value,prior)) return false;
+  await atomic(file,jsonText(value));
+  return true;
+}
+
+function requester(fetcher, now, requests, interval) {
+  const schedules = new Map();
+  const cache = new Map();
+  const started = performance.now();
+  const stamp = () => new Date(Date.parse(now) + performance.now() - started).toISOString();
+  async function attempt(url, options) {
+    const host = new URL(url).hostname;
+    const start = Math.max(Date.now(), schedules.get(host) ?? 0);
+    schedules.set(host, start + interval);
+    await delay(Math.max(0,start-Date.now()));
+    const response = await fetcher(url, { ...options, headers:{
+      'User-Agent':'Mozilla/5.0 (compatible; Yuncai101Phase1/1.0)', Accept:'application/json,text/html;q=0.9,*/*;q=0.1',
+      ...options?.headers }, signal:AbortSignal.timeout(15000) });
+    return { status:response.status, text:response.ok ? await response.text() : null };
+  }
+  async function fetchText(url, options) {
+    const attempts = [];
+    for (let n = 0; n < 2; n++) {
+      try {
+        const result = await attempt(url,options);
+        attempts.push({ httpStatus:result.status });
+        if (result.text !== null) return { ...result, attempts, updatedAt:stamp() };
+      } catch (error) {
+        attempts.push({ error:error.name === 'TimeoutError' ? '逾時' : String(error.cause?.code || error.cause?.message || error.message).slice(0,180) });
+      }
+      if (n === 0) await delay(interval);
+    }
+    return { status:attempts.at(-1).httpStatus ?? null, text:null, attempts, updatedAt:stamp() };
+  }
+  return async function request(item, source, url, decode, parse, options) {
+    const key = url + (options?.body ?? '');
+    if (!cache.has(key)) cache.set(key, fetchText(url,options));
+    const result = await cache.get(key);
+    const provenance = { source, url, updatedAt:result.updatedAt };
+    let data = null, error = null;
+    if (result.text === null) error = result.status ? 'HTTP ' + result.status : result.attempts.at(-1).error;
+    else {
+      try { data = parse(decode(result.text)); }
+      catch (failure) { error = String(failure.message).slice(0,180); }
+    }
+    const count = data === null ? 0 : Array.isArray(data) ? data.length : Object.keys(data).length;
+    requests.push({ item, ...provenance, status:error ? 'failed' : data === null ? 'unavailable' : 'ok',
+      httpStatus:result.status, error, count, attempts:result.attempts });
+    return { data, provenance };
+  };
+}
+
+function combine(results) {
+  const unique = new Map();
+  // The same game may occur in two adjacent scoreboard responses.
+  // Prefer ESPN whenever both providers list the fixture.
+  for (const { data, provenance } of results.toReversed()) {
+    for (const game of data ?? []) {
+      const exact = [...unique.values()].find(existing => existing.id === game.id ||
+        (gamesKey(existing) === gamesKey(game) && Math.abs(Date.parse(existing.start)-Date.parse(game.start)) < 3*3600000));
+      if (exact && exact.provenance.source === 'ESPN' && provenance.source !== 'ESPN') continue;
+      if (exact) unique.delete(exact.id);
+      unique.set(game.id, { ...game, provenance });
+    }
+  }
+  return [...unique.values()].sort((a,b) => a.start.localeCompare(b.start));
+}
+
+export function freezePregame(game, previous, incoming) {
+  if (previous?.locked || game.status !== 'scheduled') return {
+    ...(previous || { lineup:null, sides:null }), locked:true
+  };
+  let lineup = incoming.lineup || previous?.lineup || null;
+  if (lineup) lineup = { ...lineup, firstAt:previous?.lineup?.firstAt || lineup.firstAt };
+  return { locked:false, lineup, sides:incoming.sides ?? previous?.sides ?? null };
+}
+
+function recoverPregame(game, saved) {
+  const start = Date.parse(game.start);
+  return saved.find(row => row.id === game.id ||
+    (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
+}
+
+async function collectLeague(league, date, now, request, saved) {
+  const tomorrow = shift(date,1), yesterday = shift(date,-1);
+  const nba = league.id === 'nba';
+  const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
+  const fot = (item, parse) => request(league.id + '.' + item, 'FotMob', league.backup, fotmobPage, parse);
+  const espn = (item,url,parse) => request(league.id + '.' + item,'ESPN',url,json,parse);
+  const cbs = (item,parse) => request(league.id + '.' + item,'CBS Sports','https://www.cbssports.com/nba/' + item + '/',identity,parse);
+  const schedules = Promise.all(dates.map(async value => {
+    const primary = await espn('schedule.' + value,scoreboard(league,value),payload => espnGames(payload,league));
+    if (primary.data !== null) return primary;
+    return nba
+      ? request('nba.schedule.' + value,'Basketball Reference',reference(value),identity,html => referenceGames(html,value))
+      : fot('schedule.' + value, page => fotmobGames(page));
+  }));
+  const standingsPromise = (async () => {
+    const primary = await espn('standings',`${espnStats}/${league.api}/standings`,payload => espnStandings(payload,league));
+    if (primary.data !== null) return primary;
+    return nba ? cbs('standings',cbsStandings) : fot('standings',fotmobStandings);
+  })();
+  const injuriesPromise = nba ? (async () => {
+    const primary = await espn('injuries',espnSite + '/basketball/nba/injuries',espnInjuries);
+    if (primary.data !== null) return primary;
+    return cbs('injuries',cbsInjuries);
+  })() : null;
+  const [schedule, standings, injuries] = await Promise.all([schedules,standingsPromise,injuriesPromise]);
+  const events = combine(schedule);
+  const target = events.filter(game => [date,tomorrow].includes(day(game.start)));
+  let fotEvents;
+  async function fotMatches() {
+    fotEvents ??= fot('fixture-index',fotmobGames);
+    return fotEvents;
+  }
+  let next = null;
+  if (!target.some(game => day(game.start) === date)) {
+    const nextEvent = target.find(game => game.status === 'scheduled')
+      ?? (nba ? null : (await fotMatches()).data?.find(game => day(game.start) >= tomorrow && game.status === 'scheduled'));
+    if (nextEvent) next = { start:nextEvent.start, away:nextEvent.away, home:nextEvent.home, provenance:nextEvent.provenance || (await fotMatches()).provenance };
+  }
+  const asOf = Date.parse(now);
+  async function details(game, kind) {
+    let primary;
+    const coverage = result => result?.data?.flatMap(side => Object.values(side)).filter(value => value !== null).length ?? 0;
+    if (game.espnId) {
+      const url = `${espnSite}/${league.api}/summary?event=${game.espnId}`;
+      primary = await espn(kind + '.' + game.id,url,payload => espnSummary(payload,game,kind));
+      if (primary.data !== null && (kind === 'lineup' || coverage(primary) === 6)) {
+        return { value:primary.data, provenance:primary.provenance };
+      }
+    }
+    const pair = game.fotmobPath ? game : (await fotMatches()).data?.find(match => gamesKey(match) === gamesKey(game)
+      && Math.abs(Date.parse(match.start) - Date.parse(game.start)) <= 15*60000);
+    let backup;
+    if (pair?.fotmobPath) {
+      const url = 'https://www.fotmob.com' + pair.fotmobPath.split('#')[0];
+      backup = await request(league.id + '.' + kind + '.' + game.id,'FotMob',url,fotmobPage,
+        page => fotmobSummary(page,{...game,fotmobPath:pair.fotmobPath},kind));
+    }
+    const selected = coverage(backup) > coverage(primary) ? backup : primary;
+    return selected?.data ? { value:selected.data, provenance:selected.provenance } : null;
+  }
+  const knownSchedule = schedule.every(result => result.data !== null);
+  const games = await Promise.all(target.map(async game => {
+    const currentDay = day(game.start);
+    const old = recoverPregame(game,saved);
+    const capture = game.status === 'scheduled' && !old?.locked;
+    const untilStart = Date.parse(game.start) - asOf;
+    const lineupNeeded = !nba && currentDay === date && capture && untilStart <= 90*60000;
+    const statsNeeded = !nba && currentDay === date && game.status === 'final';
+    const [lineup,stats] = await Promise.all([
+      lineupNeeded ? details(game,'lineup') : null,
+      statsNeeded ? details(game,'stats') : null
+    ]);
+    const teams = [game.away,game.home];
+    const records = nba ? teams.map(team => {
+      const record = standings.data?.find(row => row.team.key === team.key);
+      return record ? { value:[record.wins,record.losses], provenance:standings.provenance } : null;
+    }) : null;
+    const prior = old?.sides;
+    const sides = nba && capture ? teams.map((team,index) => {
+      const injuryList = injuries.data?.[team.key] ?? injuries.data?.[team.sourceName];
+      return { record:records[index] ?? prior?.[index]?.record ?? null,
+        injuries:injuryList ? { value:injuryList, provenance:injuries.provenance } : prior?.[index]?.injuries ?? null };
+    }) : null;
+    const nbaDetails = nba ? {
+      currentRecords:records,
+      backToBack:teams.map((team,index) => {
+        const previousGames = events.filter(event => day(event.start) === shift(currentDay,-1) &&
+          [event.away.key,event.home.key].includes(team.key));
+        const played = previousGames.find(event => ['live','final'].includes(event.status));
+        if (played) return { value:true, provenance:played.provenance };
+        if (knownSchedule && previousGames.every(event => ['postponed','cancelled'].includes(event.status))) {
+          return { value:false, provenance:game.provenance };
+        }
+        return prior?.[index]?.backToBack?.value ? prior[index].backToBack : null;
+      }),
+    } : {};
+    return { ...game, ...nbaDetails,
+      pregame:freezePregame(game,old,{ lineup:lineup ? { ...lineup, firstAt:lineup.provenance.updatedAt } : null, sides }), stats };
+  }));
+  const scheduleSources = [...new Map(schedule.filter(result => result.data !== null)
+    .map(({provenance}) => [provenance.source,provenance])).values()];
+  return { id:league.id, name:league.name, sport:league.sport, games, next,
+    schedule:{ status:knownSchedule ? 'ok' : scheduleSources.length ? 'partial' : 'missing', sources:scheduleSources },
+    standings:standings.data === null ? null : { value:standings.data, provenance:standings.provenance } };
+}
+
+async function collectLottery(id, date, now, request, previous) {
+  const fetchSource = (name,url,decode,parse,options) => request('lottery.' + id,name,url,decode,parse,options);
+  let official;
+  if (id === 'daily539') {
+    const month = date.slice(0,7);
+    const lastMonth = shift(month + '-01',-1).slice(0,7);
+    const months = Number(date.slice(-2)) <= 7 ? [month,lastMonth] : [month];
+    official = Promise.all(months.map(value => fetchSource('台灣彩券',officialTaiwan(value),json,taiwanResults)));
+  } else if (id === 'marksix') {
+    official = Promise.all([fetchSource('香港賽馬會',hkjc,json,hkjcResults,hkQuery)]);
+  } else {
+    official = Promise.all([fetchSource('加州彩券',officialCalifornia,json,californiaResults)]);
+  }
+  const sources = [...await official];
+  for (const [name,url,parse] of sourcesLottery[id]) {
+    sources.push(await fetchSource(name,url,identity,parse));
+    const result = reconcile(id,sources.filter(row => row.data !== null),date,now,previous);
+    if (id !== 'fantasy5' && result.status === 'verified' && result.groups[0]?.provenance.source === sources[0].provenance.source) return result;
+  }
+  return reconcile(id,sources.filter(row => row.data !== null),date,now,previous);
+}
+
+function validate(today, report) {
+  const assert = (condition,message) => { if (!condition) throw new Error(message); };
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(today.date) && today.tomorrow === shift(today.date,1) &&
+    today.timeZone === 'Asia/Taipei' && Number.isFinite(Date.parse(today.generatedAt)), '台灣日期或更新時間無效');
+  assert(today.leagues.length === leagues.length && leagues.every(({id}) => today.leagues.some(row => row.id === id)),
+    '缺少聯賽輸出');
+  for (const league of today.leagues) {
+    const keys = new Set();
+    for (const game of league.games) {
+      const key = dateKey(game);
+      assert(!keys.has(key) && [today.date,today.tomorrow].includes(day(game.start)), '賽事重複或日期錯誤');
+      keys.add(key);
+      assert(game.away.name && game.home.name && game.provenance.url && ['scheduled','live','final','postponed','cancelled','unknown'].includes(game.status),
+        '賽事資料不完整');
+      assert(game.score === null || (game.score.length === 2 && game.score.every(n => Number.isInteger(n) && n >= 0)), '比分無效');
+    }
+  }
+  assert(today.lottery.length === 3 && Object.keys(lotteries).every(id => today.lottery.some(row => row.id === id)), '缺少彩球輸出');
+  for (const draw of today.lottery) {
+    assert(['missing','verified','pending','conflict'].includes(draw.status), '彩球狀態無效');
+    assert(draw.status === 'missing' ? !draw.groups.length : draw.taiwanDate <= today.date &&
+      draw.groups.length >= (draw.status === 'pending' ? 1 : 2), '彩球期別或核對來源無效');
+  }
+  assert(report.date === today.date && report.requests.length && report.requests.every(row =>
+    /^https:\/\//.test(row.url) && ['ok','failed','unavailable'].includes(row.status) && row.attempts.length), '來源報告不完整');
+}
+
+async function storeLottery(dataDir, lottery) {
+  for (const { recentDraws, ...row } of lottery.filter(draw => draw.status !== 'missing')) {
+    const year = row.localDate.slice(0,4);
+    const file = join(dataDir,'lottery',year + '.json');
+    const previous = await read(file);
+    const history = previous || { year, draws:[] };
+    if (history.year !== year || !Array.isArray(history.draws)) throw new Error('彩球歷史格式無效');
+    const exists = history.draws.some(old => old.id === row.id &&
+      (old.localDate === row.localDate || (old.period !== null && row.period === old.period)));
+    if (!exists) await writeChanged(file, { ...history, draws:[...history.draws,row] }, previous);
+  }
+}
+
+export async function build({ dataDir = directory, fetcher = fetch, now = new Date(), interval = 300 } = {}) {
+  const stamp = now.toISOString(), date = day(now);
+  const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
+    report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js') };
+  const [prior, priorDaily, priorReport, previousDay] = await Promise.all([
+    read(files.today),read(files.daily),read(files.report),read(join(dataDir,'daily',shift(date,-1) + '.json'))
+  ]);
+  const previousLottery = prior?.lottery ?? [];
+  const requests = [], request = requester(fetcher,stamp,requests,interval);
+  const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
+  const [sports, lottery] = await Promise.all([
+    Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? []))),
+    Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
+  ]);
+  const pregame = Object.fromEntries(sports.map(league => {
+    const prior = (saved[league.id] ?? []).filter(row => day(row.start) >= date);
+    const current = league.games.map(game => ({ id:game.id, start:game.start, teams:gamesKey(game), pregame:game.pregame }));
+    return [league.id, [...current, ...prior.filter(row => !current.some(game => game.id === row.id ||
+      (game.teams === row.teams && day(game.start) === day(row.start))))]];
+  }));
+  const today = { schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei', generatedAt:stamp, leagues:sports, lottery,
+    pregame, sources:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url))
+      .map(({attempts,error,count,...row}) => row) };
+  const report = { date, generatedAt:stamp, requests:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url)) };
+  validate(today,report);
+  const changed = await writeChanged(files.today,today,prior);
+  const published = changed ? today : prior;
+  await writeChanged(files.daily,published,priorDaily);
+  const expectedJs = jsText(published);
+  let previousJs;
+  try { previousJs = await readFile(files.js,'utf8'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (previousJs !== expectedJs) await atomic(files.js,expectedJs);
+  await storeLottery(dataDir,lottery);
+  await writeChanged(files.report,report,priorReport);
+  return { today,report,changed };
+}
+
+export async function verify(dataDir = directory) {
+  const today = await read(join(dataDir,'today.json'));
+  const report = await read(join(dataDir,'sources-report.json'));
+  validate(today,report);
+  const daily = await read(join(dataDir,'daily',today.date + '.json'));
+  if (!same(today,daily) || (await readFile(join(dataDir,'today.js'),'utf8')) !== jsText(today)) {
+    throw new Error('當日 JSON、每日封存或離線 JS 不一致');
+  }
+  const archives = await readdir(join(dataDir,'lottery')).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  for (const file of archives) {
+    const { year,draws } = await read(join(dataDir,'lottery',file));
+    const periods = new Set(), dates = new Set();
+    for (const draw of draws) {
+      const date = draw.id + '/' + draw.localDate;
+      const period = draw.id + '/' + draw.period;
+      if (file !== year + '.json' || !draw.localDate.startsWith(year) || dates.has(date) ||
+        (draw.period && periods.has(period))) throw new Error('彩球歷史日期或期號重複');
+      dates.add(date);
+      if (draw.period) periods.add(period);
+    }
+  }
+  return today;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--verify')) {
+    const today = await verify();
+    console.log(today.date + ' 輸出驗證通過');
+  } else {
+    const { today,report,changed } = await build();
+    console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
+  }
+}
