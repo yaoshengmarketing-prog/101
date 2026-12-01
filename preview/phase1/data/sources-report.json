@@ -372,7 +372,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 1,
       "attempts": [
         {
           "httpStatus": 200
@@ -390,23 +390,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "lottery.daily539",
-      "source": "樂透導航",
-      "url": "https://www.lottonavi.com/historical/dailycash/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -442,16 +425,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
