@@ -173,8 +173,21 @@ async function resolve(env) {
   }
 }
 
+// 2026-12-01 加：每個 15 分鐘時點另外派送預覽頁資料 workflow（preview-phase1-data.yml）。
+// 獨立 waitUntil、自己 try/catch，失敗只寫 console，不影響上面棒球／足球派送；不寫 D1、不用新密鑰。
+const PREVIEW_WF = "preview-phase1-data.yml";
+export async function dispatchPreview(env, caller = call) {
+  try {
+    if (!env.GH_TOKEN) throw new Error("GH_TOKEN 尚未設定");
+    const response = await caller(env, `/repos/${REPO}/actions/workflows/${PREVIEW_WF}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main" }) });
+    if (!response.ok) console.log(`preview dispatch HTTP ${response.status}：${(await response.text()).slice(0, 200)}`);
+    return response.status;
+  } catch (e) { console.log("preview dispatch 失敗：" + errText(e)); return null; }
+}
+
 export default {
   async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatchPreview(env));
     ctx.waitUntil((async () => {
       if (event.cron === BASEBALL_CRON) {
         try { await resolve(env); } catch (e) { console.log("resolve 失敗：" + errText(e)); } // 原棒球路徑不變

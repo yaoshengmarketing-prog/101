@@ -8,7 +8,6 @@
   const desktop = matchMedia('(min-width: 960px)');
   const time = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Taipei', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
   const weekday = new Intl.DateTimeFormat('zh-Hant-TW', { timeZone:'UTC', weekday:'narrow' });
-  const extraRuns = {2:[35],3:[5,35],12:[40,55],13:[35,50],14:[5]};
   const statuses = { live:'進行中', scheduled:'未開打', final:'已結束', postponed:'延期', cancelled:'取消', unknown:'尚未取得' };
   const rank = { live:0, scheduled:1, postponed:2, cancelled:2, unknown:2, final:3 };
   const checks = { verified:'已核對', pending:'待核對', conflict:'來源不一致', missing:'尚未取得' };
@@ -53,20 +52,11 @@
       leagues.every(league => scheduleFor(league).status === 'ok');
   };
 
-  function nextScheduled(at) {
-    const hour = new Date(Math.floor(at / 3600000) * 3600000);
-    const next = [23,...(extraRuns[hour.getUTCHours()] ?? [])].sort((a,b) => a-b)
-      .map(minute => +hour + minute * 60000).find(slot => slot > at);
-    if (next !== undefined) return next;
-    const upcoming = new Date(+hour + 3600000);
-    return +upcoming + Math.min(23,...(extraRuns[upcoming.getUTCHours()] ?? [])) * 60000;
-  }
-
   function freshness() {
-    const last = update ? update.lastSuccessAt : data.generatedAt;
+    const last = update?.lastSuccessAt;
     const at = Date.parse(last);
     const now = Date.now();
-    const stale = Number.isFinite(at) && (now - at > 2*3600000 || now > nextScheduled(at) + 3600000);
+    const stale = Number.isFinite(at) && now - at > 2*3600000;
     return `${Number.isFinite(at) ? monthDay(localDay(last)) + ' ' + hm(last) + ' 更新（台灣時間）' : '更新時間尚未取得'}
       ${stale ? '<span class="stale">資料可能過期</span>' : ''}`;
   }
@@ -511,7 +501,7 @@
           ['Lottery.net','https://www.lottery.net/california/fantasy-5/numbers'],
           ['LotteryUSA','https://www.lotteryusa.com/california/fantasy-5/']
         ];
-        renderDialog('資料來源', `<ul>${pages.map(([name,url]) =>
+        renderDialog('資料來源', `<p>每 15 分鐘檢查一次，有變動才更新。</p><ul>${pages.map(([name,url]) =>
           `<li><a href="${esc(url)}">${esc(name)}</a></li>`).join('')}</ul>`);
       }
     });
