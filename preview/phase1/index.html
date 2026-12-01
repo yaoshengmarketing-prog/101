@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>運彩 101｜每日賽事數據預覽</title>
   <meta name="robots" content="noindex">
-  <meta name="description" content="NBA、足球五大聯賽賽程、即時比分及彩球開獎總覽。">
+  <meta name="description" content="NBA、足球五大聯賽賽程、比分及彩球開獎總覽，每小時更新。">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/site.css">
   <script defer src="assets/app.js" data-feed="./data/today.json"></script>
@@ -38,6 +38,7 @@
         <section id="schedule" tabindex="-1" aria-live="polite"></section>
       </div>
       <div class="side-column">
+        <section class="panel latest-draws" id="latest-draws"></section>
         <section class="panel highlights" id="highlights" aria-labelledby="highlights-title"></section>
         <div id="recent-top" class="recent-top"></div>
         <section class="panel feature" id="feature"></section>
@@ -51,11 +52,11 @@
   <footer class="wrap footer">
     <div class="footer-links">
       <strong>運彩 101</strong>
-      <a href="/101/live/">棒球即時數據</a>
+      <a href="/101/live/">棒球數據（試營運）</a>
       <a href="/101/football/">足球數據</a>
       <button data-info="sources">資料來源</button>
     </div>
-    <p>數據僅供參考，本站不提供投注。</p>
+    <p>本站僅提供賽事與開獎資訊，不提供、不媒介任何投注。</p>
   </footer>
   <dialog id="dialog" aria-labelledby="dialog-title">
     <div class="dialog-head"><h2 id="dialog-title"></h2><form method="dialog"><button class="theme" aria-label="關閉">×</button></form></div>

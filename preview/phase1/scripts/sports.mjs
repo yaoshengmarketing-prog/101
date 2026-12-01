@@ -10,9 +10,18 @@ const nba = {
   MIA:'熱火', MIL:'公鹿', MIN:'灰狼', NO:'鵜鶘', NY:'尼克', OKC:'雷霆', ORL:'魔術', PHI:'76人',
   PHX:'太陽', POR:'拓荒者', SAC:'國王', SA:'馬刺', TOR:'暴龍', UTAH:'爵士', WSH:'巫師',
 };
+const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
 const nbaAliases = { BRK:'BKN', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', WAS:'WSH' };
+export function nbaConference(code) {
+  const key = nbaAliases[code] || code;
+  return Object.hasOwn(nba,key) ? eastTeams.has(key) ? 'east' : 'west' : null;
+}
 const footballAliases = {
   'deportivo la coruna':'deportivo', 'deportivo la coruña':'deportivo', 'deportivo coruna':'deportivo',
+  'deportivo alaves':'alaves', 'deportivo a coruna':'deportivo', roma:'as roma',
+  auxerre:'aj auxerre', 'le havre':'le havre ac', monaco:'as monaco', rennes:'stade rennais',
+  'paderborn':'sc paderborn 07', 'sc paderborn':'sc paderborn 07',
+  'hamburger sv':'hamburg sv', 'freiburg':'sc freiburg', 'augsburg':'fc augsburg',
   'le mans fc':'le mans', 'elversberg':'sv elversberg',
   'coventry city':'coventry city', 'wolverhampton wanderers':'wolverhampton wanderers',
   'brighton and hove albion':'brighton hove albion', 'brighton hove albion':'brighton hove albion',
@@ -39,7 +48,7 @@ export const day = value => new Date(new Date(value).getTime() + 8 * 3600000).to
 export const shift = (date, amount) => new Date(Date.parse(date) + amount * 86400000).toISOString().slice(0, 10);
 const compactDay = date => date.replaceAll('-', '');
 const finiteDate = value => value && Number.isFinite(Date.parse(value));
-const number = value => /^\d+(?:\.\d+)?%?$/.test(String(value ?? '')) ? parseFloat(value) : null;
+const number = value => /^[+-]?\d+(?:\.\d+)?%?$/.test(String(value ?? '')) ? parseFloat(value) : null;
 const plain = html => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&#(?:39|x27);|&apos;/gi, "'").trim();
 
 export function footballKey(name) {
@@ -49,15 +58,15 @@ export function footballKey(name) {
 
 function nbaTeam(code, name) {
   const key = nbaAliases[code] || code;
-  return { key, abbreviation:key, name:nba[key] || name, sourceName:name };
+  return { key, abbreviation:key, name:nba[key] || name, sourceName:name, ...(nba[key] ? {} : {unmapped:true}) };
 }
 
 function footballTeam(id, name, abbreviation) {
-  const known = id ? String(id) : Object.keys(teamNames).find(key => footballKey(teamNames[key].sourceName) === footballKey(name));
+  const known = teamNames[id] ? String(id) : Object.keys(teamNames).find(key => footballKey(teamNames[key].sourceName) === footballKey(name));
   const display = teamNames[known]?.zhTW || name;
   const alias = hongKongNames[known];
-  return { id:known ?? null, key:footballKey(teamNames[known]?.sourceName || name),
-    abbreviation:abbreviation || null, name:alias && alias !== display ? `${display}（${alias}）` : display };
+  return { id:id ? String(id) : known ?? null, key:footballKey(teamNames[known]?.sourceName || name),
+    abbreviation:abbreviation || null, ...(known ? {} : {unmapped:true}), name:alias && alias.replace(/\s/g, '') !== display.replace(/\s/g, '') ? `${display}（${alias}）` : display };
 }
 
 function makeGame(id, start, status, away, home, scores, extra = {}) {
@@ -80,12 +89,29 @@ export function espnGames(json, league) {
 }
 
 export function espnStandings(json, league) {
-  const collect = node => [...(node.standings?.entries ?? []), ...(node.children ?? []).flatMap(collect)];
-  const rows = collect(json).map(({ team, stats }) => {
+  const collect = (node, conference) => {
+    const group = /eastern|\beast\b/i.test(node.name) ? 'east' : /western|\bwest\b/i.test(node.name) ? 'west' : conference;
+    return [
+      ...(node.standings?.entries ?? []).map((entry, i) => ({ ...entry, conference:group, position:i+1 })),
+      ...(node.children ?? []).flatMap(child => collect(child,group))
+    ];
+  };
+  const rows = collect(json).map(({ team, stats, conference, position }) => {
     const values = Object.fromEntries(stats.map(stat => [stat.name, stat.value]));
-    return { team:league.sport === 'nba' ? nbaTeam(team.abbreviation, team.displayName || team.name)
-      : footballTeam(team.id, team.displayName, team.abbreviation), wins:number(values.wins), losses:number(values.losses),
-      rank:number(values.rank), played:number(values.gamesPlayed), points:number(values.points) };
+    const wins = number(values.wins), losses = number(values.losses);
+    if (league.sport === 'nba') {
+      const record = (...keys) => {
+        const value = stats.find(stat => keys.includes(stat.type) || keys.includes(stat.name))?.displayValue;
+        return /^\d+-\d+$/.test(value) ? value : null;
+      };
+      return { team:nbaTeam(team.abbreviation,team.displayName || team.name), wins, losses,
+        conference:conference ?? nbaConference(team.abbreviation), rank:number(values.playoffSeed || values.rank) ?? (conference ? position : null),
+        home:record('home','Home'), away:record('road','away','Road'), lastTen:record('lasttengames','Last Ten Games') };
+    }
+    return { team:footballTeam(team.id,team.displayName,team.abbreviation), wins, losses,
+      rank:number(values.rank) ?? position, played:number(values.gamesPlayed), draws:number(values.ties),
+      goalsFor:number(values.pointsFor), goalsAgainst:number(values.pointsAgainst),
+      difference:number(values.pointDifferential), points:number(values.points) };
   }).filter(row => league.sport === 'nba' ? row.wins !== null && row.losses !== null : row.points !== null);
   if (!rows.length) throw new Error('找不到有效戰績或積分');
   return rows;
@@ -132,8 +158,12 @@ export function fotmobGames(page) {
 export function fotmobStandings(page) {
   const rows = page.table?.[0]?.data?.table?.all;
   if (!rows?.length) throw new Error('找不到 FotMob 積分榜');
-  return rows.map(row => ({ team:footballTeam(null, row.name), rank:number(row.idx), played:number(row.played),
-    wins:number(row.wins), losses:number(row.losses), points:number(row.pts) }));
+  return rows.map(row => {
+    const [goalsFor,goalsAgainst] = String(row.scoresStr ?? '').split('-').map(value => number(value.trim()));
+    return { team:footballTeam(null,row.name), rank:number(row.idx), played:number(row.played),
+      wins:number(row.wins), draws:number(row.draws), losses:number(row.losses),
+      goalsFor:goalsFor ?? null, goalsAgainst:goalsAgainst ?? null, difference:number(row.goalConDiff), points:number(row.pts) };
+  });
 }
 
 export function fotmobSummary(page, game, kind) {
@@ -193,7 +223,10 @@ export function cbsStandings(html) {
     return wins === null || losses === null ? [] : [{ team:nbaTeam(team[1],team[2]), wins, losses }];
   });
   if (!rows.length) throw new Error('找不到 CBS 戰績');
-  return rows;
+  const ranked = ['east','west'].flatMap(conference => rows.filter(row => nbaConference(row.team.key) === conference)
+    .sort((a,b) => b.wins/(b.wins+b.losses || 1) - a.wins/(a.wins+a.losses || 1))
+    .map((row,i) => ({...row,conference,rank:i+1})));
+  return [...ranked,...rows.filter(row => row.team.unmapped)];
 }
 
 const injuryLabels = { Out:'缺陣', Doubtful:'出賽機率低', Questionable:'出賽待定', Probable:'可能出賽',

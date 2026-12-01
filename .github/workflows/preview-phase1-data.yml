@@ -4,6 +4,7 @@ on:
   schedule:
     # GitHub Actions uses UTC. Taipei is UTC+8 throughout the year.
     - cron: '23 * * * *'
+    - cron: '40,55 12 * * *'
     - cron: '35,50 13 * * *'
     - cron: '5 14 * * *'
     - cron: '35 2 * * *'
@@ -35,7 +36,7 @@ jobs:
         run: node preview/phase1/scripts/build-phase1.mjs
       - name: 驗證輸出
         run: node preview/phase1/scripts/build-phase1.mjs --verify
-      - name: 保存資料並重新發布
+      - name: 保存資料或更新狀態並重新發布
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

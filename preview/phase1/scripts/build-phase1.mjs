@@ -21,8 +21,19 @@ const identity = value => value;
 const gamesKey = game => [game.away.key, game.home.key].join('|');
 const dateKey = game => [day(game.start),gamesKey(game)].join('|');
 const timestampFields = new Set(['updatedAt','generatedAt','firstSeenAt','firstAt']);
-const comparable = value => JSON.stringify(value, (key, item) => timestampFields.has(key) ? undefined : item);
-const same = (a,b) => comparable(a) === comparable(b);
+const timeReplacer = (key,value) => timestampFields.has(key) ? undefined : value;
+const withoutTimes = value => JSON.parse(JSON.stringify(value,timeReplacer));
+const same = (a,b) => JSON.stringify(a,timeReplacer) === JSON.stringify(b,timeReplacer);
+const transportFields = new Set(['provenance','espnId','fotmobPath','abbreviation','sourceName']);
+const snapshotSignature = snapshot => JSON.stringify(snapshot,function (key,value) {
+  if (timestampFields.has(key) || transportFields.has(key)) return undefined;
+  if (key === 'id' && (this.start || this.key)) return undefined;
+  if (key === 'start') return Date.parse(value);
+  if (key === 'groups') {
+    return [...new Set(value.map(row => JSON.stringify([row.numbers,row.special])))].sort();
+  }
+  return value;
+});
 const jsText = value => 'window.__PHASE1__=' + JSON.stringify(value).replaceAll('<','\\u003c') + ';\n';
 const jsonText = value => JSON.stringify(value,null,2) + '\n';
 
@@ -81,7 +92,13 @@ function requester(fetcher, now, requests, interval) {
     let data = null, error = null;
     if (result.text === null) error = result.status ? 'HTTP ' + result.status : result.attempts.at(-1).error;
     else {
-      try { data = parse(decode(result.text)); }
+      try {
+        const payload = decode(result.text);
+        data = parse(payload);
+        const publication = payload?.datePublished ?? payload?.publishedAt;
+        if (typeof publication === 'string' && /T\d\d:\d\d.*(?:Z|[+-]\d\d:\d\d)$/.test(publication) &&
+            Number.isFinite(Date.parse(publication))) provenance.publishedAt = new Date(publication).toISOString();
+      }
       catch (failure) { error = String(failure.message).slice(0,180); }
     }
     const count = data === null ? 0 : Array.isArray(data) ? data.length : Object.keys(data).length;
@@ -122,7 +139,7 @@ function recoverPregame(game, saved) {
     (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
 }
 
-async function collectLeague(league, date, now, request, saved) {
+async function collectLeague(league, date, now, request, saved, previous) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
@@ -149,6 +166,13 @@ async function collectLeague(league, date, now, request, saved) {
   const [schedule, standings, injuries] = await Promise.all([schedules,standingsPromise,injuriesPromise]);
   const events = combine(schedule);
   const target = events.filter(game => [date,tomorrow].includes(day(game.start)));
+  if (schedule.some(result => result.data === null)) {
+    for (const game of previous?.games ?? []) {
+      if ([date,tomorrow].includes(day(game.start)) && !target.some(event => dateKey(event) === dateKey(game))) target.push(game);
+    }
+    target.sort((a,b) => a.start.localeCompare(b.start));
+  }
+  const table = standings.data === null ? previous?.standings ?? null : { value:standings.data, provenance:standings.provenance };
   let fotEvents;
   async function fotMatches() {
     fotEvents ??= fot('fixture-index',fotmobGames);
@@ -158,6 +182,8 @@ async function collectLeague(league, date, now, request, saved) {
   if (!target.some(game => day(game.start) === date)) {
     const nextEvent = target.find(game => game.status === 'scheduled')
       ?? (nba ? null : (await fotMatches()).data?.find(game => day(game.start) >= tomorrow && game.status === 'scheduled'));
+    if (!nextEvent && schedule.some(row => row.data === null) && previous?.next &&
+        day(previous.next.start) >= date) next = previous.next;
     if (nextEvent) next = { start:nextEvent.start, away:nextEvent.away, home:nextEvent.home, provenance:nextEvent.provenance || (await fotMatches()).provenance };
   }
   const asOf = Date.parse(now);
@@ -185,10 +211,11 @@ async function collectLeague(league, date, now, request, saved) {
   const knownSchedule = schedule.every(result => result.data !== null);
   const games = await Promise.all(target.map(async game => {
     const currentDay = day(game.start);
+    const previousGame = previous?.games.find(row => dateKey(row) === dateKey(game));
     const old = recoverPregame(game,saved);
     const capture = game.status === 'scheduled' && !old?.locked;
     const untilStart = Date.parse(game.start) - asOf;
-    const lineupNeeded = !nba && currentDay === date && capture && untilStart <= 90*60000;
+    const lineupNeeded = !nba && currentDay === date && capture && untilStart > 0 && untilStart <= 90*60000;
     const statsNeeded = !nba && currentDay === date && game.status === 'final';
     const [lineup,stats] = await Promise.all([
       lineupNeeded ? details(game,'lineup') : null,
@@ -196,8 +223,8 @@ async function collectLeague(league, date, now, request, saved) {
     ]);
     const teams = [game.away,game.home];
     const records = nba ? teams.map(team => {
-      const record = standings.data?.find(row => row.team.key === team.key);
-      return record ? { value:[record.wins,record.losses], provenance:standings.provenance } : null;
+      const record = table?.value.find(row => row.team.key === team.key);
+      return record ? { value:[record.wins,record.losses], provenance:table.provenance } : null;
     }) : null;
     const prior = old?.sides;
     const sides = nba && capture ? teams.map((team,index) => {
@@ -215,17 +242,18 @@ async function collectLeague(league, date, now, request, saved) {
         if (knownSchedule && previousGames.every(event => ['postponed','cancelled'].includes(event.status))) {
           return { value:false, provenance:game.provenance };
         }
-        return prior?.[index]?.backToBack?.value ? prior[index].backToBack : null;
+        return previousGame?.backToBack?.[index] ?? null;
       }),
     } : {};
     return { ...game, ...nbaDetails,
-      pregame:freezePregame(game,old,{ lineup:lineup ? { ...lineup, firstAt:lineup.provenance.updatedAt } : null, sides }), stats };
+      pregame:freezePregame(game,old,{ lineup:lineup ? { ...lineup, firstAt:lineup.provenance.updatedAt } : null, sides }),
+      stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null) };
   }));
   const scheduleSources = [...new Map(schedule.filter(result => result.data !== null)
     .map(({provenance}) => [provenance.source,provenance])).values()];
   return { id:league.id, name:league.name, sport:league.sport, games, next,
     schedule:{ status:knownSchedule ? 'ok' : scheduleSources.length ? 'partial' : 'missing', sources:scheduleSources },
-    standings:standings.data === null ? null : { value:standings.data, provenance:standings.provenance } };
+    standings:table };
 }
 
 async function collectLottery(id, date, now, request, previous) {
@@ -247,18 +275,29 @@ async function collectLottery(id, date, now, request, previous) {
     const result = reconcile(id,sources.filter(row => row.data !== null),date,now,previous);
     if (id !== 'fantasy5' && result.status === 'verified' && result.groups[0]?.provenance.source === sources[0].provenance.source) return result;
   }
-  return reconcile(id,sources.filter(row => row.data !== null),date,now,previous);
+  const result = reconcile(id,sources.filter(row => row.data !== null),date,now,previous);
+  if (previous?.localDate && (!result.localDate || previous.localDate > result.localDate)) return previous;
+  if (previous?.localDate === result.localDate && previous.status === 'verified' && result.status === 'pending' &&
+      same(result.groups[0]?.numbers, previous.groups[0]?.numbers) && result.groups[0]?.special === previous.groups[0]?.special) return previous;
+  return result;
 }
 
 function validate(today, report) {
   const assert = (condition,message) => { if (!condition) throw new Error(message); };
   assert(/^\d{4}-\d{2}-\d{2}$/.test(today.date) && today.tomorrow === shift(today.date,1) &&
-    today.timeZone === 'Asia/Taipei' && Number.isFinite(Date.parse(today.generatedAt)), '台灣日期或更新時間無效');
+    today.timeZone === 'Asia/Taipei', '台灣日期或更新時間無效');
   assert(today.leagues.length === leagues.length && leagues.every(({id}) => today.leagues.some(row => row.id === id)),
     '缺少聯賽輸出');
+  const teamName = team => assert(!team?.unmapped && /\p{Script=Han}/u.test(team?.name ?? '') &&
+    (!team.name.includes('萊比錦')) &&
+    (!team.name.includes('（') || team.name.split(/[（）]/).slice(0,2).map(word => word.replace(/\s/g,'')).every((word,i,words) => i === 0 || word !== words[0])),
+    '隊名未正確對照：' + (team?.name || team?.key || '缺少隊名'));
   for (const league of today.leagues) {
+    if (league.next) [league.next.away,league.next.home].forEach(teamName);
+    league.standings?.value.forEach(row => teamName(row.team));
     const keys = new Set();
     for (const game of league.games) {
+      [game.away,game.home].forEach(teamName);
       const key = dateKey(game);
       assert(!keys.has(key) && [today.date,today.tomorrow].includes(day(game.start)), '賽事重複或日期錯誤');
       keys.add(key);
@@ -286,22 +325,22 @@ async function storeLottery(dataDir, lottery) {
     if (history.year !== year || !Array.isArray(history.draws)) throw new Error('彩球歷史格式無效');
     const exists = history.draws.some(old => old.id === row.id &&
       (old.localDate === row.localDate || (old.period !== null && row.period === old.period)));
-    if (!exists) await writeChanged(file, { ...history, draws:[...history.draws,row] }, previous);
+    if (!exists) await writeChanged(file, { ...history, draws:[...history.draws,withoutTimes(row)] }, previous);
   }
 }
 
 export async function build({ dataDir = directory, fetcher = fetch, now = new Date(), interval = 300 } = {}) {
   const stamp = now.toISOString(), date = day(now);
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
-    report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js') };
-  const [prior, priorDaily, priorReport, previousDay] = await Promise.all([
-    read(files.today),read(files.daily),read(files.report),read(join(dataDir,'daily',shift(date,-1) + '.json'))
+    report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json') };
+  const [prior, priorDaily, priorReport, previousDay, priorStatus] = await Promise.all([
+    read(files.today),read(files.daily),read(files.report),read(join(dataDir,'daily',shift(date,-1) + '.json')),read(files.status)
   ]);
   const previousLottery = prior?.lottery ?? [];
   const requests = [], request = requester(fetcher,stamp,requests,interval);
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
   const [sports, lottery] = await Promise.all([
-    Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? []))),
+    Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? [],prior?.leagues.find(row => row.id === league.id)))),
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
   ]);
   const pregame = Object.fromEntries(sports.map(league => {
@@ -310,13 +349,44 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     return [league.id, [...current, ...prior.filter(row => !current.some(game => game.id === row.id ||
       (game.teams === row.teams && day(game.start) === day(row.start))))]];
   }));
-  const today = { schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei', generatedAt:stamp, leagues:sports, lottery,
-    pregame, sources:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url))
-      .map(({attempts,error,count,...row}) => row) };
   const report = { date, generatedAt:stamp, requests:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url)) };
+  const today = withoutTimes({ schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei',
+    leagues:sports.map(({schedule,...league}) => league), lottery, pregame });
   validate(today,report);
-  const changed = await writeChanged(files.today,today,prior);
+  const changed = snapshotSignature(today) !== snapshotSignature(prior);
   const published = changed ? today : prior;
+  const schedule = Object.fromEntries(sports.map(league => [league.id,withoutTimes(league.schedule)]));
+  const times = {}, publishedTimes = {};
+  const observations = new Map(report.requests.filter(row => row.status === 'ok').map(row => [row.url,row]));
+  const visit = value => {
+    if (!value || typeof value !== 'object') return;
+    if (value.source && value.url) {
+      const {url,updatedAt} = value;
+      const observation = observations.get(url);
+      times[url] = observation?.updatedAt ?? priorStatus?.sources?.[url] ?? updatedAt ?? times[url] ?? null;
+      const release = observation ? observation.publishedAt : priorStatus?.published?.[url] ?? value.publishedAt;
+      if (release) publishedTimes[url] = release;
+    }
+    Object.values(value).forEach(visit);
+  };
+  visit({sports,lottery});
+  visit({published,schedule});
+  const lineups = report.requests.filter(row => row.item.includes('.lineup.'));
+  const lineupFailures = [...new Set(lineups.filter(row => row.status === 'failed' &&
+    !lineups.some(other => other.item === row.item && other.status !== 'failed'))
+    .map(row => row.item.split('.lineup.')[1]))];
+  const complete = sports.every(league => league.schedule.status === 'ok') &&
+    lottery.every(draw => report.requests.some(row => row.item === 'lottery.' + draw.id && row.status === 'ok' && row.count > 0));
+  const status = { date, attemptedAt:stamp, complete, lastSuccessAt:complete ?
+    report.requests.reduce((latest,row) => row.status === 'ok' && row.updatedAt > latest ? row.updatedAt : latest,stamp) :
+    priorStatus ? priorStatus.lastSuccessAt : prior?.generatedAt ?? null,
+    schedule, sources:times, published:publishedTimes, lineupFailures,
+    outcomes:report.requests.map(({item,source,status,updatedAt}) => [item,source,status,updatedAt]),
+    firstSeen: Object.fromEntries(lottery.filter(draw => draw.localDate).map(draw => {
+      const key = draw.id + '/' + draw.localDate;
+      return [key,priorStatus?.firstSeen?.[key] ?? draw.firstSeenAt ?? stamp];
+    })) };
+  if (changed) await atomic(files.today,jsonText(today));
   await writeChanged(files.daily,published,priorDaily);
   const expectedJs = jsText(published);
   let previousJs;
@@ -325,6 +395,7 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
   if (previousJs !== expectedJs) await atomic(files.js,expectedJs);
   await storeLottery(dataDir,lottery);
   await writeChanged(files.report,report,priorReport);
+  await atomic(files.status,JSON.stringify(status) + '\n');
   return { today,report,changed };
 }
 
@@ -332,6 +403,9 @@ export async function verify(dataDir = directory) {
   const today = await read(join(dataDir,'today.json'));
   const report = await read(join(dataDir,'sources-report.json'));
   validate(today,report);
+  const status = await read(join(dataDir,'status.json'));
+  if (!status || status.date !== today.date || !Number.isFinite(Date.parse(status.attemptedAt)) ||
+      status.lastSuccessAt !== null && !Number.isFinite(Date.parse(status.lastSuccessAt))) throw new Error('更新狀態無效');
   const daily = await read(join(dataDir,'daily',today.date + '.json'));
   if (!same(today,daily) || (await readFile(join(dataDir,'today.js'),'utf8')) !== jsText(today)) {
     throw new Error('當日 JSON、每日封存或離線 JS 不一致');
@@ -357,10 +431,10 @@ export async function verify(dataDir = directory) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--verify')) {
-    const today = await verify();
+    const today = await verify(process.env.PHASE1_DATA_DIR || directory);
     console.log(today.date + ' 輸出驗證通過');
   } else {
-    const { today,report,changed } = await build();
+    const { today,report,changed } = await build({dataDir:process.env.PHASE1_DATA_DIR || directory});
     console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
   }
 }
