@@ -1,5 +1,10 @@
 # live-data-trigger（Cloudflare 外部觸發）
 
+
+## 2026-12-01 加派預覽頁資料
+
+每個 15 分鐘時點（兩條既有 cron 都算），Worker 另外用既有 `GH_TOKEN` 對 `preview-phase1-data.yml`（main）送 workflow_dispatch。這段放在獨立的 `ctx.waitUntil(dispatchPreview(env))`，自己 try/catch，失敗只寫 console，不寫 D1、不影響棒球／足球派送與回查；cron、綁定、密鑰都沒有改。測試：`node --test cloudflare/live-data-trigger/test-preview-dispatch.mjs`。回滾：Cloudflare 部署改回版本 `59bc9abd-1ec1-4936-96b9-d50234d677cc`（2026-11-10 的上一版）。
+
 ## 2026-11-05 五聯賽接入
 
 足球分支現讀 `football/scripts/football-leagues.mjs` 的五聯賽集合（英超、西甲、義甲、德甲、法甲）。每次 15 分鐘時點對五聯賽當日與次日賽程做輕量查詢，同時到期的 `league:id:windowMinutes` 目標以 `trigger_matches_json` 合併派送一次 `football-data.yml`。D1 `football_triggers.match_ids` 保存帶聯賽前綴的目標 ID，公開 `football/data/manifest.json`、各聯賽狀態與單場 JSON 可對照 run ID、同批資料時間及賽事 ID。單一聯賽輕量查詢失敗會留 `check_failure`，其餘成功聯賽仍可派送；既有棒球 Cron、D1 與 `GH_TOKEN` 繫結不變。

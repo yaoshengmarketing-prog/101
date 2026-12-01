@@ -3,6 +3,7 @@ import { readFile, writeFile, rename, mkdir, readdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, referenceGames,
   espnGames, espnStandings, espnInjuries, espnSummary, cbsStandings, cbsInjuries,
   fotmobPage, fotmobGames, fotmobStandings, fotmobSummary } from './sports.mjs';
@@ -24,6 +25,8 @@ const timestampFields = new Set(['updatedAt','generatedAt','firstSeenAt','firstA
 const timeReplacer = (key,value) => timestampFields.has(key) ? undefined : value;
 const withoutTimes = value => JSON.parse(JSON.stringify(value,timeReplacer));
 const same = (a,b) => JSON.stringify(a,timeReplacer) === JSON.stringify(b,timeReplacer);
+const reportContent = report => json(JSON.stringify(report,(key,value) =>
+  key === 'publishedAt' ? undefined : timeReplacer(key,value)));
 const transportFields = new Set(['provenance','espnId','fotmobPath','abbreviation','sourceName']);
 const snapshotSignature = snapshot => JSON.stringify(snapshot,function (key,value) {
   if (timestampFields.has(key) || transportFields.has(key)) return undefined;
@@ -394,9 +397,47 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   if (previousJs !== expectedJs) await atomic(files.js,expectedJs);
   await storeLottery(dataDir,lottery);
-  await writeChanged(files.report,report,priorReport);
+  if (!isDeepStrictEqual(reportContent(report),reportContent(priorReport))) {
+    await atomic(files.report,jsonText(reportContent(report)));
+  }
   await atomic(files.status,JSON.stringify(status) + '\n');
   return { today,report,changed };
+}
+
+async function listFiles(dir) {
+  try { return await readdir(dir); }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+}
+
+async function readBytes(file) {
+  try { return await readFile(file); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+
+export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
+  if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
+  const files = ['today.json','today.js','sources-report.json'];
+  for (const subdir of ['daily','lottery']) {
+    const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
+    for (const name of new Set(names.flat())) {
+      if (name.endsWith('.json')) files.push(join(subdir,name));
+    }
+  }
+  // 只有來源紀錄變（例如某來源 200／403 來回跳）不算賽事資料變動：等心跳時才連同資料一起提交，避免每 15 分鐘發布一次。
+  let reportChanged = false;
+  for (const file of files) {
+    const [before,after] = await Promise.all([baselineDir,dataDir].map(dir => readBytes(join(dir,file))));
+    if (before ? !after || !before.equals(after) : after) {
+      if (file === 'sources-report.json') { reportChanged = true; continue; }
+      return 'full';
+    }
+  }
+  const [before,after] = await Promise.all([baselineDir,dataDir].map(dir => read(join(dir,'status.json'))));
+  const last = Date.parse(before?.lastSuccessAt);
+  const latest = Date.parse(after?.lastSuccessAt);
+  if (Number.isFinite(latest) &&
+      (!Number.isFinite(last) || (latest > last && now - last >= 55*60000))) return reportChanged ? 'full' : 'heartbeat';
+  return 'none';
 }
 
 export async function verify(dataDir = directory) {
@@ -430,11 +471,14 @@ export async function verify(dataDir = directory) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const dataDir = process.env.PHASE1_DATA_DIR || directory;
   if (process.argv.includes('--verify')) {
-    const today = await verify(process.env.PHASE1_DATA_DIR || directory);
+    const today = await verify(dataDir);
     console.log(today.date + ' 輸出驗證通過');
+  } else if (process.argv.includes('--commit-plan')) {
+    console.log(await commitPlan({dataDir,baselineDir:process.env.PHASE1_BASELINE_DIR}));
   } else {
-    const { today,report,changed } = await build({dataDir:process.env.PHASE1_DATA_DIR || directory});
+    const { today,report,changed } = await build({dataDir});
     console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
   }
 }

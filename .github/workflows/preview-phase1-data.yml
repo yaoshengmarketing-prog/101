@@ -32,16 +32,31 @@ jobs:
           node-version: 24
       - name: 離線測試
         run: node --test preview/phase1/scripts/test-*.mjs
-      - name: 抓取公開資料
-        run: node preview/phase1/scripts/build-phase1.mjs
-      - name: 驗證輸出
-        run: node preview/phase1/scripts/build-phase1.mjs --verify
-      - name: 保存資料或更新狀態並重新發布
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: 抓取公開資料並判斷是否提交
+        id: plan
         shell: bash
         run: |
-          git add -- preview/phase1/data
+          export PHASE1_BASELINE_DIR="$RUNNER_TEMP/phase1-baseline"
+          cp -a preview/phase1/data "$PHASE1_BASELINE_DIR"
+          node preview/phase1/scripts/build-phase1.mjs
+          plan=$(node preview/phase1/scripts/build-phase1.mjs --commit-plan)
+          echo "plan=$plan" >> "$GITHUB_OUTPUT"
+      - name: 驗證輸出
+        if: steps.plan.outputs.plan != 'none'
+        run: node preview/phase1/scripts/build-phase1.mjs --verify
+      - name: 保存資料或更新狀態並重新發布
+        if: steps.plan.outputs.plan != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_PLAN: ${{ steps.plan.outputs.plan }}
+        shell: bash
+        run: |
+          status_file=preview/phase1/data/status.json
+          case "$COMMIT_PLAN" in
+            full) git add -- preview/phase1/data ;;
+            heartbeat) git add -- "$status_file" ;;
+            *) exit 1 ;;
+          esac
           if git diff --cached --quiet; then
             exit 0
           fi
@@ -49,13 +64,28 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Update Phase 1 preview data"
           for attempt in 1 2 3 4; do
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+              exit 0
+            fi
             if git push origin HEAD:main; then
               gh workflow run site-pages.yml --ref main
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then
               sleep "$((attempt * 2))"
-              git pull --rebase origin main
+              if ! git pull --rebase origin main; then
+                conflicts=$(git diff --name-only --diff-filter=U)
+                if [ "$conflicts" != "$status_file" ]; then
+                  exit 1
+                fi
+                # During rebase, REBASE_HEAD is this run's commit.
+                git restore --source=REBASE_HEAD --staged --worktree -- "$status_file"
+                if git diff --cached --quiet; then
+                  git rebase --skip
+                else
+                  GIT_EDITOR=true git rebase --continue
+                fi
+              fi
             fi
           done
           exit 1

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { day, leagues, espnGames, espnStandings, espnSummary, fotmobGames, fotmobStandings, referenceGames } from './sports.mjs';
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
-import { build, freezePregame, verify } from './build-phase1.mjs';
+import { build, commitPlan, freezePregame, verify } from './build-phase1.mjs';
 
 const nba = leagues[0];
 const soccer = leagues[1];
@@ -37,15 +37,13 @@ async function renderCard(snapshot, status, clock, search = '') {
   return root.innerHTML;
 }
 
-test('圖卡過期警示保留排程寬限，且嚴格比較時間門檻', async () => {
+test('圖卡在最後成功更新超過兩小時才顯示過期警示', async () => {
   const date = '2026-12-01';
   const status = {date,lastSuccessAt:date + 'T10:20:00Z'};
   const snapshot = {schema:1,date,tomorrow:'2026-12-02',leagues:[],lottery:[]};
   for (const [time,stale] of [
-    ['10:35:00',false],
-    ['11:19:00',false],
-    ['11:23:00',false],
-    ['11:23:01',true],
+    ['12:19:00',false],
+    ['12:20:00',false],
     ['12:21:00',true]
   ]) {
     const html = await renderCard(snapshot,status,date + 'T' + time + 'Z');
@@ -335,8 +333,9 @@ test('未對照的備援隊名讓抓取輸出驗證失敗', async () => {
 test('成功批次只有取得時間變動時，四類大檔和詳細來源報告的位元組、mtime 都相同', async () => {
   const dataDir = await mkdtemp(join(tmpdir(),'phase1-timestamps-'));
   try {
+    let datePublished = now;
     const fetcher = async url => {
-      if (url.includes('/scoreboard?')) return Response.json({events:[]});
+      if (url.includes('/scoreboard?')) return Response.json({events:[],datePublished});
       if (url.includes('Daily539Result')) return Response.json({rtCode:0,content:{daily539Res:[{
         period:115000289,lotteryDate:'2026-11-30',drawNumberSize:[1,2,3,4,5]
       }]}});
@@ -355,10 +354,19 @@ test('成功批次只有取得時間變動時，四類大檔和詳細來源報�
       return [await readFile(path),(await stat(path)).mtimeMs];
     }));
     await build({...options,now:new Date(now)});
+    const reportPath = join(dataDir,'sources-report.json');
+    const oldReport = JSON.parse(await readFile(reportPath,'utf8'));
+    oldReport.generatedAt = now;
+    for (const row of oldReport.requests) {
+      row.updatedAt = now;
+      if (row.url.includes('/scoreboard?')) row.publishedAt = now;
+    }
+    await writeFile(reportPath,JSON.stringify(oldReport));
     const before = await snapshot();
     const statusPath = join(dataDir,'status.json');
     const firstStatus = JSON.parse(await readFile(statusPath,'utf8'));
     assert.equal(firstStatus.complete,true);
+    datePublished = '2026-12-01T06:00:00Z';
     const result = await build({...options,now:new Date('2026-12-01T06:00:00Z')});
     const secondStatus = JSON.parse(await readFile(statusPath,'utf8'));
     assert.equal(result.changed,false);
@@ -368,5 +376,38 @@ test('成功批次只有取得時間變動時，四類大檔和詳細來源報�
     await verify(dataDir);
   } finally {
     await rm(dataDir,{recursive:true,force:true});
+  }
+});
+
+test('提交計畫比較主分支快照，僅在成功時間推進且達 55 分鐘時提交心跳', async () => {
+  const temp = await mkdtemp(join(tmpdir(),'phase1-plan-'));
+  try {
+    const baselineDir = join(temp,'main');
+    const dataDir = join(temp,'candidate');
+    await cp(new URL('../data/',import.meta.url),baselineDir,{recursive:true});
+    await cp(baselineDir,dataDir,{recursive:true});
+    const status = (dir,lastSuccessAt,attemptedAt) =>
+      writeFile(join(dir,'status.json'),JSON.stringify({lastSuccessAt,attemptedAt}));
+    await status(baselineDir,now,now);
+    const recent = '2026-12-01T05:54:59Z';
+    const due = '2026-12-01T05:55:00Z';
+    const plan = time => commitPlan({dataDir,baselineDir,now:new Date(time)});
+    await status(dataDir,recent,recent);
+    assert.equal(await plan(recent),'none');
+    await status(dataDir,due,due);
+    assert.equal(await plan(due),'heartbeat');
+    await status(dataDir,now,due);
+    assert.equal(await plan(due),'none');
+    await writeFile(join(dataDir,'sources-report.json'),'{}');
+    // 只有來源紀錄變：未到心跳不提交，到心跳時連同資料全部提交。
+    await status(dataDir,recent,recent);
+    assert.equal(await plan(recent),'none');
+    await status(dataDir,due,due);
+    assert.equal(await plan(due),'full');
+    await writeFile(join(dataDir,'today.js'),'changed');
+    await status(dataDir,recent,recent);
+    assert.equal(await plan(recent),'full');
+  } finally {
+    await rm(temp,{recursive:true,force:true});
   }
 });
