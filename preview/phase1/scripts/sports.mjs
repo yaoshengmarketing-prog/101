@@ -1,15 +1,9 @@
 import { LEAGUES } from '../../../football/scripts/football-leagues.mjs';
-import { TEAM_NAMES as existingNames } from '../../../football/scripts/football-team-names.mjs';
+import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team-names.mjs';
+import { hongKongNames } from './football-names.mjs';
+import catalog from '../data/team-names.json' with { type: 'json' };
 
-import { additionalTeamNames, hongKongNames } from './football-names.mjs';
-
-const teamNames = { ...existingNames, ...additionalTeamNames };
-const nba = {
-  ATL:'老鷹', BOS:'塞爾提克', BKN:'籃網', CHA:'黃蜂', CHI:'公牛', CLE:'騎士', DAL:'獨行俠',
-  DEN:'金塊', DET:'活塞', GS:'勇士', HOU:'火箭', IND:'溜馬', LAC:'快艇', LAL:'湖人', MEM:'灰熊',
-  MIA:'熱火', MIL:'公鹿', MIN:'灰狼', NO:'鵜鶘', NY:'尼克', OKC:'雷霆', ORL:'魔術', PHI:'76人',
-  PHX:'太陽', POR:'拓荒者', SAC:'國王', SA:'馬刺', TOR:'暴龍', UTAH:'爵士', WSH:'巫師',
-};
+const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
 const nbaAliases = { BRK:'BKN', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', WAS:'WSH' };
 export function nbaConference(code) {
