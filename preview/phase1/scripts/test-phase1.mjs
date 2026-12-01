@@ -57,7 +57,7 @@ test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async ()
     schema:1,date:'2026-12-01',tomorrow:'2026-12-02',lottery:[],
     leagues:[{id:'eng.1',sport:'football',name:'英超',games:Array.from({length:9},(_,id) => ({
       id,start:'2026-12-02T00:00:00Z',status:'scheduled',pregame:{},
-      away:{name:'伊普斯維奇（葉士域治）'},home:{name:'考文垂'}
+      away:{name:'伊普斯維奇（葉士域治）'},home:{name:'科芬特里城（高雲地利）'}
     }))}]
   };
   const first = await renderCard(snapshot,null,now);
@@ -99,6 +99,22 @@ test('足球隊名依球隊 ID 顯示台灣用語與不同的港譯', () => {
   const [game] = espnGames({events:[event]},soccer);
   assert.equal(game.away.name,'拉齊歐（拉素）');
   assert.equal(game.home.name,'萊切');
+});
+
+test('核定隊名以台灣運彩票面為準，港譯不同時加括號', () => {
+  const named = (id, displayName) => {
+    const event = fixtureEvent('42','2026-12-01T00:00:00Z');
+    event.competitions[0].competitors[0].team = { id, displayName };
+    return espnGames({events:[event]},soccer)[0].home.name;
+  };
+  assert.equal(named('359','Arsenal'),'兵工廠（阿仙奴）');
+  assert.equal(named('361','Newcastle United'),'紐卡索聯（紐卡素）');
+  assert.equal(named('388','Coventry City'),'科芬特里城（高雲地利）');
+  assert.equal(named('2922','Getafe'),'赫塔菲（基達菲）');
+  assert.equal(named('3751','Elche'),'艾爾切');
+  assert.equal(named('10388','SV Elversberg'),'艾佛斯堡（艾華斯堡）');
+  assert.equal(named('598','1. FC Union Berlin'),'柏林聯');
+  assert.equal(named('11420','RB Leipzig'),'RB萊比錫');
 });
 
 test('Basketball Reference 美東冬令時間轉台灣，讀取已結束比分', () => {
