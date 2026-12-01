@@ -355,13 +355,16 @@
       "item": "lottery.daily539",
       "source": "台灣彩券",
       "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period=&month=2026-11&pageNum=1&pageSize=5",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -369,13 +372,16 @@
       "item": "lottery.daily539",
       "source": "台灣彩券",
       "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period=&month=2026-12&pageNum=1&pageSize=5",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 1,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -390,6 +396,23 @@
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "lottery.daily539",
+      "source": "樂透導航",
+      "url": "https://www.lottonavi.com/historical/dailycash/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -425,13 +448,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
