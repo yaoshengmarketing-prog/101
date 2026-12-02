@@ -1,7 +1,10 @@
 (() => {
   'use strict';
 
-  const feed = new URL(document.currentScript.dataset.feed, location.href);
+  // 用 htmlpreview.github.io 預覽分支時，資料改從 GitHub 原始檔讀取（正式網站不受影響）。
+  const preview = location.hostname === 'htmlpreview.github.io' && /^\?https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//.test(location.search);
+  const base = preview ? location.search.slice(1).replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/') : location.href;
+  const feed = new URL(document.currentScript.dataset.feed, base);
   const params = new URLSearchParams(location.search);
   const get = id => document.getElementById(id);
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -359,7 +362,8 @@
   function cardUrl(focus) {
     const query = new URLSearchParams({ theme:document.documentElement.dataset.theme });
     if (focus !== 'daily') query.set('focus',focus);
-    return new URL('../card/daily-card.html?' + query, feed).href;
+    const card = new URL('../card/daily-card.html?' + query, feed).href;
+    return preview ? 'https://htmlpreview.github.io/?' + card.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\//,'https://github.com/$1/blob/') : card;
   }
 
   function renderDialog(title,html) {
