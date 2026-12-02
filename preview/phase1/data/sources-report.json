@@ -122,7 +122,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1497,
+      "count": 1496,
       "attempts": [
         {
           "httpStatus": 200
@@ -136,7 +136,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 523,
+      "count": 528,
       "attempts": [
         {
           "httpStatus": 200
@@ -689,12 +689,15 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 200,
-      "error": "找不到有效開獎紀錄",
+      "httpStatus": 403,
+      "error": "HTTP 403",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -702,13 +705,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -789,7 +795,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1433,
+      "count": 1432,
       "attempts": [
         {
           "httpStatus": 200
