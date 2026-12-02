@@ -14,7 +14,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -280,8 +281,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.lineup.401878750",
@@ -346,7 +346,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1774,
+      "count": 2043,
       "attempts": [
         {
           "httpStatus": 200
@@ -360,21 +360,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 847,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.odds.taiwan.401878749",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-04/jbot-ftb-2026-12-04-1065",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
+      "count": 980,
       "attempts": [
         {
           "httpStatus": 200
@@ -627,7 +613,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1448,
+      "count": 1470,
       "attempts": [
         {
           "httpStatus": 200
@@ -641,7 +627,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 567,
+      "count": 553,
       "attempts": [
         {
           "httpStatus": 200
@@ -1025,13 +1011,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1417,20 +1406,6 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=20",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "odds.taiwan.list.football",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=40",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
