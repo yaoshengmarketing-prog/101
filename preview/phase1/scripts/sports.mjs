@@ -121,11 +121,19 @@ function officialLineup(starters, formations, includeFormations) {
   return { starters, formations:formations.map(value => /^\d(?:-\d)+$/.test(value ?? '') ? value : null) };
 }
 
-export function espnSummary(json, game, kind, { includeFormations = false } = {}) {
+export function espnSummary(json, game, kind, { includeFormations = false, nbaLineup = false } = {}) {
   const header = json?.header?.competitions?.[0];
   if (String(json?.header?.id) !== game.espnId) throw new Error('ESPN 單場 ID 不符');
   const sides = [game.away, game.home];
   if (kind === 'lineup') {
+    if (nbaLineup) {
+      const starters = sides.map(team => {
+        const players = json.boxscore?.players?.find(row => nbaTeam(row.team?.abbreviation).key === team.key);
+        return (players?.statistics?.[0]?.athletes ?? [])
+          .filter(player => player.starter === true).map(player => player.athlete?.displayName).filter(Boolean);
+      });
+      return starters.every(list => list.length === 5) ? { starters } : null;
+    }
     const rosters = sides.map(team => json.rosters?.find(row => String(row.team?.id) === team.id));
     const starters = rosters.map(row => (row?.roster ?? [])
       .filter(player => player.starter === true).map(player => player.athlete?.displayName).filter(Boolean));
@@ -241,7 +249,7 @@ const injury = (name, status) => ({ name, status:injuryLabels[status] || status 
 // ESPN 的狀態欄有時寫 Out，但自己的說明文字寫 questionable／probable／doubtful（例如 Cade Cunningham）。
 // 只有退回 ESPN 時才會用到；這種不一致標成「待確認」，不直接當缺陣。
 const conflictingComment = /\b(?:questionable|probable|doubtful)\b/i;
-export const byInjuryName = (a, b) => a.name.localeCompare(b.name,'en') || String(a.status).localeCompare(String(b.status));
+export const byInjuryName = (a, b) => a.name.localeCompare(b.name,'zh-Hant-TW') || String(a.status).localeCompare(String(b.status));
 export function espnInjuries(json) {
   if (!Array.isArray(json?.injuries)) throw new Error('找不到 ESPN 傷兵列表');
   return Object.fromEntries(json.injuries.map(row => [row.displayName, (row.injuries ?? [])

@@ -523,7 +523,16 @@ async function injuryBuild(officialAvailable) {
   try {
     const fetcher = async url => {
       if (url.includes('/nba/scoreboard?')) {
-        return Response.json({events:url.endsWith('20261201') ? [fixtureEvent('3','2026-12-02T00:00:00Z')] : []});
+        return Response.json({events:url.endsWith('20261201') ? [fixtureEvent('3',officialAvailable ? '2026-12-02T00:00:00Z' : '2026-12-01T05:30:00Z')] : []});
+      }
+      if (url.endsWith('/nba/summary?event=3')) {
+        const lineup = (abbreviation,names) => ({ team:{abbreviation}, statistics:[{
+          athletes:names.map(displayName => ({ starter:true,athlete:{displayName} }))
+        }] });
+        return Response.json({ header:{id:'3'}, boxscore:{ players:[
+          lineup('BOS',['Jaylen Brown','Derrick White','James Harden','Zach Edey','Yang Hansen']),
+          lineup('ATL',['Trae Young','Dyson Daniels','Jaylin Williams','Jalen Williams','Cason Wallace'])
+        ] } });
       }
       if (url.endsWith('/nba/standings')) {
         const stats = [{name:'wins',value:8},{name:'losses',value:4}];
@@ -554,8 +563,8 @@ async function injuryBuild(officialAvailable) {
 test('NBA 傷兵：官方報告為主，兩者不一致以官方為準', async () => {
   const { scheduled, report } = await injuryBuild(true);
   const [away,home] = scheduled.pregame.sides;
-  assert.deepEqual(away.injuries.value,[{name:'Nickeil Alexander-Walker',status:'缺陣'},{name:'Trae Young',status:'出賽待定'}]);
-  assert.deepEqual(home.injuries.value,[{name:'Derrick White',status:'缺陣'}]);
+  assert.deepEqual(away.injuries.value,[{name:'亞歷山大-華克',status:'缺陣'},{name:'楊恩',status:'出賽待定'}]);
+  assert.deepEqual(home.injuries.value,[{name:'德瑞克·懷特',status:'缺陣'}]);
   assert.equal(away.injuries.provenance.source,'NBA 官方傷兵報告');
   assert.match(away.injuries.provenance.url,/Injury-Report_2026-11-30_11_45PM\.pdf$/);
   const row = report.requests.find(item => item.item === 'nba.injuries.official');
@@ -566,8 +575,12 @@ test('NBA 傷兵：官方報告為主，兩者不一致以官方為準', async (
 test('NBA 傷兵：官方抓不到時退回 ESPN，Out 但說明寫 questionable 的標待確認', async () => {
   const { scheduled, report } = await injuryBuild(false);
   const [away,home] = scheduled.pregame.sides;
-  assert.deepEqual(away.injuries.value,[{name:'Dyson Daniels',status:'缺陣'},{name:'Trae Young',status:'待確認'}]);
-  assert.deepEqual(home.injuries.value,[{name:'Jaylen Brown',status:'缺陣'}]);
+  assert.deepEqual(away.injuries.value,[{name:'丹尼爾斯',status:'缺陣'},{name:'楊恩',status:'待確認'}]);
+  assert.deepEqual(home.injuries.value,[{name:'傑倫·布朗',status:'缺陣'}]);
+  assert.deepEqual(scheduled.pregame.lineup.value,[
+    ['楊恩','丹尼爾斯','傑林·威廉斯','傑倫·威廉斯','卡森·華萊士'],
+    ['傑倫·布朗','德瑞克·懷特','哈登','周志豪','楊瀚森']
+  ]);
   assert.equal(away.injuries.provenance.source,'ESPN');
   const row = report.requests.find(item => item.item === 'nba.injuries.official');
   assert.equal(row.status,'failed');
