@@ -26,8 +26,8 @@
             "sourceName": "Cleveland Cavaliers"
           },
           "score": [
-            64,
-            67
+            82,
+            82
           ],
           "espnId": "401910068",
           "provenance": {
@@ -161,8 +161,8 @@
             "sourceName": "Philadelphia 76ers"
           },
           "score": [
-            68,
-            60
+            79,
+            74
           ],
           "espnId": "401910069",
           "provenance": {
@@ -308,8 +308,8 @@
             "sourceName": "Miami Heat"
           },
           "score": [
-            40,
-            46
+            55,
+            55
           ],
           "espnId": "401910070",
           "provenance": {
@@ -447,8 +447,8 @@
             "sourceName": "Chicago Bulls"
           },
           "score": [
-            20,
-            23
+            31,
+            42
           ],
           "espnId": "401910071",
           "provenance": {
@@ -568,7 +568,7 @@
         {
           "id": "401910072",
           "start": "2026-12-02T01:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "TOR",
             "abbreviation": "TOR",
@@ -581,7 +581,10 @@
             "name": "火箭",
             "sourceName": "Houston Rockets"
           },
-          "score": null,
+          "score": [
+            3,
+            2
+          ],
           "espnId": "401910072",
           "provenance": {
             "source": "ESPN",
@@ -626,7 +629,7 @@
             }
           ],
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -2250,7 +2253,13 @@
             }
           ],
           "backToBack": [
-            null,
+            {
+              "value": true,
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201"
+              }
+            },
             {
               "value": false,
               "provenance": {
@@ -5802,7 +5811,7 @@
         "start": "2026-12-02T01:30Z",
         "teams": "TOR|HOU",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {
