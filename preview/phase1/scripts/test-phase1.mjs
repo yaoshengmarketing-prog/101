@@ -50,7 +50,46 @@ test('圖卡在最後成功更新超過兩小時才顯示過期警示', async ()
     const html = await renderCard(snapshot,status,date + 'T' + time + 'Z');
     assert.match(html,/18:20 更新/);
     assert.equal(html.includes('資料可能過期'),stale,time);
+    assert.equal(html.includes('例行暫停更新時段'),false,time);
   }
+});
+
+test('例行暫停與寬限期間不顯示過期警示，改顯示中性說明', async () => {
+  const date = '2026-12-02';
+  const lastSuccessAt = date + 'T03:46:00Z'; // 台灣 11:46
+  const status = {date,lastSuccessAt};
+  const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
+  const note = '中午 12:00–15:45 為例行暫停更新時段，16:00 後恢復';
+  // 時鐘為 UTC；對應台灣時段寫在註解。皆已超過兩小時，若無視暫停會顯示紅色警示。
+  for (const [clock, stale, paused, label] of [
+    [date + 'T03:59:59Z', false, false, '11:59 暫停前且未滿兩小時'],
+    [date + 'T04:00:00Z', false, true, '12:00 暫停開始'],
+    [date + 'T06:00:00Z', false, true, '14:00 暫停中且已超過兩小時'],
+    [date + 'T07:45:00Z', false, true, '15:45 暫停結束當下仍在寬限前'],
+    [date + 'T08:14:59Z', false, true, '16:14 寬限內'],
+    [date + 'T08:15:00Z', true, false, '16:15 寬限結束後恢復警示'],
+  ]) {
+    const html = await renderCard(snapshot,status,clock);
+    assert.match(html,/11:46 更新/,label);
+    assert.equal(html.includes('資料可能過期'),stale,label);
+    assert.equal(html.includes(note),paused,label);
+    assert.equal(html.includes('class="stale"'),stale,label);
+    assert.equal(html.includes('class="pause-note"'),paused,label);
+  }
+});
+
+test('暫停時段外仍依兩小時規則判斷過期，並以台灣時間而非訪客時區計算暫停', async () => {
+  const date = '2026-12-02';
+  const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
+  const card = (lastSuccessAt, clock) => renderCard(snapshot,{date,lastSuccessAt},clock);
+  const before = await card(date + 'T01:00:00Z', date + 'T03:50:00Z'); // 台灣 09:00 更新，11:50 檢視
+  assert.match(before,/09:00 更新/);
+  assert.equal(before.includes('資料可能過期'),true);
+  assert.equal(before.includes('例行暫停更新時段'),false);
+  const recovered = await card(date + 'T08:05:00Z', date + 'T08:20:00Z'); // 台灣 16:05 更新，16:20 檢視
+  assert.match(recovered,/16:05 更新/);
+  assert.equal(recovered.includes('資料可能過期'),false);
+  assert.equal(recovered.includes('例行暫停更新時段'),false);
 });
 
 test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async () => {
