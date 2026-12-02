@@ -1,0 +1,132 @@
+/* 樣品 A「比分牆」：高密度條列、一個青綠主色、進行中用紅、其餘是灰階 */
+:root{
+  --bg:#f4f5f7; --surface:#fff; --line:#e2e6ea; --line-soft:#eef0f3;
+  --ink:#111827; --ink2:#3f4a5a; --muted:#5f6b7a;
+  --brand:#0f766e; --brand-soft:#e3f3f1; --on-brand:#fff;
+  --live:#c81e1e; --live-soft:#fdeaea; --final:#5b6676;
+  --warn:#8a4b00; --warn-soft:#fdf0dc;
+  --num:ui-sans-serif,"SF Pro Text","Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+}
+:root[data-theme=dark]{
+  --bg:#0f1115; --surface:#181b20; --line:#2a2f3a; --line-soft:#21262e;
+  --ink:#f3f4f6; --ink2:#d0d5dd; --muted:#a3acb9;
+  --brand:#2dd4bf; --brand-soft:#12332f; --on-brand:#06201d;
+  --live:#ff8a8a; --live-soft:#3a1c1e; --final:#9aa4b2;
+  --warn:#fbbf24; --warn-soft:#3a2d12;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);padding-bottom:64px}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.sample-bar{background:#fff7d6;color:#5a4500;font-size:13px;text-align:center;padding:6px 12px;line-height:1.4}
+.sample-bar a{font-weight:700}
+:root[data-theme=dark] .sample-bar{background:#3a3212;color:#f6e7a6}
+
+/* 頂部 */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:24px;height:56px}
+.brand{font-size:22px;font-weight:700;text-decoration:none;letter-spacing:.02em;color:var(--ink)}
+.brand b{color:var(--brand);font-variant-numeric:tabular-nums}
+.main-nav{display:flex;gap:4px;flex:1}
+.main-nav a{padding:8px 14px;border-radius:8px;text-decoration:none;font-size:16px;color:var(--ink2);font-weight:500}
+.main-nav a[aria-current]{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.soon{font-style:normal;font-size:12px;color:var(--muted);margin-left:6px;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.settings{position:relative;margin-left:auto}
+.settings summary{list-style:none;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;min-height:40px;display:flex;align-items:center}
+.settings summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:48px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:260px;box-shadow:0 8px 24px #0002}
+.menu-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button,.chip{font:inherit;font-size:15px;border:0;background:transparent;color:var(--ink2);padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);font-weight:700}
+.chip{border:1px solid var(--line);border-radius:8px}
+.pill-row{border-top:1px solid var(--line-soft)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;font:inherit;font-size:15px;font-weight:500;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:700}
+.pill small{font-size:12px;margin-left:4px;opacity:.8}
+.pill.empty{color:var(--muted);border-style:dashed}
+
+/* 日期與更新 */
+.datebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0 8px}
+.days{display:inline-flex;gap:8px}
+.day{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.day[aria-pressed=true]{border-color:var(--brand);color:var(--brand);font-weight:700;box-shadow:inset 0 0 0 1px var(--brand)}
+.fresh{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.fresh i{width:8px;height:8px;border-radius:50%;background:var(--brand);display:inline-block}
+.oddsbar{display:none}.soon-note{display:none}
+
+/* 聯賽區塊 */
+.league{margin:16px 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lg-head{display:grid;grid-template-columns:64px 230px 64px 1fr 132px 132px;align-items:end;gap:0 12px;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.lg-head h2{grid-column:1/4;margin:0;font-size:18px;line-height:26px}
+.lg-head h2 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+.colh{font-size:13px;color:var(--muted);font-weight:500}
+.colh.c{text-align:center}.lg-head .colh:nth-of-type(1){display:none}
+.g{display:grid;grid-template-columns:64px 230px 64px 1fr 132px 132px;grid-template-areas:'tm teams score tags o1 o2';gap:0 12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line-soft)}
+.g:last-child{border-bottom:0}
+.g.live{background:linear-gradient(90deg,var(--live-soft),transparent 40%)}
+.g.final .name{color:var(--ink2)}
+.g>div:nth-child(1){grid-area:tm}.teams{grid-area:teams}.score{grid-area:score}.tags{grid-area:tags}.o1{grid-area:o1}.o2{grid-area:o2}
+.tm{font:700 17px/1.2 var(--num);font-variant-numeric:tabular-nums}
+.st{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.st.live{color:var(--live);font-weight:700}
+.st.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:4px}
+.teams{min-width:0}
+.t{display:flex;align-items:baseline;gap:8px;min-width:0;line-height:28px}
+.name{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec{font-size:13px;color:var(--muted);white-space:nowrap}
+.score{font:700 22px/28px var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.score .low{color:var(--muted);font-weight:500}
+.score .dash{color:var(--muted);font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:4px 6px}
+.tag{font-size:12px;line-height:20px;padding:0 8px;border-radius:6px;background:var(--line-soft);color:var(--ink2);font-weight:500;white-space:nowrap}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--brand-soft);color:var(--brand)}
+.odds{font-size:13px;line-height:1.35;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:8px;padding:6px 4px;min-height:52px;display:flex;flex-direction:column;justify-content:center}
+.odds .code{font:600 12px/1.2 var(--num);color:var(--muted)}
+.odds b{font:700 15px/1.3 var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
+.odds.on{border-style:solid;background:var(--bg)}
+.demo-flag{font-size:11px;color:var(--warn)}
+.none{padding:20px 16px;color:var(--muted);font-size:15px}
+.foot{padding:24px 16px 8px;color:var(--muted);font-size:14px}
+.foot p{margin:4px 0}
+.tabbar{display:none}
+
+/* 手機 */
+@media (max-width:759px){
+  body{padding-bottom:72px}
+  .top-row{gap:8px;height:52px}
+  .main-nav{display:none}
+  .wrap{padding:0 12px}
+  .datebar{padding:12px 0 6px}
+  .days{width:100%}
+  .day{flex:1}
+  .fresh{font-size:13px}
+  .oddsbar{display:flex;align-items:center;gap:8px;padding:6px 0 2px;font-size:14px;color:var(--muted)}
+  .oddsbar .seg button{padding:6px 14px;min-height:40px}
+  .league{margin:12px 0 16px;border-radius:12px}
+  .lg-head{display:block;padding:12px 12px 8px}
+  .colh{display:none}
+  .lg-head h2{font-size:17px}
+  .g{grid-template-columns:58px 1fr 40px 86px;grid-template-areas:'tm teams score o1' '. tags tags tags';gap:0 8px;padding:12px 12px;align-items:start}
+  .g .tm,.g .teams{align-self:start}
+  .tags{margin-top:8px}
+  .odds{grid-area:o1;min-height:0;padding:4px 2px}
+  .odds.o2{display:none}
+  .odds.ph{display:none}
+  .g{grid-template-columns:58px 1fr 40px}
+  .soon-note{display:block;margin:4px 0 0;font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+  .g.show-intl .o1{display:none}
+  .g.show-intl .o2{display:flex}
+  .name{font-size:16px}
+  .tm{font-size:16px}
+  .score{font-size:20px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a{flex:1;text-align:center;padding:14px 0;font-size:14px;color:var(--ink2);text-decoration:none;min-height:48px}
+  .tabbar a[aria-current]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
+  .foot{padding:16px 12px}
+}
