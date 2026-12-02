@@ -26,8 +26,8 @@
             "sourceName": "Cleveland Cavaliers"
           },
           "score": [
-            101,
-            98
+            118,
+            104
           ],
           "espnId": "401910068",
           "provenance": {
@@ -161,8 +161,8 @@
             "sourceName": "Philadelphia 76ers"
           },
           "score": [
-            92,
-            88
+            97,
+            99
           ],
           "espnId": "401910069",
           "provenance": {
@@ -308,8 +308,8 @@
             "sourceName": "Miami Heat"
           },
           "score": [
-            55,
-            55
+            65,
+            74
           ],
           "espnId": "401910070",
           "provenance": {
@@ -447,8 +447,8 @@
             "sourceName": "Chicago Bulls"
           },
           "score": [
-            50,
-            51
+            68,
+            62
           ],
           "espnId": "401910071",
           "provenance": {
@@ -582,8 +582,8 @@
             "sourceName": "Houston Rockets"
           },
           "score": [
-            26,
-            18
+            41,
+            38
           ],
           "espnId": "401910072",
           "provenance": {
@@ -695,7 +695,7 @@
         {
           "id": "401910073",
           "start": "2026-12-02T02:00Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "LAC",
             "abbreviation": "LAC",
@@ -708,7 +708,10 @@
             "name": "太陽",
             "sourceName": "Phoenix Suns"
           },
-          "score": null,
+          "score": [
+            13,
+            7
+          ],
           "espnId": "401910073",
           "provenance": {
             "source": "ESPN",
@@ -753,7 +756,7 @@
             }
           ],
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -2380,7 +2383,13 @@
                 "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202"
               }
             },
-            null
+            {
+              "value": true,
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201"
+              }
+            }
           ],
           "pregame": {
             "locked": false,
@@ -2488,7 +2497,13 @@
           ],
           "backToBack": [
             null,
-            null
+            {
+              "value": true,
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201"
+              }
+            }
           ],
           "pregame": {
             "locked": false,
@@ -5812,7 +5827,7 @@
         "start": "2026-12-02T02:00Z",
         "teams": "LAC|PHX",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {
