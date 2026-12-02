@@ -485,7 +485,9 @@
   }
 
   // 我的看板：釘選區（大方塊）＋監看區（其他進行中比賽，固定位置的小方塊）。
-  const monitorState = { collapsed:false, all:false, scrollY:0 };
+  const monitorState = { collapsed:false, all:false, scrollY:0, lockY:null, holdUntil:0 };
+  // 手動展開後：版面變高會讓瀏覽器自己調整捲動位置，這段時間的捲動不算使用者往下捲，之後要再往下捲 40px 才會再縮。
+  const holdMonitor = () => { monitorState.holdUntil = Date.now() + 700; monitorState.lockY = window.scrollY; };
 
   function boardHtml() {
     const pinned = pickedGames();
@@ -699,7 +701,9 @@
       monitorState.scrollY = y;
       const monitor = document.querySelector('.bd-monitor');
       if (!monitor || !matchMedia('(max-width:599px)').matches) return;
-      if (y === 0 || down && y > 60 && monitor.getBoundingClientRect().top <= 0) {
+      if (Date.now() < monitorState.holdUntil) { monitorState.lockY = y; return; }
+      if (y === 0) monitorState.lockY = null;
+      if (y === 0 || down && y > 60 && monitor.getBoundingClientRect().top <= 0 && (monitorState.lockY === null || y > monitorState.lockY + 40)) {
         monitorState.collapsed = y !== 0;
         monitor.dataset.collapsed = String(monitorState.collapsed);
       }
@@ -724,11 +728,13 @@
       const button = event.target.closest('button');
       if (!button) return;
       if (button.hasAttribute('data-monitor-expand')) {
+        holdMonitor();
         monitorState.collapsed = false;
         button.closest('.bd-monitor').dataset.collapsed = 'false';
         button.closest('.bd-monitor').querySelector('.gm')?.focus({preventScroll:true});
       } else if (button.hasAttribute('data-monitor-all')) {
         const monitor = button.closest('.bd-monitor');
+        holdMonitor();
         monitorState.all = monitorState.collapsed || !monitorState.all;
         monitorState.collapsed = false;
         monitor.dataset.collapsed = 'false';
