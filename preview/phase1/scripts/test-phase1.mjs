@@ -49,7 +49,7 @@ test('圖卡在最後成功更新超過兩小時才顯示過期警示', async ()
   ]) {
     const html = await renderCard(snapshot,status,date + 'T' + time + 'Z');
     assert.match(html,/18:20 更新/);
-    assert.equal(html.includes('資料可能過期'),stale,time);
+    assert.equal(html.includes('資料更新異常'),stale,time);
     assert.equal(html.includes('例行暫停更新時段'),false,time);
   }
 });
@@ -71,7 +71,7 @@ test('例行暫停與寬限期間不顯示過期警示，改顯示中性說明',
   ]) {
     const html = await renderCard(snapshot,status,clock);
     assert.match(html,/11:46 更新/,label);
-    assert.equal(html.includes('資料可能過期'),stale,label);
+    assert.equal(html.includes('資料更新異常'),stale,label);
     assert.equal(html.includes(note),paused,label);
     assert.equal(html.includes('class="stale"'),stale,label);
     assert.equal(html.includes('class="pause-note"'),paused,label);
@@ -84,11 +84,11 @@ test('暫停時段外仍依兩小時規則判斷過期，並以台灣時間而�
   const card = (lastSuccessAt, clock) => renderCard(snapshot,{date,lastSuccessAt},clock);
   const before = await card(date + 'T01:00:00Z', date + 'T03:50:00Z'); // 台灣 09:00 更新，11:50 檢視
   assert.match(before,/09:00 更新/);
-  assert.equal(before.includes('資料可能過期'),true);
+  assert.equal(before.includes('資料更新異常'),true);
   assert.equal(before.includes('例行暫停更新時段'),false);
   const recovered = await card(date + 'T08:05:00Z', date + 'T08:20:00Z'); // 台灣 16:05 更新，16:20 檢視
   assert.match(recovered,/16:05 更新/);
-  assert.equal(recovered.includes('資料可能過期'),false);
+  assert.equal(recovered.includes('資料更新異常'),false);
   assert.equal(recovered.includes('例行暫停更新時段'),false);
 });
 

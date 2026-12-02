@@ -14,10 +14,10 @@ test('傷兵譯名限同隊精確比對，正規化大小寫、重音、空白�
   assert.equal(localize('Sarr',chelsea).name,'Sarr');
   assert.equal(localize('Pedro',chelsea).name,'Pedro');
   const missing = new Map();
-  assert.equal(localize('Roony Bardghji',barcelona,missing).name,'Roony Bardghji');
-  localize('Roony Bardghji',barcelona,missing);
+  assert.equal(localize('Unmapped Prospect',barcelona,missing).name,'Unmapped Prospect');
+  localize('Unmapped Prospect',barcelona,missing);
   localize('Joao Pedro',palace,missing);
-  assert.deepEqual([...missing.values()],['巴塞隆納・Roony Bardghji','水晶宮・Joao Pedro']);
+  assert.deepEqual([...missing.values()],['巴塞隆納・Unmapped Prospect','水晶宮・Joao Pedro']);
 });
 
 test('球員對照檔的中文名非空，正規化後的別名不得有衝突', () => {

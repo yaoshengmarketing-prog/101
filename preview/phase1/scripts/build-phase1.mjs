@@ -12,6 +12,8 @@ import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanRe
   californiaResults, reconcile } from './lottery.mjs';
 import { archiveFootballLine, footballCollector, footballSeason } from './football-pregame.mjs';
 import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
+import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
+  freezeOdds, nbaRates } from './odds.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -69,7 +71,7 @@ function requester(fetcher, now, requests, interval, pdfToText = defaultPdfToTex
   async function attempt(url, options) {
     const host = new URL(url).hostname;
     const start = Math.max(Date.now(), schedules.get(host) ?? 0);
-    schedules.set(host, start + interval);
+    schedules.set(host, start + (host === 'www.esportslottery.com.tw' ? Math.max(400,interval) : interval));
     await delay(Math.max(0,start-Date.now()));
     const response = await fetcher(url, { ...options, headers:{
       'User-Agent':'Mozilla/5.0 (compatible; Yuncai101Phase1/1.0)', Accept:'application/json,text/html;q=0.9,*/*;q=0.1',
@@ -183,7 +185,7 @@ function recoverPregame(game, saved) {
     (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
 }
 
-async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames) {
+async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, oddsData) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
@@ -191,7 +193,11 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const espn = (item,url,parse) => request(league.id + '.' + item,'ESPN',url,json,parse);
   const cbs = (item,parse) => request(league.id + '.' + item,'CBS Sports','https://www.cbssports.com/nba/' + item + '/',identity,parse);
   const schedules = Promise.all(dates.map(async value => {
-    const primary = await espn('schedule.' + value,scoreboard(league,value),payload => espnGames(payload,league));
+    const primary = await espn('schedule.' + value,scoreboard(league,value),payload => {
+      const games = espnGames(payload,league);
+      const markets = new Map(payload.events.map(event => [String(event.id),espnMarket(event.competitions?.[0]?.odds)]));
+      return games.map(game => ({ ...game, espnOdds:markets.get(game.id) }));
+    });
     if (primary.data !== null) return primary;
     return nba
       ? request('nba.schedule.' + value,'Basketball Reference',reference(value),identity,html => referenceGames(html,value))
@@ -240,20 +246,34 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const xgBySeason = collectFootball && collectFootballXg({ league:league.id, asOf, request, csv:collectFootball.csv,
     batches:Map.groupBy(target.filter(footballCapture),game => footballSeason(game.start)),
     cacheFor:year => footballXg.get(year).matches });
-  const footballOdds = game => {
-    const matches = row => dateKey(row) === dateKey(game) || row.id === game.id;
-    const prior = previous?.games.find(matches)?.odds ?? yesterdayGames?.find(matches)?.odds;
-    if (recoverPregame(game,saved)?.locked || game.status !== 'scheduled' || Date.parse(game.start) <= asOf) {
-      return prior ?? game.odds;
-    }
-    return game.odds ?? prior;
+  const archiveFor = game => oddsData.history.get(league.id + '-' + footballSeason(game.start)).games;
+  const priorOdds = game => {
+    const matches = row => row.id === game.id || dateKey(row) === dateKey(game) &&
+      Math.abs(Date.parse(row.start) - Date.parse(game.start)) <= 3*3600000;
+    return { ...archivedOdds(archiveFor(game),game), ...yesterdayGames?.find(matches)?.odds,
+      ...previous?.games.find(matches)?.odds, ...game.odds };
   };
-  if (!nba) {
-    for (const game of events) {
-      if (game.status !== 'final' || day(game.start) < yesterday || day(game.start) > tomorrow) continue;
-      const odds = footballOdds(game);
-      if (odds?.taiwan) archiveFootballLine(footballLines.get(footballSeason(game.start)).games,{ ...game, odds },league.id);
+  const canUpdateOdds = game => game.status === 'scheduled' && Date.parse(game.start) > asOf && !recoverPregame(game,saved)?.locked;
+  const eligible = target.filter(game => canUpdateOdds(game) || game.status === 'final' &&
+    !recoverPregame(game,saved)?.locked && !priorOdds(game)?.taiwan &&
+    asOf - Date.parse(game.endedAt ?? game.start) <= (game.endedAt ? 3 : 6)*3600000);
+  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists);
+  const oddsFor = game => {
+    const prior = priorOdds(game);
+    const incoming = oddsById.get(game.id);
+    // 第一次看到剛完賽的場次，才可用封存的運彩盤初始化。
+    if (game.status === 'final' && incoming?.taiwan && !prior.taiwan) prior.taiwan = incoming.taiwan;
+    return freezeOdds(prior,incoming,!canUpdateOdds(game));
+  };
+  for (const game of [...new Map([...events,...target].map(game => [game.id,game])).values()]) {
+    if (game.status !== 'final' || day(game.start) < yesterday || day(game.start) > tomorrow) continue;
+    const odds = oddsFor(game);
+    if (odds?.taiwan) {
+      const season = footballSeason(game.start);
+      if (nba) archiveNbaLine(oddsData.nba.get(season).games,{ ...game, odds });
+      else archiveFootballLine(footballLines.get(season).games,{ ...game, odds },league.id);
     }
+    archiveOdds(archiveFor(game),{ ...game, odds },league.id);
   }
   async function details(game, kind) {
     let primary;
@@ -322,13 +342,17 @@ async function collectLeague(league, date, now, request, saved, previous, footba
         return previousGame?.backToBack?.[index] ?? null;
       }),
     } : {};
-    const odds = nba ? null : footballOdds(game);
+    const odds = oddsFor(game);
+    const {espnOdds,...fixture} = game;
+    if (odds && game.status !== 'final') archiveOdds(archiveFor(game),{ ...game, odds },league.id);
+    if (nba) nbaDetails.lineRates = nbaRates(game,oddsData.nba.get(footballSeason(game.start)).games,archiveFor(game));
+    const internationalOpen = !nba && findOddsHistory(archiveFor(game),game)?.international?.open;
     const pregame = freezePregame(game,old,{
       lineup:lineup ? { ...lineup, value:lineup.value.starters, formations:lineup.value.formations,
         firstAt:lineup.provenance.updatedAt } : null,
       sides, ...(nba ? {} : { football:analysis ? { ...analysis, xg:gameXg(game,xg) } : null }),
     },!nba && untilStart <= 0);
-    return { ...game, ...nbaDetails, ...(odds ? {odds} : {}), pregame,
+    return { ...fixture, ...nbaDetails, ...(odds ? {odds} : {}), ...(internationalOpen ? {internationalOpen} : {}), pregame,
       stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null) };
   }));
   const scheduleSources = [...new Map(schedule.filter(result => result.data !== null)
@@ -420,6 +444,16 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
   ]);
   const previousLottery = prior?.lottery ?? [];
   const seasons = new Set([-1,0,1].map(offset => footballSeason(shift(date,offset) + 'T00:00:00+08:00')));
+  const archives = async (subdir,keys) => new Map(await Promise.all(keys.map(async key => {
+    const file = join(dataDir,subdir,key + '.json');
+    const prior = await read(file);
+    return [key,{ file,prior,games:[...(prior?.games ?? [])] }];
+  })));
+  const oddsData = {
+    history:await archives('odds-history',leagues.flatMap(({id}) => [...seasons].map(season => id + '-' + season))),
+    nba:await archives('nba-lines',[...seasons]),
+    missing:new Set(), lists:new Map()
+  };
   const footballLines = new Map(await Promise.all([...seasons].map(async season => {
     const file = join(dataDir,'football-lines',season + '.json');
     const prior = await read(file);
@@ -436,8 +470,8 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
   const [sports, lottery] = await Promise.all([
     Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? [],
       prior?.leagues.find(row => row.id === league.id),footballLines,
-      league.sport === 'football' ? previousDay?.leagues.find(row => row.id === league.id)?.games : null,
-      footballXg,missingPlayerNames))),
+      previousDay?.leagues.find(row => row.id === league.id)?.games,
+      footballXg,missingPlayerNames,oddsData))),
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
   ]);
   const pregame = Object.fromEntries(sports.map(league => {
@@ -446,7 +480,9 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     return [league.id, [...current, ...prior.filter(row => !current.some(game => game.id === row.id ||
       (game.teams === row.teams && day(game.start) === day(row.start))))]];
   }));
-  const report = { date, generatedAt:stamp, requests:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url)) };
+  const missingOddsTeams = [...oddsData.missing].sort();
+  if (missingOddsTeams.length) console.log('盤口隊名未對照：\n' + missingOddsTeams.join('\n'));
+  const report = { date, generatedAt:stamp, missingOddsTeams, requests:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url)) };
   const today = withoutTimes({ schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei',
     leagues:sports.map(({schedule,...league}) => league), lottery, pregame });
   validate(today,report);
@@ -454,8 +490,13 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     const names = [...missingPlayerNames.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
     console.log(`足球傷停球員缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
   }
-  for (const [season,{file,prior,games}] of footballLines) {
+  for (const [season,{file,prior,games}] of [...footballLines,...oddsData.nba]) {
     if (games.length) await writeChanged(file,{ season, games:games.toSorted((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)) },prior);
+  }
+  for (const [key,{file,prior,games}] of oddsData.history) {
+    const [,league,season] = key.match(/^(.+)-(\d{4})$/);
+    if (games.length) await writeChanged(file,{ league, season:Number(season),
+      games:games.toSorted((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)) },prior);
   }
   for (const {file,prior,matches} of footballXg.values()) {
     if (Object.keys(matches).length) await writeChanged(file,matches,prior);
@@ -521,7 +562,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json')) files.push(join(subdir,name));
@@ -569,6 +610,16 @@ export async function verify(dataDir = directory) {
         (draw.period && periods.has(period))) throw new Error('彩球歷史日期或期號重複');
       dates.add(date);
       if (draw.period) periods.add(period);
+    }
+  }
+  for (const file of (await listFiles(join(dataDir,'odds-history'))).filter(name => name.endsWith('.json'))) {
+    const {league,season,games} = await read(join(dataDir,'odds-history',file));
+    if (file !== league + '-' + season + '.json' || !leagues.some(row => row.id === league) || !Array.isArray(games) ||
+        new Set(games.map(row => row.id)).size !== games.length || games.some(row => !row.id || !row.away || !row.home ||
+          row.league !== league || !Number.isFinite(Date.parse(row.start)) || footballSeason(row.start) !== season ||
+          ![row.taiwan,row.international].some(market => market?.open && market?.close) ||
+          row.score !== null && !(row.score?.length === 2 && row.score.every(score => Number.isInteger(score) && score >= 0)))) {
+      throw new Error('盤口歷史格式無效或賽事重複：' + file);
     }
   }
   return today;
