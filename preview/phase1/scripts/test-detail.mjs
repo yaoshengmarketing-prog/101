@@ -255,3 +255,10 @@ test('半場比分：事件沒有秒數時，改用分鐘字樣判斷（45 分�
   };
   same(detail.fromScoreboard(source, 'football').half, [1, 1]);
 });
+
+test('比賽詳細頁的共用輸出沒有資料來源或本機更新頁尾', () => {
+  for (const [fixture,sport] of [[soccer,'football'],[live,'nba'],[final,'nba']]) {
+    const html = detail.render(detail.parse(fixture,sport),{ ...names, at:'16:00' });
+    assert.doesNotMatch(html,/gd-source|資料來源|ESPN|更新於|本機更新|進行中每 30 秒更新/);
+  }
+});

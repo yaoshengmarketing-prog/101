@@ -11,6 +11,7 @@ import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, refere
 import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
   californiaResults, reconcile } from './lottery.mjs';
 import { archiveFootballLine, footballCollector, footballSeason } from './football-pregame.mjs';
+import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -143,6 +144,10 @@ function requester(fetcher, now, requests, interval, pdfToText = defaultPdfToTex
     return { data, provenance };
   };
   request.firstAvailable = firstAvailable;
+  request.recordSelection = (item, selection) => {
+    const record = requests.find(row => row.item === item);
+    if (record) record.selectedFor = selection;
+  };
   return request;
 }
 
@@ -178,11 +183,11 @@ function recoverPregame(game, saved) {
     (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
 }
 
-async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames) {
+async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
-  const fot = (item, parse) => request(league.id + '.' + item, 'FotMob', league.backup, fotmobPage, parse);
+  const fot = (item, parse) => request(league.id + '.' + item, 'FotMob', league.backup, fotmobPage, parse, fotmobBrowser);
   const espn = (item,url,parse) => request(league.id + '.' + item,'ESPN',url,json,parse);
   const cbs = (item,parse) => request(league.id + '.' + item,'CBS Sports','https://www.cbssports.com/nba/' + item + '/',identity,parse);
   const schedules = Promise.all(dates.map(async value => {
@@ -229,7 +234,12 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     if (nextEvent) next = { start:nextEvent.start, away:nextEvent.away, home:nextEvent.home, provenance:nextEvent.provenance || (await fotMatches()).provenance };
   }
   const asOf = Date.parse(now);
-  const collectFootball = nba ? null : footballCollector(league,request);
+  const collectFootball = nba ? null : footballCollector(league,request,missingPlayerNames);
+  const footballCapture = game => !nba && game.status === 'scheduled' && Date.parse(game.start) > asOf &&
+    !recoverPregame(game,saved)?.locked;
+  const xgBySeason = collectFootball && collectFootballXg({ league:league.id, asOf, request, csv:collectFootball.csv,
+    batches:Map.groupBy(target.filter(footballCapture),game => footballSeason(game.start)),
+    cacheFor:year => footballXg.get(year).matches });
   const footballOdds = game => {
     const matches = row => dateKey(row) === dateKey(game) || row.id === game.id;
     const prior = previous?.games.find(matches)?.odds ?? yesterdayGames?.find(matches)?.odds;
@@ -275,13 +285,14 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const old = recoverPregame(game,saved);
     const capture = game.status === 'scheduled' && !old?.locked;
     const untilStart = Date.parse(game.start) - asOf;
-    const footballCapture = !nba && capture && untilStart > 0;
-    const lineupNeeded = footballCapture && untilStart <= 90*60000;
+    const collectAnalysis = footballCapture(game);
+    const lineupNeeded = collectAnalysis && untilStart <= 90*60000;
     const statsNeeded = !nba && currentDay === date && game.status === 'final';
-    const [lineup,stats,analysis] = await Promise.all([
+    const [lineup,stats,analysis,xg] = await Promise.all([
       lineupNeeded ? details(game,'lineup') : null,
       statsNeeded ? details(game,'stats') : null,
-      footballCapture ? collectFootball(game,date,footballLines.get(footballSeason(game.start)).games) : null
+      collectAnalysis ? collectFootball(game,date,footballLines.get(footballSeason(game.start)).games) : null,
+      collectAnalysis ? xgBySeason.then(teams => teams.get(footballSeason(game.start))) : null,
     ]);
     const teams = [game.away,game.home];
     const records = nba ? teams.map(team => {
@@ -315,7 +326,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const pregame = freezePregame(game,old,{
       lineup:lineup ? { ...lineup, value:lineup.value.starters, formations:lineup.value.formations,
         firstAt:lineup.provenance.updatedAt } : null,
-      sides, ...(nba ? {} : { football:analysis }),
+      sides, ...(nba ? {} : { football:analysis ? { ...analysis, xg:gameXg(game,xg) } : null }),
     },!nba && untilStart <= 0);
     return { ...game, ...nbaDetails, ...(odds ? {odds} : {}), pregame,
       stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null) };
@@ -414,12 +425,19 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     const prior = await read(file);
     return [season,{ file, prior, games:[...(prior?.games ?? [])] }];
   })));
+  const footballXg = new Map(await Promise.all([...seasons].map(async season => {
+    const file = join(dataDir,'football-xg',season + '.json');
+    const prior = await read(file);
+    return [season,{ file, prior, matches:{ ...prior } }];
+  })));
+  const missingPlayerNames = new Map();
   const requests = [], request = requester(fetcher,stamp,requests,interval,pdfToText);
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
   const [sports, lottery] = await Promise.all([
     Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? [],
       prior?.leagues.find(row => row.id === league.id),footballLines,
-      league.sport === 'football' ? previousDay?.leagues.find(row => row.id === league.id)?.games : null))),
+      league.sport === 'football' ? previousDay?.leagues.find(row => row.id === league.id)?.games : null,
+      footballXg,missingPlayerNames))),
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
   ]);
   const pregame = Object.fromEntries(sports.map(league => {
@@ -432,8 +450,15 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
   const today = withoutTimes({ schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei',
     leagues:sports.map(({schedule,...league}) => league), lottery, pregame });
   validate(today,report);
+  if (sports.some(league => league.sport === 'football' && league.games.some(game => !game.pregame.locked))) {
+    const names = [...missingPlayerNames.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
+    console.log(`足球傷停球員缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
+  }
   for (const [season,{file,prior,games}] of footballLines) {
     if (games.length) await writeChanged(file,{ season, games:games.toSorted((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)) },prior);
+  }
+  for (const {file,prior,matches} of footballXg.values()) {
+    if (Object.keys(matches).length) await writeChanged(file,matches,prior);
   }
   const changed = snapshotSignature(today) !== snapshotSignature(prior);
   const published = changed ? today : prior;
@@ -496,7 +521,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json')) files.push(join(subdir,name));

@@ -1,0 +1,262 @@
+{
+ "_comment": "足球 xG 來源的球隊對照：FotMob 球隊 ID、xGscore 球隊名稱 → ESPN 球隊 ID（與 team-names.json 同一組 ID）。賽季 ID 不寫死，執行時從 FotMob 聯賽頁讀取。",
+ "leagues": {
+  "eng.1": {
+   "fotmob": {
+    "leagueId": 47,
+    "slug": "premier-league",
+    "teams": {
+     "8667": 306,
+     "10204": 331,
+     "9937": 337,
+     "8678": 349,
+     "8463": 357,
+     "9825": 359,
+     "10260": 360,
+     "10261": 361,
+     "10252": 362,
+     "8455": 363,
+     "8650": 364,
+     "8472": 366,
+     "8586": 367,
+     "8668": 368,
+     "9879": 370,
+     "9902": 373,
+     "8456": 382,
+     "9826": 384,
+     "8669": 388,
+     "10203": 393
+    }
+   },
+   "xgscore": {
+    "path": "epl",
+    "teams": {
+     "Hull City": 306,
+     "Brighton": 331,
+     "Brentford": 337,
+     "Bournemouth": 349,
+     "Leeds": 357,
+     "Arsenal": 359,
+     "Man United": 360,
+     "Newcastle": 361,
+     "Aston Villa": 362,
+     "Chelsea": 363,
+     "Liverpool": 364,
+     "Sunderland": 366,
+     "Tottenham": 367,
+     "Everton": 368,
+     "Fulham": 370,
+     "Ipswich Town": 373,
+     "Man City": 382,
+     "Crystal Palace": 384,
+     "Coventry": 388,
+     "Nott'm Forest": 393
+    }
+   }
+  },
+  "esp.1": {
+   "fotmob": {
+    "leagueId": 87,
+    "slug": "laliga",
+    "teams": {
+     "8634": 83,
+     "9910": 85,
+     "8633": 86,
+     "8696": 87,
+     "8558": 88,
+     "8560": 89,
+     "9783": 90,
+     "8315": 93,
+     "10267": 94,
+     "9866": 96,
+     "8371": 97,
+     "9864": 99,
+     "8370": 101,
+     "10205": 102,
+     "8302": 243,
+     "8603": 244,
+     "9906": 1068,
+     "8581": 1538,
+     "8305": 2922,
+     "10268": 3751
+    }
+   },
+   "xgscore": {
+    "path": "la-liga",
+    "teams": {
+     "Barcelona": 83,
+     "Celta": 85,
+     "Real Madrid": 86,
+     "Racing Santander": 87,
+     "Espanyol": 88,
+     "R. Sociedad": 89,
+     "La Coruña": 90,
+     "Athletic": 93,
+     "Valencia": 94,
+     "Alaves": 96,
+     "Osasuna": 97,
+     "Malaga": 99,
+     "R. Vallecano": 101,
+     "Villarreal": 102,
+     "Sevilla": 243,
+     "Real Betis": 244,
+     "Atlético": 1068,
+     "Levante": 1538,
+     "Getafe": 2922,
+     "Elche": 3751
+    }
+   }
+  },
+  "ita.1": {
+   "fotmob": {
+    "leagueId": 55,
+    "slug": "serie",
+    "teams": {
+     "8564": 103,
+     "8686": 104,
+     "8524": 105,
+     "9857": 107,
+     "8535": 109,
+     "8636": 110,
+     "9885": 111,
+     "8543": 112,
+     "9888": 113,
+     "9875": 114,
+     "10167": 115,
+     "8600": 118,
+     "9804": 239,
+     "10171": 2572,
+     "8529": 2925,
+     "10233": 3263,
+     "7943": 3997,
+     "6504": 4007,
+     "9891": 4057,
+     "7881": 17530
+    }
+   },
+   "xgscore": {
+    "path": "serie-a",
+    "teams": {
+     "Milan": 103,
+     "Roma": 104,
+     "Atalanta": 105,
+     "Bologna": 107,
+     "Fiorentina": 109,
+     "Inter": 110,
+     "Juventus": 111,
+     "Lazio": 112,
+     "Lecce": 113,
+     "Napoli": 114,
+     "Parma": 115,
+     "Udinese": 118,
+     "Torino": 239,
+     "Como": 2572,
+     "Cagliari": 2925,
+     "Genoa": 3263,
+     "Sassuolo": 3997,
+     "Monza": 4007,
+     "Frosinone": 4057,
+     "Venice": 17530
+    }
+   }
+  },
+  "ger.1": {
+   "fotmob": {
+    "leagueId": 54,
+    "slug": "bundesliga",
+    "teams": {
+     "8722": 122,
+     "9789": 124,
+     "9810": 125,
+     "8358": 126,
+     "9790": 127,
+     "8178": 131,
+     "9823": 132,
+     "10189": 133,
+     "10269": 134,
+     "8697": 137,
+     "9788": 268,
+     "8149": 598,
+     "9905": 2950,
+     "8460": 3307,
+     "8406": 3841,
+     "8226": 7911,
+     "8232": 10388,
+     "178475": 11420
+    }
+   },
+   "xgscore": {
+    "path": "bundesliga",
+    "teams": {
+     "Koln": 122,
+     "Borussia D.": 124,
+     "Eintracht": 125,
+     "Freiburg": 126,
+     "Hamburg": 127,
+     "Bayer": 131,
+     "Bayern M.": 132,
+     "Schalke": 133,
+     "Stuttgart": 134,
+     "Werder": 137,
+     "Borussia M.": 268,
+     "Union": 598,
+     "Mainz": 2950,
+     "Paderborn": 3307,
+     "Augsburg": 3841,
+     "Hoffenheim": 7911,
+     "Elversberg": 10388,
+     "RB Leipzig": 11420
+    }
+   }
+  },
+  "fra.1": {
+   "fotmob": {
+    "leagueId": 53,
+    "slug": "ligue-1",
+    "teams": {
+     "9847": 160,
+     "8639": 166,
+     "9748": 167,
+     "9851": 169,
+     "10242": 170,
+     "8583": 172,
+     "9829": 174,
+     "8588": 175,
+     "8592": 176,
+     "9941": 179,
+     "9848": 180,
+     "8689": 273,
+     "9831": 2502,
+     "8682": 2697,
+     "9746": 3236,
+     "6379": 6851,
+     "8521": 6997,
+     "8121": 7868
+    }
+   },
+   "xgscore": {
+    "path": "league-1",
+    "teams": {
+     "PSG": 160,
+     "Lille": 166,
+     "Lyon": 167,
+     "Rennes": 169,
+     "Troyes": 170,
+     "Auxerre": 172,
+     "Monaco": 174,
+     "Lens": 175,
+     "Marseille": 176,
+     "Toulouse": 179,
+     "Strasbourg": 180,
+     "Lorient": 273,
+     "Nice": 2502,
+     "Le Mans": 2697,
+     "Le Havre": 3236,
+     "Paris": 6851,
+     "Brest": 6997,
+     "Angers": 7868
+    }
+   }
+  }
+ }
+}

@@ -41,6 +41,11 @@ export const csvTeamIds = {
 };
 
 const numeric = value => /^[+-]?\d+(?:\.\d+)?$/.test(String(value ?? '').trim()) ? Number(value) : null;
+export function matchXg(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 && number <= 8 ? number : null;
+}
 export const goals = value => {
   const score = numeric(value?.value ?? value?.displayValue ?? value);
   return Number.isInteger(score) && score >= 0 ? score : null;
@@ -75,8 +80,10 @@ export function footballCsv(text, division) {
     const homeGoals = goals(get('FTHG')), awayGoals = goals(get('FTAG'));
     if (!homeId || !awayId || !start || homeGoals === null || awayGoals === null) return [];
     const half = [goals(get('HTHG')),goals(get('HTAG'))];
+    const homeXg = matchXg(get('HxG')), awayXg = matchXg(get('AxG'));
     return [{ start, homeId:String(homeId), awayId:String(awayId), homeGoals, awayGoals,
-      half:half.includes(null) ? null : half, spread:numeric(get('AHCh') || get('AHh')) }];
+      half:half.includes(null) ? null : half, spread:numeric(get('AHCh') || get('AHh')),
+      ...(homeXg !== null && awayXg !== null ? { homeXg, awayXg } : {}) }];
   });
 }
 
@@ -175,7 +182,7 @@ export function fplInjuries(payload, date) {
   return Object.keys(result).length ? result : null;
 }
 
-const plain = html => html.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ')
+export const plain = html => html.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ')
   .replace(/&(?:apos|#39|#x27);/gi,"'").replace(/&#(\d+);/g,(_, code) => code <= 0x10ffff ? String.fromCodePoint(Number(code)) : '').trim();
 
 export function sportsgamblerInjuries(html, division) {

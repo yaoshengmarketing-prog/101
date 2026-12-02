@@ -345,7 +345,7 @@
   }
 
   function footballPregame(game, key) {
-    const { sides, meetings } = game.pregame?.football ?? {};
+    const { sides, meetings, xg } = game.pregame?.football ?? {};
     const lineup = game.pregame?.lineup;
     const md = date => date.split('-').slice(1).map(Number).join('/');
     const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
@@ -371,6 +371,15 @@
         const values = [finalRate('讓球過盤率',market?.spread),finalRate(total,market?.over)].filter(Boolean);
         return values.length ? `<p>${label}・${values.join('｜')}</p>` : '';
       }).join('');
+    const expectedGoals = (_side,index) => {
+      const row = xg?.[index];
+      return [['本季',row?.season,5],[index ? '主場' : '客場',row?.venue,3],['近',row?.recent,5]]
+        .map(([label,value,minimum]) => {
+          if (!value || !Number.isInteger(value.played) || value.played < minimum ||
+              ![value.xg,value.xga].every(number => Number.isFinite(number) && number >= 0.005)) return '';
+          return `<p>${label} ${value.played} 場・場均預期進球 ${value.xg.toFixed(2)}｜場均預期失球 ${value.xga.toFixed(2)}</p>`;
+        }).join('');
+    };
     const history = meetings?.length ? `<details class="fp-history" ${disclosure('meetings/' + key)}>
       <summary>對賽往績</summary>${list(meetings.map(row =>
         `${esc(row.date.split('-').map(Number).join('/'))}・主 ${shownName(row.home)} ${esc(row.homeGoals)}–${esc(row.awayGoals)} ${shownName(row.away)} 客`))}
@@ -392,6 +401,7 @@
         return values.length ? `<p>${values.join('｜')}</p>` : '';
       }))}
       ${section('讓球過盤率／大小球開出率',byTeam(markets))}
+      ${section('預期進球（xG）',byTeam(expectedGoals))}
       ${history}
     </details>`;
   }
@@ -479,7 +489,6 @@
         <button type="button" class="pk-pin" data-pick="${esc(game.id)}" data-variant="peek" aria-pressed="${picked}">${picked ? '取消釘選' : '＋ 釘選到我的看板'}</button>
         ${p.lead}${p.board}${p.half ? `<p class="gd-half">${esc(p.half)}</p>` : ''}${p.play}${league.sport === 'nba' ? lineHtml(game) : ''}${p.table}
         ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}${p.stats}${p.events}${gameDetails(game,league)}
-        <p class="gd-source">資料來源 ESPN${liveState.at ? ' · 更新於 ' + clockSeconds.format(liveState.at) : ''}</p>
       </div>`;
   }
 

@@ -155,9 +155,9 @@ test('傷停保留主來源、日期、停賽和出賽機率，略過租借轉�
   assert.deepEqual(primary[384].find(row => row.name === 'Tomiyasu'),
     {name:'Tomiyasu',status:'出賽未定',returnDate:null,chance:25});
   const { analysis } = await collect(leagueId('eng.1'));
-  assert.equal(analysis.sides[0].injuries.find(row => row.name === 'Sarr').returnDate,'2026-12-02');
+  assert.equal(analysis.sides[0].injuries.find(row => row.name === '薩爾').returnDate,'2026-12-02');
   const backup = await collect(leagueId('eng.1'),{ unavailable:['fpl.json'] });
-  assert.equal(backup.analysis.sides[0].injuries.find(row => row.name.includes('Sarr')).returnDate,'2026-12-20');
+  assert.equal(backup.analysis.sides[0].injuries.find(row => row.name === '薩爾').returnDate,'2026-12-20');
   const bar = sportsgamblerInjuries(await read('sg_esp.html'),'SP1')[83];
   assert.equal(bar.find(row => row.name === 'Fermin Lopez')?.status,'停賽');
   assert.equal(bar.find(row => row.name === 'Frenkie de Jong')?.status,'出賽未定');
@@ -233,7 +233,9 @@ test('運彩積分依實際盤線計算，每種盤各滿八場才有百分比�
   assert.deepEqual(rates(rows),{spread:{percent:50,wins:4,samples:8},over:{accumulating:true}});
 });
 
-test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保存運彩盤並去重', async () => {
+test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保存運彩盤並去重', async t => {
+  const messages = [];
+  t.mock.method(console,'log',message => messages.push(message));
   const root = await mkdtemp(join(tmpdir(),'football-pregame-'));
   const dataDir = join(root,'data');
   const baselineDir = join(root,'baseline');
@@ -268,6 +270,7 @@ test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保�
     await verify(dataDir);
     const absent = game(missing.today).pregame.football;
     assert.equal(absent.meetings,null);
+    assert.equal(absent.xg,null);
     for (const side of absent.sides) {
       for (const field of ['recent','record','rest','habits','international','injuries']) assert.equal(side[field],null);
     }
@@ -279,6 +282,10 @@ test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保�
     const captured = game(first.today);
     assert.equal(captured.pregame.locked,false);
     assert.equal(captured.pregame.football.sides[1].record.played,6);
+    assert.match(messages.join('\n'),/足球傷停球員缺少中文名 1 人[\s\S]*切爾西（車路士）・Anselmino/);
+    assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === '里斯·詹姆斯')?.status,'缺陣');
+    assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === 'Anselmino')?.status,'缺陣');
+    assert.doesNotMatch(JSON.stringify([first.today,first.report]),/足球傷停球員缺少中文名/);
     assert.equal(calls.filter(url => url.endsWith('/2627/E0.csv')).length,1);
     const todayFile = join(dataDir,'today.json');
     const injected = JSON.parse(await readFile(todayFile,'utf8'));
@@ -324,9 +331,11 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
   const league = leagueId('eng.1');
   const {game,analysis} = await collect(league);
   const fixture = {...game,pregame:{football:analysis,lineup:null},odds:{taiwan:{spread:-0.75,total:2.5}}};
-  const block = (game,status,score) => context.renderPeek({...game,status,score},league)
-    .match(/<details class="football-pregame"[\s\S]+(?=<p class="gd-source">)/)?.[0];
+  const peek = (game,status,score) => context.renderPeek({...game,status,score},league);
+  const block = (game,status,score) => peek(game,status,score)
+    .match(/<details class="football-pregame"[\s\S]+(?=<\/div>\s*$)/)?.[0];
   for (const status of ['scheduled','live','final']) {
+    assert.doesNotMatch(peek(fixture,status,null),/gd-source|資料來源|ESPN|更新於/);
     const html = block(fixture,status,status === 'scheduled' ? null : [1,2]);
     assert.ok(html);
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>|<summary>(對賽往績)<\/summary>/g)].map(match => match[1] ?? match[2]),
@@ -338,6 +347,7 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
     assert.match(html,/國際 尚無資料/);
     assert.match(html,/運彩・讓球過盤率 累積中｜大球開出率 累積中/);
     assert.match(html,/11\/28・客・諾丁漢森林 2–3 負/);
+    assert.match(html,/冨安健洋（出賽未定，出賽機率 25%）/);
     if (status !== 'scheduled') assert.match(html,/贏半.*距門檻 0.5 球/);
   }
   assert.doesNotMatch(block({...fixture,odds:null},'scheduled',null),/盤口對照/);
@@ -345,4 +355,17 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
   const withLineup = block({...fixture,pregame:{...fixture.pregame,lineup}},'scheduled',null);
   assert.match(withLineup,/先發・4-2-3-1/);
   assert.doesNotMatch(withLineup,/先發尚未公布/);
+  const values = { season:{played:12,xg:1.32,xga:1.59}, venue:{played:6,xg:1.51,xga:1.49},
+    recent:{played:5,xg:1.19,xga:1.7} };
+  const withXg = xg => block({...fixture,pregame:{...fixture.pregame,football:{...analysis,xg}}},'scheduled',null);
+  const html = withXg([null,values]);
+  assert.match(html,/讓球過盤率／大小球開出率[\s\S]*預期進球（xG）[\s\S]*對賽往績/);
+  assert.match(html,/本季 12 場・場均預期進球 1\.32｜場均預期失球 1\.59/);
+  assert.match(html,/主場 6 場・場均預期進球 1\.51/);
+  assert.match(html,/近 5 場・場均預期進球 1\.19｜場均預期失球 1\.70/);
+  const seasonOnly = withXg([{season:values.season,venue:{...values.venue,played:2},
+    recent:{...values.recent,xg:0}},null]).match(/<h3>預期進球（xG）<\/h3>[\s\S]*?<\/section>/)[0];
+  assert.match(seasonOnly,/本季/);
+  assert.doesNotMatch(seasonOnly,/客場|近 5 場|\b0\.00\b|來源|更新於/);
+  assert.doesNotMatch(withXg(null),/預期進球/);
 });

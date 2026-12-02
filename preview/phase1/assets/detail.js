@@ -382,8 +382,7 @@
       recent:model.sport === 'nba' ? '' : recentEvents(model, names),
       table:nba ? nbaTable(model, names) : '',
       stats:nba ? nbaStatsHtml(model, options.disclosure) : soccerStatsHtml(model, options.disclosure),
-      events:nba ? '' : timeline(model, names, options.eventsDisclosure ?? ''),
-      source:`<p class="gd-source">資料來源 ESPN${options.at ? ' · 本機更新 ' + esc(options.at) : ''}${model.state === 'live' ? ' · 進行中每 30 秒更新' : ''}</p>`
+      events:nba ? '' : timeline(model, names, options.eventsDisclosure ?? '')
     };
   }
 
@@ -404,7 +403,7 @@
   function render(model, options) {
     const p = parts(model, { ...options, eventsDisclosure:options.eventsDisclosure ?? '' });
     const body = model.sport === 'nba' ? p.play + p.table + p.stats : (p.events || timeline(model, [options.awayHtml, options.homeHtml], '')) + p.stats;
-    return `${p.lead}\n      ${p.board}\n      ${body}\n      ${p.source}`;
+    return `${p.lead}\n      ${p.board}\n      ${body}`;
   }
 
   const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, quarterCells, middle };

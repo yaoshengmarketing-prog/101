@@ -1,5 +1,6 @@
 import { day, espnSite, footballTeam } from './sports.mjs';
 import { footballSources, footballCsv, footballSchedule, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
+import { localizedInjuries } from './football-player-names.mjs';
 import format from '../assets/format.js';
 
 const dayMs = 86400000;
@@ -117,7 +118,7 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
   return { sides, meetings:meetings.length ? meetings : null };
 }
 
-export function footballCollector(league, request) {
+export function footballCollector(league, request, missingPlayerNames) {
   const [division,slug] = footballSources[league.id];
   const root = `${espnSite}/${league.api}`;
   const get = (item,source,url,decode,parse,attempts) =>
@@ -141,7 +142,7 @@ export function footballCollector(league, request) {
     if (ids.every(id => primary?.[id] != null)) return primary;
     return { ...await backupInjuries(), ...primary };
   }
-  return async (game,date,archive) => {
+  async function collect(game,date,archive) {
     const year = footballSeason(game.start);
     const ids = [game.away.id,game.home.id];
     const [schedules, current, summary, injuryLists] = await Promise.all([
@@ -152,9 +153,12 @@ export function footballCollector(league, request) {
       injuries(ids,date),
     ]);
     const oldCsv = ids.every(Boolean) && headToHead(summary?.meetings,current,game).length < 5 ? await csv(year - 1) : null;
-    return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:injuryLists,
+    const translated = Object.fromEntries([game.away,game.home].map(team =>
+      [team.id,localizedInjuries(injuryLists?.[team.id],team,missingPlayerNames)]));
+    return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:translated,
       archived:archive.filter(row => row.league === league.id) });
-  };
+  }
+  return Object.assign(collect,{ csv });
 }
 
 const marketNumber = value => typeof value === 'number' || (typeof value === 'string' && value.trim()) ?
