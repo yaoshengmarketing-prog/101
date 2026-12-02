@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      - name: 安裝 PDF 轉文字工具（NBA 官方傷兵報告用；失敗時傷兵退回 ESPN）
+        continue-on-error: true
+        run: command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
       - name: 離線測試
         run: node --test preview/phase1/scripts/test-*.mjs
       - name: 抓取公開資料並判斷是否提交

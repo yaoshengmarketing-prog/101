@@ -1,0 +1,36 @@
+name: preview-phase1-pr-check
+# 暫時的 PR 檢查：確認 GitHub 機器抓得到 NBA 官方傷兵報告，並把建置結果印出來。不提交、不發布；合併前會從分支移除。
+on:
+  pull_request:
+    paths:
+      - 'preview/phase1/**'
+      - '.github/workflows/preview-phase1-*.yml'
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 安裝 PDF 轉文字工具
+        run: command -v pdftotext >/dev/null && echo "pdftotext 已內建" || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - name: 離線測試
+        run: node --test preview/phase1/scripts/test-*.mjs
+      - name: 直接探測官方報告網址
+        run: |
+          for u in $(node -e "import('./preview/phase1/scripts/sports.mjs').then(m=>console.log(m.officialReportUrls(new Date(),4).join(' ')))"); do
+            echo "$u -> $(curl -s -o /tmp/r.pdf -w '%{http_code} %{size_download}' -A 'Mozilla/5.0 (compatible; Yuncai101Phase1/1.0)' "$u")"
+          done
+      - name: 實際建置（寫到暫存目錄，不提交）
+        run: |
+          mkdir -p "$RUNNER_TEMP/p1"
+          cp -a preview/phase1/data/. "$RUNNER_TEMP/p1/"
+          PHASE1_DATA_DIR="$RUNNER_TEMP/p1" node preview/phase1/scripts/build-phase1.mjs
+          node -e "
+            const r=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/p1/sources-report.json','utf8'));
+            for (const x of r.requests.filter(x=>x.item.includes('injur'))) console.log(x.item,x.source,x.status,x.error||'',JSON.stringify(x.attempts));
+            const t=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/p1/today.json','utf8'));
+            for (const g of t.leagues[0].games.filter(g=>g.status==='scheduled')) for (const s of g.pregame.sides||[]) console.log(g.away.key+'@'+g.home.key,s.injuries.provenance.source,s.injuries.provenance.url.split('/').pop(),s.injuries.value.length);
+          "

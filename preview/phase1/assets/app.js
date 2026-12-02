@@ -277,7 +277,7 @@
       leagueBlock(league,'-results',!active.some(item => item.id === league.id))).join('');
     const resultsBlock = results.length ? `<details class="inactive-details results-title" ${disclosure('results',!finished)}>
       <summary>今日結果</summary>${resultBlocks}</details>` : '';
-    get('schedule').innerHTML = `<div class="section-head"><h2>${finished ? '賽程與賽果' : '今日賽事'}</h2><small>每小時更新 · 客左／主右 · 台灣時間</small></div>
+    get('schedule').innerHTML = `<div class="section-head"><h2>${finished ? '賽程與賽果' : '今日賽事'}</h2><small>每 15 分鐘檢查、資料有變才更新 · 客左／主右 · 台灣時間</small></div>
       ${active.map(league => leagueBlock(league)).join('')}
       ${leagues.some(league => scheduleFor(league).status !== 'ok') ? `<p class="empty">部分賽程 ${missing}</p>` : ''}
       ${!active.length && !results.length && leagues.every(league => scheduleFor(league).status === 'ok')
@@ -373,7 +373,7 @@
     get('dashboard').querySelector('.match-column').hidden = !schedule;
     get('highlights').hidden = !schedule;
     get('highlights').innerHTML = `<div class="section-head"><h2 id="highlights-title">今日重點</h2></div>
-      ${metrics(selected)}<small>每小時更新 · 台灣時間</small>`;
+      ${metrics(selected)}<small>每 15 分鐘檢查、資料有變才更新 · 台灣時間</small>`;
     if (schedule) renderSchedule(selected);
     renderInactive(selected);
     renderLottery();
@@ -434,7 +434,7 @@
       }).join('')}</section>` : ''}
       <footer>${pageLeagues.length ? `<div class="export-sources">${pageLeagues.map(league =>
         `<div><strong>${esc(league.name)}</strong>${leagueSources(league,false)}</div>`).join('')}</div>` : ''}
-        <p>${freshness()} · 每小時更新</p><p>本站僅提供賽事與開獎資訊，不提供、不媒介任何投注。</p></footer>`;
+        <p>${freshness()} · 每 15 分鐘檢查、資料有變才更新</p><p>本站僅提供賽事與開獎資訊，不提供、不媒介任何投注。</p></footer>`;
   }
 
   function renderDialog(title,html) {
@@ -488,6 +488,7 @@
         renderDialog(cardTitles[focus],`<div class="card-preview"><iframe title="${cardTitles[focus]}" src="${esc(url)}"></iframe></div><a href="${esc(url)}">開啟完整圖卡 →</a>`);
       } else if (button.dataset.info) {
         const pages = [
+          ['NBA 官方傷兵報告','https://official.nba.com/nba-injury-report-2026-27-season/'],
           ['ESPN NBA','https://www.espn.com/nba/scoreboard'],
           ['ESPN 足球','https://www.espn.com/soccer/scoreboard'],
           ['CBS Sports','https://www.cbssports.com/nba/standings/'],

@@ -4,7 +4,8 @@ import { cp, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
-import { day, leagues, espnGames, espnStandings, espnSummary, fotmobGames, fotmobStandings, referenceGames } from './sports.mjs';
+import { day, leagues, espnGames, espnInjuries, espnStandings, espnSummary, fotmobGames, fotmobStandings, referenceGames,
+  officialInjuries, officialSide, officialReportUrls } from './sports.mjs';
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
 import { build, commitPlan, freezePregame, verify } from './build-phase1.mjs';
 
@@ -426,4 +427,110 @@ test('提交計畫比較主分支快照，僅在成功時間推進且達 55 分�
   } finally {
     await rm(temp,{recursive:true,force:true});
   }
+});
+
+const reportText = `Injury Report: 11/30/26 11:45 PM
+
+Game Date    Game Time    Matchup   Team                        Player Name           Current Status   Reason
+
+12/01/2026   07:00 (ET)   ATL@BOS   Atlanta Hawks               Young, Trae           Questionable     Injury/Illness - Left Ankle Sprain
+                                                                Okongwu, Onyeka       Available        Injury/Illness - Illness
+                                                                Alexander-Walker, Nickeil   Out        Injury/Illness - Hamstring
+                                    Boston Celtics              White, Derrick        Out              Injury/Illness - Right Knee
+                                                                Carter Jr., Devin     Out              G League - Two-Way
+`;
+
+test('NBA 官方傷兵報告：網址依美東 15 分鐘往前推，名單排除 Available 與 G League，姓名改成名在前', () => {
+  const urls = officialReportUrls('2026-12-02T02:50:00Z',3);
+  assert.deepEqual(urls.map(url => url.split('Injury-Report_')[1]),
+    ['2026-12-01_09_45PM.pdf','2026-12-01_09_30PM.pdf','2026-12-01_09_15PM.pdf']);
+  assert.equal(officialReportUrls('2026-12-01T17:05:00Z',1)[0].split('Injury-Report_')[1],'2026-12-01_12_00PM.pdf');
+  assert.equal(officialReportUrls('2026-12-01T05:20:00Z',1)[0].split('Injury-Report_')[1],'2026-12-01_12_15AM.pdf');
+  const report = officialInjuries(reportText);
+  const [group] = report.groups;
+  assert.equal(group.date,'2026-12-01');
+  assert.deepEqual(group.teams.get('ATL').entries,[
+    {name:'Trae Young',status:'出賽待定'},{name:'Nickeil Alexander-Walker',status:'缺陣'}]);
+  assert.deepEqual(group.teams.get('BOS').entries,[{name:'Derrick White',status:'缺陣'}]);
+  assert.throws(() => officialInjuries('<html>Access Denied</html>'));
+});
+
+test('NBA 官方傷兵報告真實樣本：Haliburton 可出賽不列、Cade Cunningham 為出賽待定、未提交的隊退回 ESPN', async () => {
+  const text = await readFile(new URL('./fixtures/nba-injury-report-2026-12-01-2145ET.txt',import.meta.url),'utf8');
+  const report = officialInjuries(text);
+  const team = (date,matchup,key) => report.groups.find(row => row.date === date && row.matchup === matchup).teams.get(key);
+  assert.deepEqual(team('2026-12-01','IND@CLE','IND').entries,[
+    {name:'Johnny Furphy',status:'缺陣'},{name:'Ben Sheppard',status:'缺陣'}]);
+  assert.ok(team('2026-12-02','MEM@DET','DET').entries.some(row => row.name === 'Cade Cunningham' && row.status === '出賽待定'));
+  assert.equal(team('2026-12-02','MIN@LAC','MIN').pending,true);
+  const game = { start:'2026-12-03T03:30Z', away:{key:'MIN'}, home:{key:'LAC'} };
+  assert.equal(officialSide(report,{key:'MIN'},game),null);
+  const detroit = { start:'2026-12-03T00:00Z', away:{key:'MEM'}, home:{key:'DET'} };
+  assert.equal(officialSide(report,{key:'DET'},detroit).length,6);
+  assert.equal(officialSide(report,{key:'MEM'},detroit),null);
+});
+
+test('ESPN 傷兵：狀態 Out 但說明寫 questionable 時標待確認，球員依名字排序', () => {
+  const list = espnInjuries({injuries:[{displayName:'Detroit Pistons',injuries:[
+    {athlete:{displayName:'Jalen Duren'},status:'Out',shortComment:'Duren (hamstring) is out.'},
+    {athlete:{displayName:'Cade Cunningham'},status:'Out',shortComment:"Cunningham (knee) is listed as questionable for Wednesday's game."},
+    {athlete:{displayName:'Paul Reed'},status:'Day-To-Day',shortComment:'Reed is questionable.'}]}]});
+  assert.deepEqual(list['Detroit Pistons'],[
+    {name:'Cade Cunningham',status:'待確認'},{name:'Jalen Duren',status:'缺陣'},{name:'Paul Reed',status:'每日觀察'}]);
+});
+
+async function injuryBuild(officialAvailable) {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-injury-'));
+  try {
+    const fetcher = async url => {
+      if (url.includes('/nba/scoreboard?')) {
+        return Response.json({events:url.endsWith('20261201') ? [fixtureEvent('3','2026-12-02T00:00:00Z')] : []});
+      }
+      if (url.endsWith('/nba/standings')) {
+        const stats = [{name:'wins',value:8},{name:'losses',value:4}];
+        return Response.json({standings:{entries:['BOS','ATL'].map(abbreviation => ({team:{abbreviation},stats}))}});
+      }
+      if (url.endsWith('/nba/injuries')) {
+        return Response.json({injuries:[
+          {displayName:'Boston Celtics',injuries:[{athlete:{displayName:'Jaylen Brown'},status:'Out',shortComment:'Brown is out.'}]},
+          {displayName:'Atlanta Hawks',injuries:[
+            {athlete:{displayName:'Trae Young'},status:'Out',shortComment:'Young is listed as questionable.'},
+            {athlete:{displayName:'Dyson Daniels'},status:'Out',shortComment:'Daniels is out.'}]}]});
+      }
+      if (url.startsWith('https://ak-static.cms.nba.com/')) {
+        // 最近一份（2026-12-01 12:00 AM ET）還沒產生，往前一份才有。
+        if (officialAvailable && url.includes('2026-11-30_11_45PM')) return new Response(Buffer.from(reportText,'latin1'));
+        return new Response('<Error>AccessDenied</Error>',{status:403});
+      }
+      return new Response(null,{status:503});
+    };
+    const result = await build({dataDir,fetcher,interval:0,now:new Date(now),pdfToText:buffer => buffer.toString('latin1')});
+    const scheduled = result.today.leagues[0].games.find(game => game.status === 'scheduled');
+    return { scheduled, report:result.report };
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+}
+
+test('NBA 傷兵：官方報告為主，兩者不一致以官方為準', async () => {
+  const { scheduled, report } = await injuryBuild(true);
+  const [away,home] = scheduled.pregame.sides;
+  assert.deepEqual(away.injuries.value,[{name:'Nickeil Alexander-Walker',status:'缺陣'},{name:'Trae Young',status:'出賽待定'}]);
+  assert.deepEqual(home.injuries.value,[{name:'Derrick White',status:'缺陣'}]);
+  assert.equal(away.injuries.provenance.source,'NBA 官方傷兵報告');
+  assert.match(away.injuries.provenance.url,/Injury-Report_2026-11-30_11_45PM\.pdf$/);
+  const row = report.requests.find(item => item.item === 'nba.injuries.official');
+  assert.equal(row.status,'ok');
+  assert.equal(row.attempts.length,2);
+});
+
+test('NBA 傷兵：官方抓不到時退回 ESPN，Out 但說明寫 questionable 的標待確認', async () => {
+  const { scheduled, report } = await injuryBuild(false);
+  const [away,home] = scheduled.pregame.sides;
+  assert.deepEqual(away.injuries.value,[{name:'Dyson Daniels',status:'缺陣'},{name:'Trae Young',status:'待確認'}]);
+  assert.deepEqual(home.injuries.value,[{name:'Jaylen Brown',status:'缺陣'}]);
+  assert.equal(away.injuries.provenance.source,'ESPN');
+  const row = report.requests.find(item => item.item === 'nba.injuries.official');
+  assert.equal(row.status,'failed');
+  assert.equal(row.attempts.length,8);
 });
