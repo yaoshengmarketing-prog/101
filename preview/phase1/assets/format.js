@@ -16,7 +16,6 @@
   }
 
   // 盤口摘要：資料裡真的有盤口才回傳，否則 null（頁面完全不留空格）。
-  // 預定格式：game.odds = { taiwan:{ code:'1014', ... }, international:{ source:'平博', ... } }
   function oddsSummary(game) {
     const odds = game?.odds;
     if (!odds || typeof odds !== 'object') return null;
@@ -29,28 +28,29 @@
 
   const number = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) &&
     Number.isFinite(Number(value)) ? Number(value) : null;
-  const trim = value => String(Math.round(value * 10) / 10);
   function asianOutcome(margin) {
     if (margin === 0.25) return 'halfWin';
     if (margin === -0.25) return 'halfLoss';
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
-  const marketTime = new Intl.DateTimeFormat('zh-TW', {
-    timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
-  });
-
-  function lineProgress(game, { football = false } = {}) {
-    const line = football ? String : trim;
+  function lineProgress(game, { football = false, opening = false, compact = false, withCode = opening } = {}) {
     const score = game?.score;
     const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
     const rows = [['taiwan','運彩'],['international','國際']].map(([key,label]) => {
       const market = game?.odds?.[key];
       const total = number(market?.total), spread = number(market?.spread);
-      if (total === null && spread === null) return null;
+      const open = opening ? market?.open ?? (key === 'international' ? game.internationalOpen : null) : null;
+      // 開盤與最新相同就不重複寫。
+      const openingLine = field => number(open?.[field]) === null || number(open[field]) === number(market?.[field]) ? '' : `（開盤 ${open[field]}）`;
+      const money = value => [['home','主'],['away','客'],...(football ? [['draw','和']] : [])]
+        .flatMap(([side,name]) => number(value?.[side]) === null ? [] : [`${name} ${Number(value[side]).toFixed(2)}`]).join(' ');
+      const moneyline = compact ? '' : money(market?.moneyline);
+      const openMoney = money(open?.moneyline) === moneyline ? '' : money(open?.moneyline);
+      if (total === null && spread === null && !moneyline) return null;
       const parts = [];
       if (spread !== null) {
-        parts.push(spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${line(-spread)}` : `主受讓 ${line(spread)}`);
+        parts.push((spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${-spread}` : `主受讓 ${spread}`) + openingLine('spread'));
         if (started) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
           const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
@@ -58,21 +58,19 @@
         }
       }
       if (total !== null) {
-        parts.push(`大小 ${line(total)}`);
+        parts.push(`大小 ${total}` + openingLine('total'));
         if (started) {
           const margin = Number(score[0]) + Number(score[1]) - total;
-          parts.push(`距門檻 ${line(Math.abs(margin))} ${football ? '球' : '分'}`);
+          parts.push(`距門檻 ${Math.abs(margin)} ${football ? '球' : '分'}`);
           if (football && Math.abs(margin) === 0.25) parts.push(margin > 0 ? '大球贏半' : '大球輸半');
         }
       }
-      if (!football) {
-        const at = Date.parse(market.updatedAt ?? market.provenance?.updatedAt);
-        parts.push(Number.isFinite(at) ? `更新於 ${marketTime.format(at)}` : '更新時間尚無資料');
-      }
-      return parts.join('｜');
+      if (moneyline) parts.push(`不讓分 ${moneyline}${openMoney ? '（開盤 ' + openMoney + '）' : ''}`);
+      const code = withCode && key === 'taiwan' && market?.code ? ' #' + market.code : '';
+      return label + code + ' ' + parts.join('｜');
     });
     if (rows.every(row => row === null)) return [];
-    return rows.map((row,i) => `${i === 0 ? '運彩' : '國際'} ${row ?? '尚無資料'}`);
+    return [rows[0] ?? '運彩 尚無資料',rows[1] ?? '國際 尚無資料'];
   }
 
   const format = { injurySummary, oddsSummary, lineProgress, asianOutcome };

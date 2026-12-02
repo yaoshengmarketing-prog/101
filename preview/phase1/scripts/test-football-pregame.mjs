@@ -282,9 +282,9 @@ test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保�
     const captured = game(first.today);
     assert.equal(captured.pregame.locked,false);
     assert.equal(captured.pregame.football.sides[1].record.played,6);
-    assert.match(messages.join('\n'),/足球傷停球員缺少中文名 1 人[\s\S]*切爾西（車路士）・Anselmino/);
+    assert.match(messages.join('\n'),/足球傷停球員缺少中文名 1 人[\s\S]*切爾西（車路士）・Unmapped Prospect/);
     assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === '里斯·詹姆斯')?.status,'缺陣');
-    assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === 'Anselmino')?.status,'缺陣');
+    assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === 'Unmapped Prospect')?.status,'缺陣');
     assert.doesNotMatch(JSON.stringify([first.today,first.report]),/足球傷停球員缺少中文名/);
     assert.equal(calls.filter(url => url.endsWith('/2627/E0.csv')).length,1);
     const todayFile = join(dataDir,'today.json');

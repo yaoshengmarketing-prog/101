@@ -1,0 +1,275 @@
+import catalog from '../data/team-names.json' with { type:'json' };
+import aliases from '../data/odds-team-aliases.json' with { type:'json' };
+import { shift, footballKey } from './sports.mjs';
+
+const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
+const esl = 'https://www.esportslottery.com.tw';
+const leagueIds = { nba:487, 'eng.1':1980, 'esp.1':2196, 'ita.1':2436, 'ger.1':1842, 'fra.1':2036 };
+const leagueNames = {
+  nba:/美國職籃/, 'eng.1':/英格蘭超級聯賽/, 'esp.1':/西班牙甲級聯賽/,
+  'ita.1':/義大利甲級聯賽/, 'ger.1':/德國甲級聯賽/, 'fra.1':/法國甲級聯賽/
+};
+const clean = entries => Object.fromEntries(entries.filter(([,value]) => value != null));
+const present = value => Object.keys(value).length ? value : undefined;
+const number = value => /^[+-]?\d+(?:\.\d+)?$/.test(String(value ?? '').trim()) ? Number(value) : undefined;
+const strip = html => html.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').trim();
+const array = value => {
+  if (!Array.isArray(value)) throw new Error('盤口資料格式無效');
+  return value;
+};
+
+export function americanPrice(value) {
+  const price = number(value);
+  if (!price) return undefined;
+  return Math.round(100 * (1 + (price > 0 ? price / 100 : 100 / -price))) / 100;
+}
+
+export function espnMarket(odds) {
+  const row = Array.isArray(odds) && odds.find(entry => /draftkings/i.test(entry?.provider?.name ?? ''));
+  if (!row) return undefined;
+  const price = (value,side) => americanPrice(value?.[side]?.close?.odds ?? value?.[side]?.open?.odds);
+  const spreadPrice = present(clean([['home',price(row.pointSpread,'home') ?? americanPrice(row.homeTeamOdds?.spreadOdds)],
+    ['away',price(row.pointSpread,'away') ?? americanPrice(row.awayTeamOdds?.spreadOdds)]]));
+  const totalPrice = present(clean(['over','under'].map(side => [side,price(row.total,side) ?? americanPrice(row[side + 'Odds'])])));
+  const moneyline = present(clean([
+    ['home',price(row.moneyline,'home') ?? americanPrice(row.homeTeamOdds?.moneyLine)],
+    ['away',price(row.moneyline,'away') ?? americanPrice(row.awayTeamOdds?.moneyLine)],
+    ['draw',price(row.moneyline,'draw') ?? americanPrice(row.drawOdds?.moneyLine ?? row.drawOdds)]
+  ]));
+  const legacySpread = number(row.spread);
+  const spread = number(String(row.pointSpread?.home?.close?.line ?? row.pointSpread?.home?.open?.line ?? '').replace(/^PK$/i,'0'))
+    ?? (legacySpread === undefined ? undefined : row.homeTeamOdds?.favorite === true ? -Math.abs(legacySpread) :
+      row.awayTeamOdds?.favorite === true ? Math.abs(legacySpread) : legacySpread);
+  const total = number(String(row.total?.over?.close?.line ?? row.total?.over?.open?.line ?? '').replace(/^o\s*/i,''))
+    ?? number(row.overUnder);
+  return present(clean([['spread',spread],['total',total],['moneyline',moneyline],
+    ['spreadPrice',spreadPrice],['totalPrice',totalPrice]]));
+}
+
+export function pinnacleMarkets(matchups, markets) {
+  const grouped = Map.groupBy(markets.filter(row => row?.period === 0 && row.isAlternate === false &&
+    ['moneyline','spread','total'].includes(row.type)),row => row.matchupId);
+  return matchups.filter(row => row?.type === 'matchup' && row.parentId == null && row.units === 'Regular' &&
+    Number.isFinite(Date.parse(row.startTime)) && Array.isArray(row.participants)).flatMap(row => {
+    const name = side => row.participants.find(p => p?.alignment === side)?.name;
+    const home = name('home'), away = name('away');
+    if (typeof home !== 'string' || typeof away !== 'string') return [];
+    const odds = {};
+    for (const market of grouped.get(row.id) ?? []) {
+      if (!Array.isArray(market.prices)) continue;
+      const prices = clean(market.prices.filter(price => price &&
+        (market.type === 'total' ? ['over','under'] : ['home','away','draw']).includes(price.designation))
+        .map(price => [price.designation,americanPrice(price.price)]));
+      if (market.type === 'moneyline') {
+        if (present(prices)) odds.moneyline = prices;
+      } else {
+        const points = number(market.prices.find(price => price?.designation === (market.type === 'spread' ? 'home' : 'over'))?.points);
+        if (points === undefined) continue;
+        odds[market.type] = points;
+        if (present(prices)) odds[market.type + 'Price'] = prices;
+      }
+    }
+    return [{ home,away,start:row.startTime,odds:present(odds) }];
+  });
+}
+
+export function parseTaiwanList(html) {
+  if (!html.includes('data-event-details') && !html.includes('接下來的賽事')) throw new Error('找不到賽事清單');
+  const games = [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].flatMap(([,card]) => {
+    const path = card.match(/data-event-details="true"[^>]*href="(\/events\/(?:basketball|football)\/(\d{4}-\d{2}-\d{2})\/[\w-]+-(\d+))"/);
+    const start = card.match(/<time\b[^>]*datetime="([^"]+)"/i)?.[1];
+    const meta = strip(card.match(/<span class="events_league[^"]*">([\s\S]*?)<\/div>/)?.[1] ?? '');
+    const league = Object.keys(leagueNames).find(id => leagueNames[id].test(meta));
+    const team = side => strip(card.match(new RegExp('<(?:a|span)[^>]*class="editorial_' + side + '__[^"]*"[^>]*>([\\s\\S]*?)</(?:a|span)>'))?.[1] ?? '');
+    const away = team('away'), home = team('home');
+    if (!path || !league || !away || !home || !Number.isFinite(Date.parse(start)) || !/未開賽|已結束/.test(meta)) return [];
+    return [{ path:path[1], date:path[2], code:path[3], start, league, away, home, final:meta.includes('已結束') }];
+  });
+  const pages = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]*賽事分頁)"[^>]*>([\s\S]*?)<\/nav>/g)];
+  const nextPage = finished => pages.filter(([,label]) => label.includes('已結束') === finished)
+    .map(([,,nav]) => strip(nav.match(/<a\b[^>]*href="([^"]+)"[^>]*>下一頁<\/a>/)?.[1] ?? ''))
+    .find(href => /^\/events\?/.test(href));
+  return { games,next:nextPage(false),nextFinished:nextPage(true) };
+}
+
+export function parseTaiwanMarket(html, code) {
+  const tables = new Map();
+  for (const [,title,table] of html.matchAll(/<h3\b[^>]*>(讓分|不讓分|大小分)<\/h3>\s*<table\b[^>]*>([\s\S]*?)<\/table>/g)) {
+    const rows = [...table.matchAll(/<tr>\s*<th\b[^>]*>([^<]+)<\/th>\s*<td\b[^>]*>([^<]+)<\/td>\s*<td\b[^>]*>([^<]+)<\/td>\s*<\/tr>/g)];
+    tables.set(title,new Map(rows.map(([,label,open,latest]) => [label,[number(open),number(latest)]])));
+  }
+  const snapshot = index => {
+    const read = (market,label) => tables.get(market)?.get(label)?.[index];
+    const prices = (market, labels) => present(clean(labels.map(([key,label]) => [key,read(market,label)])));
+    const sides = [['home','主隊'],['away','客隊'],['draw','和局']];
+    return clean([['spread',read('讓分','盤口')],['total',read('大小分','盤口')],
+      ['moneyline',prices('不讓分',sides)],['spreadPrice',prices('讓分',sides)],
+      ['totalPrice',prices('大小分',[['over','大'],['under','小']])]]);
+  };
+  const latest = snapshot(1), {spread,total,moneyline} = snapshot(0);
+  const open = present(clean(Object.entries({spread,total,moneyline})));
+  return present(latest) || open ? { code,...latest,...(open ? {open} : {}) } : null;
+}
+
+const englishAliases = new Map(Object.entries(aliases.english).map(([key,value]) => [footballKey(key),footballKey(value)]));
+const english = name => englishAliases.get(footballKey(name)) ?? footballKey(name);
+function teamKeys(name, league, kind) {
+  const rows = Object.entries(league === 'nba' ? catalog.nba : catalog.football);
+  if (kind === 'taiwan') {
+    const keys = rows.filter(([,row]) => league === 'nba' ? name.endsWith(row.taiwan) :
+      [row.taiwan,row.hongKong].includes(name)).map(([key]) => key);
+    return keys.length ? keys : [aliases.taiwan[name]].filter(Boolean);
+  }
+  return rows.filter(([,row]) => [row.english,row.sourceName].some(value => value && english(value) === english(name)))
+    .map(([key]) => key);
+}
+
+export function matchOdds(game, rows, league, kind) {
+  const nba = league === 'nba';
+  const matches = [];
+  for (const row of rows) {
+    const difference = Math.abs(Date.parse(game.start) - Date.parse(row.start));
+    if (!(difference <= 3*3600000)) continue;
+    const keys = [teamKeys(row.away,league,kind),teamKeys(row.home,league,kind)];
+    const isTeam = (side,index) => {
+      const team = game[side];
+      return keys[index].length === 1 && keys[index][0] === String(nba ? team.key : team.id) ||
+        kind === 'international' && (!keys[index].length || !team.id && !nba) &&
+        [team.sourceName,nba ? catalog.nba[team.key]?.english : team.key].some(value =>
+          value && english(value) === english(index ? row.home : row.away));
+    };
+    if (isTeam('away',0) && isTeam('home',1)) matches.push({ row, reversed:false,difference });
+    if (kind === 'taiwan' && isTeam('home',0) && isTeam('away',1)) matches.push({ row,reversed:true,difference });
+  }
+  matches.sort((a,b) => a.difference - b.difference);
+  return matches.length && matches[0].difference !== matches[1]?.difference ? matches[0] : null;
+}
+
+export function reverseMarket(market) {
+  const flip = prices => clean([['home',prices.away],['away',prices.home],['draw',prices.draw]]);
+  return { ...market, ...(market.spread !== undefined ? {spread:-market.spread} : {}),
+    ...(market.moneyline ? {moneyline:flip(market.moneyline)} : {}),
+    ...(market.spreadPrice ? {spreadPrice:flip(market.spreadPrice)} : {}),
+    ...(market.open ? {open:reverseMarket(market.open)} : {}) };
+}
+
+export async function collectOdds(league, games, date, asOf, request, missing, lists) {
+  if (!games.length) return new Map();
+  const sport = league === 'nba' ? 'basketball' : 'football';
+  const url = pinnacle + leagueIds[league];
+  const loadList = async () => {
+    const pending = [{path:'/events?sport=' + sport,finished:false}];
+    const seen = new Set(), events = new Map();
+    while (pending.length && seen.size < 5) {
+      const {path,finished} = pending.shift();
+      if (seen.has(path)) continue;
+      seen.add(path);
+      const {data} = await request('odds.taiwan.list.' + sport,'運彩戰情室',esl + path,value => value,parseTaiwanList);
+      if (!data) continue;
+      for (const row of data.games) events.set(row.path,row);
+      if (!finished && data.next) pending.push({path:data.next,finished:false});
+      if ((finished || seen.size === 1) && data.nextFinished &&
+          !data.games.some(row => row.final && row.date < date)) {
+        pending.push({path:data.nextFinished,finished:true});
+      }
+    }
+    return [...events.values()];
+  };
+  if (!lists.has(sport)) lists.set(sport,loadList());
+  const [matchups,markets,events] = await Promise.all([
+    request(league + '.odds.matchups','Pinnacle',url + '/matchups',JSON.parse,array),
+    request(league + '.odds.markets','Pinnacle',url + '/markets/straight',JSON.parse,array),
+    lists.get(sport)
+  ]);
+  const international = pinnacleMarkets(matchups.data ?? [],markets.data ?? []);
+  const taiwan = events.filter(row => row.league === league && [date,shift(date,1)].includes(row.date) &&
+    (!row.final || asOf - Date.parse(row.start) <= 6*3600000));
+  for (const [kind,rows] of [['international',international],['taiwan',taiwan]]) {
+    for (const row of rows) for (const name of [row.away,row.home]) {
+      if (!teamKeys(name,league,kind).length) missing.add(`${league} ${kind === 'taiwan' ? '運彩' : '國際'} ${name}`);
+    }
+  }
+  return new Map(await Promise.all(games.map(async game => {
+    const pin = matchOdds(game,international,league,'international')?.row.odds;
+    const match = matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
+    const local = match && (await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',esl + match.row.path,
+      value => value,html => parseTaiwanMarket(html,match.row.code))).data;
+    return [game.id,clean([['taiwan',local && (match.reversed ? reverseMarket(local) : local)],
+      ['international',game.status === 'scheduled' ? pin ?? game.espnOdds : undefined]])];
+  })));
+}
+
+export function freezeOdds(prior, incoming, locked) {
+  const saved = prior ?? {};
+  const markets = clean([
+    ['taiwan',locked ? saved.taiwan : incoming?.taiwan ?? saved.taiwan],
+    ['international',locked ? saved.international : incoming?.international ?? saved.international]
+  ]);
+  return present(markets);
+}
+
+const sameFixture = (row,game,away = row.away,home = row.home) => row.id === game.id ||
+  (away === game.away.key && home === game.home.key && Math.abs(Date.parse(row.start) - Date.parse(game.start)) <= 3*3600000);
+
+export const findOddsHistory = (rows,game) => rows.find(row => sameFixture(row,game));
+
+export function archiveOdds(rows, game, league) {
+  const prior = findOddsHistory(rows,game);
+  if (!game.odds && !prior) return;
+  const row = { id:prior?.id ?? game.id, league, start:game.start, away:game.away.key, home:game.home.key };
+  for (const kind of ['taiwan','international']) {
+    const market = game.odds?.[kind];
+    const previous = prior?.[kind];
+    if (!market && !previous) continue;
+    if (!market) { row[kind] = previous; continue; }
+    const {code,open,...close} = market;
+    row[kind] = { ...(code ? {code} : {}), open:previous?.open ?? open ?? close, close };
+  }
+  row.score = game.status === 'final' && game.score ? game.score : prior?.score ?? null;
+  if (!prior) rows.push(row);
+  else rows[rows.indexOf(prior)] = row;
+}
+
+export function archivedOdds(rows, game) {
+  const row = findOddsHistory(rows,game);
+  if (!row) return undefined;
+  return clean(['taiwan','international'].map(kind => {
+    const market = row[kind];
+    return [kind,market && { ...market.close,...(kind === 'taiwan' ? {code:market.code,open:market.open} : {}) }];
+  }));
+}
+
+export function archiveNbaLine(rows, game) {
+  const {spread = null,total = null} = game.odds?.taiwan ?? {};
+  if (game.status !== 'final' || !game.score || (spread === null && total === null)) return;
+  const index = rows.findIndex(row => sameFixture(row,game,row.awayId,row.homeId));
+  const [awayGoals,homeGoals] = game.score;
+  const row = {id:rows[index]?.id ?? game.id, league:'nba', start:game.start, awayId:game.away.key,
+    homeId:game.home.key, awayGoals, homeGoals, spread, total};
+  if (index === -1) rows.push(row);
+  else rows[index] = row;
+}
+
+export function nbaRates(game, taiwan, international) {
+  const settled = margins => {
+    const samples = margins.filter(margin => margin !== 0);
+    return { samples:samples.length, percent:samples.length ?
+      Math.round(100 * samples.filter(margin => margin > 0).length / samples.length) : null };
+  };
+  const local = taiwan.map(row => ({
+    start:row.start, away:row.awayId, home:row.homeId, score:[row.awayGoals,row.homeGoals],
+    taiwan:{close:{spread:row.spread,total:row.total}}
+  }));
+  return Object.fromEntries([['taiwan',local],['international',international]].map(([kind,rows]) =>
+    [kind,[game.away.key,game.home.key].map(team => {
+      const samples = rows.filter(row => Date.parse(row.start) < Date.parse(game.start) && [row.away,row.home].includes(team) && row.score);
+      const margins = (field,margin) => samples.flatMap(row => {
+        const line = row[kind]?.close?.[field];
+        return Number.isFinite(line) ? [margin(row,line)] : [];
+      });
+      return {
+        spread:settled(margins('spread',(row,line) => (row.score[1] - row.score[0] + line) * (row.home === team ? 1 : -1))),
+        total:settled(margins('total',(row,line) => row.score[0] + row.score[1] - line))
+      };
+    })]));
+}
