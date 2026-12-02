@@ -66,8 +66,8 @@
     const at = Date.parse(last);
     const now = Date.now();
     const stale = Number.isFinite(at) && now - at > 2*3600000;
-    return `${Number.isFinite(at) ? monthDay(localDay(last)) + ' ' + hm(last) + ' 更新（台灣時間）' : '更新時間尚未取得'}
-      ${stale ? '<span class="stale">資料可能過期</span>' : ''}`;
+    return (Number.isFinite(at) ? monthDay(localDay(last)) + ' ' + hm(last) + ' 更新（台灣時間）' : '更新時間尚未取得') +
+      (stale ? '<span class="stale">資料可能過期</span>' : '');
   }
 
   const disclosure = (key, defaultOpen = false) =>
@@ -330,7 +330,7 @@
     get('main').innerHTML = `<div class="head"><h1>${state.day === 'today' ? '今日賽程與比分' : '明天賽程'}</h1>
       <div class="controls">
         <div class="days" role="group" aria-label="日期">${[['today',data.date,'今天'],['tomorrow',data.tomorrow,'明天']].map(([key,value,label]) =>
-          `<button type="button" class="f day" data-day="${key}" aria-pressed="${state.day === key}">${label} ${shortDate(value)}</button>`).join('')}</div>
+          `<button type="button" class="f day" data-day="${key}" aria-pressed="${state.day === key}">${label} ${monthDay(value)}<span class="wd">（${weekday.format(new Date(value + 'T00:00:00Z'))}）</span></button>`).join('')}</div>
         <div class="filters" role="group" aria-label="聯賽">${[['all','全部'],['nba','NBA'],['football','足球']].map(([key,label]) =>
           `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key || (key === 'football' && footballActive)}">${label}<small>${count(key)}</small></button>`).join('')}
           <button type="button" class="f" data-live-only aria-pressed="${state.liveOnly}">進行中<small>${liveCount}</small></button></div>
