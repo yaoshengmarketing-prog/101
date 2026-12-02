@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, referenceGames,
   espnGames, espnStandings, espnInjuries, espnSummary, cbsStandings, cbsInjuries,
+  officialInjuries, officialSide, officialReportUrls, pdfToText as defaultPdfToText, byInjuryName,
   fotmobPage, fotmobGames, fotmobStandings, fotmobSummary } from './sports.mjs';
 import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
   californiaResults, reconcile } from './lottery.mjs';
@@ -58,7 +59,7 @@ async function writeChanged(file, value, prior) {
   return true;
 }
 
-function requester(fetcher, now, requests, interval) {
+function requester(fetcher, now, requests, interval, pdfToText = defaultPdfToText) {
   const schedules = new Map();
   const cache = new Map();
   const started = performance.now();
@@ -71,7 +72,9 @@ function requester(fetcher, now, requests, interval) {
     const response = await fetcher(url, { ...options, headers:{
       'User-Agent':'Mozilla/5.0 (compatible; Yuncai101Phase1/1.0)', Accept:'application/json,text/html;q=0.9,*/*;q=0.1',
       ...options?.headers }, signal:AbortSignal.timeout(15000) });
-    return { status:response.status, text:response.ok ? await response.text() : null };
+    // PDF 等二進位檔用 latin1 字串無損傳遞，由呼叫端再轉回 Buffer。
+    const text = !response.ok ? null : options?.binary ? Buffer.from(await response.arrayBuffer()).toString('latin1') : await response.text();
+    return { status:response.status, text };
   }
   async function fetchText(url, options) {
     const attempts = [];
@@ -87,7 +90,36 @@ function requester(fetcher, now, requests, interval) {
     }
     return { status:attempts.at(-1).httpStatus ?? null, text:null, attempts, updatedAt:stamp() };
   }
-  return async function request(item, source, url, decode, parse, options) {
+  // NBA 官方傷兵報告：依時間推算最新一份的網址，抓不到（403／404 代表那一份還沒產生）就往前一份找；
+  // 只留一筆來源紀錄，避免每次往前找的失敗把來源報告弄亂。任何失敗都回傳 data:null，由呼叫端退回 ESPN。
+  async function firstAvailable(item, source, urls, parse) {
+    const attempts = [];
+    let hit = null, error = null;
+    for (const url of urls) {
+      try {
+        const result = await attempt(url,{ binary:true });
+        attempts.push({ httpStatus:result.status });
+        if (result.text !== null) { hit = { url, text:result.text }; break; }
+        if (![403,404].includes(result.status)) { error = 'HTTP ' + result.status; break; }
+      } catch (failure) {
+        attempts.push({ error:failure.name === 'TimeoutError' ? '逾時' : String(failure.cause?.code || failure.cause?.message || failure.message).slice(0,180) });
+        error = attempts.at(-1).error;
+        break;
+      }
+    }
+    const url = hit?.url ?? urls[0];
+    const provenance = { source, url, updatedAt:stamp() };
+    let data = null;
+    if (hit) {
+      try { data = parse(pdfToText(Buffer.from(hit.text,'latin1'))); }
+      catch (failure) { error = String(failure.message).slice(0,180); }
+    } else error ??= '找不到最近 ' + urls.length + ' 份報告（HTTP ' + (attempts.at(-1)?.httpStatus ?? '無回應') + '）';
+    // 來源報告用固定的官方頁面網址（實際 PDF 檔名每 15 分鐘就換，寫進去會讓報告每次都變）；PDF 網址留在資料的 provenance。
+    requests.push({ item, ...provenance, url:'https://official.nba.com/nba-injury-report-2026-27-season/', status:error ? 'failed' : 'ok',
+      httpStatus:attempts.at(-1)?.httpStatus ?? null, error, count:data ? data.groups.length : 0, attempts });
+    return { data, provenance };
+  }
+  const request = async function request(item, source, url, decode, parse, options) {
     const key = url + (options?.body ?? '');
     if (!cache.has(key)) cache.set(key, fetchText(url,options));
     const result = await cache.get(key);
@@ -109,6 +141,8 @@ function requester(fetcher, now, requests, interval) {
       httpStatus:result.status, error, count, attempts:result.attempts });
     return { data, provenance };
   };
+  request.firstAvailable = firstAvailable;
+  return request;
 }
 
 function combine(results) {
@@ -161,10 +195,13 @@ async function collectLeague(league, date, now, request, saved, previous) {
     if (primary.data !== null) return primary;
     return nba ? cbs('standings',cbsStandings) : fot('standings',fotmobStandings);
   })();
+  // NBA 傷兵以官方報告為主；官方抓不到或該場還沒提交時退回 ESPN（再不行才用 CBS）。
   const injuriesPromise = nba ? (async () => {
-    const primary = await espn('injuries',espnSite + '/basketball/nba/injuries',espnInjuries);
-    if (primary.data !== null) return primary;
-    return cbs('injuries',cbsInjuries);
+    const [official, primary] = await Promise.all([
+      request.firstAvailable('nba.injuries.official','NBA 官方傷兵報告',officialReportUrls(now),officialInjuries),
+      espn('injuries',espnSite + '/basketball/nba/injuries',espnInjuries)
+    ]);
+    return { official, fallback:primary.data !== null ? primary : await cbs('injuries',cbsInjuries) };
   })() : null;
   const [schedule, standings, injuries] = await Promise.all([schedules,standingsPromise,injuriesPromise]);
   const events = combine(schedule);
@@ -231,9 +268,13 @@ async function collectLeague(league, date, now, request, saved, previous) {
     }) : null;
     const prior = old?.sides;
     const sides = nba && capture ? teams.map((team,index) => {
-      const injuryList = injuries.data?.[team.key] ?? injuries.data?.[team.sourceName];
+      const official = injuries.official.data ? officialSide(injuries.official.data,team,game) : null;
+      const fallback = injuries.fallback.data?.[team.key] ?? injuries.fallback.data?.[team.sourceName];
+      const source = official ? injuries.official : fallback ? injuries.fallback : null;
+      // 寫入前依球員名排序，來源只是換排列順序時不會被當成資料變動。
+      const injuryList = source && [...(official ?? fallback)].sort(byInjuryName);
       return { record:records[index] ?? prior?.[index]?.record ?? null,
-        injuries:injuryList ? { value:injuryList, provenance:injuries.provenance } : prior?.[index]?.injuries ?? null };
+        injuries:injuryList ? { value:injuryList, provenance:source.provenance } : prior?.[index]?.injuries ?? null };
     }) : null;
     const nbaDetails = nba ? {
       currentRecords:records,
@@ -332,7 +373,7 @@ async function storeLottery(dataDir, lottery) {
   }
 }
 
-export async function build({ dataDir = directory, fetcher = fetch, now = new Date(), interval = 300 } = {}) {
+export async function build({ dataDir = directory, fetcher = fetch, now = new Date(), interval = 300, pdfToText } = {}) {
   const stamp = now.toISOString(), date = day(now);
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
     report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json') };
@@ -340,7 +381,7 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     read(files.today),read(files.daily),read(files.report),read(join(dataDir,'daily',shift(date,-1) + '.json')),read(files.status)
   ]);
   const previousLottery = prior?.lottery ?? [];
-  const requests = [], request = requester(fetcher,stamp,requests,interval);
+  const requests = [], request = requester(fetcher,stamp,requests,interval,pdfToText);
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
   const [sports, lottery] = await Promise.all([
     Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? [],prior?.leagues.find(row => row.id === league.id)))),
