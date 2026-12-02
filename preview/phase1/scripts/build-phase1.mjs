@@ -11,6 +11,7 @@ import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, refere
 import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
   californiaResults, reconcile } from './lottery.mjs';
 import { archiveFootballLine, footballCollector, footballSeason } from './football-pregame.mjs';
+import { localizedNbaList } from './football-player-names.mjs';
 import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates } from './odds.mjs';
@@ -185,7 +186,7 @@ function recoverPregame(game, saved) {
     (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
 }
 
-async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, oddsData) {
+async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, missingNbaNames, oddsData) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
@@ -277,7 +278,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   }
   async function details(game, kind) {
     let primary;
-    const options = { includeFormations:kind === 'lineup' };
+    const options = { includeFormations:kind === 'lineup', nbaLineup:nba };
     const coverage = result => kind === 'lineup' ? Number(!!result?.data)
       : result?.data?.flatMap(side => Object.values(side)).filter(value => value !== null).length ?? 0;
     if (game.espnId) {
@@ -287,6 +288,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
         return { value:primary.data, provenance:primary.provenance };
       }
     }
+    if (nba) return null;
     const pair = game.fotmobPath ? game : (await fotMatches()).data?.find(match => gamesKey(match) === gamesKey(game)
       && Math.abs(Date.parse(match.start) - Date.parse(game.start)) <= 15*60000);
     let backup;
@@ -306,7 +308,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const capture = game.status === 'scheduled' && !old?.locked;
     const untilStart = Date.parse(game.start) - asOf;
     const collectAnalysis = footballCapture(game);
-    const lineupNeeded = collectAnalysis && untilStart <= 90*60000;
+    const lineupNeeded = (nba ? capture && untilStart > 0 : collectAnalysis) && untilStart <= 90*60000;
     const statsNeeded = !nba && currentDay === date && game.status === 'final';
     const [lineup,stats,analysis,xg] = await Promise.all([
       lineupNeeded ? details(game,'lineup') : null,
@@ -324,8 +326,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
       const official = injuries.official.data ? officialSide(injuries.official.data,team,game) : null;
       const fallback = injuries.fallback.data?.[team.key] ?? injuries.fallback.data?.[team.sourceName];
       const source = official ? injuries.official : fallback ? injuries.fallback : null;
-      // 寫入前依球員名排序，來源只是換排列順序時不會被當成資料變動。
-      const injuryList = source && [...(official ?? fallback)].sort(byInjuryName);
+      const injuryList = source && (official ?? fallback);
       return { record:records[index] ?? prior?.[index]?.record ?? null,
         injuries:injuryList ? { value:injuryList, provenance:source.provenance } : prior?.[index]?.injuries ?? null };
     }) : null;
@@ -352,6 +353,15 @@ async function collectLeague(league, date, now, request, saved, previous, footba
         firstAt:lineup.provenance.updatedAt } : null,
       sides, ...(nba ? {} : { football:analysis ? { ...analysis, xg:gameXg(game,xg) } : null }),
     },!nba && untilStart <= 0);
+    if (nba) {
+      if (pregame.sides) pregame.sides = pregame.sides.map((side,index) => {
+        if (!side?.injuries) return side;
+        const value = localizedNbaList(side.injuries.value,teams[index],missingNbaNames).sort(byInjuryName);
+        return { ...side, injuries:{ ...side.injuries, value } };
+      });
+      if (pregame.lineup) pregame.lineup = { ...pregame.lineup,
+        value:pregame.lineup.value.map((list,index) => localizedNbaList(list,teams[index],missingNbaNames)) };
+    }
     return { ...fixture, ...nbaDetails, ...(odds ? {odds} : {}), ...(internationalOpen ? {internationalOpen} : {}), pregame,
       stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null) };
   }));
@@ -464,14 +474,14 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     const prior = await read(file);
     return [season,{ file, prior, matches:{ ...prior } }];
   })));
-  const missingPlayerNames = new Map();
+  const missingPlayerNames = new Map(), missingNbaNames = new Map();
   const requests = [], request = requester(fetcher,stamp,requests,interval,pdfToText);
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
   const [sports, lottery] = await Promise.all([
     Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? [],
       prior?.leagues.find(row => row.id === league.id),footballLines,
       previousDay?.leagues.find(row => row.id === league.id)?.games,
-      footballXg,missingPlayerNames,oddsData))),
+      footballXg,missingPlayerNames,missingNbaNames,oddsData))),
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
   ]);
   const pregame = Object.fromEntries(sports.map(league => {
@@ -489,6 +499,10 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
   if (sports.some(league => league.sport === 'football' && league.games.some(game => !game.pregame.locked))) {
     const names = [...missingPlayerNames.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
     console.log(`足球傷停球員缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
+  }
+  if (sports.some(league => league.id === 'nba' && league.games.length)) {
+    const names = [...missingNbaNames.values()].sort((a,b) => a.localeCompare(b,'zh-Hant-TW'));
+    console.log(`NBA 球員缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
   }
   for (const [season,{file,prior,games}] of [...footballLines,...oddsData.nba]) {
     if (games.length) await writeChanged(file,{ season, games:games.toSorted((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)) },prior);
