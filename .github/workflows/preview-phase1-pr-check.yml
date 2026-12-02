@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 24
       - name: 安裝 PDF 轉文字工具
-        run: command -v pdftotext >/dev/null && echo "pdftotext 已內建" || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+        run: command -v pdftotext >/dev/null && echo "pdftotext 已內建" || (sudo apt-get install -y -qq --no-install-recommends poppler-utils || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils))
       - name: 離線測試
         run: node --test preview/phase1/scripts/test-*.mjs
       - name: 直接探測官方報告網址
