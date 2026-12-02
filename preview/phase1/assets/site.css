@@ -319,3 +319,12 @@ dialog::backdrop { background:#06130dd0 }
 
 .export-sources { display:flex; flex-wrap:wrap; gap:4px 15px; font-size:16px }
 .export-sources .league-sources { display:inline; margin-left:5px; font-size:inherit }
+
+/* 即時比分 */
+.match-state { display:inline-flex; align-items:center; gap:8px }
+.live-detail { color:var(--live); font:700 var(--small)/1 var(--num); white-space:nowrap }
+.live-note { color:var(--live) }
+.live-note b { font-weight:700 }
+.score-changed { animation:score-flash 1.6s ease-out }
+@keyframes score-flash { 0% { background:var(--live-bg); box-shadow:0 0 0 4px var(--live-bg) } 100% { background:transparent; box-shadow:0 0 0 4px transparent } }
+@media (prefers-reduced-motion:reduce) { .score-changed { animation:none } }
