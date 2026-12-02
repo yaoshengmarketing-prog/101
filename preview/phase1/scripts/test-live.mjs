@@ -63,7 +63,8 @@ test('未開打與已結束的處理：只有進行中、已結束才帶比分',
 test('隊伍對不上就不採用即時資料；隊名不會被 ESPN 的英文名取代', () => {
   const events = live.parse({ events:[event('1','in','STATUS_IN_PROGRESS','49','48')] }, 'nba');
   const ok = live.overlay(game(), events.get('1'));
-  same(ok, { status:'live', score:[49,48], detail:'第 2 節 2:50' });
+  same({ status:ok.status, score:ok.score, detail:ok.detail }, { status:'live', score:[49,48], detail:'第 2 節 2:50' });
+  assert.equal(ok.source.status.period, 2);   // 原始賽程欄位一併帶出，供各節比分與數據使用
   assert.equal(live.overlay(game({ home:{ key:'LAL', abbreviation:'LAL' } }), events.get('1')), null);
   assert.equal(live.overlay(game(), undefined), null);
   const merged = live.effective(game(), ok);
@@ -132,4 +133,77 @@ test('比分變動動畫：只在 CSS 動畫與靜態亮底兩處定義，亮暗
   assert.match(css,/@keyframes hit-fade/);
   assert.match(css,/prefers-reduced-motion:reduce\)\{\.hit\{animation:none\}\}/);
   assert.match(css,/:root\[data-theme=dark\]\{--hit-bg:/);
+});
+
+// ---- 即時比分版面：提示強度與看板 ----
+const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/' + name, import.meta.url), 'utf8'));
+
+test('時間字串轉秒數；勝負關鍵時刻＝第 4 節或延長賽、剩 2:00 內、分差 5 分內', () => {
+  assert.equal(live.clockSeconds('1:59'), 119);
+  assert.equal(live.clockSeconds('45.3'), 45.3);
+  assert.equal(live.clockSeconds(''), null);
+  assert.equal(live.clutch(4, '2:00', [100, 96]), true);
+  assert.equal(live.clutch(5, '0:30', [100, 100]), true);
+  assert.equal(live.clutch(4, '2:01', [100, 98]), false);
+  assert.equal(live.clutch(4, '1:00', [100, 94]), false);     // 差 6 分不算
+  assert.equal(live.clutch(3, '0:30', [90, 90]), false);
+});
+
+test('領先易主：平手不算，上一次有領先者而這次換人才算', () => {
+  assert.equal(live.leadChange([50, 52], [53, 52]), true);
+  assert.equal(live.leadChange([50, 50], [53, 50]), false);
+  assert.equal(live.leadChange([50, 52], [50, 52]), false);
+  assert.equal(live.leadChange([50, 52], [52, 52]), false);
+});
+
+test('連續得分：近 2.5 分鐘內一隊淨得 8 分以上、另一隊 0 分', () => {
+  const at = (t, a, b) => ({ t, score: [a, b] });
+  assert.equal(live.detectRun([at(0, 40, 40), at(30000, 43, 40), at(60000, 48, 40)]), 0);
+  assert.equal(live.detectRun([at(0, 40, 40), at(60000, 40, 49)]), 1);
+  assert.equal(live.detectRun([at(0, 40, 40), at(60000, 46, 40)]), null);       // 只有 6 分
+  assert.equal(live.detectRun([at(0, 40, 40), at(60000, 49, 41)]), null);       // 對手也得分
+  assert.equal(live.detectRun([at(0, 40, 40), at(200000, 49, 40)]), null);      // 超過時間窗
+  assert.equal(live.detectRun([at(0, 40, 40)]), null);
+});
+
+test('提示強度：籃球一般得分只輕提示；易主、關鍵時刻、連續得分才強提示', () => {
+  const next = (score, extra = {}) => ({ score, period: 2, clock: '5:00', ...extra });
+  assert.equal(live.classify('nba', { score: [40, 38] }, next([42, 38]), []).level, 'soft');
+  assert.equal(live.classify('nba', { score: [40, 38] }, next([40, 38]), []).level, 'none');
+  const lead = live.classify('nba', { score: [40, 41] }, next([43, 41]), []);
+  assert.deepEqual([lead.level, lead.kind], ['strong', 'lead']);
+  const late = live.classify('nba', { score: [90, 88] }, next([92, 88], { period: 4, clock: '1:30' }), []);
+  assert.deepEqual([late.level, late.kind], ['strong', 'clutch']);
+  const run = live.classify('nba', { score: [48, 40] }, next([50, 40]), [{ t: 0, score: [40, 40] }, { t: 60000, score: [50, 40] }]);
+  assert.deepEqual([run.level, run.kind], ['strong', 'run']);
+  assert.deepEqual(JSON.parse(JSON.stringify(live.classify('nba', null, next([2, 0]), []).sides)), [false, false]);   // 第一次看到不提示
+});
+
+test('提示強度：足球進球與紅牌都是強提示，黃牌與其他變動不提示', () => {
+  const goal = live.classify('football', { score: [0, 0], reds: 0 }, { score: [1, 0], reds: 0 }, []);
+  assert.deepEqual([goal.level, goal.kind], ['strong', 'goal']);
+  const red = live.classify('football', { score: [1, 0], reds: 0 }, { score: [1, 0], reds: 1 }, []);
+  assert.deepEqual([red.level, red.kind], ['strong', 'red']);
+  assert.equal(live.classify('football', { score: [1, 0], reds: 1 }, { score: [1, 0], reds: 1 }, []).level, 'none');
+  assert.equal(live.classify('football', null, { score: [1, 0], reds: 1 }, []).level, 'none');
+});
+
+test('真實賽程資料：parse 帶出各節比分與足球事件；紅牌張數', async () => {
+  const nba = live.parse(await fixture('espn-scoreboard-nba-20261201.json'), 'nba');
+  const first = nba.get('401910068');
+  assert.equal(first.source.competitors.length, 2);
+  assert.equal(first.source.competitors[0].linescores.length, 4);
+  const eng = live.parse(await fixture('espn-scoreboard-eng-20261201.json'), 'football');
+  const event = [...eng.values()][0];
+  assert.ok(event.source.details.length >= 3);
+  assert.equal(live.redCards(event.source), 0);
+  assert.equal(live.redCards({ details: [{ redCard: true }, { redCard: true, shootout: true }, { yellowCard: true }] }), 1);
+});
+
+test('snapshotTargets：只補查進行中或已結束、尚未有賽程資料的場次，網址去重並限定 ESPN 白名單', () => {
+  const games = [game({ id: 'a', status: 'final' }), game({ id: 'b', status: 'live' }), game({ id: 'c', status: 'scheduled' }),
+    game({ id: 'd', status: 'final', provenance: { url: 'https://example.com/x' } })];
+  assert.deepEqual([...live.snapshotTargets(games, new Set())], [nbaUrl]);
+  assert.deepEqual([...live.snapshotTargets(games, new Set(['a', 'b']))], []);
+  assert.deepEqual([...live.snapshotTargets([], new Set())], []);
 });

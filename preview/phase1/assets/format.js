@@ -27,5 +27,29 @@
     return { code:code == null ? null : String(code), taiwan:!!taiwan, international:!!international };
   }
 
-  globalThis.Phase1Format = { injurySummary, oddsSummary };
+  // 盤口進度：目前比分離盤口多遠。只有盤口資料真的存在（有數字）才回傳文字，沒有就回傳空陣列，頁面不留位置、不放假數字。
+  // 預定格式：game.odds.taiwan / game.odds.international 之下的 total（大小分）、spread（主隊讓分，負數＝主隊讓分、正數＝主隊受讓）。
+  // 只是顯示「目前離盤口多遠」，不計算輸贏機率。
+  const number = value => value !== '' && value != null && Number.isFinite(Number(value)) ? Number(value) : null;
+  const trim = value => String(Math.round(value * 10) / 10);
+  function lineProgress(game) {
+    const odds = game?.odds;
+    const pick = key => number(odds?.taiwan?.[key]) ?? number(odds?.international?.[key]);
+    const total = pick('total'), spread = pick('spread');
+    const score = Array.isArray(game?.score) && game.score.every(value => number(value) !== null) ? game.score.map(Number) : null;
+    const started = score && ['live','final'].includes(game.status);
+    const lines = [];
+    if (total !== null) {
+      const sum = started ? score[0] + score[1] : null;
+      lines.push(sum === null ? `大小 ${trim(total)}` : sum <= total ? `大小 ${trim(total)}｜目前 ${sum}，差 ${trim(total - sum)}` : `大小 ${trim(total)}｜目前 ${sum}，已超過 ${trim(sum - total)}`);
+    }
+    if (spread !== null) {
+      const name = spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${trim(-spread)}` : `主受讓 ${trim(spread)}`;
+      const lead = started ? score[1] - score[0] : null;
+      lines.push(lead === null ? name : `${name}｜${lead > 0 ? '目前領先 ' + lead : lead < 0 ? '目前落後 ' + -lead : '目前平手'}`);
+    }
+    return lines;
+  }
+
+  globalThis.Phase1Format = { injurySummary, oddsSummary, lineProgress };
 })();

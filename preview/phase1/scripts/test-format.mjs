@@ -45,3 +45,20 @@ test('根目錄首頁讀取第一階段的資料與即時比分', async () => {
   for (const asset of ['preview/phase1/assets/live.js','preview/phase1/assets/detail.js','preview/phase1/assets/format.js','preview/phase1/assets/app.js','data-feed="preview/phase1/data/today.json"'])
     assert.ok(html.includes(asset),asset);
 });
+
+// ---- 預留的盤口進度欄位：沒有賠率資料就完全不顯示，不放假數字 ----
+const lines = game => JSON.parse(JSON.stringify(context.Phase1Format.lineProgress(game)));
+
+test('lineProgress：沒有盤口資料時什麼都不回傳', () => {
+  assert.deepEqual(lines({ status:'live', score:[90,88] }),[]);
+  assert.deepEqual(lines({ status:'live', score:[90,88], odds:{ taiwan:{} } }),[]);
+  assert.deepEqual(lines(null),[]);
+});
+
+test('lineProgress：大小分與讓分，進行中顯示目前進度，尚未開打只顯示盤口', () => {
+  const odds = { taiwan:{ total:218.5, spread:-5.5 } };
+  assert.deepEqual(lines({ status:'live', score:[90,98], odds }),['大小 218.5｜目前 188，差 30.5','主讓 5.5｜目前領先 8']);
+  assert.deepEqual(lines({ status:'live', score:[120,110], odds }),['大小 218.5｜目前 230，已超過 11.5','主讓 5.5｜目前落後 10']);
+  assert.deepEqual(lines({ status:'scheduled', score:null, odds }),['大小 218.5','主讓 5.5']);
+  assert.deepEqual(lines({ status:'live', score:[10,10], odds:{ international:{ spread:3 } } }),['主受讓 3｜目前平手']);
+});
