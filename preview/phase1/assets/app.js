@@ -330,7 +330,7 @@
         if (lines.length) parts.push(`<p><b>${i ? '主' : '客'}・${teamLabel(game[side])}</b><br>${lines.join('<br>')}</p>`);
       }
     }
-    const lineup = game.pregame.lineup;
+    const lineup = league.sport === 'nba' && game.pregame.lineup;
     if (lineup) parts.push(...['away','home'].map((side,i) => `<p><b>${i ? '主' : '客'}・${teamLabel(game[side])} 先發</b><br>${lineup.value[i].map(esc).join('、')}</p>`));
     if (game.status === 'final' && game.stats && !boards.has(game.id)) {
       const stats = [['shots','射門'],['onTarget','射正'],['possession','控球']].flatMap(([field,label]) => {
@@ -340,7 +340,60 @@
       });
       if (stats.length) parts.push(`<p class="stats">${stats.join('')}</p>`);
     }
+    if (league.sport !== 'nba') return parts.join('') + footballPregame(game,key);
     return parts.length ? `<details class="more" ${disclosure('more/' + key)}><summary>傷兵與先發名單</summary>${parts.join('')}</details>` : '';
+  }
+
+  function footballPregame(game, key) {
+    const { sides, meetings } = game.pregame?.football ?? {};
+    const lineup = game.pregame?.lineup;
+    const md = date => date.split('-').slice(1).map(Number).join('/');
+    const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+    const section = (title,content) => content ? `<section><h3>${title}</h3>${content}</section>` : '';
+    const byTeam = render => [1,0].map(index => {
+      const name = shownName(index ? game.home : game.away);
+      const content = render(sides?.[index],index);
+      return content ? `<div class="fp-team"><b>${index ? '主' : '客'}・${name}</b>${content}</div>` : '';
+    }).join('');
+    const lines = fmt()?.lineProgress(game,{football:true}) ?? [];
+    const starters = byTeam((side,index) => {
+      const players = lineup?.value?.[index];
+      const formation = lineup?.formations?.[index];
+      const injured = side?.injuries?.map(row => `${esc(row.name)}（${esc(row.status)}${
+        row.chance != null ? '，出賽機率 ' + esc(row.chance) + '%' : ''}${
+        row.returnDate && row.returnDate > localDay(game.start) ? '，預計 ' + esc(md(row.returnDate)) + ' 回歸' : ''}）`);
+      return (players?.length ? `<p>先發${formation ? '・' + esc(formation) : ''}<br>${players.map(esc).join('、')}</p>` : '') +
+        (injured?.length ? `<p>傷停與停賽</p>${list(injured)}` : '');
+    });
+    const finalRate = (label,value) => value ? `${label} ${value.accumulating ? '累積中' : esc(value.percent) + '%'}` : '';
+    const markets = side => [['運彩',side?.taiwan,'大球開出率'],['國際',side?.international,'大 2.5 開出率']]
+      .map(([label,market,total]) => {
+        const values = [finalRate('讓球過盤率',market?.spread),finalRate(total,market?.over)].filter(Boolean);
+        return values.length ? `<p>${label}・${values.join('｜')}</p>` : '';
+      }).join('');
+    const history = meetings?.length ? `<details class="fp-history" ${disclosure('meetings/' + key)}>
+      <summary>對賽往績</summary>${list(meetings.map(row =>
+        `${esc(row.date.split('-').map(Number).join('/'))}・主 ${shownName(row.home)} ${esc(row.homeGoals)}–${esc(row.awayGoals)} ${shownName(row.away)} 客`))}
+      </details>` : '';
+    return `<details class="football-pregame" ${disclosure('pregame/' + key)}><summary>賽前分析</summary>
+      ${section('盤口對照',lines.map(line => `<p>${esc(line)}</p>`).join(''))}
+      ${section('先發和傷兵',(lineup ? '' : '<p>先發尚未公布</p>') + starters)}
+      ${section('近 5 場',byTeam(side => side?.recent ? list(side.recent.map(row =>
+        `${esc(md(row.date))}・${row.home ? '主' : '客'}・${shownName(row.opponent)} ${esc(row.scored)}–${esc(row.conceded)} ${esc(row.result)}`)) : ''))}
+      ${section('主客場戰績與場均進失球',byTeam((side,index) => {
+        const row = side?.record;
+        return row ? `<p>${index ? '主場' : '客場'} ${esc(row.played)} 場・${esc(row.wins)} 勝 ${esc(row.draws)} 和 ${esc(row.losses)} 負</p>
+          <p>場均進球 ${esc(row.goalsFor)}・場均失球 ${esc(row.goalsAgainst)}</p>` : '';
+      }))}
+      ${section('休息天數',byTeam(side => side?.rest ? `<p>距上一場 ${esc(side.rest.days)} 天・近 7 天 ${esc(side.rest.week)} 場</p>` : ''))}
+      ${section('進球習慣',byTeam(side => {
+        const labels = [['firstHalf','上半場有進球'],['bothScore','兩隊皆進球'],['cleanSheet','零失球'],['noGoal','未進球'],['draw','和局']];
+        const values = labels.flatMap(([key,label]) => side?.habits?.[key] == null ? [] : [`${label} ${esc(side.habits[key])}%`]);
+        return values.length ? `<p>${values.join('｜')}</p>` : '';
+      }))}
+      ${section('讓球過盤率／大小球開出率',byTeam(markets))}
+      ${history}
+    </details>`;
   }
 
   function extras(game, league) {
@@ -351,8 +404,10 @@
         out.push(`<span class="warn">缺陣 客 ${injuries.out[0]}・主 ${injuries.out[1]}</span>`);
         if (injuries.doubt[0] + injuries.doubt[1]) out.push(`<span>出賽未定 客 ${injuries.doubt[0]}・主 ${injuries.doubt[1]}</span>`);
       }
-      if (game.pregame.lineup) out.push('<span>先發名單已公布</span>');
-      else if (game.status === 'scheduled' && Date.parse(game.start) > Date.now() && update?.lineupFailures?.includes(game.id)) out.push('<span>先發 本次未取得</span>');
+      if (league.sport === 'nba') {
+        if (game.pregame.lineup) out.push('<span>先發名單已公布</span>');
+        else if (game.status === 'scheduled' && Date.parse(game.start) > Date.now() && update?.lineupFailures?.includes(game.id)) out.push('<span>先發 本次未取得</span>');
+      }
       const b2b = [0,1].filter(i => (game.backToBack?.[i] ?? game.pregame.sides?.[i]?.backToBack)?.value);
       if (b2b.length) out.push(`<span>背靠背：${b2b.map(i => i ? '主隊' : '客隊').join('、')}</span>`);
     }
@@ -364,8 +419,8 @@
 
   const pinText = picked => picked ? '取消釘選' : '＋ 釘選';
   const alertHtml = id => alerts.has(id) ? `<span class="gt-reason"><i class="gt-dot" aria-hidden="true"></i>${esc(alerts.get(id).reason)}</span>` : '';
-  const lineHtml = game => {
-    const lines = fmt()?.lineProgress?.(game) ?? [];
+  const lineHtml = (game, football = false) => {
+    const lines = fmt()?.lineProgress?.(game,{football}) ?? [];
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
   };
 
@@ -393,7 +448,7 @@
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
       <div class="gt-rows">${row(0)}${row(1)}</div>
       <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''}${p.half && sport !== 'nba' ? `<span class="gt-half">${esc(p.half)}</span>` : ''}</div>
-      ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${lineHtml(game)}
+      ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${lineHtml(game,sport !== 'nba')}
       ${injuries ? `<p class="gt-inj">缺陣 客 ${injuries.out[0]}・主 ${injuries.out[1]}</p>` : ''}
       <button type="button" class="gt-hit" data-peek="${esc(game.id)}" aria-label="查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')} 詳細資料"></button>
     </article>`;
@@ -422,7 +477,7 @@
     return `<div class="pk-head"><h2>${esc(leagueLabel(league))}・${esc(shortDate(localDay(game.start)))} ${kickoff(game)}</h2><button type="button" class="pk-close" data-peek-close aria-label="關閉">✕</button></div>
       <div class="pk-body gd" data-peek-game="${esc(game.id)}">
         <button type="button" class="pk-pin" data-pick="${esc(game.id)}" data-variant="peek" aria-pressed="${picked}">${picked ? '取消釘選' : '＋ 釘選到我的看板'}</button>
-        ${p.lead}${p.board}${p.half ? `<p class="gd-half">${esc(p.half)}</p>` : ''}${p.play}${(() => { const l = lineHtml(game); return l; })()}${p.table}
+        ${p.lead}${p.board}${p.half ? `<p class="gd-half">${esc(p.half)}</p>` : ''}${p.play}${league.sport === 'nba' ? lineHtml(game) : ''}${p.table}
         ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}${p.stats}${p.events}${gameDetails(game,league)}
         <p class="gd-source">資料來源 ESPN${liveState.at ? ' · 更新於 ' + clockSeconds.format(liveState.at) : ''}</p>
       </div>`;

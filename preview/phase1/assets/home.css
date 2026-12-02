@@ -307,6 +307,14 @@ dialog::backdrop{background:#0008}
 .pk-body{padding:10px 14px 24px}
 .pk-pin{width:100%;font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:var(--on-brand);cursor:pointer;margin-bottom:6px}
 .pk-pin[aria-pressed=true]{background:var(--brand-soft);color:var(--brand)}
+.football-pregame{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 10px;overflow-wrap:anywhere}
+.football-pregame summary{cursor:pointer;padding:10px 0;color:var(--brand);font-weight:700}
+.football-pregame section,.fp-history{border-top:1px solid var(--line);padding:8px 0}
+.football-pregame h3{margin:0 0 4px;font-size:15px}
+.football-pregame p,.football-pregame ul{margin:4px 0;font-size:14px}
+.football-pregame ul{padding-inline-start:18px}
+.fp-team+.fp-team{margin-top:8px}
+.fp-history summary{padding:2px 0}
 .gd-half{margin:4px 0;color:var(--muted);font-size:14px}
 .stand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .sources{margin-top:18px}

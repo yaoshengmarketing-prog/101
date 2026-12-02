@@ -30,11 +30,17 @@
   const number = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) &&
     Number.isFinite(Number(value)) ? Number(value) : null;
   const trim = value => String(Math.round(value * 10) / 10);
+  function asianOutcome(margin) {
+    if (margin === 0.25) return 'halfWin';
+    if (margin === -0.25) return 'halfLoss';
+    return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
+  }
   const marketTime = new Intl.DateTimeFormat('zh-TW', {
     timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
   });
 
-  function lineProgress(game) {
+  function lineProgress(game, { football = false } = {}) {
+    const line = football ? String : trim;
     const score = game?.score;
     const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
@@ -44,23 +50,32 @@
       if (total === null && spread === null) return null;
       const parts = [];
       if (spread !== null) {
-        parts.push(spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${trim(-spread)}` : `主受讓 ${trim(spread)}`);
+        parts.push(spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${line(-spread)}` : `主受讓 ${line(spread)}`);
         if (started) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
-          parts.push(margin > 0 ? '已過盤' : margin < 0 ? '未過盤' : '剛好到盤');
+          const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
+          parts.push({ win:'已過盤', loss:'未過盤', push:'剛好到盤', halfWin:'贏半', halfLoss:'輸半' }[result]);
         }
       }
       if (total !== null) {
-        parts.push(`大小 ${trim(total)}`);
-        if (started) parts.push(`距門檻 ${trim(Math.abs(total - Number(score[0]) - Number(score[1])))} 分`);
+        parts.push(`大小 ${line(total)}`);
+        if (started) {
+          const margin = Number(score[0]) + Number(score[1]) - total;
+          parts.push(`距門檻 ${line(Math.abs(margin))} ${football ? '球' : '分'}`);
+          if (football && Math.abs(margin) === 0.25) parts.push(margin > 0 ? '大球贏半' : '大球輸半');
+        }
       }
-      const at = Date.parse(market.updatedAt ?? market.provenance?.updatedAt);
-      parts.push(Number.isFinite(at) ? `更新於 ${marketTime.format(at)}` : '更新時間尚無資料');
+      if (!football) {
+        const at = Date.parse(market.updatedAt ?? market.provenance?.updatedAt);
+        parts.push(Number.isFinite(at) ? `更新於 ${marketTime.format(at)}` : '更新時間尚無資料');
+      }
       return parts.join('｜');
     });
     if (rows.every(row => row === null)) return [];
     return rows.map((row,i) => `${i === 0 ? '運彩' : '國際'} ${row ?? '尚無資料'}`);
   }
 
-  globalThis.Phase1Format = { injurySummary, oddsSummary, lineProgress };
+  const format = { injurySummary, oddsSummary, lineProgress, asianOutcome };
+  if (typeof module === 'object' && module.exports) module.exports = format;
+  else globalThis.Phase1Format = format;
 })();
