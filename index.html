@@ -17,7 +17,7 @@
 <header class="top">
   <div class="wrap top-row">
     <a class="brand" href="./">運彩 <b>101</b></a>
-    <nav class="main-nav" aria-label="主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#standings" data-nav="standings">積分榜</a><button type="button" data-info="sources">資料說明</button></nav>
+    <nav class="main-nav" aria-label="主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#main" data-nav="board">我的看板<small class="nav-count" data-board-count></small></a><a href="#main" data-nav="standings">積分榜</a><button type="button" data-info="sources">資料說明</button></nav>
     <details class="settings"><summary>選單</summary>
       <div class="menu">
         <p class="menu-title">顯示</p>
@@ -35,7 +35,8 @@
 <footer class="wrap foot">
   <p>運彩 101　免費、只整理公開的賽事數據，不提供也不媒介任何投注。<a href="preview/phase1/card/daily-card.html">每日圖卡</a></p>
 </footer>
-<nav class="tabbar" aria-label="手機主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#standings" data-nav="standings">積分榜</a></nav>
+<nav class="tabbar" aria-label="手機主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#main" data-nav="board">我的看板<small class="nav-count" data-board-count></small></a><a href="#main" data-nav="standings">積分榜</a></nav>
+<aside class="peek" id="peek" role="dialog" aria-label="比賽快速查看" hidden><div class="pk-scroll"><div class="pk-content"></div></div></aside>
 <dialog id="dialog" aria-labelledby="dialog-title">
   <div class="dlg-head"><h2 id="dialog-title"></h2><form method="dialog"><button aria-label="關閉">關閉</button></form></div>
   <div id="dialog-content"></div>

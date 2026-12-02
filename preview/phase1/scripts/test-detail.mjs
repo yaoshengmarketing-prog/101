@@ -185,3 +185,73 @@ test('單場數據的檔案不含已移除的彩球或棒球字樣', async () =>
   for (const file of ['../assets/detail.js','../assets/home.css','../assets/app.js'])
     assert.doesNotMatch(await readFile(new URL(file, import.meta.url),'utf8'),words,file);
 });
+
+// ---- 小方塊版面用：以賽程資料組成同一份模型（真實 2026-12-01 賽程，只保留用到的欄位）----
+const scoreboard = async (name, sport) => {
+  const liveApi = (() => { const c = {}; runInNewContext(live_js, c); return c.Phase1Live; })();
+  const events = liveApi.parse(JSON.parse(await readFile(new URL('./fixtures/' + name, import.meta.url), 'utf8')), sport);
+  return [...events.values()];
+};
+const live_js = await readFile(new URL('../assets/live.js', import.meta.url), 'utf8');
+
+test('賽程資料轉模型：NBA 有各節比分與投籃數據，沒有的欄位是空值而不是 0', async () => {
+  const [event] = await scoreboard('espn-scoreboard-nba-20261201.json', 'nba');
+  const model = detail.fromScoreboard(event.source, 'nba');
+  assert.equal(model.state, 'final');
+  same(model.scores, [124, 107]);
+  same(model.teams.map(team => team.periods), [[20, 35, 38, 31], [31, 32, 28, 16]]);
+  assert.equal(model.stats[0].two.made, 38);
+  assert.equal(model.stats[0].turnovers, null);
+  assert.equal(model.play, null);
+  assert.equal(model.half, null);
+});
+
+test('賽程資料轉模型：足球有事件、半場比分、控球與射門', async () => {
+  const [event] = await scoreboard('espn-scoreboard-eng-20261201.json', 'football');
+  const model = detail.fromScoreboard(event.source, 'football');
+  same(model.scores, [0, 2]);
+  same(model.half, [0, 1]);
+  same(model.events.map(item => item.label), ['goal', 'yellow', 'yellow', 'goal']);
+  assert.equal(model.stats[1].shots, 21);
+  assert.equal(model.stats[0].possession, 53.8);
+});
+
+test('merge：賽程的比分為準，單場資料補上數據與最新一球', async () => {
+  const [event] = await scoreboard('espn-scoreboard-nba-20261201.json', 'nba');
+  const base = detail.fromScoreboard(event.source, 'nba');
+  const merged = detail.merge(base, detail.parse(final, 'nba'));
+  same(merged.scores, [124, 107]);
+  assert.ok(merged.stats[0].turnovers !== null);
+  same(detail.merge(base, null).scores, [124, 107]);
+});
+
+test('fromGame：尚未開打只有隊伍與時間，不顯示比分；片段沒資料時 parts 不出錯', () => {
+  const game = { id: '1', status: 'scheduled', score: null, away: { abbreviation: 'MIN' }, home: { abbreviation: 'POR' } };
+  const model = detail.fromGame(game, 'nba');
+  assert.equal(model.state, 'scheduled');
+  const parts = detail.parts(model, { awayHtml: 'A', homeHtml: 'H' });
+  assert.equal(parts.table, '');
+  assert.equal(parts.stats, '');
+  assert.equal(text(parts.board).includes('0'), false);
+});
+
+test('parts：進行中的 NBA 有各節表、最新一球與數據；足球事件可收合', async () => {
+  const parts = detail.parts(detail.parse(live, 'nba'), names);
+  assert.match(text(parts.table), /1.*2.*3.*4/);
+  assert.match(parts.playText, /Lyles/);
+  assert.ok(parts.stats.includes('gd-stats'));
+  const [event] = await scoreboard('espn-scoreboard-eng-20261201.json', 'football');
+  const soccerParts = detail.parts(detail.fromScoreboard(event.source, 'football'), { ...names, eventsDisclosure: 'data-disclosure="e"' });
+  assert.ok(soccerParts.events.includes('<details'));
+  assert.equal(soccerParts.table, '');
+});
+
+test('半場比分：事件沒有秒數時，改用分鐘字樣判斷（45 分以內、或 45+ 補時算上半場）', () => {
+  const item = (minute, team, extra = {}) => ({ clock: { displayValue: minute }, team: { id: team }, scoringPlay: true, ...extra });
+  const source = {
+    status: { period: 2, displayClock: "67'", type: { name: 'STATUS_SECOND_HALF', state: 'in', detail: "67'" } },
+    competitors: [{ homeAway: 'away', score: '1', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'home', score: '1', team: { id: '2', abbreviation: 'B' } }],
+    details: [item("23'", '1'), item("45'+2'", '2'), item("58'", '2')]
+  };
+  same(detail.fromScoreboard(source, 'football').half, [1, 1]);
+});

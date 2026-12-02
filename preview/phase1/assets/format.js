@@ -27,5 +27,40 @@
     return { code:code == null ? null : String(code), taiwan:!!taiwan, international:!!international };
   }
 
-  globalThis.Phase1Format = { injurySummary, oddsSummary };
+  const number = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) &&
+    Number.isFinite(Number(value)) ? Number(value) : null;
+  const trim = value => String(Math.round(value * 10) / 10);
+  const marketTime = new Intl.DateTimeFormat('zh-TW', {
+    timeZone:'Asia/Taipei', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+  });
+
+  function lineProgress(game) {
+    const score = game?.score;
+    const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
+      score.length === 2 && score.every(value => number(value) !== null);
+    const rows = [['taiwan','運彩'],['international','國際']].map(([key,label]) => {
+      const market = game?.odds?.[key];
+      const total = number(market?.total), spread = number(market?.spread);
+      if (total === null && spread === null) return null;
+      const parts = [];
+      if (spread !== null) {
+        parts.push(spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${trim(-spread)}` : `主受讓 ${trim(spread)}`);
+        if (started) {
+          const margin = Number(score[1]) - Number(score[0]) + spread;
+          parts.push(margin > 0 ? '已過盤' : margin < 0 ? '未過盤' : '剛好到盤');
+        }
+      }
+      if (total !== null) {
+        parts.push(`大小 ${trim(total)}`);
+        if (started) parts.push(`距門檻 ${trim(Math.abs(total - Number(score[0]) - Number(score[1])))} 分`);
+      }
+      const at = Date.parse(market.updatedAt ?? market.provenance?.updatedAt);
+      parts.push(Number.isFinite(at) ? `更新於 ${marketTime.format(at)}` : '更新時間尚無資料');
+      return parts.join('｜');
+    });
+    if (rows.every(row => row === null)) return [];
+    return rows.map((row,i) => `${i === 0 ? '運彩' : '國際'} ${row ?? '尚無資料'}`);
+  }
+
+  globalThis.Phase1Format = { injurySummary, oddsSummary, lineProgress };
 })();
