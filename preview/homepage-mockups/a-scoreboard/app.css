@@ -57,7 +57,7 @@ a{color:inherit}
 .day[aria-pressed=true]{border-color:var(--brand);color:var(--brand);font-weight:700;box-shadow:inset 0 0 0 1px var(--brand)}
 .fresh{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .fresh i{width:8px;height:8px;border-radius:50%;background:var(--brand);display:inline-block}
-.oddsbar{display:none}.soon-note{display:none}
+.oddsbar{display:none}.soon-note{display:block;margin:0 0 4px;font-size:14px;color:var(--muted);padding:2px 0}
 
 /* 聯賽區塊 */
 .league{margin:16px 0 24px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -119,7 +119,7 @@ a{color:inherit}
   .odds.o2{display:none}
   .odds.ph{display:none}
   .g{grid-template-columns:58px 1fr 40px}
-  .soon-note{display:block;margin:4px 0 0;font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;background:var(--surface)}
+  .soon-note{margin:4px 0 0}
   .g.show-intl .o1{display:none}
   .g.show-intl .o2{display:flex}
   .name{font-size:16px}
@@ -130,3 +130,7 @@ a{color:inherit}
   .tabbar a[aria-current]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
   .foot{padding:16px 12px}
 }
+
+.odds.empty{border:0;background:transparent;min-height:0}
+.soonh{display:block;font-style:normal;font-size:12px;color:var(--muted);font-weight:400}
+@media (max-width:759px){.odds.empty{display:none}}

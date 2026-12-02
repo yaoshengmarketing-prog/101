@@ -63,7 +63,7 @@ a{color:inherit}
 .meta .tm{font-weight:700;color:var(--ink);font-size:16px}
 .meta .lv{margin-left:auto;color:var(--hot);font-weight:700;font-size:15px}
 .meta .fin{margin-left:auto}
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:6px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:6px 0}
 .badge{width:44px;height:44px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
 .nm{min-width:0}
 .nm b{display:block;font-size:18px;line-height:26px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -96,3 +96,5 @@ a{color:inherit}
   .card{border-radius:16px}
   .s{font-size:34px}
 }
+
+.soon-line{margin:0 0 12px;font-size:15px;color:var(--muted)}

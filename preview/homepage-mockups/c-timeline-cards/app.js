@@ -12,18 +12,17 @@
 
   function card(g) {
     const live = g.status === 'live', done = g.status === 'final';
-    const side = (t, o) => `<div class="row"><div class="badge">${esc(first(t.name))}</div><div class="nm"><b>${esc(names(t.name, st.mode))}</b><span>${esc(t.record || '')}</span></div>${t.score == null ? '<div class="s"></div>' : `<div class="s ${done && t.score < o.score ? 'lo' : ''}">${t.score}</div>`}</div>`;
+    const side = (t, o) => `<div class="row"><div class="nm"><b>${esc(names(t.name, st.mode))}</b><span>${esc(t.record || '')}</span></div>${t.score == null ? '<div class="s"></div>' : `<div class="s ${done && t.score < o.score ? 'lo' : ''}">${t.score}</div>`}</div>`;
     const lg = m.leagues.find(l => l.id === g.league);
     const notes = [];
     if (!done) {
-      const a = g.away.out, h = g.home.out;
-      if (a != null || h != null) notes.push(`<span class="note hot">缺陣 客 ${a ?? 0}・主 ${h ?? 0}</span>`);
+      YC.injuryText(g).forEach((x, i) => notes.push(`<span class="note ${i ? '' : 'hot'}">${x}</span>`));
       if (g.lineup) notes.push('<span class="note ok">先發名單已公布</span>');
       if (g.away.b2b || g.home.b2b) notes.push('<span class="note">背靠背</span>');
     }
     let odds;
     if (demo) { const o = demoOdds(g); odds = `<div class="odds"><div class="ob on"><b>運彩盤・編號 ${o.code}</b><strong>讓 ${o.spread}　大小 ${o.total}</strong></div><div class="ob on"><b>國際盤・平博</b><strong>讓 ${o.spread}　大小 ${o.total}</strong></div></div>`; }
-    else odds = `<div class="odds"><div class="ob"><b>運彩盤</b><span class="c">即將上線（附賽事編號）</span></div><div class="ob"><b>國際盤</b><span class="c">即將上線（平博）</span></div></div>`;
+    else odds = '';
     return `<article class="card ${g.status}"><div class="meta"><span class="lg">${lg.name}</span><span class="tm">${g.time}</span>${live ? '<span class="lv">● 進行中</span>' : done ? '<span class="fin">完賽</span>' : ''}</div>
       ${side(g.away, g.home)}${side(g.home, g.away)}${notes.length ? `<div class="notes">${notes.join('')}</div>` : ''}${done ? '' : odds}</article>`;
   }
@@ -41,7 +40,7 @@
     get('main').innerHTML = `<div class="hero"><div><h1>今天有哪些比賽</h1><p>資料更新 ${m.updatedMs ? YC.hm(m.updatedMs) : "—"}（每 15 分鐘自動檢查）・台灣時間</p></div>
       <div class="days">${days.map((d, i) => `<button class="day" data-d="${d}" aria-pressed="${st.day === d}">${i ? '明天' : '今天'} ${dayLabel(d)}</button>`).join('')}</div></div>
       <nav class="chips" aria-label="聯賽">${[{ id: 'all', name: '全部' }, ...m.leagues].map(l => `<button class="chip ${cnt(l.id) ? '' : 'zero'}" data-l="${l.id}" aria-pressed="${st.league === l.id}">${l.name}<small>${cnt(l.id) || '無賽'}</small></button>`).join('')}</nav>
-      ${demo ? '<p class="demo-flag">※ 盤口數字與編號為「示意」，不是真實盤口。</p>' : ''}
+      ${demo ? '<p class="demo-flag">※ 盤口數字與編號為「示意」，不是真實盤口。</p>' : '<p class="soon-line">盤口即將上線：運彩盤與國際盤分開顯示；有運彩賽事編號的場次會顯示編號。</p>'}
       ${sec('live', '進行中', live.length + ' 場', live)}
       ${buckets.map(b => sec('', b.p + '開打', b.g.length + ' 場', b.g)).join('')}
       ${sec('', '已完賽', fin.length + ' 場', fin)}

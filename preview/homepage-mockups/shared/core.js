@@ -52,7 +52,8 @@
             name: t.name, abbr: t.abbreviation || '',
             score: g.score ? g.score[i] : null,
             record,
-            out: sd && sd.injuries && sd.injuries.value ? sd.injuries.value.length : null,
+            out: sd && sd.injuries && sd.injuries.value ? sd.injuries.value.filter(x => x.status === '缺陣').length : null,
+            doubt: sd && sd.injuries && sd.injuries.value ? sd.injuries.value.filter(x => x.status !== '缺陣').length : 0,
             b2b: !!(g.backToBack && g.backToBack[i] && g.backToBack[i].value)
           };
         };
@@ -108,6 +109,15 @@
     document.documentElement.dataset.theme = t; store.set('theme', t); return t;
   }
 
+  /* 傷兵提醒：只把「缺陣」算缺陣；其他狀態（出賽待定、出賽機率低…）另算「存疑」 */
+  function injuryText(g) {
+    const a = g.away, h = g.home;
+    if (a.out == null && h.out == null) return [];
+    const out = [];
+    out.push('缺陣 客 ' + (a.out || 0) + '・主 ' + (h.out || 0));
+    if ((a.doubt || 0) + (h.doubt || 0)) out.push('存疑 客 ' + (a.doubt || 0) + '・主 ' + (h.doubt || 0));
+    return out;
+  }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  window.YC = { LEAGUES, load, names, demoOdds, hm, dayKey, md, wd, dayLabel, store, theme, toggleTheme, esc };
+  window.YC = { injuryText, LEAGUES, load, names, demoOdds, hm, dayKey, md, wd, dayLabel, store, theme, toggleTheme, esc };
 })();
