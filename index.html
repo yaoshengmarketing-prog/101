@@ -1,33 +1,42 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>運彩 101｜本日比賽</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>運彩 101｜NBA、足球今日賽程與比分</title>
+  <meta name="description" content="NBA、足球五大聯賽今日賽程、即時比分、積分榜與 NBA 傷兵，每 15 分鐘檢查、資料有變才更新；比賽進行中比分每 30 秒更新。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="preview/phase1/assets/home.css">
+  <script defer src="preview/phase1/assets/live.js"></script>
+  <script defer src="preview/phase1/assets/format.js"></script>
+  <script defer src="preview/phase1/assets/app.js" data-feed="preview/phase1/data/today.json"></script>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="index.html">運彩 101<small>把一場比賽該看的資料，整理在同一頁。</small></a>
-    <span class="demo">Prototype Demo Data／原型示範資料</span>
-  </header>
-  <nav class="sports" id="sports" aria-label="運動分類"></nav>
-  <div class="bar">
-    <div class="seg" id="days" aria-label="日期"></div>
-    <div class="seg" id="status" aria-label="比賽狀態"></div>
-    <span class="tz">所有時間為台灣時間（UTC+8）</span>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./">運彩 <b>101</b></a>
+    <nav class="main-nav" aria-label="主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#standings" data-nav="standings">積分榜</a><button type="button" data-info="sources">資料說明</button></nav>
+    <details class="settings"><summary>選單</summary>
+      <div class="menu">
+        <p class="menu-title">顯示</p>
+        <div class="menu-row"><span>足球隊名</span><div class="seg"><button type="button" data-names="tw" aria-pressed="true">台灣</button><button type="button" data-names="hk" aria-pressed="false">香港</button></div></div>
+        <div class="menu-row"><span>模式</span><div class="seg"><button type="button" data-theme-choice="auto" aria-pressed="true">跟隨裝置</button><button type="button" data-theme-choice="light" aria-pressed="false">淺色</button><button type="button" data-theme-choice="dark" aria-pressed="false">深色</button></div></div>
+        <p class="menu-title">網站</p>
+        <button type="button" class="menu-link" data-info="sources">資料說明</button>
+      </div>
+    </details>
   </div>
-  <main>
-    <h1 class="day" id="dayTitle"></h1>
-    <div class="grid" id="games"></div>
-    <p class="src">戰績、先發投手與比分：2026/09/21 15:40 MLB 官方數據快照，非即時。盤口、打線狀態為示範值。季中被交易的投手顯示全季合計。</p>
-  </main>
-</div>
-<script src="./data.js"></script>
-<script src="./app.js"></script>
-<script>renderHome();</script>
+</header>
+<main class="wrap" id="main" aria-busy="true" aria-live="polite"></main>
+<div class="wrap"><p class="load-error" id="load-error" hidden>資料尚未取得，請稍後重新整理。</p></div>
+<noscript><p class="wrap">請啟用 JavaScript 查看賽程與比分。</p></noscript>
+<footer class="wrap foot">
+  <p>運彩 101　免費、只整理公開的賽事數據，不提供也不媒介任何投注。<a href="preview/phase1/card/daily-card.html">每日圖卡</a></p>
+</footer>
+<nav class="tabbar" aria-label="手機主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#standings" data-nav="standings">積分榜</a></nav>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dlg-head"><h2 id="dialog-title"></h2><form method="dialog"><button aria-label="關閉">關閉</button></form></div>
+  <div id="dialog-content"></div>
+</dialog>
 </body>
 </html>

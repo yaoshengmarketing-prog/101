@@ -1,0 +1,165 @@
+/* 首頁（樣式 B「聯賽分組比分表」）：比分最大，全站只有青綠與琥珀兩種強調色，不用紅綠。圖卡另用 site.css。 */
+:root{
+  --bg:#f5f7f8; --surface:#fff; --line:#dce3e8; --line-soft:#edf1f3;
+  --ink:#17212b; --muted:#52616d;
+  --brand:#006b65; --brand-soft:#e0f1ef; --on-brand:#fff;
+  --warn:#8a4900; --warn-soft:#fdf0dc;
+  --font:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC","Noto Sans TC",sans-serif;
+}
+:root[data-theme=dark]{
+  --bg:#111820; --surface:#19242e; --line:#34444f; --line-soft:#26343e;
+  --ink:#f2f5f7; --muted:#a9b8c4;
+  --brand:#66d9cc; --brand-soft:#16393a; --on-brand:#06201d;
+  --warn:#ffc078; --warn-soft:#3b2d15;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);font-variant-numeric:tabular-nums lining-nums}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.preview-bar{background:#fff7d6;color:#5a4500;font-size:13px;text-align:center;padding:6px 12px;line-height:1.4}
+:root[data-theme=dark] .preview-bar{background:#3a3212;color:#f6e7a6}
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:20px;height:52px}
+.brand{font-size:20px;font-weight:700;text-decoration:none}
+.brand b{color:var(--brand)}
+.main-nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.main-nav a,.main-nav button{font:inherit;background:none;border:0;cursor:pointer;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:500;white-space:nowrap}
+.main-nav a[aria-current]{color:var(--brand);font-weight:700;box-shadow:inset 0 -3px 0 var(--brand);border-radius:0}
+.settings{position:relative}
+.settings summary{list-style:none;cursor:pointer;padding:0 14px;min-height:40px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;font-size:15px}
+.settings summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:48px;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px 12px;box-shadow:0 8px 24px #0003;z-index:30}
+.menu-title{margin:8px 0 2px;font-size:14px;color:var(--muted)}
+.menu-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:15px;gap:8px}
+.menu-link{width:100%;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line-soft);color:inherit;cursor:pointer;display:block;padding:10px 0;font-size:15px;text-decoration:none;border-top:1px solid var(--line-soft)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:15px;border:0;background:transparent;color:var(--muted);padding:0 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);font-weight:700}
+
+/* 標題與控制 */
+.head{padding:24px 0 12px}
+.head h1{margin:0;font-size:28px;line-height:36px;font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.f{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.f[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.f small{font-size:14px;font-weight:500;margin-left:4px;opacity:.85}
+.sub{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sub .f{min-height:40px;font-size:15px;padding:0 14px;font-weight:500}
+.fresh{margin-left:auto;font-size:14px;color:var(--muted)}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;padding-bottom:32px}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.g-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.g-head h2{margin:0;font-size:20px;line-height:28px}
+.g-head h2 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+.g-head a{font-size:15px;color:var(--brand);font-weight:600;text-decoration:none;min-height:40px;display:flex;align-items:center}
+.m{display:grid;grid-template-columns:72px minmax(0,1fr) 56px;gap:0 12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line-soft);position:relative}
+.m:last-child{border-bottom:0}
+.m[data-status=live]{background:color-mix(in srgb,var(--brand-soft) 45%,var(--surface))}
+.m[data-status=live]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand)}
+.when b{display:block;font-size:16px;line-height:22px;font-weight:600}
+.when span{display:block;font-size:14px;color:var(--muted);line-height:20px}
+.when .st-live{color:var(--brand);font-weight:700}
+.tm{padding:0;min-width:0}
+.t{display:flex;align-items:baseline;gap:8px;line-height:30px;min-width:0}
+.t .n{font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .r{font-size:14px;color:var(--muted);white-space:nowrap}
+.m[data-status=final] .t .n{font-weight:500}
+.sc{font-size:32px;line-height:30px;font-weight:700;text-align:right}
+.sc div{height:30px;line-height:30px}
+.sc .lo{color:var(--muted);font-weight:500}
+.sc .na{color:var(--muted);font-weight:400;font-size:20px}
+.extra{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:14px;color:var(--muted)}
+.extra .warn{color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:0 8px;line-height:22px}
+.extra .code{border:1px solid var(--line);border-radius:6px;padding:0 8px;line-height:22px;color:var(--ink);font-weight:600}
+.extra a{color:var(--brand);font-weight:600;text-decoration:none}
+.empty{padding:20px 16px;color:var(--muted)}
+
+/* 側欄 */
+.side .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.side h3{margin:0 0 8px;font-size:18px;line-height:26px}
+.side p{margin:0 0 8px;font-size:15px;color:var(--muted)}
+.find{display:flex;gap:8px}
+.find input{flex:1;min-width:0;font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.find button{font:inherit;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.side .more{display:block;margin-top:6px;font-size:15px;color:var(--brand);font-weight:600;text-decoration:none}
+.foot{padding:8px 20px 32px;color:var(--muted);font-size:14px}
+
+@media (max-width:899px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side{order:2}
+}
+@media (max-width:599px){
+  .wrap{padding:0 12px}
+  .top-row{gap:8px}
+  .main-nav{display:none}
+  .settings{margin-left:auto}
+  .head{padding:16px 0 8px}
+  .head h1{font-size:24px;line-height:32px}
+  .controls{gap:10px}
+  .fresh{margin-left:0;width:100%}
+  .m{grid-template-columns:60px minmax(0,1fr) 44px;gap:0 10px;padding:12px}
+  .sc{font-size:28px}
+  .t .n{font-size:17px}
+  .menu{width:min(300px,calc(100vw - 24px))}
+  .g-head{padding:12px}
+}
+
+.days{display:inline-flex;gap:8px}
+.tabbar{display:none}
+@media (max-width:599px){
+  body{padding-bottom:64px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar a{flex:1;text-align:center;padding:14px 0;font-size:14px;color:var(--muted);text-decoration:none;min-height:48px}
+  .tabbar a[aria-current]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
+  .days{width:100%}.days .day{flex:1}
+}
+
+/* 實際頁面補充 */
+.link{font:inherit;font-size:15px;color:var(--brand);font-weight:600;background:none;border:0;padding:0;cursor:pointer;min-height:40px}
+.when .detail{color:var(--brand)}
+.when .st-postponed,.when .st-cancelled{color:var(--warn)}
+.fresh{margin:10px 0 0;width:100%}
+.fresh b{color:var(--brand);font-weight:600}
+.stale{display:inline-block;margin-left:6px;color:#b42318;font-weight:700}
+:root[data-theme=dark] .stale{color:#ff9c93}
+.market-missing{color:var(--muted)}
+.more{grid-column:2/-1;margin-top:6px;font-size:14px;color:var(--muted)}
+.more summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+.more p{margin:6px 0}
+.more b{color:var(--ink)}
+.more .stats{display:flex;flex-wrap:wrap;gap:4px 14px}
+.league-sources{margin:0;padding:8px 16px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line-soft)}
+.side .league-sources{padding:6px 0 0;border:0}
+.side h4{margin:10px 0 4px;font-size:15px}
+.side .card:focus{outline:2px solid var(--brand);outline-offset:2px}
+.table-wrap{overflow-x:auto;max-width:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;text-align:right}
+.tbl th,.tbl td{padding:6px 6px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+.tbl thead th{font-size:13px;color:var(--muted);font-weight:500}
+.tbl :is(th,td):first-child{text-align:left;color:var(--muted);width:2.5em}
+.tbl :is(th,td):nth-child(2){text-align:left;font-weight:600}
+.idle{margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted)}
+.idle li{padding:4px 0}
+.idle b{color:var(--ink);margin-right:6px}
+.m.hit{outline:3px solid var(--warn);outline-offset:-3px}
+.score-changed{animation:flash 1.2s ease-out}
+@keyframes flash{from{color:var(--brand)}}
+@media (prefers-reduced-motion:reduce){.score-changed{animation:none}}
+.empty .link{min-height:auto}
+dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 48px);border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0}
+dialog::backdrop{background:#0008}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.dlg-head h2{margin:0;font-size:20px}
+.dlg-head button{font:inherit;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+#dialog-content{padding:8px 16px 16px;font-size:15px}
+#dialog-content h3{margin:16px 0 4px}
+#dialog-content h4{margin:10px 0 4px;font-size:15px}
+#dialog-content a{color:var(--brand)}
+.load-error{margin:24px auto;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.foot a{color:var(--brand)}
