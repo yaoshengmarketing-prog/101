@@ -26,8 +26,8 @@
             "sourceName": "Cleveland Cavaliers"
           },
           "score": [
-            16,
-            26
+            28,
+            33
           ],
           "espnId": "401910068",
           "provenance": {
@@ -161,8 +161,8 @@
             "sourceName": "Philadelphia 76ers"
           },
           "score": [
-            15,
-            20
+            33,
+            34
           ],
           "espnId": "401910069",
           "provenance": {
@@ -294,7 +294,7 @@
         {
           "id": "401910070",
           "start": "2026-12-02T00:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "ATL",
             "abbreviation": "ATL",
@@ -307,7 +307,10 @@
             "name": "熱火",
             "sourceName": "Miami Heat"
           },
-          "score": null,
+          "score": [
+            0,
+            9
+          ],
           "espnId": "401910070",
           "provenance": {
             "source": "ESPN",
@@ -352,7 +355,7 @@
             }
           ],
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -636,10 +639,6 @@
                 },
                 "injuries": {
                   "value": [
-                    {
-                      "name": "Allen Graves",
-                      "status": "每日觀察"
-                    },
                     {
                       "name": "Kawhi Leonard",
                       "status": "缺陣"
@@ -2113,7 +2112,13 @@
                 "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201"
               }
             },
-            null
+            {
+              "value": true,
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201"
+              }
+            }
           ],
           "pregame": {
             "locked": false,
@@ -2263,10 +2268,6 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Allen Graves",
-                      "status": "每日觀察"
-                    },
-                    {
                       "name": "Kawhi Leonard",
                       "status": "缺陣"
                     },
@@ -2392,10 +2393,6 @@
                 },
                 "injuries": {
                   "value": [
-                    {
-                      "name": "Maxime Raynaud",
-                      "status": "缺陣"
-                    },
                     {
                       "name": "Zach LaVine",
                       "status": "缺陣"
@@ -5588,7 +5585,7 @@
         "start": "2026-12-02T00:30Z",
         "teams": "ATL|MIA",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {
@@ -5758,10 +5755,6 @@
               },
               "injuries": {
                 "value": [
-                  {
-                    "name": "Allen Graves",
-                    "status": "每日觀察"
-                  },
                   {
                     "name": "Kawhi Leonard",
                     "status": "缺陣"
@@ -6719,10 +6712,6 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Allen Graves",
-                    "status": "每日觀察"
-                  },
-                  {
                     "name": "Kawhi Leonard",
                     "status": "缺陣"
                   },
@@ -6797,10 +6786,6 @@
               },
               "injuries": {
                 "value": [
-                  {
-                    "name": "Maxime Raynaud",
-                    "status": "缺陣"
-                  },
                   {
                     "name": "Zach LaVine",
                     "status": "缺陣"
