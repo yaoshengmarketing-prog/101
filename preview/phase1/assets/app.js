@@ -23,15 +23,16 @@
   const detailPreferences = new Map();
   const state = { day:'today', sport:'all', liveOnly:false, view:'list' };   // view：list 賽程比分、board 我的看板、standings 積分榜
   const boards = new Map();          // 賽事編號 → 賽程原始欄位（各節比分、球隊數據、足球進球與牌）
-  const alerts = new Set();          // 足球有新進球或紅牌、尚未看過的場次
+  const alerts = new Map();          // 賽事編號 → 方塊提示文字
   const monitorSeen = new Set();     // 看板監看區：這個頁面看過進行中的場次（結束後留在原位）
   const attempts = new Map();        // 賽程網址 → 補查次數
-  let picks = new Map();             // 我的看板：賽事編號 → 比賽日（台灣日期）
+  let picks = new Map();             // 賽事編號 → 釘選快照
   const live = globalThis.Phase1Live;
   const detailApi = globalThis.Phase1Detail;
   const detailCache = new Map();
   const overrides = new Map();
-  const liveState = { timer:null, detailTimer:null, busy:false, failures:0, skipped:0, polling:false, at:null, started:false };
+  const scoreTimes = new Map();
+  const liveState = { warning:false, warningTimer:null, retry:false, timer:null, detailTimer:null, busy:false, failures:0, skipped:0, polling:false, at:null, started:false };
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const localDay = date => new Date(Date.parse(date) + 8 * 3600000).toISOString().slice(0,10);
@@ -245,20 +246,44 @@
   function loadPicks() {
     try {
       const raw = JSON.parse(readSetting('board') || '{}');
-      picks = new Map(Object.entries(raw).filter(([id,day]) => /^\d+$/.test(id) && /^\d{4}-\d\d-\d\d$/.test(String(day))));
+      picks = new Map(Object.entries(raw).filter(([id,entry]) => /^\d+$/.test(id) && entry)
+        .map(([id,entry]) => [id,typeof entry === 'string' ? { day:entry } : entry]));
     } catch { picks = new Map(); }
   }
   const savePicks = () => saveSetting('board',JSON.stringify(Object.fromEntries(picks)));
-  // 比賽日已經過去的自動移除（以台灣日期計）。
-  function prunePicks() {
+
+  function prunePicks(now = Date.now()) {
     let changed = false;
-    for (const [id,day] of picks) if (day < data.date) { picks.delete(id); changed = true; }
+    for (const [id,entry] of picks) {
+      const found = findGame(id);
+      if (!found) continue;
+      const {game,league} = found;
+      const end = Date.parse(game.endedAt);
+      // 資料未提供完賽時間時，從首次確認完賽起算。
+      const endedAt = game.status === 'final' ? (Number.isFinite(end) ? end : entry.endedAt ?? now) : null;
+      if (live.pinExpired(game,endedAt,now)) { picks.delete(id); changed = true; continue; }
+      const snapshot = { day:localDay(game.start), game, league:{ id:league.id, name:league.name, sport:league.sport }, endedAt };
+      if (JSON.stringify(snapshot) !== JSON.stringify(entry)) { picks.set(id,snapshot); changed = true; }
+    }
     if (changed) savePicks();
   }
+
+  // 跨日後賽程可能已移出首頁，仍用釘選時儲存的場次查比分。
+  function* scoreGames() {
+    const seen = new Set();
+    for (const league of data.leagues) for (const game of league.games) {
+      seen.add(game.id);
+      yield { game, league };
+    }
+    for (const [id,{game,league}] of picks) if (game && !seen.has(id)) yield { game, league };
+  }
+
   function findGame(id) {
-    for (const league of data.leagues) {
-      const game = league.games.find(item => item.id === id);
-      if (game) return { game:effective(game), league };
+    for (const {game,league} of scoreGames()) if (game.id === id) {
+      const cached = picks.get(id)?.game;
+      const current = cached && ['live','final'].includes(cached.status) &&
+        (game.status === 'scheduled' || cached.status === 'final' && game.status === 'live') ? cached : game;
+      return { game:effective(current), league };
     }
     return null;
   }
@@ -332,16 +357,13 @@
       if (b2b.length) out.push(`<span>背靠背：${b2b.map(i => i ? '主隊' : '客隊').join('、')}</span>`);
     }
     // 盤口：有資料才出現，沒有就完全不留位置。
-    const odds = fmt()?.oddsSummary(game);
-    if (odds) {
-      if (odds.code) out.push(`<span class="code">運彩編號 ${esc(odds.code)}</span>`);
-      if (odds.taiwan) out.push('<span>運彩盤</span>');
-      if (odds.international) out.push('<span>國際盤（平博）</span>');
-    }
+    const code = fmt()?.oddsSummary(game)?.code;
+    if (code) out.push(`<span class="code">運彩編號 ${esc(code)}</span>`);
     return out;
   }
 
-  const pinText = (variant, picked) => variant === 'focus' ? '✕ 取消釘選' : picked ? '★ 已釘選' : '＋ 釘選';
+  const pinText = picked => picked ? '取消釘選' : '＋ 釘選';
+  const alertHtml = id => alerts.has(id) ? `<span class="gt-reason"><i class="gt-dot" aria-hidden="true"></i>${esc(alerts.get(id).reason)}</span>` : '';
   const lineHtml = game => {
     const lines = fmt()?.lineProgress?.(game) ?? [];
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
@@ -367,11 +389,11 @@
     const injuries = !['final','cancelled'].includes(game.status) ? fmt()?.injurySummary(game) : null;
     const note = sport === 'nba' ? p.playText : variant === 'focus' ? '' : p.playText;
     return `<article class="gt gt-${variant} gt-${sport}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
-      <div class="gt-top"><span class="gt-lg">${esc(leagueLabel(league))}</span><span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}${alerts.has(game.id) ? '<i class="gt-dot" title="有新進球或紅牌"></i>' : ''}
-        <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(variant,picked)}</button></div>
+      <div class="gt-top"><span class="gt-lg">${esc(leagueLabel(league))}</span><span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
+        <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
       <div class="gt-rows">${row(0)}${row(1)}</div>
-      <div class="gt-status"><b>${esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''}${p.half && sport !== 'nba' ? `<span class="gt-half">${esc(p.half)}</span>` : ''}</div>
-      ${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${lineHtml(game)}
+      <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''}${p.half && sport !== 'nba' ? `<span class="gt-half">${esc(p.half)}</span>` : ''}</div>
+      ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${lineHtml(game)}
       ${injuries ? `<p class="gt-inj">缺陣 客 ${injuries.out[0]}・主 ${injuries.out[1]}</p>` : ''}
       <button type="button" class="gt-hit" data-peek="${esc(game.id)}" aria-label="查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')} 詳細資料"></button>
     </article>`;
@@ -384,7 +406,7 @@
     const [top,bottom] = detailApi.middle(model);
     const row = i => `<span class="gm-r"><span class="gm-n">${names[i]}</span><b class="gm-sc" data-score-side="${i ? 'home' : 'away'}">${model.teams[i].score ?? '–'}</b></span>`;
     return `<button type="button" class="gm gm-${sportOf(league)}" data-peek="${esc(game.id)}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="monitor" aria-label="快速查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')}">
-      ${row(0)}${row(1)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${alerts.has(game.id) ? '<i class="gt-dot" title="有新進球或紅牌"></i>' : ''}</button>`;
+      ${row(0)}${row(1)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${alertHtml(game.id)}</button>`;
   }
 
   // 快速查看：由右側抽屜（手機是底部面板）顯示各節比分、最新一球、數據；有「釘選」按鈕，不會直接換位。
@@ -399,7 +421,7 @@
     const picked = picks.has(game.id);
     return `<div class="pk-head"><h2>${esc(leagueLabel(league))}・${esc(shortDate(localDay(game.start)))} ${kickoff(game)}</h2><button type="button" class="pk-close" data-peek-close aria-label="關閉">✕</button></div>
       <div class="pk-body gd" data-peek-game="${esc(game.id)}">
-        <button type="button" class="pk-pin" data-pick="${esc(game.id)}" data-variant="peek" aria-pressed="${picked}">${picked ? '★ 已釘選・取消釘選' : '＋ 釘選到我的看板'}</button>
+        <button type="button" class="pk-pin" data-pick="${esc(game.id)}" data-variant="peek" aria-pressed="${picked}">${picked ? '取消釘選' : '＋ 釘選到我的看板'}</button>
         ${p.lead}${p.board}${p.half ? `<p class="gd-half">${esc(p.half)}</p>` : ''}${p.play}${(() => { const l = lineHtml(game); return l; })()}${p.table}
         ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}${p.stats}${p.events}${gameDetails(game,league)}
         <p class="gd-source">資料來源 ESPN${liveState.at ? ' · 更新於 ' + clockSeconds.format(liveState.at) : ''}</p>
@@ -463,18 +485,28 @@
   }
 
   // 我的看板：釘選區（大方塊）＋監看區（其他進行中比賽，固定位置的小方塊）。
+  const monitorState = { collapsed:false, all:false, scrollY:0 };
+
   function boardHtml() {
     const pinned = pickedGames();
     const monitor = monitorGames();
-    const focus = pinned.length
-      ? `<section class="bd-focus" data-n="${Math.min(pinned.length,3)}" aria-label="釘選的比賽">${pinned.map(({game,league}) => tileHtml(game,league,'focus')).join('')}</section>`
+    const unavailable = [...picks].filter(([id]) => !findGame(id)).map(([id,{day}]) =>
+      `<article class="board-empty">賽事 ${esc(id)}・${esc(day)}・資料尚未取得 <button type="button" class="f" data-pick="${esc(id)}">取消釘選</button></article>`).join('');
+    const focus = pinned.length || unavailable
+      ? `<section class="bd-focus" data-n="${Math.min(pinned.length,3)}" aria-label="釘選的比賽">${pinned.map(({game,league}) => tileHtml(game,league,'focus')).join('')}${unavailable}</section>`
       : `<section class="bd-focus board-empty"><h2>還沒有釘選比賽</h2>
           <p>「我的看板」把你挑的比賽放大擺在這裡，一次盯好幾場；其他進行中的比賽縮成右邊（手機在上面）的小方塊，位置固定不亂跳。</p>
           <ol><li>到「賽程比分」，在想看的比賽按「＋ 釘選」；</li><li>或按上方「＋ 選擇釘選比賽」，一次勾選多場；</li><li>在右邊的小方塊點一下可以快速查看，再按「釘選」放大。</li></ol>
-          <p class="muted">釘選只存在這台裝置的瀏覽器裡，不用登入；比賽日過了會自動移除。</p>
+          <p class="muted">釘選只存在這台裝置的瀏覽器裡，不用登入；完賽三小時後會自動移除。</p>
           <button type="button" class="f" data-nav="all">去挑比賽</button></section>`;
-    return `<div class="bd"><aside class="bd-monitor" aria-label="其他進行中的比賽"><h2>其他進行中<small>${monitor.length}</small></h2>${monitor.length
-        ? `<div class="bd-mgrid">${monitor.map(monitorTile).join('')}</div>` : '<p class="muted">目前沒有其他進行中的比賽。</p>'}</aside>${focus}</div>`;
+    return `<div class="bd"><aside class="bd-monitor" data-collapsed="${monitorState.collapsed}" data-all="${monitorState.all}" aria-label="其他進行中的比賽"><h2>其他進行中<small>${monitor.length}</small></h2>${monitor.length
+        ? `<button type="button" class="f bd-compact" data-monitor-expand aria-label="展開監看區" aria-controls="monitor-grid" aria-expanded="false">${monitor.slice(0,4).map(({game,league}) => {
+          const model = cardModel(game,league);
+          const label = [game.away.name,game.home.name].join(' 對 ');
+          return `<span aria-label="${esc(label)}">${model.teams.map(team => team.score ?? '–').join('–')}</span>`;
+        }).join('')}<span aria-hidden="true">⌄</span></button>
+        <div class="bd-mgrid" id="monitor-grid">${monitor.map(monitorTile).join('')}</div>
+        ${monitor.length > 4 ? `<button type="button" class="f bd-more" data-monitor-all aria-controls="monitor-grid" aria-expanded="${monitorState.all}">${monitorState.all ? '收合場次' : '展開全部'}</button>` : ''}` : '<p class="muted">目前沒有其他進行中的比賽。</p>'}</aside>${focus}</div>`;
   }
 
   function standingsPage() {
@@ -499,7 +531,7 @@
     const count = key => leagues.filter(league => leagueOf(key,league)).reduce((sum,league) => sum + league.matches.length,0);
     const footballActive = state.sport === 'football' || footballIds.includes(state.sport);
     const coded = data.leagues.some(league => league.games.some(game => fmt()?.oddsSummary(game)?.code));
-    const fresh = `<p class="fresh" id="fresh-line">資料 ${freshness()}・每 15 分鐘檢查<span id="live-note"${liveState.polling ? '' : ' hidden'}>${liveNote()}</span>・客隊在上、主隊在下</p>`;
+    const fresh = `<p class="fresh" id="fresh-line">資料 ${freshness()}・每 15 分鐘檢查<span id="live-note"${liveState.polling ? '' : ' hidden'}>${liveNote()}</span>・客隊在上、主隊在下</p><p class="live-warning" id="live-warning" role="status"${liveState.warning ? '' : ' hidden'}>資料更新異常，顯示的是最後取得的比分</p>`;
     let head;
     if (state.view === 'board') {
       head = `<div class="head head-board"><div class="bd-bar"><h1>我的看板</h1>${pickerHtml()}</div>${fresh}</div>`;
@@ -587,7 +619,8 @@
     else {
       const found = findGame(id);
       if (!found) return;
-      picks.set(id,localDay(found.game.start));
+      picks.set(id,{ day:localDay(found.game.start) });
+      prunePicks();
     }
     savePicks();
     updatePickCounts();
@@ -595,7 +628,7 @@
     if (state.view === 'board') renderView();
     else document.querySelectorAll(`.gt-pin[data-pick="${CSS.escape(id)}"]`).forEach(button => {
       button.setAttribute('aria-pressed',String(picks.has(id)));
-      button.textContent = pinText(button.dataset.variant,picks.has(id));
+      button.textContent = pinText(picks.has(id));
     });
     refreshPeek();
   }
@@ -636,7 +669,7 @@
   }
   function clearAlert(id) {
     if (!alerts.delete(id)) return;
-    document.querySelectorAll(`[data-game="${CSS.escape(id)}"] .gt-dot`).forEach(node => node.remove());
+    document.querySelectorAll(`[data-game="${CSS.escape(id)}"] .gt-reason`).forEach(node => node.remove());
   }
 
   function setupHome() {
@@ -660,10 +693,17 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && peekId !== null) closePeek();
     });
-    // 有新進球或紅牌的提示點：滑過、點到或鍵盤停到那張方塊就算看過。
-    const seen = event => { const id = event.target.closest?.('[data-game]')?.dataset.game; if (id && alerts.has(id)) clearAlert(id); };
-    document.addEventListener('pointerover',seen);
-    document.addEventListener('focusin',seen);
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const down = y > monitorState.scrollY;
+      monitorState.scrollY = y;
+      const monitor = document.querySelector('.bd-monitor');
+      if (!monitor || !matchMedia('(max-width:599px)').matches) return;
+      if (y === 0 || down && y > 60 && monitor.getBoundingClientRect().top <= 0) {
+        monitorState.collapsed = y !== 0;
+        monitor.dataset.collapsed = String(monitorState.collapsed);
+      }
+    }, { passive:true });
     document.addEventListener('click', event => {
       const picker = document.querySelector('details.picker[open]');
       if (picker && !picker.contains(event.target)) { picker.removeAttribute('open'); detailPreferences.set('picker',false); }
@@ -683,7 +723,19 @@
       if (peek) { showPeek(peek.dataset.peek,peek); return; }
       const button = event.target.closest('button');
       if (!button) return;
-      if (button.hasAttribute('data-peek-close')) {
+      if (button.hasAttribute('data-monitor-expand')) {
+        monitorState.collapsed = false;
+        button.closest('.bd-monitor').dataset.collapsed = 'false';
+        button.closest('.bd-monitor').querySelector('.gm')?.focus({preventScroll:true});
+      } else if (button.hasAttribute('data-monitor-all')) {
+        const monitor = button.closest('.bd-monitor');
+        monitorState.all = monitorState.collapsed || !monitorState.all;
+        monitorState.collapsed = false;
+        monitor.dataset.collapsed = 'false';
+        monitor.dataset.all = String(monitorState.all);
+        button.setAttribute('aria-expanded',String(monitorState.all));
+        button.textContent = monitorState.all ? '收合場次' : '展開全部';
+      } else if (button.hasAttribute('data-peek-close')) {
         closePeek();
       } else if (button.dataset.pick) {
         togglePin(button.dataset.pick);
@@ -711,7 +763,7 @@
   // ---- 即時比分 ----
   // 比分、節數與各節比分都來自 ESPN 公開賽程（每個聯賽一次請求就含所有場次），不必逐場查。
   // 只在有比賽進行中、或 15 分鐘內開打時，每 30 秒查一次；分頁在背景、或比賽都結束時不發任何請求。
-  // 看板模式只查釘選與監看的比賽。抓不到就靜默維持原本的靜態資料（每 15 分鐘更新那份）。
+  // 看板模式只查釘選與監看的比賽。抓不到時保留最後比分。
   async function fetchScoreboard(url) {
     const control = new AbortController();
     const timer = setTimeout(() => control.abort(),10000);
@@ -734,7 +786,7 @@
   }
 
   // 比分變動後的提示：一般得分只讓那個數字淡淡變色約 2 秒；
-  // 領先易主、勝負關鍵時刻、連續得分、足球進球與紅牌，整張方塊醒目提示（籃球 3 秒、足球 5 秒），足球另留一個小圓點直到看過。
+  // 強提示會在整張方塊顯示原因，足球的提示會保留到開啟詳細資料。
   function showChange(id, result) {
     if (result.level === 'none') return;
     const scope = [...document.querySelectorAll(`.gt[data-game="${CSS.escape(id)}"],.gm[data-game="${CSS.escape(id)}"],#peek [data-peek-game="${CSS.escape(id)}"]`)];
@@ -762,33 +814,56 @@
   function applyEvents(events) {
     let reorder = false;
     const changes = [];
-    for (const league of data.leagues) for (const game of league.games) {
+    const matched = new Set();
+    for (const {game,league} of scoreGames()) {
       const next = live.overlay(game,events.get(game.id));
       if (!next) continue;
+      if (next.score && ['live','final'].includes(next.status)) matched.add(game.id);
       const before = effective(game);
       const prior = overrides.get(game.id);
+      if ((before.status === 'final' || picks.get(game.id)?.game?.status === 'final') && next.status !== 'final') continue;
       const hadBoard = boards.has(game.id);
-      overrides.set(game.id,next);
-      if (next.source) boards.set(game.id,next.source);
+      const scoreboard = { ...next, score:next.score ?? prior?.score, endedAt:next.endedAt ?? prior?.endedAt };
+      overrides.set(game.id,scoreboard);
+      if (next.source && (next.score || !before.score)) boards.set(game.id,next.source);
       const after = effective(game);
-      if (after.status !== before.status) { reorder = true; continue; }
+      if (after.status !== before.status) reorder = true;
       const history = scoreHistory.get(game.id) ?? [];
       if (next.score) history.push({ t:Date.now(), score:next.score });
       scoreHistory.set(game.id,history.slice(-8));
       const sport = sportOf(league);
-      const result = live.classify(sport,prior ? { score:prior.score, reds:live.redCards(prior.source) } : null,
-        { score:next.score, reds:live.redCards(next.source), period:next.source?.status?.period, clock:next.source?.status?.displayClock },history);
+      const snapshot = { ...next, reds:live.redCards(next.source), period:next.source?.status?.period, clock:next.source?.status?.displayClock };
+      const result = live.classify(sport,prior ? { score:prior.score, reds:live.redCards(prior.source) } : null,snapshot,history);
+      if (result.level === 'strong') {
+        const reason = live.changeReason(result,{ ...snapshot, previousSource:prior?.source },[game.away,game.home].map(team =>
+          !team.unmapped && /\p{Script=Han}/u.test(team.name ?? '') ? team.name : '隊名尚未對照'));
+        const alert = { reason };
+        alerts.set(game.id,alert);
+        if (sport === 'nba') setTimeout(() => {
+          if (alerts.get(game.id) === alert) clearAlert(game.id);
+        },3000);
+      }
       const signature = JSON.stringify(next.source ?? null);
       const moved = signature !== boardSignature.get(game.id) || JSON.stringify(after.score) !== JSON.stringify(before.score);
       boardSignature.set(game.id,signature);
-      if (!hadBoard || moved || result.level !== 'none') changes.push({ id:game.id, result, sport });
+      if (!hadBoard || moved || result.level !== 'none') changes.push({ id:game.id, result });
     }
-    if (reorder) { renderView(); return; }
-    for (const { id, result, sport } of changes) {
-      if (result.level === 'strong' && sport !== 'nba') alerts.add(id);
-      patchGame(id);
+    if (picks.size) {
+      const count = picks.size;
+      prunePicks();
+      if (picks.size !== count) { reorder = true; updatePickCounts(); }
+    }
+    if (reorder) renderView();
+    if (state.view === 'board' && changes.length && !reorder) {
+      const compact = document.querySelector('.bd-compact');
+      const scores = monitorGames().slice(0,4).map(({ game,league }) => cardModel(game,league).teams.map(team => team.score ?? '–').join('–'));
+      compact?.querySelectorAll('span[aria-label]').forEach((node,i) => { node.textContent = scores[i]; });
+    }
+    for (const { id, result } of changes) {
+      if (!reorder) patchGame(id);
       showChange(id,result);
     }
+    return matched;
   }
 
   async function fetchBoards(urls) {
@@ -849,23 +924,46 @@
   const watchedGames = () => state.view === 'board' ? [...pickedGames(),...monitorGames()].map(item => item.game)
     : data.leagues.flatMap(league => league.games.map(effective));
 
-  async function liveTick() {
-    if (!live || !data || document.hidden || liveState.busy) return;
-    const urls = live.targets(watchedGames(),Date.now());
+  function updateScoreWarning(games, now = Date.now()) {
+    const active = new Set(games.filter(game => game.status === 'live' && live.due(game,now)).map(game => game.id));
+    for (const id of scoreTimes.keys()) if (!active.has(id)) scoreTimes.delete(id);
+    for (const id of active) if (!scoreTimes.has(id)) scoreTimes.set(id,now);
+    const oldest = Math.min(...scoreTimes.values());
+    liveState.warning = live.scoreIsStale(oldest,now);
+    const warning = get('live-warning');
+    if (warning) warning.hidden = !liveState.warning;
+    clearTimeout(liveState.warningTimer);
+    if (Number.isFinite(oldest) && !liveState.warning && !document.hidden) {
+      liveState.warningTimer = setTimeout(() => updateScoreWarning(watchedGames()),oldest + live.scoreStaleAfter + 1 - now);
+    }
+  }
+
+  async function liveTick(force = false) {
+    if (!live || !data || document.hidden) return;
+    if (liveState.busy) { if (force) liveState.retry = true; return; }
+    const count = picks.size;
+    prunePicks();
+    if (picks.size !== count) { updatePickCounts(); renderView(); }
+    const games = watchedGames();
+    const urls = live.targets(games,Date.now());
+    updateScoreWarning(games);
     if (!urls.length) { showLiveNote(false); return; }
-    // 連續失敗 5 次後放慢成每 2 分鐘試一次，不浪費訪客流量。
-    if (liveState.failures >= 5 && ++liveState.skipped < 4) return;
+    if (!force && liveState.failures >= 5 && ++liveState.skipped < 4) return;
     liveState.skipped = 0;
     liveState.busy = true;
     try {
-      const events = await fetchBoards(urls);
-      if (!events.size) { liveState.failures++; if (liveState.failures >= 3) showLiveNote(false); return; }
+      const matched = applyEvents(await fetchBoards(urls));
+      if (!matched.size) { liveState.failures++; return; }
       liveState.failures = 0;
       liveState.at = new Date();
-      applyEvents(events);
+      for (const id of matched) scoreTimes.set(id,liveState.at.getTime());
       showLiveNote(true);
-    } catch { /* 靜默維持靜態資料 */ }
-    finally { liveState.busy = false; }
+    } catch { liveState.failures++; }
+    finally {
+      liveState.busy = false;
+      updateScoreWarning(watchedGames());
+      if (liveState.retry) { liveState.retry = false; liveTick(true); }
+    }
   }
 
   function startLive() {
@@ -873,10 +971,10 @@
     liveState.started = true;
     const start = () => {
       if (liveState.timer) return;
-      liveState.timer = setInterval(liveTick,live.interval); liveTick();
+      liveState.timer = setInterval(liveTick,live.interval); liveTick(true);
       liveState.detailTimer = setInterval(detailTick,live.interval); detailTick();
     };
-    const stop = () => { clearInterval(liveState.timer); clearInterval(liveState.detailTimer); liveState.timer = liveState.detailTimer = null; };
+    const stop = () => { clearInterval(liveState.timer); clearInterval(liveState.detailTimer); clearTimeout(liveState.warningTimer); liveState.timer = liveState.detailTimer = null; };
     document.addEventListener('visibilitychange',() => document.hidden ? stop() : start());
     if (!document.hidden) start();
   }

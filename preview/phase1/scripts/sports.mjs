@@ -79,7 +79,10 @@ export function espnGames(json, league) {
       : type.state === 'post' ? 'final' : type.state === 'in' ? 'live' : type.state === 'pre' ? 'scheduled' : 'unknown';
     const teams = sides.map(({team}) => league.sport === 'nba' ? nbaTeam(team.abbreviation, team.displayName || team.name)
       : footballTeam(team.id, team.displayName || team.name, team.abbreviation));
-    return makeGame(event.id, event.date, status, ...teams, sides.map(side => number(side.score)), { espnId:String(event.id) });
+    const endedAt = competition?.endDate ?? event.endDate;
+    return makeGame(event.id, event.date, status, ...teams, sides.map(side => number(side.score)), {
+      espnId:String(event.id), ...(status === 'final' && finiteDate(endedAt) ? { endedAt } : {})
+    });
   });
 }
 

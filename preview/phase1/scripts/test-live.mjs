@@ -207,3 +207,41 @@ test('snapshotTargets：只補查進行中或已結束、尚未有賽程資料�
   assert.deepEqual([...live.snapshotTargets(games, new Set(['a', 'b']))], []);
   assert.deepEqual([...live.snapshotTargets([], new Set())], []);
 });
+
+test('跨台灣午夜的足球釘選仍保留，完賽滿三小時才移除', () => {
+  const start = '2026-12-01T23:30:00+08:00';
+  const midnight = Date.parse('2026-12-02T00:10:00+08:00');
+  const end = Date.parse('2026-12-02T01:20:00+08:00');
+  assert.equal(live.pinExpired({start,status:'live'},null,midnight),false);
+  assert.equal(live.pinExpired({start,status:'scheduled'},end,end + 4 * 3600000),false);
+  assert.equal(live.pinExpired({start,status:'final'},null,end + 4 * 3600000),false);
+  assert.equal(live.pinExpired({start,status:'final'},end,end + 179 * 60000),false);
+  assert.equal(live.pinExpired({start,status:'final'},end,end + 180 * 60000),true);
+});
+
+test('停更超過 90 秒才警示，重新取得比分後清除警示', () => {
+  const at = Date.parse('2026-12-02T08:00:00+08:00');
+  assert.equal(live.scoreIsStale(at,at + 90000),false);
+  assert.equal(live.scoreIsStale(at,at + 90001),true);
+  assert.equal(live.scoreIsStale(at + 120000,at + 120001),false);
+});
+
+test('亮燈原因含反超隊名、節數與時間，得分快照只稱分差快速變動', () => {
+  const names = ['客隊','主隊'];
+  assert.equal(live.changeReason({kind:'lead'},{score:[96,93]},names),'反超！客隊領先 3 分');
+  assert.equal(live.changeReason({kind:'clutch'},{score:[90,93],period:4,clock:'1:35'},names),'Q4 01:35｜分差 3 分');
+  assert.equal(live.changeReason({kind:'run'},{score:[90,98]},names),'分差快速變動');
+});
+
+test('足球亮燈時間取自新事件，比分減少時顯示修正', () => {
+  const previousGoal = { scoringPlay:true, clock:{ displayValue:"34'" } };
+  const goal = { scoringPlay:true, clock:{ displayValue:"78'" } };
+  const red = { redCard:true, clock:{ displayValue:"65'" } };
+  const previousSource = { details:[previousGoal] };
+  const source = { details:[goal,previousGoal,red] };
+  assert.equal(live.changeReason({kind:'goal'},{source,previousSource}),'78′ 進球');
+  assert.equal(live.changeReason({kind:'red'},{source,previousSource}),'65′ 紅牌');
+  assert.equal(live.changeReason({kind:'goal'},{source:previousSource,previousSource}),'進球');
+  const correction = live.classify('football',{score:[1,0]},{score:[0,0]},[]);
+  assert.equal(live.changeReason(correction,{}),'比分已修正');
+});

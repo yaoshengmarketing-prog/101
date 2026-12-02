@@ -202,8 +202,9 @@ dialog::backdrop{background:#0008}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .gt{position:relative;aspect-ratio:1/1;container-type:inline-size;display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .gt[data-status=live]{border-left:4px solid var(--brand);background:color-mix(in srgb,var(--brand-soft) 40%,var(--surface))}
+.gt-focus[data-status=final]{background:var(--bg);filter:grayscale(1)}
 .gt[data-status=final] .gt-n{font-weight:500}
-.gt-top{display:flex;align-items:center;gap:6px;font-size:12px;line-height:20px;color:var(--muted);min-height:26px}
+.gt-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;line-height:20px;color:var(--muted);min-height:26px}
 .gt-lg{font-weight:700;color:var(--ink)}
 .gt-live{color:var(--brand);font-weight:700}
 .gt-dot{width:10px;height:10px;border-radius:50%;background:var(--dot);flex:none}
@@ -224,7 +225,8 @@ dialog::backdrop{background:#0008}
 .gt[data-status=scheduled] .gt-status{color:var(--muted)}
 .gt-half{margin-left:8px;color:var(--muted);font-weight:500}
 .gt-play{margin:0;font-size:clamp(12px,4cqw,14px);line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gt-line{font-size:12px;line-height:1.35;color:var(--ink);background:var(--brand-soft);border-radius:6px;padding:2px 6px;display:flex;flex-direction:column;margin-top:auto}
+.gt:has(.gt-line){aspect-ratio:auto}
+.gt-line{overflow-wrap:anywhere;font-size:12px;line-height:1.35;color:var(--ink);background:var(--brand-soft);border-radius:6px;padding:2px 6px;display:flex;flex-direction:column;margin-top:auto}
 .gt-inj{margin:auto 0 0;font-size:12px;color:var(--warn)}
 .gt-events{list-style:none;margin:2px 0 0;padding:0;font-size:clamp(12px,3.6cqw,15px);line-height:1.4;overflow:hidden}
 .gt-events .gd-ev{padding:0;border:0;gap:6px}
@@ -285,7 +287,9 @@ dialog::backdrop{background:#0008}
 .gm-n{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-sc{font-size:24px;line-height:1.1;font-weight:700;border-radius:5px}
 .gm-st{font-size:12px;font-weight:600;color:var(--brand);margin-top:2px}
-.gm .gt-dot{position:absolute;top:6px;right:6px}
+.gt-reason{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.35;color:var(--ink)}
+.live-warning{margin:4px 0;color:var(--warn);font-weight:700}
+.bd-compact,.bd-more{display:none}
 .board-empty{padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;grid-column:1/-1}
 .board-empty h2{margin:0 0 6px;font-size:20px}
 .board-empty ol{margin:6px 0 10px;padding-left:22px}
@@ -339,7 +343,14 @@ dialog::backdrop{background:#0008}
   .bd{gap:8px}
   .bd-monitor{padding:6px 8px;border-radius:10px;box-shadow:0 2px 8px #0003}
   .bd-monitor h2{margin:0 0 4px;font-size:13px}
-  .bd-mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .bd-mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:48vh;overflow:auto}
+  .bd-monitor[data-all=false] .gm:nth-child(n+5){display:none}
+  .bd-more{display:inline-flex;margin-top:4px}
+  .bd-monitor[data-collapsed=true] .bd-mgrid{display:none}
+  .bd-monitor[data-collapsed=true] .bd-compact{display:flex;gap:4px;padding:0 4px;width:100%;justify-content:space-between;font-size:12px;white-space:nowrap}
+  .bd-monitor[data-collapsed=true]:has(.bd-compact){display:flex;align-items:center;gap:4px}
+  .bd-monitor[data-collapsed=true]:has(.bd-compact) h2{display:none}
+  .bd-monitor[data-collapsed=true] .bd-more{margin:0;padding:0 4px;font-size:12px;flex:none}
   .gm{aspect-ratio:auto;padding:3px 8px;gap:0;border-radius:8px}
   .gm-n{font-size:13px}
   .gm-sc{font-size:19px}
@@ -364,7 +375,6 @@ dialog::backdrop{background:#0008}
   .gt-live{font-size:0}
   .gt-live::before{content:"●";font-size:12px}
   .gt-play{-webkit-line-clamp:1}
-  .gt-line{display:none}
   .tabbar .nav-count{display:none}
   .gt-n{font-size:14px}
   .gt-sc{font-size:26px}

@@ -55,10 +55,22 @@ test('lineProgress：沒有盤口資料時什麼都不回傳', () => {
   assert.deepEqual(lines(null),[]);
 });
 
-test('lineProgress：大小分與讓分，進行中顯示目前進度，尚未開打只顯示盤口', () => {
+test('lineProgress：兩個來源各一行，各用自己的門檻與資料時間', () => {
+  const odds = {
+    taiwan:{ total:218.5, spread:-5.5, updatedAt:'2026-12-01T16:10:00Z' },
+    international:{ total:215, spread:-4.5, provenance:{ updatedAt:'2026-12-01T16:20:00Z' } }
+  };
+  const [taiwan,international] = lines({ status:'live', score:[90,95], odds });
+  assert.match(taiwan,/^運彩 主讓 5.5｜未過盤｜大小 218.5｜距門檻 33.5 分｜更新於 .*00:10$/);
+  assert.match(international,/^國際 主讓 4.5｜已過盤｜大小 215｜距門檻 30 分｜更新於 .*00:20$/);
+});
+
+test('lineProgress：缺盤不補位，大小分超過門檻仍只顯示距離', () => {
   const odds = { taiwan:{ total:218.5, spread:-5.5 } };
-  assert.deepEqual(lines({ status:'live', score:[90,98], odds }),['大小 218.5｜目前 188，差 30.5','主讓 5.5｜目前領先 8']);
-  assert.deepEqual(lines({ status:'live', score:[120,110], odds }),['大小 218.5｜目前 230，已超過 11.5','主讓 5.5｜目前落後 10']);
-  assert.deepEqual(lines({ status:'scheduled', score:null, odds }),['大小 218.5','主讓 5.5']);
-  assert.deepEqual(lines({ status:'live', score:[10,10], odds:{ international:{ spread:3 } } }),['主受讓 3｜目前平手']);
+  assert.deepEqual(lines({ status:'live', score:[120,110], odds }),[
+    '運彩 主讓 5.5｜未過盤｜大小 218.5｜距門檻 11.5 分｜更新時間尚無資料','國際 尚無資料'
+  ]);
+  assert.deepEqual(lines({ status:'scheduled', score:null, odds }),['運彩 主讓 5.5｜大小 218.5｜更新時間尚無資料','國際 尚無資料']);
+  assert.deepEqual(lines({ status:'live', score:[10,10], odds:{ international:{ spread:3 } } }),['運彩 尚無資料','國際 主受讓 3｜已過盤｜更新時間尚無資料']);
+  assert.deepEqual(lines({ status:'final', score:[100,105], odds:{ international:{ spread:-5 } } }),['運彩 尚無資料','國際 主讓 5｜剛好到盤｜更新時間尚無資料']);
 });
