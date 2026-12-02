@@ -122,7 +122,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1555,
+      "count": 1390,
       "attempts": [
         {
           "httpStatus": 200
@@ -136,7 +136,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 784,
+      "count": 683,
       "attempts": [
         {
           "httpStatus": 200
@@ -217,6 +217,20 @@
       "item": "eng.1.stats.401879219",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879219",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.stats.401879220",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879220",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -618,16 +632,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -708,7 +719,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1416,
+      "count": 1431,
       "attempts": [
         {
           "httpStatus": 200
@@ -722,7 +733,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 430,
+      "count": 432,
       "attempts": [
         {
           "httpStatus": 200
