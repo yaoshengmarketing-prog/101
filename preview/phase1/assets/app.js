@@ -64,13 +64,32 @@
       leagues.every(league => scheduleFor(league).status === 'ok');
   };
 
+  // 例行暫停與 Worker cron 空隙一致：台灣時間 12:00–15:45 不派送預覽資料。
+  // 15:45 後寬限至 16:15，讓 16:00 起的更新有時間寫入；時段以 Asia/Taipei 計算，與訪客時區無關。
+  const PAUSE_START_MIN = 12 * 60;
+  const STALE_RESUME_MIN = 16 * 60 + 15;
+  const PAUSE_NOTE = '<span class="pause-note">中午 12:00–15:45 為例行暫停更新時段，16:00 後恢復</span>';
+
+  function taipeiMinutes(ms) {
+    const parts = time.formatToParts(new Date(ms));
+    const hour = Number(parts.find(part => part.type === 'hour')?.value);
+    const minute = Number(parts.find(part => part.type === 'minute')?.value);
+    return hour * 60 + minute;
+  }
+
+  function inUpdatePause(ms = Date.now()) {
+    const minutes = taipeiMinutes(ms);
+    return minutes >= PAUSE_START_MIN && minutes < STALE_RESUME_MIN;
+  }
+
   function freshness() {
     const last = update?.lastSuccessAt;
     const at = Date.parse(last);
     const now = Date.now();
-    const stale = Number.isFinite(at) && now - at > 2*3600000;
+    const paused = inUpdatePause(now);
+    const stale = Number.isFinite(at) && now - at > 2*3600000 && !paused;
     return (Number.isFinite(at) ? monthDay(localDay(last)) + ' ' + hm(last) + ' 更新（台灣時間）' : '更新時間尚未取得') +
-      (stale ? '<span class="stale">資料可能過期</span>' : '');
+      (stale ? '<span class="stale">資料可能過期</span>' : paused ? PAUSE_NOTE : '');
   }
 
   const disclosure = (key, defaultOpen = false) =>
