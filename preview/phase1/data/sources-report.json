@@ -3,20 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "eng.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -28,7 +14,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -462,31 +449,16 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.lineup.401878750",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878750",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401878750",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/arsenal-vs-brentford/389pak",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -497,24 +469,10 @@
       "item": "eng.1.lineup.401878751",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878751",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401878751",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/everton-vs-aston-villa/2ykmb4",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -525,24 +483,10 @@
       "item": "eng.1.lineup.401879217",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879217",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879217",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/manchester-united-vs-newcastle-united/3hddo2",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -609,24 +553,10 @@
       "item": "eng.1.lineup.401879223",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879223",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879223",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/afc-bournemouth-vs-brighton-hove-albion/2y583t",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -640,7 +570,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1773,
+      "count": 1772,
       "attempts": [
         {
           "httpStatus": 200
@@ -654,7 +584,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 847,
+      "count": 846,
       "attempts": [
         {
           "httpStatus": 200
@@ -991,7 +921,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1517,
+      "count": 1511,
       "attempts": [
         {
           "httpStatus": 200
@@ -1005,7 +935,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 590,
+      "count": 572,
       "attempts": [
         {
           "httpStatus": 200
@@ -1389,13 +1319,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1476,7 +1409,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1383,
+      "count": 1419,
       "attempts": [
         {
           "httpStatus": 200
@@ -1490,7 +1423,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 399,
+      "count": 418,
       "attempts": [
         {
           "httpStatus": 200
