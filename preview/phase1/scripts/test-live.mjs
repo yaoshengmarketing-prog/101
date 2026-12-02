@@ -113,3 +113,23 @@ test('只會連到 ESPN 的 NBA 與五大聯賽賽程網址，其他來源不查
 test('更新間隔為 30 秒', () => {
   assert.equal(live.interval, 30000);
 });
+
+test('比分變動偵測：只標出變動的那一隊；第一次取得或資料缺漏一律不算變動', () => {
+  same(live.changedSides([96,86],[98,86]),[true,false]);
+  same(live.changedSides([96,86],[96,89]),[false,true]);
+  same(live.changedSides([96,86],[99,88]),[true,true]);
+  same(live.changedSides([96,86],[96,86]),[false,false]);
+  same(live.changedSides(null,[96,86]),[false,false], '第一次取得不閃');
+  same(live.changedSides(undefined,[0,0]),[false,false]);
+  same(live.changedSides([96,86],null),[false,false]);
+  same(live.changedSides([96,null],[96,2]),[false,false]);
+  same(live.changedSides(['96','86'],[96,88]),[false,true], '字串數字視同數字');
+});
+
+test('比分變動動畫：只在 CSS 動畫與靜態亮底兩處定義，亮暗模式都有底色與文字色', async () => {
+  const css = await readFile(new URL('../assets/home.css', import.meta.url),'utf8');
+  assert.match(css,/\.hit\{[^}]*animation:hit-fade 2s/);
+  assert.match(css,/@keyframes hit-fade/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{\.hit\{animation:none\}\}/);
+  assert.match(css,/:root\[data-theme=dark\]\{--hit-bg:/);
+});
