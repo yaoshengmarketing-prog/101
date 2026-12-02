@@ -56,7 +56,7 @@ function nbaTeam(code, name) {
   return { key, abbreviation:key, name:nba[key] || name, sourceName:name, ...(nba[key] ? {} : {unmapped:true}) };
 }
 
-function footballTeam(id, name, abbreviation) {
+export function footballTeam(id, name, abbreviation) {
   const known = teamNames[id] ? String(id) : Object.keys(teamNames).find(key => footballKey(teamNames[key].sourceName) === footballKey(name));
   const display = teamNames[known]?.zhTW || name;
   const alias = hongKongNames[known];
@@ -115,14 +115,21 @@ export function espnStandings(json, league) {
   return rows;
 }
 
-export function espnSummary(json, game, kind) {
+function officialLineup(starters, formations, includeFormations) {
+  if (!starters.every(list => list.length === 11)) return null;
+  if (!includeFormations) return starters;
+  return { starters, formations:formations.map(value => /^\d(?:-\d)+$/.test(value ?? '') ? value : null) };
+}
+
+export function espnSummary(json, game, kind, { includeFormations = false } = {}) {
   const header = json?.header?.competitions?.[0];
   if (String(json?.header?.id) !== game.espnId) throw new Error('ESPN 單場 ID 不符');
   const sides = [game.away, game.home];
   if (kind === 'lineup') {
-    const starters = sides.map(team => (json.rosters?.find(row => String(row.team?.id) === team.id)?.roster ?? [])
+    const rosters = sides.map(team => json.rosters?.find(row => String(row.team?.id) === team.id));
+    const starters = rosters.map(row => (row?.roster ?? [])
       .filter(player => player.starter === true).map(player => player.athlete?.displayName).filter(Boolean));
-    return starters.every(list => list.length === 11) ? starters : null;
+    return officialLineup(starters,rosters.map(row => row?.formation),includeFormations);
   }
   if (header?.status?.type?.state !== 'post' || !game.score || !sides.every((team, index) =>
     header.competitors?.some(row => String(row.team?.id) === team.id && number(row.score) === game.score[index]))) return null;
@@ -164,14 +171,15 @@ export function fotmobStandings(page) {
   });
 }
 
-export function fotmobSummary(page, game, kind) {
+export function fotmobSummary(page, game, kind, { includeFormations = false } = {}) {
   const { general, content, header } = page;
   if (!general?.matchId || String(general.matchId) !== game.fotmobPath?.split('#')[1]) throw new Error('FotMob 單場 ID 不符');
   if (kind === 'lineup') {
     const lineup = content?.lineup;
     if (lineup?.lineupType !== 'standard') return null;
-    const starters = [lineup.awayTeam, lineup.homeTeam].map(team => (team?.starters ?? []).map(row => row.name).filter(Boolean));
-    return starters.every(list => list.length === 11) ? starters : null;
+    const teams = [lineup.awayTeam,lineup.homeTeam];
+    const starters = teams.map(team => (team?.starters ?? []).map(row => row.name).filter(Boolean));
+    return officialLineup(starters,teams.map(team => team?.formation),includeFormations);
   }
   if (!header?.status?.finished || !game.score || header.status.scoreStr !== `${game.score[1]} - ${game.score[0]}`) return null;
   const groups = content?.stats?.Periods?.All?.stats ?? [];

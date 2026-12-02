@@ -1,0 +1,177 @@
+import { day, espnSite, footballTeam } from './sports.mjs';
+import { footballSources, footballCsv, footballSchedule, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
+import { localizedInjuries } from './football-player-names.mjs';
+import format from '../assets/format.js';
+
+const dayMs = 86400000;
+const involved = (row,id) => row.homeId === id || row.awayId === id;
+const before = (rows,start) => (rows ?? []).filter(row => Date.parse(row.start) < Date.parse(start))
+  .toSorted((a,b) => Date.parse(b.start) - Date.parse(a.start));
+
+// 同季同主客的聯賽只交手一次。對賽含其他賽事，仍須核對開球日期。
+const sameTeams = (a,b) => a.homeId === b.homeId && a.awayId === b.awayId;
+const sameGame = (a,b) => (a.id && a.id === b.id) ||
+  (sameTeams(a,b) && Math.abs(Date.parse(a.start) - Date.parse(b.start)) < 18 * 3600000);
+const unique = (primary, backup = [], matches = sameGame) => [...primary,...backup]
+  .reduce((rows,row) => rows.some(existing => matches(existing,row)) ? rows : [...rows,row], []);
+const namedTeam = id => {
+  const team = footballTeam(id);
+  return team.unmapped ? null : team;
+};
+const percent = (count,samples) => samples ? Math.round(100 * count / samples) : null;
+const rate = (rows, test) => percent(rows.filter(test).length, rows.length);
+const average = new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'halfEven'});
+
+export function footballSeason(start) {
+  const [year, month] = day(start).split('-').map(Number);
+  return month < 7 ? year - 1 : year;
+}
+const seasonCode = year => String(year).slice(-2) + String(year + 1).slice(-2);
+
+function teamScore(row,id) {
+  const home = row.homeId === id;
+  return home ? [row.homeGoals,row.awayGoals] : [row.awayGoals,row.homeGoals];
+}
+
+function teamRecord(rows,id,home) {
+  const scores = rows.filter(row => (row.homeId === id) === home).map(row => teamScore(row,id));
+  if (!scores.length) return null;
+  const counts = [0,0,0];
+  let goalsFor = 0, goalsAgainst = 0;
+  for (const [scored,conceded] of scores) {
+    counts[1 - Math.sign(scored - conceded)]++;
+    goalsFor += scored;
+    goalsAgainst += conceded;
+  }
+  return { played:scores.length, wins:counts[0], draws:counts[1], losses:counts[2],
+    goalsFor:average.format(goalsFor / scores.length), goalsAgainst:average.format(goalsAgainst / scores.length) };
+}
+
+function habits(rows,id) {
+  if (!rows.length) return null;
+  const scores = rows.map(row => teamScore(row,id));
+  return {
+    firstHalf:rate(rows.filter(row => row.half),row => row.half[0] + row.half[1] >= 1),
+    bothScore:rate(scores,([a,b]) => a > 0 && b > 0),
+    cleanSheet:rate(scores,([,b]) => b === 0),
+    noGoal:rate(scores,([a]) => a === 0),
+    draw:rate(scores,([a,b]) => a === b),
+  };
+}
+
+function marketRate(rows, line, margin, minimum) {
+  const outcomes = rows.filter(row => row[line] != null).map(row => format.asianOutcome(margin(row)));
+  const settled = outcomes.filter(result => result !== 'push');
+  if (settled.length < minimum) return { accumulating:true };
+  if (!settled.length) return null;
+  const wins = settled.reduce((count,result) => count + ({win:1,halfWin:0.5}[result] ?? 0),0);
+  return { percent:percent(wins,settled.length), wins, samples:settled.length };
+}
+
+function marketRates(rows,id,minimum) {
+  return {
+    spread:marketRate(rows,'spread',row => (row.homeGoals - row.awayGoals + row.spread) * (row.homeId === id ? 1 : -1),minimum),
+    over:marketRate(rows,'total',row => row.homeGoals + row.awayGoals - row.total,minimum),
+  };
+}
+
+function restDays(rows,start) {
+  if (!rows.length) return null;
+  return {
+    days:(Date.parse(day(start)) - Date.parse(day(rows[0].start))) / dayMs,
+    week:rows.filter(row => Date.parse(start) - Date.parse(row.start) <= 7 * dayMs).length,
+  };
+}
+
+function headToHead(primary, fallback, game) {
+  const pair = rows => before(rows,game.start).filter(row => involved(row,game.home.id) && involved(row,game.away.id));
+  const meetings = unique(pair(primary));
+  return (meetings.length >= 5 ? meetings : before(unique(meetings,pair(fallback)),game.start)).slice(0,5);
+}
+
+export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, archived }) {
+  const sides = [game.away,game.home].map((team,index) => {
+    const id = team.id;
+    // 比分以球隊賽程為準，CSV 補比分缺漏、半場及盤口。
+    const csvGames = (csv ?? []).filter(row => involved(row,id));
+    const matches = before(unique(schedules[index] ?? [],csvGames,sameTeams),game.start).map(row => {
+      const line = csvGames.find(other => sameTeams(row,other));
+      return { ...row, half:line?.half ?? null, spread:line?.spread ?? null, total:line ? 2.5 : null };
+    });
+    const recent = matches.slice(0,5).flatMap(row => {
+      const home = row.homeId === id;
+      const opponent = namedTeam(home ? row.awayId : row.homeId);
+      const [scored,conceded] = teamScore(row,id);
+      return opponent ? [{ date:day(row.start), home, opponent, scored, conceded,
+        result:scored > conceded ? '勝' : scored < conceded ? '負' : '和' }] : [];
+    });
+    const recentAll = before(unique(summary?.recent[id] ?? [],matches),game.start);
+    const savedLines = before(archived,game.start).filter(row => involved(row,id));
+    const international = marketRates(matches,id,0);
+    return { recent:recent.length ? recent : null, record:teamRecord(matches,id,index === 1), rest:restDays(recentAll,game.start),
+      habits:habits(matches,id), international:international.spread || international.over ? international : null,
+      taiwan:id ? marketRates(savedLines,id,8) : null, injuries:injuries?.[id] ?? null };
+  });
+  const meetings = headToHead(summary?.meetings,[...(csv ?? []), ...(oldCsv ?? [])],game)
+    .map(row => ({ date:day(row.start), home:namedTeam(row.homeId), away:namedTeam(row.awayId),
+      homeGoals:row.homeGoals, awayGoals:row.awayGoals }));
+  return { sides, meetings:meetings.length ? meetings : null };
+}
+
+export function footballCollector(league, request, missingPlayerNames) {
+  const [division,slug] = footballSources[league.id];
+  const root = `${espnSite}/${league.api}`;
+  const get = (item,source,url,decode,parse,attempts) =>
+    request(`${league.id}.football.${item}`,source,url,decode,parse,undefined,attempts).then(row => row.data);
+  const cache = new Map();
+  function once(key, fetchData) {
+    if (!cache.has(key)) cache.set(key,fetchData());
+    return cache.get(key);
+  }
+  const csv = year => once('csv/' + year, () => get('csv.' + year,'football-data',
+    `https://www.football-data.co.uk/mmz4281/${seasonCode(year)}/${division}.csv`,
+    text => text, text => footballCsv(text,division),1));
+  const schedule = (id,year) => id ? once('schedule/' + year + '/' + id, () => get('schedule.' + id,'ESPN',
+    `${root}/teams/${id}/schedule?season=${year}`,JSON.parse,payload => footballSchedule(payload,league.id,year,id),1)) : null;
+  const backupInjuries = () => once('injuries', () => get('injuries','sportsgambler',
+    `https://www.sportsgambler.com/injuries/football/${slug}/`,text => text,text => sportsgamblerInjuries(text,division)));
+  async function injuries(ids,date) {
+    if (league.id !== 'eng.1') return backupInjuries();
+    const primary = await once('fpl', () => get('injuries.fpl','FPL','https://fantasy.premierleague.com/api/bootstrap-static/',
+      JSON.parse,payload => fplInjuries(payload,date)));
+    if (ids.every(id => primary?.[id] != null)) return primary;
+    return { ...await backupInjuries(), ...primary };
+  }
+  async function collect(game,date,archive) {
+    const year = footballSeason(game.start);
+    const ids = [game.away.id,game.home.id];
+    const [schedules, current, summary, injuryLists] = await Promise.all([
+      Promise.all(ids.map(id => schedule(id,year))),
+      csv(year),
+      game.espnId ? get('summary.' + game.id,'ESPN',`${root}/summary?event=${game.espnId}`,
+        JSON.parse,payload => footballSummary(payload,game.espnId)) : null,
+      injuries(ids,date),
+    ]);
+    const oldCsv = ids.every(Boolean) && headToHead(summary?.meetings,current,game).length < 5 ? await csv(year - 1) : null;
+    const translated = Object.fromEntries([game.away,game.home].map(team =>
+      [team.id,localizedInjuries(injuryLists?.[team.id],team,missingPlayerNames)]));
+    return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:translated,
+      archived:archive.filter(row => row.league === league.id) });
+  }
+  return Object.assign(collect,{ csv });
+}
+
+const marketNumber = value => typeof value === 'number' || (typeof value === 'string' && value.trim()) ?
+  (Number.isFinite(Number(value)) ? Number(value) : null) : null;
+
+export function archiveFootballLine(rows, game, league) {
+  const market = game.odds?.taiwan;
+  const spread = marketNumber(market?.spread), total = marketNumber(market?.total);
+  if (game.status !== 'final' || !game.away.id || !game.home.id || game.score?.length !== 2 ||
+      !game.score.every(score => Number.isInteger(score) && score >= 0) ||
+      (spread === null && total === null)) return;
+  const [awayGoals,homeGoals] = game.score;
+  const row = { id:game.espnId ?? game.id, league, start:game.start, homeId:game.home.id, awayId:game.away.id,
+    homeGoals, awayGoals, spread, total };
+  if (!rows.some(existing => existing.league === league && (existing.id === row.id || sameTeams(existing,row)))) rows.push(row);
+}
