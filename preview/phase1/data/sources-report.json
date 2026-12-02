@@ -640,7 +640,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1774,
+      "count": 1773,
       "attempts": [
         {
           "httpStatus": 200
@@ -830,6 +830,20 @@
       ]
     },
     {
+      "item": "esp.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -943,13 +957,41 @@
       "selectedFor": "esp.1.football.xg.2026"
     },
     {
+      "item": "esp.1.lineup.401882700",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882700",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.lineup.401882700",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/barcelona-vs-atletico-madrid/2uc3ao",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1564,
+      "count": 1517,
       "attempts": [
         {
           "httpStatus": 200
@@ -963,7 +1005,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 602,
+      "count": 590,
       "attempts": [
         {
           "httpStatus": 200
@@ -1347,16 +1389,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1437,7 +1476,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1401,
+      "count": 1383,
       "attempts": [
         {
           "httpStatus": 200
@@ -1451,7 +1490,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 417,
+      "count": 399,
       "attempts": [
         {
           "httpStatus": 200
