@@ -1,0 +1,187 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
+
+// 單場詳細數據（assets/detail.js）。全部離線；fixtures 是 2026-12-02 從 ESPN 公開單場資料存下的真實內容（只保留用到的欄位）。
+const context = {};
+runInNewContext(await readFile(new URL('../assets/detail.js', import.meta.url), 'utf8'), context);
+const detail = context.Phase1Detail;
+const load = async name => JSON.parse(await readFile(new URL('./fixtures/' + name, import.meta.url), 'utf8'));
+const live = await load('espn-summary-nba-live-401910074.json');
+const final = await load('espn-summary-nba-final-401910068.json');
+const soccer = await load('espn-summary-soccer-final-401879221.json');
+const names = { awayHtml:'客隊名', homeHtml:'主隊名', disclosure:'data-disclosure="x" open' };
+const text = html => html.replace(/<[^>]+>/g,' ').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
+const same = (actual, expected) => assert.deepStrictEqual(JSON.parse(JSON.stringify(actual ?? null)), expected);
+
+test('進行中的 NBA：比分、節數、時間、各節比分與最新一球', () => {
+  const model = detail.parse(live,'nba');
+  assert.equal(model.state,'live');
+  same(model.scores,[96,86]);
+  assert.equal(model.period,4);
+  assert.equal(model.clock,'8:51');
+  same(model.teams.map(team => team.periods),[[21,38,28,9],[29,30,27,0]]);
+  assert.equal(model.play.player,'Lyles');
+  assert.equal(model.play.side,0);
+  assert.equal(model.play.points,2);
+  assert.equal(model.play.clock,'8:52');
+  const html = text(detail.render(model,names));
+  assert.match(html,/客隊名 領先/);                       // 領先的一方（96 比 86）
+  assert.match(html,/第4節 08:51/);                       // 節數與補零的時間
+  assert.match(html,/8:52 客隊名 Lyles 進球/);
+  assert.match(html,/182/);                                // 加總 96 + 86
+  assert.match(html,/客領先 10/);
+});
+
+test('NBA 數據：兩分球 = 總投籃 − 三分球，命中率四捨五入', () => {
+  const [away, home] = detail.parse(live,'nba').stats;
+  same(away.two,{ made:24, attempted:57 });    // MIN 37-85、13-28
+  same(away.three,{ made:13, attempted:28 });
+  same(away.ft,{ made:9, attempted:15 });
+  same(home.two,{ made:25, attempted:43 });    // POR 32-74、7-31
+  assert.equal(away.rebounds,43);
+  assert.equal(away.offRebounds,17);
+  assert.equal(home.turnovers,13);             // 含球隊失誤的總失誤
+  const html = text(detail.render(detail.parse(live,'nba'),names));
+  assert.match(html,/兩分球 24\/57 42% 25\/43 58%/);
+  assert.match(html,/三分球 13\/28 46% 7\/31 23%/);
+  assert.match(html,/罰球 9\/15 60% 15\/18 83%/);
+  assert.match(html,/43 籃板 40/);
+});
+
+test('第二來源核對：球隊數據與球員逐人加總一致、各節加起來等於總分', () => {
+  for (const json of [live,final]) {
+    const model = detail.parse(json,'nba');
+    json.boxscore.players.forEach((team,i) => {
+      const keys = team.statistics[0].keys;
+      const rows = team.statistics[0].athletes.filter(row => !row.didNotPlay && row.stats?.length);
+      const sum = key => rows.reduce((total,row) => total + Number(row.stats[keys.indexOf(key)]), 0);
+      const pair = (key, index) => rows.reduce((total,row) => total + Number(row.stats[keys.indexOf(key)].split('-')[index]), 0);
+      const side = model.stats[i];
+      assert.equal(pair('fieldGoalsMade-fieldGoalsAttempted',0), side.two.made + side.three.made);
+      assert.equal(pair('fieldGoalsMade-fieldGoalsAttempted',1), side.two.attempted + side.three.attempted);
+      assert.equal(pair('threePointFieldGoalsMade-threePointFieldGoalsAttempted',0), side.three.made);
+      assert.equal(pair('freeThrowsMade-freeThrowsAttempted',0), side.ft.made);
+      assert.equal(pair('freeThrowsMade-freeThrowsAttempted',1), side.ft.attempted);
+      assert.equal(sum('rebounds'), side.rebounds);
+      assert.equal(sum('offensiveRebounds'), side.offRebounds);
+      assert.equal(sum('assists'), side.assists);
+      assert.equal(sum('points'), model.scores[i]);
+      assert.equal(model.teams[i].periods.reduce((total,value) => total + value,0), model.scores[i]);
+      assert.equal(side.two.made * 2 + side.three.made * 3 + side.ft.made, model.scores[i]);
+    });
+  }
+});
+
+test('已結束的 NBA：獲勝方、完賽、客贏分差、沒有加時', () => {
+  const model = detail.parse(final,'nba');
+  assert.equal(model.state,'final');
+  same(model.scores,[124,107]);
+  const html = text(detail.render(model,names));
+  assert.match(html,/客隊名 獲勝/);
+  assert.match(html,/完賽/);
+  assert.match(html,/231/);
+  assert.match(html,/客贏 17/);
+  assert.match(html,/總分 1 2 3 4 OT 加總 分差/);    // 欄位：總分、四節、OT，再接合併的加總與分差
+  assert.doesNotMatch(html,/4 5 OT/);
+  assert.match(html,/第4節 /);                              // 已結束的最後一球會標示第幾節
+  assert.match(detail.render(model,names),/<td>–<\/td><td rowspan="2"/);   // OT 欄沒有加時就顯示 –
+});
+
+test('加時與平手：OT 欄加總，同分不判勝負', () => {
+  const ot = JSON.parse(JSON.stringify(final));
+  const [home, away] = ot.header.competitions[0].competitors;   // fixtures 內主隊在前
+  for (const team of [home,away]) team.linescores.push({ displayValue:'6' }, { displayValue:'3' });
+  home.score = String(Number(home.score) + 9); away.score = String(Number(away.score) + 9);
+  const html = detail.render(detail.parse(ot,'nba'),names);
+  assert.match(html,/<td>9<\/td><td rowspan="2"/);       // OT = 6 + 3
+  const tie = JSON.parse(JSON.stringify(live));
+  for (const team of tie.header.competitions[0].competitors) team.score = '90';
+  const tied = text(detail.render(detail.parse(tie,'nba'),names));
+  assert.match(tied,/目前平手/);
+  assert.match(tied,/平手/);
+});
+
+test('足球：進球時間軸、控球、射門、射正、角球、犯規與黃紅牌', () => {
+  const model = detail.parse(soccer,'football');
+  assert.equal(model.state,'final');
+  same(model.scores,[0,2]);
+  same(model.events.map(event => [event.side,event.label,event.minute,event.player]),
+    [[1,'goal',"42'",'Brandon Thomas-Asante'],[0,'yellow',"57'",'Fatawu Issahaku'],[0,'yellow',"78'",'Jack Clarke'],[1,'goal',"88'",'Brandon Thomas-Asante']]);
+  const html = text(detail.render(model,names));
+  assert.match(html,/主隊名 獲勝/);
+  assert.match(html,/42' 主隊名 Brandon Thomas-Asante 進球/);
+  assert.match(html,/57' 客隊名 Fatawu Issahaku 黃牌/);
+  assert.match(html,/控球率 54% 46%/);
+  assert.match(html,/射門 13 21/);
+  assert.match(html,/射正 2 8/);
+  assert.match(html,/角球 7 4/);
+  assert.match(html,/13 犯規 8/);
+  assert.match(html,/2 黃牌 0/);
+  assert.match(html,/0 紅牌 0/);
+});
+
+test('足球：點球、烏龍球、紅牌分別標示；沒有紀錄時有說明', () => {
+  const special = JSON.parse(JSON.stringify(soccer));
+  special.keyEvents = [
+    { type:{ type:'penalty---scored' }, clock:{ displayValue:"10'" }, text:'Penalty - Scored', scoringPlay:true, team:{ id:'388' }, participants:[{ athlete:{ displayName:'A One' } }] },
+    { type:{ type:'goal' }, clock:{ displayValue:"20'" }, text:'Own Goal by B Two', scoringPlay:true, team:{ id:'373' }, participants:[{ athlete:{ displayName:'B Two' } }] },
+    { type:{ type:'red-card' }, clock:{ displayValue:"30'" }, text:'red', scoringPlay:false, team:{ id:'373' }, participants:[{ athlete:{ displayName:'C Three' } }] },
+    { type:{ type:'substitution' }, clock:{ displayValue:"40'" }, text:'sub', scoringPlay:false, team:{ id:'373' }, participants:[] }
+  ];
+  const html = text(detail.render(detail.parse(special,'football'),names));
+  assert.match(html,/點球進球/); assert.match(html,/烏龍球/); assert.match(html,/紅牌/);
+  assert.doesNotMatch(html,/換人|sub/);
+  special.keyEvents = [];
+  assert.match(text(detail.render(detail.parse(special,'football'),names)),/目前沒有進球或紅黃牌紀錄/);
+});
+
+test('資料缺漏時不丟出錯、也不顯示 NaN 或 undefined；格式不對則丟出錯誤', () => {
+  const sparse = JSON.parse(JSON.stringify(live));
+  sparse.boxscore.teams.forEach(team => { team.statistics = []; });
+  sparse.plays = [];
+  const html = detail.render(detail.parse(sparse,'nba'),names);
+  assert.doesNotMatch(html,/NaN|undefined|null/);
+  assert.throws(() => detail.parse({},'nba'));
+  assert.throws(() => detail.parse({ header:{ competitions:[{ competitors:[] }] }, boxscore:{ teams:[] } },'nba'));
+});
+
+test('球員姓氏：去掉 Jr./III 等後綴', () => {
+  assert.equal(detail.surname('Jaren Jackson Jr.'),'Jackson');
+  assert.equal(detail.surname('Gary Trent III'),'Trent');
+  assert.equal(detail.surname('Rudy Gobert'),'Gobert');
+});
+
+test('查詢網址只限 ESPN 公開單場資料（NBA 與五大聯賽），編號必須是數字', () => {
+  const nba = detail.url({ espnId:'401910074' },{ id:'nba', sport:'nba' });
+  assert.equal(nba,'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910074');
+  assert.ok(detail.allowed.test(nba));
+  const epl = detail.url({ espnId:'401879221' },{ id:'eng.1', sport:'football' });
+  assert.equal(epl,'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879221');
+  assert.ok(detail.allowed.test(epl));
+  assert.equal(detail.url({ espnId:'12; drop' },{ id:'nba', sport:'nba' }),null);
+  assert.equal(detail.url({ espnId:'1' },{ id:'mlb', sport:'other' }),null);
+  assert.equal(detail.url({},{ id:'nba', sport:'nba' }),null);
+  assert.ok(!detail.allowed.test('https://evil.example/apis/site/v2/sports/basketball/nba/summary?event=1'));
+});
+
+test('隊伍對不上就不採用（與即時比分相同規則）', () => {
+  const model = detail.parse(live,'nba');
+  assert.ok(detail.matches({ away:{ abbreviation:'MIN' }, home:{ abbreviation:'POR' } },model));
+  assert.ok(!detail.matches({ away:{ abbreviation:'POR' }, home:{ abbreviation:'MIN' } },model));
+  assert.ok(detail.matches({ away:{ id:'16', abbreviation:'X' }, home:{ id:'22' } },model));
+});
+
+test('隊名與球員名一律跳脫，不會夾帶網頁語法', () => {
+  const evil = JSON.parse(JSON.stringify(soccer));
+  evil.keyEvents[1].participants[0].athlete.displayName = '<img src=x onerror=alert(1)>';
+  const html = detail.render(detail.parse(evil,'football'),names);
+  assert.doesNotMatch(html,/<img/);
+});
+
+test('單場數據的檔案不含已移除的彩球或棒球字樣', async () => {
+  const words = /彩球|天天樂|六合彩|539|開獎|棒球|MLB|中職|日職|lottery|baseball/i;
+  for (const file of ['../assets/detail.js','../assets/home.css','../assets/app.js'])
+    assert.doesNotMatch(await readFile(new URL(file, import.meta.url),'utf8'),words,file);
+});

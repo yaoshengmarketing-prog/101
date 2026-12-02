@@ -76,6 +76,14 @@
     return { ...game, status:override.status, score:override.score ?? game.score, liveDetail:override.detail };
   }
 
+  // 與上一次「已取得的即時比分」相比，哪一邊的比分變了（[客, 主]）。
+  // 沒有上一次（剛載入頁面、第一次取得）時一律不算變動，所以不會閃。
+  function changedSides(before, after) {
+    const ok = value => Array.isArray(value) && value.length === 2 && value.every(item => finite(item));
+    if (!ok(before) || !ok(after)) return [false, false];
+    return [Number(before[0]) !== Number(after[0]), Number(before[1]) !== Number(after[1])];
+  }
+
   const startTime = game => Date.parse(game.start);
 
   // 這場比賽現在需要即時查嗎？進行中，或 15 分鐘內開打（含已過開賽時間但靜態資料還沒更新）。
@@ -91,6 +99,6 @@
     return [...new Set(games.filter(game => due(game,now)).map(game => game.provenance.url))];
   }
 
-  const api = { interval, parse, overlay, effective, due, targets, detail, statusOf };
+  const api = { interval, parse, overlay, effective, due, targets, detail, statusOf, changedSides };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Live = api;
 })();

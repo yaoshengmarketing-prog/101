@@ -23,8 +23,10 @@
   const detailPreferences = new Map();
   const state = { day:'today', sport:'all', liveOnly:false };
   const live = globalThis.Phase1Live;
+  const detailApi = globalThis.Phase1Detail;
+  const detailCache = new Map();
   const overrides = new Map();
-  const liveState = { timer:null, busy:false, failures:0, skipped:0, polling:false, at:null, started:false };
+  const liveState = { timer:null, detailTimer:null, busy:false, failures:0, skipped:0, polling:false, at:null, started:false };
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const localDay = date => new Date(Date.parse(date) + 8 * 3600000).toISOString().slice(0,10);
@@ -230,9 +232,21 @@
     return row ? `第 ${row.rank} 名・${row.points} 分` : '';
   }
 
+  const gameKey = (game, league) => [league.id,localDay(game.start),game.away.key,game.home.key].join('/');
+
+  // 單場數據（ESPN 單場資料）：進行中與已結束的場次才有；內容由 loadDetail 取得後填入。
+  function detailHtml(game, league) {
+    const entry = detailCache.get(game.id);
+    if (!entry?.model) return `<p class="gd-wait">${entry?.failures ? '目前無法取得單場數據，稍後會再試。' : '單場數據載入中…'}</p>`;
+    return detailApi.render(entry.model,{ awayHtml:shownName(game.away), homeHtml:shownName(game.home),
+      disclosure:disclosure('stats/' + gameKey(game,league),true), at:entry.at ? clockSeconds.format(entry.at) : '' });
+  }
+
   function gameDetails(game, league) {
-    const key = [league.id,localDay(game.start),game.away.key,game.home.key].join('/');
+    const key = gameKey(game,league);
     const parts = [];
+    if (detailApi && ['live','final'].includes(game.status) && detailApi.url(game,league))
+      parts.push(`<div class="gd" data-gd="${esc(game.id)}">${detailHtml(game,league)}</div>`);
     if (league.sport === 'nba') {
       for (const [i,side] of ['away','home'].entries()) {
         const prior = game.pregame.sides?.[i];
@@ -255,7 +269,7 @@
       });
       if (stats.length) parts.push(`<p class="stats">${stats.join('')}</p>`);
     }
-    return parts.length ? `<details class="more" ${disclosure(key)}><summary>詳細資料</summary>${parts.join('')}</details>` : '';
+    return parts.length ? `<details class="more${parts.some(part => part.startsWith('<div class="gd"')) ? ' wide' : ''}" ${disclosure(key)}><summary>詳細資料</summary>${parts.join('')}</details>` : '';
   }
 
   function extras(game, league) {
@@ -372,6 +386,7 @@
       const current = nav === state.sport || (nav === 'football' && footballActive);
       if (current) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
+    document.querySelectorAll('details.more[open] [data-gd]').forEach(node => loadDetail(node.dataset.gd));
   }
 
   function liveNote() {
@@ -428,6 +443,10 @@
     document.addEventListener('toggle', event => {
       const node = event.target;
       if (node?.dataset?.disclosure) detailPreferences.set(node.dataset.disclosure,node.open);
+      if (node?.open && node.matches?.('details.more')) {
+        const holder = node.querySelector('[data-gd]');
+        if (holder) loadDetail(holder.dataset.gd,true);
+      }
     },true);
     document.addEventListener('submit', event => {
       if (event.target.id !== 'find') return;
@@ -481,25 +500,72 @@
     } finally { clearTimeout(timer); }
   }
 
+  // 變動的比分短暫亮起（背景色約 2 秒內淡出）；減少動態偏好時改成靜態亮底，同樣 2 秒後移除。
+  function flash(nodes) {
+    for (const node of nodes) {
+      node.classList.remove('hit');
+      void node.offsetWidth;
+      node.classList.add('hit');
+      setTimeout(() => node.classList.remove('hit'),2000);
+    }
+  }
+
   // 只有比分或比賽進度變動時，只換那一列的時間欄與比分欄，不影響展開中的區塊。
-  function patchRows(ids) {
-    for (const id of ids) {
+  // changed：賽事編號 → [客隊比分是否變動, 主隊比分是否變動]。
+  function patchRows(changed) {
+    for (const [id,hits] of changed) {
       const league = data.leagues.find(item => item.games.some(game => game.id === id));
       const game = league && effective(league.games.find(item => item.id === id));
       if (!game) continue;
       const holder = document.createElement('div');
       holder.innerHTML = whenCell(game) + scoreCell(game);
       document.querySelectorAll(`.m[data-game="${CSS.escape(id)}"]`).forEach(node => {
-        const before = node.querySelector('.sc')?.textContent;
         node.querySelector('.when')?.replaceWith(holder.children[0].cloneNode(true));
         const score = holder.children[1].cloneNode(true);
         node.querySelector('.sc')?.replaceWith(score);
-        if (before && score.textContent !== before) {
-          score.classList.add('score-changed');
-          score.addEventListener('animationend',() => score.classList.remove('score-changed'),{once:true});
-        }
+        flash([...score.children].filter((item,i) => hits[i]));
       });
     }
+  }
+
+  // ---- 單場數據 ----
+  // 展開「詳細資料」才會向 ESPN 要單場資料；進行中的場次每 30 秒更新一次，分頁在背景時暫停，
+  // 比賽結束後只再補查最後一次，之後不再發出請求。查不到就保留上一次的畫面。
+  function paintDetail(id, hits = [false,false]) {
+    const node = document.querySelector(`[data-gd="${CSS.escape(id)}"]`);
+    const league = data.leagues.find(item => item.games.some(game => game.id === id));
+    const game = league?.games.find(item => item.id === id);
+    if (!node || !game) return;
+    node.innerHTML = detailHtml(effective(game),league);
+    hits.forEach((hit,i) => hit && flash(node.querySelectorAll(`[data-score-side="${i ? 'home' : 'away'}"]`)));
+  }
+
+  async function loadDetail(id, force = false) {
+    if (!live || !detailApi || !data || feed.protocol === 'file:') return;
+    const league = data.leagues.find(item => item.games.some(game => game.id === id));
+    const game = league?.games.find(item => item.id === id);
+    const address = game && detailApi.url(game,league);
+    if (!address || !['live','final'].includes(effective(game).status)) return;
+    const entry = detailCache.get(id) ?? { model:null, at:null, final:false, failures:0, busy:false };
+    detailCache.set(id,entry);
+    if (entry.busy || entry.final || (entry.failures >= 3 && !force)) return;
+    if (entry.at && Date.now() - entry.at < 20000) return;
+    entry.busy = true;
+    try {
+      const model = detailApi.parse(await fetchScoreboard(address),league.sport === 'nba' ? 'nba' : 'football');
+      if (!detailApi.matches(game,model)) throw new Error('隊伍對不上');
+      const hits = live.changedSides(entry.model?.scores,model.scores);
+      Object.assign(entry,{ model, at:new Date(), final:model.state === 'final', failures:0 });
+      paintDetail(id,hits);
+    } catch {
+      entry.failures++;
+      if (!entry.model) paintDetail(id);
+    } finally { entry.busy = false; }
+  }
+
+  function detailTick() {
+    if (document.hidden) return;
+    document.querySelectorAll('details.more[open] [data-gd]').forEach(node => loadDetail(node.dataset.gd));
   }
 
   function showLiveNote(show) {
@@ -526,15 +592,16 @@
       liveState.failures = 0;
       liveState.at = new Date();
       let reorder = false;
-      const changed = [];
+      const changed = new Map();
       for (const league of data.leagues) for (const game of league.games) {
         const next = live.overlay(game,events.get(game.id));
         if (!next) continue;
         const before = effective(game);
+        const prior = overrides.get(game.id);
         overrides.set(game.id,next);
         const after = effective(game);
         if (after.status !== before.status) reorder = true;
-        else if (after.status === 'live' && (JSON.stringify(after.score) !== JSON.stringify(before.score) || after.liveDetail !== before.liveDetail)) changed.push(game.id);
+        else if (after.status === 'live' && (JSON.stringify(after.score) !== JSON.stringify(before.score) || after.liveDetail !== before.liveDetail)) changed.set(game.id,live.changedSides(prior?.score,next.score));
       }
       // 有比賽換了狀態（開打、結束）時，整頁重排。
       if (reorder) renderHome();
@@ -547,8 +614,12 @@
   function startLive() {
     if (!live || liveState.started) return;
     liveState.started = true;
-    const start = () => { if (!liveState.timer) { liveState.timer = setInterval(liveTick,live.interval); liveTick(); } };
-    const stop = () => { clearInterval(liveState.timer); liveState.timer = null; };
+    const start = () => {
+      if (liveState.timer) return;
+      liveState.timer = setInterval(liveTick,live.interval); liveTick();
+      liveState.detailTimer = setInterval(detailTick,live.interval); detailTick();
+    };
+    const stop = () => { clearInterval(liveState.timer); clearInterval(liveState.detailTimer); liveState.timer = liveState.detailTimer = null; };
     document.addEventListener('visibilitychange',() => document.hidden ? stop() : start());
     if (!document.hidden) start();
   }

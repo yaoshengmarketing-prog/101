@@ -42,6 +42,6 @@ test('首頁、根目錄首頁與圖卡不再出現彩球或棒球字樣', async
 
 test('根目錄首頁讀取第一階段的資料與即時比分', async () => {
   const html = await readFile(new URL('../../../index.html', import.meta.url),'utf8');
-  for (const asset of ['preview/phase1/assets/live.js','preview/phase1/assets/format.js','preview/phase1/assets/app.js','data-feed="preview/phase1/data/today.json"'])
+  for (const asset of ['preview/phase1/assets/live.js','preview/phase1/assets/detail.js','preview/phase1/assets/format.js','preview/phase1/assets/app.js','data-feed="preview/phase1/data/today.json"'])
     assert.ok(html.includes(asset),asset);
 });
