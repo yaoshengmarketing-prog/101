@@ -2,7 +2,7 @@
   const { esc, names, demoOdds, dayLabel } = YC;
   YC.theme();
   const m = await YC.load();
-  const demo = m.query.get('odds') === 'demo';
+  const demo = m.demo;
   const st = { league: 'all', day: m.date, mode: YC.store.get('mode') || 'tw', odds: 'tw' };
   const label = { live: '進行中', scheduled: '未開打', final: '完賽', postponed: '延期', cancelled: '取消', unknown: '尚未取得' };
   const get = id => document.getElementById(id);

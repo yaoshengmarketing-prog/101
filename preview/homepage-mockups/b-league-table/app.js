@@ -2,7 +2,7 @@
   const { esc, names, demoOdds, dayLabel } = YC;
   const pref = YC.store.get('theme');
   const m = await YC.load();
-  const demo = m.query.get('odds') === 'demo';
+  const demo = m.demo;
   const q = m.query.get('theme');
   // 主題：auto 跟隨裝置
   function applyTheme(v) { const t = v === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : v; document.documentElement.dataset.theme = t; document.querySelectorAll('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === v)); }

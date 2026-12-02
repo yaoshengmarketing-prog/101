@@ -8,6 +8,6 @@
 | B 聯賽分組比分表 | `b-league-table/` | 比分字最大；只用青綠＋琥珀；不用紅綠；側欄放「找運彩編號」、積分榜 |
 | C 時間軸大卡片 | `c-timeline-cards/` | 依開賽時段排；大卡片、手機優先；每張卡有運彩盤、國際盤兩格 |
 
-- 網址參數：`?odds=demo` 顯示盤口上線後的示意（編號、數字都是假的）；`?theme=dark` 深色；`?live=1` 改讀即時的 `preview/phase1/data/today.json`（預設用快照，畫面才會固定）。
+- 網址參數：每個樣品資料夾的 `demo.html`（或網址加 `?odds=demo`）顯示盤口上線後的示意（編號、數字都是假的）；`?theme=dark` 深色；`?live=1` 改讀即時的 `preview/phase1/data/today.json`（預設用快照，畫面才會固定）。
 - 字型：只用系統字型（蘋方、微軟正黑體），數字用等寬數字；內文最小 14px，隊名 16–18px，比分 20–36px。
 - 這些檔案只在分支 `homepage-redesign-mockups`，沒有改任何現有頁面，也不會進入網站發布，除非站主同意後合併。

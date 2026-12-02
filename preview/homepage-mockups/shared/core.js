@@ -88,7 +88,7 @@
       } catch (e) { /* 取不到就用快照 */ }
     }
     const model = normalise(raw, status);
-    model.query = q;
+    model.query = q; model.demo = q.get('odds') === 'demo' || !!window.YC_DEMO;
     return model;
   }
 

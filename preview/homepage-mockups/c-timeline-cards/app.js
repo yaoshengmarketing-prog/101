@@ -1,7 +1,7 @@
 (async function () {
   const { esc, names, demoOdds, dayLabel } = YC;
   const m = await YC.load();
-  const demo = m.query.get('odds') === 'demo';
+  const demo = m.demo;
   const q = m.query.get('theme') || YC.store.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const setTheme = t => { document.documentElement.dataset.theme = t; document.querySelectorAll('#themeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); };
   setTheme(q);
