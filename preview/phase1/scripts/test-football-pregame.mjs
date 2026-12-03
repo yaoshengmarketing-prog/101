@@ -327,10 +327,13 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
   runInNewContext(formatCode,context);
   runInNewContext(detailCode,context);
   runInNewContext(appCode.slice(0,appCode.lastIndexOf('\n  applyTheme();')) +
-    '\n globalThis.renderPeek = peekHtml;\n})();',context);
+    '\n globalThis.renderPeek = peekHtml; globalThis.setRates = value => { coverRates = value; };\n})();',context);
   const league = leagueId('eng.1');
   const {game,analysis} = await collect(league);
   const fixture = {...game,pregame:{football:analysis,lineup:null},odds:{taiwan:{spread:-0.75,total:2.5}}};
+  context.setRates({football:{leagues:{[league.id]:{teams:{
+    [game.home.id]:{spread:{all:{wins:8,losses:3,pushes:1,percent:73}}},
+  }}}}});
   const peek = (game,status,score) => context.renderPeek({...game,status,score},league);
   const block = (game,status,score) => peek(game,status,score)
     .match(/<details class="football-pregame"[\s\S]+(?=<\/div>\s*$)/)?.[0];
@@ -339,13 +342,15 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
     const html = block(fixture,status,status === 'scheduled' ? null : [1,2]);
     assert.ok(html);
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>|<summary>(對賽往績)<\/summary>/g)].map(match => match[1] ?? match[2]),
-      ['盤口對照','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','讓球過盤率／大小球開出率','對賽往績']);
+      ['盤口對照','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
     assert.match(html,/<details class="fp-history"[^>]+>\s*<summary>對賽往績/);
     assert.doesNotMatch(html,/<details class="fp-history"[^>]*\bopen\b/);
     assert.doesNotMatch(html,/ESPN|football-data|FPL|sportsgambler|來源|更新於|資料時間/i);
     assert.match(html,/先發尚未公布/);
     assert.match(html,/國際 尚無資料/);
-    assert.match(html,/運彩・讓球過盤率 累積中｜大球開出率 累積中/);
+    assert.match(html,/運彩（參考）・讓球過盤率 累積中/);
+    assert.match(html,/亞盤過盤率（本季）[\s\S]*8勝3負1走 73%/);
+    assert.doesNotMatch(html,/大球開出率|大 2\.5 開出率/);
     assert.match(html,/11\/28・客・諾丁漢森林 2–3 負/);
     assert.match(html,/冨安健洋（出賽未定，出賽機率 25%）/);
     if (status !== 'scheduled') assert.match(html,/贏半.*距門檻 0.5 球/);
@@ -359,7 +364,7 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
     recent:{played:5,xg:1.19,xga:1.7} };
   const withXg = xg => block({...fixture,pregame:{...fixture.pregame,football:{...analysis,xg}}},'scheduled',null);
   const html = withXg([null,values]);
-  assert.match(html,/讓球過盤率／大小球開出率[\s\S]*預期進球（xG）[\s\S]*對賽往績/);
+  assert.match(html,/亞盤過盤率（本季）[\s\S]*預期進球（xG）[\s\S]*對賽往績/);
   assert.match(html,/本季 12 場・場均預期進球 1\.32｜場均預期失球 1\.59/);
   assert.match(html,/主場 6 場・場均預期進球 1\.51/);
   assert.match(html,/近 5 場・場均預期進球 1\.19｜場均預期失球 1\.70/);

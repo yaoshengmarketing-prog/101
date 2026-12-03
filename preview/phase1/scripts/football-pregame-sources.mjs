@@ -67,22 +67,29 @@ function csvKickoff(date, time) {
 
 const csvFields = line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
   .map(([, quoted, plain]) => quoted?.replaceAll('""','"') ?? plain);
-export function footballCsv(text, division) {
+export function footballCsv(text, division, { closingOnly = false } = {}) {
   const [header, ...lines] = text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
   const columns = csvFields(header).map(value => value.trim());
-  if (!['Date','HomeTeam','AwayTeam','FTHG','FTAG'].every(key => columns.includes(key))) return null;
+  const required = ['Date','HomeTeam','AwayTeam','FTHG','FTAG'];
+  if (closingOnly) required.push('AHCh');
+  if (!required.every(key => columns.includes(key))) return null;
   const ids = csvTeamIds[division];
   return lines.flatMap(line => {
     const values = csvFields(line);
     const get = key => values[columns.indexOf(key)]?.trim();
-    const homeId = ids[get('HomeTeam')], awayId = ids[get('AwayTeam')];
+    const home = get('HomeTeam'), away = get('AwayTeam');
+    const homeId = ids[home], awayId = ids[away];
     const start = csvKickoff(get('Date'),get('Time'));
     const homeGoals = goals(get('FTHG')), awayGoals = goals(get('FTAG'));
-    if (!homeId || !awayId || !start || homeGoals === null || awayGoals === null) return [];
+    if (!start || homeGoals === null || awayGoals === null) return [];
+    if (!homeId || !awayId) {
+      if (closingOnly) throw new Error(`${division} 隊名未對照：${home} / ${away}`);
+      return [];
+    }
     const half = [goals(get('HTHG')),goals(get('HTAG'))];
     const homeXg = matchXg(get('HxG')), awayXg = matchXg(get('AxG'));
     return [{ start, homeId:String(homeId), awayId:String(awayId), homeGoals, awayGoals,
-      half:half.includes(null) ? null : half, spread:numeric(get('AHCh') || get('AHh')),
+      half:half.includes(null) ? null : half, spread:numeric(get('AHCh') || (closingOnly ? '' : get('AHh'))),
       ...(homeXg !== null && awayXg !== null ? { homeXg, awayXg } : {}) }];
   });
 }

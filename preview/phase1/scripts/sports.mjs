@@ -6,9 +6,10 @@ import catalog from '../data/team-names.json' with { type: 'json' };
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
-const nbaAliases = { BRK:'BKN', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', WAS:'WSH' };
+const nbaAliases = { BK:'BKN', BRK:'BKN', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', UTH:'UTAH', WAS:'WSH' };
+export const nbaTeamKey = code => nbaAliases[code] || code;
 export function nbaConference(code) {
-  const key = nbaAliases[code] || code;
+  const key = nbaTeamKey(code);
   return Object.hasOwn(nba,key) ? eastTeams.has(key) ? 'east' : 'west' : null;
 }
 const footballAliases = {
@@ -52,7 +53,7 @@ export function footballKey(name) {
 }
 
 function nbaTeam(code, name) {
-  const key = nbaAliases[code] || code;
+  const key = nbaTeamKey(code);
   return { key, abbreviation:key, name:nba[key] || name, sourceName:name, ...(nba[key] ? {} : {unmapped:true}) };
 }
 

@@ -562,10 +562,10 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history','cover-rates']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
-      if (name.endsWith('.json')) files.push(join(subdir,name));
+      if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
     }
   }
   // 只有來源紀錄變（例如某來源 200／403 來回跳）不算賽事資料變動：等心跳時才連同資料一起提交，避免每 15 分鐘發布一次。
