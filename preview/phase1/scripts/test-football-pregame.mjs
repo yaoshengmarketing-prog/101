@@ -205,13 +205,13 @@ test('先發陣型採對應隊伍，兩種資料保留既有先發介面', () =>
 });
 
 test('足球盤口獨立顯示、保留四分之一線、判贏半輸半、大小用球且省略時間', () => {
-  const game = {status:'live',score:[1,2],odds:{
+  const game = {status:'live',score:[1,2],away:{name:'客隊'},home:{name:'主隊'},odds:{
     taiwan:{spread:-0.75,total:2.75,updatedAt:'2026-12-02T00:00Z'},
     international:{spread:-1.25,total:3.25},
   }};
   assert.deepEqual(format.lineProgress(game,{football:true}),[
-    '運彩 主讓 0.75｜贏半｜大小 2.75｜距門檻 0.25 球｜大球贏半',
-    '國際 主讓 1.25｜輸半｜大小 3.25｜距門檻 0.25 球｜大球輸半',
+    '運彩 主隊 -0.75 目前贏半｜大小 2.75｜目前 3 球',
+    '國際 客隊 +1.25 目前贏半｜大小 3.25｜目前 3 球',
   ]);
   assert.deepEqual(format.lineProgress({...game,odds:{international:game.odds.international}},{football:true})[0],'運彩 尚無資料');
   assert.deepEqual(format.lineProgress({...game,odds:null},{football:true}),[]);
@@ -353,7 +353,8 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
     assert.doesNotMatch(html,/大球開出率|大 2\.5 開出率/);
     assert.match(html,/11\/28・客・諾丁漢森林 2–3 負/);
     assert.match(html,/冨安健洋（出賽未定，出賽機率 25%）/);
-    if (status !== 'scheduled') assert.match(html,/贏半.*距門檻 0.5 球/);
+    if (status === 'live') assert.match(html,/目前贏半.*目前 3 球/);
+    if (status === 'final') assert.match(html,/切爾西 -0.75 贏半｜大小 2.5｜開大/);
   }
   assert.doesNotMatch(block({...fixture,odds:null},'scheduled',null),/盤口對照/);
   const lineup = {value:[['客隊球員'],['主隊球員']],formations:['3-5-2','4-2-3-1']};

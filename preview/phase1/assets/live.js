@@ -46,7 +46,8 @@
     return {
       status:competition?.status ?? event.status ?? null,
       competitors:(competition?.competitors ?? []).map(team => ({
-        homeAway:team.homeAway, score:team.score, linescores:(team.linescores ?? []).map(line => ({ displayValue:line.displayValue })),
+        homeAway:team.homeAway, score:team.score, shootoutScore:team.shootoutScore,
+        linescores:(team.linescores ?? []).map(line => ({ displayValue:line?.displayValue, value:line?.value, period:line?.period })),
         statistics:(team.statistics ?? []).filter(stat => wanted.has(stat.name)).map(stat => ({ name:stat.name, displayValue:stat.displayValue })),
         team:{ id:team.team?.id, abbreviation:team.team?.abbreviation }
       })),

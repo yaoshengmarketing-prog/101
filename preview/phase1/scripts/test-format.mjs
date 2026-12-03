@@ -55,22 +55,56 @@ test('lineProgress：沒有盤口資料時什麼都不回傳', () => {
   assert.deepEqual(lines(null),[]);
 });
 
-test('lineProgress：運彩與國際各用自己的門檻，省略資料時間', () => {
+test('lineProgress：運彩與國際各用自己的門檻，進行中寫目前總分，省略資料時間', () => {
+  const teams = { away:{name:'灰熊'}, home:{name:'活塞'} };
   const odds = {
     taiwan:{ total:218.5, spread:-5.5, updatedAt:'2026-12-01T16:10:00Z' },
     international:{ total:215, spread:-4.5, provenance:{ updatedAt:'2026-12-01T16:20:00Z' } }
   };
-  const [taiwan,international] = lines({ status:'live', score:[90,95], odds });
-  assert.match(taiwan,/^運彩 主讓 5.5｜未過盤｜大小 218.5｜距門檻 33.5 分$/);
-  assert.match(international,/^國際 主讓 4.5｜已過盤｜大小 215｜距門檻 30 分$/);
+  const [taiwan,international] = lines({ ...teams, status:'live', score:[90,95], odds });
+  assert.match(taiwan,/^運彩 灰熊 \+5\.5 目前過盤｜大小 218\.5｜目前 185 分$/);
+  assert.match(international,/^國際 活塞 -4\.5 目前過盤｜大小 215｜目前 185 分$/);
 });
 
-test('lineProgress：缺盤不補位，大小分超過門檻仍只顯示距離', () => {
+test('lineProgress：缺盤不補位，完賽寫開大開小與過盤隊名，不用距門檻', () => {
+  const teams = { away:{name:'客隊'}, home:{name:'主隊'} };
   const odds = { taiwan:{ total:218.5, spread:-5.5 } };
-  assert.deepEqual(lines({ status:'live', score:[120,110], odds }),[
-    '運彩 主讓 5.5｜未過盤｜大小 218.5｜距門檻 11.5 分','國際 尚無資料'
+  assert.deepEqual(lines({ ...teams, status:'live', score:[120,110], odds }),[
+    '運彩 客隊 +5.5 目前過盤｜大小 218.5｜目前 230 分','國際 尚無資料'
   ]);
-  assert.deepEqual(lines({ status:'scheduled', score:null, odds }),['運彩 主讓 5.5｜大小 218.5','國際 尚無資料']);
-  assert.deepEqual(lines({ status:'live', score:[10,10], odds:{ international:{ spread:3 } } }),['運彩 尚無資料','國際 主受讓 3｜已過盤']);
-  assert.deepEqual(lines({ status:'final', score:[100,105], odds:{ international:{ spread:-5 } } }),['運彩 尚無資料','國際 主讓 5｜剛好到盤']);
+  assert.deepEqual(lines({ ...teams, status:'scheduled', score:null, odds }),['運彩 主隊 -5.5｜大小 218.5','國際 尚無資料']);
+  assert.deepEqual(lines({ ...teams, status:'live', score:[10,10], odds:{ international:{ spread:3 } } }),['運彩 尚無資料','國際 主隊 +3 目前過盤']);
+  assert.deepEqual(lines({ ...teams, status:'final', score:[100,105], odds:{ international:{ spread:-5 } } }),['運彩 尚無資料','國際 走盤']);
+  assert.deepEqual(lines({ away:{name:'黃蜂'}, home:{name:'塞爾提克'}, status:'final', score:[99,105],
+    odds:{ international:{ spread:-12.5, total:205 } } }),['運彩 尚無資料','國際 黃蜂 +12.5 過盤｜大小 205｜開小']);
+  const finals = lines({ away:{name:'黃蜂'}, home:{name:'塞爾提克'}, status:'final', score:[99,105],
+    odds:{ international:{ spread:-12.5, total:205 } } });
+  assert.doesNotMatch(finals.join('｜'), /距門檻|主讓|主受讓|已過盤|未過盤|剛好到盤/);
+});
+
+test('lineProgress：12/02 十一場完賽的國際過盤與開大開小對得上 PR #130', () => {
+  // 開賽以台灣時間 12/03 凌晨為準；盤口與結果對照 /workspace/dual-ai/sports-cards-facts-2026-12-03.md。
+  const games = [
+    {away:'灰熊',home:'活塞',score:[89,97],spread:-3.5,total:215,cover:'活塞 -3.5 過盤',size:'開小'},
+    {away:'金塊',home:'76人',score:[103,119],spread:8,total:228.5,cover:'76人 +8 過盤',size:'開小'},
+    {away:'黃蜂',home:'塞爾提克',score:[99,105],spread:-12.5,total:205,cover:'黃蜂 +12.5 過盤',size:'開小'},
+    {away:'魔術',home:'獨行俠',score:[104,96],spread:-1,total:218,cover:'魔術 +1 過盤',size:'開小'},
+    {away:'尼克',home:'公鹿',score:[103,114],spread:5,total:221,cover:'公鹿 +5 過盤',size:'開小'},
+    {away:'湖人',home:'鵜鶘',score:[129,123],spread:8,total:229.5,cover:'鵜鶘 +8 過盤',size:'開大'},
+    {away:'籃網',home:'雷霆',score:[119,111],spread:-12,total:223,cover:'籃網 +12 過盤',size:'開大'},
+    {away:'溜馬',home:'老鷹',score:[127,119],spread:-6,total:227,cover:'溜馬 +6 過盤',size:'開大'},
+    {away:'暴龍',home:'馬刺',score:[109,120],spread:-16,total:212.5,cover:'暴龍 +16 過盤',size:'開大'},
+    {away:'國王',home:'太陽',score:[101,116],spread:-9,total:221.5,cover:'太陽 -9 過盤',size:'開小'},
+    {away:'灰狼',home:'快艇',score:[124,122],spread:4,total:221,cover:'快艇 +4 過盤',size:'開大'},
+  ];
+  assert.equal(games.length,11);
+  for (const row of games) {
+    const [taiwan,international] = lines({
+      away:{name:row.away},home:{name:row.home},status:'final',score:row.score,
+      odds:{international:{spread:row.spread,total:row.total}},
+    });
+    assert.equal(taiwan,'運彩 尚無資料');
+    assert.equal(international,`國際 ${row.cover}｜大小 ${row.total}｜${row.size}`, `${row.away}@${row.home}`);
+    assert.doesNotMatch(international,/距門檻|主讓|主受讓/);
+  }
 });

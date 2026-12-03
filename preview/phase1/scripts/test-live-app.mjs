@@ -4,12 +4,14 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const asset = file => readFile(new URL('../assets/' + file,import.meta.url),'utf8');
-const [liveCode,appCode] = await Promise.all([asset('live.js'),asset('app.js')]);
+const [liveCode,detailCode,appCode] = await Promise.all([asset('live.js'),asset('detail.js'),asset('app.js')]);
+const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/' + name,import.meta.url),'utf8'));
+const teamNames = JSON.parse(await readFile(new URL('../data/team-names.json',import.meta.url),'utf8'));
 const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201';
 const id = '12345';
 const game = {
   id, espnId:id, start:'2026-12-01T23:30:00+08:00', status:'live', score:[0,0],
-  away:{id:'1',name:'客隊'}, home:{id:'2',name:'主隊'}, provenance:{url}
+  away:{id:'1',name:'客隊'}, home:{id:'2',name:'主隊'}, provenance:{url}, pregame:{}
 };
 const snapshot = (date,games) => ({date,leagues:[{id:'eng.1',name:'英超',sport:'football',games}]});
 const response = (scores,final = false) => ({events:[{id,competitions:[{
@@ -31,16 +33,18 @@ function page(storage = new Map()) {
     document, location:{href:'https://example.test/'}, matchMedia:() => ({}),
     URL, URLSearchParams, CSS:{escape:String}, AbortController,
     Date:class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } },
-    fetch:async () => ({ok:true,json:request}),
+    fetch:async address => ({ok:true,json:() => request(address)}),
     setTimeout:() => 1, clearTimeout:() => {}, setInterval:() => 1, clearInterval:() => {},
     localStorage:{getItem:key => storage.get(key),setItem:(key,value) => storage.set(key,value)}
   });
   vm.runInContext(liveCode,context);
+  vm.runInContext(detailCode,context);
   // 保留應用程式的實作，替換首頁啟動流程，讓測試控制資料與時鐘。
   const bootstrap = appCode.lastIndexOf('\n  applyTheme();');
   assert.ok(bootstrap > 0);
   vm.runInContext(appCode.slice(0,bootstrap) + `
-    globalThis.page = { loadPicks, prunePicks, togglePin, findGame, liveTick, startLive,
+    globalThis.page = { loadPicks, prunePicks, togglePin, findGame, liveTick, startLive, ensureBoard,
+      tileHtml, monitorTile, peekHtml, boards, watchPeek:id => { peekId = id; },
       setData:snapshot => { data = snapshot; }, showBoard:() => { state.view = 'board'; } };
   })();`,context);
   return { ...context.page, document, warning, storage,
@@ -101,4 +105,76 @@ test('成功回應缺比分時維持最後比分，停更警示在切回分頁�
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(app.warning.hidden,true);
   assert.equal(app.findGame(id).game.score[0],2);
+});
+
+test('只有完賽也會在開頁時依聯賽日期補查一次，重畫列表、釘選及已開的抽屜', async () => {
+  const nbaUrl = url.replace('soccer/eng.1','basketball/nba');
+  const nba = await fixture('espn-scoreboard-nba-20261201.json');
+  const games = nba.events.map(event => {
+    const teams = event.competitions[0].competitors.map(({team,homeAway}) => [homeAway,{
+      id:team.id, abbreviation:team.abbreviation, name:teamNames.nba[team.abbreviation].taiwan
+    }]);
+    return { id:event.id, espnId:event.id, start:'2026-12-01T18:30:00+08:00', status:'final',
+      pregame:{}, provenance:{url:nbaUrl}, ...Object.fromEntries(teams) };
+  });
+  const league = {id:'nba',sport:'nba',games};
+  const [finished] = games;
+  const app = page();
+  app.setData({date:'2026-12-01',leagues:[league]});
+  const cards = ['list','focus'].map(variant => ({
+    html:app.tileHtml(finished,league,variant), dataset:{variant},
+    replaceWith(html) { this.html = html; }
+  }));
+  const content = { innerHTML:app.peekHtml(finished,league) };
+  const get = app.document.getElementById;
+  app.document.getElementById = id => id === 'peek' ? {querySelector:selector => selector === '.pk-content' ? content : null} : get(id);
+  app.document.querySelectorAll = selector => selector.startsWith(`.gt[data-game="${finished.id}"]`) ? cards : [];
+  app.document.createElement = () => ({ get firstElementChild() { return this.innerHTML; } });
+  app.watchPeek(finished.id);
+  for (const html of [...cards.map(card => card.html),content.innerHTML]) assert.doesNotMatch(html,/<table class="gd-table"/);
+
+  const requests = [];
+  app.request(address => { requests.push(address); return nba; });
+  app.startLive();
+  await app.ensureBoard(finished);  // 抽屜開啟時共用正在補查的網址。
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(app.boards.size,games.length);
+  for (const html of [...cards.map(card => card.html),content.innerHTML]) {
+    assert.match(html,/<table class="gd-table"/);
+    assert.match(html,/第一節/);
+    assert.match(html,/加總 231｜溜馬贏 17/);
+    assert.doesNotMatch(html,/gt-qs|Pacers|Cavaliers/);
+  }
+  assert.doesNotMatch(app.monitorTile({game:finished,league}),/<table|第一節|gd-sum/);
+
+  await app.liveTick();
+  app.document.hidden = true;
+  app.document.visibilitychange();
+  app.document.hidden = false;
+  app.document.visibilitychange();
+  await app.ensureBoard(finished);
+  assert.deepEqual(requests,[nbaUrl]);
+});
+
+test('足球半場表由同一份賽程資料畫到列表與釘選，監看只顯示總分', async () => {
+  const soccer = await fixture('espn-scoreboard-eng-20261201.json');
+  const [event] = soccer.events;
+  const current = { ...game, id:event.id, espnId:event.id, status:'final',
+    away:{id:'373',name:'伊普斯維奇（葉士域治）'}, home:{id:'388',name:'考文垂（高雲地利）'} };
+  const app = page(new Map([['phase1-names','hk']]));
+  const data = snapshot('2026-12-01',[current]);
+  const [league] = data.leagues;
+  app.setData(data);
+  app.request(() => soccer);
+  await app.ensureBoard(current);
+  for (const variant of ['list','focus']) {
+    const html = app.tileHtml(current,league,variant);
+    assert.match(html,/<th scope="col">上半<\/th><th scope="col">下半<\/th>/);
+    assert.match(html,/加總 2｜高雲地利贏 2 球/);
+    assert.doesNotMatch(html,/半場 0/);
+  }
+  assert.doesNotMatch(app.peekHtml(current,league),/半場 0/);
+  const monitor = app.monitorTile({game:current,league});
+  assert.match(monitor,/高雲地利.*>2<\/b>/s);
+  assert.doesNotMatch(monitor,/<table|上半/);
 });
