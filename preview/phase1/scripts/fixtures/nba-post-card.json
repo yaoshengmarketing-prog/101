@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-03",
+  "game": {
+    "id": "100",
+    "start": "2026-12-03T03:30:00Z",
+    "status": "final",
+    "away": { "key": "MIN", "name": "來源的客隊名" },
+    "home": { "key": "LAC", "name": "來源的主隊名" },
+    "score": [124, 122],
+    "odds": {
+      "international": { "source": "pinnacle", "spread": 1, "total": 246 },
+      "taiwan": { "spread": 6.5, "total": 216.5 }
+    }
+  },
+  "history": [
+    {
+      "id": "100",
+      "international": {
+        "source": "pinnacle",
+        "open": { "spread": 5.5, "total": 214 },
+        "close": { "spread": 4, "total": 221 }
+      }
+    }
+  ],
+  "scoreboard": {
+    "events": [
+      {
+        "id": "100",
+        "date": "2026-12-03T03:30:00Z",
+        "status": { "type": { "name": "STATUS_FINAL", "state": "post", "completed": true } },
+        "competitions": [
+          {
+            "competitors": [
+              { "homeAway": "home", "score": "122", "team": { "id": "12", "abbreviation": "LAC" } },
+              { "homeAway": "away", "score": "124", "team": { "id": "16", "abbreviation": "MIN" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
