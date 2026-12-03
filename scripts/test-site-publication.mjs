@@ -219,6 +219,23 @@ test('the publisher combines its fixed main and selected football batch without 
   await assert.rejects(fs.stat(path.join(output, '.football-publish')), { code: 'ENOENT' });
 });
 
+test('site composition publishes NBA card PNGs and metadata under their stable paths', async t => {
+  const f = await fixture(t);
+  const relative = 'preview/phase1/card', directory = path.join(f.root, relative);
+  const cardFiles = ['nba-post-latest.png', 'nba-post-latest-2.png', 'nba-post-2026-12-03.png', 'nba-post-2026-12-03-2.png'];
+  const png = Buffer.from('89504e470d0a1a0a', 'hex');
+  const metadata = { date: '2026-12-03', games: 17, fallback: false, files: cardFiles };
+  await fs.mkdir(directory, { recursive: true });
+  await Promise.all(cardFiles.map(file => fs.writeFile(path.join(directory, file), png)));
+  await write(path.join(directory, 'nba-post-latest.json'), metadata);
+
+  const output = path.join(f.root, '.site');
+  await composeSite(f.root, f.football, output, publicationRecord('fixed-main', f.selected, f.manifest));
+  const published = path.join(output, relative);
+  for (const file of cardFiles) assert.deepEqual(await fs.readFile(path.join(published, file)), png);
+  assert.deepEqual(await read(path.join(published, 'nba-post-latest.json')), metadata);
+});
+
 test('public verification covers the MLB version and every league/game, and rejects a mismatched game', async t => {
   const f = await fixture(t);
   await write(path.join(f.root, 'live/data/status.json'), { version: 2 });
