@@ -33,16 +33,20 @@
     if (margin === -0.25) return 'halfLoss';
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
-  function lineProgress(game, { football = false, opening = false, compact = false, withCode = opening } = {}) {
+  const signedLine = value => value === 0 ? '0' : (value > 0 ? '+' : '') + String(value);
+  function lineProgress(game, { football = false, opening = false, compact = false, withCode = opening, names } = {}) {
     const score = game?.score;
     const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
+    const awayName = (Array.isArray(names) && names[0]) || game?.away?.name || '客隊';
+    const homeName = (Array.isArray(names) && names[1]) || game?.home?.name || '主隊';
     const rows = [['taiwan','運彩'],['international','國際']].map(([key,label]) => {
       const market = game?.odds?.[key];
       const total = number(market?.total), spread = number(market?.spread);
       const open = opening ? market?.open ?? (key === 'international' ? game.internationalOpen : null) : null;
       // 開盤與最新相同就不重複寫。
-      const openingLine = field => number(open?.[field]) === null || number(open[field]) === number(market?.[field]) ? '' : `（開盤 ${open[field]}）`;
+      const openingLine = (field, format = value => value) =>
+        number(open?.[field]) === null || number(open[field]) === number(market?.[field]) ? '' : `（開盤 ${format(open[field])}）`;
       const money = value => [['home','主'],['away','客'],...(football ? [['draw','和']] : [])]
         .flatMap(([side,name]) => number(value?.[side]) === null ? [] : [`${name} ${Number(value[side]).toFixed(2)}`]).join(' ');
       const moneyline = compact ? '' : money(market?.moneyline);
@@ -50,19 +54,32 @@
       if (total === null && spread === null && !moneyline) return null;
       const parts = [];
       if (spread !== null) {
-        parts.push((spread === 0 ? '平手盤' : spread < 0 ? `主讓 ${-spread}` : `主受讓 ${spread}`) + openingLine('spread'));
-        if (started) {
+        // 國際格式：寫出隊名與該隊盤口，例如「快艇 +4.5 目前過盤」「黃蜂 +12.5 過盤」。不寫 50%。
+        // 運彩四分之一盤（只在足球）仍用「贏半／輸半」。走盤不指定隊名。
+        if (!started) {
+          parts.push((spread === 0 ? `${homeName} 平手盤` : `${homeName} ${signedLine(spread)}`) + openingLine('spread', signedLine));
+        } else {
           const margin = Number(score[1]) - Number(score[0]) + spread;
           const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
-          parts.push({ win:'已過盤', loss:'未過盤', push:'剛好到盤', halfWin:'贏半', halfLoss:'輸半' }[result]);
+          const live = game.status === 'live';
+          if (result === 'push') parts.push(live ? '目前走盤' : '走盤');
+          else {
+            const homeCovers = result === 'win' || result === 'halfWin';
+            const verb = (result === 'halfWin' || result === 'halfLoss') ? (live ? '目前贏半' : '贏半') : (live ? '目前過盤' : '過盤');
+            parts.push(`${homeCovers ? homeName : awayName} ${signedLine(homeCovers ? spread : -spread)} ${verb}` + openingLine('spread', signedLine));
+          }
         }
       }
       if (total !== null) {
-        parts.push(`大小 ${total}` + openingLine('total'));
-        if (started) {
-          const margin = Number(score[0]) + Number(score[1]) - total;
-          parts.push(`距門檻 ${Math.abs(margin)} ${football ? '球' : '分'}`);
-          if (football && Math.abs(margin) === 0.25) parts.push(margin > 0 ? '大球贏半' : '大球輸半');
+        // 進行中寫目前總分（「大小 220.5｜目前 123 分」）；完賽改開大／開小，打平寫「走」。不用「距門檻」。
+        const text = `大小 ${total}` + openingLine('total');
+        if (!started) parts.push(text);
+        else if (game.status === 'final') {
+          const points = Number(score[0]) + Number(score[1]);
+          parts.push(`${text}｜${points > total ? '開大' : points < total ? '開小' : '走'}`);
+        } else {
+          const points = Number(score[0]) + Number(score[1]);
+          parts.push(`${text}｜目前 ${points} ${football ? '球' : '分'}`);
         }
       }
       if (moneyline) parts.push(`不讓分 ${moneyline}${openMoney ? '（開盤 ' + openMoney + '）' : ''}`);

@@ -382,7 +382,7 @@
       const content = render(sides?.[index],index);
       return content ? `<div class="fp-team"><b>${index ? '主' : '客'}・${name}</b>${content}</div>` : '';
     }).join('');
-    const lines = fmt()?.lineProgress(game,{football:true,opening:true}) ?? [];
+    const lines = fmt()?.lineProgress(game,{football:true,opening:true,names:[shownName(game.away),shownName(game.home)]}) ?? [];
     const starters = byTeam((side,index) => {
       const players = lineup?.value?.[index];
       const formation = lineup?.formations?.[index];
@@ -463,7 +463,7 @@
   const pinText = picked => picked ? '取消釘選' : '＋ 釘選';
   const alertHtml = id => alerts.has(id) ? `<span class="gt-reason"><i class="gt-dot" aria-hidden="true"></i>${esc(alerts.get(id).reason)}</span>` : '';
   const lineHtml = (game, football = false, compact = false) => {
-    const lines = fmt()?.lineProgress?.(game,{football,compact}) ?? [];
+    const lines = fmt()?.lineProgress?.(game,{football,compact,names:[shownName(game.away),shownName(game.home)]}) ?? [];
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
   };
 
