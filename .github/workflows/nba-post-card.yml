@@ -1,0 +1,101 @@
+name: nba-post-card
+
+on:
+  schedule:
+    # UTC+8: Taiwan 11:45–15:45, every 15 minutes.
+    - cron: '45 3 * * *'
+    - cron: '0,15,30,45 4-6 * * *'
+    - cron: '0,15,30 7 * * *'
+    - cron: '45 7 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '台灣日期（YYYY-MM-DD，留空使用今天）'
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: nba-post-card
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 準備字型與 Chrome
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+          google-chrome --version
+          npm install --prefix "$RUNNER_TEMP/nba-post-card" --no-save --package-lock=false playwright-core@1.65.2
+          echo "NODE_PATH=$RUNNER_TEMP/nba-post-card/node_modules" >> "$GITHUB_ENV"
+      - name: 離線測試
+        run: node --test preview/phase1/scripts/test-nba-post-card.mjs
+      - name: 核對 NBA 比分並產圖
+        env:
+          TARGET_DATE: ${{ inputs.date }}
+          FALLBACK_ROUND: ${{ github.event.schedule == '45 7 * * *' }}
+        run: |
+          args=()
+          if [[ -n "$TARGET_DATE" ]]; then args+=(--date "$TARGET_DATE"); fi
+          if [[ "$FALLBACK_ROUND" == true ]]; then args+=(--fallback); fi
+          node preview/phase1/scripts/nba-post-card.mjs "${args[@]}"
+      - name: 驗證尺寸
+        run: node preview/phase1/scripts/nba-post-card.mjs --verify
+      - name: 保存圖卡並重新發布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git add -- preview/phase1/card
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '更新 NBA 今晨結果圖卡' -m 'Refs #129'
+
+          for attempt in 1 2 3 4; do
+            if [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]]; then
+              exit 0
+            fi
+            if git push origin HEAD:main; then
+              for dispatch in 1 2 3; do
+                if gh workflow run site-pages.yml --ref main; then exit 0; fi
+                sleep "$((dispatch * 2))"
+              done
+              exit 1
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              sleep "$((attempt * 2))"
+              if ! git pull --rebase origin main; then
+                mapfile -d '' conflicts < <(git diff --name-only --diff-filter=U -z)
+                if [[ "${#conflicts[@]}" -eq 0 ]]; then exit 1; fi
+                for file in "${conflicts[@]}"; do
+                  if [[ ! "$file" =~ ^preview/phase1/card/nba-post-(latest|[0-9]{4}-[0-9]{2}-[0-9]{2})(-[0-9]+)?\.png$ &&
+                        "$file" != 'preview/phase1/card/nba-post-latest.json' ]]; then
+                    exit 1
+                  fi
+                done
+                # REBASE_HEAD is the run's own version, including retired files.
+                git restore --source=REBASE_HEAD --staged --worktree -- "${conflicts[@]}"
+                if git diff --cached --quiet; then
+                  git rebase --skip
+                else
+                  GIT_EDITOR=true git rebase --continue
+                fi
+              fi
+            fi
+          done
+          exit 1
