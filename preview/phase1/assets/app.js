@@ -26,6 +26,7 @@
   const alerts = new Map();          // 賽事編號 → 方塊提示文字
   const monitorSeen = new Set();     // 看板監看區：這個頁面看過進行中的場次（結束後留在原位）
   const attempts = new Map();        // 賽程網址 → 補查次數
+  const boardRequests = new Set();   // 正在查詢的賽程網址
   let picks = new Map();             // 賽事編號 → 釘選快照
   const live = globalThis.Phase1Live;
   const detailApi = globalThis.Phase1Detail;
@@ -297,6 +298,9 @@
     const summary = detailCache.get(game.id)?.model;
     if (!model && summary) model = summary;
     else if (model && summary) model = detailApi.merge(model,summary);
+    if (model && !model.scores && game.score?.length === 2 && game.score.every(score => score != null)) {
+      model = { ...model, scores:game.score, teams:model.teams.map((team,i) => ({ ...team, score:game.score[i] })) };
+    }
     return model ?? detailApi.fromGame(game,sport);
   }
 
@@ -463,7 +467,7 @@
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
   };
 
-  // 小方塊（列表與看板釘選區）：大比分、小標籤、固定正方形；各節比分表與數據收在點開的詳細資料裡。
+  // 小方塊（列表與看板釘選區）：大比分、狀態，進行中與已結束時在卡片上畫各節橫表；更完整的數據仍在點開的抽屜。
   // variant：'list' 賽程比分、'focus' 看板釘選區。籃球與足球的版型不同。
   function tileHtml(game, league, variant) {
     const sport = sportOf(league);
@@ -473,11 +477,10 @@
     const body = ['live','final'].includes(game.status);
     const p = detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], disclosure:'', eventsDisclosure:'' });
     const [top,bottom] = body ? detailApi.middle(model) : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''];
-    const cells = sport === 'nba' && variant === 'focus' && body && model.teams.some(team => team.periods.length);
     const row = i => {
       const score = body && model.teams[i].score != null ? model.teams[i].score : null;
       const rec = recordText(game,league,i);
-      return `<div class="gt-row"><span class="gt-n">${names[i]}</span>${cells ? `<span class="gt-qs">${detailApi.quarterCells(model.teams[i]).map(cell => `<i>${cell ?? ''}</i>`).join('')}</span>` : ''}${
+      return `<div class="gt-row"><span class="gt-n">${names[i]}</span>${
         score !== null ? `<span class="gt-sc" data-score-side="${i ? 'home' : 'away'}">${score}</span>` : `<span class="gt-rec">${esc(rec)}</span>`}</div>`;
     };
     const injuries = !['final','cancelled'].includes(game.status) ? fmt()?.injurySummary(game) : null;
@@ -486,7 +489,8 @@
       <div class="gt-top"><span class="gt-lg">${esc(leagueLabel(league))}</span><span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
       <div class="gt-rows">${row(0)}${row(1)}</div>
-      <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''}${p.half && sport !== 'nba' ? `<span class="gt-half">${esc(p.half)}</span>` : ''} ${oddsCode(game)}</div>
+      <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''} ${oddsCode(game)}</div>
+      ${body ? p.table : ''}
       ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${lineHtml(game,sport !== 'nba',true)}
       ${injuries ? `<p class="gt-inj">缺陣 客 ${injuries.out[0]}・主 ${injuries.out[1]}</p>` : ''}
       <button type="button" class="gt-hit" data-peek="${esc(game.id)}" aria-label="查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')} 詳細資料"></button>
@@ -516,7 +520,7 @@
     return `<div class="pk-head"><h2>${esc(leagueLabel(league))}・${esc(shortDate(localDay(game.start)))} ${kickoff(game)}</h2><button type="button" class="pk-close" data-peek-close aria-label="關閉">✕</button></div>
       <div class="pk-body gd" data-peek-game="${esc(game.id)}">
         <button type="button" class="pk-pin" data-pick="${esc(game.id)}" data-variant="peek" aria-pressed="${picked}">${picked ? '取消釘選' : '＋ 釘選到我的看板'}</button>
-        ${p.lead}${p.board}${p.half ? `<p class="gd-half">${esc(p.half)}</p>` : ''}${p.play}${league.sport === 'nba' ? lineHtml(game) : ''}${p.table}
+        ${p.lead}${p.board}${p.play}${league.sport === 'nba' ? lineHtml(game) : ''}${body ? p.table : ''}
         ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}${p.stats}${p.events}${gameDetails(game,league)}
       </div>`;
   }
@@ -886,7 +890,7 @@
       const hadBoard = boards.has(game.id);
       const scoreboard = { ...next, score:next.score ?? prior?.score, endedAt:next.endedAt ?? prior?.endedAt };
       overrides.set(game.id,scoreboard);
-      if (next.source && (next.score || !before.score)) boards.set(game.id,next.source);
+      if (next.source && (next.score || !before.score || !hadBoard && ['live','final'].includes(next.status))) boards.set(game.id,next.source);
       const after = effective(game);
       if (after.status !== before.status) reorder = true;
       const history = scoreHistory.get(game.id) ?? [];
@@ -928,19 +932,26 @@
   }
 
   async function fetchBoards(urls) {
+    for (const url of urls) boardRequests.add(url);
     const results = await Promise.allSettled(urls.map(async url =>
       live.parse(await fetchScoreboard(url),url.includes('/basketball/') ? 'nba' : 'football')));
+    for (const url of urls) boardRequests.delete(url);
     const events = new Map();
     for (const result of results) if (result.status === 'fulfilled') for (const [id,event] of result.value) events.set(id,event);
     return events;
   }
 
+  function snapshotUrls(games) {
+    const urls = live.snapshotTargets(games,boards).filter(url => !boardRequests.has(url) && (attempts.get(url) ?? 0) < 2);
+    for (const url of urls) attempts.set(url,(attempts.get(url) ?? 0) + 1);
+    return urls;
+  }
+
   // 打開快速查看時，如果這場還沒有各節比分（例如已結束的場次），補查一次賽程。
   async function ensureBoard(game) {
     if (!live || feed.protocol === 'file:' || boards.has(game.id)) return;
-    const urls = live.snapshotTargets([game],boards).filter(url => (attempts.get(url) ?? 0) < 2);
+    const urls = snapshotUrls([game]);
     if (!urls.length) return;
-    for (const url of urls) attempts.set(url,(attempts.get(url) ?? 0) + 1);
     try { applyEvents(await fetchBoards(urls)); } catch { /* 沒有就維持簡版 */ }
   }
 
@@ -964,7 +975,8 @@
       Object.assign(entry,{ model, at:new Date(), final:model.state === 'final', failures:0 });
     } catch { entry.failures++; }
     finally { entry.busy = false; }
-    if (peekId === id) refreshPeek();
+    if (entry.failures === 0) patchGame(id);
+    else if (peekId === id) refreshPeek();
   }
 
   // 目前看得到、且展開了「數據」的那一場。
@@ -993,14 +1005,17 @@
     }
   }
 
-  async function liveTick(force = false) {
+  async function liveTick(force = false, initial = false) {
     if (!live || !data || document.hidden) return;
     if (liveState.busy) { if (force) liveState.retry = true; return; }
     const count = picks.size;
     prunePicks();
     if (picks.size !== count) { updatePickCounts(); renderView(); }
     const games = watchedGames();
-    const urls = live.targets(games,Date.now());
+    const polling = live.targets(games,Date.now()).filter(url => !boardRequests.has(url));
+    // 開頁時將補查與第一次輪詢併在一起，同一聯賽日期只查一次。
+    const snapshots = initial ? snapshotUrls([...data.leagues.flatMap(league => league.games.map(effective)),...pickedGames().map(({game}) => game)]) : [];
+    const urls = [...new Set([...polling,...snapshots])];
     updateScoreWarning(games);
     if (!urls.length) return;
     if (!force && liveState.failures >= 5 && ++liveState.skipped < 120000 / live.interval) return;
@@ -1008,11 +1023,12 @@
     liveState.busy = true;
     try {
       const matched = applyEvents(await fetchBoards(urls));
-      if (!matched.size) { liveState.failures++; return; }
+      if (!polling.length) return;
+      if (!games.some(game => matched.has(game.id) && polling.includes(game.provenance?.url))) { liveState.failures++; return; }
       liveState.failures = 0;
       const updated = Date.now();
       for (const id of matched) scoreTimes.set(id,updated);
-    } catch { liveState.failures++; }
+    } catch { if (polling.length) liveState.failures++; }
     finally {
       liveState.busy = false;
       updateScoreWarning(watchedGames());
@@ -1021,11 +1037,13 @@
   }
 
   function startLive() {
-    if (!live || liveState.started) return;
+    if (!live || liveState.started || feed.protocol === 'file:') return;
     liveState.started = true;
+    let initial = true;
     const start = () => {
       if (liveState.timer) return;
-      liveState.timer = setInterval(liveTick,live.interval); liveTick(true);
+      liveState.timer = setInterval(liveTick,live.interval); liveTick(true,initial);
+      initial = false;
       liveState.detailTimer = setInterval(detailTick,live.interval); detailTick();
     };
     const stop = () => { clearInterval(liveState.timer); clearInterval(liveState.detailTimer); clearTimeout(liveState.warningTimer); liveState.timer = liveState.detailTimer = null; };
@@ -1045,8 +1063,13 @@
     if (status?.date === data.date) update = status;
     else if (update?.date !== data.date) update = null;
     if (get('daily-card')) renderExport(root);
-    else if (initial) setupHome();
-    else renderHome();
+    else {
+      if (initial) setupHome();
+      else renderHome();
+      startLive();
+      // 5 分鐘重抓 today.json 後，補查尚未掛上 boards 的已結束場次（仍不是每 15 秒輪詢完賽）。
+      if (!initial) liveTick(true, true);
+    }
   }
 
   refresh(true).catch(() => {
@@ -1057,7 +1080,6 @@
   }).finally(() => {
     root.setAttribute('aria-busy','false');
     if (feed.protocol === 'file:') return;
-    if (data && !get('daily-card')) startLive();
     async function poll() {
       try {
         // 已切到明天或其他篩選時保留讀者的選擇；重抓後只重畫頁面。

@@ -14,6 +14,11 @@ const soccer = await load('espn-summary-soccer-final-401879221.json');
 const names = { awayHtml:'客隊名', homeHtml:'主隊名', disclosure:'data-disclosure="x" open' };
 const text = html => html.replace(/<[^>]+>/g,' ').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
 const same = (actual, expected) => assert.deepStrictEqual(JSON.parse(JSON.stringify(actual ?? null)), expected);
+const nbaHeaders = '隊名 總分 第一節 第二節 第三節 第四節 OT';
+const footballHeaders = '隊名 總分 上半 下半';
+const table = model => detail.parts(model,names).table;
+const headers = html => text(html.match(/<thead>.*?<\/thead>/s)[0]);
+const rows = html => [...html.match(/<tbody>.*?<\/tbody>/s)[0].matchAll(/<tr>(.*?)<\/tr>/g)].map(match => text(match[1]));
 
 test('進行中的 NBA：比分、節數、時間、各節比分與最新一球', () => {
   const model = detail.parse(live,'nba');
@@ -30,8 +35,7 @@ test('進行中的 NBA：比分、節數、時間、各節比分與最新一球'
   assert.match(html,/客隊名 領先/);                       // 領先的一方（96 比 86）
   assert.match(html,/第4節 08:51/);                       // 節數與補零的時間
   assert.match(html,/8:52 客隊名 Lyles 進球/);
-  assert.match(html,/182/);                                // 加總 96 + 86
-  assert.match(html,/客領先 10/);
+  assert.match(html,/加總 182｜客隊名領先 10/);
 });
 
 test('NBA 數據：兩分球 = 總投籃 − 三分球，命中率四捨五入', () => {
@@ -74,33 +78,44 @@ test('第二來源核對：球隊數據與球員逐人加總一致、各節加�
   }
 });
 
-test('已結束的 NBA：獲勝方、完賽、客贏分差、沒有加時', () => {
+test('已結束的 NBA：全稱表頭、完賽分差、保留 OT 欄', () => {
   const model = detail.parse(final,'nba');
   assert.equal(model.state,'final');
   same(model.scores,[124,107]);
   const html = text(detail.render(model,names));
   assert.match(html,/客隊名 獲勝/);
   assert.match(html,/完賽/);
-  assert.match(html,/231/);
-  assert.match(html,/客贏 17/);
-  assert.match(html,/總分 1 2 3 4 OT 加總 分差/);    // 欄位：總分、四節、OT，再接合併的加總與分差
-  assert.doesNotMatch(html,/4 5 OT/);
+  assert.equal(headers(table(model)),nbaHeaders);
+  assert.match(table(model),/<th scope="col">隊名<\/th>/);
+  assert.doesNotMatch(table(model),/class="sr"|rowspan|>分差</);
+  assert.match(table(model),/<\/table>\s*<p class="gd-sum">加總 231｜客隊名贏 17<\/p>/);
   assert.match(html,/第4節 /);                              // 已結束的最後一球會標示第幾節
-  assert.match(detail.render(model,names),/<td>–<\/td><td rowspan="2"/);   // OT 欄沒有加時就顯示 –
+  assert.deepEqual(rows(table(model)),['客隊名 124 20 35 38 31 –','主隊名 107 31 32 28 16 –']);
 });
 
-test('加時與平手：OT 欄加總，同分不判勝負', () => {
+test('NBA 未開打的節顯示 –，正在進行的節保留實際 0 分', () => {
+  const early = structuredClone(live);
+  early.header.competitions[0].status.period = 2;
+  const [home, away] = early.header.competitions[0].competitors;
+  home.linescores = [29,0,0,0,0].map(value => ({ value }));
+  away.linescores = [21].map(value => ({ value }));
+  assert.deepEqual(rows(table(detail.parse(early,'nba'))),['客隊名 96 21 – – – –','主隊名 86 29 0 – – –']);
+});
+
+test('多節加時全部加在同一個 OT 欄，平手小行適用進行中與完賽', () => {
   const ot = JSON.parse(JSON.stringify(final));
   const [home, away] = ot.header.competitions[0].competitors;   // fixtures 內主隊在前
   for (const team of [home,away]) team.linescores.push({ displayValue:'6' }, { displayValue:'3' });
   home.score = String(Number(home.score) + 9); away.score = String(Number(away.score) + 9);
-  const html = detail.render(detail.parse(ot,'nba'),names);
-  assert.match(html,/<td>9<\/td><td rowspan="2"/);       // OT = 6 + 3
-  const tie = JSON.parse(JSON.stringify(live));
-  for (const team of tie.header.competitions[0].competitors) team.score = '90';
-  const tied = text(detail.render(detail.parse(tie,'nba'),names));
-  assert.match(tied,/目前平手/);
-  assert.match(tied,/平手/);
+  const html = table(detail.parse(ot,'nba'));
+  assert.equal(headers(html),nbaHeaders);
+  assert.deepEqual(rows(html),['客隊名 133 20 35 38 31 9','主隊名 116 31 32 28 16 9']); // OT = 6 + 3
+  assert.doesNotMatch(html,/OT2|OT3/);
+  for (const fixture of [live,final]) {
+    const tie = structuredClone(fixture);
+    for (const team of tie.header.competitions[0].competitors) team.score = '90';
+    assert.match(table(detail.parse(tie,'nba')),/<p class="gd-sum">加總 180｜平手<\/p>/);
+  }
 });
 
 test('足球：進球時間軸、控球、射門、射正、角球、犯規與黃紅牌', () => {
@@ -120,6 +135,9 @@ test('足球：進球時間軸、控球、射門、射正、角球、犯規與�
   assert.match(html,/13 犯規 8/);
   assert.match(html,/2 黃牌 0/);
   assert.match(html,/0 紅牌 0/);
+  assert.equal(headers(table(model)),footballHeaders);
+  assert.deepEqual(rows(table(model)),['客隊名 0 0 0','主隊名 2 1 1']);
+  assert.match(html,/加總 2｜主隊名贏 2 球/);
 });
 
 test('足球：點球、烏龍球、紅牌分別標示；沒有紀錄時有說明', () => {
@@ -223,6 +241,13 @@ test('merge：賽程的比分為準，單場資料補上數據與最新一球', 
   same(merged.scores, [124, 107]);
   assert.ok(merged.stats[0].turnovers !== null);
   same(detail.merge(base, null).scores, [124, 107]);
+  base.teams[0].periods = [99,null];
+  base.teams[1].periods = [];
+  const summary = detail.parse(final,'nba');
+  summary.teams[0].score = 99;
+  const filled = detail.merge(base,summary);
+  same(filled.teams.map(team => team.periods),[[99,35,38,31],[31,32,28,16]]);
+  assert.equal(filled.teams[0].score,124);
 });
 
 test('fromGame：尚未開打只有隊伍與時間，不顯示比分；片段沒資料時 parts 不出錯', () => {
@@ -233,27 +258,83 @@ test('fromGame：尚未開打只有隊伍與時間，不顯示比分；片段沒
   assert.equal(parts.table, '');
   assert.equal(parts.stats, '');
   assert.equal(text(parts.board).includes('0'), false);
+  assert.equal(table(detail.fromGame(game,'football')), '');
+  model.teams[0].periods = [0];
+  assert.equal(table(model),'');
+  assert.equal(table(detail.fromGame({ ...game, status:'final', score:[124,107] },'nba')), '');
 });
 
 test('parts：進行中的 NBA 有各節表、最新一球與數據；足球事件可收合', async () => {
   const parts = detail.parts(detail.parse(live, 'nba'), names);
-  assert.match(text(parts.table), /1.*2.*3.*4/);
+  assert.equal(headers(parts.table),nbaHeaders);
   assert.match(parts.playText, /Lyles/);
   assert.ok(parts.stats.includes('gd-stats'));
   const [event] = await scoreboard('espn-scoreboard-eng-20261201.json', 'football');
   const soccerParts = detail.parts(detail.fromScoreboard(event.source, 'football'), { ...names, eventsDisclosure: 'data-disclosure="e"' });
   assert.ok(soccerParts.events.includes('<details'));
-  assert.equal(soccerParts.table, '');
+  assert.equal(headers(soccerParts.table),footballHeaders);
+  assert.deepEqual(rows(soccerParts.table),['客隊名 0 0 0','主隊名 2 1 1']);
 });
 
 test('半場比分：事件沒有秒數時，改用分鐘字樣判斷（45 分以內、或 45+ 補時算上半場）', () => {
   const item = (minute, team, extra = {}) => ({ clock: { displayValue: minute }, team: { id: team }, scoringPlay: true, ...extra });
   const source = {
     status: { period: 2, displayClock: "67'", type: { name: 'STATUS_SECOND_HALF', state: 'in', detail: "67'" } },
-    competitors: [{ homeAway: 'away', score: '1', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'home', score: '1', team: { id: '2', abbreviation: 'B' } }],
+    competitors: [{ homeAway: 'away', score: '1', team: { id: '1', abbreviation: 'A' } }, { homeAway: 'home', score: '2', team: { id: '2', abbreviation: 'B' } }],
     details: [item("23'", '1'), item("45'+2'", '2'), item("58'", '2')]
   };
-  same(detail.fromScoreboard(source, 'football').half, [1, 1]);
+  const model = detail.fromScoreboard(source,'football');
+  same(model.half,[1,1]);
+  assert.deepEqual(rows(table(model)),['客隊名 1 1 0','主隊名 2 1 1']);
+  assert.match(table(model),/加總 3｜主隊名領先 1 球/);
+});
+
+test('足球上半場、沒有半場資料與中場休息的下半格', async () => {
+  const [event] = await scoreboard('espn-scoreboard-eng-20261201.json','football');
+  const source = event.source;
+  source.competitors.find(team => team.homeAway === 'home').score = '1';
+  const enter = (name,period) => {
+    source.status = { period, type:{ name, state:'in' } };
+    return table(detail.fromScoreboard(source,'football'));
+  };
+  assert.deepEqual(rows(enter('STATUS_FIRST_HALF',1)),['客隊名 0 0 –','主隊名 1 1 –']);
+  source.details = source.details.slice(0,1);
+  assert.deepEqual(rows(enter('STATUS_HALFTIME',1)),['客隊名 0 0 0','主隊名 1 1 0']);
+  source.details = [];
+  assert.deepEqual(rows(enter('STATUS_SECOND_HALF',2)),['客隊名 0 0 0','主隊名 1 – –']);
+  assert.match(table(detail.fromGame({ status:'live', score:[0,0] },'football')),/加總 0｜平手/);
+});
+
+test('足球該場有延長或點球才出欄，延長進球不算在下半場', async () => {
+  const [event] = await scoreboard('espn-scoreboard-eng-20261201.json','football');
+  const source = event.source;
+  source.status = { period:3, type:{ name:'STATUS_EXTRA_TIME', state:'in' } };
+  const [home,away] = source.competitors;
+  home.score = '3';
+  source.details.push({ scoringPlay:true, clock:{ displayValue:"101'" }, team:home.team });
+  let html = table(detail.fromScoreboard(source,'football'));
+  assert.equal(headers(html),footballHeaders + ' 延長');
+  assert.deepEqual(rows(html),['客隊名 0 0 0 0','主隊名 3 1 1 1']);
+
+  source.status = { period:5, type:{ name:'STATUS_SHOOTOUT', state:'in' } };
+  home.shootoutScore = '4';
+  html = table(detail.fromScoreboard(source,'football'));
+  assert.equal(headers(html),footballHeaders + ' 延長 點球');
+  assert.deepEqual(rows(html),['客隊名 0 0 0 0 –','主隊名 3 1 1 1 4']);
+
+  source.status = { period:2, type:{ name:'STATUS_FULL_TIME', state:'post' } };
+  source.details = [];
+  home.linescores = [{ period:1, value:1 },{ period:2, value:1 },{ period:4, value:1 }];
+  away.linescores = [{ period:5, value:3 }];
+  html = table(detail.fromScoreboard(source,'football'));
+  assert.equal(headers(html),footballHeaders + ' 延長 點球');
+  assert.deepEqual(rows(html),['客隊名 0 0 0 0 3','主隊名 3 1 1 1 4']);
+
+  home.linescores = [];
+  home.score = away.score = '1';
+  html = table(detail.fromScoreboard(source,'football'));
+  assert.equal(headers(html),footballHeaders + ' 點球');
+  assert.match(html,/加總 2｜主隊名贏 1 球/);
 });
 
 test('比賽詳細頁的共用輸出沒有資料來源或本機更新頁尾', () => {
