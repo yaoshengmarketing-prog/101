@@ -76,25 +76,44 @@ test('grades over, under and push with independent missing markets', () => {
   assert.equal(result(null, null).size, '無盤');
 });
 
-test('prefers Pinnacle close over current/open and uses Taiwanese catalog names', () => {
+test('uses a tagged Pinnacle close ahead of current/open and uses Taiwanese catalog names', () => {
   const [row] = buildCard([game], history, date).pages[0];
   assert.deepEqual(row, {
     id: game.id, time: '11:30', away: catalog.nba.MIN.taiwan, home: catalog.nba.LAC.taiwan,
     score: [124, 122], spread: 4, total: 221, cover: '快艇過盤', coveredBy: catalog.nba.LAC.taiwan, size: '開大',
   });
   const missingArchivedTotal = [{ id: game.id, international: { source: 'pinnacle', close: { spread: 4 } } }];
-  assert.equal(buildCard([game], missingArchivedTotal, date).pages[0][0].total, 246);
+  assert.equal(buildCard([game], missingArchivedTotal, date).pages[0][0].size, '無盤');
 });
 
-test('refuses an explicit current fallback and does not assume unlabeled odds are Pinnacle', () => {
-  const other = { ...game, odds: { ...game.odds, international: { spread: 4, total: 221 } } };
+test('accepts an untagged archive close even when current odds are tagged as ESPN DraftKings', () => {
+  const backup = { ...game, odds: { ...game.odds, international: { ...game.odds.international, source: 'espn-draftkings' } } };
   const untagged = [{ id: game.id, international: { close: { spread: 4, total: 221 } } }];
-  const backup = { ...other, odds: { ...other.odds, international: { ...other.odds.international, source: 'espn-draftkings' } } };
-  for (const [local, archive] of [[other, untagged], [backup, history], [{ ...game, odds: { taiwan: game.odds.taiwan } }, []]]) {
-    const row = buildCard([local], archive, date).pages[0][0];
-    assert.deepEqual([row.cover, row.size], ['無盤', '無盤']);
+  const row = buildCard([backup], untagged, date).pages[0][0];
+  assert.deepEqual([row.cover, row.size], ['快艇過盤', '開大']);
+});
+
+test('rejects an archive close tagged as ESPN DraftKings even with current Pinnacle odds', () => {
+  const backup = [{ id: game.id, international: { ...history[0].international, source: 'espn-draftkings' } }];
+  const row = buildCard([game], backup, date).pages[0][0];
+  assert.deepEqual([row.cover, row.size], ['無盤', '無盤']);
+});
+
+test('uses current international odds with the same source rule when the archive has no close', () => {
+  const openOnly = [{ id: game.id, international: { open: history[0].international.open } }];
+  const { spread, total } = game.odds.international;
+  for (const [international, expected] of [
+    [{ spread, total }, ['灰狼過盤', '走盤']],
+    [game.odds.international, ['灰狼過盤', '走盤']],
+    [{ spread, total, source: 'espn-draftkings' }, ['無盤', '無盤']],
+  ]) {
+    const local = { ...game, odds: { ...game.odds, international } };
+    const row = buildCard([local], openOnly, date).pages[0][0];
+    assert.deepEqual([row.cover, row.size], expected, String(international.source));
   }
-  assert.equal(buildCard([other], history, date).pages[0][0].cover, '快艇過盤');
+  const taiwanOnly = { ...game, odds: { taiwan: game.odds.taiwan } };
+  const row = buildCard([taiwanOnly], [], date).pages[0][0];
+  assert.deepEqual([row.cover, row.size], ['無盤', '無盤']);
 });
 
 test('postponed and cancelled rows have no score or markets and do not block finality', () => {

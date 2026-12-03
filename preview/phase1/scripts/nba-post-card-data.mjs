@@ -69,13 +69,15 @@ export function reconcileGames(games, boards, date) {
 }
 
 function pinnacleLines(game, history) {
-  const market = game.odds?.international;
-  if (market?.source != null && market.source !== 'pinnacle') return [null, null];
   const archived = findOddsHistory(history, game)?.international;
-  // Before source tags were added, this field could also contain the ESPN fallback.
-  const close = archived?.source === 'pinnacle' ? archived.close : null;
+  const close = archived?.close;
+  // 只有缺少歷史收盤時，才使用當日國際盤。
+  const market = close == null ? game.odds?.international : archived;
+  // 沿用過盤率的來源規則：接受舊資料的無來源標記及明確標記為 Pinnacle 的盤口。
+  if (market?.source && market.source !== 'pinnacle') return [null, null];
+  const lines = close ?? market;
   return ['spread', 'total'].map(field => {
-    const value = close?.[field] ?? (market?.source === 'pinnacle' ? market[field] : null);
+    const value = lines?.[field];
     return Number.isFinite(value) ? value : null;
   });
 }
