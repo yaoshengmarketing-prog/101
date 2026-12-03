@@ -111,8 +111,8 @@ test('只會連到 ESPN 的 NBA 與五大聯賽賽程網址，其他來源不查
   same(live.targets([game({ status:'live', espnId:undefined })], now), [], '備援來源的場次沒有 ESPN 編號，不查');
 });
 
-test('更新間隔為 30 秒', () => {
-  assert.equal(live.interval, 30000);
+test('更新間隔為 15 秒', () => {
+  assert.equal(live.interval, 15000);
 });
 
 test('比分變動偵測：只標出變動的那一隊；第一次取得或資料缺漏一律不算變動', () => {

@@ -498,8 +498,9 @@
     return sport === 'all' || (sport === 'nba' ? league.id === 'nba' : sport === 'football' ? footballIds.includes(league.id) : league.id === sport);
   }
 
-  const groupOf = game => game.status === 'live' ? 'live' : game.status === 'final' ? 'final' : 'upcoming';
-  const groupNames = { live:'進行中', upcoming:'未開賽', final:'已結束' };
+  const groupOf = game => game.status === 'live' || game.status === 'final' ? game.status
+    : game.status === 'scheduled' ? 'upcoming' : 'postponed';
+  const groupNames = { live:'進行中', upcoming:'未開賽', postponed:'延期／取消', final:'已結束' };
   const startOrder = (a,b) => Date.parse(a.start) - Date.parse(b.start) || Number(a.id) - Number(b.id);
 
   // 多選下拉：列出今天與明天的全部比賽，勾選就釘選到「我的看板」。
@@ -777,7 +778,7 @@
 
   // ---- 即時比分 ----
   // 比分、節數與各節比分都來自 ESPN 公開賽程（每個聯賽一次請求就含所有場次），不必逐場查。
-  // 只在有比賽進行中、或 15 分鐘內開打時，每 30 秒查一次；分頁在背景、或比賽都結束時不發任何請求。
+  // 只在有比賽進行中、或 15 分鐘內開打時，每 15 秒查一次；分頁在背景、或比賽都結束時不發任何請求。
   // 看板模式只查釘選與監看的比賽。抓不到時保留最後比分。
   async function fetchScoreboard(url) {
     const control = new AbortController();
@@ -899,7 +900,7 @@
   }
 
   // ---- 單場數據（只有展開「數據」才查）----
-  // 籃球的進攻籃板、失誤、抄截、阻攻，與完整的最新一球，要向 ESPN 單場資料查；進行中每 30 秒更新，結束後只補查最後一次。
+  // 籃球的進攻籃板、失誤、抄截、阻攻，與完整的最新一球，要向 ESPN 單場資料查；進行中每 15 秒更新，結束後只補查最後一次。
   async function loadDetail(id, force = false) {
     if (!live || !detailApi || !data || feed.protocol === 'file:') return;
     const league = data.leagues.find(item => item.games.some(game => game.id === id));
@@ -957,7 +958,7 @@
     const urls = live.targets(games,Date.now());
     updateScoreWarning(games);
     if (!urls.length) return;
-    if (!force && liveState.failures >= 5 && ++liveState.skipped < 4) return;
+    if (!force && liveState.failures >= 5 && ++liveState.skipped < 120000 / live.interval) return;
     liveState.skipped = 0;
     liveState.busy = true;
     try {

@@ -8,7 +8,7 @@
   const pinExpired = (game, endedAt, now) => game?.status === 'final' && Number.isFinite(endedAt) && now - endedAt >= pinFinalRetention;
   const scoreIsStale = (lastSuccess, now) => now - lastSuccess > scoreStaleAfter;
 
-  const interval = 30000;          // 每 30 秒一次
+  const interval = 15000;          // 每 15 秒一次
   const leadTime = 15 * 60000;     // 開賽前 15 分鐘開始查
   const staleAfter = 6 * 3600000;  // 開賽超過 6 小時還沒有結果的場次不再追
   const allowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(?:basketball\/nba|soccer\/(?:eng|esp|ita|ger|fra)\.1)\/scoreboard\?dates=\d{8}$/;
@@ -130,7 +130,7 @@
     return Array.isArray(before) && Array.isArray(after) && sign(before) !== 0 && sign(after) !== 0 && sign(before) !== sign(after);
   }
 
-  // 連續得分：看這個頁面累積的比分紀錄（約每 30 秒一筆），近 windowMs 內一隊淨得 minPoints 分以上、另一隊 0 分。
+  // 連續得分：看這個頁面累積的比分紀錄（約每 15 秒一筆），近 windowMs 內一隊淨得 minPoints 分以上、另一隊 0 分。
   // 只能偵測到「跨越更新間隔仍然成立」的連續得分，抓不到就不提示。
   function detectRun(history, windowMs = 150000, minPoints = 8) {
     if (!Array.isArray(history) || history.length < 2) return null;
