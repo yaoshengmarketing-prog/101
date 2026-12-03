@@ -109,6 +109,15 @@ GitHub Actions 可以手動執行。開始與發布時間會受 GitHub 排隊影
 - 載入頁面不多打任何請求。進行中比賽的清單頁每 15 秒最多查「有進行中比賽的聯賽」各一次，最壞情況約 6 次、約 90 KB／15 秒（約 22 MB／小時）；看板模式只查釘選與監看的比賽所在聯賽，通常 1–2 次。
 - 只有在快速查看裡展開籃球的「數據」，才額外每 15 秒查那一場的單場資料（約 36 KB）；分頁在背景時全部暫停，比賽都結束後不再發出請求。
 
+## 本季過盤率
+
+在單場快速查看可看 NBA 讓分過盤率和大分開出率。足球的「賽前分析」顯示亞盤過盤率。讓分過盤率分為全部、主場、客場、當讓分和當受讓。平手盤歸在全部與主客場。NBA 大分開出率分為全部、主場和客場。運彩統計列為參考，每項累積至少八場有效樣本才顯示百分比。
+
+- NBA 從 2026 年 10 月 20 日開幕日累計例行賽，比分含加時。比分取自 ESPN，盤口優先採用 `data/odds-history/nba-2026.json` 的 Pinnacle 終盤，同場缺少的玩法取 ESPN Core 的 DraftKings 終盤。已核對的舊版盤口歷史沿用原有資料，新保存的國際盤會記錄來源，以辨識 Pinnacle 終盤。`data/cover-rates/nba-games.json` 逐場保存比分、盤口與來源。之後只補新完場、最近兩天及還缺終盤的場次，也會套用之後補存的 Pinnacle 終盤。
+- 足球採用 football-data.co.uk 的 2026–27 五聯賽 CSV，使用 90 分鐘的 `FTHG`、`FTAG` 與收盤亞盤 `AHCh`。共有 96 隊，英超、西甲和義甲各 20 隊，德甲和法甲各 18 隊。CSV 簡稱透過既有對照連到 `data/team-names.json` 的球隊編號。上游 CSV 補齊比賽後，數字才會納入該場。
+- 四分之一盤分兩半結算，贏半記一勝、輸半記一負。走盤單獨記，百分比以勝場除以勝負合計並四捨五入至整數。例如 `17勝6負1走 74%`。零場顯示 `—`，只有走盤就顯示紀錄。
+- `data/cover-rates/nba.json` 和 `football.json` 供網站讀取，`snapshot.js` 供直接開啟本機預覽使用。既有資料排程在保存當次盤口後重算，再隨資料提交。任一運動重算失敗會保留該運動上一版，其他資料仍可發布。
+
 ## 檔案與保留方式
 
 - `index.html`、`assets/`、`card/daily-card.html` 是首頁、樣式與圖卡。
@@ -132,5 +141,6 @@ GitHub Actions 可以手動執行。開始與發布時間會受 GitHub 排隊影
 ```sh
 node --test preview/phase1/scripts/test-*.mjs
 node preview/phase1/scripts/build-phase1.mjs
+node preview/phase1/scripts/build-cover-rates.mjs
 node preview/phase1/scripts/build-phase1.mjs --verify
 ```

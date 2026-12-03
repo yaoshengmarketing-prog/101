@@ -42,6 +42,9 @@ jobs:
           export PHASE1_BASELINE_DIR="$RUNNER_TEMP/phase1-baseline"
           cp -a preview/phase1/data "$PHASE1_BASELINE_DIR"
           node preview/phase1/scripts/build-phase1.mjs
+          if ! timeout 120s node preview/phase1/scripts/build-cover-rates.mjs; then
+            echo '::warning::部分過盤率未能重算，沿用已保存的資料'
+          fi
           plan=$(node preview/phase1/scripts/build-phase1.mjs --commit-plan)
           echo "plan=$plan" >> "$GITHUB_OUTPUT"
       - name: 驗證輸出

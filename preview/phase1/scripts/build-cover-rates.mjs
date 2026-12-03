@@ -1,0 +1,273 @@
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { day, nbaTeamKey, shift } from './sports.mjs';
+import { footballCsv, footballSources } from './football-pregame-sources.mjs';
+import { findOddsHistory } from './odds.mjs';
+
+const directory = fileURLToPath(new URL('../data/', import.meta.url));
+const season = '2026-27';
+const openingDay = '2026-10-20';
+const sizes = { E0:20, SP1:20, I1:20, D1:18, F1:18 };
+const scoreboard = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+const odds = 'https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/';
+const football = 'https://www.football-data.co.uk/mmz4281/2627/';
+
+const envelope = data => ({ schema:1, season, ...data });
+const number = value => typeof value === 'number' && Number.isFinite(value) ? value :
+  typeof value === 'string' && /^[+-]?\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : null;
+const scoreboardUrl = date => scoreboard + '?dates=' + date.replaceAll('-', '');
+const oddsUrl = game => odds + game.id + '/competitions/' + game.competition + '/odds?lang=en&region=us';
+
+export function gradeSide(margin, line) {
+  const quarters = Math.round(line * 4);
+  const halves = quarters % 2 ? [Math.floor(line * 2) / 2, Math.ceil(line * 2) / 2] : [line];
+  const results = halves.map(half => Math.sign(margin + half));
+  if (results.includes(1) && !results.includes(-1)) return 'wins';
+  if (results.includes(-1) && !results.includes(1)) return 'losses';
+  return 'pushes';
+}
+
+function buckets(keys) {
+  return Object.fromEntries(keys.map(key => [key, { wins:0, losses:0, pushes:0, percent:null }]));
+}
+
+function teamStats(ids, nba = false) {
+  return Object.fromEntries(ids.map(id => [id, {
+    spread:buckets(['all','home','away','favorite','underdog']),
+    ...(nba ? { total:buckets(['all','home','away']) } : {}),
+  }]));
+}
+
+function add(stats, venue, result, group) {
+  for (const key of ['all',venue,group].filter(Boolean)) {
+    const bucket = stats[key];
+    bucket[result]++;
+    const decided = bucket.wins + bucket.losses;
+    bucket.percent = decided ? Math.round(100 * bucket.wins / decided) : null;
+  }
+}
+
+function addSpread(team, venue, margin, line) {
+  add(team.spread,venue,gradeSide(margin,line),line < 0 ? 'favorite' : line > 0 ? 'underdog' : null);
+}
+
+export function nbaFinals(payload, date) {
+  if (!Array.isArray(payload?.events)) throw new Error('NBA 賽程格式有誤：' + date);
+  return payload.events.flatMap(event => {
+    const competition = event.competitions?.[0];
+    const status = event.status?.type ?? competition?.status?.type;
+    if (Number(event.season?.type) !== 2 || Number(event.season?.year) !== 2027 ||
+        !status?.completed || /CANCEL|POSTPON|ABANDON|FORFEIT/i.test(status.name ?? '')) return [];
+    const home = competition?.competitors?.find(row => row.homeAway === 'home');
+    const away = competition?.competitors?.find(row => row.homeAway === 'away');
+    const score = [number(away?.score),number(home?.score)];
+    if (!event.id || !competition?.id || !Number.isFinite(Date.parse(event.date)) ||
+        !home?.team?.abbreviation || !away?.team?.abbreviation ||
+        !score.every(value => Number.isInteger(value) && value >= 0)) throw new Error('NBA 完場欄位不完整：' + event.id);
+    return [{ id:String(event.id), competition:String(competition.id), date, start:event.date,
+      away:nbaTeamKey(away.team.abbreviation), home:nbaTeamKey(home.team.abbreviation), score }];
+  });
+}
+
+function espnPoint(value) {
+  return number(value?.alternateDisplayValue) ?? number(value?.american) ??
+    number(value?.displayValue) ?? number(value?.value) ?? number(value);
+}
+
+export function draftKingsClose(payload) {
+  if (!Array.isArray(payload?.items)) throw new Error('NBA 盤口格式有誤');
+  const odds = payload.items.find(row => /draftkings/i.test(row.provider?.name ?? '') || String(row.provider?.id) === '100');
+  return {
+    home:espnPoint(odds?.homeTeamOdds?.close?.pointSpread),
+    away:espnPoint(odds?.awayTeamOdds?.close?.pointSpread),
+    total:espnPoint(odds?.close?.total),
+  };
+}
+
+export function closingMarkets(pinnacle, draftKings, previous = {}) {
+  const pinnacleSpread = number(pinnacle?.spread), pinnacleTotal = number(pinnacle?.total);
+  const home = draftKings?.home ?? (draftKings?.away != null ? -draftKings.away : null);
+  let { spread = null, total = null } = previous;
+  if (pinnacleSpread !== null) spread = { home:pinnacleSpread, away:0 - pinnacleSpread, source:'pinnacle' };
+  else if (spread?.source !== 'pinnacle' && home !== null) {
+    spread = { home, away:draftKings?.away ?? 0 - home, source:'espn-draftkings' };
+  }
+  if (pinnacleTotal !== null) total = { line:pinnacleTotal, source:'pinnacle' };
+  else if (total?.source !== 'pinnacle' && draftKings?.total != null) {
+    total = { line:draftKings.total, source:'espn-draftkings' };
+  }
+  return { spread, total };
+}
+
+export function nbaRatesFromGames(games, names) {
+  const teams = teamStats(Object.keys(names),true);
+  for (const game of games) {
+    const [away,home] = game.score;
+    const margin = home - away;
+    if (!Object.hasOwn(teams,game.home) || !Object.hasOwn(teams,game.away) || game.home === game.away) {
+      throw new Error('NBA 隊名未對照：' + game.id);
+    }
+    if (game.spread) {
+      addSpread(teams[game.home],'home',margin,game.spread.home);
+      addSpread(teams[game.away],'away',-margin,game.spread.away);
+    }
+    if (game.total) {
+      const result = gradeSide(home + away,-game.total.line);
+      add(teams[game.home].total,'home',result);
+      add(teams[game.away].total,'away',result);
+    }
+  }
+  return envelope({ games:games.length, teams });
+}
+
+export function footballLeagueRates(csv, division, names) {
+  const games = footballCsv(csv,division,{closingOnly:true});
+  if (!games) throw new Error('足球 CSV 缺少終盤或比分欄位：' + division);
+  const ids = new Set(games.flatMap(row => [row.homeId,row.awayId]));
+  if (ids.size !== sizes[division] ||
+      [...ids].some(id => !names[id]?.english || !/\p{Script=Han}/u.test(names[id]?.taiwan ?? ''))) {
+    throw new Error('足球 CSV 隊數或隊名對照有誤：' + division);
+  }
+  const teams = teamStats([...ids].sort());
+  let settled = 0;
+  const seen = new Set();
+  for (const row of games) {
+    const key = row.homeId + '/' + row.awayId;
+    if (seen.has(key) || row.homeId === row.awayId) throw new Error(division + ' 賽事重複：' + key);
+    seen.add(key);
+    if (row.spread === null) continue;
+    const margin = row.homeGoals - row.awayGoals;
+    addSpread(teams[row.homeId],'home',margin,row.spread);
+    addSpread(teams[row.awayId],'away',-margin,-row.spread);
+    settled++;
+  }
+  if (!settled) throw new Error('足球 CSV 無可結算的終盤：' + division);
+  return { games:settled, teams };
+}
+
+async function readJson(file) {
+  try { return JSON.parse(await readFile(file,'utf8')); }
+  catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+}
+
+async function writeChanged(file, content) {
+  const previous = await readFile(file,'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (previous === content) return;
+  const temp = file + '.' + process.pid + '.tmp';
+  await writeFile(temp,content);
+  await rename(temp,file);
+}
+
+const jsonText = value => JSON.stringify(value) + '\n';
+
+async function fetchPublic(url, fetcher, type) {
+  // 發生暫時性網路錯誤時再試一次。兩次都失敗就保留上一版。
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetcher(url, {
+        headers:{ 'User-Agent':'Mozilla/5.0 (compatible; Yuncai101Phase1/1.0)' },
+        signal:AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response[type]();
+    } catch (error) {
+      if (attempt === 1) throw new Error(url + '：' + error.message,{cause:error});
+    }
+  }
+}
+
+async function eachBatch(items, visit) {
+  for (let index = 0; index < items.length; index += 6) {
+    await Promise.all(items.slice(index,index + 6).map(visit));
+  }
+}
+
+async function buildNba({ dataDir, target, now, names, fetcher }) {
+  const cacheFile = join(target,'nba-games.json');
+  const [prior,archive] = await Promise.all([
+    readJson(cacheFile), readJson(join(dataDir,'odds-history','nba-2026.json')),
+  ]);
+  if (prior && (prior.schema !== 1 || prior.season !== season || !/^\d{4}-\d{2}-\d{2}$/.test(prior.through) ||
+      !Array.isArray(prior.games) || !prior.games.length)) throw new Error('NBA 快取格式有誤');
+  const cached = new Map((prior?.games ?? []).map(game => [game.id,game]));
+  const history = archive?.games ?? [];
+  const stored = new Map(history.map(game => [String(game.id),game]));
+  const today = day(now);
+  const recent = shift(today,-1);
+  const start = prior ? [openingDay,shift(prior.through,-1)].sort().at(-1) : openingDay;
+  const days = [];
+  for (let date = start; date <= today; date = shift(date,1)) days.push(date);
+  const games = new Map(cached);
+  await eachBatch(days,async date => {
+    const payload = await fetchPublic(scoreboardUrl(date),fetcher,'json');
+    for (const game of nbaFinals(payload,date)) games.set(game.id,game);
+  });
+  if (!games.size) throw new Error('NBA 無完場賽事');
+  const ordered = [...games.values()].sort((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
+  await eachBatch(ordered,async game => {
+    const match = stored.get(game.id) ?? findOddsHistory(history,{...game,away:{key:game.away},home:{key:game.home}});
+    const market = match?.international;
+    // 舊版盤口歷史未記來源，依已核對的歷史盤口沿用。新盤口只採明確記為 Pinnacle 的終盤。
+    const saved = !market?.source || market.source === 'pinnacle' ? market?.close : null;
+    const previous = cached.get(game.id);
+    const required = kind => number(saved?.[kind]) === null && previous?.[kind]?.source !== 'pinnacle' &&
+      (!previous?.[kind] || game.date >= recent);
+    const espn = required('spread') || required('total') ?
+      draftKingsClose(await fetchPublic(oddsUrl(game),fetcher,'json')) : null;
+    Object.assign(game,closingMarkets(saved,espn,previous));
+  });
+  const result = nbaRatesFromGames(ordered,names.nba);
+  if (!ordered.some(game => game.spread) || !ordered.some(game => game.total)) throw new Error('NBA 無可結算的終盤');
+  // 以單場為一行，方便追蹤終盤修正與來源切換。
+  const cache = JSON.stringify(envelope({ through:[prior?.through ?? today,today].sort().at(-1) })).slice(0,-1) +
+    ',"games":[\n' + ordered.map(game => JSON.stringify(game)).join(',\n') + '\n]}\n';
+  await writeChanged(cacheFile,cache);
+  await writeChanged(join(target,'nba.json'),jsonText(result));
+  return result;
+}
+
+async function buildFootball({ target, names, fetcher }) {
+  const file = join(target,'football.json');
+  const previous = await readJson(file);
+  const entries = await Promise.all(Object.entries(footballSources).map(async ([league,[division]]) => {
+    const csv = await fetchPublic(football + division + '.csv',fetcher,'text');
+    const rates = footballLeagueRates(csv,division,names.football);
+    if (rates.games < (previous?.leagues?.[league]?.games ?? 0)) throw new Error(division + ' 的已結算場數少於上一版');
+    return [league,rates];
+  }));
+  const result = envelope({ leagues:Object.fromEntries(entries) });
+  await writeChanged(file,jsonText(result));
+  return result;
+}
+
+export async function buildCoverRates({ dataDir = directory, now = new Date(), fetcher = fetch } = {}) {
+  const target = join(dataDir,'cover-rates');
+  const names = await readJson(join(dataDir,'team-names.json'));
+  await mkdir(target,{recursive:true});
+  const options = { dataDir, target, now, names, fetcher };
+  const results = await Promise.allSettled([buildNba(options), buildFootball(options)]);
+  // 直接雙擊預覽頁時，瀏覽器可讀取本機腳本。
+  const [nba,soccer] = await Promise.all(['nba','football'].map(name => readJson(join(target,name + '.json'))));
+  if (nba && soccer) {
+    const snapshot = { nba, football:soccer };
+    await writeChanged(join(target,'snapshot.js'),'window.__PHASE1_COVER_RATES__=' + JSON.stringify(snapshot) + ';\n');
+  }
+  return results;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [nba,soccer] = await buildCoverRates();
+  if (nba.status === 'fulfilled') {
+    console.log(`NBA：${Object.keys(nba.value.teams).length} 隊、${nba.value.games} 場完場`);
+  } else console.error('NBA 過盤率沿用上一版：' + nba.reason.message);
+  if (soccer.status === 'fulfilled') {
+    const counts = Object.entries(soccer.value.leagues).map(([id,row]) => id + ' ' + Object.keys(row.teams).length + ' 隊');
+    const total = Object.values(soccer.value.leagues).reduce((sum,row) => sum + Object.keys(row.teams).length,0);
+    console.log(`足球：${counts.join('、')}，共 ${total} 隊`);
+  } else console.error('足球過盤率沿用上一版：' + soccer.reason.message);
+  if ([nba,soccer].some(result => result.status === 'rejected')) process.exitCode = 1;
+}

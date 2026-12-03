@@ -191,11 +191,13 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
   }
   return new Map(await Promise.all(games.map(async game => {
     const pin = matchOdds(game,international,league,'international')?.row.odds;
+    const market = pin ?? game.espnOdds;
+    const internationalMarket = league === 'nba' && market ? {...market,source:pin ? 'pinnacle' : 'espn-draftkings'} : market;
     const match = matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
     const local = match && (await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',esl + match.row.path,
       value => value,html => parseTaiwanMarket(html,match.row.code))).data;
     return [game.id,clean([['taiwan',local && (match.reversed ? reverseMarket(local) : local)],
-      ['international',game.status === 'scheduled' ? pin ?? game.espnOdds : undefined]])];
+      ['international',game.status === 'scheduled' ? internationalMarket : undefined]])];
   })));
 }
 
@@ -222,8 +224,8 @@ export function archiveOdds(rows, game, league) {
     const previous = prior?.[kind];
     if (!market && !previous) continue;
     if (!market) { row[kind] = previous; continue; }
-    const {code,open,...close} = market;
-    row[kind] = { ...(code ? {code} : {}), open:previous?.open ?? open ?? close, close };
+    const {code,open,source,...close} = market;
+    row[kind] = { ...(code ? {code} : {}), ...(source ? {source} : {}), open:previous?.open ?? open ?? close, close };
   }
   row.score = game.status === 'final' && game.score ? game.score : prior?.score ?? null;
   if (!prior) rows.push(row);
@@ -235,7 +237,8 @@ export function archivedOdds(rows, game) {
   if (!row) return undefined;
   return clean(['taiwan','international'].map(kind => {
     const market = row[kind];
-    return [kind,market && { ...market.close,...(kind === 'taiwan' ? {code:market.code,open:market.open} : {}) }];
+    return [kind,market && { ...market.close,...(market.source ? {source:market.source} : {}),
+      ...(kind === 'taiwan' ? {code:market.code,open:market.open} : {}) }];
   }));
 }
 

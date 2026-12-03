@@ -162,6 +162,7 @@ test('建置透過統一請求取得盤口，失敗回退，完賽跨日保存�
     const firstNba = game(first.today,'nba').odds;
     assert.deepEqual(firstNba.taiwan,await local('309'));
     assert.equal(firstNba.international.total,216.5);
+    assert.equal(firstNba.international.source,'pinnacle');
     assert.deepEqual(game(first.today,'esp.1').odds.taiwan,await local('1014'));
     assert.equal(game(first.today,'esp.1').odds.international.total,3.5);
     assert.ok(first.report.requests.some(row => row.item === 'nba.odds.markets' && row.status === 'ok'));
@@ -182,6 +183,7 @@ test('建置透過統一請求取得盤口，失敗回退，完賽跨日保存�
     assert.deepEqual(history.games[0].score,[110,120]);
     assert.equal(history.games[0].international.open.spread,-6.5);
     assert.equal(history.games[0].international.close.spread,-4);
+    assert.equal(history.games[0].international.source,'espn-draftkings');
     const lines = JSON.parse(await readFile(join(dataDir,'nba-lines','2026.json'),'utf8'));
     assert.equal(lines.games.length,1);
     assert.equal(lines.games[0].spread,-8.5);
@@ -204,6 +206,10 @@ test('首頁、進行中篩選、積分榜、快速查看與圖卡省略來源�
   runInNewContext(code.slice(0,code.lastIndexOf('\n  applyTheme();')) + `
     globalThis.render = (snapshot,game,league,football,footballLeague) => {
       data = snapshot;
+      coverRates.nba = {teams:{[game.home.key]:{
+        spread:{all:{wins:17,losses:6,pushes:1,percent:74}},
+        total:{all:{wins:9,losses:14,pushes:0,percent:39}},
+      }}};
       const days = leagueDays(snapshot.date), card = {};
       const home = listHtml(snapshot.date,days);
       state.liveOnly = true;
@@ -222,7 +228,8 @@ test('首頁、進行中篩選、積分榜、快速查看與圖卡省略來源�
   assert.match(views[0],/運彩 主讓 8.5｜已過盤<\/span>/);
   assert.match(views[3],/運彩 主讓 8.5｜已過盤｜不讓分 主 1.26 客 2.60/);
   assert.match(views[1],/國際 主讓 6.5｜已過盤｜大小 216.5/);
-  assert.match(views[3],/讓分過盤率／大分開出率（本季）[\s\S]*累積中/);
+  assert.match(views[3],/讓分過盤率／大分開出率（本季）[\s\S]*國際[\s\S]*17勝6負1走 74%[\s\S]*9勝14負 39%/);
+  assert.match(views[3],/運彩（參考）[\s\S]*累積中/);
   assert.match(views[0],/運彩編號 309/);
   assert.match(views[5],/盤口對照[\s\S]*運彩 #1014 主受讓 1｜大小 3.5｜不讓分 主 4.70 客 1.30（開盤 主 4.75 客 1.30）/);
   assert.match(views[5],/國際 主受讓 1.25（開盤 1）｜大小 3.5（開盤 3）｜不讓分 主 4.90 客 1.35 和 3.60/);
