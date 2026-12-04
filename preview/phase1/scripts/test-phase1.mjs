@@ -280,6 +280,56 @@ test('備援也失敗仍生成完整輸出，時間戳變更不改寫，跨日�
   }
 });
 
+test('足球進行中及完賽的 summary 各節寫入每日資料，來源失敗保留上次結果', async () => {
+  const summary = JSON.parse(await readFile(new URL('./fixtures/espn-summary-soccer-final-401878749.json',import.meta.url),'utf8'));
+  const [final] = summary.header.competitions;
+  const id = summary.header.id;
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-football-halves-'));
+  const daily = join(dataDir,'daily','2026-12-04.json');
+  const todayFile = join(dataDir,'today.json');
+  const periods = snapshot => snapshot.leagues.find(league => league.id === soccer.id).games.find(game => game.id === id).periodScores;
+  const expected = {firstHalf:[1,0],secondHalf:[0,1],extraTime:null,shootout:null};
+  let phase = 'live', summaryRequests = 0;
+  const fetcher = async url => {
+    const competition = structuredClone(final);
+    if (phase === 'live') {
+      competition.status = {period:1,type:{name:'STATUS_FIRST_HALF', state:'in'}};
+      competition.competitors.find(team => team.homeAway === 'home').score = '0';
+      for (const team of competition.competitors) team.linescores = team.linescores.slice(0,1);
+    }
+    if (url.endsWith('/eng.1/scoreboard?dates=20261203')) {
+      for (const team of competition.competitors) team.team.displayName = team.homeAway === 'home' ? 'Tottenham Hotspur' : 'Fulham';
+      return Response.json({events:[{id,date:'2026-12-03T20:00Z',competitions:[{
+        ...competition, competitors:competition.competitors.map(team => ({...team, linescores:null}))
+      }]}]});
+    }
+    if (url.includes('/scoreboard?')) return Response.json({events:[]});
+    if (url.endsWith('/eng.1/summary?event=' + id)) {
+      summaryRequests++;
+      if (phase !== 'offline') return Response.json({header:{id,competitions:[competition]}});
+    }
+    return new Response(null,{status:503});
+  };
+  const run = now => build({dataDir,fetcher,interval:0,now:new Date(now)});
+  try {
+    await run('2026-12-03T20:30:00Z');
+    assert.deepEqual(periods(JSON.parse(await readFile(daily,'utf8'))),{...expected,secondHalf:null});
+    assert.equal(summaryRequests,1);
+    phase = 'final';
+    await run('2026-12-03T22:00:00Z');
+    assert.deepEqual(periods(JSON.parse(await readFile(todayFile,'utf8'))),expected);
+    assert.equal(await readFile(todayFile,'utf8'),await readFile(daily,'utf8'));
+    assert.equal(summaryRequests,2,'完賽統計與各節共用同一次單場請求');
+    phase = 'offline';
+    await rm(todayFile);
+    await run('2026-12-03T23:00:00Z');
+    assert.deepEqual(periods(JSON.parse(await readFile(todayFile,'utf8'))),expected);
+    await verify(dataDir);
+  } finally {
+    await rm(dataDir,{recursive:true,force:true});
+  }
+});
+
 test('NBA 依前一台灣日出賽判斷背靠背，已完場僅補目前戰績', async () => {
   const dataDir = await mkdtemp(join(tmpdir(),'phase1-nba-'));
   try {

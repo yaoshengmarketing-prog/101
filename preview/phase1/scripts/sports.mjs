@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import live from '../assets/live.js';
 import { LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team-names.mjs';
 import { hongKongNames } from './football-names.mjs';
@@ -123,6 +124,17 @@ function officialLineup(starters, formations, includeFormations) {
 }
 
 export function espnSummary(json, game, kind, { includeFormations = false } = {}) {
+  if (kind === 'periodScores') {
+    const competition = live.summaryCompetition(json, game.espnId);
+    const state = live.statusOf(competition.status?.type);
+    if (!['live','final'].includes(game.status) || state !== game.status ||
+        !['away','home'].every((side, i) => competition.competitors?.some(row =>
+          row.homeAway === side && String(row.team?.id) === game[side].id &&
+          (game.score?.[i] == null || number(row.score) === game.score[i])))) return null;
+    const scores = Object.fromEntries(Object.entries(live.footballLineScores(competition))
+      .map(([period,pair]) => [period,pair?.every(value => value != null) ? pair : null]));
+    return Object.values(scores).some(Boolean) ? scores : null;
+  }
   const header = json?.header?.competitions?.[0];
   if (String(json?.header?.id) !== game.espnId) throw new Error('ESPN 單場 ID 不符');
   const sides = [game.away, game.home];

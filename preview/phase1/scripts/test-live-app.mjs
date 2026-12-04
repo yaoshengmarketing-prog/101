@@ -178,3 +178,44 @@ test('足球半場表由同一份賽程資料畫到列表與釘選，監看只�
   assert.match(monitor,/高雲地利.*>2<\/b>/s);
   assert.doesNotMatch(monitor,/<table|上半/);
 });
+
+test('足球列表與抽屜共用 summary、進球紀錄或靜態半場比分', async () => {
+  const fulham = await fixture('espn-summary-soccer-final-401878749.json');
+  const stored = {firstHalf:[1,0],secondHalf:[0,1],extraTime:null,shootout:null};
+  for (const scenario of ['summary','details','缺資料','靜態']) {
+    const app = page();
+    const current = {
+      ...game, id:fulham.header.id, espnId:fulham.header.id, status:'final', score:[1,1],
+      away:{id:'370',name:'富勒姆'}, home:{id:'367',name:'托特納姆熱刺'},
+      ...(scenario === '靜態' ? {periodScores:stored} : {})
+    };
+    const summary = structuredClone(fulham);
+    const board = structuredClone(fulham.header.competitions[0]);
+    for (const team of board.competitors) team.linescores = null;
+    if (scenario !== 'summary') for (const team of summary.header.competitions[0].competitors) team.linescores = null;
+    if (['summary','details'].includes(scenario)) board.details = [
+      // 與 summary 的上下半相反，可確認 summary 優先。
+      {scoringPlay:true,clock:{displayValue:"45'+2'"},team:{id:'367'}},
+      {scoringPlay:true,clock:{displayValue:"60'"},team:{id:'370'}}
+    ];
+    const data = snapshot('2026-12-04',[current]);
+    const [league] = data.leagues;
+    app.setData(data);
+    const requests = [];
+    app.request(address => {
+      requests.push(address);
+      if (address.includes('/summary?')) return summary;
+      if (scenario === '靜態') throw new Error('賽程暫時無法取得');
+      return {events:[{id:current.id,competitions:[board]}]};
+    });
+    await app.liveTick(true,true);
+    assert.deepEqual(requests,scenario === '靜態' ? [url] : [url,url.replace('scoreboard?dates=20261201',`summary?event=${current.id}`)],scenario);
+    const expected = scenario === 'details' ? [['0','1'],['1','0']]
+      : scenario === '缺資料' ? [['–','–'],['–','–']] : [['1','0'],['0','1']];
+    const resolved = app.findGame(current.id).game;
+    for (const html of [app.tileHtml(resolved,league,'list'), app.peekHtml(resolved,league)]) {
+      const cells = [...html.matchAll(/class="gd-total"[^>]*>1<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td>/g)];
+      assert.deepEqual(cells.map(match => match.slice(1)),expected,scenario);
+    }
+  }
+});

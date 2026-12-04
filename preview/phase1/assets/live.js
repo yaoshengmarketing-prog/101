@@ -1,5 +1,5 @@
 /* 即時比分：只做資料判斷，不碰網頁。由 app.js 呼叫，scripts/test-live.mjs 也會單獨測試。
-   資料直接由訪客的瀏覽器向 ESPN 公開賽程取得，不經過本站伺服器，不需要金鑰。 */
+   資料直接由訪客的瀏覽器向 ESPN 公開賽程與足球單場資料取得。 */
 (() => {
   'use strict';
 
@@ -11,10 +11,111 @@
   const interval = 15000;          // 每 15 秒一次
   const leadTime = 15 * 60000;     // 開賽前 15 分鐘開始查
   const staleAfter = 6 * 3600000;  // 開賽超過 6 小時還沒有結果的場次不再追
-  const allowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(?:basketball\/nba|soccer\/(?:eng|esp|ita|ger|fra)\.1)\/scoreboard\?dates=\d{8}$/;
+  const scoreboardAllowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(?:basketball\/nba|soccer\/(?:eng|esp|ita|ger|fra)\.1)\/scoreboard\?dates=\d{8}$/;
+  const summaryAllowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/soccer\/(?:eng|esp|ita|ger|fra)\.1\/summary\?event=\d+$/;
+  const allowed = url => scoreboardAllowed.test(url) || summaryAllowed.test(url);
   const order = { scheduled:0, unknown:0, live:1, final:2, postponed:2, cancelled:2 };
 
   const finite = value => value !== '' && value != null && Number.isFinite(Number(value));
+  const number = value => finite(value) ? Number(value) : null;
+  const sides = ['away','home'];
+  const footballPeriods = ['firstHalf','secondHalf','extraTime','shootout'];
+
+  function summaryUrl(game, league) {
+    const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league?.id}/summary?event=${game?.espnId}`;
+    return allowed(url) ? url : null;
+  }
+
+  function summaryCompetition(json, id) {
+    const header = json?.header;
+    if (!header || String(header.id) !== String(id) || !header.competitions?.[0]) throw new Error('ESPN 單場 ID 或賽事資料不符');
+    return header.competitions[0];
+  }
+
+  function lineScores(lines) {
+    const periods = [];
+    (lines ?? []).forEach((line, index) => {
+      const period = number(line?.period);
+      periods[Number.isInteger(period) && period > 0 ? period - 1 : index] = number(line?.displayValue) ?? number(line?.value);
+    });
+    return periods;
+  }
+
+  const scorePair = values => values.some(value => value != null) ? values : null;
+  const isFirstHalf = status => !/HALFTIME/i.test(status?.type?.name ?? '') &&
+    (Number(status?.period) === 1 || /FIRST_HALF/i.test(status?.type?.name ?? ''));
+  const inShootout = status => Number(status?.period) === 5 ||
+    /SHOOTOUT|_PEN(?:ALTIES)?(?:_|$)/i.test(status?.type?.name ?? '');
+
+  function footballLineScores(competition) {
+    const teams = sides.map(side => competition?.competitors?.find(team => team.homeAway === side));
+    const lines = teams.map(team => lineScores(team?.linescores));
+    const isLive = competition?.status?.type?.state === 'in';
+    const kicks = lines.map((row,i) => number(teams[i]?.shootoutScore) ?? row[4] ?? null);
+    const shootoutPlayed = inShootout(competition?.status) || kicks.some(score => score > 0) ||
+      lines.some(row => row[4] != null);
+    return {
+      firstHalf:scorePair(lines.map(row => row[0] ?? null)),
+      secondHalf:isLive && isFirstHalf(competition.status) ? null : scorePair(lines.map(row => row[1] ?? null)),
+      extraTime:scorePair(lines.map(row => {
+        const extra = row.slice(2,4).filter(value => value != null);
+        return extra.length ? extra.reduce((sum,value) => sum + value,0) : null;
+      })),
+      shootout:shootoutPlayed ? scorePair(kicks) : null
+    };
+  }
+
+  // ESPN 的 team 可能是烏龍球球員所屬隊，球員的 team 欄位可辨認已記在受益隊的事件。
+  function scoringSide(item, ids) {
+    const side = ids.indexOf(String(item.team?.id));
+    if (side < 0 || !item.ownGoal) return side;
+    const athleteTeam = item.athletesInvolved?.[0]?.team?.id;
+    return athleteTeam == null || String(athleteTeam) === ids[side] ? 1 - side : side;
+  }
+
+  const isShootout = item => item.shootout || Number(item.period?.number ?? item.period) === 5 ||
+    /shootout/i.test([item.type?.type,item.type?.text].join(' '));
+
+  function footballDetailScores(competition) {
+    const teams = sides.map(side => competition.competitors?.find(team => team.homeAway === side));
+    const ids = teams.map(team => String(team?.team?.id));
+    const goals = (competition.details ?? []).filter(item => item.scoringPlay && !isShootout(item));
+    const minutes = [[],[]];
+    for (const goal of goals) {
+      const side = scoringSide(goal,ids);
+      if (side < 0) return null;
+      // 45'+ 與 90'+ 取補時前的分鐘。沒有顯示分鐘時才使用秒數。
+      const display = String(goal.clock?.displayValue ?? '').match(/^\s*(\d+)\s*(?=['′’+]|$)/);
+      const seconds = number(goal.clock?.value);
+      const minute = display ? Number(display[1]) : seconds == null ? null : Math.ceil(seconds / 60);
+      const period = Number(goal.period?.number ?? goal.period);
+      minutes[side].push([minute, period === 3 || period === 4 || minute > 90]);
+    }
+    const status = competition.status;
+    const name = status?.type?.name ?? '';
+    const extra = /EXTRA|_AET(?:_|$)/i.test(name) || [3,4].includes(Number(status?.period)) ||
+      minutes.some(list => list.some(([,extraTime]) => extraTime));
+    const complete = minutes.map((list,i) => goals.length > 0 && list.length === number(teams[i]?.score) &&
+      list.every(([minute,extraTime]) => minute > 0 || extraTime));
+    const count = predicate => scorePair(minutes.map((list,i) =>
+      complete[i] ? list.filter(([minute,extraTime]) => predicate(minute,extraTime)).length : null));
+    const kicks = (competition.details ?? []).filter(isShootout);
+    const shootout = scorePair(ids.map(id => {
+      const attempts = kicks.filter(item => String(item.team?.id) === id);
+      return attempts.length ? attempts.filter(item => item.scoringPlay).length : null;
+    }));
+    return {
+      firstHalf:count((minute,extraTime) => !extraTime && minute <= 45),
+      secondHalf:status?.type?.state === 'in' && isFirstHalf(status) ? null : count((minute,extraTime) => !extraTime && minute > 45),
+      extraTime:extra ? count((minute,extraTime) => extraTime) : null,
+      shootout
+    };
+  }
+
+  function mergeFootballScores(primary, fallback) {
+    return Object.fromEntries(footballPeriods.map(period => [period,scorePair([0,1].map(i =>
+      primary?.[period]?.[i] ?? fallback?.[period]?.[i] ?? null))]));
+  }
 
   function statusOf(type) {
     if (!type) return 'unknown';
@@ -42,7 +143,7 @@
   // 卡片需要的原始欄位（各節比分、球隊數據、足球進球與牌、最新一球）：只留用得到的，其餘丟掉以省記憶體。
   const wanted = new Set(['fieldGoalsMade','fieldGoalsAttempted','threePointFieldGoalsMade','threePointFieldGoalsAttempted','freeThrowsMade','freeThrowsAttempted',
     'rebounds','assists','possessionPct','totalShots','shotsOnTarget','wonCorners','foulsCommitted']);
-  function sourceOf(competition, event) {
+  function sourceOf(competition, event, sport) {
     return {
       status:competition?.status ?? event.status ?? null,
       competitors:(competition?.competitors ?? []).map(team => ({
@@ -52,8 +153,10 @@
         team:{ id:team.team?.id, abbreviation:team.team?.abbreviation }
       })),
       situation:competition?.situation?.lastPlay ? { lastPlay:competition.situation.lastPlay } : null,
-      details:(competition?.details ?? []).map(item => ({ clock:item.clock, team:item.team, scoringPlay:item.scoringPlay, redCard:item.redCard, yellowCard:item.yellowCard,
-        penaltyKick:item.penaltyKick, ownGoal:item.ownGoal, shootout:item.shootout, athletesInvolved:(item.athletesInvolved ?? []).slice(0,1).map(athlete => ({ displayName:athlete.displayName })) }))
+      details:(competition?.details ?? []).map(item => ({ clock:item.clock, team:item.team, period:item.period, scoringPlay:item.scoringPlay, redCard:item.redCard, yellowCard:item.yellowCard,
+        penaltyKick:item.penaltyKick, ownGoal:item.ownGoal, shootout:sport === 'football' ? isShootout(item) : item.shootout,
+        athletesInvolved:(item.athletesInvolved ?? []).slice(0,1)
+          .map(athlete => ({ displayName:athlete.displayName, team:athlete.team })) }))
     };
   }
 
@@ -73,7 +176,7 @@
         score: ['live','final'].includes(status) && scores.every(value => value !== null) ? scores : null,
         detail: status === 'live' ? detail(sport, competition?.status ?? event.status) : '',
         teams: sides.map(side => ({ id:String(side.team.id), abbreviation:side.team.abbreviation ?? null })),
-        source: sourceOf(competition, event)
+        source: sourceOf(competition, event, sport)
       });
     }
     return events;
@@ -198,7 +301,7 @@
 
   // 這場比賽現在需要即時查嗎？進行中，或 15 分鐘內開打（含已過開賽時間但靜態資料還沒更新）。
   function due(game, now) {
-    if (!game.espnId || !allowed.test(game.provenance?.url ?? '')) return false;
+    if (!game.espnId || !scoreboardAllowed.test(game.provenance?.url ?? '')) return false;
     const age = now - startTime(game);
     if (!Number.isFinite(age) || age > staleAfter) return false;
     return game.status === 'live' || game.status === 'scheduled' && age >= -leadTime;
@@ -212,9 +315,11 @@
   // 第一次載入需要補各節比分的場次：進行中或已結束、尚未取得賽程資料者；回傳要查的網址（去重）。
   function snapshotTargets(games, have) {
     return [...new Set(games.filter(game => game.espnId && (game.status === 'live' || game.status === 'final') && !have?.has(game.id) &&
-      allowed.test(game.provenance?.url ?? '')).map(game => game.provenance.url))];
+      scoreboardAllowed.test(game.provenance?.url ?? '')).map(game => game.provenance.url))];
   }
 
-  const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards };
-  if (typeof globalThis !== 'undefined') globalThis.Phase1Live = api;
+  const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards,
+    allowed, summaryUrl, summaryCompetition, lineScores, footballLineScores, footballDetailScores, mergeFootballScores, scoringSide, isFirstHalf };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else globalThis.Phase1Live = api;
 })();
