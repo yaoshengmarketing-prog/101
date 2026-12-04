@@ -824,16 +824,13 @@
       "item": "fra.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2036/markets/straight",
-      "status": "failed",
-      "httpStatus": 401,
-      "error": "HTTP 401",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1301,
       "attempts": [
         {
-          "httpStatus": 401
-        },
-        {
-          "httpStatus": 401
+          "httpStatus": 200
         }
       ]
     },
