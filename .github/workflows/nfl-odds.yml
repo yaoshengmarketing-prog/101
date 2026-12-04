@@ -1,10 +1,8 @@
 name: nfl-odds
 
 on:
+  # 已關閉每日 GitHub 備援排程。抓取改由共用電腦定時執行；此處保留手動跑。
   workflow_dispatch:
-  schedule:
-    # 台北 22:17。Cloudflare 的三個固定時刻為主要觸發。
-    - cron: '17 14 * * *'
 
 permissions:
   contents: write

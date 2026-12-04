@@ -21,11 +21,7 @@
 
 ## NFL 排程
 
-Worker 以現有三條 cron 涵蓋的台北 10:00、16:00、22:00，向 `main` 派送 `nfl-odds.yml`。GitHub 每天台北 22:17 提供備援。
-
-1. 站主核准合併後，先在 GitHub Actions 手動執行 `nfl-odds`，核對資料與狀態。
-2. 記下 Cloudflare `live-data-trigger` 目前使用的版本 ID，再部署這次更新的 Worker 程式。沿用現有三條 cron、`GH_TOKEN` 與 `DB` 綁定。若需單檔，依上方既有的 `esbuild` 指令打包。
-3. 到下一個 NFL 時刻，在 GitHub Actions 核對 `workflow_dispatch` 的結果。需要回滾時，將 Worker 切回第 2 步記下的版本。
+Worker 不再叫醒 `nfl-odds.yml`。GitHub 的每日備援排程也已關閉，但保留手動 `workflow_dispatch`。NFL 盤口改由共用電腦定時抓取並推回 `main`。NBA 圖卡叫醒與既有三條 cron 不變。需要回滾這次「關掉 NFL 叫醒」時，將 Worker 切回第 14 版 `13885499-af20-4551-8a08-32e46d5104f2`。
 
 ## 2026-12-01 加派預覽頁資料
 

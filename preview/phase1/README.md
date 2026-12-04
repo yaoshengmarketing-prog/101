@@ -72,11 +72,9 @@ GitHub Actions 可以手動執行。開始與發布時間會受 GitHub 排隊影
 node preview/phase1/scripts/nfl-odds.mjs --out /tmp/nfl-odds-trial
 ```
 
-### 核准後啟用 NFL 排程
+### NFL 排程
 
-1. 核對本機試跑和 PR 後，由站主核准合併。`nfl-odds.yml` 在預設分支生效後會有台北 22:17 的每日 GitHub 備援排程。可先在 GitHub Actions 手動執行 `nfl-odds`，查看日誌及 NFL 的歷史與狀態檔。相同內容會跳過提交。
-2. 手動執行確認後再更新 Worker 程式。Worker 會用既有的 cron 在台北 10:00、16:00、22:00 派送至 `main`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
-3. 核對下一個台北時刻的 GitHub Actions 執行記錄及 `data/nfl-odds-status.json`。需要回滾 Worker 時，在 Cloudflare Deployments 切回更新前的版本。需要暫停 GitHub 備援時，在 Actions 停用 `nfl-odds`。
+GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤口改由共用電腦定時抓取並推回 `main`。需要時仍可在 GitHub Actions 手動執行 `nfl-odds`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
 
 ## 即時比分（訪客瀏覽器自己更新）
 

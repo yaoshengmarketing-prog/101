@@ -56,7 +56,7 @@ test('既有兩條 cron 繼續派預覽，NBA 圖卡從台灣 11:45 開始且不
   for (const [cron, time, expected] of [
     [baseballCron, '11:30', [previewUrl, baseballUrl]],
     [baseballCron, '11:45', [previewUrl, cardUrl, baseballUrl]],
-    [footballExtraCron, '16:00', [previewUrl, nflUrl]],
+    [footballExtraCron, '16:00', [previewUrl]],
   ]) {
     await fire(cron, time, sportsEnv);
     assert.deepEqual(calls.filter(call => call.method === 'POST').map(call => call.url).sort(), expected.sort(), time);
@@ -67,7 +67,7 @@ test('既有兩條 cron 繼續派預覽，NBA 圖卡從台灣 11:45 開始且不
   }
 });
 
-test('三條既有 cron 的全天 96 拍只在台北 10:00、16:00、22:00 派 NFL', async t => {
+test('三條既有 cron 的全天 96 拍不再派 NFL', async t => {
   const calls = stubFetch(t, url => url.startsWith('https://site.api.espn.com/')
     ? Response.json({ events: [] }) : new Response(null, { status: 204 }));
   const nflTimes = [];
@@ -77,12 +77,11 @@ test('三條既有 cron 的全天 96 拍只在台北 10:00、16:00、22:00 派 N
       const time = `${String(hour).padStart(2, '0')}:${minute}`;
       await fire(cron, time, sportsEnv);
       for (const call of calls.splice(0).filter(call => call.url === nflUrl)) {
-        assert.deepEqual(call, { url: nflUrl, method: 'POST', body: { ref: 'main' } });
         nflTimes.push(time);
       }
     }
   }
-  assert.deepEqual(nflTimes, ['10:00', '16:00', '22:00']);
+  assert.deepEqual(nflTimes, []);
 });
 
 test('NBA 派送的 HTTP 錯誤、例外和缺密鑰只寫 console', async t => {

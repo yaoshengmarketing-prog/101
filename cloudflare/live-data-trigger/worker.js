@@ -26,10 +26,6 @@ const WORKFLOW_WAKES = [
     through: "15:45",
     inputsByTime: { "15:45": { fallback: "true" } },
   },
-  {
-    workflow: "nfl-odds.yml",
-    times: ["10:00", "16:00", "22:00"],
-  },
 ];
 const FOOTBALL_WF = "football-data.yml", FOOTBALL_API = "https://site.api.espn.com/apis/site/v2/sports/soccer";
 const footballDay = ms => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
