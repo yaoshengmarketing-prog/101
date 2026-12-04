@@ -616,7 +616,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1360,
+      "count": 1358,
       "attempts": [
         {
           "httpStatus": 200
@@ -630,7 +630,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 479,
+      "count": 478,
       "attempts": [
         {
           "httpStatus": 200
@@ -1262,7 +1262,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1312,
+      "count": 1310,
       "attempts": [
         {
           "httpStatus": 200
@@ -1276,7 +1276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 433,
+      "count": 431,
       "attempts": [
         {
           "httpStatus": 200
@@ -1529,7 +1529,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1463,
+      "count": 1481,
       "attempts": [
         {
           "httpStatus": 200
@@ -1543,7 +1543,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 491,
+      "count": 492,
       "attempts": [
         {
           "httpStatus": 200
@@ -1717,16 +1717,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1793,7 +1790,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 5,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1807,7 +1804,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 143,
+      "count": 144,
       "attempts": [
         {
           "httpStatus": 200
@@ -1821,7 +1818,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 6,
+      "count": 80,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.taiwan.401909450",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-05/jbot-nba-2026-12-05-312",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.taiwan.401909451",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-05/jbot-nba-2026-12-05-315",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -1902,6 +1927,20 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "odds.taiwan.list.basketball",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events?sport=basketball&pastOffset=0&offset=20",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
