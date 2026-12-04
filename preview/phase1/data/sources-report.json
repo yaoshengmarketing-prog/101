@@ -896,7 +896,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1428,
+      "count": 1383,
       "attempts": [
         {
           "httpStatus": 200
@@ -910,7 +910,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 497,
+      "count": 480,
       "attempts": [
         {
           "httpStatus": 200
@@ -1345,7 +1345,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1282,
+      "count": 1278,
       "attempts": [
         {
           "httpStatus": 200
@@ -1359,7 +1359,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 424,
+      "count": 410,
       "attempts": [
         {
           "httpStatus": 200
@@ -1822,7 +1822,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1331,
+      "count": 1322,
       "attempts": [
         {
           "httpStatus": 200
@@ -1836,7 +1836,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 468,
+      "count": 466,
       "attempts": [
         {
           "httpStatus": 200
@@ -2215,7 +2215,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1461,
+      "count": 1460,
       "attempts": [
         {
           "httpStatus": 200
@@ -2229,7 +2229,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 490,
+      "count": 489,
       "attempts": [
         {
           "httpStatus": 200
@@ -2403,13 +2403,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2462,7 +2465,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
