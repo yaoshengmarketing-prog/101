@@ -225,12 +225,13 @@ test('首頁、進行中篩選、積分榜、快速查看與圖卡省略來源�
     internationalOpen:{spread:1,total:3}};
   const views = context.render(snapshot,game,leagues.nba,football,leagues['esp.1']);
   for (const html of views) assert.doesNotMatch(html,/資料來源|ESPN|FotMob|football-data|平博|Pinnacle|運彩戰情室|DraftKings|更新於|資料時間|每 30 秒/);
-  assert.match(views[0],/運彩 活塞 -8.5 目前過盤<\/span>/);
+  assert.match(views[0],/<th scope="row">運彩<\/th><td><span class="market-value"><span class=\"market-team\">活塞<\/span> <b>-8\.5<\/b><\/span> <span class="market-result">目前過盤<\/span><\/td>/);
   assert.match(views[3],/運彩 活塞 -8.5 目前過盤｜不讓分 主 1.26 客 2.60/);
-  assert.match(views[1],/國際 活塞 -6.5 目前過盤｜大小 216.5｜目前 230 分/);
+  assert.match(views[1],/<th scope="row">國際<\/th><td><span class="market-value"><span class=\"market-team\">活塞<\/span> <b>-6\.5<\/b><\/span> <span class="market-result">目前過盤<\/span><\/td><td class="market-total"><span class="market-value"><b>216\.5<\/b><\/span> <span class="market-result">目前 230 分<\/span><\/td>/);
   assert.match(views[3],/讓分過盤率／大分開出率（本季）[\s\S]*國際[\s\S]*17勝6負1走 74%[\s\S]*9勝14負 39%/);
   assert.match(views[3],/運彩（參考）[\s\S]*累積中/);
   assert.match(views[0],/運彩編號 309/);
+  assert.match(views[4],/<span class="status status-scheduled">未開賽<\/span>/);
   assert.match(views[5],/盤口對照[\s\S]*運彩 #1014 皇家社會 \+1｜大小 3.5｜不讓分 主 4.70 客 1.30（開盤 主 4.75 客 1.30）/);
   assert.match(views[5],/國際 皇家社會 \+1.25（開盤 \+1）｜大小 3.5（開盤 3）｜不讓分 主 4.90 客 1.35 和 3.60/);
 });

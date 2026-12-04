@@ -34,7 +34,7 @@
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
   const signedLine = value => value === 0 ? '0' : (value > 0 ? '+' : '') + String(value);
-  function marketLines(game, { football = false, opening = false, compact = false, names } = {}) {
+  function marketDetails(game, { football = false, opening = false, compact = false, names } = {}) {
     const score = game?.score;
     const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
@@ -43,7 +43,7 @@
     return ['taiwan','international'].map(key => {
       const market = game?.odds?.[key];
       const total = number(market?.total), spread = number(market?.spread);
-      const open = opening ? market?.open ?? (key === 'international' ? game.internationalOpen : null) : null;
+      const open = opening ? market?.open ?? (key === 'international' ? game?.internationalOpen : null) : null;
       // 開盤與最新相同就不重複寫。
       const openingLine = (field, format = value => value) =>
         number(open?.[field]) === null || number(open[field]) === number(market?.[field]) ? '' : `（開盤 ${format(open[field])}）`;
@@ -52,37 +52,46 @@
       const moneyline = compact ? '' : money(market?.moneyline);
       const openMoney = money(open?.moneyline) === moneyline ? '' : money(open?.moneyline);
       if (total === null && spread === null && !moneyline) return null;
-      const parts = [];
+      const row = { spread:null, total:null, moneyline:moneyline ? moneyline + (openMoney ? '（開盤 ' + openMoney + '）' : '') : '' };
       if (spread !== null) {
         // 國際格式：寫出隊名與該隊盤口，例如「快艇 +4.5 目前過盤」「黃蜂 +12.5 過盤」。不寫 50%。
-        // 運彩四分之一盤（只在足球）仍用「贏半／輸半」。走盤不指定隊名。
-        if (!started) {
-          parts.push((spread === 0 ? `${homeName} 平手盤` : `${homeName} ${signedLine(spread)}`) + openingLine('spread', signedLine));
-        } else {
+        row.spread = { team:homeName, line:spread === 0 && !started ? '平手盤' : signedLine(spread),
+          opening:openingLine('spread', signedLine), result:'', push:false };
+        if (started) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
           const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
-          const live = game.status === 'live';
-          if (result === 'push') parts.push(live ? '目前走盤' : '走盤');
-          else {
-            const homeCovers = result === 'win' || result === 'halfWin';
-            const verb = (result === 'halfWin' || result === 'halfLoss') ? (live ? '目前贏半' : '贏半') : (live ? '目前過盤' : '過盤');
-            parts.push(`${homeCovers ? homeName : awayName} ${signedLine(homeCovers ? spread : -spread)} ${verb}` + openingLine('spread', signedLine));
+          const prefix = game.status === 'live' ? '目前' : '';
+          row.spread.push = result === 'push';
+          row.spread.result = prefix + (result === 'push' ? '走盤' : ['halfWin','halfLoss'].includes(result) ? '贏半' : '過盤');
+          if (['loss','halfLoss'].includes(result)) {
+            row.spread.team = awayName;
+            row.spread.line = signedLine(-spread);
           }
         }
       }
       if (total !== null) {
-        // 進行中寫目前總分（「大小 220.5｜目前 123 分」）；完賽改開大／開小，打平寫「走」。不用「距門檻」。
-        const text = `大小 ${total}` + openingLine('total');
-        if (!started) parts.push(text);
-        else if (game.status === 'final') {
+        row.total = { line:String(total), opening:openingLine('total'), result:'' };
+        if (started) {
           const points = Number(score[0]) + Number(score[1]);
-          parts.push(`${text}｜${points > total ? '開大' : points < total ? '開小' : '走'}`);
-        } else {
-          const points = Number(score[0]) + Number(score[1]);
-          parts.push(`${text}｜目前 ${points} ${football ? '球' : '分'}`);
+          row.total.result = game.status === 'live' ? `目前 ${points} ${football ? '球' : '分'}`
+            : points > total ? '開大' : points < total ? '開小' : '走';
         }
       }
-      if (moneyline) parts.push(`不讓分 ${moneyline}${openMoney ? '（開盤 ' + openMoney + '）' : ''}`);
+      return row;
+    });
+  }
+
+  function marketLines(game, options) {
+    return marketDetails(game,options).map(row => {
+      if (!row) return null;
+      const {spread,total,moneyline} = row;
+      const parts = [];
+      if (spread) {
+        const result = spread.result ? ' ' + spread.result : '';
+        parts.push(spread.push ? spread.result : `${spread.team} ${spread.line}${result}${spread.opening}`);
+      }
+      if (total) parts.push(`大小 ${total.line}${total.opening}`, ...(total.result ? [total.result] : []));
+      if (moneyline) parts.push(`不讓分 ${moneyline}`);
       return parts.join('｜');
     });
   }
@@ -94,7 +103,7 @@
     return ['運彩' + code + ' ' + (rows[0] ?? '尚無資料'),'國際 ' + (rows[1] ?? '尚無資料')];
   }
 
-  const format = { injurySummary, oddsSummary, marketLines, lineProgress, asianOutcome };
+  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();

@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -16,8 +15,8 @@ const game = (id,status,time,away,home,fields = {}) => ({
 const live = game('101','live','09:00','騎士','公牛',{
   espnId:'101', provenance:{url:espnUrl}, score:[106,90],
   odds:{taiwan:{code:'325',spread:3.5,total:235.5},international:{spread:4,total:235.5}},
-  pregame:{sides:[{injuries:{value:[{name:'Evan Mobley',status:'缺陣'},{name:'Nae’Qwan Tomlin',status:'缺陣'}]}},
-    {injuries:{value:[{name:'Caleb Wilson',status:'缺陣'}]}}]}
+  pregame:{sides:[{record:{value:[12,4]},injuries:{value:[{name:'Evan Mobley',status:'缺陣'},{name:'Nae’Qwan Tomlin',status:'缺陣'}]}},
+    {record:{value:[9,7]},injuries:{value:[{name:'Caleb Wilson',status:'缺陣'}]}}]}
 });
 const upcoming = game('102','scheduled','11:00','爵士','拓荒者',{
   odds:{international:{spread:-10.5,total:226.5}}
@@ -29,7 +28,9 @@ const football = game('201','final','04:00','富勒姆','托特納姆熱刺',{
 const shootout = game('202','final','05:00','門興格拉德巴赫','拜仁慕尼黑',{
   score:[2,2], periodScores:{firstHalf:[1,0],secondHalf:[0,1],extraTime:[1,1],shootout:[5,4]}
 });
-const nextFootball = game('203','scheduled','20:30','利物浦','切爾西');
+const nextFootball = game('203','scheduled','20:30','利物浦','切爾西',{
+  pregame:{football:{sides:[{injuries:[{name:'客隊球員',status:'停賽'}]},{injuries:[]}]}}
+});
 const snapshot = {schema:1,date,tomorrow:'2026-12-05',leagues:[
   {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},games:[live,upcoming,postponed]},
   {id:'eng.1',sport:'football',name:'英超',schedule:{status:'ok'},games:[football,shootout,nextFootball]}
@@ -38,11 +39,13 @@ const files = ['index.html',...['home.css','live.js','detail.js','format.js','ap
 const assets = new Map(await Promise.all(files.map(async file => [file,await readFile(new URL(`../${file}`,import.meta.url),'utf8')])));
 const scripts = ['live.js','detail.js','format.js','app.js'];
 
-function renderList(width) {
+function renderMarkup(width, render = 'renderView();', clock = now) {
+  const main = {};
   const view = {};
   const context = vm.createContext({
-    document:{currentScript:null,querySelector:() => null,getElementById:id => id === 'view' ? view : null},
+    document:{currentScript:null,querySelector:() => null,querySelectorAll:() => [],getElementById:id => ({main,view})[id]},
     location:{href:'https://phase1.test/'}, URL, URLSearchParams, localStorage:{getItem:() => null},
+    Date:class extends Date { static now() { return clock; } },
     matchMedia:query => ({matches:query === '(min-width:1024px)' && width >= 1024})
   });
   for (const file of scripts.slice(0,-1)) vm.runInContext(assets.get(`assets/${file}`),context);
@@ -50,34 +53,66 @@ function renderList(width) {
   const bootstrap = app.lastIndexOf('\n  applyTheme();');
   assert.ok(bootstrap > 0);
   context.snapshot = snapshot;
-  vm.runInContext(app.slice(0,bootstrap) + '\n data = snapshot; renderView(); })();',context);
-  return view.innerHTML;
+  vm.runInContext(app.slice(0,bootstrap) + `\n data = snapshot; ${render} })();`,context);
+  return main.innerHTML ?? view.innerHTML;
 }
 
-const fingerprint = html => createHash('sha256').update(html).digest('hex');
+const rowIn = (html, id) => html.match(new RegExp(`data-game="${id}"[^>]*>([\\s\\S]*?)</article>`))[1];
+const marketHeaders = /<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/;
 
-test('390px、599px 與桌面切換點以下維持 main 的賽程標記及文字', () => {
-  // main 3b62182cf 對相同賽程資料產生的完整列表 HTML。
-  const baseline = '133a43b05bc60642a688d150d5b691edb0a8ad04b13aa08d1da39b1656f568d7';
-  for (const width of [390,599,1023]) assert.equal(fingerprint(renderList(width)),baseline,`${width}px`);
+test('390px、599px、1023px 方格有兩盤與對齊的讓分、大小欄，保留傷兵和足球節表隊名', () => {
+  for (const width of [390,599,1023]) {
+    const html = renderMarkup(width);
+    const upcomingRow = rowIn(html,upcoming.id);
+    assert.match(upcomingRow,marketHeaders);
+    assert.match(upcomingRow,/<th scope="row">運彩<\/th><td><span class="market-empty">尚無資料<\/span><\/td>/);
+    assert.match(upcomingRow,/<th scope="row">國際<\/th><td>.*<span class=\"market-team\">拓荒者<\/span> <b>-10\.5<\/b>.*<\/td><td class="market-total"><span class="market-value"><b>226\.5<\/b><\/span><\/td>/);
+    assert.match(upcomingRow,/<svg aria-hidden="true"/);
+    assert.match(rowIn(html,live.id),/<p class="gt-inj">缺陣 客 2・主 1<\/p>/);
+    assert.match(rowIn(html,nextFootball.id),/<p class="gt-inj">缺陣 客 1・主 0<\/p>/);
+    assert.match(rowIn(html,football.id),/<th scope="row">富勒姆<\/th>/);
+    assert.match(rowIn(html,football.id),/<td class="market-total">.*<b>2\.5<\/b>.*class="market-result">開小<\/span><\/td>/);
+    assert.doesNotMatch(html,/gt-desktop/);
+  }
+  const pinned = renderMarkup(390,`state.view = 'board'; picks.set('102',{day:data.date}); renderView();`);
+  assert.match(rowIn(pinned,upcoming.id),marketHeaders);
+});
+
+test('抽屜標題列有釘選與關閉，對戰區分別顯示客主與戰績', () => {
+  const html = renderMarkup(390,'get("view").innerHTML = peekHtml(data.leagues[0].games[0],data.leagues[0]);');
+  const [head, body] = html.split('<div class="pk-body gd"');
+  assert.match(head,/class="pk-head"[\s\S]*class="pk-pin"[^>]*aria-label="釘選到我的看板" aria-pressed="false"[\s\S]*class="pk-close"/);
+  assert.doesNotMatch(body,/class="pk-pin"/);
+  assert.match(body,/<span class="gd-ha">客<\/span>\s*<div class="gd-name">騎士<\/div><small class="gd-rec">12勝4敗<\/small>/);
+  assert.match(body,/<span class="gd-ha">主<\/span>\s*<div class="gd-name">公牛<\/div><small class="gd-rec">9勝7敗<\/small>/);
+});
+
+test('首頁有更新異常或暫停公告時，更新時間仍留在標題區', () => {
+  for (const [time,notice] of [['11:00','資料更新異常'],['12:30','例行暫停更新時段']]) {
+    const html = renderMarkup(390,`update = {lastSuccessAt: '2026-12-04T08:00:00+08:00'}; renderHome();`,
+      Date.parse(`${date}T${time}:00+08:00`));
+    assert.match(html,/<div class="head head-list"><div id="fresh-line"><p class="fresh">12\/04 08:00 更新<\/p><\/div>/);
+    assert.match(html,new RegExp(`<div class="update-notices">[^]*${notice}[^]*<h1>今日賽程與比分<\\/h1>`));
+  }
 });
 
 test('桌面從 1024px 起使用五欄，分節、缺盤、傷兵沿用既有資料', () => {
-  const html = renderList(1024);
-  const row = id => html.match(new RegExp(`data-game="${id}"[^>]*>([\\s\\S]*?)</article>`))[1];
+  const html = renderMarkup(1024);
+  const row = id => rowIn(html,id);
   for (const game of [live,upcoming,postponed,football,shootout,nextFootball]) {
     assert.deepEqual([...row(game.id).matchAll(/class="scoreboard-(status|teams|periods|markets|actions)"/g)].map(match => match[1]),
       ['status','teams','periods','markets','actions']);
   }
-  const headers = id => [...row(id).matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(match => match[1]);
+  const headers = id => [...row(id).split('class="scoreboard-markets"')[0].matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(match => match[1]);
   assert.deepEqual(headers(upcoming.id),['第一節','第二節','第三節','第四節','OT']);
   assert.deepEqual(headers(football.id),['上半','下半']);
   assert.deepEqual(headers(shootout.id),['上半','下半','延長','點球']);
   assert.equal([...row(upcoming.id).matchAll(/<td>–<\/td>/g)].length,10);
-  assert.match(row(upcoming.id),/<span>運彩<\/span><span>–<\/span>/);
-  assert.match(row(upcoming.id),/<span>國際<\/span><span>拓荒者 -10\.5｜大小 226\.5<\/span>/);
-  assert.match(row(football.id),/<span>國際<\/span><span>–<\/span>/);
-  assert.equal([...row(postponed.id).matchAll(/<span>–<\/span>/g)].length,2);
+  assert.match(row(upcoming.id),marketHeaders);
+  assert.match(row(upcoming.id),/<th scope="row">運彩<\/th><td><span class="market-empty">–<\/span><\/td>/);
+  assert.match(row(upcoming.id),/<th scope="row">國際<\/th><td>.*<span class=\"market-team\">拓荒者<\/span> <b>-10\.5<\/b>.*<\/td><td class="market-total"><span class="market-value"><b>226\.5<\/b><\/span><\/td>/);
+  assert.match(row(football.id),/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span><\/td>/);
+  assert.equal([...row(postponed.id).matchAll(/<span class="market-empty">–<\/span>/g)].length,4);
   assert.match(row(live.id),/缺陣 客 2・主 1.*Evan Mobley 缺陣.*Caleb Wilson 缺陣/);
   assert.doesNotMatch(row(football.id),/scoreboard-injuries/);
   assert.doesNotMatch(html,/尚無資料/);
@@ -108,6 +143,7 @@ async function openPage(browser, width) {
     }
     if (address.hostname === 'phase1.test') {
       if (file === 'data/today.json') return route.fulfill({json:snapshot});
+      if (file === 'data/status.json') return route.fulfill({json:{date,lastSuccessAt:new Date(now).toISOString()}});
       if (assets.has(file)) {
         const contentType = file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'text/html';
         return route.fulfill({body:assets.get(file),contentType:`${contentType}; charset=utf-8`});
@@ -165,9 +201,19 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.equal(await style(liveRow.locator('[data-score-side=away]'),'fontSize'),'32px');
     assert.equal(await style(page.locator('[data-game="201"] [data-score-side=away]'),'fontSize'),'28px');
     assert.equal(await style(liveRow.locator('td').first(),'fontSize'),'16px');
-    assert.equal(await style(liveRow.locator('.scoreboard-market').first(),'fontSize'),'15px');
+    assert.equal(await style(liveRow.locator('.market-result').first(),'display'),'inline-block');
     assert.equal(await style(liveRow.locator('.scoreboard-injuries'),'fontSize'),'14px');
     assert.equal(await style(liveRow.locator('.scoreboard-injuries'),'webkitLineClamp'),'2');
+    const inset = locator => locator.evaluate(table => {
+      const {left,right} = table.getBoundingClientRect();
+      const parent = table.parentElement;
+      const {paddingLeft,borderLeftWidth} = getComputedStyle(parent);
+      const column = parent.getBoundingClientRect();
+      return [left-column.left-parseFloat(paddingLeft)-parseFloat(borderLeftWidth),column.right-right];
+    });
+    assert.equal((await inset(liveRow.locator('.scoreboard-periods table')))[0],0);
+    const [left,right] = await inset(page.locator('[data-game="201"] .scoreboard-periods table'));
+    assert.ok(Math.abs(left-right) <= 1);
   });
 
   await t.test('整列開抽屜，釘選只更新看板，編號搜尋定位到賽事', async () => {
@@ -206,10 +252,13 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.equal(requests(),2);
     assert.equal(await node.evaluate(element => element.isConnected && element.textContent === '108'),true);
     assert.equal(await pin.evaluate(element => document.activeElement === element),true);
-    assert.match(await row.locator('.scoreboard-markets').innerText(),/目前 198 分/);
+    assert.match(await row.locator('.market-total').allTextContents().then(values => values.join(' ')),/目前 198 分/);
+    assert.match(await score.getAttribute('class'),/\bhit(?:-soft)?\b/);
+    await livePage.clock.runFor(900);
+    assert.doesNotMatch(await score.getAttribute('class') ?? '',/\bhit(?:-soft)?\b/);
   });
 
-  await t.test('390px 與 599px 仍用 main 的手機尺寸與盤口文字', async () => {
+  await t.test('390px 與 599px 的未開賽方格維持雙欄，足球完賽卡保留整排與隊名', async () => {
     for (const width of [390,599]) {
       await page.setViewportSize({width,height:900});
       await page.locator('.gt-list').first().waitFor();
@@ -224,7 +273,45 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       assert.equal(second.x,first.x+first.width+8);
       const expectedFont = Math.max(14,(first.width-18)*0.066);
       assert.ok(Math.abs(parseFloat(first.font)-expectedFont) < 0.02);
-      assert.match(await cards.first().innerText(),/運彩 尚無資料/);
+      const markets = cards.first().getByRole('table',{name:'盤口'});
+      assert.equal(await markets.getByRole('columnheader',{name:'大小'}).count(),1);
+      assert.equal(await markets.getByRole('row').filter({hasText:'運彩'}).getByRole('cell',{name:'尚無資料'}).count(),1);
+      const total = markets.getByRole('row').filter({hasText:'國際'}).getByRole('cell',{name:'226.5'});
+      assert.equal(await total.evaluate(cell => cell.cellIndex),2);
+      assert.equal(await page.locator('[data-game="101"] .gt-inj').isVisible(),true);
+      const finalCard = page.locator('[data-game="201"]');
+      assert.equal((await finalCard.boundingBox()).width,width-24);
+      assert.equal(await finalCard.locator('.gd-table').getByRole('rowheader',{name:'富勒姆'}).isVisible(),true);
     }
+  });
+
+  await t.test('390px 抽屜日期維持一行，釘選可切換，更新時間與標題並排', async () => {
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.gt-list').first().waitFor();
+    const heading = page.locator('.head h1');
+    const stamp = page.locator('#fresh-line');
+    assert.match(await stamp.innerText(),/12\/04 10:01 更新/);
+    const [headingBox,stampBox] = await Promise.all([heading.boundingBox(),stamp.boundingBox()]);
+    assert.ok(Math.abs(headingBox.y - stampBox.y) < headingBox.height);
+    assert.ok(stampBox.x > headingBox.x);
+    const controls = page.locator('.head :is(.f,.find input,.find button,.daily-card-entry)');
+    assert.ok((await controls.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height))).every(height => height >= 36));
+
+    await page.locator('.gt-list[data-game="202"] .gt-hit').click({position:{x:20,y:40}});
+    const head = page.locator('#peek .pk-head');
+    assert.equal(await head.locator('h2').evaluate(h2 => h2.scrollWidth <= h2.clientWidth && h2.offsetHeight <= 22),true);
+    const name = page.locator('#peek .gd-away .gd-name');
+    assert.equal(await name.textContent(),'門興格拉德巴赫');
+    assert.equal(await name.evaluate(node => getComputedStyle(node).whiteSpace === 'normal' && node.scrollWidth <= node.clientWidth),true);
+    assert.equal(await head.locator('.pk-pin-full').isHidden(),true);
+    assert.equal(await page.locator('#peek .pk-body .pk-pin').count(),0);
+    await page.keyboard.press('Escape');
+    await page.locator('.gt-list[data-game="203"] .gt-hit').click({position:{x:20,y:40}});
+    const pin = head.getByRole('button',{name:'釘選到我的看板'});
+    await pin.click();
+    assert.equal(await pin.getAttribute('aria-pressed'),'true');
+    assert.equal(await pin.evaluate(node => node === document.activeElement),true);
+    await pin.click();
+    assert.equal(await pin.getAttribute('aria-pressed'),'false');
   });
 });

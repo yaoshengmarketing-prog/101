@@ -166,10 +166,15 @@ test('比分變動偵測：只標出變動的那一隊；第一次取得或資�
 });
 
 test('比分變動動畫：只在 CSS 動畫與靜態亮底兩處定義，亮暗模式都有底色與文字色', async () => {
-  const css = await readFile(new URL('../assets/home.css', import.meta.url),'utf8');
-  assert.match(css,/\.hit\{[^}]*animation:hit-fade 2s/);
+  const [css,site,app] = await Promise.all(['home.css','site.css','app.js'].map(file => readFile(new URL('../assets/' + file, import.meta.url),'utf8')));
+  for (const [source,name] of [[css,'hit-fade'],[css,'soft'],[css,'tile-strong'],[site,'score-flash']]) {
+    const duration = Number(source.match(new RegExp(`animation:\\s*${name} ([\\d.]+)s`))?.[1]);
+    assert.ok(duration > 0 && duration < 1,name);
+  }
+  assert.doesNotMatch(css,/\.gt-football\.strong[^}]*animation-duration/);
+  assert.match(app,/setTimeout\(\(\) => node.classList.remove\(className\),900\)/);
   assert.match(css,/@keyframes hit-fade/);
-  assert.match(css,/prefers-reduced-motion:reduce\)\{\.hit\{animation:none\}\}/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{\.hit\{animation:none;background:var\(--hit-bg\)/);
   assert.match(css,/:root\[data-theme=dark\]\{--hit-bg:/);
 });
 
