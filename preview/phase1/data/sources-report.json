@@ -1720,13 +1720,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1793,7 +1796,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 477,
+      "count": 435,
       "attempts": [
         {
           "httpStatus": 200
@@ -1808,20 +1811,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 140,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910086",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-04/jbot-nba-2026-12-04-317",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
