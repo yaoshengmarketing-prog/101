@@ -8,6 +8,7 @@
   const params = new URLSearchParams(location.search);
   const get = id => document.getElementById(id);
   const dark = matchMedia('(prefers-color-scheme: dark)');
+  const desktop = matchMedia('(min-width:1024px)');
   const time = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Taipei', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
   const weekday = new Intl.DateTimeFormat('zh-Hant-TW', { timeZone:'UTC', weekday:'narrow' });
   const statuses = { live:'進行中', scheduled:'未開打', final:'已結束', postponed:'延期', cancelled:'取消', unknown:'尚未取得' };
@@ -40,19 +41,21 @@
   const hm = date => time.format(new Date(date));
   const monthDay = date => date.slice(5).replace('-', '/');
   const shortDate = date => `${monthDay(date)}（${weekday.format(new Date(date + 'T00:00:00Z'))}）`;
-  const teamLabel = team => esc(!team?.unmapped && /\p{Script=Han}/u.test(team?.name ?? '') ? team.name : '隊名尚未對照');
+  const teamName = team => !team?.unmapped && /\p{Script=Han}/u.test(team?.name ?? '') ? team.name : '隊名尚未對照';
+  const teamLabel = team => esc(teamName(team));
   function matchupName(team, football, tag) {
     const label = teamLabel(team);
     const [, name, alias] = football ? label.match(/^(.+?)（([^（）]+)）$/) ?? [] : [];
     return `<${tag} class="team-name">${name ?? label}</${tag}>${alias ? `<small class="team-alias">（${alias}）</small>` : ''}`;
   }
   // 首頁隊名：足球「台灣名（香港名）」依設定只顯示其中一個。
-  function shownName(team) {
-    const label = teamLabel(team);
+  function displayName(team) {
+    const label = teamName(team);
     const [, name, alias] = label.match(/^(.+?)（([^（）]+)）$/) ?? [];
     if (!name) return label;
     return readSetting('names') === 'hk' ? alias : name;
   }
+  const shownName = team => esc(displayName(team));
 
   const kickoff = game => hm(game.start);
   const when = game => shortDate(localDay(game.start)) + ' ' + kickoff(game);
@@ -478,6 +481,50 @@
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
   };
 
+  function scoreboardInjuries(game, football) {
+    const sides = [0,1].map(i => (football ? game.pregame?.football?.sides?.[i]?.injuries
+      : game.pregame?.sides?.[i]?.injuries?.value) ?? []);
+    const out = football
+      ? sides.some(list => list.length) && sides.map(list => list.filter(row => ['缺陣','停賽'].includes(row.status)).length)
+      : fmt()?.injurySummary(game)?.out;
+    if (!out) return '';
+    const names = sides.flatMap((list,i) => list.length ? [`${i ? '主' : '客'}：${list.map(row =>
+      [row.name,row.status].filter(Boolean).map(esc).join(' ')).join('、')}`] : []);
+    return `<p class="scoreboard-injuries"><b>缺陣 客 ${out[0]}・主 ${out[1]}</b>${names.length ? '　' + names.join('　') : ''}</p>`;
+  }
+
+  function scoreboardMarkets(game, football, names) {
+    const options = {football,names};
+    const markets = fmt().marketLines(game,{...options,compact:true});
+    const full = markets.includes(null) ? fmt().marketLines(game,options) : markets;
+    return ['運彩','國際'].map((label,i) => {
+      const line = esc(markets[i] ?? full[i] ?? '–').replace(/ (目前過盤|目前贏半|過盤|贏半)(?=｜|$)/, ' <b>$1</b>');
+      return `<div class="scoreboard-market"><span>${label}</span><span>${line}</span></div>`;
+    }).join('');
+  }
+
+  function desktopRow(game, league) {
+    const sport = sportOf(league);
+    const model = cardModel(game,league);
+    const teams = [game.away,game.home].map(displayName);
+    const names = teams.map(esc);
+    const {headers,cells} = detailApi.periods(model);
+    const id = esc(game.id);
+    const picked = picks.has(game.id);
+    const label = game.status === 'scheduled' ? rowStatus.scheduled : statuses[game.status];
+    return `<article class="gt gt-desktop gt-${sport}" data-game="${id}" data-status="${game.status}" data-variant="desktop">
+      <div class="scoreboard-status"><b>${esc(leagueLabel(league))}</b><span class="scoreboard-state">${label ?? ''}</span><time datetime="${esc(game.start)}">${kickoff(game)}</time></div>
+      <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? '–')}</b></div>`).join('')}</div>
+      <div class="scoreboard-periods"><table aria-label="各節比分"><thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+        <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="scoreboard-markets">${scoreboardMarkets(game,sport === 'football',teams)}${scoreboardInjuries(game,sport === 'football')}</div>
+      <div class="scoreboard-actions">${oddsCode(game)}
+        <button type="button" class="gt-hit" data-peek="${id}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></button>
+        <button type="button" class="gt-pin" data-pick="${id}" data-variant="desktop" aria-pressed="${picked}">${pinText(picked)}</button>
+      </div>
+    </article>`;
+  }
+
   // 小方塊（列表與看板釘選區）：大比分、狀態，進行中與已結束時在卡片上畫各節橫表；更完整的數據仍在點開的抽屜。
   // variant：'list' 賽程比分、'focus' 看板釘選區。籃球與足球的版型不同。
   function tileHtml(game, league, variant) {
@@ -581,9 +628,10 @@
     const scheduleGap = shown.some(league => scheduleFor(league).status !== 'ok');
     const empty = state.liveOnly ? '現在沒有進行中的比賽。'
       : scheduleGap ? `部分賽程${missing}` : state.day === 'today' && !all.length ? '今天沒有比賽。' : '這一天沒有比賽。';
+    const render = desktop.matches ? desktopRow : (game,league) => tileHtml(game,league,'list');
     const sections = Object.entries(groupNames).map(([group,label]) => {
       const items = cards.filter(({game}) => groupOf(game) === group).sort((a,b) => startOrder(a.game,b.game));
-      return items.length ? `<section class="gsec" data-group="${group}"><h2>${label}<small>${items.length} 場</small></h2><div class="tiles">${items.map(({game,league}) => tileHtml(game,league,'list')).join('')}</div></section>` : '';
+      return items.length ? `<section class="gsec" data-group="${group}"><h2>${label}<small>${items.length} 場</small></h2><div class="tiles">${items.map(({game,league}) => render(game,league)).join('')}</div></section>` : '';
     }).join('');
     const idle = leagues.filter(league => !league.matches.length);
     return `${sections || `<p class="empty">${empty}${state.day === 'today' && !state.liveOnly && !all.length ? ' <button type="button" class="link" data-day="tomorrow">看明天 ›</button>' : ''}</p>`}
@@ -756,6 +804,7 @@
     loadPicks();
     prunePicks();
     renderHome();
+    desktop.addEventListener('change',() => { if (state.view === 'list') renderView(); });
     document.addEventListener('toggle', event => {
       const node = event.target;
       if (node?.dataset?.disclosure) detailPreferences.set(node.dataset.disclosure,node.open);
@@ -882,10 +931,22 @@
     const found = findGame(id);
     if (!found) return;
     document.querySelectorAll(`.gt[data-game="${CSS.escape(id)}"],.gm[data-game="${CSS.escape(id)}"]`).forEach(node => {
-      const html = node.dataset.variant === 'monitor' ? monitorTile(found) : tileHtml(found.game,found.league,node.dataset.variant);
+      const {variant} = node.dataset;
+      const html = variant === 'monitor' ? monitorTile(found) : variant === 'desktop'
+        ? desktopRow(found.game,found.league) : tileHtml(found.game,found.league,variant);
       const holder = document.createElement('div');
       holder.innerHTML = html.trim();
-      node.replaceWith(holder.firstElementChild);
+      const next = holder.firstElementChild;
+      if (variant !== 'desktop') { node.replaceWith(next); return; }
+      const scores = next.querySelectorAll('[data-score-side]');
+      node.querySelectorAll('[data-score-side]').forEach((score,i) => {
+        if (score.textContent !== scores[i].textContent) score.textContent = scores[i].textContent;
+      });
+      for (const selector of ['.scoreboard-periods','.scoreboard-markets']) {
+        const current = node.querySelector(selector);
+        const updated = next.querySelector(selector);
+        if (!current.isEqualNode(updated)) current.replaceWith(updated);
+      }
     });
     if (peekId === id) refreshPeek();
   }
