@@ -6,7 +6,7 @@
 
 第三條 cron `*/15 4-7 * * *` 補台灣 12:00–15:45。這段是預覽頁例行暫停時段，因此預覽仍只在兩條原有 cron 派送。第三條也不會啟動棒球或足球的檢查及派送。11:45 在原 cron 內，會同時派送預覽頁與圖卡。
 
-要叫醒其他 workflow，可在 `worker.js` 的 `WORKFLOW_WAKES` 加一筆。`workflow` 填檔名，`from` 和 `through` 填同一天的台灣時間（`HH:mm`，含首尾），可選的 `inputsByTime` 用 `HH:mm` 指定該拍的輸入。時段需落在 Worker 已設定的 cron 之內。每筆派送各自用 `ctx.waitUntil` 送一次 GitHub POST，錯誤只寫 console。
+要叫醒其他 workflow，可在 `worker.js` 的 `WORKFLOW_WAKES` 加一筆。`workflow` 填檔名，`from` 和 `through` 填同一天的台灣時間（`HH:mm`，含首尾）。固定時刻可改用 `times` 陣列。可選的 `inputsByTime` 用 `HH:mm` 指定該拍的輸入。時段與時刻都需落在 Worker 已設定的 cron 之內。每筆派送各自用 `ctx.waitUntil` 送一次 GitHub POST，錯誤只寫 console。
 
 這項變更沿用現有方案、密鑰與綁定。部署後本 repo 使用 3 條 cron，免費方案上限為每帳號 5 條。新增派送只送一個 POST，等待 GitHub 回應的時間不計入免費方案每次 cron 的 10 毫秒 CPU 上限。[Cloudflare Workers 限制](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)
 
@@ -18,6 +18,14 @@
 2. 在 **編輯代碼**部署新版 `worker.js`，保留既有 `football-leagues.mjs` 匯入。若儀表板使用單檔程式，可在 repo 根目錄先用 `npx esbuild cloudflare/live-data-trigger/worker.js --bundle --format=esm --outfile=/tmp/live-data-trigger.js` 打包，再貼上產生的檔案。程式部署後，到 **設定 → 觸發事件 → Cron** 加上 `*/15 4-7 * * *`，保留兩條原 cron、`GH_TOKEN` 和 `DB`。
 3. 回讀確認部署版本、三條 cron、`GH_TOKEN` 和 `DB`。cron 傳播最多需 15 分鐘。下一次圖卡時段可在 GitHub Actions 確認 `workflow_dispatch`，並核對中午原本暫停的預覽頁派送。[Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
 4. 回滾時先移除 `*/15 4-7 * * *`，等變更傳播後，再到 **Deployments** 以原版本 ID 執行 **Rollback**，確認回到兩條原 cron。這個順序可避免舊程式在中午派送預覽頁。[Cloudflare 版本回滾](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/#via-the-cloudflare-dashboard)
+
+## NFL 排程
+
+Worker 以現有三條 cron 涵蓋的台北 10:00、16:00、22:00，向 `main` 派送 `nfl-odds.yml`。GitHub 每天台北 22:17 提供備援。
+
+1. 站主核准合併後，先在 GitHub Actions 手動執行 `nfl-odds`，核對資料與狀態。
+2. 記下 Cloudflare `live-data-trigger` 目前使用的版本 ID，再部署這次更新的 Worker 程式。沿用現有三條 cron、`GH_TOKEN` 與 `DB` 綁定。若需單檔，依上方既有的 `esbuild` 指令打包。
+3. 到下一個 NFL 時刻，在 GitHub Actions 核對 `workflow_dispatch` 的結果。需要回滾時，將 Worker 切回第 2 步記下的版本。
 
 ## 2026-12-01 加派預覽頁資料
 

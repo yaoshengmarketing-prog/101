@@ -1,0 +1,83 @@
+name: nfl-odds
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 台北 22:17。Cloudflare 的三個固定時刻為主要觸發。
+    - cron: '17 14 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nfl-odds-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 離線測試
+        run: node --test preview/phase1/scripts/test-nfl-odds.mjs
+      - name: 抓取並保存 NFL 盤口
+        timeout-minutes: 40
+        env:
+          TARGET_REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          SECONDS=0
+          shopt -s nullglob
+          status_file=preview/phase1/data/nfl-odds-status.json
+          paths=(
+            ':(glob)preview/phase1/data/odds-history/nfl-[0-9][0-9][0-9][0-9].json'
+            "$status_file"
+          )
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          collect() {
+            node preview/phase1/scripts/nfl-odds.mjs
+            git add -- "$status_file" preview/phase1/data/odds-history/nfl-[0-9][0-9][0-9][0-9].json
+            if ! git diff --cached --quiet; then
+              git commit -m '更新 NFL 運彩盤口與抓取狀態' -m 'Refs #143'
+            fi
+          }
+
+          base=$(git rev-parse HEAD)
+          collect
+          for attempt in 1 2 3 4; do
+            if [[ "$(git rev-parse HEAD)" == "$base" ]]; then exit 0; fi
+            if git push origin "HEAD:$TARGET_REF"; then exit 0; fi
+            if [[ "$attempt" == 4 ]]; then break; fi
+
+            sleep "$((attempt * 2))"
+            git fetch origin "$TARGET_REF"
+            latest=$(git rev-parse FETCH_HEAD)
+            if git merge-base --is-ancestor HEAD "$latest"; then exit 0; fi
+            git merge-base --is-ancestor "$base" "$latest"
+            if [[ "$latest" == "$base" ]]; then continue; fi
+
+            if git diff --quiet "$base" "$latest" -- "${paths[@]}"; then
+              git rebase "$latest"
+            else
+              # 重抓最多 30 分鐘。替最後的提交與推送保留至少 1 分鐘。
+              if (( SECONDS >= 9 * 60 )); then
+                echo '遠端 NFL 資料已有更新，剩餘時間不足以重抓。' >&2
+                exit 1
+              fi
+              # 同一份 NFL 資料有更新時，從遠端最新版重抓，沿用已保存的開盤。
+              git reset --keep "$latest"
+              collect
+            fi
+            base="$latest"
+          done
+          exit 1

@@ -26,6 +26,10 @@ const WORKFLOW_WAKES = [
     through: "15:45",
     inputsByTime: { "15:45": { fallback: "true" } },
   },
+  {
+    workflow: "nfl-odds.yml",
+    times: ["10:00", "16:00", "22:00"],
+  },
 ];
 const FOOTBALL_WF = "football-data.yml", FOOTBALL_API = "https://site.api.espn.com/apis/site/v2/sports/soccer";
 const footballDay = ms => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
@@ -204,8 +208,8 @@ export default {
     if (isOriginalCron) ctx.waitUntil(dispatchPreview(env));
 
     const taiwanTime = new Date(event.scheduledTime + TAIWAN_OFFSET_MS).toISOString().slice(11, 16);
-    for (const { workflow, from, through, inputsByTime } of WORKFLOW_WAKES) {
-      if (from <= taiwanTime && taiwanTime <= through) {
+    for (const { workflow, from, through, times, inputsByTime } of WORKFLOW_WAKES) {
+      if (times ? times.includes(taiwanTime) : from <= taiwanTime && taiwanTime <= through) {
         ctx.waitUntil(dispatchWorkflow(env, { workflow, inputs: inputsByTime?.[taiwanTime] }));
       }
     }
