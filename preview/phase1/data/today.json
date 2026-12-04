@@ -153,8 +153,8 @@
               },
               "total": 227,
               "totalPrice": {
-                "over": 2.02,
-                "under": 1.88
+                "over": 1.99,
+                "under": 1.9
               },
               "source": "pinnacle"
             }
@@ -191,7 +191,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                   }
                 }
               },
@@ -227,7 +227,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                   }
                 }
               }
@@ -369,18 +369,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.74,
+                "home": 3.77,
                 "away": 1.32
               },
               "spread": 8.5,
               "spreadPrice": {
-                "home": 2.01,
-                "away": 1.9
+                "home": 2.02,
+                "away": 1.89
               },
               "total": 225,
               "totalPrice": {
-                "over": 1.97,
-                "under": 1.91
+                "over": 1.96,
+                "under": 1.93
               },
               "source": "pinnacle"
             }
@@ -413,7 +413,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                   }
                 }
               },
@@ -457,7 +457,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                   }
                 }
               }
@@ -605,7 +605,13 @@
                     "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
                   }
                 },
-                "injuries": null
+                "injuries": {
+                  "value": [],
+                  "provenance": {
+                    "source": "NBA 官方傷兵報告",
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
+                  }
+                }
               },
               {
                 "record": {
@@ -626,7 +632,7 @@
                     },
                     {
                       "name": "Ebuka Okorie",
-                      "status": "缺陣"
+                      "status": "出賽待定"
                     },
                     {
                       "name": "Jalen Duren",
@@ -638,8 +644,8 @@
                     }
                   ],
                   "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+                    "source": "NBA 官方傷兵報告",
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                   }
                 }
               }
@@ -5882,7 +5888,7 @@
         {
           "id": "401882786",
           "start": "2026-12-04T20:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "88",
             "key": "espanyol",
@@ -6402,7 +6408,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 15,
+                "onTarget": 4,
+                "possession": 56
+              },
+              {
+                "shots": 19,
+                "onTarget": 5,
+                "possession": 44
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882786"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               1,
@@ -6410,7 +6433,7 @@
             ],
             "secondHalf": [
               1,
-              0
+              1
             ],
             "extraTime": null,
             "shootout": null
@@ -9363,6 +9386,23 @@
           },
           {
             "team": {
+              "id": "96",
+              "key": "alaves",
+              "abbreviation": "ALA",
+              "name": "阿拉維斯（艾拉維斯）"
+            },
+            "wins": 5,
+            "losses": 5,
+            "rank": 7,
+            "played": 15,
+            "draws": 5,
+            "goalsFor": 22,
+            "goalsAgainst": 21,
+            "difference": 1,
+            "points": 20
+          },
+          {
+            "team": {
               "id": "87",
               "key": "racing santander",
               "abbreviation": "RAC",
@@ -9370,7 +9410,7 @@
             },
             "wins": 6,
             "losses": 6,
-            "rank": 7,
+            "rank": 8,
             "played": 14,
             "draws": 2,
             "goalsFor": 23,
@@ -9387,29 +9427,12 @@
             },
             "wins": 5,
             "losses": 4,
-            "rank": 8,
+            "rank": 9,
             "played": 13,
             "draws": 4,
             "goalsFor": 19,
             "goalsAgainst": 15,
             "difference": 4,
-            "points": 19
-          },
-          {
-            "team": {
-              "id": "96",
-              "key": "alaves",
-              "abbreviation": "ALA",
-              "name": "阿拉維斯（艾拉維斯）"
-            },
-            "wins": 5,
-            "losses": 5,
-            "rank": 9,
-            "played": 14,
-            "draws": 4,
-            "goalsFor": 20,
-            "goalsAgainst": 19,
-            "difference": 1,
             "points": 19
           },
           {
@@ -9439,12 +9462,12 @@
             "wins": 4,
             "losses": 6,
             "rank": 11,
-            "played": 14,
-            "draws": 4,
-            "goalsFor": 14,
-            "goalsAgainst": 14,
+            "played": 15,
+            "draws": 5,
+            "goalsFor": 16,
+            "goalsAgainst": 16,
             "difference": 0,
-            "points": 16
+            "points": 17
           },
           {
             "team": {
@@ -20941,6 +20964,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-03",
+          "taiwanDate": "2026-12-04",
+          "drawAt": null,
+          "numbers": [
+            5,
+            8,
+            20,
+            21,
+            26
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -20972,6 +21013,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-02",
+              "taiwanDate": "2026-12-03",
+              "drawAt": null,
+              "numbers": [
+                3,
+                4,
+                6,
+                13,
+                38
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -21035,6 +21094,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-01",
+              "taiwanDate": "2026-12-02",
+              "drawAt": null,
+              "numbers": [
+                11,
+                16,
+                31,
+                32,
+                35
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -21082,7 +21159,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                 }
               }
             },
@@ -21118,7 +21195,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                 }
               }
             }
@@ -21157,7 +21234,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                 }
               }
             },
@@ -21201,7 +21278,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_00PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                 }
               }
             }
@@ -21227,7 +21304,13 @@
                   "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
                 }
               },
-              "injuries": null
+              "injuries": {
+                "value": [],
+                "provenance": {
+                  "source": "NBA 官方傷兵報告",
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
+                }
+              }
             },
             {
               "record": {
@@ -21248,7 +21331,7 @@
                   },
                   {
                     "name": "Ebuka Okorie",
-                    "status": "缺陣"
+                    "status": "出賽待定"
                   },
                   {
                     "name": "Jalen Duren",
@@ -21260,8 +21343,8 @@
                   }
                 ],
                 "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+                  "source": "NBA 官方傷兵報告",
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_05_15PM.pdf"
                 }
               }
             }
