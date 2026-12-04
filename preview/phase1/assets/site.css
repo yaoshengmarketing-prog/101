@@ -274,6 +274,6 @@ dialog::backdrop { background:#06130dd0 }
 .live-detail { color:var(--live); font:700 var(--small)/1 var(--num); white-space:nowrap }
 .live-note { color:var(--live) }
 .live-note b { font-weight:700 }
-.score-changed { animation:score-flash 1.6s ease-out }
+.score-changed { animation:score-flash .8s ease-out }
 @keyframes score-flash { 0% { background:var(--live-bg); box-shadow:0 0 0 4px var(--live-bg) } 100% { background:transparent; box-shadow:0 0 0 4px transparent } }
 @media (prefers-reduced-motion:reduce) { .score-changed { animation:none } }

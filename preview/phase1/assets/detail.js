@@ -395,14 +395,18 @@
 
   /* 各區塊分開輸出，列表卡片與「我的看板」面板自行組版。
      options：awayHtml／homeHtml 是已經跳脫過的中文隊名；disclosure／eventsDisclosure 是 <details> 的屬性字串（含展開狀態）；
-     records 是兩隊戰績文字（已跳脫，可省略）。 */
+     records 是兩隊戰績文字（已跳脫，可省略），有傳入時會顯示客／主。 */
   function parts(model, options) {
     const names = [options.awayHtml, options.homeHtml];
     const [middleTop, middleBottom] = options.middle ?? middle(model);
     const scheduled = model.state === 'scheduled';
     const score = i => model.teams[i].score == null ? '–' : model.teams[i].score;
     const record = i => options.records?.[i] ? `<small class="gd-rec">${options.records[i]}</small>` : '';
-    const side = i => `<div class="gd-side gd-${sides[i]}"><div class="gd-name">${names[i]}${record(i)}</div>${scheduled ? '' : `<div class="gd-score" data-score-side="${sides[i]}" aria-label="${i ? '主隊' : '客隊'} ${score(i)} 分">${score(i)}</div>`}</div>`;
+    const side = i => `<div class="gd-side gd-${sides[i]}">
+      ${options.records ? `<span class="gd-ha">${i ? '主' : '客'}</span>` : ''}
+      <div class="gd-name">${names[i]}</div>${record(i)}
+      ${scheduled ? '' : `<div class="gd-score" data-score-side="${sides[i]}" aria-label="${i ? '主隊' : '客隊'} ${score(i)} 分">${score(i)}</div>`}
+      </div>`;
     const lead = leader(model, names);
     const nba = model.sport === 'nba';
     return {
