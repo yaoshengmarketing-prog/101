@@ -952,7 +952,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1395,
+      "count": 1396,
       "attempts": [
         {
           "httpStatus": 200
@@ -966,7 +966,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 484,
+      "count": 485,
       "attempts": [
         {
           "httpStatus": 200
@@ -1689,20 +1689,6 @@
       ]
     },
     {
-      "item": "ger.1.football.schedule.132",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/132/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.schedule.133",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/133/schedule?season=2026",
@@ -1748,20 +1734,6 @@
       "item": "ger.1.football.schedule.2950",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/2950/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.schedule.3307",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/3307/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1913,20 +1885,6 @@
       ]
     },
     {
-      "item": "ger.1.football.summary.401884718",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884718",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/54/season/1000001451/expected_goals_conceded_team.json",
@@ -1970,20 +1928,6 @@
       "selectedFor": "ger.1.football.xg.2026"
     },
     {
-      "item": "ger.1.lineup.401884718",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884718",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/markets/straight",
@@ -2012,13 +1956,13 @@
       ]
     },
     {
-      "item": "ger.1.odds.taiwan.401884718",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-05/jbot-ftb-2026-12-05-1056",
+      "item": "ger.1.periodScores.401884718",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884718",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 7,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2627,13 +2571,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
