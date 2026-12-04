@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -56,13 +56,15 @@ const filenames = (date, count) => Array.from({ length: count }, (_, index) =>
 
 export async function saveCard(card, out, { now = new Date(), render = renderPng } = {}) {
   const prior = await optional(() => json(join(out, metaFile)));
-  if (prior?.date === card.date && card.fallback) return false;
   const cutoff = shift(day(now), -29);
   const makeLatest = !prior || prior.date <= card.date;
   const latest = makeLatest ? filenames('latest', card.pages.length) : [];
   const dated = card.date >= cutoff ? filenames(card.date, card.pages.length) : [];
   const files = [...latest, ...dated];
   if (!files.length) return false;
+  // A newer latest batch can leave a complete card only in the dated archive.
+  if (card.fallback && (prior?.date === card.date ||
+      (dated.length && await optional(() => stat(join(out, dated[0])))))) return false;
 
   const digest = createHash('sha256').update(JSON.stringify(card)).digest('hex');
   if ((!makeLatest || prior?.date === card.date) &&

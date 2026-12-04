@@ -18,6 +18,15 @@ const call = (env, path, init = {}) => fetch(API + path, { ...init, signal: Abor
   headers: { authorization: `Bearer ${env.GH_TOKEN}`, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "live-data-trigger" } });
 const errText = e => e?.name === "TimeoutError" ? "逾時（15 秒沒有回應）" : String(e?.message || e).slice(0, 300);
 const BASEBALL_CRON = "*/15 0-3,13-23 * * *", FOOTBALL_EXTRA_CRON = "*/15 8-12 * * *";
+const TAIWAN_OFFSET_MS = 8 * 60 * 60 * 1000;
+const WORKFLOW_WAKES = [
+  {
+    workflow: "nba-post-card.yml",
+    from: "11:45",
+    through: "15:45",
+    inputsByTime: { "15:45": { fallback: "true" } },
+  },
+];
 const FOOTBALL_WF = "football-data.yml", FOOTBALL_API = "https://site.api.espn.com/apis/site/v2/sports/soccer";
 const footballDay = ms => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
 export function footballDue(kickoff, scheduledTime) {
@@ -173,21 +182,35 @@ async function resolve(env) {
   }
 }
 
-// 2026-12-01 加：每個 15 分鐘時點另外派送預覽頁資料 workflow（preview-phase1-data.yml）。
-// 獨立 waitUntil、自己 try/catch，失敗只寫 console，不影響上面棒球／足球派送；不寫 D1、不用新密鑰。
-const PREVIEW_WF = "preview-phase1-data.yml";
-export async function dispatchPreview(env, caller = call) {
+// 預覽頁與定時叫醒的 workflow 各走獨立 waitUntil，失敗只寫 console。
+async function dispatchWorkflow(env, { workflow, inputs, label = workflow }, caller = call) {
   try {
     if (!env.GH_TOKEN) throw new Error("GH_TOKEN 尚未設定");
-    const response = await caller(env, `/repos/${REPO}/actions/workflows/${PREVIEW_WF}/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main" }) });
-    if (!response.ok) console.log(`preview dispatch HTTP ${response.status}：${(await response.text()).slice(0, 200)}`);
+    const response = await caller(env, `/repos/${REPO}/actions/workflows/${workflow}/dispatches`, {
+      method: "POST", body: JSON.stringify({ ref: "main", inputs }),
+    });
+    if (!response.ok) console.log(`${label} dispatch HTTP ${response.status}：${(await response.text()).slice(0, 200)}`);
     return response.status;
-  } catch (e) { console.log("preview dispatch 失敗：" + errText(e)); return null; }
+  } catch (e) { console.log(`${label} dispatch 失敗：` + errText(e)); return null; }
+}
+
+export function dispatchPreview(env, caller = call) {
+  return dispatchWorkflow(env, { workflow: "preview-phase1-data.yml", label: "preview" }, caller);
 }
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(dispatchPreview(env));
+    const isOriginalCron = event.cron === BASEBALL_CRON || event.cron === FOOTBALL_EXTRA_CRON;
+    if (isOriginalCron) ctx.waitUntil(dispatchPreview(env));
+
+    const taiwanTime = new Date(event.scheduledTime + TAIWAN_OFFSET_MS).toISOString().slice(11, 16);
+    for (const { workflow, from, through, inputsByTime } of WORKFLOW_WAKES) {
+      if (from <= taiwanTime && taiwanTime <= through) {
+        ctx.waitUntil(dispatchWorkflow(env, { workflow, inputs: inputsByTime?.[taiwanTime] }));
+      }
+    }
+
+    if (!isOriginalCron) return;
     ctx.waitUntil((async () => {
       if (event.cron === BASEBALL_CRON) {
         try { await resolve(env); } catch (e) { console.log("resolve 失敗：" + errText(e)); } // 原棒球路徑不變
@@ -195,7 +218,7 @@ export default {
         await env.DB.prepare("DELETE FROM triggers WHERE scheduled_at < ?").bind(new Date(Date.now() - 30 * 864e5).toISOString()).run();
       }
       const hour = new Date(event.scheduledTime).getUTCHours();
-      if ((event.cron === BASEBALL_CRON || event.cron === FOOTBALL_EXTRA_CRON) && hour >= 8 && hour <= 22) {
+      if (hour >= 8 && hour <= 22) {
         try { await resolveFootball(env); } catch (e) { console.log("football resolve 失敗：" + errText(e)); }
         try { await checkFootball(env, event.scheduledTime); } catch (e) { console.log("football check 寫錄失敗：" + errText(e)); }
         await env.DB.prepare("DELETE FROM football_triggers WHERE scheduled_at < ?").bind(new Date(Date.now() - 30 * 864e5).toISOString()).run();
