@@ -14,6 +14,7 @@ import { archiveFootballLine, footballCollector, footballSeason } from './footba
 import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates } from './odds.mjs';
+import { verifyNflHistory } from './nfl-odds.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -620,7 +621,12 @@ export async function verify(dataDir = directory) {
     }
   }
   for (const file of (await listFiles(join(dataDir,'odds-history'))).filter(name => name.endsWith('.json'))) {
-    const {league,season,games} = await read(join(dataDir,'odds-history',file));
+    const history = await read(join(dataDir,'odds-history',file));
+    if (/^nfl-\d{4}\.json$/.test(file)) {
+      verifyNflHistory(file, history);
+      continue;
+    }
+    const {league,season,games} = history;
     if (file !== league + '-' + season + '.json' || !leagues.some(row => row.id === league) || !Array.isArray(games) ||
         new Set(games.map(row => row.id)).size !== games.length || games.some(row => !row.id || !row.away || !row.home ||
           row.league !== league || !Number.isFinite(Date.parse(row.start)) || footballSeason(row.start) !== season ||

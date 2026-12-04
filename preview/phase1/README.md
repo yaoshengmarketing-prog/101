@@ -60,6 +60,24 @@ GitHub Actions 可以手動執行。開始與發布時間會受 GitHub 排隊影
 
 本機比對時以 `PHASE1_BASELINE_DIR` 指定抓取前的資料副本，可用 `PHASE1_DATA_DIR` 指定抓取後的目錄。每次請求最多等待 15 秒，HTTP 或連線失敗重試一次。
 
+## NFL 運彩盤口
+
+`nfl-odds` 每次透過系統 `curl` 讀取運彩官網的公開美式足球資料，查台北今天到第 4 天的 NFL 場次，再查各場玩法。每個請求最多 5 次，重試前依序等 2、4、6、8 秒，相鄰請求間隔 1.5 秒。每日清單的 `CONTENT_NOT_FOUND` 視為當天未掛牌，出現 `_TOKEN_` 則將該批標為「未完整」。若單場請求失敗，這一場會使用每日清單的主盤，並保留已存的其他玩法。整批抓不到時僅更新狀態，賽季歷史沿用上一份。
+
+歷史檔 `data/odds-history/nfl-<賽季起始年>.json` 以台北開球日期和運彩編號辨識賽事。隊名使用運彩中文原名。`taiwan.open` 固定保存第一次看到的主盤，`taiwan.close` 留最新主盤，`taiwan.markets` 收錄最近取得的其他玩法與選項賠率。主盤缺項記為 `null`。初始歷史來自 2026-12-04 擷取的真實樣本，12 月 7 日的 802–813 均已保存。806、810 有單場玩法樣本，其餘 10 場先保存每日清單主盤。資料介面 12 場，頁面標題 11 場，810 無全場不讓分。
+
+在可連線的環境用 Node.js 24 和系統 `curl` 試跑。`--out` 指定獨立的資料目錄，其中會寫入 `odds-history/` 與 `nfl-odds-status.json`。`--date` 可指定查詢起日，省略時使用台北今天。終端會列出每個請求的結果、HTTP 狀態、耗時、重試次數與各日場數。狀態檔只保存結果、問題和觀察，供 workflow 判斷內容是否有變。
+
+```sh
+node preview/phase1/scripts/nfl-odds.mjs --out /tmp/nfl-odds-trial
+```
+
+### 核准後啟用 NFL 排程
+
+1. 核對本機試跑和 PR 後，由站主核准合併。`nfl-odds.yml` 在預設分支生效後會有台北 22:17 的每日 GitHub 備援排程。可先在 GitHub Actions 手動執行 `nfl-odds`，查看日誌及 NFL 的歷史與狀態檔。相同內容會跳過提交。
+2. 手動執行確認後再更新 Worker 程式。Worker 會用既有的 cron 在台北 10:00、16:00、22:00 派送至 `main`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
+3. 核對下一個台北時刻的 GitHub Actions 執行記錄及 `data/nfl-odds-status.json`。需要回滾 Worker 時，在 Cloudflare Deployments 切回更新前的版本。需要暫停 GitHub 備援時，在 Actions 停用 `nfl-odds`。
+
 ## 即時比分（訪客瀏覽器自己更新）
 
 賽事卡上的比分、比賽進度（第幾節／幾分鐘）與狀態，由訪客的瀏覽器每 5 秒直接向 ESPN 公開賽程（NBA 與五大聯賽）取得，不經過本站伺服器，也不會觸發 GitHub Actions、不產生提交，不需要金鑰或付費服務。其餘資料仍是上面每 15 分鐘的排程。
