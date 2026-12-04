@@ -1,5 +1,23 @@
 # live-data-trigger（Cloudflare 外部觸發）
 
+## NBA 今晨結果圖卡（#141）
+
+部署後，Worker 以台灣時間每天 11:45–15:45 每 15 分鐘用既有 `GH_TOKEN` 派送 `nba-post-card.yml` 到 `main`。15:45 帶 `fallback: "true"`，有未完賽場次時可產出保底圖。圖卡以 Cloudflare 叫醒為主，GitHub 原排程為備援。手動執行可只填 `date`，`fallback` 預設關閉。
+
+第三條 cron `*/15 4-7 * * *` 補台灣 12:00–15:45。這段是預覽頁例行暫停時段，因此預覽仍只在兩條原有 cron 派送。第三條也不會啟動棒球或足球的檢查及派送。11:45 在原 cron 內，會同時派送預覽頁與圖卡。
+
+要叫醒其他 workflow，可在 `worker.js` 的 `WORKFLOW_WAKES` 加一筆。`workflow` 填檔名，`from` 和 `through` 填同一天的台灣時間（`HH:mm`，含首尾），可選的 `inputsByTime` 用 `HH:mm` 指定該拍的輸入。時段需落在 Worker 已設定的 cron 之內。每筆派送各自用 `ctx.waitUntil` 送一次 GitHub POST，錯誤只寫 console。
+
+這項變更沿用現有方案、密鑰與綁定。部署後本 repo 使用 3 條 cron，免費方案上限為每帳號 5 條。新增派送只送一個 POST，等待 GitHub 回應的時間不計入免費方案每次 cron 的 10 毫秒 CPU 上限。[Cloudflare Workers 限制](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)
+
+### 站主核准後部署與回滾
+
+合併到 `main` 後，先確認 `nba-post-card.yml` 已接受 `fallback`。Worker 需另外在 Cloudflare 儀表板更新。
+
+1. 開啟 **Workers & Pages → live-data-trigger → Deployments**，記下正在使用的版本 ID。
+2. 在 **編輯代碼**部署新版 `worker.js`，保留既有 `football-leagues.mjs` 匯入。若儀表板使用單檔程式，可在 repo 根目錄先用 `npx esbuild cloudflare/live-data-trigger/worker.js --bundle --format=esm --outfile=/tmp/live-data-trigger.js` 打包，再貼上產生的檔案。程式部署後，到 **設定 → 觸發事件 → Cron** 加上 `*/15 4-7 * * *`，保留兩條原 cron、`GH_TOKEN` 和 `DB`。
+3. 回讀確認部署版本、三條 cron、`GH_TOKEN` 和 `DB`。cron 傳播最多需 15 分鐘。下一次圖卡時段可在 GitHub Actions 確認 `workflow_dispatch`，並核對中午原本暫停的預覽頁派送。[Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+4. 回滾時先移除 `*/15 4-7 * * *`，等變更傳播後，再到 **Deployments** 以原版本 ID 執行 **Rollback**，確認回到兩條原 cron。這個順序可避免舊程式在中午派送預覽頁。[Cloudflare 版本回滾](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/#via-the-cloudflare-dashboard)
 
 ## 2026-12-01 加派預覽頁資料
 
@@ -24,7 +42,7 @@
 | 項目 | 內容 |
 |---|---|
 | Worker | `live-data-trigger`（Cloudflare 帳號 Yaosheng.marketing@gmail.com's Account，帳號 ID `73304c8bf136dd0c432ae88c227c7a40`；該帳號是 Workers 付費方案） |
-| 排程 | 原棒球 `*/15 0-3,13-23 * * *`（UTC）不變；新增 `*/15 8-12 * * *` 只補足球早場。足球在 UTC 08:00–22:45 的既有／新增時點檢查賽程。 |
+| 排程（UTC） | 原兩條 `*/15 0-3,13-23 * * *`、`*/15 8-12 * * *` 都派預覽頁。棒球走第一條，足球在 UTC 08:00–22:45 的原有時點檢查。#141 新增 `*/15 4-7 * * *` 補圖卡時段。 |
 | 紀錄 | D1 資料庫 `live-data-trigger-log`，表 `triggers`（`schema.sql`），保留 30 天 |
 | 公開紀錄 | https://live-data-trigger.yaosheng-marketing.workers.dev/log（最近 200 筆，不含密鑰） |
 | 密鑰 | `GH_TOKEN`：站長自建，只存在 Cloudflare Secret |

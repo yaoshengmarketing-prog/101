@@ -10,6 +10,8 @@
 
 [每日圖卡](card/daily-card.html) 固定為 1080×1350。網址可加 `?focus=nba` 或 `?focus=football`，以及 `theme=light` 或 `theme=dark`。今日比賽全數結束後改列明天賽程。每張最多五場，場次多時可用「下一張」或加入 `page=2`。卡上場次數對應該張實際列出的比賽。需要圖片時，用瀏覽器設 1080×1350 視窗尺寸，在圖卡載完後截圖即可。
 
+NBA 今晨結果 PNG 圖卡的排程以 Cloudflare 叫醒為主、GitHub 排程為備援。Worker 部署後，台灣時間 11:45–15:45 每 15 分鐘檢查一次，15:45 可為尚未完賽的場次產出保底圖。手動執行 `nba-post-card` 可只填 `date`（YYYY-MM-DD），需要保底時再填 `fallback` 為 `true`。
+
 > 頁面與圖卡已不再顯示彩球。下方抓取流程仍會抓取彩球結果並寫入 `data/lottery/` 與 `today.json` 的 `lottery` 欄位（未改動），之後可另行移除。
 
 ## 資料從哪裡來

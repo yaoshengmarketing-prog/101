@@ -13,6 +13,11 @@ on:
         description: '台灣日期（YYYY-MM-DD，留空使用今天）'
         type: string
         required: false
+      fallback:
+        description: '允許產出含未完賽場次的保底圖卡（填 true 開啟）'
+        type: string
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -45,7 +50,7 @@ jobs:
       - name: 核對 NBA 比分並產圖
         env:
           TARGET_DATE: ${{ inputs.date }}
-          FALLBACK_ROUND: ${{ github.event.schedule == '45 7 * * *' }}
+          FALLBACK_ROUND: ${{ github.event.schedule == '45 7 * * *' || (github.event_name == 'workflow_dispatch' && inputs.fallback == 'true') }}
         run: |
           args=()
           if [[ -n "$TARGET_DATE" ]]; then args+=(--date "$TARGET_DATE"); fi

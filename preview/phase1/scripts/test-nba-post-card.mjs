@@ -176,6 +176,36 @@ test('a verified score conflict or empty day leaves yesterday’s image in place
   assert.deepEqual(await readdir(out), ['nba-post-latest.png']);
 });
 
+test('a date-only run waits for finals and can replace a fallback card after games finish', async t => {
+  const out = await temp(t);
+  const data = await temp(t);
+  const today = join(data, 'today.json');
+  const fetcher = async () => new Response(null, { status: 503 });
+  const png = pngFixture();
+  const options = { date, data, out, now, fetcher, warn: () => {}, render: async () => png };
+
+  await writeFile(today, JSON.stringify(snapshot([{ ...game, status: 'live' }])));
+  assert.match(await generateCard({ ...options, render: assert.fail }), /尚未完賽/);
+  assert.deepEqual(await readdir(out), []);
+  assert.match(await generateCard({ ...options, fallback: true }), /已產出/);
+  const metaFile = join(out, 'nba-post-latest.json');
+  assert.equal(JSON.parse(await readFile(metaFile, 'utf8')).fallback, true);
+
+  await writeFile(today, JSON.stringify(snapshot([game])));
+  assert.match(await generateCard(options), /已產出/);
+  const meta = JSON.parse(await readFile(metaFile, 'utf8'));
+  assert.equal(meta.fallback, false);
+  const published = await Promise.all(meta.files.map(file => readFile(join(out, file))));
+  const rerun = { ...options, now: new Date(now.getTime() + 60000), render: assert.fail };
+  assert.equal(await generateCard(rerun), '現有圖卡無需更新。');
+
+  await writeFile(today, JSON.stringify(snapshot([{ ...game, status: 'live' }])));
+  assert.match(await generateCard(rerun), /尚未完賽/);
+  assert.equal(await generateCard({ ...rerun, fallback: true }), '現有圖卡無需更新。');
+  assert.deepEqual(JSON.parse(await readFile(metaFile, 'utf8')), meta);
+  assert.deepEqual(await Promise.all(meta.files.map(file => readFile(join(out, file)))), published);
+});
+
 test('ESPN outage logs a warning and retains local statuses for affected dates', async () => {
   const warnings = [];
   const boards = await checkScoreboards(date, () => new Response('', { status: 503 }), message => warnings.push(message));
@@ -230,6 +260,12 @@ test('persists verified pages, skips unchanged reruns, and prunes or replaces ol
   assert.equal(await saveCard(backfill, out, options), true);
   assert.deepEqual(await readFile(join(out, 'nba-post-latest.png')), latest);
   assert.equal(await saveCard(backfill, out, { now, render: assert.fail }), false);
+
+  const archived = join(out, 'nba-post-2026-12-01.png');
+  const archivedPng = await readFile(archived);
+  const backfillFallback = buildCard([{ ...game, status: 'live' }], history, backfill.date, { fallback: true });
+  assert.equal(await saveCard(backfillFallback, out, { now, render: assert.fail }), false);
+  assert.deepEqual(await readFile(archived), archivedPng);
 });
 
 test('a cutoff card is frozen until complete, and a malformed second PNG leaves all existing files alone', async t => {
