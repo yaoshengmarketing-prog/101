@@ -205,7 +205,7 @@
           <div>${matchupName(game.home,game.sport === 'football','span')}<small class="export-side">主</small></div>
           <div class="row-source">${status(game)}</div>
           </article>`).join('') || '<p class="empty">此日賽程尚未列出，請查看首頁賽程狀態。</p>'}</section>
-      <footer><p>本站只整理公開賽事數據，不提供、不媒介任何投注。</p></footer>`;
+      <footer><p>運彩 101 免費整理公開的賽事數據</p></footer>`;
   }
 
   // ---- 首頁 ----
@@ -648,6 +648,9 @@
       </div>
       ${footballActive ? `<div class="sub" role="group" aria-label="足球聯賽">${[['football','全部足球'],...footballIds.map(id => [id,data.leagues.find(league => league.id === id)?.name ?? id])].map(([key,label]) =>
         `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key}">${esc(label)}<small>${count(key)}</small></button>`).join('')}</div>` : ''}
+      <a class="daily-card-entry" href="${esc(get('daily-card-link')?.getAttribute('href') || 'card/daily-card.html')}">
+        <strong>每日圖卡</strong><span>NBA 今晨結果</span>
+      </a>
       </div>`;
     }
     get('main').innerHTML = `${fresh}${head}<div id="view" class="view view-${state.view}"></div>`;

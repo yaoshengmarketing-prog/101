@@ -190,7 +190,7 @@ test('HTML has the design text, no red or provider labels, and scales or splits 
   const html = cardHtml(buildCard([game], history, date), 0, now);
   assert.match(html, /12\/03 15:45 更新/);
   assert.match(html, /12\/03 星期四 · 1 場全部完賽 · 國際盤/);
-  assert.match(html, /本站只整理公開賽事數據，不提供、不媒介任何投注。/);
+  assert.match(html, /<footer>運彩 101 免費整理公開的賽事數據<\/footer>/);
   assert.match(html, /#176649/);
   assert.doesNotMatch(html, /\bred\b|#(?:f00|ff0000)\b|ESPN|Pinnacle|DraftKings|預覽版|運彩盤|QR/i);
   const dense = buildCard(many(16), [], date);

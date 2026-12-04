@@ -11,6 +11,9 @@ for (const [name, path, prefix] of [['根目錄首頁', '../../../index.html', '
     assert.equal(html.match(/data-nav="board"/g)?.length, 2, '主選單與手機選單各一個「我的看板」');
     assert.equal(html.match(/data-nav="standings"/g)?.length, 2);
     assert.match(html, /<aside class="peek" id="peek"[^>]*hidden>/);
+    const cardPath = prefix.replace(/assets\/$/, '') + 'card/daily-card.html';
+    assert.ok(html.includes('<p>運彩 101 免費整理公開的賽事數據</p>'));
+    assert.ok(html.includes(`href="${cardPath}">每日圖卡</a>`));
     for (const script of ['live.js', 'detail.js', 'format.js', 'app.js']) assert.ok(html.includes(prefix + script), script);
     assert.ok(html.indexOf(prefix + 'live.js') < html.indexOf(prefix + 'app.js'));
   });
