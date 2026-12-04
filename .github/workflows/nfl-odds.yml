@@ -29,10 +29,12 @@ jobs:
       - name: 離線測試
         run: node --test preview/phase1/scripts/test-nfl-odds.mjs
       - name: 抓取並保存 NFL 盤口
+        timeout-minutes: 40
         env:
           TARGET_REF: ${{ github.ref }}
         shell: bash
         run: |
+          SECONDS=0
           shopt -s nullglob
           status_file=preview/phase1/data/nfl-odds-status.json
           paths=(
@@ -67,6 +69,11 @@ jobs:
             if git diff --quiet "$base" "$latest" -- "${paths[@]}"; then
               git rebase "$latest"
             else
+              # 重抓最多 30 分鐘。替最後的提交與推送保留至少 1 分鐘。
+              if (( SECONDS >= 9 * 60 )); then
+                echo '遠端 NFL 資料已有更新，剩餘時間不足以重抓。' >&2
+                exit 1
+              fi
               # 同一份 NFL 資料有更新時，從遠端最新版重抓，沿用已保存的開盤。
               git reset --keep "$latest"
               collect

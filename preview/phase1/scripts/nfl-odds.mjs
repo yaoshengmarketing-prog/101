@@ -10,10 +10,16 @@ const origin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const endpoint = `${origin}/services/content/get`;
 const directory = fileURLToPath(new URL('../data/', import.meta.url));
 const curl = promisify(execFile);
+const curlTimeoutMs = 16_000;
+const requestBudgetMs = 30 * 60_000;
+const requestGapMs = 1500;
 const retryDelays = [2000, 4000, 6000, 8000];
+const retryJitterMs = 500;
+const budgetIssue = '已達本次抓取時間上限';
 const dayList = 'eventListBySportTypeDay';
 const nflTournament = '國家美式足球聯盟';
 const sampleNote = '2026-12-07：資料介面 12 場；頁面標題 11 場，810 無全場不讓分';
+const emptyMainOdds = { spread: null, total: null, moneyline: null, spreadPrice: null, totalPrice: null };
 
 const marketTypes = new Map([
   ['219', { name: '不讓分', kind: 'winner', main: 'moneyline' }],
@@ -97,7 +103,7 @@ function parseMarket(row, game, code, params) {
 }
 
 function parseOdds(rows, game, issues) {
-  const close = { spread: null, total: null, moneyline: null, spreadPrice: null, totalPrice: null };
+  const close = {};
   const candidates = new Map(), markets = [];
   for (const row of rows) {
     if (row?.ismainoutright || row?.istradable === false) continue;
@@ -166,22 +172,29 @@ export function verifyNflHistory(file, history) {
 async function postContent(runCurl, type, id) {
   const { stdout } = await runCurl('curl', [
     '-q', '--silent', '--show-error', '--connect-timeout', '8', '--max-time', '15', '--request', 'POST',
-    '--header', 'Content-Type: application/json', '--header', `Origin: ${origin}`,
+    // 標頭順序會影響 Cloudflare 是否放行：User-Agent 放最前面時實測 5/5 成功，放在 Accept 之後 0/5。
+    '--header', 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
+    '--header', 'Content-Type: application/json',
+    '--header', `Origin: ${origin}`,
     '--header', `Referer: ${origin}/daily-coupons`,
+    '--header', 'Accept: application/json, text/plain, */*',
     '--data-binary', JSON.stringify({ contentId: { type, id }, clientContext: { language: 'ZH', ipAddress: '0.0.0.0' } }),
     '--write-out', '\n%{http_code}', endpoint,
-  ], { maxBuffer: 8 * 1024 * 1024 });
+  ], { maxBuffer: 8 * 1024 * 1024, timeout: curlTimeoutMs });
   const separator = stdout.lastIndexOf('\n');
   return { httpStatus: Number(stdout.slice(separator + 1)), body: stdout.slice(0, separator) };
 }
 
-function requester(runCurl, wait, requests) {
+function requester(runCurl, wait, requests, deadline) {
   return async (type, id, validate) => {
-    if (requests.length) await wait(1500);
+    let pause = requests.length ? requestGapMs : 0;
     const request = { type, id, attempts: [], status: '本次未取得' };
     requests.push(request);
     for (const backoff of [...retryDelays, null]) {
+      if (performance.now() + pause + curlTimeoutMs > deadline) break;
+      if (pause) await wait(pause);
       const started = performance.now();
+      if (started + curlTimeoutMs > deadline) break;
       const attempt = {};
       request.attempts.push(attempt);
       try {
@@ -206,8 +219,9 @@ function requester(runCurl, wait, requests) {
       } finally {
         attempt.elapsedMs = Math.round(performance.now() - started);
       }
-      if (backoff !== null) await wait(backoff);
+      if (backoff !== null) pause = backoff + Math.floor(Math.random() * (retryJitterMs + 1));
     }
+    if (request.attempts.length <= retryDelays.length) request.stopReason = budgetIssue;
     return null;
   };
 }
@@ -228,13 +242,18 @@ async function writeChanged(file, data, previous) {
 
 async function saveHistory(out, updates) {
   const changed = [];
+  const now = Date.now();
   for (const [season, entries] of Map.groupBy(updates, ({ game }) => seasonOf(game.start))) {
     const name = `nfl-${season}.json`, file = join(out, 'odds-history', name);
     const previous = await readJson(file);
     if (previous) verifyNflHistory(name, previous);
     const games = new Map((previous?.games ?? []).map(game => [keyOf(game), game]));
-    for (const { game, close, markets } of entries) {
-      const key = keyOf(game), prior = games.get(key)?.taiwan;
+    for (const { game, close: observed, markets } of entries) {
+      const key = keyOf(game), saved = games.get(key);
+      if (saved && Date.parse(game.start) <= now) continue;
+      const prior = saved?.taiwan;
+      // 單場請求失敗時，每日清單只覆寫確實取得的主盤。
+      const close = { ...emptyMainOdds, ...(markets === null ? prior?.close : undefined), ...observed };
       games.set(key, { ...game, taiwan: {
         code: game.taiwan.code, open: prior?.open ?? close, close, markets: markets ?? prior?.markets ?? [],
       } });
@@ -252,10 +271,10 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
   }
   const started = performance.now();
   const requests = [], issues = [], days = [], updates = [];
-  const request = requester(runCurl, wait, requests);
+  const request = requester(runCurl, wait, requests, started + requestBudgetMs);
   const statusFile = join(out, 'nfl-odds-status.json');
   const previous = await readJson(statusFile);
-  let observations = previous?.observations ?? [];
+  const observations = [];
 
   for (let offset = 0; offset <= 4; offset++) {
     const dateOfList = shift(date, offset);
@@ -268,7 +287,8 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
       issues.push(`${dateOfList} 每日清單：本次未取得`);
       continue;
     }
-    if (list.some(row => row.idfoevent === '_TOKEN_')) issues.push(`${dateOfList} 每日清單：_TOKEN_，未完整`);
+    const truncated = list.some(row => row.idfoevent === '_TOKEN_');
+    if (truncated) issues.push(`${dateOfList} 每日清單：_TOKEN_，未完整`);
     const games = new Map();
     for (const row of list.filter(isNflMatch)) {
       try {
@@ -290,13 +310,15 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
       const { close, markets } = parseOdds((detail ?? row).markets, game, gameIssues);
       issues.push(...gameIssues.map(issue => `${keyOf(game)}：${issue}`));
       updates.push({ game, close, markets: detail ? markets : null });
-      if (dateOfList === '2026-12-07' && games.size === 12 && game.id === '3511831.1' &&
-          !(detail ?? row).markets.some(market => trim(market?.externalreference).split('/')[0] === '219')) {
-        observations = [sampleNote];
+      if (dateOfList === '2026-12-07' && !truncated && games.size === 12 && game.taiwan.code === '810' &&
+          game.id === '3511831.1' && detail &&
+          !detail.markets.some(market => trim(market?.externalreference).split('/')[0] === '219')) {
+        observations.push(sampleNote);
       }
     }
   }
 
+  if (requests.some(request => request.stopReason)) issues.push(budgetIssue);
   const unavailable = days.every(item => item.games === null);
   const status = {
     status: unavailable ? '本次未取得' : issues.length ? '未完整' : updates.length ? '已取得' : '未掛牌',
@@ -306,7 +328,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
   };
   const changed = await saveHistory(out, updates);
   if (await writeChanged(statusFile, status, previous)) changed.push(statusFile);
-  return { ...status, changed, days, requests, retries: requests.reduce((sum, item) => sum + item.attempts.length - 1, 0),
+  return { ...status, changed, days, requests, retries: requests.reduce((sum, item) => sum + Math.max(0, item.attempts.length - 1), 0),
     elapsedMs: Math.round(performance.now() - started) };
 }
 
