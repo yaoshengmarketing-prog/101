@@ -1044,6 +1044,20 @@
       ]
     },
     {
+      "item": "fra.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 306,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "fra.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/F1.csv",
@@ -1421,6 +1435,34 @@
         }
       ],
       "selectedFor": "fra.1.football.xg.2026"
+    },
+    {
+      "item": "fra.1.lineup.401876378",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876378",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.lineup.401876378",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/paris-saint-germain-vs-toulouse/38kq0z",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
     },
     {
       "item": "fra.1.odds.markets",
@@ -2082,6 +2124,20 @@
       ]
     },
     {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/I1.csv",
@@ -2419,6 +2475,34 @@
       "selectedFor": "ita.1.football.xg.2026"
     },
     {
+      "item": "ita.1.lineup.401874984",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874984",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401874984",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/roma-vs-bologna/2uda6h",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/markets/straight",
@@ -2627,13 +2711,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2697,13 +2784,13 @@
       "item": "nba.injuries.official",
       "source": "NBA 官方傷兵報告",
       "url": "https://official.nba.com/nba-injury-report-2026-27-season/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "ETIMEDOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "ETIMEDOUT"
         }
       ]
     },
