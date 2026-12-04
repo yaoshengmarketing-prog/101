@@ -475,7 +475,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1469,
+      "count": 1470,
       "attempts": [
         {
           "httpStatus": 200
@@ -490,20 +490,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 499,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.odds.taiwan.401879213",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-05/jbot-ftb-2026-12-05-1133",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -560,6 +546,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -932,6 +932,34 @@
       ]
     },
     {
+      "item": "esp.1.lineup.401882786",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882786",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.lineup.401882786",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/espanyol-vs-deportivo-alaves/2t24yu",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
@@ -953,20 +981,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 484,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.odds.taiwan.401882780",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-05/jbot-ftb-2026-12-05-1139",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -2032,7 +2046,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1352,
+      "count": 1351,
       "attempts": [
         {
           "httpStatus": 200
@@ -2046,7 +2060,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 472,
+      "count": 471,
       "attempts": [
         {
           "httpStatus": 200
@@ -2531,20 +2545,6 @@
       ]
     },
     {
-      "item": "ita.1.odds.taiwan.401874975",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-05/jbot-ftb-2026-12-05-1141",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.odds.taiwan.401874984",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events/football/2026-12-05/jbot-ftb-2026-12-05-1080",
@@ -2784,13 +2784,13 @@
       "item": "nba.injuries.official",
       "source": "NBA 官方傷兵報告",
       "url": "https://official.nba.com/nba-injury-report-2026-27-season/",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "ETIMEDOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
-          "error": "ETIMEDOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2993,6 +2993,20 @@
     {
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events?sport=football&offset=0&pastOffset=40",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "odds.taiwan.list.football",
+      "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=20",
       "status": "ok",
       "httpStatus": 200,
@@ -3008,20 +3022,6 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=40",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "odds.taiwan.list.football",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=60",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
