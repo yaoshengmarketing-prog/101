@@ -49,6 +49,7 @@ test('圖卡在最後成功更新超過兩小時才顯示過期警示', async ()
   ]) {
     const html = await renderCard(snapshot,status,date + 'T' + time + 'Z');
     assert.match(html,/18:20 更新/);
+    assert.match(html,/<footer><p>運彩 101 免費整理公開的賽事數據<\/p><\/footer>/);
     assert.equal(html.includes('資料更新異常'),stale,time);
     assert.equal(html.includes('例行暫停更新時段'),false,time);
   }

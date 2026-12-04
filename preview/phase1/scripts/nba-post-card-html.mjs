@@ -7,7 +7,7 @@ import { day } from './sports.mjs';
 import { taipeiTime } from './nba-post-card-data.mjs';
 
 export const width = 1080, height = 1350;
-const footer = '本站只整理公開賽事數據，不提供、不媒介任何投注。';
+const footer = '運彩 101 免費整理公開的賽事數據';
 const week = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', weekday: 'long' });
 const shortDate = date => date.slice(5).replace('-', '/');
 const escape = value => String(value).replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
