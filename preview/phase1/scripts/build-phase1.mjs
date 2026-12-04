@@ -185,7 +185,7 @@ function recoverPregame(game, saved) {
     (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
 }
 
-async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, oddsData) {
+async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, oddsData, dailyGames) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
@@ -308,12 +308,18 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const collectAnalysis = footballCapture(game);
     const lineupNeeded = collectAnalysis && untilStart <= 90*60000;
     const statsNeeded = !nba && currentDay === date && game.status === 'final';
-    const [lineup,stats,analysis,xg] = await Promise.all([
+    const periodsNeeded = !nba && ['live','final'].includes(game.status) && game.espnId;
+    const [lineup,stats,analysis,xg,periods] = await Promise.all([
       lineupNeeded ? details(game,'lineup') : null,
       statsNeeded ? details(game,'stats') : null,
       collectAnalysis ? collectFootball(game,date,footballLines.get(footballSeason(game.start)).games) : null,
       collectAnalysis ? xgBySeason.then(teams => teams.get(footballSeason(game.start))) : null,
+      periodsNeeded ? espn('periodScores.' + game.id,`${espnSite}/${league.api}/summary?event=${game.espnId}`,
+        payload => espnSummary(payload,game,'periodScores')) : null,
     ]);
+    const priorPeriods = !nba && [dailyGames, previous?.games, yesterdayGames].map(rows => rows?.find(row =>
+      row.periodScores && (game.espnId ? row.espnId === game.espnId : dateKey(row) === dateKey(game)))?.periodScores).find(Boolean);
+    const periodScores = periods?.data ?? priorPeriods;
     const teams = [game.away,game.home];
     const records = nba ? teams.map(team => {
       const record = table?.value.find(row => row.team.key === team.key);
@@ -353,7 +359,8 @@ async function collectLeague(league, date, now, request, saved, previous, footba
       sides, ...(nba ? {} : { football:analysis ? { ...analysis, xg:gameXg(game,xg) } : null }),
     },!nba && untilStart <= 0);
     return { ...fixture, ...nbaDetails, ...(odds ? {odds} : {}), ...(internationalOpen ? {internationalOpen} : {}), pregame,
-      stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null) };
+      stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null),
+      ...(periodScores ? {periodScores} : {}) };
   }));
   const scheduleSources = [...new Map(schedule.filter(result => result.data !== null)
     .map(({provenance}) => [provenance.source,provenance])).values()];
@@ -471,7 +478,7 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     Promise.all(leagues.map(league => collectLeague(league,date,stamp,request,saved[league.id] ?? [],
       prior?.leagues.find(row => row.id === league.id),footballLines,
       previousDay?.leagues.find(row => row.id === league.id)?.games,
-      footballXg,missingPlayerNames,oddsData))),
+      footballXg,missingPlayerNames,oddsData,priorDaily?.leagues.find(row => row.id === league.id)?.games))),
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
   ]);
   const pregame = Object.fromEntries(sports.map(league => {

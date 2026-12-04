@@ -289,15 +289,26 @@
     return out.sort(byStart);
   }
 
-  // 卡片資料：賽程資料（各節比分、數據）為主；展開數據後取得的單場資料補上完整數據與最新一球；都沒有就用靜態比分。
+  function currentStoredScore(game, league) {
+    const stored = league.games?.find(row => row.id === game.id) ?? game;
+    return stored.status === game.status && !live.changedSides(stored.score,game.score).some(Boolean);
+  }
+
+  // 列表與抽屜共用比分模型，足球各節優先使用單場資料。
   function cardModel(game, league) {
     const sport = sportOf(league);
     let model = null;
     const source = boards.get(game.id);
     if (source) { try { model = detailApi.fromScoreboard(source,sport); } catch { model = null; } }
     const summary = detailCache.get(game.id)?.model;
-    if (!model && summary) model = summary;
-    else if (model && summary) model = detailApi.merge(model,summary);
+    if (model && sport === 'football' && game.periodScores) {
+      const periods = currentStoredScore(game,league) ? [game.periodScores,model.periodScores] : [model.periodScores,game.periodScores];
+      model.periodScores = live.mergeFootballScores(...periods);
+    }
+    if (!model && summary) model = sport === 'football'
+      ? { ...summary, periodScores:live.mergeFootballScores(summary.periodScores,game.periodScores) } : summary;
+    else if (model && summary && (sport === 'nba' || model.state === summary.state &&
+      !live.changedSides(model.scores,summary.scores).some(Boolean))) model = detailApi.merge(model,summary);
     if (model && !model.scores && game.score?.length === 2 && game.score.every(score => score != null)) {
       model = { ...model, scores:game.score, teams:model.teams.map((team,i) => ({ ...team, score:game.score[i] })) };
     }
@@ -723,7 +734,9 @@
     document.body.classList.add('peek-open');
     refreshPeek();
     get('peek').querySelector('.pk-close')?.focus({preventScroll:true});
-    ensureBoard(found.game);
+    ensureBoard(found.game).then(() => {
+      if (sportOf(found.league) === 'football' && peekId === id) return loadDetail(id);
+    });
   }
   function closePeek() {
     if (!get('peek')) return;
@@ -829,10 +842,9 @@
   }
 
   // ---- 即時比分 ----
-  // 比分、節數與各節比分都來自 ESPN 公開賽程（每個聯賽一次請求就含所有場次），不必逐場查。
-  // 只在有比賽進行中、或 15 分鐘內開打時，每 15 秒查一次；分頁在背景、或比賽都結束時不發任何請求。
+  // ESPN 公開賽程提供各聯賽的即時比分，每 15 秒查一次進行中與即將開打的場次。
   // 看板模式只查釘選與監看的比賽。抓不到時保留最後比分。
-  async function fetchScoreboard(url) {
+  async function fetchEspn(url) {
     const control = new AbortController();
     const timer = setTimeout(() => control.abort(),10000);
     try {
@@ -937,7 +949,7 @@
   async function fetchBoards(urls) {
     for (const url of urls) boardRequests.add(url);
     const results = await Promise.allSettled(urls.map(async url =>
-      live.parse(await fetchScoreboard(url),url.includes('/basketball/') ? 'nba' : 'football')));
+      live.parse(await fetchEspn(url),url.includes('/basketball/') ? 'nba' : 'football')));
     for (const url of urls) boardRequests.delete(url);
     const events = new Map();
     for (const result of results) if (result.status === 'fulfilled') for (const [id,event] of result.value) events.set(id,event);
@@ -958,23 +970,33 @@
     try { applyEvents(await fetchBoards(urls)); } catch { /* 沒有就維持簡版 */ }
   }
 
-  // ---- 單場數據（只有展開「數據」才查）----
-  // 籃球的進攻籃板、失誤、抄截、阻攻，與完整的最新一球，要向 ESPN 單場資料查；進行中每 15 秒更新，結束後只補查最後一次。
+  // ---- 單場數據 ----
+  // NBA 展開「數據」才查。足球各節缺資料時，列表與抽屜共用單場查詢結果。
   async function loadDetail(id, force = false) {
     if (!live || !detailApi || !data || feed.protocol === 'file:') return;
-    const league = data.leagues.find(item => item.games.some(game => game.id === id));
-    const game = league?.games.find(item => item.id === id);
-    const address = game && detailApi.url(game,league);
-    if (!address || !['live','final'].includes(effective(game).status)) return;
-    if (league.sport !== 'nba' && boards.has(id)) return;   // 足球的數據賽程資料就有
+    const found = findGame(id);
+    if (!found || !['live','final'].includes(found.game.status)) return;
+    const {game,league} = found;
+    const sport = sportOf(league);
+    const address = sport === 'nba' ? detailApi.url(game,league) : live.summaryUrl(game,league);
+    if (!address) return;
+    if (sport === 'football') {
+      const board = boards.get(id);
+      const complete = periods => periods?.firstHalf?.every(score => score != null) &&
+        (periods.secondHalf?.every(score => score != null) || game.status === 'live' && live.isFirstHalf(board?.status));
+      if ((currentStoredScore(game,league) && complete(game.periodScores)) || complete(live.footballLineScores(board))) return;
+    }
     const entry = detailCache.get(id) ?? { model:null, at:null, final:false, failures:0, busy:false };
     detailCache.set(id,entry);
     if (entry.busy || entry.final || (entry.failures >= 3 && !force)) return;
-    if (entry.at && Date.now() - entry.at < 20000) return;
+    if (entry.at && Date.now() - entry.at < 20000 && !(sport === 'football' && game.status === 'final')) return;
     entry.busy = true;
     try {
-      const model = detailApi.parse(await fetchScoreboard(address),league.sport === 'nba' ? 'nba' : 'football');
+      const payload = await fetchEspn(address);
+      if (sport === 'football') live.summaryCompetition(payload,game.espnId);
+      const model = detailApi.parse(payload,sport);
       if (!detailApi.matches(game,model)) throw new Error('隊伍對不上');
+      if (sport === 'football' && game.status === 'final' && model.state !== 'final') throw new Error('單場資料尚未更新為完賽');
       Object.assign(entry,{ model, at:new Date(), final:model.state === 'final', failures:0 });
     } catch { entry.failures++; }
     finally { entry.busy = false; }
@@ -989,6 +1011,13 @@
   }
 
   function detailTick() { if (!document.hidden) loadVisibleDetails(); }
+
+  function loadFootballDetails(games) {
+    return Promise.all(games.filter(game => ['live','final'].includes(game.status)).map(game => {
+      const found = findGame(game.id);
+      if (found && sportOf(found.league) === 'football') return loadDetail(game.id);
+    }));
+  }
 
   // 看板模式只查釘選與監看的比賽；其他頁面查全部。
   const watchedGames = () => state.view === 'board' ? [...pickedGames(),...monitorGames()].map(item => item.game)
@@ -1017,10 +1046,12 @@
     const games = watchedGames();
     const polling = live.targets(games,Date.now()).filter(url => !boardRequests.has(url));
     // 開頁時將補查與第一次輪詢併在一起，同一聯賽日期只查一次。
-    const snapshots = initial ? snapshotUrls([...data.leagues.flatMap(league => league.games.map(effective)),...pickedGames().map(({game}) => game)]) : [];
+    const snapshotGames = initial ? [...data.leagues.flatMap(league => league.games.map(effective)),...pickedGames().map(({game}) => game)] : [];
+    const snapshots = snapshotUrls(snapshotGames);
     const urls = [...new Set([...polling,...snapshots])];
+    const active = games.filter(game => live.due(game,Date.now()));
     updateScoreWarning(games);
-    if (!urls.length) return;
+    if (!urls.length) return loadFootballDetails([...snapshotGames,...active]);
     if (!force && liveState.failures >= 5 && ++liveState.skipped < 120000 / live.interval) return;
     liveState.skipped = 0;
     liveState.busy = true;
@@ -1036,6 +1067,7 @@
       liveState.busy = false;
       updateScoreWarning(watchedGames());
       if (liveState.retry) { liveState.retry = false; liveTick(true); }
+      await loadFootballDetails([...snapshotGames,...active].map(effective));
     }
   }
 

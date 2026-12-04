@@ -29,6 +29,44 @@ const event = (id, state, name, awayScore, homeScore, status = {}, ids = [['MIN'
   }]
 });
 
+test('即時查詢允許 ESPN 五大聯賽單場網址，輪詢仍依賽程網址去重', () => {
+  const match = game({status:'live'});
+  for (const league of ['eng.1','esp.1','ita.1','ger.1','fra.1']) {
+    const url = live.summaryUrl(match,{id:league});
+    assert.ok(live.allowed(url));
+    assert.match(url,/\/summary\?event=1$/);
+    assert.equal(live.allowed(url + '&other=1'),false);
+    assert.equal(live.allowed(url.replace('site.api.espn.com','example.test')),false);
+    same(live.targets([{...match,provenance:{url}}],now),[]);
+  }
+  assert.equal(live.summaryUrl(match,{id:'nba'}),null);
+  assert.equal(live.summaryUrl({...match,espnId:'1&event=2'},{id:'eng.1'}),null);
+});
+
+test('進球分鐘重建比分：補時、烏龍球受益隊、延長與點球分開', () => {
+  const fixture = event('1','post','STATUS_FINAL_PEN','2','2',{period:5});
+  const [competition] = fixture.competitions;
+  const goal = (minute,id,options = {}) => ({scoringPlay:true,clock:{displayValue:minute},team:{id}, ...options});
+  competition.details = [
+    goal("45'+2'",'22',{ownGoal:true,athletesInvolved:[{team:{id:'22'}}]}),
+    goal("54'",'22',{ownGoal:true,athletesInvolved:[{team:{id:'9'}}]}),
+    goal("90'+4'",'22'),
+    goal("101'",'9'),
+    goal("120'",'9',{shootout:true}),
+    goal("120'",'22',{period:{number:5},scoringPlay:false})
+  ];
+  const {source} = live.parse({events:[fixture]},'football').get('1');
+  same(live.footballDetailScores(source),{firstHalf:[1,0],secondHalf:[0,2],extraTime:[1,0],shootout:[1,0]});
+});
+
+test('即使總分是 0–0，沒有 linescores 或得分紀錄也保留空值', () => {
+  const [source] = event('1','post','STATUS_FULL_TIME','0','0').competitions;
+  for (const team of source.competitors) team.linescores = null;
+  const expected = {firstHalf:null,secondHalf:null,extraTime:null,shootout:null};
+  same(live.footballLineScores(source),expected);
+  same(live.footballDetailScores(source),expected);
+});
+
 test('解析 ESPN 賽程：比分依客、主排列，進行中附上節數與時間', () => {
   const events = live.parse({ events:[event('1','in','STATUS_IN_PROGRESS','49','48')] }, 'nba');
   same(events.get('1').score, [49,48]);

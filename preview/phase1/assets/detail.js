@@ -8,6 +8,7 @@
   const num = value => finite(value) ? Number(value) : null;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const sides = ['away','home'];
+  const live = globalThis.Phase1Live;
 
   // 只允許向 ESPN 公開的單場資料查詢（NBA 與五大聯賽）。
   const allowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(?:basketball\/nba|soccer\/(?:eng|esp|ita|ger|fra)\.1)\/summary\?event=\d+$/;
@@ -19,15 +20,6 @@
   }
 
   const stateOf = type => type?.state === 'in' ? 'live' : type?.state === 'post' ? 'final' : type?.state === 'pre' ? 'scheduled' : 'unknown';
-
-  function periodScores(lines = []) {
-    const periods = [];
-    lines.forEach((line, index) => {
-      const period = num(line?.period);
-      periods[Number.isInteger(period) && period > 0 ? period - 1 : index] = num(line?.displayValue) ?? num(line?.value);
-    });
-    return periods;
-  }
 
   function statMap(team) {
     const map = {};
@@ -107,41 +99,12 @@
     return events;
   }
 
-  function soccerPeriods(model, goals) {
-    const isShootout = goal => goal.shootout || /shootout/i.test(goal.type?.type ?? '');
-    const minutes = model.teams.map(team => goals.filter(goal => goal.team?.id != null && String(goal.team.id) === team.id &&
-      goal.scoringPlay && !isShootout(goal)).map(goal => {
-      // 用顯示分鐘區分 45'+ 與 90'+ 補時，秒數只在沒有分鐘字樣時使用。
-      const minute = String(goal.clock?.displayValue ?? '').match(/^(\d+)'/);
-      const seconds = num(goal.clock?.value);
-      return minute ? Number(minute[1]) : seconds == null ? null : Math.ceil(seconds / 60);
-    }));
-    const complete = model.teams.map((team, i) => minutes[i].length === team.score && minutes[i].every(minute => minute != null));
-    const extraTime = /EXTRA/i.test(model.statusName) || [3,4].includes(model.period) ||
-      model.teams.some(team => team.periods.slice(2,4).some(value => value > 0)) ||
-      minutes.some(list => list.some(minute => minute > 90));
-    const shootout = /SHOOTOUT|_PEN(?:ALTIES)?(?:_|$)/i.test(model.statusName) ||
-      model.teams.some(team => team.shootoutScore > 0 || team.periods[4] > 0) || goals.some(isShootout);
-    const pastFirst = model.period >= 2 || model.state === 'final' || extraTime || shootout ||
-      /HALFTIME|SECOND/i.test(model.statusName);
-    if (pastFirst) model.half = model.teams.map((team, i) =>
-      team.periods[0] ?? (complete[i] ? minutes[i].filter(minute => minute <= 45).length : null));
-    if (extraTime) model.extra = model.teams.map((team, i) => {
-      const periods = team.periods.slice(2,4).filter(value => value != null);
-      return periods.length ? periods.reduce((sum, value) => sum + value, 0)
-        : complete[i] ? minutes[i].filter(minute => minute > 90).length : null;
-    });
-    if (shootout) model.shootout = model.teams.map(team => {
-      const kicks = goals.filter(goal => isShootout(goal) && String(goal.team?.id) === team.id);
-      return team.shootoutScore ?? team.periods[4] ?? (kicks.length ? kicks.filter(goal => goal.scoringPlay).length : null);
-    });
-  }
-
   // ESPN 單場 JSON → 簡表。格式不對時丟出錯誤，由呼叫端靜默保留舊畫面。
   function parse(json, sport) {
     const competition = json?.header?.competitions?.[0];
     const competitors = sides.map(side => competition?.competitors?.find(team => team.homeAway === side));
-    if (!competition || competitors.some(team => !team?.team?.id) || !Array.isArray(json.boxscore?.teams)) throw new Error('找不到 ESPN 單場資料');
+    if (!competition || competitors.some(team => !team?.team?.id) ||
+        sport === 'nba' && !Array.isArray(json.boxscore?.teams)) throw new Error('找不到 ESPN 單場資料');
     const status = competition.status ?? {};
     const state = stateOf(status.type);
     if (state === 'unknown') throw new Error('ESPN 單場狀態不明');
@@ -155,7 +118,7 @@
       teams:competitors.map(team => ({
         id:String(team.team.id), abbreviation:team.team.abbreviation ?? null,
         score:num(team.score),
-        periods:periodScores(team.linescores), shootoutScore:num(team.shootoutScore)
+        periods:sport === 'nba' ? live.lineScores(team.linescores) : []
       })),
       scores:null
     };
@@ -164,15 +127,15 @@
       model.stats = nbaStats(json.boxscore.teams);
       model.play = nbaPlay(json, ids);
     } else {
-      model.stats = soccerStats(json.boxscore.teams);
+      model.stats = Array.isArray(json.boxscore?.teams) ? soccerStats(json.boxscore.teams) : null;
       model.events = soccerEvents(json, ids);
-      soccerPeriods(model, json.keyEvents ?? []);
+      model.periodScores = live.footballLineScores(competition);
     }
     return model;
   }
 
   // ---- ESPN 賽程（scoreboard）→ 同一種簡表 ----
-  // 賽程資料已經有各節比分、球隊命中數據、足球的進球與牌，所以列表卡片不必逐場查單場資料。
+  // 賽程有 NBA 各節比分、球隊數據與足球進球、紅黃牌。
   const named = (list, name) => num(list?.find(item => item?.name === name)?.displayValue);
   const madePair = (list, made, attempted) => {
     const m = named(list, made), a = named(list, attempted);
@@ -203,8 +166,8 @@
       sport, state, statusName:String(status.type?.name ?? ''), period:num(status.period), clock:String(status.displayClock ?? ''),
       detail:String(status.type?.detail ?? ''),
       teams:competitors.map(team => ({ id:String(team.team.id), abbreviation:team.team.abbreviation ?? null,
-        score:num(team.score), periods:periodScores(team.linescores), shootoutScore:num(team.shootoutScore) })),
-      scores:null, stats:null, play:null, events:[], half:null
+        score:num(team.score), periods:sport === 'nba' ? live.lineScores(team.linescores) : [] })),
+      scores:null, stats:null, play:null, events:[]
     };
     model.scores = model.teams.every(team => team.score !== null) ? model.teams.map(team => team.score) : null;
     if (sport === 'nba') {
@@ -218,9 +181,11 @@
     } else {
       model.events = soccerEvents({ keyEvents:(source.details ?? []).filter(item => !item.shootout).map(item => ({
         type:{ type:item.redCard ? 'red-card' : item.yellowCard ? 'yellow-card' : item.ownGoal ? 'own-goal' : item.penaltyKick ? 'penalty' : 'goal' },
-        scoringPlay:item.scoringPlay, clock:item.clock, text:'', team:item.team, participants:item.athletesInvolved?.[0] ? [{ athlete:item.athletesInvolved[0] }] : []
+        scoringPlay:item.scoringPlay, clock:item.clock, text:'',
+        team:item.scoringPlay ? { id:ids[live.scoringSide(item,ids)] } : item.team,
+        participants:item.athletesInvolved?.[0] ? [{ athlete:item.athletesInvolved[0] }] : []
       })) }, ids);
-      soccerPeriods(model, source.details ?? []);
+      model.periodScores = live.mergeFootballScores(live.footballLineScores(source), live.footballDetailScores(source));
       const cards = (index, label) => model.events.filter(event => event.side === index && event.label === label).length;
       model.stats = competitors.map((team, index) => {
         const list = team.statistics ?? [];
@@ -231,16 +196,22 @@
     return model;
   }
 
-  // 還沒取得賽程資料時，用頁面既有的靜態比分湊出最簡版本（沒有各節比分與數據）。
+  // 還沒取得賽程時，沿用靜態資料的總分及各節比分。
   function fromGame(game, sport) {
     const state = game.status === 'live' ? 'live' : game.status === 'final' ? 'final' : 'scheduled';
     const teams = sides.map((side, i) => ({ id:game[side]?.id != null ? String(game[side].id) : null, abbreviation:game[side]?.abbreviation ?? null, score:game.score?.[i] ?? null, periods:[] }));
-    return { sport, state, statusName:'', period:null, clock:'', detail:'', midText:game.liveDetail ?? '', teams, scores:teams.every(team => team.score !== null) ? teams.map(team => team.score) : null, stats:null, play:null, events:[] };
+    return { sport, state, statusName:'', period:null, clock:'', detail:'', midText:game.liveDetail ?? '', teams,
+      scores:teams.every(team => team.score !== null) ? teams.map(team => team.score) : null, periodScores:game.periodScores ?? null,
+      stats:null, play:null, events:[] };
   }
 
   // 賽程資料負責比分與節數；展開數據後取得的單場資料補上完整數據與最新一球。
   function merge(base, summary) {
-    if (!summary || summary.sport !== base.sport || summary.teams.some((team, i) => base.teams[i].abbreviation && team.abbreviation !== base.teams[i].abbreviation)) return base;
+    if (!summary || summary.sport !== base.sport || summary.teams.some((team, i) => {
+      const known = base.teams[i];
+      if (base.sport === 'football' && known.id != null) return team.id !== known.id;
+      return known.abbreviation && team.abbreviation !== known.abbreviation;
+    })) return base;
     const fill = (current, fallback) => Array.from({ length:Math.max(current.length, fallback.length) },
       (_, i) => current[i] ?? fallback[i] ?? null);
     const result = { ...base, teams:base.teams.map((team, i) =>
@@ -251,9 +222,7 @@
     } else {
       if ((summary.events?.length ?? 0) > (base.events?.length ?? 0)) result.events = summary.events;
       if (!base.stats && summary.stats) result.stats = summary.stats;
-      for (const field of ['half','extra','shootout']) {
-        if (summary[field]) result[field] = fill(base[field] ?? [], summary[field]);
-      }
+      result.periodScores = live.mergeFootballScores(summary.periodScores, base.periodScores);
     }
     return result;
   }
@@ -288,7 +257,7 @@
   function scoreDifference(model) {
     if (!model.scores) return null;
     const [away, home] = model.scores;
-    const [awayKicks, homeKicks] = model.shootout ?? [];
+    const [awayKicks, homeKicks] = model.periodScores?.shootout ?? [];
     if (away === home && model.state === 'final' && awayKicks != null && homeKicks != null) return awayKicks - homeKicks;
     return away - home;
   }
@@ -327,20 +296,12 @@
   }
 
   function soccerTable(model, names) {
-    const firstHalf = !model.half && (model.period === 1 || /FIRST_HALF/i.test(model.statusName));
-    const headers = ['上半','下半'];
-    if (model.extra) headers.push('延長');
-    if (model.shootout) headers.push('點球');
-    const cells = model.teams.map((team, i) => {
-      const first = model.half?.[i] ?? team.periods[0] ?? (firstHalf ? team.score : null);
-      const extra = model.extra ? model.extra[i] : 0;
-      const second = team.score != null && first != null && extra != null ? team.score - first - extra : null;
-      const row = [first, firstHalf ? null : team.periods[1] ?? (model.half && second >= 0 ? second : null)];
-      if (model.extra) row.push(model.extra[i]);
-      if (model.shootout) row.push(model.shootout[i]);
-      return row;
-    });
-    return scoreTable(model, names, headers, cells, ' 球');
+    const { firstHalf, secondHalf, extraTime, shootout } = model.periodScores ?? {};
+    const columns = [['上半',firstHalf],['下半',secondHalf]];
+    if (extraTime) columns.push(['延長',extraTime]);
+    if (shootout) columns.push(['點球',shootout]);
+    return scoreTable(model, names, columns.map(([label]) => label),
+      model.teams.map((_,i) => columns.map(([,scores]) => scores?.[i])), ' 球');
   }
 
   function nbaPlayLine(model, names) {
