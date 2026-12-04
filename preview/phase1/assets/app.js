@@ -759,7 +759,7 @@
     document.addEventListener('toggle', event => {
       const node = event.target;
       if (node?.dataset?.disclosure) detailPreferences.set(node.dataset.disclosure,node.open);
-      if (node?.open && node.matches?.('#peek .gd-stats:not(.gd-timeline)')) loadVisibleDetails(true);
+      if (node?.open && node.matches?.('#peek .gd-stats:not(.gd-timeline)')) loadVisibleDetails({force:true});
     },true);
     document.addEventListener('submit', event => {
       if (event.target.id !== 'find') return;
@@ -842,7 +842,7 @@
   }
 
   // ---- 即時比分 ----
-  // ESPN 公開賽程提供各聯賽的即時比分，每 15 秒查一次進行中與即將開打的場次。
+  // ESPN 公開賽程提供各聯賽的即時比分，每 5 秒查一次進行中與即將開打的場次。
   // 看板模式只查釘選與監看的比賽。抓不到時保留最後比分。
   async function fetchEspn(url) {
     const control = new AbortController();
@@ -972,7 +972,7 @@
 
   // ---- 單場數據 ----
   // NBA 展開「數據」才查。足球各節缺資料時，列表與抽屜共用單場查詢結果。
-  async function loadDetail(id, force = false) {
+  async function loadDetail(id, {force = false, polling = false} = {}) {
     if (!live || !detailApi || !data || feed.protocol === 'file:') return;
     const found = findGame(id);
     if (!found || !['live','final'].includes(found.game.status)) return;
@@ -989,7 +989,9 @@
     const entry = detailCache.get(id) ?? { model:null, at:null, final:false, failures:0, busy:false };
     detailCache.set(id,entry);
     if (entry.busy || entry.final || (entry.failures >= 3 && !force)) return;
-    if (entry.at && Date.now() - entry.at < 20000 && !(sport === 'football' && game.status === 'final')) return;
+    // 展開中的 NBA 即時數據跟著計時器更新，重畫抽屜時仍可用快取。
+    const liveNbaPoll = polling && sport === 'nba' && game.status === 'live';
+    if (!liveNbaPoll && entry.at && Date.now() - entry.at < 20000 && !(sport === 'football' && game.status === 'final')) return;
     entry.busy = true;
     try {
       const payload = await fetchEspn(address);
@@ -1005,12 +1007,12 @@
   }
 
   // 目前看得到、且展開了「數據」的那一場。
-  function loadVisibleDetails(force = false) {
+  function loadVisibleDetails(options) {
     if (peekId === null || get('peek')?.hidden) return;
-    if (get('peek')?.querySelector('.gd-stats:not(.gd-timeline)[open]')) loadDetail(peekId,force);
+    if (get('peek')?.querySelector('.gd-stats:not(.gd-timeline)[open]')) loadDetail(peekId,options);
   }
 
-  function detailTick() { if (!document.hidden) loadVisibleDetails(); }
+  function detailTick() { if (!document.hidden) loadVisibleDetails({polling:true}); }
 
   function loadFootballDetails(games) {
     return Promise.all(games.filter(game => ['live','final'].includes(game.status)).map(game => {
@@ -1102,7 +1104,7 @@
       if (initial) setupHome();
       else renderHome();
       startLive();
-      // 5 分鐘重抓 today.json 後，補查尚未掛上 boards 的已結束場次（仍不是每 15 秒輪詢完賽）。
+      // 5 分鐘重抓 today.json 後，補查尚未掛上 boards 的已結束場次（每 5 秒的輪詢只查進行中與即將開打的場次）。
       if (!initial) liveTick(true, true);
     }
   }

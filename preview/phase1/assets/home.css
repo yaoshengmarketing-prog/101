@@ -264,11 +264,11 @@ dialog::backdrop{background:#0008}
 @keyframes tile-strong{0%,30%{box-shadow:0 0 0 3px var(--hit-bg),0 0 18px var(--hit-bg);background:color-mix(in srgb,var(--hit-bg) 40%,var(--surface))}}
 @media (prefers-reduced-motion:reduce){.hit-soft,.gt.strong,.gm.strong{animation:none}.gt.strong,.gm.strong{background:color-mix(in srgb,var(--hit-bg) 40%,var(--surface))}}
 
-/* 更新提示：每 15 秒轉一圈的小圓環 */
+/* 更新提示：每 5 秒轉一圈的小圓環 */
 .refresh{display:inline-flex;align-items:center;gap:6px}
 .ring{width:14px;height:14px;transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:var(--line);stroke-width:3}
-.ring-fg{fill:none;stroke:var(--brand);stroke-width:3;stroke-dasharray:100;stroke-dashoffset:100;animation:ring 15s linear infinite}
+.ring-fg{fill:none;stroke:var(--brand);stroke-width:3;stroke-dasharray:100;stroke-dashoffset:100;animation:ring 5s linear infinite}
 @keyframes ring{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.ring-fg{animation:none;stroke-dashoffset:0}}
 

@@ -43,7 +43,7 @@ function page(storage = new Map()) {
   const bootstrap = appCode.lastIndexOf('\n  applyTheme();');
   assert.ok(bootstrap > 0);
   vm.runInContext(appCode.slice(0,bootstrap) + `
-    globalThis.page = { loadPicks, prunePicks, togglePin, findGame, liveTick, startLive, ensureBoard,
+    globalThis.page = { loadPicks, prunePicks, togglePin, findGame, liveTick, detailTick, startLive, ensureBoard,
       tileHtml, monitorTile, peekHtml, boards, watchPeek:id => { peekId = id; },
       setData:snapshot => { data = snapshot; }, showBoard:() => { state.view = 'board'; } };
   })();`,context);
@@ -105,6 +105,79 @@ test('成功回應缺比分時維持最後比分，停更警示在切回分頁�
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(app.warning.hidden,true);
   assert.equal(app.findGame(id).game.score[0],2);
+});
+
+test('賽程請求未完成時略過下一拍，快速查看也不重複查同一網址', async () => {
+  const app = page();
+  const nextUrl = url.replace('20261201','20261202');
+  const nextGame = {...game,id:'67890',espnId:'67890',status:'scheduled',score:null,
+    start:'2026-12-02T00:00:05+08:00',provenance:{url:nextUrl}};
+  app.setData(snapshot('2026-12-01',[game,nextGame]));
+  const pending = Promise.withResolvers();
+  const requests = [];
+  app.request(address => {
+    if (!address.includes('/scoreboard?')) return {};
+    requests.push(address);
+    return pending.promise;
+  });
+
+  const first = app.liveTick();
+  app.at('2026-12-01T23:45:05+08:00');
+  const secondTick = app.liveTick();
+  const drawer = app.ensureBoard(game);
+  pending.resolve(response([1,0]));
+  await Promise.all([first,secondTick,drawer]);
+  assert.deepEqual(requests,[url]);
+
+  app.at('2026-12-01T23:45:10+08:00');
+  await app.liveTick();
+  assert.deepEqual(requests,[url,url,nextUrl]);
+});
+
+test('展開的 NBA 數據隔 5 秒可再查，慢回應或背景分頁時略過', async () => {
+  const app = page();
+  const summary = await fixture('espn-summary-nba-live-401910074.json');
+  const {id:nbaId,competitions:[{competitors}]} = summary.header;
+  const teams = Object.fromEntries(competitors.map(({homeAway,team}) => [homeAway,{id:team.id,name:team.abbreviation}]));
+  const nba = {...game,...teams,id:nbaId,espnId:nbaId};
+  app.setData({date:'2026-12-01',leagues:[{id:'nba',sport:'nba',games:[nba]}]});
+  app.watchPeek(nbaId);
+  const content = {innerHTML:''};
+  const peekNodes = {'.pk-content':content,'.gd-stats:not(.gd-timeline)[open]':{}};
+  const peek = {querySelector:selector => peekNodes[selector]};
+  const get = app.document.getElementById;
+  app.document.getElementById = id => id === 'peek' ? peek : get(id);
+
+  const first = Promise.withResolvers();
+  const second = Promise.withResolvers();
+  const requests = [];
+  const summaryUrl = `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${nbaId}`;
+  app.request(address => {
+    requests.push(address);
+    return requests.length === 1 ? first.promise : second.promise;
+  });
+
+  app.detailTick();
+  app.at('2026-12-01T23:45:02+08:00');
+  first.resolve(summary);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(content.innerHTML,/進攻籃板/);
+
+  app.at('2026-12-01T23:45:05+08:00');
+  app.detailTick();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests,[summaryUrl,summaryUrl]);
+
+  app.at('2026-12-01T23:45:10+08:00');
+  app.detailTick();
+  app.at('2026-12-01T23:45:11+08:00');
+  second.resolve(summary);
+  await new Promise(resolve => setImmediate(resolve));
+  app.at('2026-12-01T23:45:15+08:00');
+  app.document.hidden = true;
+  app.detailTick();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(requests,[summaryUrl,summaryUrl]);
 });
 
 test('只有完賽也會在開頁時依聯賽日期補查一次，重畫列表、釘選及已開的抽屜', async () => {
