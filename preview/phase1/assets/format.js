@@ -34,13 +34,13 @@
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
   const signedLine = value => value === 0 ? '0' : (value > 0 ? '+' : '') + String(value);
-  function lineProgress(game, { football = false, opening = false, compact = false, withCode = opening, names } = {}) {
+  function marketLines(game, { football = false, opening = false, compact = false, names } = {}) {
     const score = game?.score;
     const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
     const awayName = (Array.isArray(names) && names[0]) || game?.away?.name || '客隊';
     const homeName = (Array.isArray(names) && names[1]) || game?.home?.name || '主隊';
-    const rows = [['taiwan','運彩'],['international','國際']].map(([key,label]) => {
+    return ['taiwan','international'].map(key => {
       const market = game?.odds?.[key];
       const total = number(market?.total), spread = number(market?.spread);
       const open = opening ? market?.open ?? (key === 'international' ? game.internationalOpen : null) : null;
@@ -83,14 +83,18 @@
         }
       }
       if (moneyline) parts.push(`不讓分 ${moneyline}${openMoney ? '（開盤 ' + openMoney + '）' : ''}`);
-      const code = withCode && key === 'taiwan' && market?.code ? ' #' + market.code : '';
-      return label + code + ' ' + parts.join('｜');
+      return parts.join('｜');
     });
-    if (rows.every(row => row === null)) return [];
-    return [rows[0] ?? '運彩 尚無資料',rows[1] ?? '國際 尚無資料'];
   }
 
-  const format = { injurySummary, oddsSummary, lineProgress, asianOutcome };
+  function lineProgress(game, { opening = false, withCode = opening, ...options } = {}) {
+    const rows = marketLines(game,{ ...options,opening });
+    if (rows.every(row => row === null)) return [];
+    const code = withCode && rows[0] && game.odds.taiwan.code ? ' #' + game.odds.taiwan.code : '';
+    return ['運彩' + code + ' ' + (rows[0] ?? '尚無資料'),'國際 ' + (rows[1] ?? '尚無資料')];
+  }
+
+  const format = { injurySummary, oddsSummary, marketLines, lineProgress, asianOutcome };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();

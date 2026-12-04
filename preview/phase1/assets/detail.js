@@ -289,19 +289,24 @@
     return [periods[0], periods[1], periods[2], periods[3], overtime.length ? overtime.reduce((sum, value) => sum + value, 0) : null];
   }
 
-  function nbaTable(model, names) {
-    const cells = model.teams.map(team => quarterCells(team, model));
-    return cells.some(row => row.some(value => value != null))
-      ? scoreTable(model, names, ['第一節','第二節','第三節','第四節','OT'], cells) : '';
-  }
-
-  function soccerTable(model, names) {
+  function periods(model) {
+    if (model.sport === 'nba') return {
+      headers:['第一節','第二節','第三節','第四節','OT'],
+      cells:model.teams.map(team => quarterCells(team,model))
+    };
     const { firstHalf, secondHalf, extraTime, shootout } = model.periodScores ?? {};
     const columns = [['上半',firstHalf],['下半',secondHalf]];
     if (extraTime) columns.push(['延長',extraTime]);
     if (shootout) columns.push(['點球',shootout]);
-    return scoreTable(model, names, columns.map(([label]) => label),
-      model.teams.map((_,i) => columns.map(([,scores]) => scores?.[i])), ' 球');
+    return { headers:columns.map(([label]) => label), cells:model.teams.map((_,i) => columns.map(([,scores]) => scores?.[i])) };
+  }
+
+  function periodTable(model, names) {
+    if (model.state === 'scheduled') return '';
+    const { headers,cells } = periods(model);
+    const nba = model.sport === 'nba';
+    if (nba && !cells.some(row => row.some(value => value != null))) return '';
+    return scoreTable(model,names,headers,cells,nba ? '' : ' 球');
   }
 
   function nbaPlayLine(model, names) {
@@ -406,7 +411,7 @@
       play:nba ? nbaPlayLine(model, names) : (playText(model, names) ? `<p class="gd-play"><span class="gd-tag">最新進球</span> ${playText(model, names)}</p>` : ''),
       playText:playText(model, names),
       recent:model.sport === 'nba' ? '' : recentEvents(model, names),
-      table:scheduled ? '' : nba ? nbaTable(model, names) : soccerTable(model, names),
+      table:periodTable(model,names),
       stats:nba ? nbaStatsHtml(model, options.disclosure) : soccerStatsHtml(model, options.disclosure),
       events:nba ? '' : timeline(model, names, options.eventsDisclosure ?? '')
     };
@@ -424,6 +429,6 @@
     return `${p.lead}\n      ${p.board}\n      ${body}`;
   }
 
-  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle };
+  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Detail = api;
 })();

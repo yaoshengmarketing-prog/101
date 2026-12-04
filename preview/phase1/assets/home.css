@@ -409,3 +409,57 @@ dialog::backdrop{background:#0008}
   .gt-n{font-size:14px}
   .gt-sc{font-size:26px}
 }
+
+/* 桌面賽程比分：所有狀態共用五欄，內容寬與頁首對齊。 */
+@media (min-width:1024px){
+  body:has(.view-list) :is(.top-row,#main,.foot){max-width:1440px;padding-inline:24px}
+  .view-list .gsec h2{margin:18px 0 8px;font-size:20px;line-height:28px}
+  .view-list .gsec h2 small{font-weight:500;margin-left:6px}
+  .view-list .tiles{grid-template-columns:minmax(0,1fr)}
+  .gt.gt-desktop{
+    --period-width:268px;
+    --column-inset:12px;
+    --row-inset:14px;
+    display:grid;grid-template-columns:96px 236px var(--period-width) minmax(0,1fr) 112px;
+    gap:0 14px;align-items:center;aspect-ratio:auto;min-height:100px;
+    padding:10px var(--row-inset);padding-inline-start:calc(var(--row-inset) + 3px);
+  }
+  .gt.gt-desktop[data-status=live]{padding-inline-start:var(--row-inset);background:color-mix(in srgb,var(--brand-soft) 35%,var(--surface))}
+  .gt.gt-desktop:hover{background:color-mix(in srgb,var(--brand-soft) 55%,var(--surface))}
+  .gt-desktop > div + div{min-width:0;border-left:1px solid var(--line-soft);padding-left:var(--column-inset)}
+  .scoreboard-status{display:flex;flex-direction:column;gap:1px;font-size:14px;color:var(--muted)}
+  .scoreboard-status b{color:var(--ink)}
+  .scoreboard-state{font-weight:600}
+  .gt-desktop[data-status=live] .scoreboard-state{display:flex;align-items:center;gap:6px;color:var(--brand);font-weight:700}
+  .gt-desktop[data-status=live] .scoreboard-state::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .scoreboard-teams,.scoreboard-markets{display:flex;flex-direction:column;gap:2px}
+  .scoreboard-team{display:grid;grid-template-columns:8em minmax(0,64px);gap:12px;align-items:baseline;font-size:18px}
+  .scoreboard-team span{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scoreboard-team b{justify-self:end;font-size:22px;line-height:1.08;font-weight:600;color:var(--muted)}
+  .gt-desktop[data-status=final] .scoreboard-team b,.gt-desktop[data-status=live] .scoreboard-team b{font-size:28px;font-weight:750;color:var(--ink)}
+  .gt-desktop[data-status=live] .scoreboard-team b{font-size:32px}
+  .scoreboard-periods table{border-collapse:collapse;text-align:center}
+  .scoreboard-periods :is(th,td){width:52px;padding:2px 1px;white-space:nowrap}
+  .gt-nba .scoreboard-periods :is(th,td){width:calc((var(--period-width) - var(--column-inset) - 1px) / 5)}
+  .scoreboard-periods th{font-size:13px;color:var(--muted);font-weight:600}
+  .scoreboard-periods td{font-size:16px;font-weight:650}
+  .scoreboard-market{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:baseline;font-size:15px;line-height:22px}
+  .scoreboard-market > :first-child,.scoreboard-market b{font-weight:700;color:var(--brand)}
+  .scoreboard-market > :last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scoreboard-injuries{margin:1px 0 0;font-size:14px;line-height:20px;color:var(--muted);overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .scoreboard-injuries b{color:var(--ink);font-weight:650}
+  .scoreboard-actions{display:flex;flex-direction:column;gap:6px}
+  .scoreboard-actions .code{font-size:13px;font-weight:650;text-align:center;border:1px solid var(--line);border-radius:8px;padding:3px 4px;white-space:nowrap}
+  .scoreboard-actions .gt-pin{margin:0;font-size:14px;font-weight:650;min-height:34px}
+}
+@media (1024px <= width <= 1320px){
+  body:has(.view-list) :is(.top-row,#main,.foot){padding-inline:16px}
+  .gt.gt-desktop{--row-inset:12px;--period-width:230px;grid-template-columns:84px 228px var(--period-width) minmax(0,1fr) 104px;column-gap:10px}
+}
+@media (1024px <= width < 1200px){
+  .gt.gt-desktop{--column-inset:10px;--period-width:224px;grid-template-columns:76px 204px var(--period-width) minmax(0,1fr) 98px;column-gap:8px}
+  .scoreboard-team{gap:6px}
+  .scoreboard-actions .code{padding-inline:2px}
+  .scoreboard-market > :last-child{white-space:normal;overflow-wrap:anywhere}
+}
