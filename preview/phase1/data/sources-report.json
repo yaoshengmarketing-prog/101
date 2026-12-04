@@ -321,7 +321,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 491,
+      "count": 493,
       "attempts": [
         {
           "httpStatus": 200
@@ -459,13 +459,13 @@
       "item": "esp.1.football.schedule.1538",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/1538/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -473,13 +473,13 @@
       "item": "esp.1.football.schedule.87",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/87/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -616,7 +616,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1358,
+      "count": 1360,
       "attempts": [
         {
           "httpStatus": 200
@@ -630,7 +630,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 478,
+      "count": 480,
       "attempts": [
         {
           "httpStatus": 200
@@ -1262,7 +1262,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1313,
+      "count": 1312,
       "attempts": [
         {
           "httpStatus": 200
@@ -1276,7 +1276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 431,
+      "count": 433,
       "attempts": [
         {
           "httpStatus": 200
@@ -1427,13 +1427,13 @@
       "item": "ita.1.football.schedule.2572",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/2572/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -1717,13 +1717,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
