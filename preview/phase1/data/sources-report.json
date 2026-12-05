@@ -503,7 +503,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 603,
+      "count": 604,
       "attempts": [
         {
           "httpStatus": 200
@@ -560,20 +560,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -907,24 +893,10 @@
       "item": "esp.1.lineup.401882780",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882780",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/racing-santander-vs-deportivo-coruna/2tnvz3",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -938,7 +910,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1337,
+      "count": 1338,
       "attempts": [
         {
           "httpStatus": 200
@@ -2487,13 +2459,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
