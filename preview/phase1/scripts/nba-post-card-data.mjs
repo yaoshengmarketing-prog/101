@@ -1,7 +1,7 @@
 import catalog from '../data/team-names.json' with { type: 'json' };
 import format from '../assets/format.js';
 import { findOddsHistory } from './odds.mjs';
-import { day, espnGames, leagues, nbaTeamKey, scoreboard, shift } from './sports.mjs';
+import { day, espnGames, hasPendingTeam, leagues, nbaTeamKey, scoreboard, shift } from './sports.mjs';
 
 const nba = leagues.find(league => league.id === 'nba');
 const voidStatuses = new Map([['postponed', '延賽'], ['cancelled', '取消']]);
@@ -78,6 +78,7 @@ function closingMarkets(game, history) {
 }
 
 function teamName(team) {
+  if (team.pending) return '待定';
   const key = nbaTeamKey(team.key ?? team.abbreviation);
   const name = catalog.nba[key]?.taiwan;
   if (!name) throw new Error(`team-names.json 缺少 NBA 球隊 ${key}`);
@@ -86,13 +87,13 @@ function teamName(team) {
 
 function cardRow(game, history) {
   const row = {
-    id: game.id, time: taipeiTime.format(new Date(game.start)),
+    id: game.id, time: game.timeValid === false ? '待定' : taipeiTime.format(new Date(game.start)),
     away: teamName(game.away), home: teamName(game.home),
   };
   const notice = voidStatuses.get(game.status);
   if (notice) return { ...row, notice };
   const final = game.status === 'final' && validScore(game.score);
-  const markets = format.marketDetails({
+  const markets = hasPendingTeam(game) ? [null,null] : format.marketDetails({
     ...game, status: final ? 'final' : 'scheduled', odds: closingMarkets(game, history),
   }, { compact: true, names: [row.away, row.home] });
   return final ? { ...row, score: game.score, markets } : { ...row, notice: '尚未完賽', markets };

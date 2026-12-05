@@ -5,7 +5,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, referenceGames,
-  espnGames, espnStandings, espnInjuries, espnSummary, cbsStandings, cbsInjuries,
+  espnGames, espnStandings, espnInjuries, espnSummary, cbsStandings, cbsInjuries, hasPendingTeam,
   officialInjuries, officialSide, officialReportUrls, pdfToText as defaultPdfToText, byInjuryName,
   fotmobPage, fotmobGames, fotmobStandings, fotmobSummary } from './sports.mjs';
 import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
@@ -28,6 +28,9 @@ const json = JSON.parse;
 const identity = value => value;
 const gamesKey = game => [game.away.key, game.home.key].join('|');
 const dateKey = game => [day(game.start),gamesKey(game)].join('|');
+const fixtureKey = game => hasPendingTeam(game) ? 'event|' + game.id : dateKey(game);
+const byStart = (a,b) => a.start.localeCompare(b.start) || Number(hasPendingTeam(a)) - Number(hasPendingTeam(b)) ||
+  (hasPendingTeam(a) ? a.id.localeCompare(b.id) : 0);
 const timestampFields = new Set(['updatedAt','generatedAt','firstSeenAt','firstAt']);
 const timeReplacer = (key,value) => timestampFields.has(key) ? undefined : value;
 const withoutTimes = value => JSON.parse(JSON.stringify(value,timeReplacer));
@@ -37,7 +40,7 @@ const reportContent = report => json(JSON.stringify(report,(key,value) =>
 const transportFields = new Set(['provenance','espnId','fotmobPath','abbreviation','sourceName']);
 const snapshotSignature = snapshot => JSON.stringify(snapshot,function (key,value) {
   if (timestampFields.has(key) || transportFields.has(key)) return undefined;
-  if (key === 'id' && (this.start || this.key)) return undefined;
+  if (key === 'id' && (this.start || this.key) && !hasPendingTeam(this)) return undefined;
   if (key === 'start') return Date.parse(value);
   if (key === 'groups') {
     return [...new Set(value.map(row => JSON.stringify([row.numbers,row.special])))].sort();
@@ -162,13 +165,15 @@ function combine(results) {
   for (const { data, provenance } of results.toReversed()) {
     for (const game of data ?? []) {
       const exact = [...unique.values()].find(existing => existing.id === game.id ||
-        (gamesKey(existing) === gamesKey(game) && Math.abs(Date.parse(existing.start)-Date.parse(game.start)) < 3*3600000));
+        (!hasPendingTeam(existing) && !hasPendingTeam(game) && gamesKey(existing) === gamesKey(game) &&
+          Math.abs(Date.parse(existing.start)-Date.parse(game.start)) < 3*3600000));
+      if (exact && !hasPendingTeam(exact) && hasPendingTeam(game)) continue;
       if (exact && exact.provenance.source === 'ESPN' && provenance.source !== 'ESPN') continue;
       if (exact) unique.delete(exact.id);
       unique.set(game.id, { ...game, provenance });
     }
   }
-  return [...unique.values()].sort((a,b) => a.start.localeCompare(b.start));
+  return [...unique.values()].sort(byStart);
 }
 
 export function freezePregame(game, previous, incoming, pastKickoff = false) {
@@ -197,8 +202,8 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const schedules = Promise.all(dates.map(async value => {
     const primary = await espn('schedule.' + value,scoreboard(league,value),payload => {
       const games = espnGames(payload,league);
-      const markets = new Map(payload.events.map(event => [String(event.id),espnMarket(event.competitions?.[0]?.odds)]));
-      return games.map(game => ({ ...game, espnOdds:markets.get(game.id) }));
+      const markets = new Map(payload.events.map(event => [String(event.id),event.competitions?.[0]?.odds]));
+      return games.map(game => hasPendingTeam(game) ? game : { ...game, espnOdds:espnMarket(markets.get(game.id)) });
     });
     if (primary.data !== null) return primary;
     return nba
@@ -210,23 +215,25 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     if (primary.data !== null) return primary;
     return nba ? cbs('standings',cbsStandings) : fot('standings',fotmobStandings);
   })();
+  const schedule = await schedules;
+  const events = combine(schedule);
+  const target = events.filter(game => [date,tomorrow].includes(day(game.start)));
+  if (schedule.some(result => result.data === null)) {
+    for (const game of previous?.games ?? []) {
+      if ([date,tomorrow].includes(day(game.start)) &&
+          !target.some(event => event.id === game.id || fixtureKey(event) === fixtureKey(game))) target.push(game);
+    }
+    target.sort(byStart);
+  }
   // NBA 傷兵以官方報告為主；官方抓不到或該場還沒提交時退回 ESPN（再不行才用 CBS）。
-  const injuriesPromise = nba ? (async () => {
+  const injuriesPromise = nba && target.some(game => game.status === 'scheduled' && !hasPendingTeam(game)) ? (async () => {
     const [official, primary] = await Promise.all([
       request.firstAvailable('nba.injuries.official','NBA 官方傷兵報告',officialReportUrls(now),officialInjuries),
       espn('injuries',espnSite + '/basketball/nba/injuries',espnInjuries)
     ]);
     return { official, fallback:primary.data !== null ? primary : await cbs('injuries',cbsInjuries) };
   })() : null;
-  const [schedule, standings, injuries] = await Promise.all([schedules,standingsPromise,injuriesPromise]);
-  const events = combine(schedule);
-  const target = events.filter(game => [date,tomorrow].includes(day(game.start)));
-  if (schedule.some(result => result.data === null)) {
-    for (const game of previous?.games ?? []) {
-      if ([date,tomorrow].includes(day(game.start)) && !target.some(event => dateKey(event) === dateKey(game))) target.push(game);
-    }
-    target.sort((a,b) => a.start.localeCompare(b.start));
-  }
+  const [standings, injuries] = await Promise.all([standingsPromise,injuriesPromise]);
   const table = standings.data === null ? previous?.standings ?? null : { value:standings.data, provenance:standings.provenance };
   let fotEvents;
   async function fotMatches() {
@@ -239,7 +246,8 @@ async function collectLeague(league, date, now, request, saved, previous, footba
       ?? (nba ? null : (await fotMatches()).data?.find(game => day(game.start) >= tomorrow && game.status === 'scheduled'));
     if (!nextEvent && schedule.some(row => row.data === null) && previous?.next &&
         day(previous.next.start) >= date) next = previous.next;
-    if (nextEvent) next = { start:nextEvent.start, away:nextEvent.away, home:nextEvent.home, provenance:nextEvent.provenance || (await fotMatches()).provenance };
+    if (nextEvent) next = { start:nextEvent.start, away:nextEvent.away, home:nextEvent.home,
+      ...(nextEvent.timeValid === false ? {timeValid:false} : {}), provenance:nextEvent.provenance || (await fotMatches()).provenance };
   }
   const asOf = Date.parse(now);
   const excluded = oddsData.exclusions.get(league.id), fixtures = ledgerExcludedFixtures(oddsData.ledgers,league.id);
@@ -256,10 +264,11 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     return { ...archivedOdds(archiveFor(game),game), ...yesterdayGames?.find(matches)?.odds,
       ...previous?.games.find(matches)?.odds, ...game.odds };
   };
-  const canUpdateOdds = game => game.status === 'scheduled' && Date.parse(game.start) > asOf && !recoverPregame(game,saved)?.locked;
-  const eligible = target.filter(game => canUpdateOdds(game) || game.status === 'final' &&
+  const canUpdateOdds = game => game.status === 'scheduled' && game.timeValid !== false &&
+    Date.parse(game.start) > asOf && !recoverPregame(game,saved)?.locked;
+  const eligible = target.filter(game => !hasPendingTeam(game) && (canUpdateOdds(game) || game.status === 'final' &&
     !recoverPregame(game,saved)?.locked && !priorOdds(game)?.taiwan &&
-    asOf - Date.parse(game.endedAt ?? game.start) <= (game.endedAt ? 3 : 6)*3600000);
+    asOf - Date.parse(game.endedAt ?? game.start) <= (game.endedAt ? 3 : 6)*3600000));
   const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists);
   const oddsFor = game => {
     const prior = priorOdds(game);
@@ -269,7 +278,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     return freezeOdds(prior,incoming,!canUpdateOdds(game));
   };
   for (const game of [...new Map([...events,...target].map(game => [game.id,game])).values()]) {
-    if (game.status !== 'final' || day(game.start) < yesterday || day(game.start) > tomorrow) continue;
+    if (hasPendingTeam(game) || game.status !== 'final' || day(game.start) < yesterday || day(game.start) > tomorrow) continue;
     const odds = oddsFor(game);
     if (odds?.taiwan) {
       const season = footballSeason(game.start);
@@ -303,6 +312,10 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   }
   const knownSchedule = schedule.every(result => result.data !== null);
   const games = await Promise.all(target.map(async game => {
+    if (hasPendingTeam(game)) {
+      const {odds, espnOdds, currentRecords, backToBack, lineRates, ...fixture} = game;
+      return { ...fixture, pregame:freezePregame(game,null,{}), stats:null };
+    }
     const currentDay = day(game.start);
     const previousGame = previous?.games.find(row => dateKey(row) === dateKey(game));
     const old = recoverPregame(game,saved);
@@ -342,7 +355,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
       currentRecords:records,
       backToBack:teams.map((team,index) => {
         const previousGames = events.filter(event => day(event.start) === shift(currentDay,-1) &&
-          [event.away.key,event.home.key].includes(team.key));
+          !hasPendingTeam(event) && [event.away.key,event.home.key].includes(team.key));
         const played = previousGames.find(event => ['live','final'].includes(event.status));
         if (played) return { value:true, provenance:played.provenance };
         if (knownSchedule && previousGames.every(event => ['postponed','cancelled'].includes(event.status))) {
@@ -411,12 +424,13 @@ function validate(today, report) {
   for (const league of today.leagues) {
     if (league.next) [league.next.away,league.next.home].forEach(teamName);
     league.standings?.value.forEach(row => teamName(row.team));
-    const keys = new Set();
+    const keys = new Set(), ids = new Set();
     for (const game of league.games) {
       [game.away,game.home].forEach(teamName);
-      const key = dateKey(game);
-      assert(!keys.has(key) && [today.date,today.tomorrow].includes(day(game.start)), '賽事重複或日期錯誤');
+      const key = fixtureKey(game);
+      assert(!ids.has(game.id) && !keys.has(key) && [today.date,today.tomorrow].includes(day(game.start)), '賽事重複或日期錯誤');
       keys.add(key);
+      ids.add(game.id);
       assert(game.away.name && game.home.name && game.provenance.url && ['scheduled','live','final','postponed','cancelled','unknown'].includes(game.status),
         '賽事資料不完整');
       assert(game.score === null || (game.score.length === 2 && game.score.every(n => Number.isInteger(n) && n >= 0)), '比分無效');
@@ -488,9 +502,10 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   ]);
   const pregame = Object.fromEntries(sports.map(league => {
     const prior = (saved[league.id] ?? []).filter(row => day(row.start) >= date);
-    const current = league.games.map(game => ({ id:game.id, start:game.start, teams:gamesKey(game), pregame:game.pregame }));
-    return [league.id, [...current, ...prior.filter(row => !current.some(game => game.id === row.id ||
-      (game.teams === row.teams && day(game.start) === day(row.start))))]];
+    const current = league.games.filter(game => !hasPendingTeam(game))
+      .map(game => ({ id:game.id, start:game.start, teams:gamesKey(game), pregame:game.pregame }));
+    return [league.id, [...current, ...prior.filter(row => !league.games.some(game => game.id === row.id) &&
+      !current.some(game => game.teams === row.teams && day(game.start) === day(row.start)))]];
   }));
   const missingOddsTeams = [...oddsData.missing].sort();
   if (missingOddsTeams.length) console.log('盤口隊名未對照：\n' + missingOddsTeams.join('\n'));

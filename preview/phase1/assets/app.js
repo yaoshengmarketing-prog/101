@@ -57,7 +57,9 @@
   }
   const shownName = team => esc(displayName(team));
 
-  const kickoff = game => hm(game.start);
+  const kickoff = game => game.timeValid === false ? '待定' : hm(game.start);
+  const kickoffHtml = game => game.timeValid === false ? '<span class="kickoff-pending">待定</span>' :
+    `<time datetime="${esc(game.start)}">${kickoff(game)}</time>`;
   const when = game => shortDate(localDay(game.start)) + ' ' + kickoff(game);
   const scheduleFor = league => update?.schedule?.[league.id] ?? league.schedule ?? {status:'missing',sources:[]};
   const allFinished = leagues => {
@@ -201,7 +203,7 @@
       const football = league.sport === 'football';
       const score = ['live','final'].includes(game.status) ? game.score?.join(' : ') ?? '–' : 'VS';
       return `<article class="export-row" data-status="${game.status}">
-        <div class="export-kick">${leagueBadge(league)}<time datetime="${esc(game.start)}">${kickoff(game)}</time></div>
+        <div class="export-kick">${leagueBadge(league)}${kickoffHtml(game)}</div>
         <div class="export-match">
           <div class="export-away">${matchupName(game.away,football,'span')}<small class="export-side">客</small></div>
           <div class="export-score">${esc(score)}</div>
@@ -237,7 +239,9 @@
     return row ? `第 ${row.rank} 名・${row.points} 分` : '';
   }
 
-  const gameKey = (game, league) => [league.id,localDay(game.start),game.away.key,game.home.key].join('/');
+  const hasPendingTeam = game => game.away?.pending || game.home?.pending;
+  const gameKey = (game, league) => hasPendingTeam(game) ? [league.id,game.id].join('/') :
+    [league.id,localDay(game.start),game.away.key,game.home.key].join('/');
   const sportOf = league => league.sport === 'nba' ? 'nba' : 'football';
   const leagueLabel = league => league.id === 'nba' ? 'NBA' : league.name;
 
@@ -362,6 +366,7 @@
   }
 
   function gameDetails(game, league) {
+    if (hasPendingTeam(game)) return '';
     const key = gameKey(game,league);
     const parts = [];
     if (league.sport === 'nba') {
@@ -516,6 +521,7 @@
   }
 
   function marketTable(game, football, {always = false, includeMoneyline = false} = {}) {
+    if (hasPendingTeam(game)) return '';
     const options = {football,names:[displayName(game.away),displayName(game.home)]};
     const markets = fmt()?.marketDetails(game,{...options,compact:true}) ?? [null,null];
     if (!always && markets.every(row => row === null)) return '';
@@ -543,7 +549,7 @@
     const picked = picks.has(game.id);
     const label = game.status === 'scheduled' ? rowStatus.scheduled : statuses[game.status];
     return `<article class="gt gt-desktop gt-${sport}" data-game="${id}" data-status="${game.status}" data-variant="desktop">
-      <div class="scoreboard-status">${leagueBadge(league)}<span class="scoreboard-state">${label ?? ''}</span><time datetime="${esc(game.start)}">${kickoff(game)}</time></div>
+      <div class="scoreboard-status">${leagueBadge(league)}<span class="scoreboard-state">${label ?? ''}</span>${kickoffHtml(game)}</div>
       <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? '–')}</b></div>`).join('')}</div>
       <div class="scoreboard-periods"><table aria-label="各節比分"><thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
         <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
@@ -1084,7 +1090,7 @@
   async function loadDetail(id, {force = false, polling = false} = {}) {
     if (!live || !detailApi || !data || feed.protocol === 'file:') return;
     const found = findGame(id);
-    if (!found || !['live','final'].includes(found.game.status)) return;
+    if (!found || hasPendingTeam(found.game) || !['live','final'].includes(found.game.status)) return;
     const {game,league} = found;
     const sport = sportOf(league);
     const address = sport === 'nba' ? detailApi.url(game,league) : live.summaryUrl(game,league);

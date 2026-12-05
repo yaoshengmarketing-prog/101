@@ -5,14 +5,22 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runInNewContext } from 'node:vm';
 import names from '../data/team-names.json' with { type:'json' };
+import nbaCup from './fixtures/espn-scoreboard-nba-20261208.json' with { type:'json' };
 import { commitPlan } from './build-phase1.mjs';
 import { buildCoverRates, closingMarkets, draftKingsClose, footballLeagueRates, gradeSide,
   nbaFinals, nbaRatesFromGames } from './build-cover-rates.mjs';
+import { nbaRates } from './odds.mjs';
 
 const fixture = name => readFile(new URL('./fixtures/' + name,import.meta.url),'utf8');
 const odds = async () => JSON.parse(await fixture('cover-rates/draftkings-close.json'));
 const opening = async () => JSON.parse(await fixture('cover-rates/nba-opening-day.json'));
 const bucket = (wins,losses,pushes,percent) => ({ wins,losses,pushes,percent });
+const cupFinals = () => structuredClone(nbaCup).events.map(event => {
+  for (const status of [event.status,event.competitions[0].status]) {
+    Object.assign(status.type,{state:'post',name:'STATUS_FINAL',completed:true});
+  }
+  return event;
+});
 
 test('四分之一盤拆成兩半、贏半算勝、輸半算負、全走單獨記', () => {
   for (const [margin,line,outcome] of [
@@ -81,6 +89,38 @@ test('NBA JSON 含全部 30 隊及完整切分，走盤獨立且百分比不計�
   assert.deepEqual(snapshot.teams.LAL.spread.all,bucket(0,0,0,null));
 });
 
+test('NBA 盃樣本即使標記為完賽，待定或未對照隊伍均不計入過盤率', async () => {
+  const [pending,unknown] = cupFinals();
+  const [home,away] = unknown.competitions[0].competitors;
+  Object.assign(home,{id:'2',team:{id:'2',abbreviation:'BOS'}});
+  Object.assign(away,{id:'999',team:{id:'999',abbreviation:'BOZ'}});
+  const [event] = (await opening()).events;
+  assert.deepEqual(nbaFinals(nbaCup,'2026-12-08'),[]);
+  const [normal] = nbaFinals({events:[event]},'2026-10-20');
+  assert.deepEqual(nbaFinals({events:[pending,unknown,event]},'2026-10-20'),[normal]);
+
+  const [knownGame,pendingGame,unknownGame] = [normal,
+    {id:pending.id,away:'TBD',home:'BOS',score:[90,100]},
+    {id:unknown.id,away:'BOZ',home:'BOS',score:[90,100]},
+  ].map(game => ({...game,...closingMarkets({spread:-2,total:225})}));
+  const result = nbaRatesFromGames([knownGame,pendingGame,unknownGame],names.nba);
+  assert.deepEqual(result,nbaRatesFromGames([knownGame],names.nba));
+  assert.equal(result.games,1);
+  assert.equal(Object.hasOwn(result.teams,'TBD'),false);
+
+  const game = {start:'2026-12-09T00:00Z',away:{key:'BOS'},home:{key:'DET'}};
+  const archive = [knownGame,pendingGame,unknownGame].map(row => ({
+    ...row,start:row.start ?? '2026-12-08T05:00Z',international:{close:{spread:-2,total:225}},
+  }));
+  const taiwan = archive.map(row => ({
+    id:row.id,start:row.start,awayId:row.away,homeId:row.home,
+    awayGoals:row.score[0],homeGoals:row.score[1],spread:-2,total:225,
+  }));
+  const rates = nbaRates(game,taiwan,archive);
+  assert.deepEqual(rates,nbaRates(game,taiwan.slice(0,1),archive.slice(0,1)));
+  assert.equal(rates.international[0].spread.samples,1);
+});
+
 test('五份足球 fixture 的 96 隊皆對應唯一中英文隊名，並以 AHCh 與全場比分結算', async () => {
   const counts = {E0:20,SP1:20,I1:20,D1:18,F1:18};
   const allTeams = [];
@@ -118,6 +158,7 @@ test('產生器只重抓近兩天或缺盤，重用舊完場，來源出錯保�
   await Promise.all([mkdir(baseline),mkdir(archive,{recursive:true})]);
   await copyFile(new URL('../data/team-names.json',import.meta.url),join(dataDir,'team-names.json'));
   const {events} = await opening(), close = await odds();
+  const placeholders = cupFinals();
   const fetched = [];
   const csvs = new Map(await Promise.all(['E0','SP1','I1','D1','F1'].map(async code =>
     [code,await fixture('football-pregame/fd_' + code + '.csv')])));
@@ -129,7 +170,7 @@ test('產生器只重抓近兩天或缺盤，重用舊完場，來源出錯保�
     fetched.push(date ?? code ?? url.pathname.split('/').at(-2));
     if (date) {
       if (date === unavailable) return {ok:false,status:503};
-      const days = {20261020:[events[0]],20261021:[events[1]],20261022:[events[2]]};
+      const days = {20261020:[events[0]],20261021:[events[1]],20261022:[events[2],...placeholders]};
       return {ok:true,json:async () => ({events:days[date] ?? []})};
     }
     if (code) return code === unavailable ? {ok:false,status:503} :
@@ -147,6 +188,10 @@ test('產生器只重抓近兩天或缺盤，重用舊完場，來源出錯保�
   const [firstNba,firstFootball,firstBundle] = await Promise.all(files.map(snapshot));
   assert.ok(firstBundle.includes(firstNba.trim()) && firstBundle.includes(firstFootball.trim()));
 
+  const cached = JSON.parse(await snapshot('nba-games.json'));
+  cached.games.push({...cached.games[0],id:placeholders[0].id,away:'TBD'});
+  await writeFile(join(target,'nba-games.json'),JSON.stringify(cached));
+
   // 最近盤口刷新。更早的首戰只讀快取並改採剛存進盤口歷史的 Pinnacle 終盤。
   await writeFile(join(archive,'nba-2026.json'),JSON.stringify({games:[
     {id:events[0].id,international:{close:{spread:-9,total:234}}},
@@ -160,6 +205,7 @@ test('產生器只重抓近兩天或缺盤，重用舊完場，來源出錯保�
   assert.deepEqual(fetched.filter(key => key.startsWith('401')),[events[2].id]);
   assert.equal(await snapshot('football.json'),firstFootball);
   const secondCache = await snapshot('nba-games.json');
+  assert.ok(placeholders.every(event => !secondCache.includes(event.id)));
   const [firstGame,secondGame] = JSON.parse(secondCache).games;
   assert.equal(firstGame.spread.source,'pinnacle');
   assert.deepEqual(secondGame.spread,{home:1.5,away:-1.5,source:'espn-draftkings'});

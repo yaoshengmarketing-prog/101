@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { day, nbaTeamKey, shift } from './sports.mjs';
+import { day, isKnownNbaTeam, isNbaPlaceholder, nbaTeamKey, shift } from './sports.mjs';
 import { footballCsv, footballSources } from './football-pregame-sources.mjs';
 import { excludedGame, finalScore, findOddsHistory } from './odds.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
@@ -53,6 +53,9 @@ function addSpread(team, venue, margin, line) {
   add(team.spread,venue,gradeSide(margin,line),line < 0 ? 'favorite' : line > 0 ? 'underdog' : null);
 }
 
+const hasNbaTeams = (game,names) => game.home !== game.away &&
+  [game.home,game.away].every(key => isKnownNbaTeam(key) && Object.hasOwn(names,key));
+
 export function nbaFinals(payload, date) {
   if (!Array.isArray(payload?.events)) throw new Error('NBA 賽程格式有誤：' + date);
   return payload.events.flatMap(event => {
@@ -62,12 +65,15 @@ export function nbaFinals(payload, date) {
         !status?.completed || /CANCEL|POSTPON|ABANDON|FORFEIT/i.test(status.name ?? '')) return [];
     const home = competition?.competitors?.find(row => row.homeAway === 'home');
     const away = competition?.competitors?.find(row => row.homeAway === 'away');
+    if ([home,away].some(side => isNbaPlaceholder(side?.team,side?.id))) return [];
+    const [awayKey,homeKey] = [away,home].map(side => nbaTeamKey(side?.team?.abbreviation));
+    if (home?.team && away?.team && (!isKnownNbaTeam(homeKey) || !isKnownNbaTeam(awayKey))) return [];
     const score = [number(away?.score),number(home?.score)];
     if (!event.id || !competition?.id || !Number.isFinite(Date.parse(event.date)) ||
-        !home?.team?.abbreviation || !away?.team?.abbreviation ||
+        !home?.team || !away?.team ||
         !score.every(value => Number.isInteger(value) && value >= 0)) throw new Error('NBA 完場欄位不完整：' + event.id);
     return [{ id:String(event.id), competition:String(competition.id), date, start:event.date,
-      away:nbaTeamKey(away.team.abbreviation), home:nbaTeamKey(home.team.abbreviation), score }];
+      away:awayKey, home:homeKey, score }];
   });
 }
 
@@ -102,16 +108,13 @@ export function closingMarkets(pinnacle, draftKings, previous = {}) {
 }
 
 export function nbaRatesFromGames(games, names, excluded, fixtures) {
-  const teams = teamStats(Object.keys(names),true);
+  const teams = teamStats(Object.keys(names).filter(isKnownNbaTeam),true);
   let count = 0;
   for (const game of games) {
-    if (!finalScore(game.score) || excludedGame(game,excluded,fixtures)) continue;
+    if (!hasNbaTeams(game,names) || !finalScore(game.score) || excludedGame(game,excluded,fixtures)) continue;
     count++;
     const [away,home] = game.score;
     const margin = home - away;
-    if (!Object.hasOwn(teams,game.home) || !Object.hasOwn(teams,game.away) || game.home === game.away) {
-      throw new Error('NBA 隊名未對照：' + game.id);
-    }
     if (Number.isFinite(game.spread?.home) && Number.isFinite(game.spread?.away)) {
       addSpread(teams[game.home],'home',margin,game.spread.home);
       addSpread(teams[game.away],'away',-margin,game.spread.away);
@@ -199,7 +202,7 @@ async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledg
   ]);
   if (prior && (prior.schema !== 1 || prior.season !== season || !/^\d{4}-\d{2}-\d{2}$/.test(prior.through) ||
       !Array.isArray(prior.games) || !prior.games.length)) throw new Error('NBA 快取格式有誤');
-  const cached = new Map((prior?.games ?? []).map(game => [game.id,game]));
+  const cached = new Map((prior?.games ?? []).filter(game => hasNbaTeams(game,names.nba)).map(game => [game.id,game]));
   const history = archive?.games ?? [];
   const stored = new Map(history.map(game => [String(game.id),game]));
   const today = day(now);
@@ -210,7 +213,9 @@ async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledg
   const games = new Map(cached);
   await eachBatch(days,async date => {
     const payload = await fetchPublic(scoreboardUrl(date),fetcher,'json');
-    for (const game of nbaFinals(payload,date)) games.set(game.id,game);
+    for (const game of nbaFinals(payload,date)) {
+      if (hasNbaTeams(game,names.nba)) games.set(game.id,game);
+    }
   });
   if (!games.size) throw new Error('NBA 無完場賽事');
   const ordered = [...games.values()].sort((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
