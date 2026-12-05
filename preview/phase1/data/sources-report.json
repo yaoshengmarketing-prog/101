@@ -6,20 +6,6 @@
   ],
   "requests": [
     {
-      "item": "eng.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -262,24 +248,10 @@
       "item": "eng.1.lineup.401879214",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879214",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879214",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/manchester-city-vs-brentford/2spwom",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -293,7 +265,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1059,
+      "count": 1053,
       "attempts": [
         {
           "httpStatus": 200
@@ -307,7 +279,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 445,
+      "count": 419,
       "attempts": [
         {
           "httpStatus": 200
@@ -406,20 +378,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -711,24 +669,10 @@
       "item": "esp.1.lineup.401882783",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882783",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882783",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/barcelona-vs-celta-vigo/2udoj2",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -742,7 +686,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1152,
+      "count": 1134,
       "attempts": [
         {
           "httpStatus": 200
@@ -756,7 +700,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 396,
+      "count": 390,
       "attempts": [
         {
           "httpStatus": 200
@@ -1230,24 +1174,10 @@
       "item": "fra.1.lineup.401876379",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876379",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.lineup.401876379",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/lorient-vs-strasbourg/2uawc5",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1345,7 +1275,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1163,
+      "count": 1165,
       "attempts": [
         {
           "httpStatus": 200
@@ -1359,7 +1289,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 414,
+      "count": 415,
       "attempts": [
         {
           "httpStatus": 200
@@ -1626,7 +1556,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 693,
+      "count": 683,
       "attempts": [
         {
           "httpStatus": 200
@@ -1640,7 +1570,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 189,
+      "count": 201,
       "attempts": [
         {
           "httpStatus": 200
@@ -2047,7 +1977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1256,
+      "count": 1222,
       "attempts": [
         {
           "httpStatus": 200
@@ -2061,7 +1991,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 432,
       "attempts": [
         {
           "httpStatus": 200
@@ -2132,6 +2062,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.stats.401875023",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
