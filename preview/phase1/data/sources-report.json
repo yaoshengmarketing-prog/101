@@ -251,7 +251,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1740,
+      "count": 1708,
       "attempts": [
         {
           "httpStatus": 200
@@ -265,7 +265,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 682,
+      "count": 675,
       "attempts": [
         {
           "httpStatus": 200
@@ -658,7 +658,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1240,
+      "count": 1319,
       "attempts": [
         {
           "httpStatus": 200
@@ -672,7 +672,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 436,
+      "count": 438,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882779",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882779",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -785,20 +799,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1146,24 +1146,10 @@
       "item": "fra.1.lineup.401876384",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876384",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.lineup.401876384",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/auxerre-vs-lille/2gax9w",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1444,7 +1430,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1398,
+      "count": 1176,
       "attempts": [
         {
           "httpStatus": 200
@@ -1458,7 +1444,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 502,
+      "count": 417,
       "attempts": [
         {
           "httpStatus": 200
@@ -1613,6 +1599,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -1859,13 +1859,41 @@
       "selectedFor": "ita.1.football.xg.2026"
     },
     {
+      "item": "ita.1.lineup.401875023",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875023",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/inter-vs-frosinone/2u6xdf",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1392,
+      "count": 1387,
       "attempts": [
         {
           "httpStatus": 200
@@ -1879,7 +1907,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 483,
+      "count": 481,
       "attempts": [
         {
           "httpStatus": 200
