@@ -1,6 +1,7 @@
 import { day, espnSite, footballTeam } from './sports.mjs';
 import { footballSources, footballCsv, footballSchedule, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
 import { localizedInjuries } from './football-player-names.mjs';
+import { excludedGame, finalScore } from './odds.mjs';
 import format from '../assets/format.js';
 
 const dayMs = 86400000;
@@ -60,7 +61,7 @@ function habits(rows,id) {
 }
 
 function marketRate(rows, line, margin, minimum) {
-  const outcomes = rows.filter(row => row[line] != null).map(row => format.asianOutcome(margin(row)));
+  const outcomes = rows.filter(row => marketNumber(row[line]) !== null).map(row => format.asianOutcome(margin(row)));
   const settled = outcomes.filter(result => result !== 'push');
   if (settled.length < minimum) return { accumulating:true };
   if (!settled.length) return null;
@@ -68,10 +69,11 @@ function marketRate(rows, line, margin, minimum) {
   return { percent:percent(wins,settled.length), wins, samples:settled.length };
 }
 
-function marketRates(rows,id,minimum) {
+export function marketRates(rows,id,minimum,excluded,fixtures) {
+  const settled = rows.filter(row => finalScore([row.awayGoals,row.homeGoals]) && !excludedGame(row,excluded,fixtures));
   return {
-    spread:marketRate(rows,'spread',row => (row.homeGoals - row.awayGoals + row.spread) * (row.homeId === id ? 1 : -1),minimum),
-    over:marketRate(rows,'total',row => row.homeGoals + row.awayGoals - row.total,minimum),
+    spread:marketRate(settled,'spread',row => (row.homeGoals - row.awayGoals + Number(row.spread)) * (row.homeId === id ? 1 : -1),minimum),
+    over:marketRate(settled,'total',row => row.homeGoals + row.awayGoals - row.total,minimum),
   };
 }
 
@@ -89,14 +91,14 @@ function headToHead(primary, fallback, game) {
   return (meetings.length >= 5 ? meetings : before(unique(meetings,pair(fallback)),game.start)).slice(0,5);
 }
 
-export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, archived }) {
+export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, archived, excluded, fixtures }) {
   const sides = [game.away,game.home].map((team,index) => {
     const id = team.id;
     // 比分以球隊賽程為準，CSV 補比分缺漏、半場及盤口。
     const csvGames = (csv ?? []).filter(row => involved(row,id));
     const matches = before(unique(schedules[index] ?? [],csvGames,sameTeams),game.start).map(row => {
       const line = csvGames.find(other => sameTeams(row,other));
-      return { ...row, half:line?.half ?? null, spread:line?.spread ?? null, total:line ? 2.5 : null };
+      return { ...row, half:line?.half ?? null, spread:line?.spread ?? null, total:line?.total ?? null };
     });
     const recent = matches.slice(0,5).flatMap(row => {
       const home = row.homeId === id;
@@ -107,10 +109,10 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
     });
     const recentAll = before(unique(summary?.recent[id] ?? [],matches),game.start);
     const savedLines = before(archived,game.start).filter(row => involved(row,id));
-    const international = marketRates(matches,id,0);
+    const international = marketRates(matches,id,0,excluded,fixtures);
     return { recent:recent.length ? recent : null, record:teamRecord(matches,id,index === 1), rest:restDays(recentAll,game.start),
       habits:habits(matches,id), international:international.spread || international.over ? international : null,
-      taiwan:id ? marketRates(savedLines,id,8) : null, injuries:injuries?.[id] ?? null };
+      taiwan:id ? marketRates(savedLines,id,format.coverMinimum,excluded,fixtures) : null, injuries:injuries?.[id] ?? null };
   });
   const meetings = headToHead(summary?.meetings,[...(csv ?? []), ...(oldCsv ?? [])],game)
     .map(row => ({ date:day(row.start), home:namedTeam(row.homeId), away:namedTeam(row.awayId),
@@ -118,7 +120,7 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
   return { sides, meetings:meetings.length ? meetings : null };
 }
 
-export function footballCollector(league, request, missingPlayerNames) {
+export function footballCollector(league, request, missingPlayerNames, excluded, fixtures) {
   const [division,slug] = footballSources[league.id];
   const root = `${espnSite}/${league.api}`;
   const get = (item,source,url,decode,parse,attempts) =>
@@ -156,7 +158,7 @@ export function footballCollector(league, request, missingPlayerNames) {
     const translated = Object.fromEntries([game.away,game.home].map(team =>
       [team.id,localizedInjuries(injuryLists?.[team.id],team,missingPlayerNames)]));
     return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:translated,
-      archived:archive.filter(row => row.league === league.id) });
+      archived:archive.filter(row => row.league === league.id), excluded, fixtures });
   }
   return Object.assign(collect,{ csv });
 }

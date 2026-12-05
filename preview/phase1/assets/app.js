@@ -330,7 +330,7 @@
 
   const venueRates = [['all','全部'],['home','主場'],['away','客場']];
   const spreadRates = [...venueRates,['favorite','當讓分'],['underdog','當受讓']];
-  const taiwanRate = value => value?.samples >= 8 ? esc(value.percent) + '%' : '累積中';
+  const taiwanRate = value => value?.samples >= fmt()?.coverMinimum ? esc(value.percent) + '%' : '累積中';
 
   function rateText(record) {
     if (!record || !(record.wins + record.losses + record.pushes)) return '—';

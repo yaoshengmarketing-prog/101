@@ -202,7 +202,7 @@ export function fotmobSummary(page, game, kind, { includeFormations = false } = 
   return stats.some(row => Object.values(row).some(value => value !== null)) ? stats : null;
 }
 
-function easternStart(date, time) {
+export function easternStart(date, time) {
   const parts = time.match(/^(\d{1,2}):(\d{2})([ap])$/);
   if (!parts) return null;
   const hour = Number(parts[1]) % 12 + (parts[3] === 'p' ? 12 : 0);
