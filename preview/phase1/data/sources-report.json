@@ -34,9 +34,9 @@
       ]
     },
     {
-      "item": "eng.1.football.injuries.fpl",
-      "source": "FPL",
-      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+      "item": "eng.1.football.injuries",
+      "source": "sportsgambler",
+      "url": "https://www.sportsgambler.com/injuries/football/england-premier-league/",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -44,6 +44,23 @@
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.football.injuries.fpl",
+      "source": "FPL",
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -503,7 +520,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 535,
+      "count": 603,
       "attempts": [
         {
           "httpStatus": 200
