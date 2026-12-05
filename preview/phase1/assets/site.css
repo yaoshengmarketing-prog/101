@@ -176,7 +176,7 @@ dialog::backdrop { background:#06130dd0 }
 }
 .export-row[data-status=live] { border-inline-start:4px solid var(--live); padding-inline-start:11px }
 .export-kick { display:grid; justify-items:start; gap:4px }
-.export-kick time { font-size:30px; line-height:1.2; font-weight:800; font-variant-numeric:tabular-nums }
+.export-kick :is(time,.kickoff-pending) { font-size:30px; line-height:1.2; font-weight:800; font-variant-numeric:tabular-nums }
 .export-kick .league-badge {
   display:inline-flex; align-items:center; gap:5px; padding:1px 9px;
   border-radius:999px; background:var(--soft); color:var(--live); font-size:18px; font-weight:700; white-space:nowrap;

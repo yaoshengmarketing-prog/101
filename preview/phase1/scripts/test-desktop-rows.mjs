@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { browserAvailable } from './nba-post-card-html.mjs';
+import { espnGames } from './sports.mjs';
+import nbaCup from './fixtures/espn-scoreboard-nba-20261208.json' with {type:'json'};
 
 const date = '2026-12-04';
 const now = Date.parse(`${date}T10:01:00+08:00`);
@@ -170,10 +172,10 @@ function scoreboard(points) {
   }]}]};
 }
 
-async function openPage(browser, width) {
+async function openPage(browser, width, feed = snapshot, clock = now) {
   const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-  await page.clock.install({time:now});
-  await page.clock.pauseAt(now+1000);
+  await page.clock.install({time:clock});
+  await page.clock.pauseAt(clock+1000);
   let points = 106;
   let requests = 0;
   await page.route('**/*', async route => {
@@ -184,8 +186,8 @@ async function openPage(browser, width) {
       return route.fulfill({json:scoreboard(points),headers:{'Access-Control-Allow-Origin':'*'}});
     }
     if (address.hostname === 'phase1.test') {
-      if (file === 'data/today.json') return route.fulfill({json:snapshot});
-      if (file === 'data/status.json') return route.fulfill({json:{date,lastSuccessAt:new Date(now).toISOString()}});
+      if (file === 'data/today.json') return route.fulfill({json:feed});
+      if (file === 'data/status.json') return route.fulfill({json:{date:feed.date,lastSuccessAt:new Date(clock).toISOString()}});
       if (assets.has(file)) {
         const contentType = file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'text/html';
         return route.fulfill({body:assets.get(file),contentType:`${contentType}; charset=utf-8`});
@@ -427,5 +429,35 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.ok(positions.scroll > 0);
     assert.deepEqual(positions.after.slice(0,2),positions.before.slice(0,2));
     assert.ok(positions.after[2] < positions.before[2]);
+  });
+
+  await t.test('NBA 盃待定場次在桌面、手機及抽屜顯示中文隊名與時間', async () => {
+    const games = espnGames(nbaCup,{sport:'nba'}).map(game => ({...game,pregame:{}}));
+    const feed = {schema:1,date:'2026-12-08',tomorrow:'2026-12-09',leagues:[
+      {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},games},
+    ]};
+    const forbidden = /13:00|TBD|TBA|ESPN|Pinnacle|傷兵與先發名單/;
+    const {page:cupPage} = await openPage(browser,1280,feed,Date.parse('2026-12-08T12:50:00+08:00'));
+    try {
+      for (const [width,layout] of [[1280,'desktop'],[390,'list']]) {
+        await cupPage.setViewportSize({width,height:900});
+        const rows = cupPage.locator('.gt-' + layout);
+        await rows.first().waitFor();
+        assert.equal(await rows.count(),2);
+        for (const row of await rows.all()) {
+          assert.equal(await row.getByText('待定',{exact:true}).count(),3);
+          assert.doesNotMatch(await row.innerText(),forbidden);
+          assert.equal(await row.locator('time,.market-table').count(),0);
+        }
+        await rows.first().locator('.gt-hit').click({position:{x:20,y:20}});
+        const peek = cupPage.locator('#peek');
+        assert.match(await peek.locator('h2').innerText(),/12\/08.*待定/);
+        assert.deepEqual(await peek.locator('.gd-name').allTextContents(),['待定','待定']);
+        assert.doesNotMatch(await peek.innerText(),forbidden);
+        await cupPage.keyboard.press('Escape');
+      }
+    } finally {
+      await cupPage.close();
+    }
   });
 });

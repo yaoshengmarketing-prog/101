@@ -43,6 +43,13 @@ test('即時查詢允許 ESPN 五大聯賽單場網址，輪詢仍依賽程網�
   assert.equal(live.summaryUrl({...match,espnId:'1&event=2'},{id:'eng.1'}),null);
 });
 
+test('NBA 待定隊伍或未確定開賽時間不會觸發賽前輪詢', () => {
+  const pending = game({away:{key:'TBD',name:'待定',pending:true}});
+  same(live.targets([pending,game({timeValid:false})],now),[]);
+  same(live.snapshotTargets([{...pending,status:'final'}]),[]);
+  same(live.targets([pending,game()],now),[nbaUrl]);
+});
+
 test('進球分鐘重建比分：補時、烏龍球受益隊、延長與點球分開', () => {
   const fixture = event('1','post','STATUS_FINAL_PEN','2','2',{period:5});
   const [competition] = fixture.competitions;
