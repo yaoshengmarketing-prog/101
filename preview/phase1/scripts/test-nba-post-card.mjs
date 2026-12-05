@@ -14,7 +14,8 @@ const { date, game, history, scoreboard } = fixture;
 const now = new Date('2026-12-03T07:45:00Z');
 const result = (spread, total) => buildCard([{
   ...game, odds: { ...game.odds, international: { source: 'pinnacle', spread, total } },
-}], [], date).pages[0][0];
+}], [], date).pages[0][0].markets[1];
+const outcome = market => [market?.spread?.team, market?.spread?.result, market?.total?.result];
 const many = count => Array.from({ length: count }, (_, index) => ({ ...game, id: String(index) }));
 const snapshot = games => ({ leagues: [{ id: 'nba', games }] });
 const response = json => Response.json(json);
@@ -55,65 +56,67 @@ test('selects and orders NBA games by Taipei start date, including archived days
 });
 
 test('grades signed home spreads, integer pushes, half-points and half wins/losses', () => {
-  assert.equal(result(-3.5, 221).cover, '灰狼過盤');
-  assert.equal(result(4, 221).cover, '快艇過盤');
-  assert.equal(result(2, 221).cover, '走盤');
-  assert.equal(result(2.5, 221).cover, '快艇過盤');
-  assert.equal(result(1.5, 221).cover, '灰狼過盤');
-  assert.equal(result(2.25, 221).cover, '快艇過盤');
-  assert.equal(result(1.75, 221).cover, '灰狼過盤');
-  assert.equal(result(0, 221).cover, '灰狼過盤');
+  for (const [line, team, display, status] of [
+    [-3.5, '灰狼', '+3.5', '過盤'], [4, '快艇', '+4', '過盤'], [2, '快艇', '+2', '走盤'],
+    [2.5, '快艇', '+2.5', '過盤'], [1.5, '灰狼', '-1.5', '過盤'], [2.25, '快艇', '+2.25', '過盤'],
+    [1.75, '灰狼', '-1.75', '過盤'], [0, '灰狼', '0', '過盤'],
+  ]) {
+    const spread = result(line, 221).spread;
+    assert.deepEqual([spread.team, spread.line, spread.result], [team, display, status]);
+  }
 });
 
 test('grades over, under and push with independent missing markets', () => {
-  assert.equal(result(4, 245.5).size, '開大');
-  assert.equal(result(4, 246.5).size, '開小');
-  assert.equal(result(4, 246).size, '走盤');
-  assert.equal(result(4, undefined).size, '無盤');
-  assert.equal(result(4, undefined).cover, '快艇過盤');
-  assert.equal(result(null, 221).cover, '無盤');
-  assert.equal(result(null, 221).size, '開大');
-  assert.equal(result(null, null).size, '無盤');
+  assert.equal(result(4, 245.5).total.result, '開大');
+  assert.equal(result(4, 246.5).total.result, '開小');
+  assert.equal(result(4, 246).total.result, '走');
+  assert.equal(result(4, undefined).total, null);
+  assert.equal(result(4, undefined).spread.team, '快艇');
+  assert.equal(result(null, 221).spread, null);
+  assert.equal(result(null, 221).total.result, '開大');
+  assert.equal(result(null, null), null);
 });
 
 test('uses a tagged Pinnacle close ahead of current/open and uses Taiwanese catalog names', () => {
   const [row] = buildCard([game], history, date).pages[0];
-  assert.deepEqual(row, {
+  const { markets, ...match } = row;
+  assert.deepEqual(match, {
     id: game.id, time: '11:30', away: catalog.nba.MIN.taiwan, home: catalog.nba.LAC.taiwan,
-    score: [124, 122], spread: 4, total: 221, cover: '快艇過盤', coveredBy: catalog.nba.LAC.taiwan, size: '開大',
+    score: [124, 122],
   });
+  assert.deepEqual(markets.map(({ spread, total }) => [spread.line, total.line]), [['+6.5', '216.5'], ['+4', '221']]);
   const missingArchivedTotal = [{ id: game.id, international: { source: 'pinnacle', close: { spread: 4 } } }];
-  assert.equal(buildCard([game], missingArchivedTotal, date).pages[0][0].size, '無盤');
+  assert.equal(buildCard([game], missingArchivedTotal, date).pages[0][0].markets[1].total, null);
 });
 
 test('accepts an untagged archive close even when current odds are tagged as ESPN DraftKings', () => {
   const backup = { ...game, odds: { ...game.odds, international: { ...game.odds.international, source: 'espn-draftkings' } } };
   const untagged = [{ id: game.id, international: { close: { spread: 4, total: 221 } } }];
   const row = buildCard([backup], untagged, date).pages[0][0];
-  assert.deepEqual([row.cover, row.size], ['快艇過盤', '開大']);
+  assert.deepEqual(outcome(row.markets[1]), ['快艇', '過盤', '開大']);
 });
 
 test('rejects an archive close tagged as ESPN DraftKings even with current Pinnacle odds', () => {
   const backup = [{ id: game.id, international: { ...history[0].international, source: 'espn-draftkings' } }];
   const row = buildCard([game], backup, date).pages[0][0];
-  assert.deepEqual([row.cover, row.size], ['無盤', '無盤']);
+  assert.equal(row.markets[1], null);
 });
 
 test('uses current international odds with the same source rule when the archive has no close', () => {
   const openOnly = [{ id: game.id, international: { open: history[0].international.open } }];
   const { spread, total } = game.odds.international;
   for (const [international, expected] of [
-    [{ spread, total }, ['灰狼過盤', '走盤']],
-    [game.odds.international, ['灰狼過盤', '走盤']],
-    [{ spread, total, source: 'espn-draftkings' }, ['無盤', '無盤']],
+    [{ spread, total }, ['灰狼', '過盤', '走']],
+    [game.odds.international, ['灰狼', '過盤', '走']],
+    [{ spread, total, source: 'espn-draftkings' }, [undefined, undefined, undefined]],
   ]) {
     const local = { ...game, odds: { ...game.odds, international } };
     const row = buildCard([local], openOnly, date).pages[0][0];
-    assert.deepEqual([row.cover, row.size], expected, String(international.source));
+    assert.deepEqual(outcome(row.markets[1]), expected, String(international.source));
   }
   const taiwanOnly = { ...game, odds: { taiwan: game.odds.taiwan } };
   const row = buildCard([taiwanOnly], [], date).pages[0][0];
-  assert.deepEqual([row.cover, row.size], ['無盤', '無盤']);
+  assert.equal(row.markets[1], null);
 });
 
 test('postponed and cancelled rows have no score or markets and do not block finality', () => {
@@ -123,15 +126,17 @@ test('postponed and cancelled rows have no score or markets and do not block fin
   const card = buildCard([game, postponed, cancelled], history, date);
   assert.equal(card.finals, 1);
   assert.equal(card.games, 3);
+  assert.equal(card.fallback, false);
+  assert.match(cardHtml(card, 0, now), /<h1>賽況快照<\/h1>[\s\S]*1 場完賽、2 場延賽／取消/);
   for (const [index, notice] of [[1, '延賽'], [2, '取消']]) {
     const row = card.pages[0][index];
     assert.equal(row.notice, notice);
     assert.equal(row.score, undefined);
-    assert.equal(row.cover, undefined);
+    assert.equal(row.markets, undefined);
   }
 });
 
-test('no games produce no card, and unfinished games are only visible as a cutoff notice', () => {
+test('a snapshot gives unfinished games a notice outside the score and shows available lines', () => {
   assert.equal(buildCard([], history, date, { fallback: true }), null);
   const live = { ...game, id: '101', status: 'live' };
   assert.equal(buildCard([game, live], history, date), null);
@@ -139,7 +144,17 @@ test('no games produce no card, and unfinished games are only visible as a cutof
   assert.equal(fallback.fallback, true);
   assert.equal(fallback.pages[0][1].notice, '尚未完賽');
   assert.equal(fallback.pages[0][1].score, undefined);
-  assert.match(cardHtml(fallback, 0, now), /1 場完賽、1 場尚未完賽/);
+  const html = cardHtml(fallback, 0, now);
+  assert.match(html, /<h1>賽況快照<\/h1>/);
+  assert.match(html, /NBA · 12\/03 星期四 · 1 場完賽、1 場尚未完賽/);
+  assert.doesNotMatch(html, /NBA 今晨結果/);
+  const unfinished = html.split('<article class="row">').at(-1);
+  assert.match(unfinished, /class="score">–<\/div>/);
+  assert.match(unfinished, /class="kick">[\s\S]*class="notice">尚未完賽/);
+  assert.match(unfinished, /class="markets">[\s\S]*<b>216\.5<\/b>/);
+  assert.doesNotMatch(unfinished, /class="score">[\s\S]*尚未完賽/);
+  assert.doesNotMatch(unfinished, /class="result"/);
+  assert.match(cardHtml(buildCard([live], history, date, { fallback: true }), 0, now), /<h1>賽況快照<\/h1>/);
 });
 
 test('checks the two US Eastern scoreboards and promotes a stale live status only for matching final scores', async () => {
@@ -216,16 +231,29 @@ test('ESPN outage logs a warning and retains local statuses for affected dates',
   assert.equal(reconcileGames([{ ...game, status: 'live' }], boards, date)[0].status, 'live');
 });
 
-test('HTML has the design text, no red or provider labels, and scales or splits rows', () => {
-  const html = cardHtml(buildCard([game], history, date), 0, now);
+test('HTML shows independent closing lines and summaries, including a missing Taiwan total', () => {
+  const close = [{ ...history[0], taiwan: { close: { spread: -4 } } }];
+  const html = cardHtml(buildCard([game], close, date), 0, now);
   assert.match(html, /12\/03 15:45 更新/);
-  assert.match(html, /12\/03 星期四 · 1 場全部完賽 · 國際盤/);
+  assert.match(html, /<p class="sub">12\/03 星期四 · 1 場全部完賽<\/p>/);
   assert.match(html, /<footer>運彩 101 免費整理公開的賽事數據<\/footer>/);
-  assert.match(html, /#176649/);
-  assert.doesNotMatch(html, /\bred\b|#(?:f00|ff0000)\b|ESPN|Pinnacle|DraftKings|預覽版|運彩盤|QR/i);
+  assert.doesNotMatch(html, /\bred\b|#(?:f00|ff0000)\b|ESPN|Pinnacle|DraftKings|預覽版|QR/i);
+  assert.match(html, /<h2>運彩盤<\/h2>\s*<p>客隊過盤 1 · 主隊過盤 0 · 開大 0 · 開小 0 · 無大小 1/);
+  assert.match(html, /<h2>國際盤<\/h2>\s*<p>客隊過盤 0 · 主隊過盤 1 · 開大 1 · 開小 0/);
+  assert.match(html, /開賽.*客隊.*比分.*主隊/);
+  assert.match(html, /讓分結果（含盤口）.*大小結果（含盤口）/);
+  const [taiwan, international] = html.split('<article class="row">')[1].split('<div class="market-row">').slice(1);
+  assert.match(taiwan, /運彩[\s\S]*灰狼 <b>\+4<\/b> <span class="result">過盤[\s\S]*無盤/);
+  assert.match(international, /國際[\s\S]*快艇 <b>\+4<\/b> <span class="result">過盤[\s\S]*<b>221<\/b> <span class="result">開大/);
+  assert.match(html, /<div class="score"><span class="winner">124<\/span><span>–<\/span><span>122<\/span>/);
+});
+
+test('HTML expands up to five games, compacts six or more, and paginates beyond sixteen', () => {
+  assert.match(cardHtml(buildCard(many(5), [], date), 0, now), /<main class="card spacious">/);
+  assert.match(cardHtml(buildCard(many(6), [], date), 0, now), /<main class="card compact">/);
   const dense = buildCard(many(16), [], date);
   assert.equal(dense.pages.length, 1);
-  assert.match(cardHtml(dense, 0, now), /--row-height: 52px;\s*--scale: 0\.8/);
+  assert.equal(dense.pages[0].length, 16);
   const split = buildCard(many(17), [], date);
   assert.deepEqual(split.pages.map(page => page.length), [9, 8]);
   assert.match(cardHtml(split, 0, now), /NBA 今晨結果（1\/2）/);
@@ -252,7 +280,7 @@ test('persists verified pages, skips unchanged reruns, and prunes or replaces ol
   assert.ok(!(await readdir(out)).includes('nba-post-2026-12-03-2.png'));
   const changedLine = buildCard([game], [{ id: game.id, international: { ...history[0].international,
     close: { ...history[0].international.close, total: 220.5 } } }], date);
-  assert.equal(changedLine.pages[0][0].size, smaller.pages[0][0].size);
+  assert.equal(changedLine.pages[0][0].markets[1].total.result, smaller.pages[0][0].markets[1].total.result);
   assert.equal(await saveCard(changedLine, out, options), true);
 
   const backfill = buildCard([game], history, '2026-12-01');
@@ -287,9 +315,13 @@ test('a cutoff card is frozen until complete, and a malformed second PNG leaves 
   assert.equal(JSON.parse(await readFile(join(out, 'nba-post-latest.json'), 'utf8')).fallback, false);
 });
 
-test('Chrome fits 16 rows and three-digit scores above the footer', { skip: !browserAvailable() }, async t => {
+test('Chrome fits expanded and compact rows with long team names and three-digit scores', { skip: !browserAvailable() }, async t => {
   const work = await temp(t);
-  const rows = many(16).map(row => ({ ...row, home: { key: 'BOS' }, away: { key: 'POR' } }));
-  const png = await renderPng(cardHtml(buildCard(rows, [], date), 0, now), work);
-  verifyPng(png, '16 場圖卡');
+  for (const count of [3, 6, 16]) {
+    const rows = many(count).map(row => ({ ...row, home: { key: 'BOS' }, away: { key: 'POR' },
+      odds: { taiwan: { spread: 12.5, total: 222.5 }, international: { spread: 12.25, total: 226.5 } } }));
+    rows[0].status = 'live';
+    const png = await renderPng(cardHtml(buildCard(rows, [], date, { fallback: true }), 0, now), work);
+    verifyPng(png, `${count} 場圖卡`);
+  }
 });
