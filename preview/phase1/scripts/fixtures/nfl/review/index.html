@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="phase1-feed" content="pregame/today.json">
+  <title>NFL 離線驗收預覽</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../../../assets/home.css">
+  <style>
+    .review-nav{display:flex;flex-wrap:wrap;gap:8px 16px;padding-block:10px}
+    .review-nav a{color:var(--ink)}
+    [data-sport="nfl"],.gt-nfl,.nfl-detail-odds{outline:2px solid #df3131;outline-offset:1px}
+  </style>
+  <script>
+    const query = new URLSearchParams(location.search);
+    const sample = ['pregame','final','overtime','tie'].includes(query.get('sample')) ? query.get('sample') : 'pregame';
+    document.querySelector('meta[name="phase1-feed"]').content = sample + '/today.json';
+  </script>
+  <script defer src="../../../../assets/live.js"></script>
+  <script defer src="../../../../assets/detail.js"></script>
+  <script defer src="../../../../assets/format.js"></script>
+  <script defer src="../../../../assets/app.js"></script>
+</head>
+<body>
+  <div class="preview-bar">NFL 離線驗收預覽</div>
+  <nav class="wrap review-nav" aria-label="預覽場景與模式">
+    <a href="?sample=pregame">賽前 13 場</a>
+    <a href="?sample=final">一般完場與盤口示例</a>
+    <a href="?sample=overtime">延長完場</a>
+    <a href="?sample=tie">和局完場</a>
+    <a href="?theme=light" id="review-light">淺色</a>
+    <a href="?theme=dark" id="review-dark">深色</a>
+  </nav>
+  <main class="wrap" id="main" aria-busy="true" aria-live="polite"></main>
+  <div class="wrap"><p class="load-error" id="load-error" hidden>資料尚未取得。</p></div>
+  <aside class="peek" id="peek" role="dialog" aria-label="比賽快速查看" hidden><div class="pk-scroll"><div class="pk-content"></div></div></aside>
+  <script>
+    for (const link of document.querySelectorAll('.review-nav a')) {
+      const params = new URLSearchParams(link.search);
+      params.set('sample', params.get('sample') ?? sample);
+      if (query.has('theme') && !params.has('theme')) params.set('theme',query.get('theme'));
+      link.search = params;
+    }
+  </script>
+</body>
+</html>

@@ -202,6 +202,7 @@
     const teams = sides.map((side, i) => ({ id:game[side]?.id != null ? String(game[side].id) : null, abbreviation:game[side]?.abbreviation ?? null, score:game.score?.[i] ?? null, periods:[] }));
     return { sport, state, statusName:'', period:null, clock:'', detail:'', midText:game.liveDetail ?? '', teams,
       scores:teams.every(team => team.score !== null) ? teams.map(team => team.score) : null, periodScores:game.periodScores ?? null,
+      ...(sport === 'nfl' ? { period:game.nflPeriod, nflPeriods:game.nflPeriods, nflSituation:game.nflSituation } : {}),
       stats:null, play:null, events:[] };
   }
 
@@ -241,6 +242,9 @@
   const padClock = clock => /^\d:\d\d$/.test(clock) ? '0' + clock : clock;
 
   function middle(model) {
+    if (model.sport === 'nfl') {
+      return [model.state === 'final' ? live.nflFinalLabel(model.scores,model.nflPeriods,model.period) : model.midText ?? '', ''];
+    }
     if (model.state === 'final') return ['完賽', ''];
     if (/HALFTIME/i.test(model.statusName)) return ['中場休息', ''];
     if (/DELAY|SUSPEND/i.test(model.statusName)) return ['比賽暫停', ''];
@@ -290,6 +294,16 @@
   }
 
   function periods(model) {
+    if (model.sport === 'nfl') {
+      const { quarters, overtime } = model.nflPeriods ?? {};
+      const headers = ['第1節','第2節','第3節','第4節'];
+      const columns = headers.map((_,i) => quarters?.[i]);
+      if (['live','final'].includes(model.state) && (overtime?.some(value => value != null) || model.period > 4)) {
+        headers.push('延長');
+        columns.push(overtime);
+      }
+      return { headers, cells:model.teams.map((_,i) => columns.map(score => score?.[i])) };
+    }
     if (model.sport === 'nba') return {
       headers:['第一節','第二節','第三節','第四節','OT'],
       cells:model.teams.map(team => quarterCells(team,model))
@@ -301,7 +315,23 @@
     return { headers:columns.map(([label]) => label), cells:model.teams.map((_,i) => columns.map(([,scores]) => scores?.[i])) };
   }
 
+  function nflPeriodTable(model, names, desktop = false) {
+    if (!desktop && model.state === 'scheduled') return '';
+    const { headers,cells } = periods(model);
+    const current = index => model.state === 'live' && Math.min(model.period,5) === index ? ' class="nfl-current-period"' : '';
+    const columns = headers.map((label,i) => `<th scope="col"${current(i+1)}>${label}</th>`).join('');
+    const row = (team,i) => `<tr${desktop ? ' aria-label="' + names[i] + '"' : ''}>${
+      desktop ? '' : `<th scope="row">${names[i]}</th><td class="gd-total" data-score-side="${sides[i]}">${team.score ?? '–'}</td>`
+    }${cells[i].map((value,j) => `<td${current(j+1)}>${value ?? '–'}</td>`).join('')}</tr>`;
+    const rows = model.state === 'scheduled' ? `<tr>${headers.map(() => '<td>–</td>').join('')}</tr>` : model.teams.map(row).join('');
+    const firstHalf = globalThis.Phase1Format?.nflPeriodTotal(model.nflPeriods,2);
+    return `<div class="nfl-periods${desktop ? ' nfl-periods-row' : ' gd-periods'}"><table class="${desktop ? 'nfl-periods-table' : 'gd-table'}" aria-label="各節比分">
+      <thead><tr>${desktop ? '' : '<th scope="col">球隊</th><th scope="col">總分</th>'}${columns}</tr></thead>
+      <tbody>${rows}</tbody></table>${desktop ? '' : `<p class="gd-sum">上半場 ${firstHalf?.join('–') ?? '–'}</p>`}</div>`;
+  }
+
   function periodTable(model, names) {
+    if (model.sport === 'nfl') return nflPeriodTable(model,names);
     if (model.state === 'scheduled') return '';
     const { headers,cells } = periods(model);
     const nba = model.sport === 'nba';
@@ -408,16 +438,16 @@
       ${scheduled ? '' : `<div class="gd-score" data-score-side="${sides[i]}" aria-label="${i ? '主隊' : '客隊'} ${score(i)} 分">${score(i)}</div>`}
       </div>`;
     const lead = leader(model, names);
-    const nba = model.sport === 'nba';
+    const nba = model.sport === 'nba', nfl = model.sport === 'nfl';
     return {
       lead:lead && !scheduled ? `<p class="gd-lead">${lead}</p>` : '',
       board:`<div class="gd-board">${side(0)}<div class="gd-mid"><b>${esc(middleTop)}</b><span>${esc(middleBottom)}</span></div>${side(1)}</div>`,
       play:nba ? nbaPlayLine(model, names) : (playText(model, names) ? `<p class="gd-play"><span class="gd-tag">最新進球</span> ${playText(model, names)}</p>` : ''),
       playText:playText(model, names),
-      recent:model.sport === 'nba' ? '' : recentEvents(model, names),
+      recent:nba || nfl ? '' : recentEvents(model, names),
       table:periodTable(model,names),
-      stats:nba ? nbaStatsHtml(model, options.disclosure) : soccerStatsHtml(model, options.disclosure),
-      events:nba ? '' : timeline(model, names, options.eventsDisclosure ?? '')
+      stats:nfl ? '' : nba ? nbaStatsHtml(model, options.disclosure) : soccerStatsHtml(model, options.disclosure),
+      events:nba || nfl ? '' : timeline(model, names, options.eventsDisclosure ?? '')
     };
   }
 
@@ -433,6 +463,93 @@
     return `${p.lead}\n      ${p.board}\n      ${body}`;
   }
 
-  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods };
+  const nflStatLabels = {
+    totalYards:'總碼數', netPassingYards:'傳球碼', rushingYards:'跑球碼', thirdDownEff:'第3檔成功率',
+    fourthDownEff:'第4檔成功率', redZoneAttempts:'紅區攻勢', possessionTime:'控球時間', turnovers:'失誤',
+    interceptions:'被抄截', totalPenaltiesYards:'犯規次數－罰碼',
+  };
+  const nflDash = '–';
+  const nflPrice = (prices, fields) => fields.some(([key]) => num(prices?.[key]) !== null) ? fields.map(([key,label]) =>
+    `<span class="nfl-price">${label} ${num(prices?.[key]) === null ? nflDash : Number(prices[key]).toFixed(2)}</span>`).join(' ') : nflDash;
+  const nflTeamFields = [['away','客'],['home','主']];
+  const nflTotalFields = [['over','大'],['under','小']];
+  const nflMarketResult = result => result ? `<small class="nfl-market-result">${esc(result)}</small>` : '';
+  function nflTable(headers, rows, label) {
+    return `<div class="table-wrap"><table class="tbl nfl-table" aria-label="${esc(label)}"><thead><tr>${
+      headers.map(header => `<th scope="col">${header}</th>`).join('')
+    }</tr></thead><tbody>${rows.map(row =>
+      `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function nflMarketTable(label, headings, rows) {
+    return `<table class="nfl-mini-odds" aria-label="${esc(label)}"><thead><tr><td></td>${
+      headings.map(heading => `<th scope="col">${heading}</th>`).join('')
+    }</tr></thead><tbody>${['運彩','國際'].map((source,i) => `<tr><th scope="row">${source}</th>${
+      rows[i].map(value => `<td>${value || nflDash}</td>`).join('')
+    }</tr>`).join('')}</tbody></table>`;
+  }
+
+  function nflMiniOdds(game, names) {
+    const format = globalThis.Phase1Format;
+    const value = (market, result = market?.result) => market ? `<span class="nfl-market-value">${market.team ?
+      `<span class="nfl-market-team">${esc(market.team)}</span> ` : ''}<b>${esc(market.line)}</b></span>${nflMarketResult(result)}` : '';
+    const rows = format.marketDetails(game,{ names, compact:true }).map(row => [
+      value(row?.spread),value(row?.total,game.status === 'live' ? '' : row?.total?.result),
+    ]);
+    return nflMarketTable('全場盤口',['讓分','大小'],rows);
+  }
+
+  function nflFirstOdds(game, home) {
+    const market = game.odds?.taiwan;
+    const spread = num(market?.open?.spread), total = num(market?.open?.total);
+    const changed = ['spread','total'].some(field => {
+      const first = num(market?.open?.[field]), current = num(market?.[field]);
+      return first !== null && current !== null && first !== current;
+    });
+    if (!changed) return '';
+    const format = globalThis.Phase1Format;
+    const lines = [
+      spread === null ? '' : esc(home) + ' ' + format.nflSpreadLine(spread),
+      total === null ? '' : '大小 ' + format.nflNumber(total),
+    ].filter(Boolean);
+    return `<p class="nfl-first-odds">本站首次記錄：${lines.join('、')}（與最新不同才並陳）</p>`;
+  }
+
+  function nflOdds(game, names, { disclosure, stamp, firstRecordHome }) {
+    const format = globalThis.Phase1Format;
+    const groups = format.nflExtraMarkets(game).map(({label,rows}) => {
+      const markets = rows.filter(({field}) => field !== 'moneyline');
+      const bySource = [0,1].map(source => markets.map(({field,rows}) => rows[source].map(({line,prices,outcome}) => {
+        const value = num(line) === null ? '' : field === 'spread'
+          ? esc(names[1]) + ' ' + format.nflSpreadLine(line) : format.nflNumber(line);
+        const price = nflPrice(prices,field === 'total' ? nflTotalFields : nflTeamFields);
+        return value || price !== nflDash ? `<div>${value || nflDash}${
+          price === nflDash ? '' : `<small class="nfl-market-price">${price}</small>`
+        }${nflMarketResult(outcome)}</div>` : '';
+      }).join('')));
+      if (!bySource.some(row => row.some(Boolean))) return '';
+      return `<section><h4>${label}</h4>${nflMarketTable(label,markets.map(row => row.title),bySource)}</section>`;
+    }).join('');
+    return `<div class="nfl-detail-odds">${nflMiniOdds(game,names)}${nflFirstOdds(game,firstRecordHome)}${stamp}
+      <details ${disclosure}><summary>半場與節次盤口</summary>${groups || '<p class="muted">–</p>'}</details></div>`;
+  }
+
+  function nflPostgame(game, names) {
+    const statValue = (key,value) => {
+      if (value == null) return nflDash;
+      if (key !== 'thirdDownEff' && key !== 'fourthDownEff') return esc(value);
+      const attempts = pair(value);
+      return attempts?.attempted > 0 ? `${attempts.made}/${attempts.attempted}（${Math.round(100 * attempts.made / attempts.attempted)}%）` : esc(value);
+    };
+    const stats = game.nflStats ? nflTable(['數據',...names],Object.entries(nflStatLabels).map(([key,label]) =>
+      [label,...game.nflStats.map(team => statValue(key,team[key]))]),'賽後數據') : '';
+    const plays = (game.nflScoring ?? []).map(row => `<li><time>${row.period > 4 ? '延長' : '第' + row.period + '節'} ${esc(row.clock)}</time>
+      ${names[row.side]} ${esc(row.label)} <b>${esc(row.score.join('–'))}</b></li>`).join('');
+    return (stats ? '<section><h3>賽後數據</h3>' + stats + '</section>' : '') +
+      (plays ? `<section><h3>得分過程</h3><ol class="nfl-scoring">${plays}</ol></section>` : '');
+  }
+
+  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods,
+    nflMiniOdds, nflOdds, nflPeriodTable, nflPostgame };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Detail = api;
 })();

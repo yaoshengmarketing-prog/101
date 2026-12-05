@@ -1,9 +1,10 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { day, nbaTeamKey, shift } from './sports.mjs';
+import { day, easternDay, espnGames, espnSite, leagues, nbaTeamKey, shift,
+  nflFinal365, nflGame365Url, nflScoreCheck, nflScores365Url } from './sports.mjs';
 import { footballCsv, footballSources } from './football-pregame-sources.mjs';
-import { findOddsHistory } from './odds.mjs';
+import { findOddsHistory, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 
 const directory = fileURLToPath(new URL('../data/', import.meta.url));
 const season = '2026-27';
@@ -12,6 +13,9 @@ const sizes = { E0:20, SP1:20, I1:20, D1:18, F1:18 };
 const scoreboard = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 const odds = 'https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/';
 const football = 'https://www.football-data.co.uk/mmz4281/2627/';
+const nflLaunch = '2026-12-07';
+const nflLeague = leagues.find(league => league.id === 'nfl');
+const nflCore = 'https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/';
 
 const envelope = data => ({ schema:1, season, ...data });
 const number = value => typeof value === 'number' && Number.isFinite(value) ? value :
@@ -76,7 +80,7 @@ function espnPoint(value) {
 }
 
 export function draftKingsClose(payload) {
-  if (!Array.isArray(payload?.items)) throw new Error('NBA 盤口格式有誤');
+  if (!Array.isArray(payload?.items)) throw new Error('盤口格式有誤');
   const odds = payload.items.find(row => /draftkings/i.test(row.provider?.name ?? '') || String(row.provider?.id) === '100');
   return {
     home:espnPoint(odds?.homeTeamOdds?.close?.pointSpread),
@@ -230,6 +234,103 @@ async function buildNba({ dataDir, target, now, names, fetcher }) {
   return result;
 }
 
+export function nflRatesFromGames(games, names, year) {
+  const markets = Object.fromEntries(['taiwan','international'].map(kind => [kind,teamStats(Object.keys(names),true)]));
+  const grade = value => value > 0 ? 'wins' : value < 0 ? 'losses' : 'pushes';
+  for (const game of games) {
+    if (day(game.start) >= nflLaunch && game.scoreCheck !== 'verified') continue;
+    for (const [kind, teams] of Object.entries(markets)) {
+      const {spread,total} = game[kind] ?? {};
+      const [away,home] = game.score;
+      for (const [index,side] of ['away','home'].entries()) {
+        const team = teams[game[side].key];
+        if (!team) throw new Error('NFL 隊名未對照：' + game.id);
+        if (spread) {
+          const line = spread[index ? 'home' : 'away'];
+          add(team.spread,side,grade((home-away)*(index ? 1 : -1)+line),line < 0 ? 'favorite' : line > 0 ? 'underdog' : null);
+        }
+        if (total) add(team.total,side,grade(home+away-total.line));
+        if ([spread,total].some(row => row?.source === 'espn-draftkings')) team.draftKings = true;
+      }
+    }
+  }
+  const teams = Object.fromEntries(Object.keys(names).map(key => [key,Object.fromEntries(Object.entries(markets).map(([kind,rows]) => {
+    const team = rows[key];
+    for (const group of [team.spread,team.total]) for (const bucket of Object.values(group)) {
+      if (bucket.wins + bucket.losses < 8) bucket.percent = null;
+    }
+    return [kind,team];
+  }))]));
+  return { schema:1, season:year, games:games.length, teams };
+}
+
+export async function buildNfl({ dataDir, target, now, names, fetcher }) {
+  const today = easternDay(now);
+  const year = Number(today.slice(0,4)) - (Number(today.slice(5,7)) < 7 ? 1 : 0);
+  const cacheFile = join(target,'nfl-games.json');
+  const [cache,taiwan,pinnacle] = await Promise.all([
+    readJson(cacheFile), readJson(join(dataDir,'odds-history','nfl-' + year + '.json')),
+    readJson(join(dataDir,'odds-history',nflInternationalHistory(year))),
+  ]);
+  const prior = cache?.season === year ? cache : null;
+  const cached = new Map((prior?.games ?? []).map(game => [game.id,game]));
+  const games = new Map(cached);
+  // ESPN 的 NFL scoreboard 不接受日期區間（會回 HTTP 400），改用「賽季＋週次」逐週抓取。
+  // 有上一版快取時，從上一版最後一週的前一週開始，補抓可能更正的比分。
+  const start = prior ? [year + '-09-01',shift(prior.through,-2)].sort().at(-1) : year + '-09-01';
+  const firstWeek = prior?.week ? Math.max(1,prior.week - 1) : 1;
+  let lastWeek = prior?.week ?? 1;
+  for (let week = firstWeek; week <= 18; week++) {
+    const payload = await fetchPublic(espnSite + '/football/nfl/scoreboard?dates=' + year + '&seasontype=2&week=' + week + '&limit=100',fetcher,'json');
+    const rows = espnGames(payload,nflLeague).filter(game => game.season === year);
+    for (const game of rows) {
+      if (game.status === 'final' && game.score?.every(value => Number.isInteger(value) && value >= 0)) games.set(game.id,game);
+      else games.delete(game.id);
+    }
+    if (rows.some(game => easternDay(game.start) <= today)) lastWeek = week;
+    if (rows.length && rows.every(game => easternDay(game.start) > today)) break;
+  }
+  const ordered = [...games.values()].sort((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
+  if (!ordered.length && prior?.games.length) throw new Error('NFL 無完場賽事');
+  const scoreboard365 = new Map();
+  const optionalJson = url => fetchPublic(url,fetcher,'json').catch(() => null);
+  await eachBatch(ordered,async game => {
+    const kickoff = day(game.start);
+    const cachedGame = cached.get(game.id);
+    const saved = findOddsHistory(pinnacle?.games ?? [],game)?.international;
+    const pin = saved?.source === 'pinnacle' ? saved.close : null;
+    const prelaunch = kickoff < nflLaunch;
+    const previous = prelaunch ? Object.fromEntries(['spread','total'].flatMap(field => {
+      const row = cachedGame?.international?.[field];
+      return row?.source === 'espn-draftkings' ? [[field,row]] : [];
+    })) : {};
+    const missing = ['spread','total'].some(field => number(pin?.[field]) === null && !previous[field]);
+    const dk = prelaunch && missing ? await optionalJson(nflCore + game.id + '/competitions/' + game.competitionId + '/odds?lang=en&region=us') : null;
+    game.international = closingMarkets(pin,dk ? draftKingsClose(dk) : null,previous);
+    game.taiwan = prelaunch ? null : closingMarkets(nflTaiwanOdds(taiwan?.games ?? [],game),null);
+    if (game.taiwan?.spread) game.taiwan.spread.source = 'taiwan';
+    if (game.taiwan?.total) game.taiwan.total.source = 'taiwan';
+    if (prelaunch) return;
+    const hasMarket = game.international.spread || game.international.total || game.taiwan.spread || game.taiwan.total;
+    if (!hasMarket) { game.scoreCheck = 'pending'; return; }
+    const unchanged = cachedGame && JSON.stringify([game.score,game.nflPeriods]) === JSON.stringify([cachedGame.score,cachedGame.nflPeriods]);
+    if (unchanged && cachedGame.scoreCheck === 'verified' && easternDay(game.start) < start) return;
+    if (!scoreboard365.has(kickoff)) scoreboard365.set(kickoff,optionalJson(nflScores365Url(kickoff)));
+    const board = await scoreboard365.get(kickoff);
+    const final = Array.isArray(board?.games) ? nflFinal365(board,game) : null;
+    const detail = final?.score.every((value,i) => value === game.score[i]) ? await optionalJson(nflGame365Url(final.id)) : null;
+    const checked = nflScoreCheck(game,final,detail);
+    game.scoreCheck = checked === 'pending' && unchanged && cachedGame.scoreCheck === 'verified' ? 'verified' : checked;
+  });
+  const result = nflRatesFromGames(ordered,names.nfl,year);
+  await writeChanged(cacheFile,jsonText({ schema:1, season:year, through:today, week:lastWeek, games:ordered.map(game => {
+    const { id, competitionId, start, away, home, score, nflPeriod, nflPeriods, scoreCheck, international, taiwan } = game;
+    return { id, competitionId, start, away, home, score, nflPeriod, nflPeriods, scoreCheck, international, taiwan };
+  }) }));
+  await writeChanged(join(target,'nfl.json'),jsonText(result));
+  return result;
+}
+
 async function buildFootball({ target, names, fetcher }) {
   const file = join(target,'football.json');
   const previous = await readJson(file);
@@ -249,18 +350,18 @@ export async function buildCoverRates({ dataDir = directory, now = new Date(), f
   const names = await readJson(join(dataDir,'team-names.json'));
   await mkdir(target,{recursive:true});
   const options = { dataDir, target, now, names, fetcher };
-  const results = await Promise.allSettled([buildNba(options), buildFootball(options)]);
+  const results = await Promise.allSettled([buildNba(options), buildFootball(options), ...(names.nfl ? [buildNfl(options)] : [])]);
   // 直接雙擊預覽頁時，瀏覽器可讀取本機腳本。
-  const [nba,soccer] = await Promise.all(['nba','football'].map(name => readJson(join(target,name + '.json'))));
-  if (nba && soccer) {
-    const snapshot = { nba, football:soccer };
+  const [nba,soccer,nfl] = await Promise.all(['nba','football','nfl'].map(name => readJson(join(target,name + '.json'))));
+  if (nba && soccer || nfl) {
+    const snapshot = { ...(nba ? {nba} : {}), ...(soccer ? {football:soccer} : {}), ...(nfl ? {nfl} : {}) };
     await writeChanged(join(target,'snapshot.js'),'window.__PHASE1_COVER_RATES__=' + JSON.stringify(snapshot) + ';\n');
   }
   return results;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [nba,soccer] = await buildCoverRates();
+  const [nba,soccer,nfl] = await buildCoverRates();
   if (nba.status === 'fulfilled') {
     console.log(`NBA：${Object.keys(nba.value.teams).length} 隊、${nba.value.games} 場完場`);
   } else console.error('NBA 過盤率沿用上一版：' + nba.reason.message);
@@ -269,5 +370,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const total = Object.values(soccer.value.leagues).reduce((sum,row) => sum + Object.keys(row.teams).length,0);
     console.log(`足球：${counts.join('、')}，共 ${total} 隊`);
   } else console.error('足球過盤率沿用上一版：' + soccer.reason.message);
-  if ([nba,soccer].some(result => result.status === 'rejected')) process.exitCode = 1;
+  if (nfl?.status === 'fulfilled') console.log(`NFL：${Object.keys(nfl.value.teams).length} 隊、${nfl.value.games} 場完場`);
+  else if (nfl) console.error('NFL 過盤率沿用上一版：' + nfl.reason.message);
+  if ([nba,soccer,nfl].some(result => result?.status === 'rejected')) process.exitCode = 1;
 }

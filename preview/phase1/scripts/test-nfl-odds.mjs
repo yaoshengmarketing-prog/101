@@ -3,11 +3,13 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { collectNflOdds, verifyNflHistory } from './nfl-odds.mjs';
+import { collectNflOdds as collectOdds, verifyNflHistory } from './nfl-odds.mjs';
+
 import dayList from './fixtures/nfl-daylist-20261207.json' with { type: 'json' };
 import event806 from './fixtures/nfl-event-3511787-806.json' with { type: 'json' };
 import event810 from './fixtures/nfl-event-3511831-810.json' with { type: 'json' };
 
+const collectNflOdds = options => collectOdds({ now:() => new Date('2026-12-05T02:05:00Z'), ...options });
 const origin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const historyName = 'nfl-2026.json';
 const readHistory = out => readFile(join(out, 'odds-history', historyName), 'utf8');
@@ -65,11 +67,12 @@ test('真實樣本的 12 場全部入庫，810 全場不讓分保持 null', asyn
   const options = { out, date: '2026-12-04', runCurl: curlStub(query => {
     calls.push(query);
     return fixtureSource({ otherDay: () => notFound(200) })(query);
-  }), wait: async ms => { waits.push(ms); } };
+  }), wait: async ms => { waits.push(ms); }, now: () => new Date('2026-12-04T08:05:30Z') };
   const result = await collectNflOdds(options);
   assert.equal(result.status, '已取得');
   assert.equal(result.games, 12);
   assert.equal(result.retries, 0);
+  assert.equal(result.checkedAt, '2026-12-04T16:05:30+08:00');
   assert.equal(result.changed.length, 2);
   assert.deepEqual(result.issues, []);
   assert.deepEqual(calls, [
@@ -164,6 +167,7 @@ test('排除其他賽事與冠軍盤，回應截斷及玩法不符均記原因',
     details: [game],
   })) });
   assert.equal(result.status, '未完整');
+  assert.equal(result.checkedAt, '2026-12-05T10:05:00+08:00');
   assert.equal(result.games, 1);
   assert.deepEqual(result.requests.filter(request => request.type === 'event').map(({ id }) => id), [game.idfoevent]);
   assert.match(result.issues.join('\n'), /_TOKEN_，未完整/);
@@ -249,7 +253,7 @@ test('17 個請求的最慢重試可完成，超過整批預算會保存已取�
 test('部分清單更新後，保留已開賽及已從清單移除的場次', async t => {
   const out = await dataDirectory(t);
   t.mock.timers.setTime(Date.parse('2026-12-06T17:00:00Z'));
-  const options = { out, wait: noWait };
+  const options = { out, wait: noWait, now:() => new Date() };
   await collectNflOdds({ ...options, runCurl: curlStub(fixtureSource()) });
   const before = JSON.parse(await readHistory(out));
   t.mock.timers.setTime(Date.parse('2026-12-06T20:00:00Z'));
@@ -300,6 +304,7 @@ test('全部失敗保留歷史原始位元組，未掛牌也保留已存資料',
   const failure = await collectNflOdds({ ...options, runCurl });
   assert.equal(failure.changed.length, 1);
   assert.equal((await readStatus(out)).status, '本次未取得');
+  assert.equal(failure.checkedAt, '2026-12-05T10:05:00+08:00');
   assert.equal(await readHistory(out), before);
   assert.deepEqual((await collectNflOdds({ ...options, runCurl })).changed, []);
 
@@ -308,4 +313,18 @@ test('全部失敗保留歷史原始位元組，未掛牌也保留已存資料',
   assert.equal(noListings.games, 0);
   assert.equal(noListings.retries, 0);
   assert.equal(await readHistory(out), before);
+});
+
+test('成功重抓只更新檢查時間，開賽後的盤口不補寫', async t => {
+  const out = await dataDirectory(t);
+  const options = { out, date:'2026-12-07', wait:noWait, runCurl:curlStub(fixtureSource()) };
+  const first = await collectNflOdds(options);
+  const second = await collectNflOdds({ ...options, now:() => new Date('2026-12-05T08:05:00Z') });
+  assert.equal(first.checkedAt,'2026-12-05T10:05:00+08:00');
+  assert.equal(second.checkedAt,'2026-12-05T16:05:00+08:00');
+  assert.deepEqual(second.changed,[join(out,'nfl-odds-status.json')]);
+
+  const late = await dataDirectory(t);
+  await collectNflOdds({ ...options, out:late, now:() => new Date('2026-12-07T18:00:00Z') });
+  await assert.rejects(readHistory(late),{code:'ENOENT'});
 });
