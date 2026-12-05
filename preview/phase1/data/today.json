@@ -1388,19 +1388,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.58,
-                "away": 2.05,
-                "draw": 3.86
+                "home": 3.52,
+                "away": 2.07,
+                "draw": 3.89
               },
-              "spread": 0.25,
+              "spread": 0.5,
               "spreadPrice": {
-                "home": 2.15,
-                "away": 1.8
+                "home": 1.86,
+                "away": 2.07
               },
               "total": 3,
               "totalPrice": {
-                "over": 1.87,
-                "under": 2.05
+                "over": 1.82,
+                "under": 2.11
               }
             }
           },
@@ -1423,7 +1423,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Alisson Becker",
+                  "Virgil van Dijk",
+                  "Milos Kerkez",
+                  "Jérémy Jacquet",
+                  "Ronald Araujo",
+                  "Florian Wirtz",
+                  "Víctor Muñoz",
+                  "Dominik Szoboszlai",
+                  "Bradley Barcola",
+                  "Alexis Mac Allister",
+                  "Alexander Isak"
+                ],
+                [
+                  "Emiliano Martínez",
+                  "Josh Acheampong",
+                  "Pep Chavarría",
+                  "Marco Palestra",
+                  "Levi Colwill",
+                  "Romeo Lavia",
+                  "Morgan Rogers",
+                  "Pedro Neto",
+                  "Cole Palmer",
+                  "Moisés Caicedo",
+                  "Danny Welbeck"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879213"
+              },
+              "formations": [
+                "4-2-3-1",
+                "4-2-3-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -3270,14 +3307,14 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.61,
-                "away": 5.29,
+                "home": 1.6,
+                "away": 5.3,
                 "draw": 4.57
               },
               "spread": -1,
               "spreadPrice": {
-                "home": 1.99,
-                "away": 1.93
+                "home": 1.98,
+                "away": 1.94
               },
               "total": 3.25,
               "totalPrice": {
@@ -21198,7 +21235,44 @@
         "teams": "liverpool|chelsea",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Alisson Becker",
+                "Virgil van Dijk",
+                "Milos Kerkez",
+                "Jérémy Jacquet",
+                "Ronald Araujo",
+                "Florian Wirtz",
+                "Víctor Muñoz",
+                "Dominik Szoboszlai",
+                "Bradley Barcola",
+                "Alexis Mac Allister",
+                "Alexander Isak"
+              ],
+              [
+                "Emiliano Martínez",
+                "Josh Acheampong",
+                "Pep Chavarría",
+                "Marco Palestra",
+                "Levi Colwill",
+                "Romeo Lavia",
+                "Morgan Rogers",
+                "Pedro Neto",
+                "Cole Palmer",
+                "Moisés Caicedo",
+                "Danny Welbeck"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879213"
+            },
+            "formations": [
+              "4-2-3-1",
+              "4-2-3-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
