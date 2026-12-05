@@ -242,7 +242,6 @@ async function writeChanged(file, data, previous) {
 
 async function saveHistory(out, updates) {
   const changed = [];
-  const now = Date.now();
   for (const [season, entries] of Map.groupBy(updates, ({ game }) => seasonOf(game.start))) {
     const name = `nfl-${season}.json`, file = join(out, 'odds-history', name);
     const previous = await readJson(file);
@@ -250,7 +249,6 @@ async function saveHistory(out, updates) {
     const games = new Map((previous?.games ?? []).map(game => [keyOf(game), game]));
     for (const { game, close: observed, markets } of entries) {
       const key = keyOf(game), saved = games.get(key);
-      if (saved && Date.parse(game.start) <= now) continue;
       const prior = saved?.taiwan;
       // 單場請求失敗時，每日清單只覆寫確實取得的主盤。
       const close = { ...emptyMainOdds, ...(markets === null ? prior?.close : undefined), ...observed };
@@ -265,7 +263,7 @@ async function saveHistory(out, updates) {
   return changed;
 }
 
-export async function collectNflOdds({ out = directory, date = day(new Date()), runCurl = curl, wait = delay } = {}) {
+export async function collectNflOdds({ out = directory, date = day(new Date()), runCurl = curl, wait = delay, now = () => new Date() } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || shift(date, 0) !== date) {
     throw new Error('--date 須為有效的台北日期（YYYY-MM-DD）');
   }
@@ -275,6 +273,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
   const statusFile = join(out, 'nfl-odds-status.json');
   const previous = await readJson(statusFile);
   const observations = [];
+  let foundGames = 0;
 
   for (let offset = 0; offset <= 4; offset++) {
     const dateOfList = shift(date, offset);
@@ -301,6 +300,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
       }
     }
     days.at(-1).games = games.size;
+    foundGames += games.size;
     for (const { game, row } of games.values()) {
       const detail = await request('event', game.id, data => {
         if (!isNflMatch(data) || !isDeepStrictEqual(readGame(data), game)) throw new Error('單場資料與每日清單不符');
@@ -309,7 +309,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
       if (!detail) gameIssues.push('單場玩法本次未取得，使用每日清單');
       const { close, markets } = parseOdds((detail ?? row).markets, game, gameIssues);
       issues.push(...gameIssues.map(issue => `${keyOf(game)}：${issue}`));
-      updates.push({ game, close, markets: detail ? markets : null });
+      if (Date.parse(game.start) > now().getTime()) updates.push({ game, close, markets: detail ? markets : null });
       if (dateOfList === '2026-12-07' && !truncated && games.size === 12 && game.taiwan.code === '810' &&
           game.id === '3511831.1' && detail &&
           !detail.markets.some(market => trim(market?.externalreference).split('/')[0] === '219')) {
@@ -321,11 +321,14 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
   if (requests.some(request => request.stopReason)) issues.push(budgetIssue);
   const unavailable = days.every(item => item.games === null);
   const status = {
-    status: unavailable ? '本次未取得' : issues.length ? '未完整' : updates.length ? '已取得' : '未掛牌',
-    games: unavailable ? null : updates.length,
+    status: unavailable ? '本次未取得' : issues.length ? '未完整' : foundGames ? '已取得' : '未掛牌',
+    games: unavailable ? null : foundGames,
     issues: [...new Set(issues)].sort(),
     observations,
   };
+  const checkedAt = ['已取得','未完整'].includes(status.status) ?
+    new Date(now().getTime() + 8*3600000).toISOString().slice(0,19) + '+08:00' : previous?.checkedAt;
+  if (checkedAt) status.checkedAt = checkedAt;
   const changed = await saveHistory(out, updates);
   if (await writeChanged(statusFile, status, previous)) changed.push(statusFile);
   return { ...status, changed, days, requests, retries: requests.reduce((sum, item) => sum + Math.max(0, item.attempts.length - 1), 0),

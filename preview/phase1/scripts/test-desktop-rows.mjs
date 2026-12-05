@@ -170,7 +170,7 @@ function scoreboard(points) {
   }]}]};
 }
 
-async function openPage(browser, width) {
+async function openPage(browser, width, data = snapshot) {
   const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
   await page.clock.install({time:now});
   await page.clock.pauseAt(now+1000);
@@ -184,7 +184,7 @@ async function openPage(browser, width) {
       return route.fulfill({json:scoreboard(points),headers:{'Access-Control-Allow-Origin':'*'}});
     }
     if (address.hostname === 'phase1.test') {
-      if (file === 'data/today.json') return route.fulfill({json:snapshot});
+      if (file === 'data/today.json') return route.fulfill({json:data});
       if (file === 'data/status.json') return route.fulfill({json:{date,lastSuccessAt:new Date(now).toISOString()}});
       if (assets.has(file)) {
         const contentType = file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'text/html';
@@ -215,6 +215,41 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
   }
   t.after(() => browser.close());
   const {page} = await openPage(browser,1280);
+
+  await t.test('桌面與手機選單可篩選美式足球，360px、390px 的六個分頁完整顯示', async t => {
+    const nfl = game('301','scheduled','21:00','四九人','巨人',{sport:'nfl',season:2026});
+    const data = {...snapshot,leagues:[...snapshot.leagues,{id:'nfl',sport:'nfl',name:'NFL',schedule:{status:'ok'},games:[nfl]}]};
+    const {page:navPage} = await openPage(browser,1280,data);
+    t.after(() => navPage.close());
+    await navPage.locator('[data-game="102"] .gt-pin').click();
+    const cards = navPage.locator('.view-list .gt');
+    for (const width of [1280,600,390,360]) {
+      await navPage.setViewportSize({width,height:844});
+      const nav = navPage.locator(width < 600 ? '.tabbar' : '.main-nav');
+      assert.equal(await nav.locator('a').count(),6);
+      assert.match(await nav.locator('[data-nav="board"]').textContent(),/我的看板1/);
+      const layout = await nav.evaluate(node => {
+        const bounds = node.getBoundingClientRect();
+        return node.scrollWidth <= node.clientWidth && [...node.querySelectorAll('a')].every(link => {
+          const area = link.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(link.firstChild);
+          const text = range.getBoundingClientRect();
+          return (node.className !== 'tabbar' || area.width >= 44) && area.left >= bounds.left && area.right <= bounds.right &&
+            range.getClientRects().length === 1 && text.left >= area.left && text.right <= area.right;
+        });
+      });
+      assert.ok(layout,`${width}px 選單文字及按鈕應在一行內完整顯示`);
+      await nav.locator('[data-nav="all"]').click();
+      assert.equal(await cards.count(),7);
+      const link = nav.getByRole('link',{name:'美式足球',exact:true});
+      await link.click();
+      assert.equal(await link.getAttribute('aria-current'),'page');
+      assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(node => node.dataset.game)),['301']);
+      assert.equal((await cards.locator('.league-badge').textContent()).trim(),'美式足球');
+      assert.doesNotMatch(await navPage.locator('.picker').textContent(),/\bNFL\b/);
+    }
+  });
 
   await t.test('1024、1280、1440、1920 各列佔滿內容寬，所有狀態五欄對齊', async () => {
     for (const [width,content] of [[1024,992],[1280,1248],[1440,1392],[1920,1392]]) {
