@@ -1,5 +1,5 @@
 import catalog from '../data/team-names.json' with { type: 'json' };
-import { gradeSide } from './build-cover-rates.mjs';
+import format from '../assets/format.js';
 import { findOddsHistory } from './odds.mjs';
 import { day, espnGames, leagues, nbaTeamKey, scoreboard, shift } from './sports.mjs';
 
@@ -68,18 +68,13 @@ export function reconcileGames(games, boards, date) {
   });
 }
 
-function pinnacleLines(game, history) {
-  const archived = findOddsHistory(history, game)?.international;
-  const close = archived?.close;
-  // 只有缺少歷史收盤時，才使用當日國際盤。
-  const market = close == null ? game.odds?.international : archived;
+function closingMarkets(game, history) {
+  const archived = findOddsHistory(history, game);
+  const taiwan = archived?.taiwan?.close ?? game.odds?.taiwan;
+  const closingInternational = archived?.international?.close;
+  const market = closingInternational == null ? game.odds?.international : archived.international;
   // 沿用過盤率的來源規則：接受舊資料的無來源標記及明確標記為 Pinnacle 的盤口。
-  if (market?.source && market.source !== 'pinnacle') return [null, null];
-  const lines = close ?? market;
-  return ['spread', 'total'].map(field => {
-    const value = lines?.[field];
-    return Number.isFinite(value) ? value : null;
-  });
+  return { taiwan, international: market?.source && market.source !== 'pinnacle' ? null : closingInternational ?? market };
 }
 
 function teamName(team) {
@@ -96,16 +91,11 @@ function cardRow(game, history) {
   };
   const notice = voidStatuses.get(game.status);
   if (notice) return { ...row, notice };
-  if (game.status !== 'final' || !validScore(game.score)) return { ...row, notice: '尚未完賽' };
-
-  const [away, home] = game.score;
-  const [spread, total] = pinnacleLines(game, history);
-  const side = spread === null ? null : gradeSide(home - away, spread);
-  const coveredBy = side === 'wins' ? row.home : side === 'losses' ? row.away : null;
-  const cover = side === null ? '無盤' : coveredBy ? coveredBy + '過盤' : '走盤';
-  const points = away + home;
-  const size = total === null ? '無盤' : points > total ? '開大' : points < total ? '開小' : '走盤';
-  return { ...row, score: game.score, spread, total, cover, coveredBy, size };
+  const final = game.status === 'final' && validScore(game.score);
+  const markets = format.marketDetails({
+    ...game, status: final ? 'final' : 'scheduled', odds: closingMarkets(game, history),
+  }, { compact: true, names: [row.away, row.home] });
+  return final ? { ...row, score: game.score, markets } : { ...row, notice: '尚未完賽', markets };
 }
 
 export function buildCard(games, history, date, { fallback = false } = {}) {
