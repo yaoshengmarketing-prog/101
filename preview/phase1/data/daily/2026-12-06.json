@@ -118,12 +118,12 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.8,
-                "away": 1.49
+                "home": 2.77,
+                "away": 1.5
               },
               "spread": 5,
               "spreadPrice": {
-                "home": 2.01,
+                "home": 2,
                 "away": 1.9
               },
               "total": 207,
@@ -153,7 +153,7 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                   }
                 }
               },
@@ -189,7 +189,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                   }
                 }
               }
@@ -362,7 +362,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                   }
                 }
               },
@@ -406,7 +406,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                   }
                 }
               }
@@ -1171,6 +1171,10 @@
                     {
                       "name": "Andre Drummond",
                       "status": "缺陣"
+                    },
+                    {
+                      "name": "Jaden Akins",
+                      "status": "每日觀察"
                     },
                     {
                       "name": "Jordan Clarkson",
@@ -2263,7 +2267,7 @@
         {
           "id": "401879210",
           "start": "2026-12-05T16:35Z",
-          "status": "live",
+          "status": "scheduled",
           "away": {
             "id": "388",
             "key": "coventry city",
@@ -2276,10 +2280,7 @@
             "abbreviation": "MAN",
             "name": "曼聯"
           },
-          "score": [
-            0,
-            0
-          ],
+          "score": null,
           "espnId": "401879210",
           "provenance": {
             "source": "ESPN",
@@ -2746,9 +2747,9 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 3.38,
+                "home": 3.39,
                 "away": 2.31,
-                "draw": 3.38
+                "draw": 3.37
               },
               "spread": 0.25,
               "spreadPrice": {
@@ -2757,8 +2758,8 @@
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 2.04,
-                "under": 1.88
+                "over": 2.05,
+                "under": 1.86
               }
             }
           },
@@ -3226,7 +3227,7 @@
               "moneyline": {
                 "home": 3.44,
                 "away": 2.11,
-                "draw": 3.85
+                "draw": 3.84
               },
               "spread": 0.5,
               "spreadPrice": {
@@ -5419,14 +5420,14 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.06,
-                "away": 3.37,
-                "draw": 4.12
+                "home": 2.07,
+                "away": 3.33,
+                "draw": 4.11
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.06,
-                "away": 1.87
+                "home": 2.08,
+                "away": 1.85
               },
               "total": 3.25,
               "totalPrice": {
@@ -5880,8 +5881,8 @@
             "international": {
               "moneyline": {
                 "home": 1.18,
-                "away": 14.84,
-                "draw": 8.28
+                "away": 14.86,
+                "draw": 8.3
               },
               "spread": -2,
               "spreadPrice": {
@@ -8601,19 +8602,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 5.43,
-                "away": 1.53,
-                "draw": 5.11
+                "home": 5.73,
+                "away": 1.51,
+                "draw": 5.17
               },
               "spread": 1.25,
               "spreadPrice": {
-                "home": 1.85,
-                "away": 2.08
+                "home": 1.89,
+                "away": 2.03
               },
-              "total": 4,
+              "total": 3.75,
               "totalPrice": {
-                "over": 2.1,
-                "under": 1.83
+                "over": 1.91,
+                "under": 2
               }
             }
           },
@@ -8636,7 +8637,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Ivan Provedel",
+                  "Manuel Akanji",
+                  "John Stones",
+                  "Carlos Augusto",
+                  "Nicolò Barella",
+                  "Petar Sucic",
+                  "Piotr Zielinski",
+                  "Federico Dimarco",
+                  "Djed Spence",
+                  "Lautaro Martínez",
+                  "Marcus Thuram"
+                ],
+                [
+                  "Lorenzo Palmisani",
+                  "Ilario Monterisi",
+                  "Giorgio Cittadini",
+                  "Gabriele Bracaglia",
+                  "Anthony Oyono",
+                  "Romano Schmid",
+                  "Giacomo Calo",
+                  "Patrizio Masini",
+                  "Tomas Bobcek",
+                  "Alessio Zerbin",
+                  "Farès Ghedjemis"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023"
+              },
+              "formations": [
+                "3-5-2",
+                "4-2-3-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -11819,14 +11857,14 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.11,
-                "away": 3.29,
-                "draw": 4.02
+                "home": 2.12,
+                "away": 3.3,
+                "draw": 4
               },
               "spread": -0.5,
               "spreadPrice": {
                 "home": 2.12,
-                "away": 1.83
+                "away": 1.82
               },
               "total": 3.25,
               "totalPrice": {
@@ -13418,7 +13456,7 @@
         {
           "id": "401876384",
           "start": "2026-12-05T16:15Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "172",
             "key": "aj auxerre",
@@ -13431,7 +13469,10 @@
             "abbreviation": "LILL",
             "name": "里爾"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401876384",
           "provenance": {
             "source": "ESPN",
@@ -13474,7 +13515,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -13922,7 +13963,16 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              0,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         },
         {
           "id": "401876382",
@@ -17478,24 +17528,6 @@
           ],
           "special": null,
           "provenance": {
-            "source": "Lottery.net",
-            "url": "https://www.lottery.net/california/fantasy-5/numbers"
-          }
-        },
-        {
-          "period": null,
-          "localDate": "2026-12-04",
-          "taiwanDate": "2026-12-05",
-          "drawAt": null,
-          "numbers": [
-            4,
-            7,
-            15,
-            24,
-            28
-          ],
-          "special": null,
-          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -17527,24 +17559,6 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-03",
-              "taiwanDate": "2026-12-04",
-              "drawAt": null,
-              "numbers": [
-                5,
-                8,
-                20,
-                21,
-                26
-              ],
-              "special": null,
-              "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -17608,24 +17622,6 @@
               ],
               "special": null,
               "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-02",
-              "taiwanDate": "2026-12-03",
-              "drawAt": null,
-              "numbers": [
-                3,
-                4,
-                6,
-                13,
-                38
-              ],
-              "special": null,
-              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -17660,7 +17656,7 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                 }
               }
             },
@@ -17696,7 +17692,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                 }
               }
             }
@@ -17747,7 +17743,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                 }
               }
             },
@@ -17791,7 +17787,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00AM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_15AM.pdf"
                 }
               }
             }
@@ -18068,6 +18064,10 @@
                   {
                     "name": "Andre Drummond",
                     "status": "缺陣"
+                  },
+                  {
+                    "name": "Jaden Akins",
+                    "status": "每日觀察"
                   },
                   {
                     "name": "Jordan Clarkson",
@@ -23277,7 +23277,44 @@
         "teams": "inter milan|frosinone",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Ivan Provedel",
+                "Manuel Akanji",
+                "John Stones",
+                "Carlos Augusto",
+                "Nicolò Barella",
+                "Petar Sucic",
+                "Piotr Zielinski",
+                "Federico Dimarco",
+                "Djed Spence",
+                "Lautaro Martínez",
+                "Marcus Thuram"
+              ],
+              [
+                "Lorenzo Palmisani",
+                "Ilario Monterisi",
+                "Giorgio Cittadini",
+                "Gabriele Bracaglia",
+                "Anthony Oyono",
+                "Romano Schmid",
+                "Giacomo Calo",
+                "Patrizio Masini",
+                "Tomas Bobcek",
+                "Alessio Zerbin",
+                "Farès Ghedjemis"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023"
+            },
+            "formations": [
+              "3-5-2",
+              "4-2-3-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -26946,7 +26983,7 @@
         "start": "2026-12-05T16:15Z",
         "teams": "aj auxerre|lille",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
