@@ -153,7 +153,7 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               },
@@ -189,7 +189,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               }
@@ -362,7 +362,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               },
@@ -402,7 +402,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               }
@@ -946,7 +946,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               },
@@ -968,17 +968,17 @@
                       "status": "缺陣"
                     },
                     {
-                      "name": "Nae'Qwan Tomlin",
-                      "status": "缺陣"
+                      "name": "Jarrett Allen",
+                      "status": "出賽待定"
                     },
                     {
-                      "name": "Norchad Omier",
+                      "name": "Nae'Qwan Tomlin",
                       "status": "缺陣"
                     }
                   ],
                   "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+                    "source": "NBA 官方傷兵報告",
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               }
@@ -1147,7 +1147,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               },
@@ -1165,25 +1165,17 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Andre Drummond",
+                      "name": "Jordan Clarkson",
                       "status": "缺陣"
                     },
                     {
-                      "name": "Jaden Akins",
-                      "status": "每日觀察"
-                    },
-                    {
-                      "name": "Jordan Clarkson",
-                      "status": "每日觀察"
-                    },
-                    {
-                      "name": "Karl-Anthony Towns",
-                      "status": "每日觀察"
+                      "name": "OG Anunoby",
+                      "status": "出賽待定"
                     }
                   ],
                   "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+                    "source": "NBA 官方傷兵報告",
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                   }
                 }
               }
@@ -3300,7 +3292,7 @@
         {
           "id": "401879214",
           "start": "2026-12-05T20:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "382",
             "key": "manchester city",
@@ -3782,7 +3774,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 17,
+                "onTarget": 7,
+                "possession": 46
+              },
+              {
+                "shots": 14,
+                "onTarget": 4,
+                "possession": 54
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879214"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               1,
@@ -5219,12 +5228,12 @@
             "wins": 8,
             "losses": 3,
             "rank": 2,
-            "played": 13,
-            "draws": 2,
-            "goalsFor": 26,
-            "goalsAgainst": 16,
+            "played": 14,
+            "draws": 3,
+            "goalsFor": 27,
+            "goalsAgainst": 17,
             "difference": 10,
-            "points": 26
+            "points": 27
           },
           {
             "team": {
@@ -5279,6 +5288,23 @@
           },
           {
             "team": {
+              "id": "337",
+              "key": "brentford",
+              "abbreviation": "BRE",
+              "name": "布倫特福德（賓福特）"
+            },
+            "wins": 5,
+            "losses": 2,
+            "rank": 6,
+            "played": 14,
+            "draws": 7,
+            "goalsFor": 26,
+            "goalsAgainst": 13,
+            "difference": 13,
+            "points": 22
+          },
+          {
+            "team": {
               "id": "363",
               "key": "chelsea",
               "abbreviation": "CHE",
@@ -5286,7 +5312,7 @@
             },
             "wins": 7,
             "losses": 6,
-            "rank": 6,
+            "rank": 7,
             "played": 14,
             "draws": 1,
             "goalsFor": 27,
@@ -5303,30 +5329,13 @@
             },
             "wins": 6,
             "losses": 4,
-            "rank": 7,
+            "rank": 8,
             "played": 14,
             "draws": 4,
             "goalsFor": 20,
             "goalsAgainst": 17,
             "difference": 3,
             "points": 22
-          },
-          {
-            "team": {
-              "id": "337",
-              "key": "brentford",
-              "abbreviation": "BRE",
-              "name": "布倫特福德（賓福特）"
-            },
-            "wins": 5,
-            "losses": 2,
-            "rank": 8,
-            "played": 13,
-            "draws": 6,
-            "goalsFor": 25,
-            "goalsAgainst": 12,
-            "difference": 13,
-            "points": 21
           },
           {
             "team": {
@@ -6076,7 +6085,7 @@
         {
           "id": "401882783",
           "start": "2026-12-05T20:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "85",
             "key": "celta vigo",
@@ -6090,7 +6099,7 @@
             "name": "巴塞隆納（巴塞隆拿）"
           },
           "score": [
-            0,
+            1,
             4
           ],
           "espnId": "401882783",
@@ -6601,14 +6610,31 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 8,
+                "onTarget": 5,
+                "possession": 35.4
+              },
+              {
+                "shots": 21,
+                "onTarget": 6,
+                "possession": 64.6
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882783"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
               1
             ],
             "secondHalf": [
-              0,
+              1,
               3
             ],
             "extraTime": null,
@@ -18374,7 +18400,7 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             },
@@ -18410,7 +18436,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             }
@@ -18461,7 +18487,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             },
@@ -18501,7 +18527,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             }
@@ -18679,7 +18705,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             },
@@ -18701,17 +18727,17 @@
                     "status": "缺陣"
                   },
                   {
-                    "name": "Nae'Qwan Tomlin",
-                    "status": "缺陣"
+                    "name": "Jarrett Allen",
+                    "status": "出賽待定"
                   },
                   {
-                    "name": "Norchad Omier",
+                    "name": "Nae'Qwan Tomlin",
                     "status": "缺陣"
                   }
                 ],
                 "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+                  "source": "NBA 官方傷兵報告",
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             }
@@ -18758,7 +18784,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_04_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             },
@@ -18776,25 +18802,17 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Andre Drummond",
+                    "name": "Jordan Clarkson",
                     "status": "缺陣"
                   },
                   {
-                    "name": "Jaden Akins",
-                    "status": "每日觀察"
-                  },
-                  {
-                    "name": "Jordan Clarkson",
-                    "status": "每日觀察"
-                  },
-                  {
-                    "name": "Karl-Anthony Towns",
-                    "status": "每日觀察"
+                    "name": "OG Anunoby",
+                    "status": "出賽待定"
                   }
                 ],
                 "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
+                  "source": "NBA 官方傷兵報告",
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_05_00PM.pdf"
                 }
               }
             }
