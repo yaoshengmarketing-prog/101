@@ -241,7 +241,7 @@
         {
           "id": "401909451",
           "start": "2026-12-05T02:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "SA",
             "abbreviation": "SA",
@@ -254,7 +254,10 @@
             "name": "獨行俠",
             "sourceName": "Dallas Mavericks"
           },
-          "score": null,
+          "score": [
+            21,
+            21
+          ],
           "espnId": "401909451",
           "provenance": {
             "source": "ESPN",
@@ -389,7 +392,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -573,13 +576,13 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.5,
-                "away": 1.58
+                "home": 2.57,
+                "away": 1.56
               },
               "spread": 4,
               "spreadPrice": {
-                "home": 1.97,
-                "away": 1.92
+                "home": 2.02,
+                "away": 1.87
               },
               "total": 206,
               "totalPrice": {
@@ -608,7 +611,7 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                   }
                 }
               },
@@ -644,7 +647,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                   }
                 }
               }
@@ -760,21 +763,21 @@
           },
           "odds": {
             "international": {
-              "spread": -3.5,
-              "total": 224.5,
               "moneyline": {
-                "home": 1.58,
-                "away": 2.45
+                "home": 1.61,
+                "away": 2.42
               },
+              "spread": -3.5,
               "spreadPrice": {
-                "home": 1.87,
+                "home": 1.92,
                 "away": 1.95
               },
+              "total": 224,
               "totalPrice": {
-                "over": 1.91,
-                "under": 1.91
+                "over": 1.93,
+                "under": 1.93
               },
-              "source": "espn-draftkings"
+              "source": "pinnacle"
             }
           },
           "pregame": {
@@ -817,7 +820,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                   }
                 }
               },
@@ -861,7 +864,7 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                   }
                 }
               }
@@ -1864,8 +1867,8 @@
             "international": {
               "moneyline": {
                 "home": 1.38,
-                "away": 8.5,
-                "draw": 5.16
+                "away": 8.49,
+                "draw": 5.15
               },
               "spread": -1.25,
               "spreadPrice": {
@@ -1874,7 +1877,7 @@
               },
               "total": 2.75,
               "totalPrice": {
-                "over": 1.87,
+                "over": 1.88,
                 "under": 2.02
               }
             }
@@ -17664,19 +17667,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.43,
-                "away": 7.64,
-                "draw": 4.82
+                "home": 1.42,
+                "away": 7.89,
+                "draw": 4.91
               },
               "spread": -1.25,
               "spreadPrice": {
-                "home": 2,
-                "away": 1.91
+                "home": 1.96,
+                "away": 1.94
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 1.84,
-                "under": 2.05
+                "over": 1.83,
+                "under": 2.07
               }
             }
           },
@@ -20725,12 +20728,48 @@
     {
       "id": "fantasy5",
       "name": "美國天天樂（加州 Fantasy 5）",
-      "status": "pending",
-      "period": null,
+      "status": "verified",
+      "period": "12081",
       "localDate": "2026-12-04",
       "taiwanDate": "2026-12-05",
       "drawAt": null,
       "groups": [
+        {
+          "period": "12081",
+          "localDate": "2026-12-04",
+          "taiwanDate": "2026-12-05",
+          "drawAt": null,
+          "numbers": [
+            4,
+            7,
+            15,
+            24,
+            28
+          ],
+          "special": null,
+          "provenance": {
+            "source": "星彩網",
+            "url": "https://star539.com/games/fantasy5"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-04",
+          "taiwanDate": "2026-12-05",
+          "drawAt": null,
+          "numbers": [
+            4,
+            7,
+            15,
+            24,
+            28
+          ],
+          "special": null,
+          "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
         {
           "period": null,
           "localDate": "2026-12-04",
@@ -20792,6 +20831,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-03",
+              "taiwanDate": "2026-12-04",
+              "drawAt": null,
+              "numbers": [
+                5,
+                8,
+                20,
+                21,
+                26
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -20823,6 +20880,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-02",
+              "taiwanDate": "2026-12-03",
+              "drawAt": null,
+              "numbers": [
+                3,
+                4,
+                6,
+                13,
+                38
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -20934,7 +21009,7 @@
         "start": "2026-12-05T02:30Z",
         "teams": "SA|DAL",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {
@@ -21031,7 +21106,7 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                 }
               }
             },
@@ -21067,7 +21142,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                 }
               }
             }
@@ -21118,7 +21193,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                 }
               }
             },
@@ -21162,7 +21237,7 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_09_45PM.pdf"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-04_10_00PM.pdf"
                 }
               }
             }
