@@ -218,7 +218,7 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
 
   await t.test('桌面與手機選單可篩選美式足球，360px、390px 的六個分頁完整顯示', async t => {
     const nfl = game('301','scheduled','21:00','四九人','巨人',{sport:'nfl',season:2026});
-    const data = {...snapshot,leagues:[...snapshot.leagues,{id:'nfl',sport:'nfl',name:'NFL',schedule:{status:'ok'},games:[nfl]}]};
+    const data = {...snapshot,leagues:[...snapshot.leagues,{id:'nfl',sport:'nfl',name:'美式足球',schedule:{status:'ok'},games:[nfl]}]};
     const {page:navPage} = await openPage(browser,1280,data);
     t.after(() => navPage.close());
     await navPage.locator('[data-game="102"] .gt-pin').click();

@@ -450,6 +450,48 @@ test('美式足球篩選、橢圓縫線 SVG、開球時間、客主標籤與抽�
   assert.match(mobile.detail,/<div class="pk-head nfl-peek-head">.*<button[^>]*class="pk-pin"[^>]*>＋ 釘選<\/button>\s*<button[^>]*class="pk-close"[^>]*>×/s);
   assert.match(mobile.detail,/<small>客<\/small><strong>舊金山四九人<\/strong>\s*<span>第 2 名・10 勝 3 負.*<b>VS<\/b>.*<small>主<\/small><strong>紐約巨人<\/strong>\s*<span>第 4 名・2 勝 11 負 1 和/s);
   assert.equal(fullOdds(desktop.list),fullOdds(mobile.detail));
+  for (const html of [mobile.head,mobile.list,desktop.list,mobile.detail,desktop.detail,mobile.share,desktop.share]) {
+    assert.doesNotMatch(html,/\bNFL\b/);
+  }
+  assert.equal(league.name,'美式足球');
+});
+
+function homeHtml(snapshot, width = 1024, now = '2026-12-07T04:00:00+08:00') {
+  const view = {}, main = {};
+  const context = vm.createContext({
+    document:{querySelector:() => null,querySelectorAll:() => [],getElementById:id => ({main,view})[id]},
+    location:{href:'https://phase1.test/',search:''},URL,URLSearchParams,localStorage:{getItem:() => null},
+    Date:class extends Date { static now() { return Date.parse(now); } },
+    matchMedia:query => ({matches:query === '(min-width:1024px)' && width >= 1024}),
+    snapshot, result:'',
+  });
+  for (const key of ['live','format','detail']) vm.runInContext(assets[key],context);
+  const bootstrap = assets.app.lastIndexOf('\n  applyTheme();');
+  vm.runInContext(assets.app.slice(0,bootstrap) + `
+    data = snapshot;
+    renderHome();
+    result = get('view').innerHTML;
+  })();`,context);
+  return context.result;
+}
+
+test('沒有比賽的聯賽：賽程有抓到只寫今天沒有比賽，抓失敗才寫賽程尚未取得', () => {
+  const football = (id,name,schedule,next) => ({id,name,sport:'football',schedule,games:[],...(next ? {next} : {})});
+  const html = homeHtml({
+    date:'2026-12-07', tomorrow:'2026-12-08',
+    leagues:[
+      {id:'nfl',name:'美式足球',sport:'nfl',schedule:{status:'ok'},games:[scheduled]},
+      football('eng.1','英超',{status:'ok'},{start:'2026-12-10T20:00:00Z',away:{name:'阿森納'},home:{name:'切爾西'}}),
+      football('esp.1','西甲',{status:'ok'}),
+      football('ita.1','義甲',{status:'missing'}),
+    ],
+  });
+  assert.match(html,/<b>英超<\/b> 今天沒有比賽，下一場 /);
+  assert.match(html,/<b>西甲<\/b> 今天沒有比賽<\/li>/);
+  assert.match(html,/<b>義甲<\/b> 賽程尚未取得<\/li>/);
+  assert.doesNotMatch(html,/今天沒有比賽，賽程尚未取得/);
+  assert.doesNotMatch(html,/下一場\s*<span class="market-missing">尚未取得/);
+  assert.doesNotMatch(html,/\bNFL\b/);
 });
 
 test('終場的比分核對、資料時間及賽後數據仍顯示，節次僅在實際進入延長時加欄', () => {

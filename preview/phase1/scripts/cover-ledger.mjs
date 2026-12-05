@@ -9,7 +9,7 @@ export const LEDGER_SEASON = 2026;
 export const ledgerLeagues = [
   // sports.mjs 的 leagues 也含 NFL（首頁用），帳本的 NFL 設定以下面這列為準，避免同一聯賽寫兩次。
   ...leagues.filter(league => league.id !== 'nfl').map(league => ({ ...league, openingDay:league.id === 'nba' ? '2026-10-20' : '2026-08-01' })),
-  { id:'nfl', api:'football/nfl', name:'NFL', openingDay:'2026-09-01' },
+  { id:'nfl', api:'football/nfl', name:'美式足球', openingDay:'2026-09-01' },
 ];
 
 export const nflTeams = {

@@ -268,7 +268,7 @@
       // 資料未提供完賽時間時，從首次確認完賽起算。
       const endedAt = game.status === 'final' ? (Number.isFinite(end) ? end : entry.endedAt ?? now) : null;
       if (live.pinExpired(game,endedAt,now)) { picks.delete(id); changed = true; continue; }
-      const snapshot = { day:localDay(game.start), game, league:{ id:league.id, name:league.name, sport:league.sport }, endedAt };
+      const snapshot = { day:localDay(game.start), game, league:{ id:league.id, name:leagueLabel(league), sport:league.sport }, endedAt };
       if (JSON.stringify(snapshot) !== JSON.stringify(entry)) { picks.set(id,snapshot); changed = true; }
     }
     if (changed) savePicks();
@@ -851,7 +851,13 @@
     const idle = leagues.filter(league => !league.matches.length);
     return `${sections || `<p class="empty">${empty}${state.day === 'today' && !state.liveOnly && !all.length ? ' <button type="button" class="link" data-day="tomorrow">看明天 ›</button>' : ''}</p>`}
       ${cards.length && scheduleGap ? `<p class="empty">部分賽程${missing}</p>` : ''}
-      ${idle.length && state.day === 'today' ? `<ul class="idle idle-line">${idle.map(league => `<li><b>${esc(leagueLabel(league))}</b> 今天沒有比賽，${scheduleFor(league).status === 'ok' ? '下一場 ' + (league.next ? when(league.next) : missing) : '賽程' + missing}</li>`).join('')}</ul>` : ''}`;
+      ${idle.length && state.day === 'today' ? `<ul class="idle idle-line">${idle.map(league => {
+        const schedule = scheduleFor(league);
+        const text = schedule.status === 'ok'
+          ? (league.next ? '今天沒有比賽，下一場 ' + when(league.next) : '今天沒有比賽')
+          : '賽程尚未取得';
+        return `<li><b>${esc(leagueLabel(league))}</b> ${text}</li>`;
+      }).join('')}</ul>` : ''}`;
   }
 
   // 我的看板：釘選區（大方塊）＋監看區（其他進行中比賽，固定位置的小方塊）。

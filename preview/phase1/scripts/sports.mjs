@@ -39,7 +39,7 @@ export const leagues = [
   { id:'nba', name:'NBA', sport:'nba', api:'basketball/nba' },
   ...Object.entries(LEAGUES).map(([id, row]) => ({ id, name:row.label, sport:'football', api:'soccer/' + id,
     backup:'https://www.fotmob.com/leagues/' + fotmob[id] })),
-  { id:'nfl', name:'NFL', sport:'nfl', api:'football/nfl' },
+  { id:'nfl', name:'美式足球', sport:'nfl', api:'football/nfl' },
 ];
 
 export const day = value => new Date(new Date(value).getTime() + 8 * 3600000).toISOString().slice(0, 10);
