@@ -1,12 +1,11 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import format from '../assets/format.js';
 import { day, easternDay, espnGames, espnSite, leagues, nbaTeamKey, shift,
   nflFinal365, nflGame365Url, nflScoreCheck, nflScores365Url } from './sports.mjs';
 import { footballCsv, footballSources } from './football-pregame-sources.mjs';
 import { excludedGame, finalScore, findOddsHistory, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
-import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
+import { COVER_MIN_SAMPLES, ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 
 const directory = fileURLToPath(new URL('../data/', import.meta.url));
 const season = '2026-27';
@@ -241,22 +240,27 @@ async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledg
   return result;
 }
 
-export function nflRatesFromGames(games, names, year) {
+export function nflRatesFromGames(games, names, year, excluded, fixtures) {
   const markets = Object.fromEntries(['taiwan','international'].map(kind => [kind,teamStats(Object.keys(names),true)]));
   const grade = value => value > 0 ? 'wins' : value < 0 ? 'losses' : 'pushes';
+  let count = 0;
   for (const game of games) {
+    if (!finalScore(game.score) || excludedGame(game,excluded,fixtures)) continue;
     if (day(game.start) >= nflLaunch && game.scoreCheck !== 'verified') continue;
+    count++;
     for (const [kind, teams] of Object.entries(markets)) {
       const {spread,total} = game[kind] ?? {};
+      const hasSpread = Number.isFinite(spread?.home) && Number.isFinite(spread?.away);
+      const hasTotal = Number.isFinite(total?.line);
       const [away,home] = game.score;
       for (const [index,side] of ['away','home'].entries()) {
         const team = teams[game[side].key];
         if (!team) throw new Error('NFL 隊名未對照：' + game.id);
-        if (spread) {
-          const line = spread[index ? 'home' : 'away'];
+        if (hasSpread) {
+          const line = spread[side];
           add(team.spread,side,grade((home-away)*(index ? 1 : -1)+line),line < 0 ? 'favorite' : line > 0 ? 'underdog' : null);
         }
-        if (total) add(team.total,side,grade(home+away-total.line));
+        if (hasTotal) add(team.total,side,grade(home+away-total.line));
         if ([spread,total].some(row => row?.source === 'espn-draftkings')) team.draftKings = true;
       }
     }
@@ -264,15 +268,14 @@ export function nflRatesFromGames(games, names, year) {
   const teams = Object.fromEntries(Object.keys(names).map(key => [key,Object.fromEntries(Object.entries(markets).map(([kind,rows]) => {
     const team = rows[key];
     for (const group of [team.spread,team.total]) for (const bucket of Object.values(group)) {
-      // 與 NBA／足球共用 #148 的樣本門檻（目前 10 場），不足時畫面寫「累積中」。
-      if (bucket.wins + bucket.losses < format.coverMinimum) bucket.percent = null;
+      if (bucket.wins + bucket.losses < COVER_MIN_SAMPLES) bucket.percent = null;
     }
     return [kind,team];
   }))]));
-  return { schema:1, season:year, games:games.length, teams };
+  return { schema:1, season:year, games:count, teams };
 }
 
-export async function buildNfl({ dataDir, target, now, names, fetcher }) {
+export async function buildNfl({ dataDir, target, now, names, fetcher, exclusions, ledgers = [] }) {
   const today = easternDay(now);
   const year = Number(today.slice(0,4)) - (Number(today.slice(5,7)) < 7 ? 1 : 0);
   const cacheFile = join(target,'nfl-games.json');
@@ -292,7 +295,7 @@ export async function buildNfl({ dataDir, target, now, names, fetcher }) {
     const payload = await fetchPublic(espnSite + '/football/nfl/scoreboard?dates=' + year + '&seasontype=2&week=' + week + '&limit=100',fetcher,'json');
     const rows = espnGames(payload,nflLeague).filter(game => game.season === year);
     for (const game of rows) {
-      if (game.status === 'final' && game.score?.every(value => Number.isInteger(value) && value >= 0)) games.set(game.id,game);
+      if (game.status === 'final' && finalScore(game.score)) games.set(game.id,game);
       else games.delete(game.id);
     }
     if (rows.some(game => easternDay(game.start) <= today)) lastWeek = week;
@@ -330,7 +333,7 @@ export async function buildNfl({ dataDir, target, now, names, fetcher }) {
     const checked = nflScoreCheck(game,final,detail);
     game.scoreCheck = checked === 'pending' && unchanged && cachedGame.scoreCheck === 'verified' ? 'verified' : checked;
   });
-  const result = nflRatesFromGames(ordered,names.nfl,year);
+  const result = nflRatesFromGames(ordered,names.nfl,year,exclusions?.get('nfl'),ledgerExcludedFixtures(ledgers,'nfl'));
   await writeChanged(cacheFile,jsonText({ schema:1, season:year, through:today, week:lastWeek, games:ordered.map(game => {
     const { id, competitionId, start, away, home, score, nflPeriod, nflPeriods, scoreCheck, international, taiwan } = game;
     return { id, competitionId, start, away, home, score, nflPeriod, nflPeriods, scoreCheck, international, taiwan };

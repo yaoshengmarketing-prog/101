@@ -245,7 +245,8 @@
 
   const gameKey = (game, league) => [league.id,localDay(game.start),game.away.key,game.home.key].join('/');
   const sportOf = league => league.sport;
-  const leagueLabel = league => league.id === 'nba' ? 'NBA' : league.name;
+  const nflLabel = '美式足球';
+  const leagueLabel = league => league.id === 'nfl' ? nflLabel : league.id === 'nba' ? 'NBA' : league.name;
 
   // ---- 我的看板：釘選的比賽只存在這台裝置的瀏覽器（localStorage），沒有登入，也不經過任何伺服器 ----
   function loadPicks() {
@@ -372,14 +373,14 @@
     const recordFields = [['overall','全部'],['home','主場'],['away','客場'],['division','同分區'],['conference','同聯會']];
     const teams = [game.away,game.home];
     const rates = coverRates.nfl?.season === game.season ? teams.map(team => coverRates.nfl.teams?.[team.key]) : [];
+    const nflRate = values => values?.percent != null && values.wins + values.losses >= fmt()?.coverMinimum ?
+      rateText(values) : '累積中';
     const rateTable = ['taiwan','international'].map((kind,i) => `<section><h4>${i ? '國際' : '運彩'}</h4>
       <div class="nfl-sides">${names.map((name,index) => {
         const row = rates[index]?.[kind];
-        const total = row?.total?.all;
-        const labels = values => values?.percent == null ? '累積中' : rateText(values);
         return `<div><h5>${name}</h5><p>讓分過盤率</p><dl class="cover-records">${spreadRates.map(([field,label]) =>
-          `<div><dt>${label}</dt><dd>${labels(row?.spread?.[field])}</dd></div>`).join('')}</dl><p>大分開出率 ${labels(total)}</p></div>`;
-      }).join('')}</div>${i && rates.some(row => row?.international?.draftKings) ? '<small>12/07 前的盤口為另一家國際盤</small>' : ''}</section>`).join('');
+          `<div><dt>${label}</dt><dd>${nflRate(row?.spread?.[field])}</dd></div>`).join('')}</dl><p>大分開出率 ${nflRate(row?.total?.all)}</p></div>`;
+      }).join('')}</div></section>`).join('');
     const sides = names.map((name,i) => {
       const data = game.pregame?.sides?.[i];
       const record = data?.record ?? game.currentRecords?.[i];
@@ -592,7 +593,7 @@
   const nflBadge = () => `<span class="league-badge nfl-badge"><svg aria-hidden="true" viewBox="0 0 24 24"
     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <ellipse cx="12" cy="12" rx="9" ry="6" transform="rotate(45 12 12)"/><path d="m8.5 8.5 7 7m-7-3.5L12 8.5m0 7 3.5-3.5"/>
-    </svg>NFL</span>`;
+    </svg>${nflLabel}</span>`;
   const nflKickoff = game => `<time class="nfl-kickoff" datetime="${esc(game.start)}">${kickoff(game)}</time>`;
   const nflHasScore = game => ['live','final'].includes(game.status);
   const nflLiveClock = label => `<span class="nfl-live-clock">${esc(label.replace(/剩 /,'').replace(/^第(\d+)節(?= )/,'第 $1 節'))}</span>`;
@@ -850,7 +851,7 @@
     const idle = leagues.filter(league => !league.matches.length);
     return `${sections || `<p class="empty">${empty}${state.day === 'today' && !state.liveOnly && !all.length ? ' <button type="button" class="link" data-day="tomorrow">看明天 ›</button>' : ''}</p>`}
       ${cards.length && scheduleGap ? `<p class="empty">部分賽程${missing}</p>` : ''}
-      ${idle.length && state.day === 'today' ? `<ul class="idle idle-line">${idle.map(league => `<li><b>${esc(league.name)}</b> 今天沒有比賽，${scheduleFor(league).status === 'ok' ? '下一場 ' + (league.next ? when(league.next) : missing) : '賽程' + missing}</li>`).join('')}</ul>` : ''}`;
+      ${idle.length && state.day === 'today' ? `<ul class="idle idle-line">${idle.map(league => `<li><b>${esc(leagueLabel(league))}</b> 今天沒有比賽，${scheduleFor(league).status === 'ok' ? '下一場 ' + (league.next ? when(league.next) : missing) : '賽程' + missing}</li>`).join('')}</ul>` : ''}`;
   }
 
   // 我的看板：釘選區（大方塊）＋監看區（其他進行中比賽，固定位置的小方塊）。
@@ -917,7 +918,7 @@
       <div class="controls">
         <div class="days" role="group" aria-label="日期">${[['today',data.date,'今天'],['tomorrow',data.tomorrow,'明天']].map(([key,value,label]) =>
           `<button type="button" class="f day" data-day="${key}" aria-pressed="${state.day === key}">${label} ${monthDay(value)}<span class="wd">（${weekday.format(new Date(value + 'T00:00:00Z'))}）</span></button>`).join('')}</div>
-        <div class="filters filters-nfl" role="group" aria-label="聯賽">${[['all','全部'],['nba','NBA'],['football','足球'],['nfl','美式足球']].map(([key,label]) =>
+        <div class="filters filters-nfl" role="group" aria-label="聯賽">${[['all','全部'],['nba','NBA'],['football','足球'],['nfl',nflLabel]].map(([key,label]) =>
           `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key || (key === 'football' && footballActive)}">${label}<small>${count(key)}</small></button>`).join('')}
           <button type="button" class="f" data-live-only aria-pressed="${state.liveOnly}">進行中<small>${liveCount}</small></button></div>
         ${pickerHtml()}

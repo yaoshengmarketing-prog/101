@@ -12,6 +12,7 @@ import names from '../data/team-names.json' with { type:'json' };
 import taiwanHistory from '../data/odds-history/nfl-2026.json' with { type:'json' };
 import { build, verify } from './build-phase1.mjs';
 import { buildNfl, nflRatesFromGames } from './build-cover-rates.mjs';
+import { ledgerExcludedFixtures, loadLedgerExclusions } from './cover-ledger.mjs';
 import { cbsInjuries, day, espnGames, espnStandings, leagues, nflFinal365, nflRest, nflScoreCheck, nflScoreboardDates,
   nflStandings365, nflSummary, nflTeam, nflTeamSchedule, scoreboard } from './sports.mjs';
 import { nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
@@ -329,23 +330,27 @@ test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝�
   assert.equal(late.scoreCheck,'verified');
   assert.equal(late.international.spread,null);
   assert.equal(late.taiwan.spread.source,'taiwan');
-  const eight = Array.from({length:format.coverMinimum},(_,i) => ({ ...late, id:String(i) }));
-  const tested = nflRatesFromGames(eight,names.nfl,2026).teams.DET.taiwan;
-  const seven = nflRatesFromGames(eight.slice(1),names.nfl,2026).teams.DET.taiwan;
-  assert.equal(tested.spread.all.percent,100);
-  assert.equal(tested.spread.away.percent,100);
-  assert.equal(tested.spread.favorite.percent,100);
-  assert.equal(tested.total.all.percent,0);
-  assert.equal(seven.spread.all.percent,null);
+  assert.deepEqual(rate.teams.DET.taiwan.spread.all,{wins:1,losses:0,pushes:0,percent:null});
   const pinPath = join(dataDir,'odds-history',nflInternationalHistory(2026));
   await saveJson(pinPath,{games:[{id:complete.id,international:{source:'pinnacle',close:{spread:3,total:43}}}]});
   await buildNfl({dataDir,target,now:new Date('2026-12-07T14:00Z'),names,fetcher});
   assert.equal((await readJson(join(target,'nfl-games.json'))).games[0].international.spread.source,'pinnacle');
+
+  const ledgers = [{league:'nfl',games:[{
+    id:'old-fixture-id',start:late.start,away:late.away.key,home:late.home.key,excluded:true,excludeReasons:['missing_odds'],
+  }]}];
+  const exclusions = new Map([['nfl',new Set([early.id])]]);
+  const excluded = await buildNfl({dataDir,target,now:new Date('2026-12-07T14:00Z'),names,fetcher,exclusions,ledgers});
+  assert.equal(excluded.games,0);
+  assert.deepEqual(excluded.teams.KC.international.spread.all,{wins:0,losses:0,pushes:0,percent:null});
+  assert.equal(excluded.teams.DET.taiwan.spread.all.wins,0);
+  assert.deepEqual(await readJson(join(target,'nfl.json')),excluded);
+  assert.deepEqual((await readJson(join(target,'nfl-games.json'))).games.map(row => row.id),[early.id,late.id]);
 });
 
 const assets = Object.fromEntries(await Promise.all(['live','format','detail','app'].map(async key =>
   [key,await readFile(new URL('../assets/' + key + '.js',import.meta.url),'utf8')])));
-function markup(nflGame, width, now, stamp, focus = '') {
+function markup(nflGame, width, now, stamp, focus = '', rates = {}) {
   const view = {};
   const main = {};
   const nfl = { ...league, games:[nflGame], schedule:{status:'ok'} };
@@ -355,13 +360,14 @@ function markup(nflGame, width, now, stamp, focus = '') {
     Date:class extends Date { static now() { return Date.parse(now); } },
     matchMedia:query => ({matches:query === '(min-width:1024px)' && width >= 1024}),
     snapshot:{date:day(nflGame.start),tomorrow:'2026-12-08',leagues:[nfl]},
-    nflGame,nfl,stamp,result:{},
+    nflGame,nfl,stamp,rates,result:{},
   });
   for (const key of ['live','format','detail']) vm.runInContext(assets[key],context);
   const bootstrap = assets.app.lastIndexOf('\n  applyTheme();');
   vm.runInContext(assets.app.slice(0,bootstrap) + `
     data = snapshot;
     nflOddsCheckedAt = stamp;
+    coverRates = rates;
     renderHome();
     const card = {};
     renderExport(card);
@@ -380,12 +386,58 @@ const scheduled = {
   odds:{taiwan:{code:'802',spread:6.5,total:45.5,open:{spread:6.5,total:46.5}}},
 };
 
+test('美式足球過盤率排除帳本缺盤、缺分與比分衝突，滿 10 場才顯示百分比', async () => {
+  const market = {spread:{away:-2.5,home:2.5},total:{line:42.5,source:'espn-draftkings'}};
+  const games = Array.from({length:format.coverMinimum + 3},(_,index) => ({
+    ...scheduled, id:String(index), start:new Date(Date.UTC(2026,11,7 + index,1)).toISOString(),
+    status:'final', score:[17,10], scoreCheck:'verified', international:market, taiwan:market,
+  }));
+  const ledgerRows = ['missing_odds','missing_score','score_conflict'].map((reason,index) => ({
+    id:reason === 'score_conflict' ? 'old-score-conflict-id' : games[index].id,
+    start:reason === 'score_conflict' ? new Date(Date.parse(games[index].start) + 3600000).toISOString() : games[index].start,
+    away:games[index].away.key, home:games[index].home.key, excluded:true, excludeReasons:[reason],
+  }));
+  const ledgers = [{league:'nfl',games:[...ledgerRows,{id:games[3].id,excluded:false}]}];
+  const exclusions = await loadLedgerExclusions(undefined,ledgers);
+  const fixtures = ledgerExcludedFixtures(ledgers,'nfl');
+  const rejected = [
+    {...games.at(-1), id:'no-score', score:[17,null]},
+    {...games.at(-1), id:'unverified', scoreCheck:'pending'},
+  ];
+  const nine = nflRatesFromGames([...games.slice(0,-1),...rejected],names.nfl,2026,exclusions.get('nfl'),fixtures);
+  const ten = nflRatesFromGames([...games,...rejected],names.nfl,2026,exclusions.get('nfl'),fixtures);
+  assert.equal(nine.games,9);
+  assert.equal(ten.games,10);
+  for (const kind of ['taiwan','international']) {
+    assert.deepEqual(nine.teams.SF[kind].spread.all,{wins:9,losses:0,pushes:0,percent:null});
+    assert.deepEqual(nine.teams.SF[kind].total.all,{wins:0,losses:9,pushes:0,percent:null});
+    assert.deepEqual(ten.teams.SF[kind].spread.away,{wins:10,losses:0,pushes:0,percent:100});
+    assert.deepEqual(ten.teams.SF[kind].spread.favorite,ten.teams.SF[kind].spread.away);
+    assert.deepEqual(ten.teams.NYG[kind].spread.all,{wins:0,losses:10,pushes:0,percent:0});
+    assert.deepEqual(ten.teams.SF[kind].total.all,{wins:0,losses:10,pushes:0,percent:0});
+  }
+  const partial = {...games.at(-1),taiwan:{spread:{away:null,home:null},total:market.total}};
+  const split = nflRatesFromGames([...games.slice(3,-1),partial],names.nfl,2026).teams.SF.taiwan;
+  assert.deepEqual(split.spread.all,nine.teams.SF.taiwan.spread.all);
+  assert.deepEqual(split.total.all,ten.teams.SF.taiwan.total.all);
+
+  const rateHtml = nfl => markup(scheduled,390,layoutTime,undefined,'',{nfl}).detail.split('<h3>本季過盤率</h3>')[1];
+  assert.match(rateHtml(nine),/<dt>全部<\/dt><dd>累積中<\/dd>/);
+  assert.doesNotMatch(rateHtml(nine),/%|\d+勝|\d+負/);
+  assert.match(rateHtml(ten),/<dt>全部<\/dt><dd>10勝0負 100%<\/dd>/);
+  assert.match(rateHtml(ten),/<p>大分開出率 0勝10負 0%<\/p>/);
+  assert.doesNotMatch(rateHtml(ten),/\d{2}\/\d{2}|另一家|起記錄/);
+  const oldSnapshot = structuredClone(nine);
+  oldSnapshot.teams.SF.international.spread.all.percent = 100;
+  assert.doesNotMatch(rateHtml(oldSnapshot),/%/);
+});
+
 test('美式足球篩選、橢圓縫線 SVG、開球時間、客主標籤與抽屜右上釘選', () => {
   const mobile = markup(scheduled,390,layoutTime);
   const desktop = markup(scheduled,1280,layoutTime);
   assert.match(mobile.head,/data-sport="nfl"[^>]*>美式足球/);
   for (const html of [mobile.list,desktop.list,mobile.detail]) {
-    assert.match(html,/<span class="league-badge nfl-badge"><svg[^>]*>\s*<ellipse[^>]*rx="9" ry="6"[^>]*\/><path d="[^"]+"\/>\s*<\/svg>NFL<\/span>/);
+    assert.match(html,/<span class="league-badge nfl-badge"><svg[^>]*>\s*<ellipse[^>]*rx="9" ry="6"[^>]*\/><path d="[^"]+"\/>\s*<\/svg>美式足球<\/span>/);
     assert.doesNotMatch(html,/<circle|尚無資料|開盤/);
     const table = fullOdds(html);
     assert.deepEqual(columns(table),['讓分','大小']);

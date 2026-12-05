@@ -270,7 +270,8 @@ export const finalScore = score => Array.isArray(score) && score.length === 2 &&
 export function excludedGame(row, excluded, fixtures) {
   if (excluded?.has(row.id)) return true;
   return !!fixtures?.length && !!findOddsHistory(fixtures,{
-    id:row.id, start:row.start, away:{key:row.awayId ?? row.away}, home:{key:row.homeId ?? row.home},
+    id:row.id, start:row.start,
+    away:{key:row.awayId ?? row.away?.key ?? row.away}, home:{key:row.homeId ?? row.home?.key ?? row.home},
   });
 }
 
