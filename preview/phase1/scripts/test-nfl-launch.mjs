@@ -286,7 +286,7 @@ test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩�
   assert.equal(final.odds.taiwan,undefined);
 });
 
-test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝負合計達 8 場才顯示百分比', async t => {
+test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝負合計達共用門檻（10 場）才顯示百分比', async t => {
   const dataDir = await workspace(t);
   const target = join(dataDir,'cover-rates');
   await mkdir(target);
@@ -329,7 +329,7 @@ test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝�
   assert.equal(late.scoreCheck,'verified');
   assert.equal(late.international.spread,null);
   assert.equal(late.taiwan.spread.source,'taiwan');
-  const eight = Array.from({length:8},(_,i) => ({ ...late, id:String(i) }));
+  const eight = Array.from({length:format.coverMinimum},(_,i) => ({ ...late, id:String(i) }));
   const tested = nflRatesFromGames(eight,names.nfl,2026).teams.DET.taiwan;
   const seven = nflRatesFromGames(eight.slice(1),names.nfl,2026).teams.DET.taiwan;
   assert.equal(tested.spread.all.percent,100);

@@ -16,6 +16,7 @@ import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 import { verifyNflHistory } from './nfl-odds.mjs';
+import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -332,7 +333,8 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     if (nextEvent) next = { start:nextEvent.start, away:nextEvent.away, home:nextEvent.home, provenance:nextEvent.provenance || (await fotMatches()).provenance };
   }
   const asOf = Date.parse(now);
-  const collectFootball = nba ? null : footballCollector(league,request,missingPlayerNames);
+  const excluded = oddsData.exclusions.get(league.id), fixtures = ledgerExcludedFixtures(oddsData.ledgers,league.id);
+  const collectFootball = nba ? null : footballCollector(league,request,missingPlayerNames,excluded,fixtures);
   const footballCapture = game => !nba && game.status === 'scheduled' && Date.parse(game.start) > asOf &&
     !recoverPregame(game,saved)?.locked;
   const xgBySeason = collectFootball && collectFootballXg({ league:league.id, asOf, request, csv:collectFootball.csv,
@@ -443,7 +445,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const odds = oddsFor(game);
     const {espnOdds,...fixture} = game;
     if (odds && game.status !== 'final') archiveOdds(archiveFor(game),{ ...game, odds },league.id);
-    if (nba) nbaDetails.lineRates = nbaRates(game,oddsData.nba.get(footballSeason(game.start)).games,archiveFor(game));
+    if (nba) nbaDetails.lineRates = nbaRates(game,oddsData.nba.get(footballSeason(game.start)).games,archiveFor(game),excluded,fixtures);
     const internationalOpen = !nba && findOddsHistory(archiveFor(game),game)?.international?.open;
     const pregame = freezePregame(game,old,{
       lineup:lineup ? { ...lineup, value:lineup.value.starters, formations:lineup.value.formations,
@@ -534,7 +536,8 @@ async function storeLottery(dataDir, lottery) {
   }
 }
 
-export async function build({ dataDir = directory, fetcher = fetch, now = new Date(), interval = 300, pdfToText } = {}) {
+export async function build({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
+  fetcher = fetch, now = new Date(), interval = 300, pdfToText } = {}) {
   const stamp = now.toISOString(), date = day(now);
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
     report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json') };
@@ -548,13 +551,14 @@ export async function build({ dataDir = directory, fetcher = fetch, now = new Da
     const prior = await read(file);
     return [key,{ file,prior,games:[...(prior?.games ?? [])] }];
   })));
+  const ledgers = await readLedgerFiles(ledgerDir);
   const oddsData = {
     history:await archives('odds-history',leagues.flatMap(({id}) => [...seasons].map(season =>
       id === 'nfl' ? nflInternationalHistory(season).slice(0,-5) : id + '-' + season))),
     nflTaiwan:new Map(await Promise.all([...seasons].map(async season =>
       [season,(await read(join(dataDir,'odds-history','nfl-' + season + '.json')))?.games ?? []]))),
     nba:await archives('nba-lines',[...seasons]),
-    missing:new Set(), lists:new Map()
+    missing:new Set(), lists:new Map(), ledgers, exclusions:await loadLedgerExclusions(ledgerDir,ledgers)
   };
   const footballLines = new Map(await Promise.all([...seasons].map(async season => {
     const file = join(dataDir,'football-lines',season + '.json');

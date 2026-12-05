@@ -181,7 +181,7 @@ test('ESPN 不可用時以聯賽 CSV 補近況、休息及跨季對賽', async (
 test('聯賽分數優先用球隊賽程，CSV 補半場與盤口，缺半場不計分母', () => {
   const game = { start:'2026-12-02T19:30Z',home:{id:'363'},away:{id:'384'} };
   const played = { homeId:'363',awayId:'384',homeGoals:2,awayGoals:1,start:'2026-11-23T20:00Z' };
-  const csv = [{...played,homeGoals:0,awayGoals:0,half:[1,0],spread:-0.75},
+  const csv = [{...played,homeGoals:0,awayGoals:0,half:[1,0],spread:-0.75,total:2.5},
     {...played,homeId:'360',awayId:'363',start:'2026-11-29T20:00Z',half:null,spread:null}];
   const { sides:[away,home] } = footballAnalysis(game,{ schedules:[[played],[played]], csv });
   assert.equal(away.recent[0].result,'負');
@@ -217,20 +217,20 @@ test('足球盤口獨立顯示、保留四分之一線、判贏半輸半、大�
   assert.deepEqual(format.lineProgress({...game,odds:null},{football:true}),[]);
 });
 
-test('運彩積分依實際盤線計算，每種盤各滿八場才有百分比，走盤不計', () => {
+test('運彩積分依實際盤線計算，每種盤各滿十場才有百分比，走盤不計', () => {
   const { home, away } = {home:{id:'363'},away:{id:'384'}};
   const game = {home,away,start:'2026-12-02T19:30Z'};
   const rows = [];
-  for (const i of [1,2,3,4,5,6,7,8,9]) {
-    const match = {...game,away:{id:String(400+i)},id:String(i),status:'final',start:`2026-11-0${i}T19:30Z`,score:[1,2],
+  for (const i of [1,2,3,4,5,6,7,8,9,10,11]) {
+    const match = {...game,away:{id:String(400+i)},id:String(i),status:'final',start:`2026-11-${String(i).padStart(2,'0')}T19:30Z`,score:[1,2],
       odds:{taiwan:{spread:i === 1 ? -1 : -0.75,total:i >= 8 ? null : 3.25}}};
     archiveFootballLine(rows,match,'eng.1');
     archiveFootballLine(rows,match,'eng.1');
   }
-  assert.equal(rows.length,9);
+  assert.equal(rows.length,11);
   const rates = archived => footballAnalysis(game,{ schedules:[null,null],archived }).sides[1].taiwan;
-  assert.deepEqual(rates(rows.slice(0,8)),{spread:{accumulating:true},over:{accumulating:true}});
-  assert.deepEqual(rates(rows),{spread:{percent:50,wins:4,samples:8},over:{accumulating:true}});
+  assert.deepEqual(rates(rows.slice(0,10)),{spread:{accumulating:true},over:{accumulating:true}});
+  assert.deepEqual(rates(rows),{spread:{percent:50,wins:5,samples:10},over:{accumulating:true}});
 });
 
 test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保存運彩盤並去重', async t => {

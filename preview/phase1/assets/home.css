@@ -227,10 +227,9 @@ dialog::backdrop{background:#0008}
 .tiles:has(.gd-table){grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:start}
 .gt{position:relative;aspect-ratio:1/1;container-type:inline-size;display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .gt[data-status=live]{border-left:4px solid var(--brand);background:color-mix(in srgb,var(--brand-soft) 40%,var(--surface))}
-.gt-focus[data-status=final]{background:var(--bg);filter:grayscale(1)}
+.gt-focus[data-status=final]{background:var(--bg)}
 .gt[data-status=final] .gt-n{font-weight:500}
 .gt-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;line-height:20px;color:var(--muted);min-height:26px}
-.gt-lg{font-weight:700;color:var(--ink)}
 .gt-live{color:var(--brand);font-weight:700}
 .gt-dot{width:10px;height:10px;border-radius:50%;background:var(--dot);flex:none}
 .gt-pin{margin-left:auto;position:relative;z-index:2;font:inherit;font-size:12px;font-weight:600;min-height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap}
@@ -318,6 +317,7 @@ dialog::backdrop{background:#0008}
 .bd-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .bd-bar h1{margin:0}
 .bd{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px;align-items:start}
+.bd:not(:has(.bd-monitor)){grid-template-columns:minmax(0,1fr)}
 .bd-focus{order:1;display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .bd-focus[data-n="1"]{grid-template-columns:minmax(0,1fr)}
 .bd-focus[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -328,6 +328,7 @@ dialog::backdrop{background:#0008}
 .gt-focus .gt-sc{font-size:clamp(36px,22cqw,92px)}
 .gt-focus .gt-status{font-size:clamp(13px,4cqw,18px)}
 .gt-focus .gt-play{font-size:clamp(12px,3.8cqw,16px);-webkit-line-clamp:3}
+.gt-focus .market-box{margin-top:auto}
 .bd-monitor{order:2;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
 .bd-monitor h2{margin:0 0 8px;font-size:15px}
 .bd-monitor h2 small{margin-left:6px;color:var(--muted);font-weight:500}
@@ -343,9 +344,12 @@ dialog::backdrop{background:#0008}
 .live-warning{margin:4px 0;color:var(--warn);font-weight:700}
 .bd-compact,.bd-more{display:none}
 .board-empty{padding:20px 22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;grid-column:1/-1}
-.board-empty h2{margin:0 0 6px;font-size:20px}
-.board-empty ol{margin:6px 0 10px;padding-left:22px}
+.bd-focus.board-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.board-empty h2{margin:0;font-size:20px}
+.board-empty p,.board-empty ol{margin:0;max-width:65ch}
+.board-empty ol{padding-inline-start:22px}
 .board-empty li{margin:4px 0}
+.board-empty .f[data-nav]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 
 /* 快速查看：右側抽屜（手機是底部面板），有釘選按鈕；不直接換位 */
 .peek{position:fixed;z-index:60;background:var(--surface);color:var(--ink);right:0;top:0;bottom:0;width:min(440px,100vw);border-left:1px solid var(--line);box-shadow:-8px 0 32px #0004}
@@ -374,6 +378,26 @@ dialog::backdrop{background:#0008}
 .fp-team+.fp-team{margin-top:8px}
 .fp-history summary{padding:2px 0}
 .stand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stand-grid .card{min-width:0}
+.stand-grid h2{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.stand-grid h2 .league-badge{align-self:center;font-size:12px}
+.stand-grid h4{color:var(--muted)}
+.stand-grid .tbl{border-collapse:separate;border-spacing:0}
+.stand-grid .tbl tr{--stand-row-bg:var(--surface)}
+.stand-grid .tbl .stand-alt{--stand-row-bg:color-mix(in srgb,var(--line) 12%,var(--surface))}
+.stand-grid .tbl :is(th,td){background:var(--stand-row-bg)}
+.stand-grid .table-wrap{max-height:min(70vh,720px);overflow:auto}
+.stand-grid .tbl thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
+.stand-cutoff td{border-top:2px solid var(--brand);font-size:12px;font-weight:600}
+@media (max-width:599px){
+  .stand-grid .tbl{--stand-rank-width:42px}
+  .stand-grid .tbl thead th{z-index:3}
+  .stand-grid .tbl thead :is(th,td):nth-child(-n+2){z-index:4}
+  .stand-grid .tbl tr:not(.stand-cutoff) > :is(th,td):nth-child(-n+2){position:sticky;inset-inline-start:0;z-index:1}
+  .stand-grid .tbl tr:not(.stand-cutoff) > :is(th,td):first-child{width:var(--stand-rank-width);min-width:var(--stand-rank-width)}
+  .stand-grid .tbl tr:not(.stand-cutoff) > :is(th,td):nth-child(2){inset-inline-start:var(--stand-rank-width);box-shadow:1px 0 var(--line-soft)}
+  .stand-cutoff span{position:sticky;inset-inline-start:4px}
+}
 .sources{margin-top:18px}
 .sources h3{margin:0 0 4px;font-size:15px;color:var(--muted)}
 .sources .league-sources{padding:2px 0 6px;border:0}
@@ -488,10 +512,10 @@ dialog::backdrop{background:#0008}
   .gt-desktop[data-status=live] .scoreboard-state{display:flex;align-items:center;gap:6px;color:var(--brand);font-weight:700}
   .gt-desktop[data-status=live] .scoreboard-state::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
   .scoreboard-teams,.scoreboard-markets{display:flex;flex-direction:column;gap:2px}
-  .scoreboard-team{display:grid;grid-template-columns:8em minmax(0,64px);gap:12px;align-items:baseline;font-size:18px}
+  .scoreboard-team{display:grid;grid-template-columns:8em minmax(0,64px);gap:12px;align-items:center;font-size:18px}
   .scoreboard-team span{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .scoreboard-team b{justify-self:end;font-size:22px;line-height:1.08;font-weight:600;color:var(--muted)}
-  .gt-desktop[data-status=final] .scoreboard-team b,.gt-desktop[data-status=live] .scoreboard-team b{font-size:28px;font-weight:750;color:var(--ink)}
+  .scoreboard-team b{width:100%;text-align:right;font-size:22px;line-height:1.08;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .gt-desktop[data-status=final] .scoreboard-team b,.gt-desktop[data-status=live] .scoreboard-team b{font-size:28px;color:var(--ink)}
   .gt-desktop[data-status=live] .scoreboard-team b{font-size:32px}
   .scoreboard-periods table{border-collapse:collapse;text-align:center;background:var(--bg);border-radius:7px}
   .gt-football .scoreboard-periods table{margin-inline:auto}
@@ -527,12 +551,19 @@ dialog::backdrop{background:#0008}
   .scoreboard-actions .code{padding-inline:2px}
 }
 
-/* 手機盤口小表格：各欄左右內距縮小、大小欄前加細分隔線；放不下時讓分欄整組（隊名＋數字）一起縮小一級，不拆字 */
+/* 讓分保留兩行。大小欄的數字及結果仍靠右。 */
 @media (width < 1024px){
   .gt .market-box{padding-inline:3px}
+  .gt .market-table{border-collapse:separate;border-spacing:0}
   .gt .market-table :is(th,td){padding-inline:2px}
   .gt .market-table .market-total{padding-inline-start:5px;border-left:1px solid var(--line)}
-  .gt .market-row > td:not(.market-total) .market-value{white-space:nowrap}
+  .gt .market-row{height:32px;box-sizing:border-box}
+  .gt .market-row :is(th,td){vertical-align:middle;height:32px;padding-block:0}
+  .gt .market-row > td:not(.market-total) .market-value{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:30px;font-size:12px;
+  }
+  .gt .market-row > td:not(.market-total) .market-result{display:inline-block;margin:0}
+  .gt .market-total .market-result{margin-top:0}
 }
 
 @media(max-width:767px){

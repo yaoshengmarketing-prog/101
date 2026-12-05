@@ -28,12 +28,19 @@ const football = game('201','final','04:00','富勒姆','托特納姆熱刺',{
 const shootout = game('202','final','05:00','門興格拉德巴赫','拜仁慕尼黑',{
   score:[2,2], periodScores:{firstHalf:[1,0],secondHalf:[0,1],extraTime:[1,1],shootout:[5,4]}
 });
-const nextFootball = game('203','scheduled','20:30','利物浦','切爾西',{
+const nextFootball = game('203','scheduled','20:30','利物浦','門興格拉德巴赫',{
+  odds:{taiwan:{spread:2,total:3.5},international:{spread:1.75,total:3.75}},
   pregame:{football:{sides:[{injuries:[{name:'客隊球員',status:'停賽'}]},{injuries:[]}]}}
 });
+const nbaStandings = ['east','west'].flatMap(conference => Array.from({length:12},(_,i) => ({
+  conference,rank:i+1,team:{name:'塞爾提克'},wins:20-i,losses:i,home:'10-2',away:'10-3',lastTen:'6-4'
+})));
+const footballStandings = Array.from({length:12},(_,i) => ({
+  rank:i+1,team:{key:'BMG',name:'門興格拉德巴赫'},played:12,wins:8,draws:2,losses:2,goalsFor:21,goalsAgainst:17,difference:4,points:26
+}));
 const snapshot = {schema:1,date,tomorrow:'2026-12-05',leagues:[
-  {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},games:[live,upcoming,postponed]},
-  {id:'eng.1',sport:'football',name:'英超',schedule:{status:'ok'},games:[football,shootout,nextFootball]}
+  {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},standings:{value:nbaStandings},games:[live,upcoming,postponed]},
+  {id:'eng.1',sport:'football',name:'英超',schedule:{status:'ok'},standings:{value:footballStandings},games:[football,shootout,nextFootball]}
 ]};
 const files = ['index.html',...['home.css','live.js','detail.js','format.js','app.js'].map(file => `assets/${file}`)];
 const assets = new Map(await Promise.all(files.map(async file => [file,await readFile(new URL(`../${file}`,import.meta.url),'utf8')])));
@@ -52,7 +59,7 @@ function renderMarkup(width, render = 'renderView();', clock = now) {
   const app = assets.get('assets/app.js');
   const bootstrap = app.lastIndexOf('\n  applyTheme();');
   assert.ok(bootstrap > 0);
-  context.snapshot = snapshot;
+  context.snapshot = structuredClone(snapshot);
   vm.runInContext(app.slice(0,bootstrap) + `\n data = snapshot; ${render} })();`,context);
   return main.innerHTML ?? view.innerHTML;
 }
@@ -93,6 +100,41 @@ test('首頁有更新異常或暫停公告時，更新時間仍留在標題區',
       Date.parse(`${date}T${time}:00+08:00`));
     assert.match(html,/<div class="head head-list"><div id="fresh-line"><p class="fresh">12\/04 08:00 更新<\/p><\/div>/);
     assert.match(html,new RegExp(`<div class="update-notices">[^]*${notice}[^]*<h1>今日賽程與比分<\\/h1>`));
+  }
+});
+
+test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄位齊全', () => {
+  const html = renderMarkup(390,"state.view = 'standings'; renderView();");
+  const [nba, football] = html.split('</section>');
+  assert.match(nba,/<h2><span class="league-badge"><svg[^\n]+NBA<\/span> 戰績排行/);
+  assert.match(football,/<h2><span class="league-badge"><svg[^\n]+英超<\/span> 積分榜/);
+  assert.doesNotMatch(nba, /NBA [東西]區/);
+  for (const conference of ['東區','西區']) {
+    const table = nba.split(`<h4>${conference}</h4>`)[1].split('</table>')[0];
+    assert.match(table, /<td>6<\/td>.*<\/tr>\s*<tr class="stand-cutoff"><td colspan="7"><span>以上直接進入季後賽/);
+    assert.match(table, /<td>10<\/td>.*<\/tr>\s*<tr class="stand-cutoff"><td colspan="7"><span>以上進入附加賽區（第 7–10）/);
+    assert.equal([...table.matchAll(/scope="row"/g)].length,12);
+    assert.deepEqual([...table.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
+      ['名次','隊伍','勝','負','主場','客場','近 10 場']);
+  }
+  assert.deepEqual([...football.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
+    ['名次','隊伍','賽','勝','和','負','進','失','差','分']);
+  assert.doesNotMatch(football,/stand-cutoff/);
+});
+
+test('看板在桌面與手機都顯示盤口表，有其他進行中場次才畫監看區', () => {
+  for (const width of [360,1280]) {
+    const board = setup => renderMarkup(width,`state.view = 'board'; ${setup} renderView();`);
+    const empty = board('data.leagues[0].games = data.leagues[0].games.filter(game => game.id !== "101");');
+    assert.match(empty,/class="bd-focus board-empty"[\s\S]*<h2>還沒有釘選比賽[\s\S]*<ol>[\s\S]*完賽三小時後[\s\S]*去挑比賽/);
+    assert.doesNotMatch(empty,/class="bd-monitor"/);
+    const pinned = board('picks.set("201",{day:data.date});');
+    assert.match(rowIn(pinned,football.id),marketHeaders);
+    assert.match(rowIn(pinned,football.id),/league-badge.*<svg/);
+    assert.match(rowIn(pinned,football.id),/class="market-result">開小/);
+    assert.match(pinned,/class="bd-monitor"[\s\S]*data-game="101"/);
+    const noOthers = board('picks.set("101",{day:data.date});');
+    assert.doesNotMatch(noOthers,/class="bd-monitor"/);
   }
 });
 
@@ -185,6 +227,7 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       assert.equal(rows.length,6,`${width}px`);
       for (const row of rows) {
         assert.equal(row.width,content);
+        assert.ok(row.height <= 127,`${width}px 的列高為 ${row.height}px`);
         assert.equal(row.x,(width-content)/2);
         assert.equal(row.width,row.group.width);
         assert.equal(row.x,row.group.x);
@@ -200,6 +243,15 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.equal(await style(liveRow.locator('.scoreboard-team span').first(),'fontSize'),'18px');
     assert.equal(await style(liveRow.locator('[data-score-side=away]'),'fontSize'),'32px');
     assert.equal(await style(page.locator('[data-game="201"] [data-score-side=away]'),'fontSize'),'28px');
+    const scores = await liveRow.locator('.scoreboard-team b').evaluateAll(nodes => nodes.map(node => {
+      const style = getComputedStyle(node);
+      const text = document.createRange();
+      text.selectNodeContents(node);
+      return {right:text.getBoundingClientRect().right,weight:style.fontWeight,numeric:style.fontVariantNumeric,align:style.textAlign};
+    }));
+    assert.deepEqual(scores.map(({weight,numeric,align}) => [weight,numeric,align]),
+      [['800','tabular-nums','right'],['800','tabular-nums','right']]);
+    assert.ok(Math.abs(scores[0].right - scores[1].right) < 1);
     assert.equal(await style(liveRow.locator('td').first(),'fontSize'),'16px');
     assert.equal(await style(liveRow.locator('.market-result').first(),'display'),'inline-block');
     assert.equal(await style(liveRow.locator('.scoreboard-injuries'),'fontSize'),'14px');
@@ -227,7 +279,9 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#peek').isHidden(),true);
     await page.locator('.main-nav [data-nav=board]').click();
-    assert.equal(await page.locator('.bd-focus .gt-focus[data-game="101"]').count(),1);
+    assert.equal(await page.locator('.bd-focus .gt-focus[data-game="101"] .market-table').count(),1);
+    assert.equal(await page.locator('.bd-monitor').count(),0);
+    assert.equal((await page.locator('.bd-focus').boundingBox()).width,(await page.locator('.bd').boundingBox()).width);
     assert.equal(await page.locator('.gt-desktop').count(),0);
     await page.locator('.main-nav [data-nav=all]').click();
     await page.locator('#find input').fill('1065');
@@ -313,5 +367,65 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.equal(await pin.evaluate(node => node === document.activeElement),true);
     await pin.click();
     assert.equal(await pin.getAttribute('aria-pressed'),'false');
+  });
+
+  await t.test('360px、390px 的長隊名保留 12px 與兩行空間，盤別列等高、大小靠右', async () => {
+    for (const width of [360,390]) {
+      await page.setViewportSize({width,height:844});
+      const rows = await page.locator('[data-game="203"] .market-row').evaluateAll(nodes => nodes.map(row => {
+        const spread = row.cells[1], team = spread.querySelector('.market-team'), line = spread.querySelector('b');
+        const bounds = spread.getBoundingClientRect(), number = line.getBoundingClientRect();
+        return {height:row.getBoundingClientRect().height,font:getComputedStyle(team).fontSize,
+          team:team.textContent,totalRight:row.cells[2].getBoundingClientRect().right,
+          lineFits:number.right <= bounds.right && number.bottom <= bounds.bottom};
+      }));
+      assert.equal(rows.length,2);
+      assert.ok(rows.every(row => row.font === '12px' && row.height === 32 && row.lineFits));
+      assert.ok(rows.every(row => row.team === '門興格拉德巴赫'));
+      assert.equal(rows[0].totalRight,rows[1].totalRight);
+    }
+  });
+
+  await t.test('360px、390px 淺深色三個頁面的最後一張在底欄上方至少 12px', async () => {
+    const {page:mobile} = await openPage(browser,360);
+    try {
+      for (const id of ['101','102','203']) {
+        await mobile.locator(`.gt-list[data-game="${id}"] .gt-pin`).click();
+      }
+      for (const width of [360,390]) for (const colorScheme of ['light','dark']) {
+        await mobile.setViewportSize({width,height:600});
+        await mobile.emulateMedia({colorScheme});
+        await mobile.locator(`html[data-theme="${colorScheme}"]`).waitFor({state:'attached'});
+        for (const [tab,selector] of [['all','.view-list .gt-list'],['standings','.stand-grid .card'],['board','.bd-focus .gt-focus']]) {
+          await mobile.locator(`.tabbar [data-nav="${tab}"]`).click();
+          const layout = await mobile.locator(selector).last().evaluate(last => {
+            const root = document.scrollingElement;
+            window.scrollTo({top:root.scrollHeight,behavior:'instant'});
+            return {gap:document.querySelector('.tabbar').getBoundingClientRect().top - last.getBoundingClientRect().bottom,
+              scroll:root.scrollTop};
+          });
+          assert.ok(layout.scroll > 0,`${width}px ${colorScheme} ${tab} 要能捲到頁尾`);
+          assert.ok(layout.gap >= 12,`${width}px ${colorScheme} ${tab} 底欄間距只有 ${layout.gap}px`);
+        }
+      }
+    } finally {
+      await mobile.close();
+    }
+  });
+
+  await t.test('手機橫捲積分榜時名次和隊伍欄仍維持原位', async () => {
+    await page.keyboard.press('Escape');
+    await page.locator('.tabbar [data-nav="standings"]').click();
+    const positions = await page.locator('.stand-grid .table-wrap').last().evaluate(wrapper => {
+      wrapper.style.maxWidth = '240px';
+      const cells = [...wrapper.querySelectorAll('tbody tr:first-child > *')];
+      const left = () => cells.slice(0,3).map(cell => cell.getBoundingClientRect().left);
+      const before = left();
+      wrapper.scrollLeft = wrapper.scrollWidth;
+      return {before,after:left(),scroll:wrapper.scrollLeft};
+    });
+    assert.ok(positions.scroll > 0);
+    assert.deepEqual(positions.after.slice(0,2),positions.before.slice(0,2));
+    assert.ok(positions.after[2] < positions.before[2]);
   });
 });

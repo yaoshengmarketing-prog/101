@@ -8,6 +8,7 @@ import { day, leagues, espnGames, espnInjuries, espnStandings, espnSummary, fotm
   officialInjuries, officialSide, officialReportUrls } from './sports.mjs';
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
 import { build, commitPlan, freezePregame, verify } from './build-phase1.mjs';
+import Phase1Format from '../assets/format.js';
 
 const nba = leagues[0];
 const soccer = leagues[1];
@@ -20,7 +21,7 @@ async function renderCard(snapshot, status, clock, search = '') {
   await new Promise(resolve => {
     root.setAttribute = resolve;
     runInNewContext(script,{
-      URL,URLSearchParams,
+      URL,URLSearchParams,Phase1Format,
       Date:class extends Date {
         static now() { return Date.parse(clock); }
       },
@@ -97,17 +98,25 @@ test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async ()
   const snapshot = {
     schema:1,date:'2026-12-01',tomorrow:'2026-12-02',lottery:[],
     leagues:[{id:'eng.1',sport:'football',name:'英超',games:Array.from({length:9},(_,id) => ({
-      id,start:'2026-12-02T00:00:00Z',status:'scheduled',pregame:{},
-      away:{name:'伊普斯維奇（葉士域治）'},home:{name:'科芬特里城（高雲地利）'}
+      id,start:'2026-12-02T00:00:00Z',status:id === 4 ? 'final' : 'scheduled',pregame:{},
+      away:{name:'伊普斯維奇（葉士域治）'},home:{name:'科芬特里城（高雲地利）'},
+      ...(id === 4 ? {score:[2,0],odds:{taiwan:{spread:-1,total:2.5}}} : {})
     }))}]
   };
-  const first = await renderCard(snapshot,null,now);
+  const first = await renderCard(snapshot,{date:snapshot.date,lastSuccessAt:now},now);
   const second = await renderCard(snapshot,null,now,'?page=2');
   assert.match(first,/<span class="team-name">伊普斯維奇<\/span><small class="team-alias">（葉士域治）<\/small>/);
   assert.match(first,/明天共 9 場/);
   assert.match(second,/明天共 9 場/);
   assert.match(first,/第 1／2 張/);
   assert.match(second,/第 2／2 張/);
+  assert.match(first,/<div class="export-brand">[^\n]*12\/01 13:00 更新/);
+  assert.match(first,/<span class="league-badge"><svg[^\n]*英超/);
+  assert.match(second,/<div class="export-score">2 : 0<\/div>/);
+  assert.match(first,/<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/);
+  assert.match(second,/<th scope="row">運彩<\/th>.*伊普斯維奇<\/span> <b>\+1<\/b>.*過盤.*2\.5.*開小/);
+  assert.match(first,/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span>/);
+  assert.doesNotMatch(first,/預覽版|尚無資料/);
   for (const html of [first,second]) {
     const rows = [...html.matchAll(/class="export-row"/g)].length;
     assert.ok(html.includes(`本張 ${rows} 場`));
