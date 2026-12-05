@@ -74,7 +74,11 @@ node preview/phase1/scripts/nfl-odds.mjs --out /tmp/nfl-odds-trial
 
 ### NFL 排程
 
-GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤口改由共用電腦定時抓取並推回 `main`。需要時仍可在 GitHub Actions 手動執行 `nfl-odds`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
+GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉，**請不要重新打開**。2026-12-04 20:18（台北）在 GitHub Actions 手動跑過一次 `nfl-odds`（執行編號 47333070352）：運彩資料介面對 GitHub runner 全部回 HTTP 403，五天清單都是「本次未取得」，沒有抓到任何盤口。同一天用 Worker 的 `fetch` 探過，也是 10 次全 403。共用電腦用系統 `curl` 可以抓到，所以改由那台電腦定時抓取並推回 `main`。
+
+那台電腦沒人用時會被暫停，裡面的排程也會停住，無法從內部自己保持清醒。夜晚（台北 01:00–09:30 最多開賽）的備援是：用免費的例行工作把電腦叫醒，再執行 `/workspace/nfl-cron/wake-poll.sh`（先點起 cron，若 3 小時內有開賽才抓盤；盤口沒變不推送）。不改、不部署線上的 Cloudflare Worker。
+
+需要時仍可在 GitHub Actions 手動執行 `nfl-odds`，但預期同樣會被擋。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
 
 ## 即時比分（訪客瀏覽器自己更新）
 
