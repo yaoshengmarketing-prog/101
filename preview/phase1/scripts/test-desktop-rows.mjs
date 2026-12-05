@@ -96,12 +96,13 @@ test('抽屜標題列有釘選與關閉，對戰區分別顯示客主與戰績',
   assert.match(body,/<span class="gd-ha">主<\/span>\s*<div class="gd-name">公牛<\/div><small class="gd-rec">9勝7敗<\/small>/);
 });
 
-test('首頁有更新異常或暫停公告時，更新時間仍留在標題區', () => {
-  for (const [time,notice] of [['11:00','資料更新異常'],['12:30','例行暫停更新時段']]) {
-    const html = renderMarkup(390,`update = {lastSuccessAt: '2026-12-04T08:00:00+08:00'}; renderHome();`,
+test('首頁標題區保留更新時間，中午超過兩小時時顯示更新異常', () => {
+  for (const [time,lastSuccess,stale] of [['11:00','08:00',true],['12:30','08:00',true],['12:30','11:46',false]]) {
+    const html = renderMarkup(390,`update = {lastSuccessAt: '${date}T${lastSuccess}:00+08:00'}; renderHome();`,
       Date.parse(`${date}T${time}:00+08:00`));
-    assert.match(html,/<div class="head head-list"><div id="fresh-line"><p class="fresh">12\/04 08:00 更新<\/p><\/div>/);
-    assert.match(html,new RegExp(`<div class="update-notices">[^]*${notice}[^]*<h1>今日賽程與比分<\\/h1>`));
+    assert.match(html,new RegExp(`<div class="head head-list"><div id="fresh-line"><p class="fresh">12/04 ${lastSuccess} 更新</p></div>`));
+    assert.equal(html.includes('<div class="update-notices"><p class="stale" role="status">資料更新異常</p>'),stale,time);
+    assert.doesNotMatch(html,/例行暫停更新時段|pause-note/,time);
   }
 });
 

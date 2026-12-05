@@ -57,31 +57,25 @@ test('圖卡在最後成功更新超過兩小時才顯示過期警示', async ()
   }
 });
 
-test('例行暫停與寬限期間不顯示過期警示，改顯示中性說明', async () => {
+test('圖卡中午與下午超過兩小時才顯示更新異常，全程省略暫停說明', async () => {
   const date = '2026-12-02';
-  const lastSuccessAt = date + 'T03:46:00Z'; // 台灣 11:46
-  const status = {date,lastSuccessAt};
+  const status = {date,lastSuccessAt:`${date}T11:46:00+08:00`};
   const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
-  const note = '中午 12:00–15:45 為例行暫停更新時段，16:00 後恢復';
-  // 時鐘為 UTC；對應台灣時段寫在註解。皆已超過兩小時，若無視暫停會顯示紅色警示。
-  for (const [clock, stale, paused, label] of [
-    [date + 'T03:59:59Z', false, false, '11:59 暫停前且未滿兩小時'],
-    [date + 'T04:00:00Z', false, true, '12:00 暫停開始'],
-    [date + 'T06:00:00Z', false, true, '14:00 暫停中且已超過兩小時'],
-    [date + 'T07:45:00Z', false, true, '15:45 暫停結束當下仍在寬限前'],
-    [date + 'T08:14:59Z', false, true, '16:14 寬限內'],
-    [date + 'T08:15:00Z', true, false, '16:15 寬限結束後恢復警示'],
+  for (const [time, stale] of [
+    ['12:00:00', false],
+    ['13:46:00', false],
+    ['14:00:00', true],
+    ['15:45:00', true],
+    ['16:00:00', true],
   ]) {
-    const html = await renderCard(snapshot,status,clock);
-    assert.match(html,/11:46 更新/,label);
-    assert.equal(html.includes('資料更新異常'),stale,label);
-    assert.equal(html.includes(note),paused,label);
-    assert.equal(html.includes('class="stale"'),stale,label);
-    assert.equal(html.includes('class="pause-note"'),paused,label);
+    const html = await renderCard(snapshot,status,`${date}T${time}+08:00`);
+    assert.match(html,/12\/02 11:46 更新/,time);
+    assert.equal(html.includes('<p class="stale" role="status">資料更新異常</p>'),stale,time);
+    assert.doesNotMatch(html,/例行暫停更新時段|pause-note/,time);
   }
 });
 
-test('暫停時段外仍依兩小時規則判斷過期，並以台灣時間而非訪客時區計算暫停', async () => {
+test('圖卡早上超過兩小時顯示更新異常，下午成功更新後清除警示', async () => {
   const date = '2026-12-02';
   const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
   const card = (lastSuccessAt, clock) => renderCard(snapshot,{date,lastSuccessAt},clock);
