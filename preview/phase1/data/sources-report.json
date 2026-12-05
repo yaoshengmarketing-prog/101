@@ -35,9 +35,9 @@
       "selectedFor": "eng.1.football.xg.2026"
     },
     {
-      "item": "eng.1.football.injuries",
-      "source": "sportsgambler",
-      "url": "https://www.sportsgambler.com/injuries/football/england-premier-league/",
+      "item": "eng.1.football.injuries.fpl",
+      "source": "FPL",
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -45,23 +45,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.injuries.fpl",
-      "source": "FPL",
-      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -506,7 +489,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1538,
+      "count": 1504,
       "attempts": [
         {
           "httpStatus": 200
@@ -520,7 +503,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 623,
+      "count": 597,
       "attempts": [
         {
           "httpStatus": 200
@@ -913,7 +896,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1322,
+      "count": 1298,
       "attempts": [
         {
           "httpStatus": 200
@@ -927,7 +910,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 476,
+      "count": 473,
       "attempts": [
         {
           "httpStatus": 200
@@ -1026,6 +1009,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1370,6 +1367,34 @@
       "selectedFor": "fra.1.football.xg.2026"
     },
     {
+      "item": "fra.1.lineup.401876384",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876384",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.lineup.401876384",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/auxerre-vs-lille/2gax9w",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "fra.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2036/markets/straight",
@@ -1643,7 +1668,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1241,
+      "count": 1558,
       "attempts": [
         {
           "httpStatus": 200
@@ -1657,7 +1682,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 425,
+      "count": 573,
       "attempts": [
         {
           "httpStatus": 200
@@ -1682,6 +1707,20 @@
       "item": "ger.1.periodScores.401884713",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884713",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.periodScores.401884715",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884715",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2050,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1449,
+      "count": 1418,
       "attempts": [
         {
           "httpStatus": 200
@@ -2064,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 478,
+      "count": 498,
       "attempts": [
         {
           "httpStatus": 200
@@ -2370,7 +2409,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 63,
+      "count": 98,
       "attempts": [
         {
           "httpStatus": 200
