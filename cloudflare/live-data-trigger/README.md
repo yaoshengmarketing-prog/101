@@ -21,7 +21,7 @@
 
 ## NFL 排程
 
-Worker 不再叫醒 `nfl-odds.yml`。GitHub 的每日備援排程也已關閉，但保留手動 `workflow_dispatch`。NFL 盤口改由共用電腦定時抓取並推回 `main`。NBA 圖卡叫醒與既有三條 cron 不變。需要回滾這次「關掉 NFL 叫醒」時，將 Worker 切回第 14 版 `13885499-af20-4551-8a08-32e46d5104f2`。
+Worker 不再叫醒 `nfl-odds.yml`，也**不要重新打開**。GitHub runner 與 Worker 的 `fetch` 都會被運彩資料介面擋下（HTTP 403）；2026-12-04 已實測。GitHub 的每日備援排程已關閉，只保留手動 `workflow_dispatch`。NFL 盤口改由共用電腦定時抓取並推回 `main`。電腦夜晚可能暫停，備援是叫醒那台電腦再抓，不在 Worker 裡改或重抓。NBA 圖卡叫醒與既有三條 cron 不變。需要回滾這次「關掉 NFL 叫醒」時，將 Worker 切回第 14 版 `13885499-af20-4551-8a08-32e46d5104f2`。
 
 ## 2026-12-01 加派預覽頁資料
 
