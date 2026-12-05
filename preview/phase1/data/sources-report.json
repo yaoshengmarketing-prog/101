@@ -6,20 +6,6 @@
   ],
   "requests": [
     {
-      "item": "eng.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -31,7 +17,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -297,31 +284,16 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.lineup.401878747",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878747",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401878747",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/nottingham-forest-vs-brighton-hove-albion/3fzdi8",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -335,7 +307,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1449,
+      "count": 1430,
       "attempts": [
         {
           "httpStatus": 200
@@ -349,7 +321,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 588,
+      "count": 585,
       "attempts": [
         {
           "httpStatus": 200
@@ -767,10 +739,10 @@
       "item": "esp.1.lineup.401882777",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/real-sociedad-vs-villarreal/2wu0mj",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -784,7 +756,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1234,
+      "count": 1230,
       "attempts": [
         {
           "httpStatus": 200
@@ -798,7 +770,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 420,
       "attempts": [
         {
           "httpStatus": 200
@@ -1247,7 +1219,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1270,
+      "count": 1235,
       "attempts": [
         {
           "httpStatus": 200
@@ -1261,7 +1233,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 459,
+      "count": 487,
       "attempts": [
         {
           "httpStatus": 200
@@ -1598,7 +1570,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1000,
+      "count": 835,
       "attempts": [
         {
           "httpStatus": 200
@@ -1612,7 +1584,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 379,
+      "count": 237,
       "attempts": [
         {
           "httpStatus": 200
