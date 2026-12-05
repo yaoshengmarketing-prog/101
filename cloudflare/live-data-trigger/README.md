@@ -4,28 +4,27 @@
 
 部署後，Worker 以台灣時間每天 11:45–15:45 每 15 分鐘用既有 `GH_TOKEN` 派送 `nba-post-card.yml` 到 `main`。15:45 帶 `fallback: "true"`，有未完賽場次時可產出保底圖。圖卡以 Cloudflare 叫醒為主，GitHub 原排程為備援。手動執行可只填 `date`，`fallback` 預設關閉。
 
-第三條 cron `*/15 4-7 * * *` 補台灣 12:00–15:45。這段是預覽頁例行暫停時段，因此預覽仍只在兩條原有 cron 派送。第三條也不會啟動棒球或足球的檢查及派送。11:45 在原 cron 內，會同時派送預覽頁與圖卡。
-
 要叫醒其他 workflow，可在 `worker.js` 的 `WORKFLOW_WAKES` 加一筆。`workflow` 填檔名，`from` 和 `through` 填同一天的台灣時間（`HH:mm`，含首尾）。固定時刻可改用 `times` 陣列。可選的 `inputsByTime` 用 `HH:mm` 指定該拍的輸入。時段與時刻都需落在 Worker 已設定的 cron 之內。每筆派送各自用 `ctx.waitUntil` 送一次 GitHub POST，錯誤只寫 console。
 
-這項變更沿用現有方案、密鑰與綁定。部署後本 repo 使用 3 條 cron，免費方案上限為每帳號 5 條。新增派送只送一個 POST，等待 GitHub 回應的時間不計入免費方案每次 cron 的 10 毫秒 CPU 上限。[Cloudflare Workers 限制](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)
+## 預覽頁資料（#157）
+
+三條既有 cron 合計每 15 分鐘觸發一次。每次觸發都透過獨立的 `ctx.waitUntil(dispatchPreview(env))`，用既有 `GH_TOKEN` 對 `main` 派送 `preview-phase1-data.yml`，由工作流程判斷是否需要提交。連線和 HTTP 錯誤只寫 console。可用 `node --test cloudflare/live-data-trigger/test-*.mjs` 驗證派送。
+
+第三條 cron `*/15 4-7 * * *` 涵蓋台灣 12:00–15:45，每次同時派送預覽頁與 NBA 圖卡，且不啟動棒球或足球的檢查、派送或回查。台灣 11:45 仍由原有 cron 同時派送預覽頁與圖卡。
 
 ### 站主核准後部署與回滾
 
-合併到 `main` 後，先確認 `nba-post-card.yml` 已接受 `fallback`。Worker 需另外在 Cloudflare 儀表板更新。
+等站主核准後，先部署 Worker 或與前端同時上線。若前端先上線，舊版 Worker 的午間派送仍只有圖卡，頁面距最後成功更新超過兩小時就會顯示紅色「資料更新異常」。
 
-1. 開啟 **Workers & Pages → live-data-trigger → Deployments**，記下正在使用的版本 ID。
-2. 在 **編輯代碼**部署新版 `worker.js`，保留既有 `football-leagues.mjs` 匯入。若儀表板使用單檔程式，可在 repo 根目錄先用 `npx esbuild cloudflare/live-data-trigger/worker.js --bundle --format=esm --outfile=/tmp/live-data-trigger.js` 打包，再貼上產生的檔案。程式部署後，到 **設定 → 觸發事件 → Cron** 加上 `*/15 4-7 * * *`，保留兩條原 cron、`GH_TOKEN` 和 `DB`。
-3. 回讀確認部署版本、三條 cron、`GH_TOKEN` 和 `DB`。cron 傳播最多需 15 分鐘。下一次圖卡時段可在 GitHub Actions 確認 `workflow_dispatch`，並核對中午原本暫停的預覽頁派送。[Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
-4. 回滾時先移除 `*/15 4-7 * * *`，等變更傳播後，再到 **Deployments** 以原版本 ID 執行 **Rollback**，確認回到兩條原 cron。這個順序可避免舊程式在中午派送預覽頁。[Cloudflare 版本回滾](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/#via-the-cloudflare-dashboard)
+1. 開啟 **Workers & Pages → live-data-trigger → Deployments**，記下目前版本 ID。預期是第 15 版 `66b110ce`，以儀表板實際顯示為準。
+2. 在 **編輯代碼**部署新版 `worker.js`，保留既有 `football-leagues.mjs` 匯入、`GH_TOKEN`、`DB` 及全部三條 cron。若儀表板使用單檔程式，可在 repo 根目錄用 `npx esbuild cloudflare/live-data-trigger/worker.js --bundle --format=esm --outfile=/tmp/live-data-trigger.js` 打包，再貼上產生的檔案。
+3. 回讀確認部署版本、三條 cron、`GH_TOKEN` 和 `DB`。下個台灣 12:00–15:45 的 15 分鐘時點，到 GitHub Actions 確認 `preview-phase1-data` 和 `nba-post-card` 都由 `workflow_dispatch` 觸發。[Cloudflare Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+
+回滾時，在 **Deployments** 對部署前記下的版本（預期第 15 版 `66b110ce`）執行 **Rollback**，並確認三條 cron 都保留。第 14 版 `13885499` 會重新啟用 NFL 叫醒。[Cloudflare 版本回滾](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/#via-the-cloudflare-dashboard)
 
 ## NFL 排程
 
-Worker 不再叫醒 `nfl-odds.yml`。GitHub 的每日備援排程也已關閉，但保留手動 `workflow_dispatch`。NFL 盤口改由共用電腦定時抓取並推回 `main`。NBA 圖卡叫醒與既有三條 cron 不變。需要回滾這次「關掉 NFL 叫醒」時，將 Worker 切回第 14 版 `13885499-af20-4551-8a08-32e46d5104f2`。
-
-## 2026-12-01 加派預覽頁資料
-
-每個 15 分鐘時點（兩條既有 cron 都算），Worker 另外用既有 `GH_TOKEN` 對 `preview-phase1-data.yml`（main）送 workflow_dispatch。這段放在獨立的 `ctx.waitUntil(dispatchPreview(env))`，自己 try/catch，失敗只寫 console，不寫 D1、不影響棒球／足球派送與回查；cron、綁定、密鑰都沒有改。測試：`node --test cloudflare/live-data-trigger/test-preview-dispatch.mjs`。回滾：Cloudflare 部署改回版本 `59bc9abd-1ec1-4936-96b9-d50234d677cc`（2026-11-10 的上一版）。
+Worker 的 `nfl-odds.yml` 叫醒和 GitHub 每日備援排程都已關閉。NFL 盤口由共用電腦定時抓取並推回 `main`，需要時仍可手動執行 `workflow_dispatch`。
 
 ## 2026-11-05 五聯賽接入
 
