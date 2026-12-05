@@ -45,7 +45,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -437,31 +438,16 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.lineup.401879210",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879210",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879210",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/coventry-city-vs-manchester-united/2yo9qe",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -486,10 +472,10 @@
       "item": "eng.1.lineup.401879211",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/leeds-united-vs-ipswich-town/2sevkh",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -500,24 +486,10 @@
       "item": "eng.1.lineup.401879215",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879215",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879215",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/crystal-palace-vs-aston-villa/3c0md7",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -542,10 +514,10 @@
       "item": "eng.1.lineup.401879216",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/hull-city-vs-afc-bournemouth/2hkhon",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -559,7 +531,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1598,
+      "count": 1533,
       "attempts": [
         {
           "httpStatus": 200
@@ -573,7 +545,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 627,
+      "count": 626,
       "attempts": [
         {
           "httpStatus": 200
@@ -980,7 +952,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1387,
+      "count": 1327,
       "attempts": [
         {
           "httpStatus": 200
@@ -994,7 +966,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 495,
+      "count": 477,
       "attempts": [
         {
           "httpStatus": 200
@@ -2110,20 +2082,6 @@
       ]
     },
     {
-      "item": "ita.1.football.csv.2025",
-      "source": "football-data",
-      "url": "https://www.football-data.co.uk/mmz4281/2526/I1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 272,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -2236,37 +2194,9 @@
       ]
     },
     {
-      "item": "ita.1.football.schedule.2572",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/2572/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.schedule.3263",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/3263/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.schedule.4007",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/4007/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2295,20 +2225,6 @@
       "item": "ita.1.football.summary.401874788",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.summary.401874975",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874975",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2403,20 +2319,6 @@
         }
       ],
       "selectedFor": "ita.1.football.xg.2026"
-    },
-    {
-      "item": "ita.1.lineup.401874975",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874975",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
     },
     {
       "item": "ita.1.odds.markets",
@@ -2627,13 +2529,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2714,7 +2619,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 141,
+      "count": 259,
       "attempts": [
         {
           "httpStatus": 200
