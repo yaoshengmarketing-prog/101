@@ -103,7 +103,10 @@
     return ['運彩' + code + ' ' + (rows[0] ?? '尚無資料'),'國際 ' + (rows[1] ?? '尚無資料')];
   }
 
-  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome };
+  // 抽樣誤差約 ±50/√n 個百分點。10 場約 ±15.8，8 場約 ±17.7，20 場約 ±11。
+  // 近 10 場是常用門檻，能兼顧單場結果的影響與球季中可顯示的時間。
+  const coverMinimum = 10;
+  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();

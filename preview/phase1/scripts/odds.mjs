@@ -124,6 +124,8 @@ function teamKeys(name, league, kind) {
     .map(([key]) => key);
 }
 
+export const taiwanTeamsMapped = row => ['away','home'].every(side => teamKeys(row[side],row.league,'taiwan').length === 1);
+
 export function matchOdds(game, rows, league, kind) {
   const nba = league === 'nba';
   const matches = [];
@@ -210,10 +212,22 @@ export function freezeOdds(prior, incoming, locked) {
   return present(markets);
 }
 
-const sameFixture = (row,game,away = row.away,home = row.home) => row.id === game.id ||
+const sameFixture = (row,game,away = row.away,home = row.home) => (row.id && row.id === game.id) ||
   (away === game.away.key && home === game.home.key && Math.abs(Date.parse(row.start) - Date.parse(game.start)) <= 3*3600000);
 
-export const findOddsHistory = (rows,game) => rows.find(row => sameFixture(row,game));
+export function findOddsHistory(rows, game) {
+  return rows.find(row => row.id && row.id === game.id) ?? rows.find(row => sameFixture(row,game));
+}
+
+export const finalScore = score => Array.isArray(score) && score.length === 2 &&
+  score.every(value => Number.isInteger(value) && value >= 0);
+
+export function excludedGame(row, excluded, fixtures) {
+  if (excluded?.has(row.id)) return true;
+  return !!fixtures?.length && !!findOddsHistory(fixtures,{
+    id:row.id, start:row.start, away:{key:row.awayId ?? row.away}, home:{key:row.homeId ?? row.home},
+  });
+}
 
 export function archiveOdds(rows, game, league) {
   const prior = findOddsHistory(rows,game);
@@ -253,19 +267,20 @@ export function archiveNbaLine(rows, game) {
   else rows[index] = row;
 }
 
-export function nbaRates(game, taiwan, international) {
+export function nbaRates(game, taiwan, international, excluded, fixtures) {
   const settled = margins => {
     const samples = margins.filter(margin => margin !== 0);
     return { samples:samples.length, percent:samples.length ?
       Math.round(100 * samples.filter(margin => margin > 0).length / samples.length) : null };
   };
   const local = taiwan.map(row => ({
-    start:row.start, away:row.awayId, home:row.homeId, score:[row.awayGoals,row.homeGoals],
+    id:row.id, start:row.start, away:row.awayId, home:row.homeId, score:[row.awayGoals,row.homeGoals],
     taiwan:{close:{spread:row.spread,total:row.total}}
   }));
   return Object.fromEntries([['taiwan',local],['international',international]].map(([kind,rows]) =>
     [kind,[game.away.key,game.home.key].map(team => {
-      const samples = rows.filter(row => Date.parse(row.start) < Date.parse(game.start) && [row.away,row.home].includes(team) && row.score);
+      const samples = rows.filter(row => Date.parse(row.start) < Date.parse(game.start) &&
+        [row.away,row.home].includes(team) && finalScore(row.score) && !excludedGame(row,excluded,fixtures));
       const margins = (field,margin) => samples.flatMap(row => {
         const line = row[kind]?.close?.[field];
         return Number.isFinite(line) ? [margin(row,line)] : [];

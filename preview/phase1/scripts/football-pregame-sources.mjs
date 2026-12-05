@@ -74,6 +74,7 @@ export function footballCsv(text, division, { closingOnly = false } = {}) {
   if (closingOnly) required.push('AHCh');
   if (!required.every(key => columns.includes(key))) return null;
   const ids = csvTeamIds[division];
+  const totalColumns = columns.filter(key => (closingOnly ? /C[<>]2\.5$/ : /[<>]2\.5$/).test(key));
   return lines.flatMap(line => {
     const values = csvFields(line);
     const get = key => values[columns.indexOf(key)]?.trim();
@@ -90,6 +91,7 @@ export function footballCsv(text, division, { closingOnly = false } = {}) {
     const homeXg = matchXg(get('HxG')), awayXg = matchXg(get('AxG'));
     return [{ start, homeId:String(homeId), awayId:String(awayId), homeGoals, awayGoals,
       half:half.includes(null) ? null : half, spread:numeric(get('AHCh') || (closingOnly ? '' : get('AHh'))),
+      ...(totalColumns.some(key => numeric(get(key)) > 1) ? {total:2.5} : {}),
       ...(homeXg !== null && awayXg !== null ? { homeXg, awayXg } : {}) }];
   });
 }

@@ -1,0 +1,54 @@
+name: cover-ledger-audit
+
+on:
+  schedule:
+    - cron: '40 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cover-ledger-audit-main
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 離線測試
+        run: node --test preview/phase1/scripts/test-cover-ledger*.mjs
+      - name: 每場比賽對帳
+        id: audit
+        continue-on-error: true
+        run: node preview/phase1/scripts/audit-cover-ledger.mjs
+      - name: 保存帳本
+        shell: bash
+        run: |
+          git add -- preview/phase1/ledger
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '對帳紀錄更新'
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              sleep "$((attempt * 2))"
+              git pull --rebase origin main
+            fi
+          done
+          exit 1
+      - name: 回報審計錯誤
+        if: always() && steps.audit.outcome == 'failure'
+        run: exit 1

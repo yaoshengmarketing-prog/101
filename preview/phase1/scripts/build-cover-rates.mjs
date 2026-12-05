@@ -1,9 +1,10 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { day, nbaTeamKey, shift } from './sports.mjs';
 import { footballCsv, footballSources } from './football-pregame-sources.mjs';
-import { findOddsHistory } from './odds.mjs';
+import { excludedGame, finalScore, findOddsHistory } from './odds.mjs';
+import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 
 const directory = fileURLToPath(new URL('../data/', import.meta.url));
 const season = '2026-27';
@@ -100,28 +101,31 @@ export function closingMarkets(pinnacle, draftKings, previous = {}) {
   return { spread, total };
 }
 
-export function nbaRatesFromGames(games, names) {
+export function nbaRatesFromGames(games, names, excluded, fixtures) {
   const teams = teamStats(Object.keys(names),true);
+  let count = 0;
   for (const game of games) {
+    if (!finalScore(game.score) || excludedGame(game,excluded,fixtures)) continue;
+    count++;
     const [away,home] = game.score;
     const margin = home - away;
     if (!Object.hasOwn(teams,game.home) || !Object.hasOwn(teams,game.away) || game.home === game.away) {
       throw new Error('NBA 隊名未對照：' + game.id);
     }
-    if (game.spread) {
+    if (Number.isFinite(game.spread?.home) && Number.isFinite(game.spread?.away)) {
       addSpread(teams[game.home],'home',margin,game.spread.home);
       addSpread(teams[game.away],'away',-margin,game.spread.away);
     }
-    if (game.total) {
+    if (Number.isFinite(game.total?.line)) {
       const result = gradeSide(home + away,-game.total.line);
       add(teams[game.home].total,'home',result);
       add(teams[game.away].total,'away',result);
     }
   }
-  return envelope({ games:games.length, teams });
+  return envelope({ games:count, teams });
 }
 
-export function footballLeagueRates(csv, division, names) {
+export function footballLeagueRates(csv, division, names, excluded, fixtures) {
   const games = footballCsv(csv,division,{closingOnly:true});
   if (!games) throw new Error('足球 CSV 缺少終盤或比分欄位：' + division);
   const ids = new Set(games.flatMap(row => [row.homeId,row.awayId]));
@@ -130,19 +134,21 @@ export function footballLeagueRates(csv, division, names) {
     throw new Error('足球 CSV 隊數或隊名對照有誤：' + division);
   }
   const teams = teamStats([...ids].sort());
-  let settled = 0;
+  let settled = 0, available = 0;
   const seen = new Set();
   for (const row of games) {
     const key = row.homeId + '/' + row.awayId;
     if (seen.has(key) || row.homeId === row.awayId) throw new Error(division + ' 賽事重複：' + key);
     seen.add(key);
     if (row.spread === null) continue;
+    available++;
+    if (excludedGame(row,excluded,fixtures)) continue;
     const margin = row.homeGoals - row.awayGoals;
     addSpread(teams[row.homeId],'home',margin,row.spread);
     addSpread(teams[row.awayId],'away',-margin,-row.spread);
     settled++;
   }
-  if (!settled) throw new Error('足球 CSV 無可結算的終盤：' + division);
+  if (!available) throw new Error('足球 CSV 無可結算的終盤：' + division);
   return { games:settled, teams };
 }
 
@@ -186,7 +192,7 @@ async function eachBatch(items, visit) {
   }
 }
 
-async function buildNba({ dataDir, target, now, names, fetcher }) {
+async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledgers }) {
   const cacheFile = join(target,'nba-games.json');
   const [prior,archive] = await Promise.all([
     readJson(cacheFile), readJson(join(dataDir,'odds-history','nba-2026.json')),
@@ -220,7 +226,7 @@ async function buildNba({ dataDir, target, now, names, fetcher }) {
       draftKingsClose(await fetchPublic(oddsUrl(game),fetcher,'json')) : null;
     Object.assign(game,closingMarkets(saved,espn,previous));
   });
-  const result = nbaRatesFromGames(ordered,names.nba);
+  const result = nbaRatesFromGames(ordered,names.nba,exclusions.get('nba'),ledgerExcludedFixtures(ledgers,'nba'));
   if (!ordered.some(game => game.spread) || !ordered.some(game => game.total)) throw new Error('NBA 無可結算的終盤');
   // 以單場為一行，方便追蹤終盤修正與來源切換。
   const cache = JSON.stringify(envelope({ through:[prior?.through ?? today,today].sort().at(-1) })).slice(0,-1) +
@@ -230,13 +236,16 @@ async function buildNba({ dataDir, target, now, names, fetcher }) {
   return result;
 }
 
-async function buildFootball({ target, names, fetcher }) {
+async function buildFootball({ target, names, fetcher, exclusions, ledgers }) {
   const file = join(target,'football.json');
   const previous = await readJson(file);
   const entries = await Promise.all(Object.entries(footballSources).map(async ([league,[division]]) => {
     const csv = await fetchPublic(football + division + '.csv',fetcher,'text');
-    const rates = footballLeagueRates(csv,division,names.football);
-    if (rates.games < (previous?.leagues?.[league]?.games ?? 0)) throw new Error(division + ' 的已結算場數少於上一版');
+    const rates = footballLeagueRates(csv,division,names.football,exclusions.get(league),ledgerExcludedFixtures(ledgers,league));
+    const priorCount = previous?.leagues?.[league]?.games ?? 0;
+    if (rates.games < priorCount && footballLeagueRates(csv,division,names.football).games < priorCount) {
+      throw new Error(division + ' 的已結算場數少於上一版');
+    }
     return [league,rates];
   }));
   const result = envelope({ leagues:Object.fromEntries(entries) });
@@ -244,11 +253,13 @@ async function buildFootball({ target, names, fetcher }) {
   return result;
 }
 
-export async function buildCoverRates({ dataDir = directory, now = new Date(), fetcher = fetch } = {}) {
+export async function buildCoverRates({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
+  now = new Date(), fetcher = fetch } = {}) {
   const target = join(dataDir,'cover-rates');
-  const names = await readJson(join(dataDir,'team-names.json'));
+  const [names,ledgers] = await Promise.all([readJson(join(dataDir,'team-names.json')),readLedgerFiles(ledgerDir)]);
+  const exclusions = await loadLedgerExclusions(ledgerDir,ledgers);
   await mkdir(target,{recursive:true});
-  const options = { dataDir, target, now, names, fetcher };
+  const options = { dataDir, target, now, names, fetcher, ledgers, exclusions };
   const results = await Promise.allSettled([buildNba(options), buildFootball(options)]);
   // 直接雙擊預覽頁時，瀏覽器可讀取本機腳本。
   const [nba,soccer] = await Promise.all(['nba','football'].map(name => readJson(join(target,name + '.json'))));
