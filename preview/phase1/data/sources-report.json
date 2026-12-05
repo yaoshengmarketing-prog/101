@@ -433,7 +433,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1663,
+      "count": 1651,
       "attempts": [
         {
           "httpStatus": 200
@@ -447,7 +447,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 637,
+      "count": 644,
       "attempts": [
         {
           "httpStatus": 200
@@ -652,20 +652,6 @@
       ]
     },
     {
-      "item": "esp.1.football.schedule.87",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/87/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.schedule.89",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/89/schedule?season=2026",
@@ -673,20 +659,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.90",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/90/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
       "attempts": [
         {
           "httpStatus": 200
@@ -739,20 +711,6 @@
       "item": "esp.1.football.summary.401882779",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882779",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.summary.401882780",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -848,20 +806,6 @@
       ]
     },
     {
-      "item": "esp.1.lineup.401882780",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
@@ -883,6 +827,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 480,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882780",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1423,6 +1381,20 @@
       ]
     },
     {
+      "item": "ger.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 306,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
@@ -1800,6 +1772,146 @@
         }
       ],
       "selectedFor": "ger.1.football.xg.2026"
+    },
+    {
+      "item": "ger.1.lineup.401884712",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884712",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884712",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/union-berlin-vs-hamburger-sv/2nt4os",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884713",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884713",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884713",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/augsburg-vs-1-fc-koln/2fcbl2",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884715",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884715",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884715",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/hoffenheim-vs-freiburg/29vrqi",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884716",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884716",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884716",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/bayer-leverkusen-vs-borussia-monchengladbach/2o3iph",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884717",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884717",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884717",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/mainz-05-vs-rb-leipzig/85g39yf",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
     },
     {
       "item": "ger.1.odds.markets",
