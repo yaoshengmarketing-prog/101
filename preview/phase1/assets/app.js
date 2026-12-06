@@ -169,13 +169,16 @@
     if (feed.protocol === 'file:' || !globalThis.Phase1NbaTabs) return;
     const season = globalThis.Phase1NbaTabs.seasonOf(game.start);
     const signal = globalThis.AbortSignal?.timeout(5000);
-    const [archive,teams,players] = await Promise.all([
+    const [archive,teams,players,totals] = await Promise.all([
       loadFeedFile(`nba-tipoff/${season}.json`,signal),
       nbaSeasonData?.teams ?? loadFeedFile('team-names.json',signal).then(value => value?.nba),
       nbaSeasonData?.players ?? loadFeedFile('nba-tipoff/player-names.json',signal),
+      loadFeedFile(`nba-line-snapshots/${season}-totals.json`,signal),
     ]);
     const prior = nbaSeasonData?.season === season ? nbaSeasonData.archive : null;
-    nbaSeasonData = {season,archive:archive ?? prior,teams,players};
+    nbaSeasonData = {season,archive:archive ?? prior,teams,players,
+      playerLabel:globalThis.Phase1NbaTabs.localizePlayer(archive ?? prior,players),
+      totals:totals?.schema === 1 && totals.season === season ? totals.games : nbaSeasonData?.season === season ? nbaSeasonData.totals : null};
   }
 
   // 即時比分（訪客瀏覽器直接向 ESPN 取得）只覆蓋比分、狀態與比賽進度，隊名等其他欄位維持靜態資料。
@@ -388,12 +391,12 @@
     return nbaInjuriesHtml(game,key) + nbaPregameRates(game,key);
   }
 
-  function nbaInjuriesHtml(game,key) {
+  function nbaInjuriesHtml(game,key,playerLabel = name => name) {
     const parts = [];
     for (const [i,side] of ['away','home'].entries()) {
       const list = game.pregame?.sides?.[i]?.injuries?.value;
       if (!Array.isArray(list)) continue;
-      const text = list.length ? list.map(row => esc(row.name) + (row.status ? '（' + esc(row.status) + '）' : '')).join('、') : '無列名傷兵';
+      const text = list.length ? list.map(row => esc(playerLabel(row.name)) + (row.status ? '（' + esc(row.status) + '）' : '')).join('、') : '無列名傷兵';
       parts.push(`<p><b>${i ? '主' : '客'}・${teamLabel(game[side])}</b><br>${text}</p>`);
     }
     return parts.length ? `<details class="more" ${disclosure('more/' + key)}><summary>傷兵名單</summary>${parts.join('')}</details>` : '';
@@ -422,15 +425,16 @@
       ${diff ? `<p class="nba-rest-diff">兩隊休息差 ${Math.abs(diff)} 天（${diff > 0 ? '主' : '客'}隊多休）</p>` : ''}</section>`;
   }
 
-  function nbaLineupHtml(game) {
+  function nbaLineupHtml(game,playerLabel) {
     if (hasPendingTeam(game)) return '';
     const lineup = game.pregame?.lineup?.teams;
     const teams = lineup?.some(Boolean) ? `<div class="nba-sides">${nbaTeams.map((_,i) => {
       const row = lineup[i];
+      if (!row && playerLabel) return '';
       const updated = row && Number.isFinite(Date.parse(row.capturedAt)) ?
         `<time datetime="${esc(row.capturedAt)}">${monthDay(localDay(row.capturedAt))} ${hm(row.capturedAt)} 更新</time>` : '';
       return `<div><h3>${nbaTeamTitle(game,i)}</h3>${row ? `<div class="nba-lineup-status"><b>${row.confirmed ? '確認' : '預計'}</b>${updated}</div>
-        <ul>${row.players.map(player => `<li>${esc(player)}</li>`).join('')}</ul>` : '<p>尚未公布</p>'}</div>`;
+        <ul>${row.players.map(player => `<li>${esc(playerLabel?.(player) ?? player)}</li>`).join('')}</ul>` : '<p>尚未公布</p>'}</div>`;
     }).join('')}</div>` : '<p>尚未公布</p>';
     return `<section class="nba-section nba-lineup"><h2>先發陣容</h2>${teams}</section>`;
   }
@@ -445,13 +449,13 @@
   const recentlyChanged = row => Date.now() - Date.parse(row.at) < nbaRecentMs;
   const nbaChangeBadge = game => changesFor(game).some(recentlyChanged) ? '<span class="nba-changed-badge">陣容剛更新</span>' : '';
   const injuryStatus = (value, empty) => ({'缺陣':'確定缺陣','出賽待定':'出賽存疑'})[value] ?? value ?? empty;
-  function nbaChangesHtml(game) {
+  function nbaChangesHtml(game,playerLabel = name => name) {
     const changes = changesFor(game);
     if (!changes.length) return '';
     const rows = changes.toReversed().map(row => {
       const team = [game.away,game.home].find(side => side.key === row.team);
-      const change = row.kind === 'lineup' ? `先發 ${esc(row.from.join('、'))} → ${esc(row.to.join('、'))}` :
-        `${esc(row.player)}：${esc(injuryStatus(row.from,'未列名'))} → ${esc(injuryStatus(row.to,'移出傷兵名單'))}`;
+      const change = row.kind === 'lineup' ? `先發 ${esc(row.from.map(playerLabel).join('、'))} → ${esc(row.to.map(playerLabel).join('、'))}` :
+        `${esc(playerLabel(row.player))}：${esc(injuryStatus(row.from,'未列名'))} → ${esc(injuryStatus(row.to,'移出傷兵名單'))}`;
       return `<li><span><b>${shownName(team)}</b>・${change}</span><span class="nba-detected">
         <time datetime="${esc(row.at)}">${hm(row.at)} 偵測</time>${recentlyChanged(row) ? '<span class="nba-changed-badge">剛更新</span>' : ''}</span></li>`;
     }).join('');
@@ -559,8 +563,10 @@
 
   const pinText = picked => picked ? '取消釘選' : '＋ 釘選';
   const alertHtml = id => alerts.has(id) ? `<span class="gt-reason"><i class="gt-dot" aria-hidden="true"></i>${esc(alerts.get(id).reason)}</span>` : '';
-  const lineHtml = (game, football = false, compact = false) => {
-    const lines = fmt()?.lineProgress(game,{football,compact,names:[shownName(game.away),shownName(game.home)]}) ?? [];
+  const lineHtml = (game, detail = false) => {
+    const options = {names:[shownName(game.away),shownName(game.home)]};
+    const lines = (detail ? fmt()?.marketLines(game,options).flatMap((row,i) =>
+      row ? [['運彩盤','國際盤'][i] + ' ' + row] : []) : fmt()?.lineProgress(game,options)) ?? [];
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
   };
 
@@ -686,21 +692,23 @@
       disclosure:disclosure('stats/' + key,false), eventsDisclosure:disclosure('events/' + key,false) });
     if (full && globalThis.Phase1NbaTabs) {
       const tabs = globalThis.Phase1NbaTabs;
+      const playerLabel = nbaSeasonData?.playerLabel ?? tabs.localizePlayer();
       const lineup = hasPendingTeam(game) ? '' :
-        (game.pregame?.lineup?.teams?.some(Boolean) ? nbaLineupHtml(game) : '') +
-        nbaRestHtml(game) + nbaInjuriesHtml(game,key);
+        (game.pregame?.lineup?.teams?.some(Boolean) ? nbaLineupHtml(game,playerLabel) : '') +
+        nbaRestHtml(game) + nbaInjuriesHtml(game,key,playerLabel);
       const current = body ? p.play + p.table + p.stats : '';
       const archive = nbaSeasonData?.season === tabs.seasonOf(game.start) && !hasPendingTeam(game) ? nbaSeasonData.archive : null;
       // 只在指定的單場預覽覆寫開局提示，供截圖重現。
       const simulatedInjury = game.id === '401937101' && params.get('game') === game.id
         ? new Map([['out','缺陣'],['questionable','出賽待定']]).get(params.get('testJumperAlert')) : undefined;
       const panels = tabs.content(game,archive,nbaSeasonData?.teams ?? {},nbaSeasonData?.players,names,{
-        line:lineHtml(game),trailing:(game.status === 'final' ? current : '') + nbaPregameRates(game,key),simulatedInjury,
+        line:lineHtml(game,true),trailing:(game.status === 'final' ? current : '') + nbaPregameRates(game,key),
+        simulatedInjury,totals:archive ? nbaSeasonData.totals : null,disclosure,
       });
       return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
         ${p.lead}${p.board}
         ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}
-        ${tabs.layout({...panels,lineup:nbaChangesHtml(game) + lineup,live:game.status === 'live' ? current : ''},location.hash)}
+        ${tabs.layout({...panels,lineup:nbaChangesHtml(game,playerLabel) + lineup,live:game.status === 'live' ? current : ''},location.hash)}
       </div>`;
     }
     return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
@@ -733,7 +741,7 @@
     const focused = root.querySelector('.nba-tab-list')?.contains(document.activeElement);
     const scrollLeft = root.querySelector('.nba-tab-list')?.scrollLeft ?? 0;
     root.innerHTML = `<article class="nba-game-page">${back}
-      <header><p>${esc(when(game))}・${esc(leagueLabel(league))}</p><h1>${shownName(game.away)} 對 ${shownName(game.home)}</h1></header>
+      <header><p>${esc(when(game))}・美國職籃</p><h1>${shownName(game.away)} 對 ${shownName(game.home)}</h1></header>
       ${gameBody(game,league,true)}</article>`;
     const list = root.querySelector('.nba-tab-list');
     if (list) list.scrollLeft = scrollLeft;
@@ -851,6 +859,15 @@
   }
 
   function renderHome() {
+    const basketball = pageGameId ? '美國職籃' : 'NBA';
+    for (const node of document.querySelectorAll('.main-nav [data-nav="nba"],.tabbar [data-nav="nba"]')) {
+      if (node.textContent !== basketball) node.textContent = basketball;
+    }
+    const previewBar = document.querySelector('.preview-bar');
+    if (previewBar) {
+      const caption = `預覽版・${basketball} 與足球五大聯賽`;
+      if (previewBar.textContent !== caption) previewBar.textContent = caption;
+    }
     if (pageGameId) { renderGamePage(); return; }
     const date = state.day === 'today' ? data.date : data.tomorrow;
     const leagues = leagueDays(date);

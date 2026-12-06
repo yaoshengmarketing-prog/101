@@ -636,3 +636,27 @@ dialog::backdrop{background:#0008}
 @media(max-width:599px){
   .nba-recent-teams{grid-template-columns:minmax(0,1fr);gap:10px}
 }
+
+.nba-game-page .nba-market-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.nba-game-page .nba-market-team{min-width:0}
+.nba-game-page .nba-market-team>h3{margin:0 0 6px;padding:6px 8px;border-radius:6px;background:var(--brand-soft);color:var(--brand);font-size:14px}
+.nba-game-page .nba-market-team h4{margin:12px 0 4px;font-size:14px}
+.nba-game-page .nba-market-team p{margin:5px 0}
+.nba-game-page .nba-market-update{display:block;margin-top:4px;color:var(--muted)}
+.nba-game-page .nba-player-form{padding:0 8px 8px;border-bottom:1px solid var(--line-soft)}
+.nba-game-page .nba-player-form summary{min-height:44px;padding:10px 0 6px;color:var(--brand);font-weight:650;cursor:pointer}
+.nba-game-page .nba-player-form summary small{display:inline-block;margin-inline-start:4px;color:var(--muted);font-weight:400}
+.nba-game-page .nba-player-form ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;padding:0;list-style:none;font-size:13px}
+.nba-game-page .nba-market-scroll{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.nba-game-page .nba-market-scroll:focus-visible{outline:2px solid var(--brand)}
+.nba-game-page .nba-market-scroll table{min-width:435px;table-layout:auto;white-space:nowrap}
+.nba-game-page .nba-market-scroll th:first-child{width:auto}
+.nba-game-page .nba-market-result{margin-bottom:8px;padding:4px 0;border-bottom:1px solid var(--line-soft)}
+@media(max-width:599px){
+  .nba-game-page .nba-market-teams{gap:8px}
+  .nba-game-page .nba-market-players .nba-market-teams{grid-template-columns:minmax(0,1fr)}
+  .nba-game-page .nba-market-team .nba-data-table{font-size:12px}
+  .nba-game-page .nba-market-pace .nba-data-table th:first-child{width:32%}
+  .nba-game-page .nba-market-pace .nba-data-table :is(th,td){padding-inline:1px}
+  .nba-game-page .nba-market-pace .nba-data-table tr:not(:first-child) td{white-space:nowrap;font-variant-numeric:tabular-nums}
+}

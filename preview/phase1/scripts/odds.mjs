@@ -55,7 +55,10 @@ export function pinnacleMarkets(matchups, markets) {
     const home = name('home'), away = name('away');
     if (typeof home !== 'string' || typeof away !== 'string') return [];
     const odds = {};
+    const marketStatus = {};
     for (const market of grouped.get(row.id) ?? []) {
+      if (market.status === 'open') marketStatus[market.type] = 'available';
+      else if (['suspended','closed'].includes(market.status)) marketStatus[market.type] = 'suspended';
       if (!Array.isArray(market.prices)) continue;
       const prices = clean(market.prices.filter(price => price &&
         (market.type === 'total' ? ['over','under'] : ['home','away','draw']).includes(price.designation))
@@ -69,7 +72,7 @@ export function pinnacleMarkets(matchups, markets) {
         if (present(prices)) odds[market.type + 'Price'] = prices;
       }
     }
-    return [{ home,away,start:row.startTime,odds:present(odds) }];
+    return [{ home,away,start:row.startTime,odds:present(odds),marketStatus }];
   });
 }
 
@@ -155,7 +158,7 @@ export function reverseMarket(market) {
     ...(market.open ? {open:reverseMarket(market.open)} : {}) };
 }
 
-export async function collectOdds(league, games, date, asOf, request, missing, lists) {
+export async function collectOdds(league, games, date, asOf, request, missing, lists, observe) {
   if (!games.length) return new Map();
   const sport = league === 'nba' ? 'basketball' : 'football';
   const url = pinnacle + leagueIds[league];
@@ -192,13 +195,20 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
     }
   }
   return new Map(await Promise.all(games.map(async game => {
-    const pin = matchOdds(game,international,league,'international')?.row.odds;
+    const pinRow = matchOdds(game,international,league,'international')?.row;
+    const pin = pinRow?.odds;
     const market = pin ?? game.espnOdds;
     const internationalMarket = league === 'nba' && market ? {...market,source:pin ? 'pinnacle' : 'espn-draftkings'} : market;
     const match = matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
-    const local = match && (await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',esl + match.row.path,
-      value => value,html => parseTaiwanMarket(html,match.row.code))).data;
-    return [game.id,clean([['taiwan',local && (match.reversed ? reverseMarket(local) : local)],
+    const response = match && await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',esl + match.row.path,
+      value => value,html => parseTaiwanMarket(html,match.row.code));
+    const local = response?.data && (match.reversed ? reverseMarket(response.data) : response.data);
+    if (observe && game.status === 'scheduled') {
+      if (local) observe(game,local,'taiwan','taiwan-scoreboard',response.provenance?.updatedAt);
+      if (pinRow) observe(game,pin,'international','pinnacle',markets.provenance?.updatedAt,pinRow.marketStatus);
+      if (!pin && game.espnOdds) observe(game,game.espnOdds,'international','espn-draftkings');
+    }
+    return [game.id,clean([['taiwan',local ?? undefined],
       ['international',game.status === 'scheduled' ? internationalMarket : undefined]])];
   })));
 }

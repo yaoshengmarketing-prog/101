@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { parseNbaBox, validNbaBox } from './nba-box.mjs';
 import { day, easternDay, espnSite, isKnownNbaTeam, nbaTeamKey, shift } from './sports.mjs';
 
 export const nbaSummaryUrl = id => `${espnSite}/basketball/nba/summary?event=${id}`;
@@ -156,7 +157,9 @@ export function parseNbaTipoff(summary, event) {
   const game = {start:event.start, day:day(event.start), teams:event.teams, periods, totals, parity,
     ...opening, firstScore, firstGoal, race:race.map(side => side ?? null), lastScore, firstShot, teamShots, lead};
   const relevant = [...(game.tip?.slice(1) ?? []),game.firstScore?.[1],game.firstGoal?.[1]].filter(Boolean);
-  return {game, players:Object.fromEntries(relevant.map(id => [id,players.get(id).name]))};
+  const market = parseNbaBox(summary.boxscore,ids);
+  if ([...market.box.players,...market.box.teams].some(Boolean)) game.box = market.box;
+  return {game, players:{...Object.fromEntries(relevant.map(id => [id,players.get(id).name])),...market.names}};
 }
 
 export function verifyTipoff(archive, season) {
@@ -181,6 +184,7 @@ export function verifyTipoff(archive, season) {
           .every((n,i) => n % 2 === g.parity[i]) ||
         !(g.tip === null ? ['event','participants'].includes(g.tipMissing) :
           Array.isArray(g.tip) && g.tip.length === 3 && sideIndex(g.tip[0]) && g.tip.slice(1).every(hasPlayer)) ||
+        (g.box !== undefined && !validNbaBox(g.box,hasPlayer)) ||
         !validScoreEvent(g.firstScore) || !validScoreEvent(g.firstGoal) ||
         !Array.isArray(g.race) || g.race.length !== 3 || ![...g.race,g.lastScore].every(n => n === null || sideIndex(n)) ||
         !pair(g.teamShots,n => n === null || typeof n === 'boolean') ||
@@ -241,6 +245,35 @@ export async function updateNbaTipoff({dataDir, candidates, fetchGame, stamp, wo
   return result;
 }
 
+// 單次補舊資料只讀已存在的檔案，日常增量永遠不回抓已存場次。
+async function enrichCachedSeason({dataDir,rawDirs,season}) {
+  const file = join(dataDir,'nba-tipoff',season + '.json');
+  const archive = await readArchive(file);
+  verifyTipoff(archive,season);
+  let added = 0;
+  const missing = [];
+  for (const [id,game] of Object.entries(archive.games)) {
+    if (game.box) continue;
+    let summary = null;
+    for (const directory of rawDirs) {
+      summary = await readArchive(join(directory,'summary-' + id + '.json'));
+      if (summary) break;
+    }
+    if (!summary) { missing.push(id); continue; }
+    const parsed = parseNbaTipoff(summary,{id,season,start:game.start,teams:game.teams});
+    if (!parsed.game.box) { missing.push(id); continue; }
+    game.box = parsed.game.box;
+    for (const [athlete,name] of Object.entries(parsed.players)) archive.players[athlete] ??= name;
+    added++;
+  }
+  if (added) {
+    archive.updatedAt = new Date().toISOString();
+    verifyTipoff(archive,season);
+    await saveArchive(file,archive);
+  }
+  console.log(JSON.stringify({cached:added,network:0,missing}));
+}
+
 async function backfill({dataDir,rawDir,from,through}) {
   const now = new Date();
   if (![from,through].every(value => /^\d{4}-\d\d-\d\d$/.test(value ?? '')) || from > through || through > easternDay(now)) {
@@ -277,6 +310,11 @@ async function backfill({dataDir,rawDir,from,through}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = new Map(Array.from({length:Math.floor((process.argv.length - 2) / 2)},(_,i) => process.argv.slice(2 + i*2,4 + i*2)));
-  await backfill({from:args.get('--from'),through:args.get('--through'),rawDir:args.get('--raw'),
-    dataDir:args.get('--out') ?? fileURLToPath(new URL('../data',import.meta.url))});
+  const dataDir = args.get('--out') ?? fileURLToPath(new URL('../data',import.meta.url));
+  const season = Number(args.get('--enrich-cached-season'));
+  if (Number.isInteger(season) && args.get('--raw')) {
+    await enrichCachedSeason({dataDir,season,rawDirs:args.get('--raw').split(',')});
+  } else {
+    await backfill({from:args.get('--from'),through:args.get('--through'),rawDir:args.get('--raw'),dataDir});
+  }
 }

@@ -314,10 +314,11 @@ test('既有批次共用賽程，完賽只抓新編號，重試後增量檔可�
   boards = [one.board,two.board,three.board];
   fail = true;
   assert.equal((await run()).nbaTipoff.failed.length,2);
-  assert.deepEqual(requests.toSorted(),['101','102','102','103','103']);
+  assert.deepEqual(requests.toSorted(),['101','102','103']);
   await cp(dataDir,baseline,{recursive:true});
   fail = false;
   assert.deepEqual((await run()).nbaTipoff,{requested:2,added:2,failed:[]});
+  assert.deepEqual(requests.toSorted(),['101','102','102','103','103']);
   assert.equal(await commitPlan({dataDir,baselineDir:baseline,now:new Date(stamp)}),'full');
   await verify(dataDir);
   const saved = JSON.parse(await readFile(join(dataDir,'nba-tipoff','2026.json'),'utf8'));
