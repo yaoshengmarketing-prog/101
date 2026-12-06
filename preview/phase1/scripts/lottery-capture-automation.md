@@ -94,7 +94,7 @@ node preview/phase1/scripts/fetch-lottery-lines.mjs --input <capture.json> --com
 1. 用維持登出的瀏覽器開啟 `https://www.sportslottery.com.tw/sportsbook/daily-coupons`，等公開賽事 iframe 出現。
 2. 開啟 DevTools 的 Console，在頂端執行環境下拉選 `www-talo-ssb-pr.sportslottery.com.tw/daily-coupons`，勿選 `top`。
 3. 讀取目前版本 repo 的 `preview/phase1/scripts/lottery-capture-snippet.js`。確認第一行是 `(() => {`，把整份貼入該 Console 執行。
-4. 確認 iframe 左上角出現「運彩旁聽」。**還沒切日期時**就核對「推送」和「已接上」數字。若是 0 則且接上 0 條，立即按第 7 節在同一 iframe 執行 `queryObjects(WebSocket)` 和「接上通知」，記下回傳的連線數。
+4. 確認 iframe 左上角出現「運彩旁聽」。**還沒切日期時**就核對「推送」和「已接上」數字。若推送為 0 且已接上 0 條，立即按第 7 節在同一 iframe 執行 `queryObjects(WebSocket)` 和「接上通知」，記下回傳的連線數。
 5. 在 iframe 日期列點一個非今天的日期，等 3–5 秒並看面板。再點回今天等 3–5 秒。若今天是唯一可選日，記下後繼續。
 6. 選「籃球」，打開「美國職籃」的賽事清單（`Main - NBA`／`60067.1`）。點實際聯賽列或展開箭頭，必要時從「籃球 → 美國 → 美國職籃」進入。等 3–5 秒後核對清單和實際賽事數，翻到末頁。只有聯賽導覽或點到一場詳情時，記為「未收到完整 NBA 清單」。
 7. 選「足球」，等 3–5 秒，捲到清單底部逐頁等候。確認面板有該日期的 `FBL` 場數。若畫面有賽事但該日期仍沒有 `FBL` 賽事，照第 7 節檢查通知，用 iframe 日期列再切一次，並試左側「足球 → 國家 → 聯賽」的公開優惠券。成功須在檔內讀到至少一筆該日 `idfosporttype: FBL` 的賽事。只有球種導覽、訂閱回應 `version`、或計數增加而沒足球賽事時記為「未取得」。有 `_TOKEN_` 又沒下一頁時記為「部分取得」。
