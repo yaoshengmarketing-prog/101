@@ -204,11 +204,26 @@ async function workspace(t) {
 test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩條平博路徑都不帶金鑰', async t => {
   const dataDir = await workspace(t);
   const found = [];
-  let preferBackup = true, playing = false, pinTotal = 54, primaryStandings = true;
+  const historical = structuredClone(boards.get('20261206').events[0]);
+  historical.id = '101';
+  historical.date = '2026-11-29T18:00Z';
+  const competition = historical.competitions[0];
+  competition.status = {type:{name:'STATUS_FINAL'},period:4};
+  const [visitor,host] = ['away','home'].map(side => competition.competitors.find(row => row.homeAway === side));
+  visitor.score = '7';
+  host.score = '3';
+  const historicalSummary = {header:{id:historical.id,season:{type:2},competitions:[competition]},scoringPlays:[
+    {team:visitor.team,scoringType:{name:'touchdown'},awayScore:7,homeScore:0},
+    {team:host.team,scoringType:{name:'field-goal'},awayScore:7,homeScore:3},
+  ]};
+  let preferBackup = true, playing = false, pinTotal = 54, primaryStandings = true, weekAvailable = true, touchdownRequests = 0;
   const fetcher = async (address,options) => {
     const url = new URL(address), {pathname} = url;
     const value = url.searchParams.get('dates');
+    const week = Number(url.searchParams.get('week'));
     if (value && pathname.includes('/football/nfl/')) {
+      if (week) return weekAvailable ? Response.json({season:{year:2026,type:2},week:{number:week},
+        events:week === 12 ? [historical] : []}) : new Response(null,{status:503});
       const board = structuredClone(boards.get(value) ?? {events:[]});
       if (playing && value === '20261206') {
         const match = board.events.find(row => row.id === upcoming.id);
@@ -235,7 +250,12 @@ test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩�
     if (pathname.endsWith('/allscores/')) return Response.json(inputs.s365_kc);
     if (pathname.endsWith('/web/game/')) return Response.json(inputs.s365_game);
     if (pathname.endsWith('/football/nfl/summary')) {
-      const summary = ({401873098:inputs.sum_up,401873096:inputs.sum})[url.searchParams.get('event')];
+      const id = url.searchParams.get('event');
+      if (id === historical.id) {
+        touchdownRequests++;
+        return Response.json(historicalSummary);
+      }
+      const summary = ({401873098:inputs.sum_up,401873096:inputs.sum})[id];
       if (summary) return Response.json(summary);
     }
     if (pathname.endsWith('/teams/28/schedule')) return Response.json(inputs.espn_sched_wsh);
@@ -254,6 +274,8 @@ test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩�
   assert.equal(det.odds.international.markets.first.total,10);
   assert.equal(det.odds.international.markets.awayTotal.total,28.5);
   assert.equal(det.pregame.sides[0].recent.length,5);
+  assert.deepEqual(det.pregame.sides.map(side => side.touchdowns),[[[1,0]],[[0,1]]]);
+  assert.deepEqual(await readJson(join(dataDir,'nfl-touchdowns.json')),{'101':{score:[7,3],touchdowns:[1,0]}});
   assert.equal(games.find(row => row.away.key === 'SF').odds.international.spread,undefined);
   assert.equal(games.find(row => row.away.key === 'SF').odds.international.markets.first.total,9.5);
   assert.equal(games.find(row => row.away.key === 'WSH').pregame.sides[0].record.overall,'5-5-1');
@@ -266,7 +288,13 @@ test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩�
   preferBackup = false;
   pinTotal = 55;
   await run('2026-12-06T17:50:00Z');
+  assert.equal(touchdownRequests,1);
   assert.deepEqual(found.sort(),['/0.1/leagues/889/markets/straight','/0.1/leagues/889/matchups']);
+
+  weekAvailable = false;
+  const failedWeek = await run('2026-12-06T17:55:00Z');
+  assert.deepEqual(failedWeek.today.leagues.find(row => row.id === 'nfl').games.find(row => row.id === upcoming.id)
+    .pregame.sides.map(side => side.touchdowns),det.pregame.sides.map(side => side.touchdowns));
 
   playing = true;
   pinTotal = 58;
@@ -277,6 +305,7 @@ test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩�
   assert.equal(liveGame.odds.international.total,55);
   assert.equal(liveGame.pregame.locked,true);
   assert.equal(liveGame.pregame.sides[0].recent.length,5);
+  assert.deepEqual(liveGame.pregame.sides.map(side => side.touchdowns),det.pregame.sides.map(side => side.touchdowns));
   assert.equal(current.standings.value.length,32);
 
   const completed = await run('2026-12-04T06:00:00Z');
@@ -285,6 +314,7 @@ test('主產生器整合真實賽程、平博備援與凍結、365 核對，兩�
   assert.equal(final.nflScoring.length,6);
   assert.equal(final.odds.international,undefined);
   assert.equal(final.odds.taiwan,undefined);
+  assert.ok(final.pregame.sides === null || final.pregame.sides.every(side => !Object.hasOwn(side,'touchdowns')));
 });
 
 test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝負合計達共用門檻（10 場）才顯示百分比', async t => {
@@ -478,6 +508,38 @@ const scheduled = {
   currentRecords:[{ rank:2, overall:'10-3' },{ rank:4, overall:'2-11-1' }],
   odds:{taiwan:{code:'802',spread:6.5,total:45.5,open:{spread:6.5,total:46.5}}},
 };
+
+test('達陣數大小顯示隊名、樣本和分布，達五場才列兩種場均與本場門檻對照', () => {
+  const touchdowns = [[1,2],[2,2],[3,2],[4,2],[7,0]];
+  const market = {name:'[達陣數]大小 5',line:5};
+  const game = {...scheduled,pregame:{sides:[{markets:[],touchdowns},{markets:[],touchdowns:touchdowns.slice(0,4)}]},
+    odds:{taiwan:{markets:[market,market,{name:'[總分]大小',line:46.5},{name:'達陣數大小 5.5',line:4.5}]}}};
+  const panel = game => markup(game,390,layoutTime,layoutTime).detail.match(/<div class="nfl-touchdown-data">([\s\S]*?)<\/div>/)?.[1];
+  const row = (label,first,second) => `<th scope="row">${label}</th><td>${first}</td><td>${second}</td>`;
+  const detail = panel(game);
+  assert.match(detail,/<h3>達陣數大小<\/h3>/);
+  assert.deepEqual(columns(detail),['歷史紀錄',game.away.name,game.home.name]);
+  assert.ok(detail.includes(row('樣本（場）',5,4)));
+  assert.ok(detail.includes(row('兩隊合計場均達陣','5.0','累積中')));
+  assert.ok(detail.includes(row('本隊場均達陣','3.4','累積中')));
+  for (const label of ['3 次以下','4 次','5 次','6 次','7 次以上']) {
+    assert.ok(detail.includes(row('總達陣數 ' + label + '（場）',1,'累積中')));
+  }
+  assert.ok(detail.includes(row('本場門檻','5 次','5 次')));
+  assert.equal(detail.match(/本場門檻/g).length,1);
+  assert.ok(detail.includes(row('高於門檻（場）',2,'累積中')));
+  assert.ok(detail.includes(row('等於門檻（場）',1,'累積中')));
+  assert.ok(detail.includes(row('低於門檻（場）',2,'累積中')));
+  assert.match(detail,/歷史場次包含延長賽。運彩規則未明載延長賽是否計入。/);
+  assert.doesNotMatch(detail,/ESPN|365scores|NFLverse|Pinnacle|贏錢|獲利|優勢|穩賺|必勝/i);
+  const unlisted = panel({...game,odds:{taiwan:{markets:[]},international:{markets:[market]}}});
+  assert.match(unlisted,/本場線位尚未取得，以下列出歷史分布/);
+  assert.doesNotMatch(unlisted,/本場門檻|高於門檻|等於門檻|低於門檻/);
+  assert.equal(panel(scheduled),undefined);
+
+  const archive = [{start:game.start,away:game.away.name,home:game.home.name,taiwan:game.odds.taiwan}];
+  assert.deepEqual(nflTaiwanOdds(archive,game).markets,[market,market]);
+});
 
 test('美式足球過盤率排除帳本缺盤、缺分與比分衝突，滿 10 場才顯示百分比', async () => {
   const market = {spread:{away:-2.5,home:2.5},total:{line:42.5,source:'espn-draftkings'}};
@@ -739,6 +801,8 @@ test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操�
       t.after(() => page.close());
       const fixtureGame = {...longNamesGame(),status:'live',nflPeriod:4,liveDetail:'第4節 剩 09:42'};
       fixtureGame.odds.international.markets.first = {total:9.5};
+      const touchdowns = [[1,2],[2,2],[3,2],[4,2],[7,0]];
+      fixtureGame.pregame = {locked:true,sides:[{touchdowns},{touchdowns}]};
       // 390px 仍須支援第一輪快照，舊的隊伍資料沒有 short。
       if (width === 390) {
         delete fixtureGame.away.short;
@@ -807,6 +871,10 @@ test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操�
       assert.equal(await more.locator('table').count(),4);
       await fits(more,'半場與節次盤口');
       await fits(more.locator('table, td'),'半場與節次盤口表格');
+      await drawer.locator('.nfl-pregame summary').click();
+      const touchdownPanel = drawer.locator('.nfl-touchdown-data');
+      assert.equal(await touchdownPanel.locator('tbody tr').count(),8);
+      await fits(touchdownPanel.locator('table, th, td'),'達陣數大小表格');
       await fits(drawer.locator('.pk-scroll'),'抽屜捲動區');
     });
   }

@@ -188,8 +188,14 @@
     });
   }
 
+  function isNflTouchdownMarket(row) {
+    if (!Number.isFinite(row?.line) || row.line < 0 || typeof row.name !== 'string') return false;
+    const match = /^(?:達陣數\s*大小|\[達陣數\]\s*大小)(?:\s+(\d+(?:\.\d+)?))?$/.exec(row.name.trim());
+    return !!match && (match[1] === undefined || Number(match[1]) === row.line);
+  }
+
   const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
-    footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, coverMinimum };
+    footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, isNflTouchdownMarket, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();

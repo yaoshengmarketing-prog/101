@@ -1,4 +1,5 @@
 import catalog from '../data/team-names.json' with { type:'json' };
+import format from '../assets/format.js';
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
 import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
@@ -103,7 +104,8 @@ export function nflTaiwanOdds(rows, game) {
   if (matches.length !== 1 || !matches[0].taiwan) return undefined;
   const { capturedAt, taiwan:{ code, open, close, markets } } = matches[0];
   return { ...close, code, open, ...(Number.isFinite(Date.parse(capturedAt)) ? { capturedAt } : {}),
-    markets:markets?.filter(row => ['60','66','68','235','236','227','228'].includes(String(row.code))) ?? [] };
+    markets:markets?.filter(row => ['60','66','68','235','236','227','228'].includes(String(row.code)) ||
+      format.isNflTouchdownMarket(row)) ?? [] };
 }
 
 export async function collectNflInternational(games, request, missing) {

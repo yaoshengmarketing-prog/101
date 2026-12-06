@@ -417,19 +417,21 @@
 
   function nflMarketData(game,names) {
     const history = names.map((_,i) => game.pregame?.sides?.[i]?.markets);
-    if (!history.some(Array.isArray)) return '';
+    const touchdownHistory = names.map((_,i) => game.pregame?.sides?.[i]?.touchdowns);
+    if (![...history,...touchdownHistory].some(Array.isArray)) return '';
     const rows = history.map(value => value ?? []);
     const limits = code => {
       const lines = game.odds?.taiwan?.markets?.filter(row => String(row.code) === code && Number.isFinite(row.line)) ?? [];
       return lines.length === 1 ? lines[0].line : null;
     };
     const sum = pair => pair[0] + pair[1];
-    const sample = ['樣本（場）',...rows.map(team => team.length)];
-    const metric = (label,read) => [label,...rows.map((team,i) => team.length >= 5 ? read(team,i) : '累積中')];
+    const samples = rows => ['樣本（場）',...rows.map(team => team.length)];
+    const sample = samples(rows);
+    const metric = (label,read,history = rows) => [label,...history.map((team,i) => team.length >= 5 ? read(team,i) : '累積中')];
     const tally = (scores,test) => scores.filter(test).length;
     const compare = (scores,line) => [n => n > line,n => n === line,n => n < line]
       .map(test => tally(scores,test)).join('／');
-    const group = (title,values) => `<section><h3>${title}</h3><table class="nba-data-table">
+    const group = (title,values,note = '') => `<section><h3>${title}</h3>${note ? `<p>${esc(note)}</p>` : ''}<table class="nba-data-table">
       <thead><tr><th scope="col">歷史紀錄</th>${names.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead>
       <tbody>${values.map(([label,...cells]) => `<tr><th scope="row">${label}</th>${cells.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody>
       </table></section>`;
@@ -461,6 +463,28 @@
       ]);
     };
     const teamLines = ['228','227'].map(limits);
+    const touchdownGroup = () => {
+      if (!touchdownHistory.some(Array.isArray)) return '';
+      const teams = touchdownHistory.map(value => value ?? []);
+      const lines = [...new Set(game.odds?.taiwan?.markets?.filter(fmt().isNflTouchdownMarket).map(row => row.line))]
+        .sort((a,b) => a - b);
+      const totalMetric = (label,test) => metric(label,team => tally(team,row => test(sum(row))),teams);
+      const note = '歷史場次包含延長賽。運彩規則未明載延長賽是否計入。' +
+        (lines.length ? '' : '本場線位尚未取得，以下列出歷史分布。');
+      return `<div class="nfl-touchdown-data">${group('達陣數大小',[
+        samples(teams),metric('兩隊合計場均達陣',team => avg(team.map(sum)),teams),
+        metric('本隊場均達陣',team => avg(team.map(row => row[0])),teams),
+        totalMetric('總達陣數 3 次以下（場）',n => n <= 3),
+        ...[4,5,6].map(n => totalMetric(`總達陣數 ${n} 次（場）`,total => total === n)),
+        totalMetric('總達陣數 7 次以上（場）',n => n >= 7),
+        ...lines.flatMap(line => [
+          ['本場門檻',...names.map(() => line + ' 次')],
+          totalMetric('高於門檻（場）',n => n > line),
+          totalMetric('等於門檻（場）',n => n === line),
+          totalMetric('低於門檻（場）',n => n < line),
+        ]),
+      ],note)}</div>`;
+    };
     return `<div class="nfl-market-data"><p>截至開球前的近 8 週例行賽。每隊滿 5 場顯示。</p>${updateStamp()}
       ${period('上半場不讓分、讓分、大小與單雙','half','68')}
       ${period('第1節不讓分與大小','first','236')}
@@ -469,7 +493,7 @@
         ['本場大小門檻',...teamLines.map(line => line === null ? '尚未取得' : line + ' 分')],
         metric('高於／等於／低於（場）',(team,i) =>
           teamLines[i] === null ? '尚未取得' : compare(team.map(row => row.points),teamLines[i])),
-      ])}</div>`;
+      ])}${touchdownGroup()}</div>`;
   }
 
   function nflPregame(game, names, key) {
