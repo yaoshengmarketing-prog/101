@@ -115,6 +115,39 @@ a{color:inherit}
 .more summary{cursor:pointer;color:var(--brand);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
 .more p{margin:6px 0}
 .more b{color:var(--ink)}
+.nba-rest-badge,.nba-changed-badge{display:inline-block;width:max-content;max-width:100%;padding:1px 5px;border-radius:5px;
+  background:var(--bg);color:var(--muted);font-size:11px;font-weight:650;line-height:1.45;white-space:nowrap}
+.nba-changed-badge{background:var(--warn-soft);color:var(--warn)}
+.scoreboard-team .nba-rest-badge{margin-inline-start:6px;vertical-align:middle}
+.gt[data-status=final] .nba-rest-badge{background:var(--surface)}
+.gt-nba .gt-row{gap:4px}
+.nba-tile-team{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px}
+.nba-tile-team .gt-n{flex:0 1 auto}
+.gt-nba .gt-status .nba-changed-badge{vertical-align:middle}
+.gd-home .nba-rest-badge{justify-self:end}
+.nba-section{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.nba-section h2{margin:0 0 6px;font-size:17px;line-height:1.4;color:var(--ink)}
+.nba-section h3{margin:0 0 4px;font-size:14px;color:var(--ink)}
+.nba-section p{margin:0;color:var(--muted);font-size:14px}
+.nba-section ul{list-style:none;padding:0;margin:0;font-size:14px}
+.nba-changes ul{display:grid;gap:5px}
+.nba-changes li{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:1px}
+.nba-detected{display:inline-flex;gap:5px;align-items:center;color:var(--muted);font-size:12px;white-space:nowrap}
+.nba-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nba-sides>div+div{border-inline-start:1px solid var(--line);padding-inline-start:10px}
+.nba-rest-items{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
+.nba-section .nba-rest-diff{margin-top:7px;border-top:1px solid var(--line);padding-top:6px}
+.nba-lineup-status{display:flex;gap:3px 8px;flex-wrap:wrap;align-items:baseline;margin-bottom:3px;color:var(--brand);font-size:13px}
+.nba-lineup-status time{color:var(--muted);font-size:12px}
+.nba-detail-link{display:inline-flex;align-items:center;min-height:36px;color:var(--brand);font-size:14px;font-weight:650;text-underline-offset:3px}
+.nba-game-page{max-width:760px;margin:10px auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+.nba-game-page header p{margin:0;color:var(--muted);font-size:14px}
+.nba-game-page h1{margin:3px 0 8px;font-size:clamp(21px,4vw,30px);line-height:1.28}
+.nba-game-page .pk-body{padding:0 0 8px}
+@media(max-width:599px){
+  .nba-game-page{padding-inline:11px}
+  .gt-list .nba-rest-badge,.gm .nba-rest-badge{font-size:10px;padding-inline:3px}
+}
 .nba-line-rates{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:0 10px;overflow-wrap:anywhere}
 .nba-line-rates summary{display:list-item;padding:8px 0}
 .nba-line-rates h3,.cover-team h4{margin:0;font-size:15px;color:var(--ink)}

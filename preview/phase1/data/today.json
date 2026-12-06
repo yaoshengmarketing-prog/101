@@ -56,22 +56,17 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
+          "rest": {
+            "teams": [
+              {
+                "days": 2
+              },
+              {
+                "days": 2,
+                "streak": 5
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -217,8 +212,8 @@
             "sourceName": "Portland Trail Blazers"
           },
           "score": [
-            17,
-            19
+            47,
+            39
           ],
           "espnId": "401909453",
           "provenance": {
@@ -247,22 +242,19 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
+          "rest": {
+            "teams": [
+              {
+                "days": 2,
+                "streak": 3
+              },
+              {
+                "days": 1,
+                "streak": 6
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
-              }
-            }
-          ],
+            ],
+            "difference": -1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -460,22 +452,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3
+              },
+              {
+                "days": 4,
+                "streak": 6
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": 1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -569,8 +557,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -597,8 +587,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -649,22 +641,17 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3
+              },
+              {
+                "days": 2
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": -1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -758,8 +745,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -794,8 +783,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -846,22 +837,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3,
+                "streak": 4
+              },
+              {
+                "days": 2
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": -1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -909,6 +896,31 @@
             ]
           },
           "odds": {
+            "taiwan": {
+              "code": "339",
+              "spread": -2.5,
+              "total": 221.5,
+              "moneyline": {
+                "home": 1.58,
+                "away": 1.86
+              },
+              "spreadPrice": {
+                "home": 1.75,
+                "away": 1.68
+              },
+              "totalPrice": {
+                "over": 1.7,
+                "under": 1.73
+              },
+              "open": {
+                "spread": -2.5,
+                "total": 221.5,
+                "moneyline": {
+                  "home": 1.58,
+                  "away": 1.86
+                }
+              }
+            },
             "international": {
               "moneyline": {
                 "home": 1.79,
@@ -963,8 +975,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -995,8 +1009,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1047,22 +1063,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 2,
+                "streak": 3
+              },
+              {
+                "days": 3
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": 1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1110,6 +1122,23 @@
             ]
           },
           "odds": {
+            "taiwan": {
+              "code": "338",
+              "spread": -11.5,
+              "total": 216.5,
+              "spreadPrice": {
+                "home": 1.68,
+                "away": 1.75
+              },
+              "totalPrice": {
+                "over": 1.72,
+                "under": 1.72
+              },
+              "open": {
+                "spread": -11.5,
+                "total": 216.5
+              }
+            },
             "international": {
               "moneyline": {
                 "home": 1.19,
@@ -1164,8 +1193,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -1192,8 +1223,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1244,22 +1277,16 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3
+              },
+              {
+                "days": 3
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1357,8 +1384,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -1393,8 +1422,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1445,22 +1476,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3,
+                "streak": 5
+              },
+              {
+                "days": 3,
+                "streak": 2
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1545,8 +1572,14 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true,
+                  "available": [
+                    "Matisse Thybulle",
+                    "Quentin Grimes"
+                  ]
                 }
               },
               {
@@ -1585,8 +1618,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1637,22 +1672,17 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3,
+                "streak": 2
+              },
+              {
+                "days": 3
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1746,8 +1776,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -1770,8 +1802,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                    "publishedAt": "2026-12-06T04:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -4271,12 +4305,12 @@
             "international": {
               "moneyline": {
                 "home": 1.79,
-                "away": 4.85,
-                "draw": 3.74
+                "away": 4.82,
+                "draw": 3.73
               },
               "spread": -0.75,
               "spreadPrice": {
-                "home": 2.03,
+                "home": 2.04,
                 "away": 1.88
               },
               "total": 2.5,
@@ -4760,14 +4794,14 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 4.13,
-                "away": 1.95,
-                "draw": 3.59
+                "home": 4.1,
+                "away": 1.96,
+                "draw": 3.58
               },
               "spread": 0.5,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.96
+                "home": 1.93,
+                "away": 1.97
               },
               "total": 2.5,
               "totalPrice": {
@@ -7106,14 +7140,14 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 5.72,
-                "away": 1.53,
-                "draw": 4.89
+                "home": 5.61,
+                "away": 1.54,
+                "draw": 4.85
               },
               "spread": 1,
               "spreadPrice": {
-                "home": 2.04,
-                "away": 1.87
+                "home": 2.01,
+                "away": 1.89
               },
               "total": 3.25,
               "totalPrice": {
@@ -9898,20 +9932,45 @@
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261206"
           },
           "odds": {
+            "taiwan": {
+              "code": "1179",
+              "spread": -1,
+              "total": 2.5,
+              "moneyline": {
+                "home": 2.05,
+                "away": 3
+              },
+              "spreadPrice": {
+                "home": 3.95,
+                "away": 1.5
+              },
+              "totalPrice": {
+                "over": 2,
+                "under": 1.48
+              },
+              "open": {
+                "spread": -1,
+                "total": 2.5,
+                "moneyline": {
+                  "home": 2.05,
+                  "away": 2.95
+                }
+              }
+            },
             "international": {
               "moneyline": {
                 "home": 2.3,
-                "away": 3.65,
-                "draw": 3.11
+                "away": 3.63,
+                "draw": 3.12
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.96
+                "home": 1.95,
+                "away": 1.95
               },
               "total": 2.25,
               "totalPrice": {
-                "over": 2.1,
+                "over": 2.09,
                 "under": 1.81
               }
             }
@@ -16877,7 +16936,7 @@
               "total": 2.75,
               "totalPrice": {
                 "over": 1.83,
-                "under": 2.07
+                "under": 2.08
               }
             }
           },
@@ -18046,12 +18105,30 @@
     {
       "id": "daily539",
       "name": "今彩 539",
-      "status": "pending",
+      "status": "verified",
       "period": "115000294",
       "localDate": "2026-12-05",
       "taiwanDate": "2026-12-05",
       "drawAt": null,
       "groups": [
+        {
+          "period": "115000294",
+          "localDate": "2026-12-05",
+          "taiwanDate": "2026-12-05",
+          "drawAt": null,
+          "numbers": [
+            1,
+            17,
+            18,
+            22,
+            39
+          ],
+          "special": null,
+          "provenance": {
+            "source": "台灣彩券",
+            "url": "https://api.taiwanlottery.com/TLCAPIWeB/Lottery/Daily539Result?period=&month=2026-12&pageNum=1&pageSize=5"
+          }
+        },
         {
           "period": "115000294",
           "localDate": "2026-12-05",
@@ -18162,6 +18239,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-05",
+          "taiwanDate": "2026-12-06",
+          "drawAt": null,
+          "numbers": [
+            10,
+            13,
+            18,
+            20,
+            25
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -18209,6 +18304,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-04",
+              "taiwanDate": "2026-12-05",
+              "drawAt": null,
+              "numbers": [
+                4,
+                7,
+                15,
+                24,
+                28
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -18240,6 +18353,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-03",
+              "taiwanDate": "2026-12-04",
+              "drawAt": null,
+              "numbers": [
+                5,
+                8,
+                20,
+                21,
+                26
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -18456,8 +18587,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18484,8 +18617,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18523,8 +18658,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18559,8 +18696,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18606,8 +18745,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18638,8 +18779,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18685,8 +18828,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18713,8 +18858,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18756,8 +18903,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18792,8 +18941,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18822,8 +18973,14 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true,
+                "available": [
+                  "Matisse Thybulle",
+                  "Quentin Grimes"
+                ]
               }
             },
             {
@@ -18862,8 +19019,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18901,8 +19060,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18925,8 +19086,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_10_30PM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-05_11_00PM.pdf",
+                  "publishedAt": "2026-12-06T04:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
