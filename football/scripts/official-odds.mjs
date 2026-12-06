@@ -4,6 +4,13 @@ import { fileURLToPath } from 'node:url';
 export const LOTTERY = 'https://www-talo-ssb-pr.sportslottery.com.tw/daily-coupons';
 export const SCOREBOARD = 'https://www.esportslottery.com.tw';
 
+export function validOddsSource({ source, sourcePage, lotteryEventId }) {
+  const page = sourcePage || LOTTERY;
+  return source === LOTTERY && /^https:\/\/www-talo-ssb-pr\.sportslottery\.com\.tw\//.test(page)
+    || source === SCOREBOARD && /^https:\/\/www\.esportslottery\.com\.tw\/events\/football\/\d{4}-\d{2}-\d{2}\/[\w-]+-\d+$/.test(page)
+      && page.endsWith('-' + lotteryEventId);
+}
+
 export const footballOddsFile = fileURLToPath(new URL('../official-odds-snapshots.json', import.meta.url));
 
 export async function loadOddsSnapshots(oddsFile) {
@@ -27,9 +34,7 @@ export function oddsForTarget(target, snapshots) {
   const sameTeams = String(snapshot.matchedHomeId) === target.home.id && String(snapshot.matchedAwayId) === target.away.id;
   const sameKickoff = Math.abs(Date.parse(snapshot.kickoffUTC) - Date.parse(target.kickoffUTC)) <= 3 * 3600000;
   const sourcePage = snapshot.sourcePage || LOTTERY;
-  const validSource = snapshot.source === LOTTERY && /^https:\/\/www-talo-ssb-pr\.sportslottery\.com\.tw\//.test(sourcePage)
-    || snapshot.source === SCOREBOARD && /^https:\/\/www\.esportslottery\.com\.tw\/events\/football\/\d{4}-\d{2}-\d{2}\/[\w-]+-\d+$/.test(sourcePage)
-      && sourcePage.endsWith('-' + snapshot.lotteryEventId);
+  const validSource = validOddsSource(snapshot);
   const marketsValid = Array.isArray(snapshot.markets) && snapshot.markets.length > 0
     && snapshot.markets.every(m => typeof m.play === 'string' && m.play.length > 0
       && Array.isArray(m.odds) && m.odds.length > 0

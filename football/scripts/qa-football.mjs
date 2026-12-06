@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { LEAGUES, FORM_GAMES, USAGE_DAYS, competitionsFor } from './football-leagues.mjs';
+import { validOddsSource } from './official-odds.mjs';
 
 const dir = path.resolve(process.argv[2] || 'football/data');
 const read = async name => JSON.parse(await fs.readFile(path.join(dir, name), 'utf8'));
@@ -29,7 +30,7 @@ for (const listed of overview.games) {
   assert.equal(game.generatedAt, status.generatedAt);
   assert.ok(['pre', 'live', 'final', 'postponed'].includes(game.target.phase));
   assert.ok(['unannounced', 'partial', 'source_listed', 'fetch_failed'].includes(game.lineupStatus));
-  assert.equal(game.lottery.source, 'https://www-talo-ssb-pr.sportslottery.com.tw/daily-coupons');
+  assert.ok(validOddsSource(game.lottery), '運彩來源或來源頁不符');
   if (game.lottery.status === 'snapshot') {
     assert.equal(game.lottery.eventId, listed.id);
     assert.match(game.lottery.lotteryEventId, /^\d+$/);

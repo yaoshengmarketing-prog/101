@@ -3,12 +3,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { LIVE_LEAGUE_IDS, LEAGUES } from './football-leagues.mjs';
+import { leagueDir, readSnapshotFile, verifyLeagueSnapshot, verifySnapshotManifest } from './football-snapshot.mjs';
 
 const arg = key => { const i = process.argv.indexOf(key); return i < 0 ? null : process.argv[i + 1]; };
 const root = path.resolve(arg('--out') || '.football-build/data');
-const scratch = path.resolve('.football-build/parts');
+const previous = path.resolve(arg('--previous') || root);
 const batchAt = new Date().toISOString();
-const expiresAt = new Date(Date.parse(batchAt) + 18 * 3600000).toISOString();
+const batchExpiresAt = new Date(Date.parse(batchAt) + 18 * 3600000).toISOString();
 const runId = process.env.GITHUB_RUN_ID || null;
 const triggerId = process.env.TRIGGER_ID || null;
 const legacyEvent = process.env.EVENT_ID || null;
@@ -35,52 +36,97 @@ const run = (script, args) => new Promise((resolve, reject) => {
 });
 const writeJson = (file, value) => fs.writeFile(file, JSON.stringify(value) + '\n');
 
-if (!root.startsWith(path.resolve('.football-build') + path.sep)) throw new Error('輸出目錄須位於 .football-build');
-await fs.rm(root, { recursive: true, force: true });
-await fs.mkdir(root, { recursive: true });
-const results = {};
-for (const league of LIVE_LEAGUE_IDS) {
-  const output = league === 'eng.1' ? root : path.join(root, 'leagues', league);
-  const part = path.join(scratch, league, 'data');
-  const matched = distinctMatches.filter(row => row.league === league);
-  try {
-    await fs.rm(part, { recursive: true, force: true });
-    const args = ['--league', league, '--out', part, '--at', batchAt];
-    if (matched.length) args.push('--event', matched[0].id);
-    if (process.env.ODDS_FILE) args.push('--odds-file', process.env.ODDS_FILE);
-    const buildOutput = await run('football/scripts/build-football.mjs', args);
-    const qaOutput = await run('football/scripts/qa-football.mjs', [part]);
-    const status = JSON.parse(await fs.readFile(path.join(part, 'status.json'), 'utf8'));
-    const missing = matched.filter(row => !status.gameIds.includes(row.id));
-    if (missing.length) throw new Error(`觸發 ID 未進入 ${league} 單場快照：${missing.map(x => x.id).join(',')}`);
-    status.triggerId = triggerId;
-    status.triggerMatches = matched;
-    await writeJson(path.join(part, 'status.json'), status);
-    await fs.mkdir(path.dirname(output), { recursive: true });
-    await fs.cp(part, output, { recursive: true, force: true });
-    results[league] = { status: status.status, gameIds: status.gameIds, gameCount: status.gameCount,
-      generatedAt: status.generatedAt, sourceChecks: status.sourceChecks, httpAttempts: status.httpAttempts,
-      durationMs: status.durationMs, sourceErrorCount: status.sourceErrors.length, qa: JSON.parse(qaOutput) };
-    console.log(JSON.stringify({ league, build: JSON.parse(buildOutput), qa: results[league].qa }));
-  } catch (error) {
-    const reason = String(error?.message || error).slice(0, 1500);
-    if (league !== 'eng.1') await fs.mkdir(output, { recursive: true });
-    const failed = { status: 'failed', league, generatedAt: batchAt, expiresAt, runId, triggerId,
-      triggerMatches: matched, reason, gameCount: 0, gameIds: [], sourceChecks: 0, httpAttempts: 0, sourceErrors: [] };
-    await writeJson(path.join(output, 'status.json'), failed);
-    results[league] = { status: 'failed', gameIds: [], gameCount: 0, generatedAt: batchAt,
-      sourceChecks: 0, httpAttempts: 0, sourceErrorCount: 1, reason };
-    console.error(JSON.stringify({ league, failed: reason }));
+async function replaceOutput(staged, backup) {
+  await fs.mkdir(path.dirname(root), { recursive: true });
+  try { await fs.rename(root, backup); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  try { await fs.rename(staged, root); }
+  catch (error) {
+    try { await fs.rename(backup, root); }
+    catch (restoreError) { if (restoreError.code !== 'ENOENT') throw restoreError; }
+    throw error;
   }
 }
-const manifest = { status: Object.values(results).every(row => row.status === 'failed') ? 'failed'
-  : Object.values(results).every(row => row.status === 'ok') ? 'ok' : 'partial',
-  generatedAt: batchAt, expiresAt, runId, triggerId, triggerMatches: distinctMatches, leagues: results,
-  gameCount: Object.values(results).reduce((n, row) => n + row.gameCount, 0),
-  httpAttempts: Object.values(results).reduce((n, row) => n + row.httpAttempts, 0),
-  durationMs: Date.now() - Date.parse(batchAt) };
-await writeJson(path.join(root, 'manifest.json'), manifest);
-console.log(JSON.stringify({ manifest: { status: manifest.status, runId, generatedAt: batchAt,
-  gameCount: manifest.gameCount, httpAttempts: manifest.httpAttempts, durationMs: manifest.durationMs },
-  leagues: Object.fromEntries(Object.entries(results).map(([id, row]) => [id, { status: row.status, gameCount: row.gameCount, httpAttempts: row.httpAttempts }])) }));
-if (manifest.status === 'failed') process.exitCode = 1;
+
+async function buildBatch(work) {
+  const staged = path.join(work, 'data');
+  const results = {};
+  const expirations = [batchExpiresAt];
+  let fresh = 0;
+  for (const league of LIVE_LEAGUE_IDS) {
+    const output = leagueDir(staged, league);
+    const part = path.join(work, 'parts', league, 'data');
+    const matched = distinctMatches.filter(row => row.league === league);
+    let status, qa, build;
+    try {
+      const args = ['--league', league, '--out', part, '--at', batchAt];
+      if (matched.length) args.push('--event', matched[0].id);
+      if (process.env.ODDS_FILE) args.push('--odds-file', process.env.ODDS_FILE);
+      build = JSON.parse(await run('football/scripts/build-football.mjs', args));
+      qa = JSON.parse(await run('football/scripts/qa-football.mjs', [part]));
+      status = await readSnapshotFile(part)('status.json');
+      const missing = matched.filter(row => !status.gameIds.includes(row.id));
+      if (missing.length) throw new Error(`觸發 ID 未進入 ${league} 單場快照：${missing.map(x => x.id).join(',')}`);
+      status.triggerId = triggerId;
+      status.triggerMatches = matched;
+      await writeJson(path.join(part, 'status.json'), status);
+    } catch (error) {
+      const reason = String(error?.message || error).slice(0, 1500);
+      console.error(JSON.stringify({ league, failed: reason }));
+      const prior = leagueDir(previous, league);
+      try {
+        const manifest = await readSnapshotFile(previous)('manifest.json');
+        const saved = await verifyLeagueSnapshot(league, manifest, readSnapshotFile(prior), Date.now());
+        await fs.cp(prior, output, { recursive: true, filter: source =>
+          league !== 'eng.1' || !['leagues', 'manifest.json', 'snapshot-source.json'].includes(path.relative(prior, source)) });
+        results[league] = { ...manifest.leagues[league], retained: true, reason, runId: saved.runId, httpAttempts: 0 };
+        expirations.push(saved.expiresAt);
+      } catch (fallbackError) {
+        results[league] = { status: 'failed', reason, fallbackError: fallbackError.message };
+        console.error(JSON.stringify({ league, fallbackError: fallbackError.message }));
+      }
+      continue;
+    }
+    await fs.mkdir(path.dirname(output), { recursive: true });
+    await fs.rename(part, output);
+    fresh++;
+    results[league] = { status: status.status, gameIds: status.gameIds, gameCount: status.gameCount,
+      generatedAt: status.generatedAt, sourceChecks: status.sourceChecks, httpAttempts: status.httpAttempts,
+      durationMs: status.durationMs, sourceErrorCount: status.sourceErrors.length, qa };
+    console.log(JSON.stringify({ league, build, qa }));
+  }
+  const rows = Object.values(results);
+  const failed = fresh === 0 || rows.some(row => row.status === 'failed');
+  const manifest = { status: failed ? 'failed' : rows.every(row => row.status === 'ok' && !row.retained) ? 'ok' : 'partial',
+    generatedAt: batchAt, expiresAt: expirations.sort()[0], runId, triggerId, triggerMatches: distinctMatches, leagues: results,
+    gameCount: rows.reduce((n, row) => n + (row.gameCount ?? 0), 0),
+    httpAttempts: rows.reduce((n, row) => n + (row.httpAttempts ?? 0), 0),
+    durationMs: Date.now() - Date.parse(batchAt) };
+  console.log(JSON.stringify({ manifest }));
+  if (failed) {
+    process.exitCode = 1;
+  } else {
+    verifySnapshotManifest(manifest, Date.now());
+    await writeJson(path.join(staged, 'manifest.json'), manifest);
+    await replaceOutput(staged, path.join(work, 'previous-output'));
+  }
+}
+
+const buildRoot = path.resolve('.football-build');
+if (!root.startsWith(buildRoot + path.sep)) throw new Error('輸出目錄須位於 .football-build');
+await fs.mkdir(buildRoot, { recursive: true });
+const work = await fs.mkdtemp(path.join(buildRoot, 'batch-'));
+const lock = `${root}.lock`;
+let completed = false;
+try {
+  await fs.mkdir(path.dirname(root), { recursive: true });
+  await fs.mkdir(lock);
+  try { await buildBatch(work); completed = true; }
+  finally { await fs.rmdir(lock); }
+} finally {
+  // If the final rename and rollback both failed, leave the original directory available for recovery.
+  const backup = path.join(work, 'previous-output');
+  if (completed || !await fs.stat(backup).catch(() => null)) {
+    await fs.rm(work, { recursive: true, force: true });
+  }
+}
