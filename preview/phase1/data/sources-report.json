@@ -276,7 +276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 899,
+      "count": 1246,
       "attempts": [
         {
           "httpStatus": 200
@@ -290,7 +290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 436,
+      "count": 442,
       "attempts": [
         {
           "httpStatus": 200
@@ -2510,6 +2510,20 @@
       ]
     },
     {
+      "item": "fra.1.stats.401876383",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876383",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ger.1.periodScores.401884710",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884710",
@@ -2782,7 +2796,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 848,
+      "count": 879,
       "attempts": [
         {
           "httpStatus": 200
@@ -2796,7 +2810,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 359,
+      "count": 301,
       "attempts": [
         {
           "httpStatus": 200
@@ -3077,7 +3091,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1131,
+      "count": 1318,
       "attempts": [
         {
           "httpStatus": 200
@@ -3091,7 +3105,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 472,
+      "count": 452,
       "attempts": [
         {
           "httpStatus": 200
@@ -3176,6 +3190,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.stats.401874995",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874995",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3363,13 +3391,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3492,7 +3523,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 788,
+      "count": 868,
       "attempts": [
         {
           "httpStatus": 200
@@ -3506,7 +3537,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 279,
+      "count": 278,
       "attempts": [
         {
           "httpStatus": 200
@@ -3744,7 +3775,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 902,
+      "count": 792,
       "attempts": [
         {
           "httpStatus": 200
@@ -3758,7 +3789,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 660,
+      "count": 574,
       "attempts": [
         {
           "httpStatus": 200
