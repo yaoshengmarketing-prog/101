@@ -318,18 +318,18 @@
           "odds": {
             "taiwan": {
               "moneyline": {
-                "away": 1.93,
-                "home": 1.53
+                "away": 1.96,
+                "home": 1.5
               },
-              "spread": -2.5,
+              "spread": -3.5,
               "spreadPrice": {
-                "away": 1.75,
-                "home": 1.68
+                "away": 1.7,
+                "home": 1.73
               },
               "total": 230.5,
               "totalPrice": {
-                "over": 1.75,
-                "under": 1.68
+                "over": 1.73,
+                "under": 1.7
               }
             },
             "international": {
@@ -531,18 +531,18 @@
           "odds": {
             "taiwan": {
               "moneyline": {
-                "away": 1.73,
-                "home": 1.7
+                "away": 1.75,
+                "home": 1.68
               },
               "spread": -1.5,
               "spreadPrice": {
                 "away": 1.66,
                 "home": 1.76
               },
-              "total": 222.5,
+              "total": 221.5,
               "totalPrice": {
-                "over": 1.7,
-                "under": 1.73
+                "over": 1.72,
+                "under": 1.72
               }
             },
             "international": {
@@ -752,11 +752,9 @@
                 "away": 1.66,
                 "home": 1.76
               },
-              "total": 218.5,
-              "totalPrice": {
-                "over": 1.72,
-                "under": 1.72
-              }
+              "suspended": [
+                "moneyline"
+              ]
             },
             "international": {
               "moneyline": {
@@ -960,13 +958,13 @@
               },
               "spread": -8.5,
               "spreadPrice": {
-                "away": 1.76,
-                "home": 1.66
+                "away": 1.75,
+                "home": 1.68
               },
-              "total": 216.5,
+              "total": 215.5,
               "totalPrice": {
-                "over": 1.75,
-                "under": 1.68
+                "over": 1.7,
+                "under": 1.73
               }
             },
             "international": {
@@ -1172,15 +1170,15 @@
           "odds": {
             "taiwan": {
               "moneyline": {
-                "away": 1.73,
-                "home": 1.7
+                "away": 1.76,
+                "home": 1.66
               },
               "spread": -1.5,
               "spreadPrice": {
-                "away": 1.66,
-                "home": 1.76
+                "away": 1.68,
+                "home": 1.75
               },
-              "total": 224.5,
+              "total": 223.5,
               "totalPrice": {
                 "over": 1.7,
                 "under": 1.73
@@ -1382,15 +1380,23 @@
           },
           "odds": {
             "taiwan": {
+              "spread": -14.5,
+              "spreadPrice": {
+                "away": 1.68,
+                "home": 1.75
+              },
+              "total": 230.5,
+              "totalPrice": {
+                "over": 1.7,
+                "under": 1.73
+              },
               "moneyline": {
                 "away": 4.1,
                 "home": 1.07
               },
-              "spread": -13.5,
-              "spreadPrice": {
-                "away": 1.76,
-                "home": 1.66
-              }
+              "suspended": [
+                "moneyline"
+              ]
             },
             "international": {
               "moneyline": {
@@ -3532,13 +3538,9 @@
               "code": "1041",
               "moneyline": {
                 "home": 2.4,
-                "away": 2.55
+                "draw": 2.5,
+                "away": 2.6
               },
-              "spreadPrice": {
-                "home": 5.45,
-                "away": 1.35
-              },
-              "spread": -1,
               "totalPrice": {
                 "over": 1.46,
                 "under": 2.05
@@ -4519,6 +4521,25 @@
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207"
           },
           "odds": {
+            "taiwan": {
+              "code": "1282",
+              "moneyline": {
+                "home": 1.35,
+                "draw": 3.7,
+                "away": 5.4
+              },
+              "spreadPrice": {
+                "home": 2.05,
+                "draw": 3.3,
+                "away": 2.45
+              },
+              "spread": -1,
+              "totalPrice": {
+                "over": 1.62,
+                "under": 1.82
+              },
+              "total": 2.5
+            },
             "international": {
               "moneyline": {
                 "home": 1.47,
@@ -5346,12 +5367,12 @@
               "moneyline": {
                 "home": 1.4,
                 "draw": 3.45,
-                "away": 5.35
+                "away": 5.4
               },
               "spreadPrice": {
-                "home": 2.25,
+                "home": 2.2,
                 "draw": 3.1,
-                "away": 2.3
+                "away": 2.35
               },
               "spread": -1,
               "totalPrice": {
@@ -6376,6 +6397,25 @@
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207"
           },
           "odds": {
+            "taiwan": {
+              "code": "1076",
+              "moneyline": {
+                "home": 2,
+                "draw": 2.9,
+                "away": 2.85
+              },
+              "spreadPrice": {
+                "home": 3.6,
+                "draw": 3.7,
+                "away": 1.55
+              },
+              "spread": -1,
+              "totalPrice": {
+                "over": 1.65,
+                "under": 1.78
+              },
+              "total": 2.5
+            },
             "international": {
               "moneyline": {
                 "home": 2.24,
@@ -6797,6 +6837,25 @@
             "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207"
           },
           "odds": {
+            "taiwan": {
+              "code": "1279",
+              "moneyline": {
+                "home": 1.55,
+                "draw": 3.35,
+                "away": 4
+              },
+              "spreadPrice": {
+                "home": 2.45,
+                "draw": 3.45,
+                "away": 2
+              },
+              "spread": -1,
+              "totalPrice": {
+                "over": 1.56,
+                "under": 1.88
+              },
+              "total": 2.5
+            },
             "international": {
               "moneyline": {
                 "home": 1.72,
@@ -8378,7 +8437,7 @@
           },
           "score": [
             1,
-            0
+            1
           ],
           "espnId": "401876380",
           "provenance": {
@@ -8863,7 +8922,7 @@
           "periodScores": {
             "firstHalf": [
               1,
-              0
+              1
             ],
             "secondHalf": null,
             "extraTime": null,
@@ -16864,7 +16923,7 @@
                   "value": [
                     {
                       "name": "Derrick Moore",
-                      "status": "出賽未定",
+                      "status": "缺陣",
                       "position": "DE",
                       "bodyPart": "腳踝"
                     },
@@ -16875,10 +16934,9 @@
                       "bodyPart": "肩部"
                     },
                     {
-                      "name": "Isiah Pacheco",
-                      "status": "長期傷兵名單",
-                      "position": "RB",
-                      "bodyPart": "背部"
+                      "name": "Keith Abney II",
+                      "status": "缺陣",
+                      "position": "CB"
                     },
                     {
                       "name": "Malcolm Rodriguez",
@@ -16887,10 +16945,9 @@
                       "bodyPart": "腳踝"
                     },
                     {
-                      "name": "Tate Ratledge",
-                      "status": "出賽未定",
-                      "position": "G",
-                      "bodyPart": "膝蓋"
+                      "name": "Nick Whiteside",
+                      "status": "缺陣",
+                      "position": "CB"
                     }
                   ]
                 },
@@ -17447,32 +17504,32 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Caleb Ransaw",
-                      "status": "出賽未定",
+                      "name": "Albert Regis",
+                      "status": "缺陣",
+                      "position": "DT"
+                    },
+                    {
+                      "name": "Bhayshul Tuten",
+                      "status": "缺陣",
+                      "position": "RB",
+                      "bodyPart": "腳踝"
+                    },
+                    {
+                      "name": "Brenton Strange",
+                      "status": "缺陣",
+                      "position": "TE",
+                      "bodyPart": "腦震盪"
+                    },
+                    {
+                      "name": "Jalen Huskey",
+                      "status": "缺陣",
                       "position": "S"
                     },
                     {
-                      "name": "Jarrian Jones",
-                      "status": "長期傷兵名單",
-                      "position": "CB"
-                    },
-                    {
-                      "name": "Kaevon Merriweather",
-                      "status": "出賽未定",
-                      "position": "S",
-                      "bodyPart": "足部"
-                    },
-                    {
-                      "name": "Walker Little",
-                      "status": "長期傷兵名單",
-                      "position": "OT",
-                      "bodyPart": "膝蓋"
-                    },
-                    {
-                      "name": "Wyatt Milum",
+                      "name": "Parker Washington",
                       "status": "缺陣",
-                      "position": "G",
-                      "bodyPart": "腦震盪"
+                      "position": "WR",
+                      "bodyPart": "肩部"
                     }
                   ]
                 },
@@ -17582,10 +17639,9 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Coby Bryant",
-                      "status": "長期傷兵名單",
-                      "position": "S",
-                      "bodyPart": "膝蓋"
+                      "name": "Case Keenum",
+                      "status": "缺陣",
+                      "position": "QB"
                     },
                     {
                       "name": "Colston Loveland",
@@ -17594,21 +17650,19 @@
                       "bodyPart": "膝蓋"
                     },
                     {
-                      "name": "Darnell Wright",
-                      "status": "出賽未定",
-                      "position": "OT"
+                      "name": "Jayden Loving",
+                      "status": "缺陣",
+                      "position": "DT"
                     },
                     {
-                      "name": "Hayden Large",
-                      "status": "長期傷兵名單",
-                      "position": "TE",
-                      "bodyPart": "腹部"
+                      "name": "Jordan McFadden",
+                      "status": "缺陣",
+                      "position": "G"
                     },
                     {
-                      "name": "Kyler Gordon",
-                      "status": "出賽未定",
-                      "position": "CB",
-                      "bodyPart": "肩部"
+                      "name": "Keyshaun Elliott",
+                      "status": "缺陣",
+                      "position": "LB"
                     }
                   ]
                 },
@@ -18032,28 +18086,24 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Joe Burrow",
-                      "status": "出賽未定",
-                      "position": "QB",
-                      "bodyPart": "腳踝"
-                    },
-                    {
-                      "name": "Cashius Howell",
-                      "status": "長期傷兵名單",
-                      "position": "DE",
-                      "bodyPart": "手腕"
-                    },
-                    {
-                      "name": "Demetrius Knight Jr.",
+                      "name": "Brian Parker II",
                       "status": "缺陣",
-                      "position": "LB",
-                      "bodyPart": "膝蓋"
+                      "position": "OT"
                     },
                     {
-                      "name": "Oren Burks",
-                      "status": "長期傷兵名單",
-                      "position": "LB",
-                      "bodyPart": "鼠蹊部"
+                      "name": "Connor Lew",
+                      "status": "缺陣",
+                      "position": "C"
+                    },
+                    {
+                      "name": "Jalen Davis",
+                      "status": "缺陣",
+                      "position": "CB"
+                    },
+                    {
+                      "name": "Landon Robinson",
+                      "status": "缺陣",
+                      "position": "DT"
                     },
                     {
                       "name": "Tee Higgins",
@@ -19339,23 +19389,24 @@
                       "position": "QB"
                     },
                     {
-                      "name": "Asim Richards",
-                      "status": "缺陣",
-                      "position": "OT"
+                      "name": "Christen Miller",
+                      "status": "長期傷兵名單",
+                      "position": "DT",
+                      "bodyPart": "膝蓋"
                     },
                     {
-                      "name": "Easton Kilty",
-                      "status": "缺陣",
-                      "position": "OT"
+                      "name": "Dillon Radunz",
+                      "status": "長期傷兵名單",
+                      "position": "G"
                     },
                     {
-                      "name": "Nathan Shepherd",
-                      "status": "缺陣",
-                      "position": "DT"
+                      "name": "Martin Emerson Jr.",
+                      "status": "出賽未定",
+                      "position": "CB"
                     },
                     {
                       "name": "Quincy Riley",
-                      "status": "缺陣",
+                      "status": "出賽未定",
                       "position": "CB",
                       "bodyPart": "背部"
                     }
@@ -19781,9 +19832,15 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Kurtis Rourke",
-                      "status": "缺陣",
+                      "name": "Mac Jones",
+                      "status": "出賽未定",
                       "position": "QB"
+                    },
+                    {
+                      "name": "De'Zhaun Stribling",
+                      "status": "長期傷兵名單",
+                      "position": "WR",
+                      "bodyPart": "腳踝"
                     },
                     {
                       "name": "Deebo Samuel Sr.",
@@ -19792,20 +19849,16 @@
                       "bodyPart": "肩部"
                     },
                     {
+                      "name": "DeForest Buckner",
+                      "status": "出賽未定",
+                      "position": "DT",
+                      "bodyPart": "頸部"
+                    },
+                    {
                       "name": "Dominick Puni",
-                      "status": "缺陣",
+                      "status": "出賽未定",
                       "position": "G",
                       "bodyPart": "膝蓋"
-                    },
-                    {
-                      "name": "Ephesians Prysock",
-                      "status": "缺陣",
-                      "position": "CB"
-                    },
-                    {
-                      "name": "Khalid Kareem",
-                      "status": "缺陣",
-                      "position": "DE"
                     }
                   ]
                 },
@@ -19915,21 +19968,22 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Cam Skattebo",
-                      "status": "缺陣",
-                      "position": "RB",
-                      "bodyPart": "小腿"
+                      "name": "Abdul Carter",
+                      "status": "出賽未定",
+                      "position": "LB",
+                      "bodyPart": "頸部"
                     },
                     {
                       "name": "Francis Mauigoa",
-                      "status": "缺陣",
+                      "status": "出賽未定",
                       "position": "OT",
                       "bodyPart": "頸部"
                     },
                     {
-                      "name": "J.C. Davis",
-                      "status": "缺陣",
-                      "position": "OT"
+                      "name": "Korie Black",
+                      "status": "長期傷兵名單",
+                      "position": "CB",
+                      "bodyPart": "鼠蹊部"
                     },
                     {
                       "name": "Tavierre Thomas",
@@ -19938,9 +19992,10 @@
                       "bodyPart": "大腿後側"
                     },
                     {
-                      "name": "Theo Johnson",
-                      "status": "缺陣",
-                      "position": "TE"
+                      "name": "Tyrone Tracy Jr.",
+                      "status": "長期傷兵名單",
+                      "position": "RB",
+                      "bodyPart": "大腿後側"
                     }
                   ]
                 },
@@ -20364,16 +20419,9 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Brenen Thompson",
-                      "status": "長期傷兵名單",
-                      "position": "WR",
-                      "bodyPart": "大腿後側"
-                    },
-                    {
-                      "name": "Daiyan Henley",
+                      "name": "Bud Dupree",
                       "status": "缺陣",
-                      "position": "LB",
-                      "bodyPart": "膝蓋"
+                      "position": "LB"
                     },
                     {
                       "name": "Derius Davis",
@@ -20382,15 +20430,20 @@
                       "bodyPart": "腦震盪"
                     },
                     {
+                      "name": "Jaleel McLaughlin",
+                      "status": "缺陣",
+                      "position": "RB"
+                    },
+                    {
+                      "name": "Kimani Vidal",
+                      "status": "缺陣",
+                      "position": "RB"
+                    },
+                    {
                       "name": "Logan Taylor",
                       "status": "缺陣",
                       "position": "G",
                       "bodyPart": "腦震盪"
-                    },
-                    {
-                      "name": "Tarheeb Still",
-                      "status": "出賽未定",
-                      "position": "CB"
                     }
                   ]
                 },
@@ -39444,7 +39497,7 @@
                 "value": [
                   {
                     "name": "Derrick Moore",
-                    "status": "出賽未定",
+                    "status": "缺陣",
                     "position": "DE",
                     "bodyPart": "腳踝"
                   },
@@ -39455,10 +39508,9 @@
                     "bodyPart": "肩部"
                   },
                   {
-                    "name": "Isiah Pacheco",
-                    "status": "長期傷兵名單",
-                    "position": "RB",
-                    "bodyPart": "背部"
+                    "name": "Keith Abney II",
+                    "status": "缺陣",
+                    "position": "CB"
                   },
                   {
                     "name": "Malcolm Rodriguez",
@@ -39467,10 +39519,9 @@
                     "bodyPart": "腳踝"
                   },
                   {
-                    "name": "Tate Ratledge",
-                    "status": "出賽未定",
-                    "position": "G",
-                    "bodyPart": "膝蓋"
+                    "name": "Nick Whiteside",
+                    "status": "缺陣",
+                    "position": "CB"
                   }
                 ]
               },
@@ -39724,32 +39775,32 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Caleb Ransaw",
-                    "status": "出賽未定",
+                    "name": "Albert Regis",
+                    "status": "缺陣",
+                    "position": "DT"
+                  },
+                  {
+                    "name": "Bhayshul Tuten",
+                    "status": "缺陣",
+                    "position": "RB",
+                    "bodyPart": "腳踝"
+                  },
+                  {
+                    "name": "Brenton Strange",
+                    "status": "缺陣",
+                    "position": "TE",
+                    "bodyPart": "腦震盪"
+                  },
+                  {
+                    "name": "Jalen Huskey",
+                    "status": "缺陣",
                     "position": "S"
                   },
                   {
-                    "name": "Jarrian Jones",
-                    "status": "長期傷兵名單",
-                    "position": "CB"
-                  },
-                  {
-                    "name": "Kaevon Merriweather",
-                    "status": "出賽未定",
-                    "position": "S",
-                    "bodyPart": "足部"
-                  },
-                  {
-                    "name": "Walker Little",
-                    "status": "長期傷兵名單",
-                    "position": "OT",
-                    "bodyPart": "膝蓋"
-                  },
-                  {
-                    "name": "Wyatt Milum",
+                    "name": "Parker Washington",
                     "status": "缺陣",
-                    "position": "G",
-                    "bodyPart": "腦震盪"
+                    "position": "WR",
+                    "bodyPart": "肩部"
                   }
                 ]
               },
@@ -39859,10 +39910,9 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Coby Bryant",
-                    "status": "長期傷兵名單",
-                    "position": "S",
-                    "bodyPart": "膝蓋"
+                    "name": "Case Keenum",
+                    "status": "缺陣",
+                    "position": "QB"
                   },
                   {
                     "name": "Colston Loveland",
@@ -39871,21 +39921,19 @@
                     "bodyPart": "膝蓋"
                   },
                   {
-                    "name": "Darnell Wright",
-                    "status": "出賽未定",
-                    "position": "OT"
+                    "name": "Jayden Loving",
+                    "status": "缺陣",
+                    "position": "DT"
                   },
                   {
-                    "name": "Hayden Large",
-                    "status": "長期傷兵名單",
-                    "position": "TE",
-                    "bodyPart": "腹部"
+                    "name": "Jordan McFadden",
+                    "status": "缺陣",
+                    "position": "G"
                   },
                   {
-                    "name": "Kyler Gordon",
-                    "status": "出賽未定",
-                    "position": "CB",
-                    "bodyPart": "肩部"
+                    "name": "Keyshaun Elliott",
+                    "status": "缺陣",
+                    "position": "LB"
                   }
                 ]
               },
@@ -40006,28 +40054,24 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Joe Burrow",
-                    "status": "出賽未定",
-                    "position": "QB",
-                    "bodyPart": "腳踝"
-                  },
-                  {
-                    "name": "Cashius Howell",
-                    "status": "長期傷兵名單",
-                    "position": "DE",
-                    "bodyPart": "手腕"
-                  },
-                  {
-                    "name": "Demetrius Knight Jr.",
+                    "name": "Brian Parker II",
                     "status": "缺陣",
-                    "position": "LB",
-                    "bodyPart": "膝蓋"
+                    "position": "OT"
                   },
                   {
-                    "name": "Oren Burks",
-                    "status": "長期傷兵名單",
-                    "position": "LB",
-                    "bodyPart": "鼠蹊部"
+                    "name": "Connor Lew",
+                    "status": "缺陣",
+                    "position": "C"
+                  },
+                  {
+                    "name": "Jalen Davis",
+                    "status": "缺陣",
+                    "position": "CB"
+                  },
+                  {
+                    "name": "Landon Robinson",
+                    "status": "缺陣",
+                    "position": "DT"
                   },
                   {
                     "name": "Tee Higgins",
@@ -40708,23 +40752,24 @@
                     "position": "QB"
                   },
                   {
-                    "name": "Asim Richards",
-                    "status": "缺陣",
-                    "position": "OT"
+                    "name": "Christen Miller",
+                    "status": "長期傷兵名單",
+                    "position": "DT",
+                    "bodyPart": "膝蓋"
                   },
                   {
-                    "name": "Easton Kilty",
-                    "status": "缺陣",
-                    "position": "OT"
+                    "name": "Dillon Radunz",
+                    "status": "長期傷兵名單",
+                    "position": "G"
                   },
                   {
-                    "name": "Nathan Shepherd",
-                    "status": "缺陣",
-                    "position": "DT"
+                    "name": "Martin Emerson Jr.",
+                    "status": "出賽未定",
+                    "position": "CB"
                   },
                   {
                     "name": "Quincy Riley",
-                    "status": "缺陣",
+                    "status": "出賽未定",
                     "position": "CB",
                     "bodyPart": "背部"
                   }
@@ -40847,9 +40892,15 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Kurtis Rourke",
-                    "status": "缺陣",
+                    "name": "Mac Jones",
+                    "status": "出賽未定",
                     "position": "QB"
+                  },
+                  {
+                    "name": "De'Zhaun Stribling",
+                    "status": "長期傷兵名單",
+                    "position": "WR",
+                    "bodyPart": "腳踝"
                   },
                   {
                     "name": "Deebo Samuel Sr.",
@@ -40858,20 +40909,16 @@
                     "bodyPart": "肩部"
                   },
                   {
+                    "name": "DeForest Buckner",
+                    "status": "出賽未定",
+                    "position": "DT",
+                    "bodyPart": "頸部"
+                  },
+                  {
                     "name": "Dominick Puni",
-                    "status": "缺陣",
+                    "status": "出賽未定",
                     "position": "G",
                     "bodyPart": "膝蓋"
-                  },
-                  {
-                    "name": "Ephesians Prysock",
-                    "status": "缺陣",
-                    "position": "CB"
-                  },
-                  {
-                    "name": "Khalid Kareem",
-                    "status": "缺陣",
-                    "position": "DE"
                   }
                 ]
               },
@@ -40981,21 +41028,22 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Cam Skattebo",
-                    "status": "缺陣",
-                    "position": "RB",
-                    "bodyPart": "小腿"
+                    "name": "Abdul Carter",
+                    "status": "出賽未定",
+                    "position": "LB",
+                    "bodyPart": "頸部"
                   },
                   {
                     "name": "Francis Mauigoa",
-                    "status": "缺陣",
+                    "status": "出賽未定",
                     "position": "OT",
                     "bodyPart": "頸部"
                   },
                   {
-                    "name": "J.C. Davis",
-                    "status": "缺陣",
-                    "position": "OT"
+                    "name": "Korie Black",
+                    "status": "長期傷兵名單",
+                    "position": "CB",
+                    "bodyPart": "鼠蹊部"
                   },
                   {
                     "name": "Tavierre Thomas",
@@ -41004,9 +41052,10 @@
                     "bodyPart": "大腿後側"
                   },
                   {
-                    "name": "Theo Johnson",
-                    "status": "缺陣",
-                    "position": "TE"
+                    "name": "Tyrone Tracy Jr.",
+                    "status": "長期傷兵名單",
+                    "position": "RB",
+                    "bodyPart": "大腿後側"
                   }
                 ]
               },
@@ -41127,16 +41176,9 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Brenen Thompson",
-                    "status": "長期傷兵名單",
-                    "position": "WR",
-                    "bodyPart": "大腿後側"
-                  },
-                  {
-                    "name": "Daiyan Henley",
+                    "name": "Bud Dupree",
                     "status": "缺陣",
-                    "position": "LB",
-                    "bodyPart": "膝蓋"
+                    "position": "LB"
                   },
                   {
                     "name": "Derius Davis",
@@ -41145,15 +41187,20 @@
                     "bodyPart": "腦震盪"
                   },
                   {
+                    "name": "Jaleel McLaughlin",
+                    "status": "缺陣",
+                    "position": "RB"
+                  },
+                  {
+                    "name": "Kimani Vidal",
+                    "status": "缺陣",
+                    "position": "RB"
+                  },
+                  {
                     "name": "Logan Taylor",
                     "status": "缺陣",
                     "position": "G",
                     "bodyPart": "腦震盪"
-                  },
-                  {
-                    "name": "Tarheeb Still",
-                    "status": "出賽未定",
-                    "position": "CB"
                   }
                 ]
               },
