@@ -154,8 +154,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.football.injuries",
@@ -214,34 +213,6 @@
       ]
     },
     {
-      "item": "esp.1.football.schedule.2922",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/2922/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.94",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/94/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.schedule.99",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/99/schedule?season=2026",
@@ -259,20 +230,6 @@
       "item": "esp.1.football.summary.401882778",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.summary.401882782",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882782",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -337,21 +294,8 @@
         {
           "httpStatus": 200
         }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882782",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882782",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.odds.markets",
@@ -360,7 +304,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 890,
+      "count": 841,
       "attempts": [
         {
           "httpStatus": 200
@@ -374,7 +318,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 331,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -2348,7 +2292,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -2573,7 +2517,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 713,
+      "count": 707,
       "attempts": [
         {
           "httpStatus": 200
@@ -2587,7 +2531,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 245,
+      "count": 283,
       "attempts": [
         {
           "httpStatus": 200
@@ -2937,7 +2881,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 393,
+      "count": 394,
       "attempts": [
         {
           "httpStatus": 200
@@ -3232,7 +3176,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1074,
+      "count": 1055,
       "attempts": [
         {
           "httpStatus": 200
@@ -3246,7 +3190,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 410,
+      "count": 402,
       "attempts": [
         {
           "httpStatus": 200
@@ -3490,16 +3434,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3580,7 +3521,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 965,
+      "count": 860,
       "attempts": [
         {
           "httpStatus": 200
@@ -3594,7 +3535,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 328,
+      "count": 275,
       "attempts": [
         {
           "httpStatus": 200
@@ -3720,7 +3661,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1624,
+      "count": 1622,
       "attempts": [
         {
           "httpStatus": 200
@@ -3734,7 +3675,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 876,
+      "count": 873,
       "attempts": [
         {
           "httpStatus": 200
