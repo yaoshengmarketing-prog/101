@@ -489,6 +489,12 @@ export function nflFinal365(payload, game) {
   return { id:String(row.id), score:[number(row.awayCompetitor.score),number(row.homeCompetitor.score)] };
 }
 
+export function keepsNflScoreVerification(game, previous) {
+  if (previous?.scoreCheck !== 'verified') return false;
+  const scores = row => [row.score,row.nflPeriods?.quarters,row.nflPeriods?.overtime ?? null];
+  return JSON.stringify(scores(game)) === JSON.stringify(scores(previous));
+}
+
 export function nflScoreCheck(game, final, detail365) {
   if (!game.score || !final?.score.every(value => value !== null)) return 'pending';
   const agrees = score => score.every((value,i) => value === game.score[i]);

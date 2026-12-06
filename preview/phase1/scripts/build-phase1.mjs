@@ -8,7 +8,8 @@ import { leagues, day, shift, espnSite, espnStats, scoreboard, reference, refere
   espnGames, espnStandings, espnInjuries, espnSummary, cbsStandings, cbsInjuries,
   officialInjuries, officialSide, officialReportUrls, pdfToText as defaultPdfToText, byInjuryName,
   fotmobPage, fotmobGames, fotmobStandings, fotmobSummary, nflScoreboardDates, nflSummary, nflTeamSchedule, nflRest,
-  nflStandings365, nflStandings365Url, nflScores365Url, nflGame365Url, nflFinal365, nflScoreCheck } from './sports.mjs';
+  nflStandings365, nflStandings365Url, nflScores365Url, nflGame365Url, nflFinal365, nflScoreCheck,
+  keepsNflScoreVerification } from './sports.mjs';
 import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
   californiaResults, reconcile } from './lottery.mjs';
 import { archiveFootballLine, footballCollector, footballSeason } from './football-pregame.mjs';
@@ -252,10 +253,16 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
       row.status === game.status && same(row.score,game.score));
     let scoreCheck;
     if (game.status === 'final') {
-      const final = (await second('score-check.' + game.id,nflScores365Url(day(game.start)),payload => nflFinal365(payload,game))).data;
-      const detail = final && same(game.score,final.score) ?
-        (await second('score-periods.' + game.id,nflGame365Url(final.id),identity)).data : null;
-      scoreCheck = nflScoreCheck(game,final,detail);
+      // 今日比分先寫入，若上次更新只寫完一部分，先採用今日檔的那筆狀態。
+      const verificationPrior = previous?.games.find(row => row.id === game.id) ?? dailyGames?.find(row => row.id === game.id);
+      if (verificationPrior?.status === 'final' && keepsNflScoreVerification(game,verificationPrior)) {
+        scoreCheck = verificationPrior.scoreCheck;
+      } else {
+        const final = (await second('score-check.' + game.id,nflScores365Url(day(game.start)),payload => nflFinal365(payload,game))).data;
+        const detail = final && same(game.score,final.score) ?
+          (await second('score-periods.' + game.id,nflGame365Url(final.id),identity)).data : null;
+        scoreCheck = nflScoreCheck(game,final,detail);
+      }
     }
     if (internationalMarket && (canUpdate(game) || game.status === 'final')) {
       // 保留每種盤口最後一次賽前記錄，即使另一種玩法較早撤下。

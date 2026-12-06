@@ -348,6 +348,99 @@ test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝�
   assert.deepEqual((await readJson(join(target,'nfl-games.json'))).games.map(row => row.id),[early.id,late.id]);
 });
 
+async function nflVerificationUpdates(t, ratesDate = '2026-12-10') {
+  const dataDir = await workspace(t);
+  const target = join(dataDir,'cover-rates');
+  await mkdir(target);
+  const event = structuredClone(boards.get('20261206').events[0]);
+  const competition = event.competitions[0];
+  const second = structuredClone(inputs.s365_kc.games[0]);
+  second.startTime = event.date;
+  second.awayCompetitor.symbolicName = upcoming.away.key;
+  second.homeCompetitor.symbolicName = upcoming.home.key;
+  const detail = structuredClone(inputs.s365_game);
+  const requests = [];
+  let available = true, update = 0;
+  const setScore = (score, periods, confirm = true) => {
+    competition.status = { ...boards.get('20261203').events[0].competitions[0].status, period:periods.length };
+    for (const [i,side] of ['away','home'].entries()) {
+      const team = competition.competitors.find(row => row.homeAway === side);
+      team.score = String(score[i]);
+      team.linescores = periods.map((pair,index) => ({period:index + 1,value:pair[i]}));
+      if (confirm) second[side + 'Competitor'].score = detail.game[side + 'Competitor'].score = score[i];
+    }
+    if (confirm) detail.game.stages = periods.map(([away,home],index) => ({
+      shortName:index === 4 ? 'OT' : 'Q' + (index + 1), awayCompetitorScore:away, homeCompetitorScore:home, isEnded:true,
+    }));
+  };
+  const fetcher = async input => {
+    const {pathname,searchParams} = new URL(input);
+    if (pathname.endsWith('/football/nfl/scoreboard')) {
+      return Response.json({events:['20261206','2026'].includes(searchParams.get('dates')) &&
+        (!searchParams.has('week') || searchParams.get('week') === '13') ? [event] : []});
+    }
+    if (pathname.endsWith('/scoreboard')) return Response.json({events:[]});
+    if (pathname.endsWith('/football/nfl/standings')) return Response.json(inputs.espn_st);
+    if (pathname.endsWith('/allscores/') || pathname.endsWith('/web/game/')) {
+      const list = pathname.endsWith('/allscores/');
+      requests.push(list ? 'list' : 'detail');
+      return available ? Response.json(list ? {games:[second]} : detail) : new Response(null,{status:404});
+    }
+    return new Response(null,{status:404});
+  };
+  const run = async (secondSourceAvailable = true) => {
+    available = secondSourceAvailable;
+    const minute = String(update++).padStart(2,'0');
+    await build({dataDir,fetcher,interval:0,now:new Date('2026-12-07T00:' + minute + 'Z')});
+    const snapshot = await readJson(join(dataDir,'today.json'));
+    const daily = await readJson(join(dataDir,'daily','2026-12-07.json'));
+    const snapshotStatus = data => data.leagues.find(row => row.id === 'nfl').games[0].scoreCheck;
+    await buildNfl({dataDir,target,names,fetcher,now:new Date(ratesDate + 'T16:' + minute + 'Z')});
+    const cache = await readJson(join(target,'nfl-games.json'));
+    const rates = await readJson(join(target,'nfl.json'));
+    const {wins,losses} = rates.teams.DET.taiwan.spread.all;
+    const result = { today:snapshotStatus(snapshot), daily:snapshotStatus(daily), cache:cache.games[0].scoreCheck,
+      games:rates.games, wins, losses, requests:requests.splice(0) };
+    t.diagnostic(JSON.stringify(result));
+    return result;
+  };
+  return { run, setScore };
+}
+
+for (const date of ['2026-12-07','2026-12-10']) {
+  test(`NFL 同比分更新 (${date}) 維持已核對及過盤率樣本，略過 365scores 重查`, async t => {
+    const { run, setScore } = await nflVerificationUpdates(t,date);
+    setScore([17,10],[[0,0],[10,7],[0,3],[0,0],[7,0]]);
+    const verified = {today:'verified',daily:'verified',cache:'verified',games:1,wins:1,losses:0};
+    assert.deepEqual(await run(),{...verified,requests:['list','detail','list','detail']});
+    assert.deepEqual(await run(false),{...verified,requests:[]});
+  });
+}
+
+test('NFL 更正總分、單節或延長比分時重新核對並更新過盤率樣本', async t => {
+  const { run, setScore } = await nflVerificationUpdates(t);
+  const periods = [[0,0],[10,7],[0,3],[0,0],[7,0]];
+  const game = (status,games,wins,losses,requests) => ({today:status,daily:status,cache:status,games,wins,losses,requests});
+  const both = ['list','detail','list','detail'];
+  setScore([17,10],periods);
+  assert.deepEqual(await run(),game('verified',1,1,0,both));
+  const correctedQuarter = [[3,0],[7,7],...periods.slice(2)];
+  setScore([17,10],correctedQuarter,false);
+  assert.deepEqual(await run(),game('conflict',0,0,0,both));
+  setScore([17,10],correctedQuarter);
+  assert.deepEqual(await run(),game('verified',1,1,0,both));
+  setScore([17,31],[[0,0],[10,7],[0,3],[7,21]]);
+  assert.deepEqual(await run(),game('verified',1,0,1,both));
+
+  const tied = [[0,0],[10,7],[0,3],[7,7]];
+  setScore([17,17],tied);
+  assert.deepEqual(await run(),game('verified',1,0,1,both));
+  setScore([17,17],[...tied,[0,0]],false);
+  assert.deepEqual(await run(),game('pending',0,0,0,both));
+  setScore([17,17],[...tied,[0,0]]);
+  assert.deepEqual(await run(),game('verified',1,0,1,both));
+});
+
 const assets = Object.fromEntries(await Promise.all(['live','format','detail','app'].map(async key =>
   [key,await readFile(new URL('../assets/' + key + '.js',import.meta.url),'utf8')])));
 function markup(nflGame, width, now, stamp, focus = '', rates = {}) {

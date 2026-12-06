@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { day, easternDay, espnGames, espnSite, leagues, nbaTeamKey, shift,
-  nflFinal365, nflGame365Url, nflScoreCheck, nflScores365Url } from './sports.mjs';
+  nflFinal365, nflGame365Url, nflScoreCheck, nflScores365Url, keepsNflScoreVerification } from './sports.mjs';
 import { footballCsv, footballSources } from './football-pregame-sources.mjs';
 import { excludedGame, finalScore, findOddsHistory, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 import { COVER_MIN_SAMPLES, ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
@@ -288,7 +288,6 @@ export async function buildNfl({ dataDir, target, now, names, fetcher, exclusion
   const games = new Map(cached);
   // ESPN 的 NFL scoreboard 不接受日期區間（會回 HTTP 400），改用「賽季＋週次」逐週抓取。
   // 有上一版快取時，從上一版最後一週的前一週開始，補抓可能更正的比分。
-  const start = prior ? [year + '-09-01',shift(prior.through,-2)].sort().at(-1) : year + '-09-01';
   const firstWeek = prior?.week ? Math.max(1,prior.week - 1) : 1;
   let lastWeek = prior?.week ?? 1;
   for (let week = firstWeek; week <= 18; week++) {
@@ -322,16 +321,17 @@ export async function buildNfl({ dataDir, target, now, names, fetcher, exclusion
     if (game.taiwan?.spread) game.taiwan.spread.source = 'taiwan';
     if (game.taiwan?.total) game.taiwan.total.source = 'taiwan';
     if (prelaunch) return;
+    if (keepsNflScoreVerification(game,cachedGame)) {
+      game.scoreCheck = cachedGame.scoreCheck;
+      return;
+    }
     const hasMarket = game.international.spread || game.international.total || game.taiwan.spread || game.taiwan.total;
-    if (!hasMarket) { game.scoreCheck = 'pending'; return; }
-    const unchanged = cachedGame && JSON.stringify([game.score,game.nflPeriods]) === JSON.stringify([cachedGame.score,cachedGame.nflPeriods]);
-    if (unchanged && cachedGame.scoreCheck === 'verified' && easternDay(game.start) < start) return;
+    if (!hasMarket && cachedGame?.scoreCheck !== 'verified') { game.scoreCheck = 'pending'; return; }
     if (!scoreboard365.has(kickoff)) scoreboard365.set(kickoff,optionalJson(nflScores365Url(kickoff)));
     const board = await scoreboard365.get(kickoff);
     const final = Array.isArray(board?.games) ? nflFinal365(board,game) : null;
     const detail = final?.score.every((value,i) => value === game.score[i]) ? await optionalJson(nflGame365Url(final.id)) : null;
-    const checked = nflScoreCheck(game,final,detail);
-    game.scoreCheck = checked === 'pending' && unchanged && cachedGame.scoreCheck === 'verified' ? 'verified' : checked;
+    game.scoreCheck = nflScoreCheck(game,final,detail);
   });
   const result = nflRatesFromGames(ordered,names.nfl,year,exclusions?.get('nfl'),ledgerExcludedFixtures(ledgers,'nfl'));
   await writeChanged(cacheFile,jsonText({ schema:1, season:year, through:today, week:lastWeek, games:ordered.map(game => {
