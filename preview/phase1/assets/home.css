@@ -439,9 +439,11 @@ dialog::backdrop{background:#0008}
 .stand-zone-direct{--stand-zone:#167872}
 .stand-zone-playoff{--stand-zone:#865d19}
 .stand-zone-out{--stand-zone:#755889}
+.stand-zone-tie{--stand-zone:#5f6b73}
 [data-theme=dark] .stand-zone-direct{--stand-zone:#5bbeb3}
 [data-theme=dark] .stand-zone-playoff{--stand-zone:#d8b46d}
 [data-theme=dark] .stand-zone-out{--stand-zone:#b69ad0}
+[data-theme=dark] .stand-zone-tie{--stand-zone:#a9b5bd}
 .stand-grid .stand-europe tbody tr{--stand-row-bg:color-mix(in srgb,var(--stand-zone) 9%,var(--surface))}
 .stand-grid .stand-europe tbody .stand-zone-heading{--stand-row-bg:color-mix(in srgb,var(--stand-zone) 19%,var(--surface))}
 .stand-europe .tbl tbody tr>:first-child{box-shadow:inset 4px 0 var(--stand-zone);padding-inline-start:10px}
