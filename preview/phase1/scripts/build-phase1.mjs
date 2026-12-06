@@ -24,6 +24,7 @@ import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from '.
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
+import { captureNbaMargins } from './nba-margins.mjs';
 import { loadOddsSnapshots, LOTTERY, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
 import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 
@@ -197,7 +198,8 @@ export function freezePregame(game, previous, incoming, pastKickoff = false) {
   let lineup = incoming.lineup || previous?.lineup || null;
   if (lineup) lineup = { ...lineup, firstAt:previous?.lineup?.firstAt || lineup.firstAt };
   const football = Object.hasOwn(incoming,'football') ? { football:incoming.football ?? previous?.football ?? null } : {};
-  return { locked:false, lineup, sides:incoming.sides ?? previous?.sides ?? null, ...football };
+  const nbaMargins = previous?.nbaMargins;
+  return { locked:false, lineup, sides:incoming.sides ?? previous?.sides ?? null, ...football, ...(nbaMargins ? {nbaMargins} : {}) };
 }
 
 function recoverPregame(game, saved) {
@@ -766,6 +768,17 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     candidates:sports.find(league => league.id === 'nba').tipoffEvents,
     fetchGame:async event => (await request('nba.tipoff.' + event.id,'ESPN',nbaSummaryUrl(event.id),json,
       payload => parseNbaTipoff(payload,event),undefined,1)).data});
+  const nbaGames = sports.find(league => league.id === 'nba').games;
+  await captureNbaMargins(nbaGames.filter(game => !hasPendingTeam(game)),stamp,footballSeason,async season => {
+    try {
+      const archive = await read(join(dataDir,'nba-tipoff',season + '.json'));
+      if (archive) verifyTipoff(archive,season);
+      return archive;
+    } catch (error) {
+      console.warn('NBA 勝分差資料讀取失敗，沿用賽前快照：' + error.message);
+      return null;
+    }
+  });
   for (const [season,rows] of Map.groupBy(oddsData.nbaObservations,row => footballSeason(row.start))) {
     await storeLineObservations(dataDir,season,rows);
   }
@@ -779,7 +792,6 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const missingOddsTeams = [...oddsData.missing].sort();
   if (missingOddsTeams.length) console.log('盤口隊名未對照：\n' + missingOddsTeams.join('\n'));
   const report = { date, generatedAt:stamp, missingOddsTeams, requests:requests.toSorted((a,b) => a.item.localeCompare(b.item) || a.url.localeCompare(b.url)) };
-  const nbaGames = sports.find(league => league.id === 'nba').games;
   const previousNba = new Map(nbaGames.map(game => [game.id,recoverPregame(game,saved.nba ?? [])]));
   const changes = nbaChanges(nbaGames,previousNba,prior?.nbaChanges,stamp);
   const today = withoutTimes({ schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei',

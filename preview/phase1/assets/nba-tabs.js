@@ -394,12 +394,12 @@
     `<div class="nba-market-team"><h3>${names[i]}</h3>${windows.map(([title,size,minimum]) =>
       `<h4>${title}</h4>${render(rows.slice(0,size),minimum)}`).join('')}</div>`).join('')}</div>`;
 
-  function marginsHtml(teams,names,archive) {
-    const headers = ['分差（分）','上半場','第四節末','終場'];
+  function marginsHtml(teams,names,archive,showFinal) {
+    const headers = ['分差（分）','上半場','第四節末',...(showFinal ? ['終場'] : [])];
     const labels = ['主勝 1–5','主勝 6–10','主勝 11–15','主勝 16 以上','平手','客勝 16 以上','客勝 11–15','客勝 6–10','客勝 1–5'];
     const spreads = teamsByScope(teams,names,shortScopes,(rows,minimum) => {
       if (rows.length < minimum) return `<p>${accumulating(rows.length)}</p>`;
-      const counts = [0,1,2].map(i => marginCounts(rows,i));
+      const counts = headers.slice(1).map((_,i) => marginCounts(rows,i));
       return `<p>共 ${rows.length} 場</p>${table(headers,labels.map((label,i) => [label,...counts.map((col,j) => i === 4 && j === 2 ? '—' : col[i])]))}`;
     });
     const extra = teamsByScope(teams,names,shortScopes,(rows,minimum) => {
@@ -408,7 +408,7 @@
         (total < minimum ? `<p>${accumulating(total)}</p>` : count ? `<p>有延長的比賽平均增加 ${extra.toFixed(1)} 分</p>
           ${table(['單雙改變','場數'],['全場總分','主隊得分','客隊得分'].map((label,i) => [label,parity[i]]))}` : '');
     });
-    return marketSection('分差區間',`<p>每場以當時的主隊減客隊。上半場取前兩節，第四節末取前四節，終場含延長。${dateUpdate(archive)}</p>${spreads}`,'margins') +
+    return marketSection('分差區間',`<p>每場以當時的主隊減客隊。上半場取前兩節，第四節末取前四節。${showFinal ? '終場含延長。' : ''}${dateUpdate(archive)}</p>${spreads}`,'margins') +
       marketSection('延長賽',`<p>增加分數為所有延長時段的合計。單雙比較第四節結束與含延長的終場，新增奇數分才會改變單雙。${dateUpdate(archive)}</p>${extra}`,'overtime');
   }
 
@@ -488,7 +488,27 @@
   const scoreRow = (label,values,calculate) => [label,...values.map(value =>
     value.length < scoreMinimum ? accumulating(value.length) : calculate(value))];
 
-  function scoreMarkets(history,names,archive,line) {
+  function marginMarkets(snapshot,names) {
+    if (!snapshot) return '';
+    const {teams,stamp} = snapshot;
+    const fullMinimum = shortScopes[0][2];
+    const sampleText = (sample,minimum) => `<p>${sample < minimum ? accumulating(sample) : `共 ${sample} 場`}</p>`;
+    const teamTables = render => `<div class="nba-market-teams">${teams.map((team,i) =>
+      `<div class="nba-market-team"><h3>${names[i]}</h3>${render(team)}</div>`).join('')}</div>`;
+    const quarters = teamTables(({sample,quarters}) => sampleText(sample,scoreMinimum) + (sample < scoreMinimum ? '' :
+      table(['節次','主勝>2分','客勝>2分','其他'],quarters.map((counts,i) => [`第${i+1}節`,...counts]))));
+    const bands = ['1–5','6–10','11–15','16–20','21–25','>25'];
+    const full = key => teamTables(team => {
+      const {sample,home,away} = team[key];
+      return sampleText(sample,fullMinimum) + (sample < fullMinimum ? '' :
+        table(['分差（分）','主勝（場）','客勝（場）'],bands.map((label,i) => [escape(label),home[i],away[i]])));
+    });
+    return `<div class="nba-margin-markets">${marketSection('單節勝分差',`<p>統計本季已收錄的例行賽，主勝、客勝指各場當時的主隊、客隊。各節分開計數，分差在 2 分以內或同分屬「其他」。表內單位為場，每隊滿 ${scoreMinimum} 場顯示。${dateUpdate({updatedAt:stamp})}</p>${quarters}`,'quarter-margin')}
+      ${marketSection('勝分差',`<p>統計本季已收錄的例行賽，主勝、客勝各六個固定級距，每隊滿 ${fullMinimum} 場顯示。盤口說明未註明延長賽口徑，這裡沿用站內含延長的終場比分。</p>${full('full')}
+        <details class="nba-data-details"><summary>近 10 場勝分差</summary>${full('recent')}</details>`,'full-margin')}</div>`;
+  }
+
+  function scoreMarkets(history,names,archive,line,marginHtml) {
     const quarterTotals = game => game.quarterTotals ?? game.periods[0].slice(0,4).map((score,i) => score + game.periods[1][i]);
     const totals = read => history.map(rows => rows.map(read));
     const counts = (label,values,test) => scoreRow(label,values,rows => rows.filter(test).length);
@@ -519,19 +539,21 @@
       ['平手',n => n === 0],['領先 1–2 分',n => n === 1 || n === 2],['領先至少 3 分',n => n > 2]];
     const highestRows = ['第1節','第2節','第3節','第4節','一樣多']
       .map((label,i) => counts(label,highest,n => n === i));
-    return `<div class="nba-score-markets"><p>本季開賽前例行賽，每隊滿 ${scoreMinimum} 場顯示。${dateUpdate(archive)}</p>
+    return `<div class="nba-score-markets"><p>本季開賽前例行賽。大小、首節分差與最高分節皆為每隊滿 ${scoreMinimum} 場顯示。${dateUpdate(archive)}</p>
       ${totalSection('全場大小','兩隊終場合計，含延長。','full',full,line)}
       ${totalSection('上半場大小','兩隊第 1、2 節得分合計。','half',half)}
       ${totalSection('第1節大小','兩隊第 1 節得分合計。','first',first)}
       ${marketSection('第1節讓分與勝分差',table(['本隊首節分差',...names],
         [sampleRow(margins),...firstMargin.map(([label,test]) => counts(label + '（場）',margins,test))]),'score-margin')}
+      ${marginHtml}
       ${marketSection('得分最高單節','<p>比較四節的雙方合計分數，同分最高歸入「一樣多」。</p>' +
         table(['最高分節（場）',...names],[sampleRow(highest),...highestRows]),'score-highest')}</div>`;
   }
 
   function content(game,archive,catalog,playerNames,names,{line = '',trailing = '',simulatedInjury,totals,disclosure = () => ''} = {}) {
+    const marketMargins = marginMarkets(game.pregame?.nbaMargins,names);
     const teams = archive?.schema === 1 && archive.games ? [game.away.key,game.home.key].map(key => teamGames(archive,key)) : [];
-    if (!teams.some(rows => rows.length)) return {periods:line+trailing};
+    if (!teams.some(rows => rows.length)) return {periods:line+marketMargins+trailing};
     const label = id => playerNames?.[id];
     const id = game.espnId ?? game.id;
     const season = Object.entries(archive.games).filter(([key,row]) =>
@@ -541,7 +563,7 @@
       game.teams.includes(key) ? [{id,game,side:game.teams.indexOf(key)}] : []));
     const hasHistory = history.some(rows => rows.length);
     const priorHistory = history.map(rows => rows.filter(({game: row}) => Date.parse(row.start) < Date.parse(game.start)));
-    const marketScores = scoreMarkets(priorHistory,names,archive,game.odds?.taiwan?.total);
+    const marketScores = scoreMarkets(priorHistory,names,archive,game.odds?.taiwan?.total,marketMargins);
     const recent = hasHistory ? paceHtml(history,names,archive) +
       marketSection('第一節得分占比',
         `<p>每場第一節兩隊合計分數除以含延長的終場總分，再取平均。淨勝分以本隊減對手計算。${dateUpdate(archive)}</p>
@@ -551,7 +573,7 @@
       recent:recentHtml(teams,names,catalog) + recent,
       open:openHtml(teams,names,archive,game,label,simulatedInjury),
       periods:parityHtml(teams,names,line) + marketScores + segmentHtml(teams,names) + leadHtml(teams,names) + trailing +
-        (hasHistory ? marginsHtml(history,names,archive) + resultTotalsHtml(history,names,totals,archive) : ''),
+        (hasHistory ? marginsHtml(history,names,archive,!marketMargins) + resultTotalsHtml(history,names,totals,archive) : ''),
     };
   }
 
