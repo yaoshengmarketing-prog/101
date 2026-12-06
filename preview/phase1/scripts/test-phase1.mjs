@@ -10,6 +10,7 @@ import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } f
 import { build, commitPlan, freezePregame, verify } from './build-phase1.mjs';
 import Phase1Format from '../assets/format.js';
 import nbaCup from './fixtures/espn-scoreboard-nba-20261208.json' with {type:'json'};
+import {footballXgLeagues} from './football-catalog.mjs';
 
 const nba = leagues[0];
 const soccer = leagues[1];
@@ -599,8 +600,9 @@ test('提交計畫比較主分支快照，僅在成功時間推進且達 55 分�
     const dataDir = join(temp,'candidate');
     await cp(new URL('../data/',import.meta.url),baselineDir,{recursive:true});
     await cp(baselineDir,dataDir,{recursive:true});
-    const status = (dir,lastSuccessAt,attemptedAt) =>
-      writeFile(join(dir,'status.json'),JSON.stringify({lastSuccessAt,attemptedAt}));
+    const status = (dir,lastSuccessAt,attemptedAt,updatedAt) =>
+      writeFile(join(dir,'status.json'),JSON.stringify({lastSuccessAt,attemptedAt,
+        ...(updatedAt ? {standings:{'uefa.champions':{updatedAt}}} : {})}));
     await status(baselineDir,now,now);
     const recent = '2026-12-01T05:54:59Z';
     const due = '2026-12-01T05:55:00Z';
@@ -611,6 +613,11 @@ test('提交計畫比較主分支快照，僅在成功時間推進且達 55 分�
     assert.equal(await plan(due),'heartbeat');
     await status(dataDir,now,due);
     assert.equal(await plan(due),'none');
+    await status(baselineDir,now,now,now);
+    await status(dataDir,now,recent,recent);
+    assert.equal(await plan(recent),'none');
+    await status(dataDir,now,due,due);
+    assert.equal(await plan(due),'heartbeat');
     await writeFile(join(dataDir,'sources-report.json'),'{}');
     // 只有來源紀錄變：未到心跳不提交，到心跳時連同資料全部提交。
     await status(dataDir,recent,recent);
@@ -623,6 +630,55 @@ test('提交計畫比較主分支快照，僅在成功時間推進且達 55 分�
   } finally {
     await rm(temp,{recursive:true,force:true});
   }
+});
+
+test('歐戰空表改用完整備援，兩處都壞時保留上一榜與時間，即使賽程仍可讀', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-europe-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const id = 'uefa.champions';
+  const league = leagues.find(row => row.id === id);
+  const teams = Object.entries(footballXgLeagues[id].fotmob.teams);
+  const entries = teams.map(([,team],index) => ({
+    team:{id:team},
+    stats:Object.entries({rank:index+1,gamesPlayed:5,wins:2,ties:1,losses:2,pointsFor:5,
+      pointsAgainst:6,pointDifferential:-1,points:7}).map(([name,value]) => ({name,value})),
+  }));
+  const fallback = teams.map(([id],index) => ({id,idx:index+1,played:6,wins:3,draws:1,losses:2,
+    scoresStr:'7-6',goalConDiff:1,pts:10}));
+  let hasPrimary = true, hasFallback = true;
+  const fetcher = async url => {
+    if (url.endsWith('/' + id + '/standings')) return Response.json({children:[
+      {name:'League Phase',standings:{entries:hasPrimary ? entries : []}},
+    ]});
+    if (url === league.backup) return new Response('<script id="__NEXT_DATA__">' + JSON.stringify({props:{pageProps:{
+      fixtures:{allMatches:[]},table:[{data:{table:{all:hasFallback ? fallback : fallback.with(35,fallback[34])}}}],
+    }}}) + '</script>');
+    if (url.includes('/scoreboard?')) return Response.json({events:[]});
+    return new Response(null,{status:503});
+  };
+  const run = async hour => {
+    const now = new Date(`2026-12-01T0${hour}:23:00Z`);
+    const {today,report} = await build({dataDir,now,fetcher,interval:0});
+    const status = JSON.parse(await readFile(join(dataDir,'status.json'),'utf8'));
+    return {table:today.leagues.find(row => row.id === id).standings,
+      time:status.standings[id].updatedAt, sources:status.sources, report};
+  };
+
+  const primary = await run(3);
+  assert.equal(primary.table.value.length,36);
+  assert.equal(primary.table.value[0].played,5);
+  hasPrimary = false;
+  const backup = await run(4);
+  assert.equal(backup.table.value.length,36);
+  assert.equal(backup.table.value[0].played,6);
+  assert.ok(backup.time > primary.time);
+  hasFallback = false;
+  const failure = await run(5);
+  assert.deepEqual(failure.table,backup.table);
+  assert.equal(failure.time,backup.time);
+  assert.ok(failure.sources[league.backup] > backup.time);
+  assert.ok(failure.report.requests.some(row => row.item === id + '.fixture-index' && row.status === 'ok'));
+  await verify(dataDir);
 });
 
 const reportText = `Injury Report: 11/30/26 11:45 PM
