@@ -691,8 +691,11 @@
         nbaRestHtml(game) + nbaInjuriesHtml(game,key);
       const current = body ? p.play + p.table + p.stats : '';
       const archive = nbaSeasonData?.season === tabs.seasonOf(game.start) && !hasPendingTeam(game) ? nbaSeasonData.archive : null;
+      // 只在指定的單場預覽覆寫開局提示，供截圖重現。
+      const simulatedInjury = game.id === '401937101' && params.get('game') === game.id
+        ? new Map([['out','缺陣'],['questionable','出賽待定']]).get(params.get('testJumperAlert')) : undefined;
       const panels = tabs.content(game,archive,nbaSeasonData?.teams ?? {},nbaSeasonData?.players,names,{
-        line:lineHtml(game),trailing:(game.status === 'final' ? current : '') + nbaPregameRates(game,key),
+        line:lineHtml(game),trailing:(game.status === 'final' ? current : '') + nbaPregameRates(game,key),simulatedInjury,
       });
       return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
         ${p.lead}${p.board}

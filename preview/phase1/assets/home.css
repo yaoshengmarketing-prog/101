@@ -618,6 +618,8 @@ dialog::backdrop{background:#0008}
 .nba-data-section .nba-metric strong{font-size:16px}
 .nba-sample,.nba-jumper-label,.nba-missing{color:var(--muted);font-size:13px}
 .nba-jumper-label,.nba-jumper-name,.nba-missing{display:block}
+.nba-data-section .nba-metric .nba-jumper-alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--warn);border-radius:6px;background:var(--warn-soft);color:var(--ink);line-height:1.55}
+.nba-jumper-alert b{align-self:start}
 .nba-data-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 0;font-size:13px;text-align:center}
 .nba-data-table th,.nba-data-table td{padding:5px 3px;border-bottom:1px solid var(--line-soft)}
 .nba-data-table thead th{background:var(--bg)}

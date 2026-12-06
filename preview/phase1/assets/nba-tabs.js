@@ -36,37 +36,63 @@
     return `${y >= minimum ? `<strong>${percent(x,y)}</strong>` : '<strong>累積中</strong>'} ${sample}${missingText(missing)}`;
   }
 
-  function jumpSelection(rows, archive, lineup, injuries) {
-    const inactive = new Set(injuries.filter(player =>
-      /缺陣|停賽|禁賽|停權|suspend/i.test(`${player.status} ${player.detail ?? ''}`)
-    ).map(player => playerKey(player.name)));
-    const available = name => name && !inactive.has(playerKey(name));
-    const center = lineup?.center;
-    const aliases = Object.entries(archive.players);
-    const jumperAt = ({game,side}) => game.tip?.[side+1];
-    if (available(center)) {
-      const centerKey = playerKey(center);
-      const eligible = new Set(lineup.centerId ? [lineup.centerId] :
-        aliases.filter(([,name]) => playerKey(name) === centerKey).map(([id]) => id));
-      const matches = rows.filter(row => eligible.has(jumperAt(row)));
-      const id = matches.length ? jumperAt(matches[0]) : eligible.values().next().value ?? lineup.centerId;
-      return {id, label:lineup.confirmed ? '確認先發中鋒' : '預計先發中鋒',matches};
+  const noJumps = {x:0,y:0,missing:0};
+  const inactive = ({status,detail}) => /缺陣|停賽|禁賽|停權|suspend/i.test(`${status} ${detail ?? ''}`);
+  const uncertain = ({status}) => status === '出賽待定' || status === '出賽機率低';
+
+  function jumpRankings(rows) {
+    const players = new Map();
+    for (const [index,{game,side}] of rows.entries()) {
+      if (!game.tip) continue;
+      const id = game.tip[side+1];
+      if (!players.has(id)) players.set(id,{id,recent:0,latest:index,rate:{...noJumps}});
+      const player = players.get(id);
+      player.rate.y++;
+      player.rate.x += Number(game.tip[0] === side);
+      player.recent += Number(index < 10);
     }
-    // 由近十場辨識實際跳球者。次數相同時選最近一次有跳球紀錄的球員。
-    const recent = new Map();
-    for (const row of rows.slice(0,10)) {
-      const id = jumperAt(row);
-      if (available(archive.players[id])) recent.set(id,(recent.get(id) ?? 0)+1);
-    }
-    const [id] = [...recent].sort((a,b) => b[1]-a[1])[0] ?? [];
-    return id ? {id,label:'近期最常跳球的球員',matches:rows.filter(row => jumperAt(row) === id)} : null;
+    return [...players.values()].sort((a,b) => b.rate.y-a.rate.y || b.recent-a.recent || a.latest-b.latest);
   }
 
-  function openStats(rows, archive, lineup, injuries) {
+  function jumpSelection(rows, archive, lineup, injuries, localizedName, simulatedInjury) {
+    const ranked = jumpRankings(rows);
+    const [primary,backup] = ranked;
+    const namesFor = id => [archive.players[id],localizedName(id)].filter(Boolean).map(playerKey);
+    const mainNames = primary ? namesFor(primary.id) : [];
+    const isPrimary = ({name}) => mainNames.includes(playerKey(name));
+    if (simulatedInjury && mainNames.length) {
+      injuries = [...injuries.filter(row => !isPrimary(row)),{name:archive.players[primary.id] ?? localizedName(primary.id),status:simulatedInjury}];
+    }
+    const mainInjuries = injuries.filter(isPrimary);
+    const outNames = new Set(injuries.filter(inactive).map(player => playerKey(player.name)));
+
+    const centerName = lineup?.center;
+    const centerKey = playerKey(centerName);
+    const centerId = lineup?.centerId ?? (centerName && Object.keys(archive.players).find(id => namesFor(id).includes(centerKey)));
+    const center = centerName && {id:centerId,name:centerName,rate:ranked.find(row => row.id === centerId)?.rate ?? noJumps};
+    const confirmed = lineup?.confirmed === true && lineup.players?.length === 5;
+    const starters = confirmed ? lineup.players.map(playerKey) : [];
+    const confirmedCenter = center && starters.includes(centerKey) ? center : null;
+    const otherCenter = primary && confirmedCenter &&
+      (confirmedCenter.id ? confirmedCenter.id !== primary.id : !mainNames.includes(centerKey)) ? confirmedCenter : null;
+    let reason = '';
+    if (mainInjuries.some(inactive)) reason = '本場缺陣';
+    else if (mainInjuries.some(uncertain)) reason = '本場出賽成疑';
+    else if (mainNames.length && confirmed && confirmedCenter?.id !== primary.id &&
+      !starters.some(name => mainNames.includes(name))) reason = '本場沒有先發';
+
+    if (center && !outNames.has(centerKey) && !namesFor(centerId).some(name => outNames.has(name))) {
+      return {jumper:{...center,label:lineup.confirmed ? '確認先發中鋒' : '預計先發中鋒'},primary,backup,reason,otherCenter};
+    }
+    const active = ranked.find(row => !namesFor(row.id).some(name => outNames.has(name)));
+    const jumper = active ? {...active,label:active === primary ? '本季主跳' : '本季常跳球員'} : null;
+    return {jumper,primary,backup,reason,otherCenter};
+  }
+
+  function openStats(rows, archive, lineup, injuries, localizedName = () => undefined, simulatedInjury) {
     const stats = field => count(rows,({game,side}) => played(field(game,side),side));
     const tipped = rows.filter(({game,side}) => game.tip?.[0] === side);
-    const jumper = jumpSelection(rows,archive,lineup,injuries);
-    if (jumper) jumper.rate = count(jumper.matches,({game,side}) => game.tip[0] === side);
+    const jumping = jumpSelection(rows,archive,lineup,injuries,localizedName,simulatedInjury);
     function leaders(field) {
       const totals = new Map();
       let known = 0;
@@ -80,7 +106,7 @@
       return {rows:[...totals].filter(([,n]) => n === best),known,missing:rows.length-known};
     }
     return {
-      tip:stats(game => game.tip?.[0]), jumper, first:stats(game => game.firstScore?.[0]),
+      tip:stats(game => game.tip?.[0]), ...jumping, first:stats(game => game.firstScore?.[0]),
       afterTip:count(tipped,({game,side}) => played(game.firstScore?.[0],side)),
       firstGoal:stats(game => game.firstGoal?.[0]),
       teamShot:count(rows,({game,side}) => game.teamShots[side]),
@@ -94,12 +120,39 @@
   const sidePair = cells => `<div class="nba-team-pair">${cells.map(cell => `<div>${cell}</div>`).join('')}</div>`;
   const section = (title,body,extra = '') => `<section class="nba-section nba-data-section${extra}"><h2>${title}</h2>${body}</section>`;
 
-  function openHtml(teams, names, archive, game, playerLabel) {
+  function openHtml(teams, names, archive, game, playerLabel, simulatedInjury) {
     const stats = teams.map((rows,i) => openStats(rows,archive,game.pregame?.lineup?.teams?.[i],
-      game.pregame?.sides?.[i]?.injuries?.value ?? []));
+      game.pregame?.sides?.[i]?.injuries?.value ?? [],playerLabel,simulatedInjury));
     const player = (id, missingLabel) => escape(playerLabel(id) ?? missingLabel ?? `球員編號 ${id}`);
-    const row = (label,hint,format) => `<div class="nba-metric"><h3>${label}</h3><p>${hint}</p>${sidePair(stats.map(format))}</div>`;
+    const row = (label,hint,format,extra = '') => `<div class="nba-metric"><h3>${label}</h3><p>${hint}</p>${sidePair(stats.map(format))}${extra}</div>`;
     const metric = (key,label,hint) => row(label,hint,data => rate(data[key]));
+    const jumperName = ({id,name}, fallback = '中鋒') => player(id,
+      /\p{Script=Han}/u.test(name ?? '') && !/[a-z]/i.test(name) ? name : id ? undefined : fallback);
+    const sample = ({x,y}) => {
+      if (y >= minimum) return `本季跳 ${y} 場，拿到 ${x} 次開場球權`;
+      return y ? `本季跳球紀錄很少（${y} 場）` : '本季沒有可核對的跳球紀錄';
+    };
+    const jumperRate = record => record.y >= minimum ? rate(record) :
+      `<strong>累積中</strong> <span class="nba-sample">${record.y} 場</span>`;
+    const alerts = stats.map(({primary,backup,reason,otherCenter},i) => {
+      if (!reason && !otherCenter) return '';
+      const noBackup = '本季沒有其他人跳過球';
+      const details = [];
+      if (reason) {
+        const next = backup ? `次常跳球的是${jumperName(backup)}` : noBackup;
+        const record = backup && backup.id !== otherCenter?.id ? '，' + sample(backup.rate) : '';
+        details.push(`主跳${jumperName(primary)}${reason}，${next}${record}`);
+      } else {
+        details.push(`本季主跳是${jumperName(primary)}`);
+      }
+      if (otherCenter) {
+        const name = jumperName(otherCenter,'');
+        const center = name ? `確認先發中鋒（${name}）` : '確認先發中鋒';
+        details.push(`本場較可能由${center}跳球，${sample(otherCenter.rate)}`);
+        if (!reason && !backup) details.push(noBackup);
+      }
+      return `<p class="nba-jumper-alert"><b>${names[i]}</b><span>${details.join('。')}。</span></p>`;
+    }).join('');
     const leaders = ({rows,known,missing}) => {
       const names = rows.length ? rows.map(([id,n]) => `<li>${player(id)} <b>${n} 次</b></li>`).join('') :
         '<li>沒有球員拿到</li>';
@@ -107,8 +160,8 @@
     };
     const jump = metric('tip','球隊開場跳球勝率','比賽開始時，第一次跳球取得球權的比例。') +
       row('球員開場跳球勝率','採該球員本季替這隊跳球的紀錄。',({jumper}) => jumper
-        ? `<small class="nba-jumper-label">${jumper.label}</small><b class="nba-jumper-name">${jumper.id ? player(jumper.id) : '中鋒'}</b>${rate(jumper.rate)}`
-        : '<strong>累積中</strong> <span class="nba-sample">0/0</span>') +
+        ? `<small class="nba-jumper-label">${jumper.label}</small><b class="nba-jumper-name">${jumperName(jumper)}</b>${jumperRate(jumper.rate)}`
+        : jumperRate(noJumps),alerts) +
       metric('afterTip','跳球取得球權後首分率','只看取得開場球權的場次，接著由同隊先得分的比例。');
     const first = metric('first','全場首分率','全場第一次得分來自這隊的比例，包含罰球。') +
       metric('firstGoal','全場第一個運動戰進球率','全場第一個投進的兩分球或三分球來自這隊的比例。') +
@@ -214,13 +267,13 @@
     return section('各隊近 5 場',`<p>只列例行賽完賽。比分以本隊在前，單雙看兩隊全場合計。</p><div class="nba-recent-teams">${cards.join('')}</div>`);
   }
 
-  function content(game,archive,catalog,playerNames,names,{line = '',trailing = ''} = {}) {
+  function content(game,archive,catalog,playerNames,names,{line = '',trailing = '',simulatedInjury} = {}) {
     const teams = archive?.schema === 1 && archive.games ? [game.away.key,game.home.key].map(key => teamGames(archive,key)) : [];
     if (!teams.some(rows => rows.length)) return {periods:line+trailing};
     const label = id => playerNames?.[id];
     return {
       recent:recentHtml(teams,names,catalog),
-      open:openHtml(teams,names,archive,game,label),
+      open:openHtml(teams,names,archive,game,label,simulatedInjury),
       periods:parityHtml(teams,names,line) + segmentHtml(teams,names) + leadHtml(teams,names) + trailing,
     };
   }
