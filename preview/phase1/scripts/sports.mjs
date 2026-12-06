@@ -163,6 +163,17 @@ export function espnGames(json, league) {
 export const eligibleFootballStage = (event, league) => !league.europe ||
   !/qualif|prelim/i.test([event.season?.slug,event.competitions?.[0]?.altGameNote].join(' '));
 
+function leaguePhaseStandings(rows, league) {
+  const count = league.teams;
+  if (rows.length !== count || new Set(rows.map(row => row.team.id)).size !== count ||
+      new Set(rows.map(row => row.rank)).size !== count ||
+      rows.some(row => row.team.unmapped || !Number.isInteger(row.rank) || row.rank < 1 || row.rank > count) ||
+      !rows.some(row => Number.isInteger(row.played) && Number.isInteger(row.points))) {
+    throw new Error('找不到完整聯賽階段積分榜');
+  }
+  return rows;
+}
+
 export function espnStandings(json, league) {
   const collect = (node, conference) => {
     const group = /eastern|\beast\b/i.test(node.name) ? 'east' : /western|\bwest\b/i.test(node.name) ? 'west' : conference;
@@ -196,10 +207,12 @@ export function espnStandings(json, league) {
       rank:number(values.rank) ?? position, played:number(values.gamesPlayed), draws:number(values.ties),
       goalsFor:number(values.pointsFor), goalsAgainst:number(values.pointsAgainst),
       difference:number(values.pointDifferential), points:number(values.points) };
-  }).filter(row => league.sport === 'football' ? row.points !== null : row.wins !== null && row.losses !== null);
-  if (!rows.length || league.teams && (rows.length !== league.teams ||
-      new Set(rows.map(row => row.team.id)).size !== league.teams)) throw new Error('找不到完整戰績或積分');
-  return rows;
+  });
+  if (league.europe) return leaguePhaseStandings(rows,league);
+  const complete = rows.filter(row => league.sport === 'football' ? row.points !== null : row.wins !== null && row.losses !== null);
+  if (!complete.length || league.teams && (complete.length !== league.teams ||
+      new Set(complete.map(row => row.team.id)).size !== league.teams)) throw new Error('找不到完整戰績或積分');
+  return complete;
 }
 
 function officialLineup(starters, formations, includeFormations) {
@@ -264,12 +277,13 @@ export function fotmobGames(page, league) {
 export function fotmobStandings(page, league) {
   const rows = page.table?.[0]?.data?.table?.all;
   if (!rows?.length || league?.teams && rows.length !== league.teams) throw new Error('找不到完整積分榜');
-  return rows.map(row => {
+  const standings = rows.map(row => {
     const [goalsFor,goalsAgainst] = String(row.scoresStr ?? '').split('-').map(value => number(value.trim()));
     return { team:footballTeam(footballXgLeagues[league?.id]?.fotmob.teams[row.id],row.name), rank:number(row.idx), played:number(row.played),
       wins:number(row.wins), draws:number(row.draws), losses:number(row.losses),
       goalsFor:goalsFor ?? null, goalsAgainst:goalsAgainst ?? null, difference:number(row.goalConDiff), points:number(row.pts) };
   });
+  return league?.europe ? leaguePhaseStandings(standings,league) : standings;
 }
 
 export function fotmobSummary(page, game, kind, { includeFormations = false } = {}) {

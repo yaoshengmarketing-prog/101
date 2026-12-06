@@ -430,6 +430,24 @@ dialog::backdrop{background:#0008}
 .stand-grid .table-wrap{max-height:min(70vh,720px);overflow:auto}
 .stand-grid .tbl thead th{position:sticky;top:0;z-index:2;background:var(--surface)}
 .stand-cutoff td{border-top:2px solid var(--brand);font-size:12px;font-weight:600}
+.stand-link{display:inline-flex;align-items:center;text-decoration:none}
+.stand-grid.stand-single{grid-template-columns:minmax(0,1fr)}
+.stand-europe .stand-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-block:10px}
+.stand-info ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.stand-info li{background:color-mix(in srgb,var(--stand-zone) 14%,var(--surface));border-inline-start:4px solid var(--stand-zone);border-radius:4px;padding:3px 7px;font-size:13px}
+.stand-info time{color:var(--muted);font-size:13px;white-space:nowrap}
+.stand-zone-direct{--stand-zone:#167872}
+.stand-zone-playoff{--stand-zone:#865d19}
+.stand-zone-out{--stand-zone:#755889}
+[data-theme=dark] .stand-zone-direct{--stand-zone:#5bbeb3}
+[data-theme=dark] .stand-zone-playoff{--stand-zone:#d8b46d}
+[data-theme=dark] .stand-zone-out{--stand-zone:#b69ad0}
+.stand-grid .stand-europe tbody tr{--stand-row-bg:color-mix(in srgb,var(--stand-zone) 9%,var(--surface))}
+.stand-grid .stand-europe tbody .stand-zone-heading{--stand-row-bg:color-mix(in srgb,var(--stand-zone) 19%,var(--surface))}
+.stand-europe .tbl tbody tr>:first-child{box-shadow:inset 4px 0 var(--stand-zone);padding-inline-start:10px}
+.stand-europe .tbl .stand-zone-heading th{color:var(--ink);font-size:13px;font-weight:700}
+.stand-europe .tbl [scope=row] small{display:block;color:var(--muted);font-weight:400}
+.stand-europe .table-wrap:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @media (max-width:599px){
   .stand-grid .tbl{--stand-rank-width:42px}
   .stand-grid .tbl thead th{z-index:3}
@@ -438,6 +456,9 @@ dialog::backdrop{background:#0008}
   .stand-grid .tbl tr:not(.stand-cutoff) > :is(th,td):first-child{width:var(--stand-rank-width);min-width:var(--stand-rank-width)}
   .stand-grid .tbl tr:not(.stand-cutoff) > :is(th,td):nth-child(2){inset-inline-start:var(--stand-rank-width);box-shadow:1px 0 var(--line-soft)}
   .stand-cutoff span{position:sticky;inset-inline-start:4px}
+  .stand-grid .stand-europe .tbl{--stand-rank-width:46px}
+  .stand-grid .stand-europe .tbl .stand-zone-heading th{position:static}
+  .stand-zone-heading span{position:sticky;inset-inline-start:10px}
 }
 .sources{margin-top:18px}
 .sources h3{margin:0 0 4px;font-size:15px;color:var(--muted)}
