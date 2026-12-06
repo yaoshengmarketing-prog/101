@@ -5,6 +5,7 @@
   const preview = location.hostname === 'htmlpreview.github.io' && /^\?https:\/\/github\.com\/[^/]+\/[^/]+\/blob\//.test(location.search);
   const base = preview ? location.search.slice(1).replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/') : location.href;
   const feed = new URL(document.currentScript?.dataset.feed ?? document.querySelector('meta[name="phase1-feed"]')?.content ?? './data/today.json', base);
+  const appSource = document.currentScript?.src;
   const params = new URLSearchParams(location.search);
   const get = id => document.getElementById(id);
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -22,6 +23,8 @@
   let update;
   let coverRates = {};
   let pageGameId = params.get('game');
+  let nbaSeasonData;
+  let nbaTabsLoading;
   let nbaNoticeTimer;
   const detailPreferences = new Map();
   const state = { day:'today', sport:'all', liveOnly:false, view:'list' };   // view：list 賽程比分、board 我的看板、standings 積分榜
@@ -151,6 +154,28 @@
       const snapshot = await loadFeedFile(`cover-rates/${sport}.json`,globalThis.AbortSignal?.timeout(5000));
       if (snapshot?.schema === 1 && snapshot[key]) coverRates[sport] = snapshot;
     }));
+  }
+
+  async function loadNbaTabs(game) {
+    if (!globalThis.Phase1NbaTabs && appSource) {
+      nbaTabsLoading ??= new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = new URL('nba-tabs.js',appSource);
+        script.onload = script.onerror = () => { script.remove(); resolve(); };
+        document.head.append(script);
+      });
+      await nbaTabsLoading;
+    }
+    if (feed.protocol === 'file:' || !globalThis.Phase1NbaTabs) return;
+    const season = globalThis.Phase1NbaTabs.seasonOf(game.start);
+    const signal = globalThis.AbortSignal?.timeout(5000);
+    const [archive,teams,players] = await Promise.all([
+      loadFeedFile(`nba-tipoff/${season}.json`,signal),
+      nbaSeasonData?.teams ?? loadFeedFile('team-names.json',signal).then(value => value?.nba),
+      nbaSeasonData?.players ?? loadFeedFile('nba-tipoff/player-names.json',signal),
+    ]);
+    const prior = nbaSeasonData?.season === season ? nbaSeasonData.archive : null;
+    nbaSeasonData = {season,archive:archive ?? prior,teams,players};
   }
 
   // 即時比分（訪客瀏覽器直接向 ESPN 取得）只覆蓋比分、狀態與比賽進度，隊名等其他欄位維持靜態資料。
@@ -360,14 +385,18 @@
       if (stats.length) parts.push(`<p class="stats">${stats.join('')}</p>`);
     }
     if (league.sport !== 'nba') return parts.join('') + footballPregame(game,league.id,key);
+    return nbaInjuriesHtml(game,key) + nbaPregameRates(game,key);
+  }
+
+  function nbaInjuriesHtml(game,key) {
+    const parts = [];
     for (const [i,side] of ['away','home'].entries()) {
       const list = game.pregame?.sides?.[i]?.injuries?.value;
       if (!Array.isArray(list)) continue;
       const text = list.length ? list.map(row => esc(row.name) + (row.status ? '（' + esc(row.status) + '）' : '')).join('、') : '無列名傷兵';
       parts.push(`<p><b>${i ? '主' : '客'}・${teamLabel(game[side])}</b><br>${text}</p>`);
     }
-    return (parts.length ? `<details class="more" ${disclosure('more/' + key)}><summary>傷兵名單</summary>${parts.join('')}</details>` : '') +
-      nbaPregameRates(game,key);
+    return parts.length ? `<details class="more" ${disclosure('more/' + key)}><summary>傷兵名單</summary>${parts.join('')}</details>` : '';
   }
 
   const nbaTeams = ['away','home'];
@@ -650,14 +679,31 @@
     const names = [shownName(game.away),shownName(game.home)];
     const body = ['live','final'].includes(game.status);
     const nba = league.sport === 'nba';
-    const p = detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], middle:body ? undefined : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''],
-      badges:nba && !full ? [0,1].map(i => restBadge(game,i)) : undefined, records:[0,1].map(i => esc(recordText(game,league,i))),
-      disclosure:disclosure('stats/' + key,false), eventsDisclosure:disclosure('events/' + key,false) });
     const more = extras(game);
+    const playName = full && model.play?.athleteId ? nbaSeasonData?.players?.[model.play.athleteId] : null;
+    const p = detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], middle:body ? undefined : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''],
+      localized:nba && full, playName, badges:nba && !full ? [0,1].map(i => restBadge(game,i)) : undefined, records:[0,1].map(i => esc(recordText(game,league,i))),
+      disclosure:disclosure('stats/' + key,false), eventsDisclosure:disclosure('events/' + key,false) });
+    if (full && globalThis.Phase1NbaTabs) {
+      const tabs = globalThis.Phase1NbaTabs;
+      const lineup = hasPendingTeam(game) ? '' :
+        (game.pregame?.lineup?.teams?.some(Boolean) ? nbaLineupHtml(game) : '') +
+        nbaRestHtml(game) + nbaInjuriesHtml(game,key);
+      const current = body ? p.play + p.table + p.stats : '';
+      const archive = nbaSeasonData?.season === tabs.seasonOf(game.start) && !hasPendingTeam(game) ? nbaSeasonData.archive : null;
+      const panels = tabs.content(game,archive,nbaSeasonData?.teams ?? {},nbaSeasonData?.players,names,{
+        line:lineHtml(game),trailing:(game.status === 'final' ? current : '') + nbaPregameRates(game,key),
+      });
+      return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
+        ${p.lead}${p.board}
+        ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}
+        ${tabs.layout({...panels,lineup:nbaChangesHtml(game) + lineup,live:game.status === 'live' ? current : ''},location.hash)}
+      </div>`;
+    }
     return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
       ${nba ? nbaChangesHtml(game) : ''}${p.lead}${p.board}${p.play}${nba ? lineHtml(game) : ''}${body ? p.table : ''}
       ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}
-      ${nba ? nbaLineupHtml(game) : ''}${full ? nbaRestHtml(game) : nba && game.rest ? `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}">查看休息與賽程</a>` : ''}
+      ${nba ? nbaLineupHtml(game) : ''}${full ? nbaRestHtml(game) : nba && !hasPendingTeam(game) ? `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}">${game.rest ? '查看休息與賽程' : '查看單場資料'}</a>` : ''}
       ${p.stats}${p.events}${gameDetails(game,league)}
     </div>`;
   }
@@ -681,9 +727,15 @@
       return;
     }
     const {game,league} = found;
+    const focused = root.querySelector('.nba-tab-list')?.contains(document.activeElement);
+    const scrollLeft = root.querySelector('.nba-tab-list')?.scrollLeft ?? 0;
     root.innerHTML = `<article class="nba-game-page">${back}
       <header><p>${esc(when(game))}・${esc(leagueLabel(league))}</p><h1>${shownName(game.away)} 對 ${shownName(game.home)}</h1></header>
       ${gameBody(game,league,true)}</article>`;
+    const list = root.querySelector('.nba-tab-list');
+    if (list) list.scrollLeft = scrollLeft;
+    globalThis.Phase1NbaTabs?.bind(root);
+    if (focused) list?.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
   }
 
   function standingsTable(league) {
@@ -926,6 +978,9 @@
     prunePicks();
     renderHome();
     desktop.addEventListener('change',() => { if (state.view !== 'standings') renderView(); });
+    window.addEventListener('hashchange',() => {
+      if (pageGameId) globalThis.Phase1NbaTabs?.select(get('main'),location.hash);
+    });
     document.addEventListener('toggle', event => {
       const node = event.target;
       if (node?.dataset?.disclosure) detailPreferences.set(node.dataset.disclosure,node.open);
@@ -966,6 +1021,7 @@
           pageGameId = null;
           const url = new URL(location.href);
           url.searchParams.delete('game');
+          if (/^#tab-/.test(url.hash)) url.hash = '';
           history.replaceState(null,'',url);
         }
         document.querySelector('details.settings')?.removeAttribute('open');
@@ -1197,7 +1253,7 @@
 
   // 目前看得到、且展開了「數據」的那一場。
   function loadVisibleDetails(options) {
-    if (pageGameId && document.querySelector('.nba-game-page .gd-stats[open]')) { loadDetail(pageGameId,options); return; }
+    if (pageGameId && document.querySelector('.nba-game-page .gd-stats[open]:not([hidden] .gd-stats)')) { loadDetail(pageGameId,options); return; }
     if (peekId === null || get('peek')?.hidden) return;
     if (get('peek')?.querySelector('.gd-stats:not(.gd-timeline)[open]')) loadDetail(peekId,options);
   }
@@ -1287,6 +1343,8 @@
     ]);
     data = snapshot;
     if (get('daily-card') === null && picks.size) prunePicks();
+    const selected = pageGameId && findGame(pageGameId);
+    if (selected?.league.sport === 'nba' && !get('daily-card')) await loadNbaTabs(selected.game);
     if (status?.date === data.date) update = status;
     else if (update?.date !== data.date) update = null;
     if (get('daily-card')) renderExport(root);

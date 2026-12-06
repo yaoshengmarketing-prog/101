@@ -78,6 +78,16 @@ function five(names) {
   return list.length === 5 && new Set(list.map(nbaPlayerKey)).size === 5 ? list : null;
 }
 
+// 只在上游先發位置能唯一辨識時標出中鋒，沿用原有名單欄位。
+function withCenter(players, confirmed, positions, ids = []) {
+  const exact = players.filter((_,i) => /^(?:c|center)$/i.test(positions[i] ?? ''));
+  const hybrid = players.filter((_,i) => /^(?:[fg][-\/]c|c[-\/][fg])$/i.test(positions[i] ?? ''));
+  const centers = exact.length ? exact : hybrid;
+  const [center] = centers.length === 1 ? centers : [];
+  const centerId = ids[players.indexOf(center)];
+  return {players,confirmed,...(center ? {center} : {}),...(/^\d+$/.test(centerId ?? '') ? {centerId} : {})};
+}
+
 export function officialNbaStarters(payload, game) {
   if (!Array.isArray(payload?.games)) throw new Error('找不到 NBA 每日先發列表');
   const matches = payload.games.filter(row => sides.every(side =>
@@ -87,7 +97,7 @@ export function officialNbaStarters(payload, game) {
     const players = matches[0][side + 'Team']?.players?.filter(row => row.position && row.rosterStatus === 'Active');
     const playersFive = players && five(players.map(player => player.playerName));
     if (!playersFive) return null;
-    return { players:playersFive, confirmed:players.every(player => player.lineupStatus === 'Confirmed') };
+    return withCenter(playersFive,players.every(player => player.lineupStatus === 'Confirmed'),players.map(row => row.position));
   });
 }
 
@@ -96,9 +106,11 @@ export function espnNbaStarters(payload, game) {
   if (payload.header.competitions?.[0]?.status?.type?.state !== 'pre') return null;
   return sides.map(side => {
     const team = payload.boxscore?.players?.find(row => nbaTeamKey(row.team?.abbreviation) === game[side].key);
-    const players = five((team?.statistics ?? []).flatMap(group => (group.athletes ?? [])
-      .filter(player => player.starter === true && !player.didNotPlay).map(player => player.athlete?.displayName)));
-    return players ? {players,confirmed:false} : null;
+    const starters = (team?.statistics ?? []).flatMap(group => (group.athletes ?? [])
+      .filter(player => player.starter === true && !player.didNotPlay));
+    const players = five(starters.map(row => row.athlete?.displayName));
+    return players ? withCenter(players,false,starters.map(row => row.athlete?.position?.abbreviation ?? row.position?.abbreviation),
+      starters.map(row => row.athlete?.id)) : null;
   });
 }
 
@@ -107,10 +119,10 @@ export function nbaLineup(previous, official, espn) {
     const prior = previous?.teams?.[i];
     const source = official?.data?.[i] ? official : espn?.data?.[i] ? espn : null;
     if (!source || prior?.confirmed && !source.data[i].confirmed) return prior ?? null;
-    const { players,confirmed } = source.data[i];
+    const { players,confirmed,center,centerId } = source.data[i];
     if (prior?.confirmed === confirmed && prior.provenance.source === source.provenance.source &&
-        players.every(name => prior.players.includes(name))) return prior;
-    return {players,confirmed,provenance:source.provenance,capturedAt:source.provenance.updatedAt};
+        prior.center === center && prior.centerId === centerId && players.every(name => prior.players.includes(name))) return prior;
+    return {players,confirmed,...(center ? {center} : {}),...(centerId ? {centerId} : {}),provenance:source.provenance,capturedAt:source.provenance.updatedAt};
   });
   return rows.some(Boolean) ? {teams:rows} : null;
 }

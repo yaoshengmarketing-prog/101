@@ -18,6 +18,7 @@ import { verifyNflHistory } from './nfl-odds.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
+import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -200,6 +201,7 @@ function recoverPregame(game, saved) {
 
 async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, oddsData, dailyGames, nbaHistory, nbaLineupSources) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
+  const tipoffEvents = [];
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
   const fot = (item, parse) => request(league.id + '.' + item, 'FotMob', league.backup, fotmobPage, parse, fotmobBrowser);
@@ -208,6 +210,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const schedules = Promise.all(dates.map(async value => {
     const primary = await espn('schedule.' + value,scoreboard(league,value),payload => {
       const games = espnGames(payload,league);
+      if (nba) tipoffEvents.push(...tipoffCandidates(payload));
       const markets = new Map(payload.events.map(event => [String(event.id),event.competitions?.[0]?.odds]));
       return games.map(game => hasPendingTeam(game) ? game : { ...game, espnOdds:espnMarket(markets.get(game.id)) });
     });
@@ -240,7 +243,9 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const monthly = await Promise.all(months.map(month => espn('season-schedule.' + month,
       `${espnSite}/${league.api}/scoreboard?dates=${month.replace('-','')}&limit=500`,payload => {
         if (payload?.events?.length >= 500) throw new Error('NBA 月賽程超過回傳上限');
-        return espnGames(payload,league);
+        const games = espnGames(payload,league);
+        tipoffEvents.push(...tipoffCandidates(payload));
+        return games;
       })));
     const gap = monthly.findLastIndex(row => row.data === null);
     // 當月失敗時使用已封存的賽果及每日成功取得的賽程，避免跨過缺日推算連續場次。
@@ -419,7 +424,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     .map(({provenance}) => [provenance.source,provenance])).values()];
   return { id:league.id, name:league.name, sport:league.sport, games, next,
     schedule:{ status:knownSchedule ? 'ok' : scheduleSources.length ? 'partial' : 'missing', sources:scheduleSources },
-    standings:table };
+    standings:table, tipoffEvents };
 }
 
 async function collectLottery(id, date, now, request, previous) {
@@ -544,6 +549,10 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
       footballXg,missingPlayerNames,oddsData,priorDaily?.leagues.find(row => row.id === league.id)?.games,nbaHistory,nbaLineupSources))),
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
   ]);
+  const nbaTipoff = await updateNbaTipoff({dataDir, stamp,
+    candidates:sports.find(league => league.id === 'nba').tipoffEvents,
+    fetchGame:async event => (await request('nba.tipoff.' + event.id,'ESPN',nbaSummaryUrl(event.id),json,
+      payload => parseNbaTipoff(payload,event))).data});
   const pregame = Object.fromEntries(sports.map(league => {
     const prior = (saved[league.id] ?? []).filter(row => day(row.start) >= date);
     const current = league.games.filter(game => !hasPendingTeam(game))
@@ -558,7 +567,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const previousNba = new Map(nbaGames.map(game => [game.id,recoverPregame(game,saved.nba ?? [])]));
   const changes = nbaChanges(nbaGames,previousNba,prior?.nbaChanges,stamp);
   const today = withoutTimes({ schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei',
-    leagues:sports.map(({schedule,...league}) => league), lottery, pregame, ...(changes.length ? {nbaChanges:changes} : {}) });
+    leagues:sports.map(({schedule,tipoffEvents,...league}) => league), lottery, pregame, ...(changes.length ? {nbaChanges:changes} : {}) });
   validate(today,report);
   if (sports.some(league => league.sport === 'football' && league.games.some(game => !game.pregame.locked))) {
     const names = [...missingPlayerNames.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
@@ -621,7 +630,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     await atomic(files.report,jsonText(reportContent(report)));
   }
   await atomic(files.status,JSON.stringify(status) + '\n');
-  return { today,report,changed };
+  return { today,report,changed,nbaTipoff };
 }
 
 async function listFiles(dir) {
@@ -637,7 +646,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history','cover-rates']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history','cover-rates','nba-tipoff']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
@@ -706,6 +715,9 @@ export async function verify(dataDir = directory) {
       throw new Error('盤口歷史格式無效或賽事重複：' + file);
     }
   }
+  for (const file of await listFiles(join(dataDir,'nba-tipoff'))) {
+    if (/^\d{4}\.json$/.test(file)) verifyTipoff(await read(join(dataDir,'nba-tipoff',file)),Number(file.slice(0,4)));
+  }
   return today;
 }
 
@@ -720,7 +732,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     // NBA 先發預設只開 ESPN（站上比分、傷兵本來就用同一個公開來源，開賽前 90 分鐘內才查）。
     // NBA 官方先發資料的再發布條款未確認，維持關閉；需要時用 PHASE1_NBA_LINEUP_SOURCES 指定（空字串為全關）。
     const nbaLineupSources = new Set((process.env.PHASE1_NBA_LINEUP_SOURCES ?? 'espn').split(',').map(source => source.trim()));
-    const { today,report,changed } = await build({dataDir,nbaLineupSources});
+    const { today,report,changed,nbaTipoff } = await build({dataDir,nbaLineupSources});
+    if (nbaTipoff.requested) console.log(`NBA 開局摘要 ${nbaTipoff.requested} 場 · 新增 ${nbaTipoff.added} 場 · 待補 ${nbaTipoff.failed.length} 場`);
     console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
   }
 }
