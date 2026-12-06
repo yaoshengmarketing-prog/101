@@ -9,7 +9,7 @@ import { leagues, day, easternDay, shift, espnSite, espnStats, scoreboard, refer
   officialInjuries, officialTeamReport, officialReportUrls, pdfToText as defaultPdfToText, byInjuryName,
   fotmobPage, fotmobGames, fotmobStandings, fotmobSummary, nflScoreboardDates, nflSummary, nflTeamSchedule, nflRest,
   nflStandings365, nflStandings365Url, nflScores365Url, nflGame365Url, nflFinal365, nflScoreCheck,
-  keepsNflScoreVerification } from './sports.mjs';
+  keepsNflScoreVerification, pregameLocked } from './sports.mjs';
 import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanResults, hkjcResults,
   californiaResults, reconcile } from './lottery.mjs';
 import { datePreviews, enrichEurope, europeSeasonSchedule } from './europe-preview.mjs';
@@ -193,7 +193,7 @@ function combine(results) {
 }
 
 export function freezePregame(game, previous, incoming, pastKickoff = false) {
-  if (previous?.locked || game.status !== 'scheduled' || pastKickoff) return {
+  if (pregameLocked(game,previous,pastKickoff)) return {
     ...(previous || { lineup:null, sides:null }), locked:true
   };
   let lineup = incoming.lineup || previous?.lineup || null;

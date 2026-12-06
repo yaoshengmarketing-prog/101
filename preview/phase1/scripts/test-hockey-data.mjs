@@ -7,6 +7,7 @@ import { day } from './sports.mjs';
 import { hockeyLotteryIndex, hockeyLotteryMarket } from './hockey-lottery.mjs';
 import capture from './fixtures/hockey-lottery-capture.sample.json' with {type:'json'};
 import raw from './fixtures/hockey-lottery-raw.sample.json' with {type:'json'};
+import captureDetails from './fixtures/hockey-lottery-detail-v3.sample.json' with {type:'json'};
 import goalieFixture from './fixtures/hockey-goalies.sample.json' with {type:'json'};
 
 const final = {status:'final',score:[4,3],hockey:{score:{regulation:[3,3],periods:[[1,0],[1,3],[1,0]]}}};
@@ -112,6 +113,31 @@ const dates = capture.days.map(row => row.date);
 const now = Date.parse(capture.capturedAt);
 const sharks = {start:'2026-12-07T04:00:00+08:00',teams:['SJS','PIT'],status:'scheduled'};
 const market = (index,game = sharks) => hockeyLotteryMarket(index,game,'nhl',teamKey);
+
+test('隊伍與第1節只採已匯入的明確大小線，沒有同場線位就留空', () => {
+  const imported = structuredClone(capture);
+  imported.details = structuredClone(captureDetails.details);
+  imported.details['3512611.1'].payload.data.markets.push(
+    {idfomarket:'測試1',name:'[客隊]大小 2.5',externalreference:'測試/total=2.5',ismainline:true},
+    {idfomarket:'測試2',name:'主隊大小3.5',externalreference:'測試',ismainline:true},
+    {idfomarket:'測試3',name:'第1節[總分]大小',externalreference:'測試/total=1.5',ismainline:true},
+    {idfomarket:'測試4',name:'[主隊]大小 2.5',externalreference:'測試/total=2.5',ismainline:false},
+    {idfomarket:'測試5',name:'第2節大小',externalreference:'測試/total=1.5',ismainline:true},
+  );
+  const lookup = value => market(hockeyLotteryIndex({capture:value,dates,now})).markets;
+  const loaded = lookup(imported);
+  assert.equal(loaded.awayTotal.line,2.5);
+  assert.equal(loaded.homeTotal.line,3.5);
+  assert.equal(loaded.firstPeriodTotal.line,1.5);
+  const old = lookup(capture);
+  assert.equal(old.awayTotal,undefined);
+  assert.equal(old.homeTotal,undefined);
+  assert.equal(old.firstPeriodTotal,undefined);
+  imported.details['3512611.1'].payload.data.markets.push(
+    {idfomarket:'測試6',name:'客隊大小1.5',externalreference:'測試/total=1.5',ismainline:true},
+  );
+  assert.equal(lookup(imported).awayTotal,undefined);
+});
 
 test('真實 schema 2 capture 與 #178 raw 對到同一張正規票，排除其他冰球聯賽', () => {
   const fromCapture = hockeyLotteryIndex({capture,dates,now});
