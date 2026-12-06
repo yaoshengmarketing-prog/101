@@ -415,6 +415,63 @@
       <h3>國際</h3>${international}<p class="cover-reference"><b>運彩（參考）</b>${taiwan}</p></details>`;
   }
 
+  function nflMarketData(game,names) {
+    const history = names.map((_,i) => game.pregame?.sides?.[i]?.markets);
+    if (!history.some(Array.isArray)) return '';
+    const rows = history.map(value => value ?? []);
+    const limits = code => {
+      const lines = game.odds?.taiwan?.markets?.filter(row => String(row.code) === code && Number.isFinite(row.line)) ?? [];
+      return lines.length === 1 ? lines[0].line : null;
+    };
+    const sum = pair => pair[0] + pair[1];
+    const sample = ['樣本（場）',...rows.map(team => team.length)];
+    const metric = (label,read) => [label,...rows.map((team,i) => team.length >= 5 ? read(team,i) : '累積中')];
+    const tally = (scores,test) => scores.filter(test).length;
+    const compare = (scores,line) => [n => n > line,n => n === line,n => n < line]
+      .map(test => tally(scores,test)).join('／');
+    const group = (title,values) => `<section><h3>${title}</h3><table class="nba-data-table">
+      <thead><tr><th scope="col">歷史紀錄</th>${names.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead>
+      <tbody>${values.map(([label,...cells]) => `<tr><th scope="row">${label}</th>${cells.map(value => `<td>${esc(value)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></section>`;
+    const avg = values => (values.reduce((total,n) => total + n,0) / values.length).toFixed(1);
+    const period = (title,key,code) => {
+      const line = limits(code);
+      const score = row => sum(row[key]);
+      const margin = row => row[key][0] - row[key][1];
+      const parity = key === 'half' ? [metric('總分單／雙（場）',team => {
+        const odd = tally(team,row => score(row) % 2 !== 0);
+        return odd + '／' + (team.length - odd);
+      })] : [];
+      const spread = key === 'half' ? limits('66') : null;
+      const spreadRows = spread !== null ? [
+        ['本場讓分',...names.map((_,i) => {
+          const value = i ? spread : -spread;
+          return (value > 0 ? '+' : '') + value + ' 分';
+        })],
+        metric('調整後領先／持平／落後（場）',(team,i) => compare(team.map(margin),i ? -spread : spread)),
+      ] : [];
+      return group(title,[
+        sample,metric('平均總分',team => avg(team.map(score))),
+        ...(line === null ? [] : [
+          ['本場大小門檻',line + ' 分',line + ' 分'],
+          metric('高於／等於／低於（場）',team => compare(team.map(score),line)),
+        ]),
+        metric('勝／和／負（場）',team => compare(team.map(margin),0)),
+        metric('平均分差（本隊減對手）',team => avg(team.map(margin))),...spreadRows,...parity,
+      ]);
+    };
+    const teamLines = ['228','227'].map(limits);
+    return `<div class="nfl-market-data"><p>截至開球前的近 8 週例行賽。每隊滿 5 場顯示。</p>${updateStamp()}
+      ${period('上半場不讓分、讓分、大小與單雙','half','68')}
+      ${period('第1節不讓分與大小','first','236')}
+      ${group('單隊全場大小（含延長）',[
+        sample,metric('平均得分',team => avg(team.map(row => row.points))),
+        ['本場大小門檻',...teamLines.map(line => line === null ? '尚未取得' : line + ' 分')],
+        metric('高於／等於／低於（場）',(team,i) =>
+          teamLines[i] === null ? '尚未取得' : compare(team.map(row => row.points),teamLines[i])),
+      ])}</div>`;
+  }
+
   function nflPregame(game, names, key) {
     const recordFields = [['overall','全部'],['home','主場'],['away','客場'],['division','同分區'],['conference','同聯會']];
     const teams = [game.away,game.home];
@@ -450,7 +507,7 @@
     const weather = game.weather?.indoor ? '室內' : [game.weather?.condition,game.weather?.celsius == null ? '' : game.weather.celsius + '°C'].filter(Boolean).join(' ');
     return `<details class="more nfl-pregame" ${disclosure('nfl-pregame/' + key)}><summary>賽前分析</summary>
       ${weather ? '<p>天氣 ' + esc(weather) + '</p>' : ''}<div class="nfl-sides">${sides}</div>
-      <h3>本季過盤率</h3>${rateTable}</details>`;
+      ${nflMarketData(game,names)}<h3>本季過盤率</h3>${rateTable}</details>`;
   }
 
   function gameDetails(game, league) {
