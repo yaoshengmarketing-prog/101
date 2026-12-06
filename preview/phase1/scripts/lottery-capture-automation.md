@@ -66,47 +66,60 @@ node preview/phase1/scripts/fetch-lottery-lines.mjs --input <capture.json> --com
 - **冰球頁**從 `lottery-raw` 按台北開賽日與主客配對 NHL。即使只有單場詳情，也可以離線匯入。12 月 6 日的 v3 詳情檔可配對 12 月 7 日 04:00 的聖荷西鯊魚客場對匹茲堡企鵝，編號 `4414`。
 - **NFL** 的 `UFB` 場次先寫到 `preview/phase1/data/lottery-raw/`。匯入器再離線將可用的 NFL 盤口寫入 `odds-history/nfl-<球季>.json`，由 `preview-phase1-data` 下一輪建置取用。已存在時，只接受賽前且 `lastObservedAt` 嚴格晚於 history `capturedAt` 的快照。同時刻、較舊、任一側缺有效時間的既有場次會保留。更新保留開盤及優惠券沒帶回的玩法。NFL 頁的盤口更新時間使用該場的觀測時間。
 
-## 7. 失敗處理
+## 7. 失敗處理與第二輪實錄
 
 ### 接上貼 hook 前已開的通知連線
 
-1. **貼好 hook、第一次切日期之前**，讀面板的「推送」與括號內「已接上 N 條」。若是「推送 0（已接上 0 條）」就執行下面的接線指令。下載檔的 `notification.existing === 0` 且本輪缺清單、推送為 0 時，回到同一 iframe 執行。切換後若足球或某日畫面有賽事，等 3–5 秒該球種／日期仍沒有增加，推送仍為 0，也要在補抓前檢查既有連線。
-2. 已看見「推送」至少 1 則，或該球種／日期的有效清單已由 `get` 抓到，這次可跳過接線。推送數包含非賽事清單通知，仍須逐日核對賽事內容。先完成第一步的開場檢查，再按各日期的實際缺口復查。
-3. 在 DevTools **Console 頂端執行環境**選 `www-talo-ssb-pr.sportslottery.com.tw/daily-coupons`（或該 iframe 當前的賽事路徑），避開 `top`。執行 `queryObjects(WebSocket)`。DevTools 會在 Console 顯示目前執行環境找到的實例陣列。 [Chrome DevTools 指令說明](https://developer.chrome.com/docs/devtools/console/utilities/#queryobjects)
-4. 在陣列結果上按右鍵選 **Store as global variable**（儲存為全域變數）。若 Console 顯示 `temp1`，執行下方指令。名稱若為 `temp2` 等，用實際名稱。傳入整個陣列，hook 會過濾掉非通知用途和已關閉的連線。Chrome 156 實測 `queryObjects(WebSocket)` 的 JavaScript 求值是 `undefined`，所以直接指定給變數、加 `await` 或直接傳入 `接上通知` 都不能取得它顯示的陣列。若代理無法操作右鍵選單，記為「無法附接既有連線」，繼續用正常頁面操作補抓。 [V8 查詢實作](https://chromium.googlesource.com/v8/v8/+/5f3ff431ec582b70f85ed47cf8d9c9ba8e7df1c4/src/inspector/v8-console.cc)
+1. 在 DevTools Console 頂端下拉選 **`sportsbook (daily-coupons) www-talo-ssb-pr.sportslottery.com.tw`**，避開同一清單中的兩個 `top`。凡需輸入面板按鈕名稱（例如「收合」「下載 capture.json」）或 `接上通知` 等 hook 中文方法名，一律從剪貼簿貼上（本機用 `xclip`）。手打會丟字。
+2. **貼好 hook 後、第一次切日期前**先看「推送／已接上」。若顯示「推送 0（已接上 0 條）」，在同一個 Console 執行 `queryObjects(WebSocket)`。在輸出的陣列上按右鍵選 **Store as global variable**，再貼上下方指令。用 Chrome 實際顯示的變數名稱替換 `temp1`。Chrome 的 JavaScript 求值是 `undefined`，勿對查詢賦值、加 `await` 或直接傳給 `接上通知`。傳入整個陣列後，hook 會過濾非通知用途與已關閉的連線。 [Chrome DevTools 指令說明](https://developer.chrome.com/docs/devtools/console/utilities/#queryobjects) [V8 查詢實作](https://chromium.googlesource.com/v8/v8/+/5f3ff431ec582b70f85ed47cf8d9c9ba8e7df1c4/src/inspector/v8-console.cc)
 
    ```js
    document.getElementById('lottery-capture-v4').接上通知(temp1)
    ```
 
-5. 核對 Console 回傳「已接上 N 條通知連線」。面板與下載檔的 `notification.connections` 是總數，`notification.existing` 只計手動接上的既有連線。再次傳入相同連線不會重複旁聽。仍為 0 時，確認 Console 環境與是否重載過 iframe，記錄結果。接線後用頁面正常切日期／球種，等 3–5 秒，回看之前缺的日期。
-6. v4 實錄的足球清單由推送取得，接上的是 hook 貼好後偵測到的通知連線。v5 的 `existing`、`connections`、`messages` 全為 0，檔內沒有足球清單。既有 socket 只會從接線後開始旁聽，接線前已送到頁面的資料要靠正常切換重新載入。
+3. 核對回傳的「已接上 N 條通知連線」。`notification.connections` 是總數，`notification.existing` 是手動接上的既有連線數。重複附接同一連線只會計一次。右鍵選單無法操作或核對環境後仍為 0 時，記錄結果並繼續用頁面補抓。接線後只能收到後續通知，先前的清單要靠正常切日期或球種重新載入。推送計數涵蓋其他通知，仍須核對實際賽事。
 
 | 現象 | 當輪怎麼做 |
 | --- | --- |
-| 面板沒出現，或切日期後各項計數仍全是 0 | 確認 Console 執行環境與左上角面板。iframe 重載後要在新的環境貼 hook。若必須離開目前頁面，先下載已有資料。 |
-| HTTP 403 或 `Just a moment...` | 保留成功回應，記下 `calls[].id`、路徑種類、`status` 與新版的 `request.contentIds`。若整頁被擋或正常操作仍拿不到有效賽事，保存已有檔案並停止當輪。維持登出，勿連續重載、重送請求或繞過驗證。 |
-| HTTP 200 含 `CONTENT_NOT_FOUND` | 核對 `request.contentIds`。若是 `sportTypeByDate`，它只代表該日期的球種選單查詢結果。若畫面有足球賽事，確認對應的 `eventListBySportTypeDay` 訂閱和通知，或用左側聯賽路徑補抓。 |
-| `days` 筆數少 | 看面板的「日期 球種 場數」，再用下載檔核對 `days[].payload.data` 的實際賽事。成功的 `MATCHESCOUPON` 回應和保留的完整通知可由離線匯入器補回。區分畫面無賽事、有賽事但只拿到導覽或單場、以及已取到首批但尚未翻完。 |
+| 面板沒出現，或切日期後各項計數仍是 0 | 確認 Console 執行環境與 iframe 左上角面板。iframe 重載後要在新環境貼 hook。必須離開頁面時，先下載已有資料。 |
+| 日期、球種或聯賽列點不到 | 先按面板「收合」再點。起手切換用日期列上第一個非今天的日期，也就是今天之後的下一個標籤（明天），等 3–5 秒再切回今天。 |
+| 點球種後找不到目標賽事，或聯賽列被收起 | 球種選單本身會載入聯賽清單，先等 3–5 秒看該日期、球種的場數。只有場數沒增加，或畫面有導覽但缺目標聯賽賽事時，才展開聯賽列。已展開且有目標賽事的列再點會收起。逐日確認「美國職籃」（`Main - NBA`／`60067.1`）及「國家冰球聯盟」（`Main - NHL`／`64236.1`）已打開，也必須選「美式足球」並確認「國家美式足球聯盟」（`Main - NFL`／`60055.1`）已打開。 |
+| 足球清單仍有 `_TOKEN_` | 在 **iframe 內的足球賽事列表捲到最底部**，等 3–5 秒看面板場數與分頁，重複到 `_TOKEN_` 消失或已到末頁。勿捲外層頁面。核對下載檔的 `listIncomplete` 和 `payload.data`，末頁仍有缺口時記為「部分取得」。 |
+| 畫面有足球賽事，但該日期沒有 `FBL` 場次 | 等 3–5 秒。若推送與已接上仍為 0，先複查通知接線，再切日期補抓。也可從 iframe 左側「足球 → 國家 → 聯賽」開啟優惠券。英格蘭的 Premier League 在畫面上叫「超級聯賽」。 |
+| HTTP 403 或 `Just a moment...` | 保留成功回應，記下 callId（`calls[].id`）、路徑種類、`status` 和可讀到的 `request.contentIds`。畫面仍有有效賽事就繼續。整頁被擋或正常操作仍無法取得賽事時，下載已有資料並結束本輪。維持登出，勿重送請求或繞過驗證。 |
+| HTTP 200 含 `CONTENT_NOT_FOUND` | 核對 `request.contentIds`。`sportTypeByDate` 是當日球種選單查詢。畫面有足球賽事時，確認對應的 `eventListBySportTypeDay` 訂閱與通知，或從左側聯賽路徑補抓。 |
+| `days` 筆數少，或匯入試跑顯示缺場 | 核對面板的「日期 球種 場數」及 `days[].payload.data` 的實際賽事。成功的 `MATCHESCOUPON` 回應和保留的完整通知也可供匯入。用第 8 節的 `--dry-run` 核對 `captured`、`matched` 與 `incomplete`。預設檔齡上限是從 `capturedAt` 起算的 30 分鐘，超齡時重新旁聽。 |
+
+### 第二輪實錄
+
+- 原檔 `/workspace/capture-v4-work/downloads/capture-v4-2026-12-07-004700.json`，副本 `/workspace/capture-v4-work/capture-v6-run2.json`。兩檔皆為 `schema: 3`，`capturedAt: 2026-12-06T16:42:37.395Z`，`taipeiToday: 2026-12-07`。
+- `notification.existing=1`、`connections=1`、`messages=74`，`pushes` 有 14 則。
+- 已分類的 NHL 優惠券 `Main - NHL`／`64236.1` 有 6 場（4414、4421、4425、4426、4429、4432），NBA 優惠券 `Main - NBA`／`60067.1` 有 7 場。這補上了第 3、6 節首輪紀錄中待驗證的清單。
+- 已取得台北日期 2026-12-07 至 2026-12-09 的足球賽事。12/07 仍有 `_TOKEN_` 缺口，`captured` 為 20。代理漏點「美式足球」，因此本輪無 `UFB`。
+- 有兩筆 Cloudflare 403，callId 8（`get`）與 78（`subscribe`），本輪仍取得上述清單。
 
 ## 8. 逐步清單（給瀏覽器代理逐字執行）
 
-1. 用維持登出的瀏覽器開啟 `https://www.sportslottery.com.tw/sportsbook/daily-coupons`，等公開賽事 iframe 出現。
-2. 開啟 DevTools 的 Console，在頂端執行環境下拉選 `www-talo-ssb-pr.sportslottery.com.tw/daily-coupons`，勿選 `top`。
-3. 讀取目前版本 repo 的 `preview/phase1/scripts/lottery-capture-snippet.js`。確認第一行是 `(() => {`，把整份貼入該 Console 執行。
-4. 確認 iframe 左上角出現「運彩旁聽」。**還沒切日期時**就核對「推送」和「已接上」數字。若推送為 0 且已接上 0 條，立即按第 7 節在同一 iframe 執行 `queryObjects(WebSocket)` 和「接上通知」，記下回傳的連線數。
-5. 在 iframe 日期列點一個非今天的日期，等 3–5 秒並看面板。再點回今天等 3–5 秒。若今天是唯一可選日，記下後繼續。
-6. 選「籃球」，打開「美國職籃」的賽事清單（`Main - NBA`／`60067.1`）。點實際聯賽列或展開箭頭，必要時從「籃球 → 美國 → 美國職籃」進入。等 3–5 秒後核對清單和實際賽事數，翻到末頁。只有聯賽導覽或點到一場詳情時，記為「未收到完整 NBA 清單」。
-7. 選「足球」，等 3–5 秒，捲到清單底部逐頁等候。確認面板有該日期的 `FBL` 場數。若畫面有賽事但該日期仍沒有 `FBL` 賽事，照第 7 節檢查通知，用 iframe 日期列再切一次，並試左側「足球 → 國家 → 聯賽」的公開優惠券。成功須在檔內讀到至少一筆該日 `idfosporttype: FBL` 的賽事。只有球種導覽、訂閱回應 `version`、或計數增加而沒足球賽事時記為「未取得」。有 `_TOKEN_` 又沒下一頁時記為「部分取得」。
-8. 選「冰球」，打開「國家冰球聯盟」的賽事清單（`Main - NHL`／`64236.1`／聯賽 `25801`），必要時從「冰球 → 美國 → 國家冰球聯盟」進入。等待並翻頁；用賽事列的聯賽欄核對，奧地利／德國冰球聯賽是其他賽事。單場備援可點聖荷西鯊魚對匹茲堡企鵝（`4414`／`3512611.1`）等賽事。
-9. 選「網球」並翻總表。再選「美式足球」，打開「國家美式足球聯盟」賽事清單（`Main - NFL`／`60055.1`）。等 3–5 秒並翻到末頁。其餘畫面有賽程的球種也依序切換、等待、翻頁。
-10. 依序切換下一個可見台北日期並重做第 6–9 步。每次等 3–5 秒。記下各日期、球種的畫面場數、擷取場數及分頁狀態。NBA／NHL／NFL 各自核對至實際賽事，足球逐日記成功／部分／未取得／畫面無賽事。遇到 403 照第 7 節。
-11. 按「下載 capture.json」，等本輪下載完成。檔案存在 repo 外，例如 `/workspace/capture-v4-work/downloads/capture-v4-YYYY-MM-DD-HHMMSS.json`，時間戳使用台北下載時間。核對 `schema: 3`、`capturedAt`、`days`、`details`、`calls`、`pushes`、`notification` 及分頁標記。確認走過的各日期有沒有各球種的實際賽事。
-12. 在有這版腳本及本機賽程資料的 repo 執行下方試跑。預設檔齡上限為 **30 分鐘**，從貼 hook 的 `capturedAt` 算；已知的歷史檔重現可加 `--max-age-minutes 240`。把路徑換成本輪下載檔。用 `--json` 可取得同一份摘要的機器可讀版。
+用登出的瀏覽器旁聽公開賽事，下載到 repo 外，再做離線匯入試跑。Console 只貼 v4 hook 與下方既有通知接線指令。全程不登入、不投注、不碰投注單，也不自行呼叫 `/services/*` 或 `/notification/*`、重送請求或新開通知連線。
+
+1. 開啟 `https://www.sportslottery.com.tw/sportsbook/daily-coupons`。等公開賽事 iframe 載入後，在 DevTools 的 Console 頂端下拉選單選 **`sportsbook (daily-coupons) www-talo-ssb-pr.sportslottery.com.tw`**。避開同一清單中的兩個 `top`。
+2. 從 repo 複製整份 `preview/phase1/scripts/lottery-capture-snippet.js`（第一行是 `(() => {`），貼入該 Console 執行。確認 iframe 左上角出現「運彩旁聽」。若面板未出現或 iframe 重載，重新確認執行環境再貼 hook。凡需輸入中文按鈕名稱或 hook 方法名，例如「接上通知」「收合」「下載 capture.json」，一律從剪貼簿貼上（本機用 `xclip`）。手打會丟字。
+3. **第一次切日期前**先看面板的「推送／已接上」。若顯示「推送 0（已接上 0 條）」，在同一 Console 執行 `queryObjects(WebSocket)`。在輸出的陣列上按右鍵選 **Store as global variable**，把整個陣列存成全域變數。若 Chrome 顯示 `temp1`，貼上下方指令。若顯示其他名稱，換成實際名稱。Chrome 對 `queryObjects(WebSocket)` 的求值是 `undefined`，勿賦值、加 `await` 或直接把查詢當作參數。核對回傳的已接上條數。右鍵選單無法操作或確認執行環境後仍接不上時，記下結果，繼續用頁面補抓。
+
+   ```js
+   document.getElementById('lottery-capture-v4').接上通知(temp1)
+   ```
+
+4. 每次操作 iframe 裡的日期、球種或聯賽列之前，若面板已展開，先按「收合」避免擋住點擊。要看場數時再按「展開」。在 iframe 日期列先點第一個非今天的日期（今天後的下一個標籤，也就是明天），等 3–5 秒，再點回今天等 3–5 秒。今天若是唯一可選日，直接繼續。
+5. 每個日期依序選「籃球」「足球」「冰球」「網球」「美式足球」，最後處理其他畫面有賽程的球種。從 iframe 的球種選單切換，每次等 3–5 秒，再看面板該日期、球種的場數是否增加。球種選單本身就會載入聯賽清單。只有場數沒增加，或有導覽但仍缺目標聯賽的實際賽事時，才展開該聯賽列。已展開且有目標賽事的列保持原狀，再點可能會收起。
+6. 逐日確認三個聯賽優惠券都已打開。籃球看「美國職籃」（`Main - NBA`／`60067.1`），冰球看「國家冰球聯盟」（`Main - NHL`／`64236.1`），**務必選「美式足球」**並確認「國家美式足球聯盟」（`Main - NFL`／`60055.1`）已打開。找不到聯賽列時，從 iframe 左側對應球種進「美國」再找聯賽。確認各優惠券有實際賽事。球種總表和優惠券有頁碼、「下一頁」或「顯示更多」就逐頁操作，每次等 3–5 秒。畫面顯示無賽事時記下該日與球種。
+7. 足球有賽事時，在 **iframe 內的足球賽事列表捲到最底部**，等 3–5 秒看面板場數與分頁。若仍有 `_TOKEN_`，重複到標記消失或已到末頁。勿捲外層頁面。到末頁仍有缺口就記為「部分取得」。若畫面有賽事但該日 `FBL` 場數仍為 0，推送與已接上也為 0 時先重查第 3 步，再切日期補抓。必要時從 iframe 左側「足球 → 國家 → 聯賽」打開公開優惠券。英格蘭的 Premier League 在畫面上叫「超級聯賽」。
+8. 由近到遠切到每個後續可選日期，等 3–5 秒，重做第 5–7 步。若遇到單筆 HTTP 403，記下 callId、`get` 或 `subscribe` 等路徑種類，以及可讀到的代號。畫面仍有有效賽事就繼續，整頁被擋或正常操作仍取不到賽事時，下載已有資料並結束本輪。
+9. 展開面板，按「下載 capture.json」，把本輪檔案留在 repo 外，例如 `/workspace/capture-v4-work/downloads/capture.json`。核對 `schema: 3`、`capturedAt`、`days`、`details`、`calls`、`pushes`、`notification` 與 `listIncomplete`。逐日核對 NBA／NHL／NFL 是否有實際賽事，並記下足球為成功、部分取得、未取得或畫面無賽事。
+10. 在有 v4 腳本和本機賽程資料的 repo `101` 執行下方指令。把 `--input` 路徑換成本輪下載檔。預設檔齡上限 **30 分鐘**，從貼 hook 的 `capturedAt` 算起。超齡時重新旁聽。
 
     ```bash
-    node preview/phase1/scripts/fetch-lottery-lines.mjs --input "/workspace/capture-v4-work/downloads/capture-v4-YYYY-MM-DD-HHMMSS.json" --dry-run
+    node preview/phase1/scripts/fetch-lottery-lines.mjs --input "/workspace/capture-v4-work/downloads/capture.json" --dry-run
     ```
 
-13. 核對每個球種／日期的 `captured`（去重後）、`rawStored`（實際會更動的 raw 場數）、`matched`（可對到本機頁面賽程或既有 NFL 歷史）、NFL 的 history 更新數、足球／NBA 的覆蓋或保留情形、`incomplete` 和退出碼。NBA／足球成功配對時直接規劃其專屬快照，配對成功也可能沒有 raw 寫入。NBA 每個市場會各自比較兩個來源的觀測時間，原戰情室紀錄與 `odds-history` 都會保留。較舊觀測也可能補入 NBA 的時間序列。只做測試時到這裡結束。正式匯入由負責匯入的人依第 6 節另行完成。
-14. 回報台北擷取時間、檔案路徑、每日各球種場數、足球完成度、NBA／NHL／NFL 擷取與配對結果、通知連線數、403 的 callId 和可讀到的代號、`_TOKEN_` 缺口與試跑結果。
+11. 回報台北擷取時間、檔案路徑、各日期與球種的 `captured`、`rawStored`、`matched` 場數、NFL history 更新數、NBA／足球快照覆蓋或保留情形、`incomplete`、通知連線數、403 與 `_TOKEN_` 缺口，以及試跑退出碼。
