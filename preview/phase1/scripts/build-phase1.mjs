@@ -19,6 +19,7 @@ import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from '.
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
+import { observedMarkets, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -202,6 +203,7 @@ function recoverPregame(game, saved) {
 async function collectLeague(league, date, now, request, saved, previous, footballLines, yesterdayGames, footballXg, missingPlayerNames, oddsData, dailyGames, nbaHistory, nbaLineupSources) {
   const tomorrow = shift(date,1), yesterday = shift(date,-1);
   const tipoffEvents = [];
+  const scoreboardObservations = new Map();
   const nba = league.id === 'nba';
   const dates = Array.from({length:nba ? 4 : 3}, (_,i) => shift(date,i-(nba ? 2 : 1)));
   const fot = (item, parse) => request(league.id + '.' + item, 'FotMob', league.backup, fotmobPage, parse, fotmobBrowser);
@@ -214,7 +216,12 @@ async function collectLeague(league, date, now, request, saved, previous, footba
       const markets = new Map(payload.events.map(event => [String(event.id),event.competitions?.[0]?.odds]));
       return games.map(game => hasPendingTeam(game) ? game : { ...game, espnOdds:espnMarket(markets.get(game.id)) });
     });
-    if (primary.data !== null) return primary;
+    if (primary.data !== null) {
+      if (nba) for (const game of primary.data) {
+        if (game.espnOdds) scoreboardObservations.set(game.id,primary.provenance.updatedAt);
+      }
+      return primary;
+    }
     return nba
       ? request('nba.schedule.' + value,'Basketball Reference',reference(value),identity,html => referenceGames(html,value))
       : fot('schedule.' + value, page => fotmobGames(page,league));
@@ -299,7 +306,11 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const eligible = target.filter(game => !hasPendingTeam(game) && (canUpdateOdds(game) || game.status === 'final' &&
     !recoverPregame(game,saved)?.locked && !priorOdds(game)?.taiwan &&
     asOf - Date.parse(game.endedAt ?? game.start) <= (game.endedAt ? 3 : 6)*3600000));
-  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists);
+  const observe = nba ? (game,market,kind,channel,time,status) => {
+    const observedAt = channel === 'espn-draftkings' ? scoreboardObservations.get(game.id) : time;
+    oddsData.nbaObservations.push(...observedMarkets(game,market,kind,channel,observedAt,status));
+  } : undefined;
+  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe);
   const oddsFor = game => {
     const prior = priorOdds(game);
     const incoming = oddsById.get(game.id);
@@ -531,6 +542,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const oddsData = {
     history:await archives('odds-history',leagues.flatMap(({id}) => [...seasons].map(season => id + '-' + season))),
     nba:await archives('nba-lines',[...seasons]),
+    nbaObservations:[],
     missing:new Set(), lists:new Map(), ledgers, exclusions:await loadLedgerExclusions(ledgerDir,ledgers)
   };
   const footballLines = new Map(await Promise.all([...seasons].map(async season => {
@@ -562,7 +574,10 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const nbaTipoff = await updateNbaTipoff({dataDir, stamp,
     candidates:sports.find(league => league.id === 'nba').tipoffEvents,
     fetchGame:async event => (await request('nba.tipoff.' + event.id,'ESPN',nbaSummaryUrl(event.id),json,
-      payload => parseNbaTipoff(payload,event))).data});
+      payload => parseNbaTipoff(payload,event),undefined,1)).data});
+  for (const [season,rows] of Map.groupBy(oddsData.nbaObservations,row => footballSeason(row.start))) {
+    await storeLineObservations(dataDir,season,rows);
+  }
   const pregame = Object.fromEntries(sports.map(league => {
     const prior = (saved[league.id] ?? []).filter(row => day(row.start) >= date);
     const current = league.games.filter(game => !hasPendingTeam(game))
@@ -656,7 +671,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history','cover-rates','nba-tipoff']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
@@ -727,6 +742,10 @@ export async function verify(dataDir = directory) {
   }
   for (const file of await listFiles(join(dataDir,'nba-tipoff'))) {
     if (/^\d{4}\.json$/.test(file)) verifyTipoff(await read(join(dataDir,'nba-tipoff',file)),Number(file.slice(0,4)));
+  }
+  const lineFiles = await listFiles(join(dataDir,'nba-line-snapshots'));
+  for (const season of new Set(lineFiles.flatMap(file => file.match(/^(\d{4})(?:-totals)?\.json$/)?.[1] ?? []))) {
+    await verifyStoredLineObservations(dataDir,Number(season));
   }
   return today;
 }
