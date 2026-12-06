@@ -5,6 +5,7 @@ import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team
 import { hongKongNames } from './football-names.mjs';
 import catalog from '../data/team-names.json' with { type: 'json' };
 import { footballXgLeagues } from './football-catalog.mjs';
+import { europeanMatch } from './europe.mjs';
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
@@ -144,6 +145,7 @@ export function espnGames(json, league) {
     return makeGame(event.id, event.date, status, ...teams, football.score ?? sides.map(side => number(side.score)), {
       espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
       ...(football.tie ? {tie:football.tie} : {}),
+      ...(league.europe ? europeanMatch(event,competition,football) : {}),
       ...(football.extended ? {extended:true, regulationScore:football.regulationScore} : {}),
       ...(nba && event.season?.type === 1 ? {exhibition:true} : {}),
       ...(nba && competition?.neutralSite ? {neutralSite:true} : {}), ...(cupFinal ? {cupFinal:true} : {}),
@@ -167,7 +169,7 @@ function leaguePhaseStandings(rows, league) {
   const count = league.teams;
   if (rows.length !== count || new Set(rows.map(row => row.team.id)).size !== count ||
       rows.some(row => row.team.unmapped || !Number.isInteger(row.rank) || row.rank < 1 || row.rank > count) ||
-      !rows.some(row => Number.isInteger(row.played) && Number.isInteger(row.points))) {
+      !rows.every(row => Number.isInteger(row.played) && Number.isInteger(row.points))) {
     throw new Error('找不到完整聯賽階段積分榜');
   }
   return rows;
@@ -221,14 +223,20 @@ function officialLineup(starters, formations, includeFormations) {
 }
 
 export function espnSummary(json, game, kind, { includeFormations = false } = {}) {
-  if (kind === 'periodScores') {
+  if (kind === 'periodScores' || kind === 'knockoutScore') {
     const competition = live.summaryCompetition(json, game.espnId);
     const state = live.statusOf(competition.status?.type);
     const result = live.footballResult(competition);
     if (!['live','final'].includes(game.status) || state !== game.status ||
         !['away','home'].every((side, i) => competition.competitors?.some(row =>
           row.homeAway === side && String(row.team?.id) === game[side].id &&
-          (game.score?.[i] == null || result.score?.[i] === game.score[i])))) return null;
+          (game.score?.[i] == null || result.score?.[i] === game.score[i] ||
+            kind === 'knockoutScore' && game.knockoutScore?.ambiguousScore)))) return null;
+    if (kind === 'knockoutScore') {
+      const {knockoutScore} = europeanMatch({season:{slug:game.stage}},
+        {...competition,leg:competition.leg ?? game.leg},result);
+      return knockoutScore ? {knockoutScore,score:result.score} : null;
+    }
     const scores = Object.fromEntries(Object.entries(result.periods)
       .map(([period,pair]) => [period,pair?.every(value => value != null) ? pair : null]));
     return Object.values(scores).some(Boolean) ? scores : null;
