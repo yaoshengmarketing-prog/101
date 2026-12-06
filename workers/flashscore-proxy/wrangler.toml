@@ -1,0 +1,14 @@
+name = "flashscore-football-preview"
+main = "index.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://raw.githack.com"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01

@@ -30,6 +30,7 @@
   const boardRequests = new Set();   // 正在查詢的賽程網址
   let picks = new Map();             // 賽事編號 → 釘選快照
   const live = globalThis.Phase1Live;
+  const flashscore = live?.createFlashscore?.(document.querySelector('meta[name="phase1-flashscore-proxy"]')?.content);
   const detailApi = globalThis.Phase1Detail;
   const detailCache = new Map();
   const overrides = new Map();
@@ -151,7 +152,7 @@
     }));
   }
 
-  // 即時比分（訪客瀏覽器直接向 ESPN 取得）只覆蓋比分、狀態與比賽進度，隊名等其他欄位維持靜態資料。
+  // 即時資料覆蓋比分、狀態與比賽進度，隊名等其他欄位沿用靜態資料。
   const effective = game => live ? live.effective(game,overrides.get(game.id)) : game;
   function leagueDays(date) {
     return data.leagues.map(league => {
@@ -294,6 +295,7 @@
   // 列表與抽屜共用比分模型，足球各節優先使用單場資料。
   function cardModel(game, league) {
     const sport = sportOf(league);
+    const flashScore = sport === 'football' && overrides.get(game.id)?.flashscore;
     let model = null;
     const source = boards.get(game.id);
     if (source) { try { model = detailApi.fromScoreboard(source,sport); } catch { model = null; } }
@@ -306,7 +308,8 @@
       ? { ...summary, periodScores:live.mergeFootballScores(summary.periodScores,game.periodScores) } : summary;
     else if (model && summary && (sport === 'nba' || model.state === summary.state &&
       !live.changedSides(model.scores,summary.scores).some(Boolean))) model = detailApi.merge(model,summary);
-    if (model && !model.scores && game.score?.length === 2 && game.score.every(score => score != null)) {
+    if (flashScore && model?.state !== 'live') model = null;
+    if (model && (!model.scores || flashScore) && game.score?.length === 2 && game.score.every(score => score != null)) {
       model = { ...model, scores:game.score, teams:model.teams.map((team,i) => ({ ...team, score:game.score[i] })) };
     }
     return model ?? detailApi.fromGame(game,sport);
@@ -925,7 +928,7 @@
   }
 
   // ---- 即時比分 ----
-  // ESPN 公開賽程提供各聯賽的即時比分，每 5 秒查一次進行中與即將開打的場次。
+  // 每 5 秒查一次進行中與即將開打的場次。足球預覽可同時向 Flashscore 取得總分。
   // 看板模式只查釘選與監看的比賽。抓不到時保留最後比分。
   async function fetchEspn(url) {
     const control = new AbortController();
@@ -986,16 +989,19 @@
   }
 
   // 把查到的賽程資料套用到頁面：更新狀態與比分、必要時換版、只重畫有變的方塊並提示。
-  function applyEvents(events) {
+  function applyEvents(events, flashScores) {
     let reorder = false;
     const changes = [];
     const matched = new Set();
     for (const {game,league} of scoreGames()) {
-      const next = live.overlay(game,events.get(game.id));
+      const prior = overrides.get(game.id);
+      const event = events.get(game.id);
+      const flash = flashScores?.get(game.id);
+      const next = live.overlay(game,flash || prior?.flashscore
+        ? live.selectFlashscore(game,event,flash,prior,Date.now()) : event);
       if (!next) continue;
       if (next.score && ['live','final'].includes(next.status)) matched.add(game.id);
       const before = effective(game);
-      const prior = overrides.get(game.id);
       if ((before.status === 'final' || picks.get(game.id)?.game?.status === 'final') && next.status !== 'final') continue;
       const hadBoard = boards.has(game.id);
       const scoreboard = { ...next, score:next.score ?? prior?.score, endedAt:next.endedAt ?? prior?.endedAt };
@@ -1010,7 +1016,10 @@
       const snapshot = { ...next, reds:live.redCards(next.source), period:next.source?.status?.period, clock:next.source?.status?.displayClock };
       const result = live.classify(sport,prior ? { score:prior.score, reds:live.redCards(prior.source) } : null,snapshot,history);
       if (result.level === 'strong') {
-        const reason = live.changeReason(result,{ ...snapshot, previousSource:prior?.source },[game.away,game.home].map(team =>
+        const source = next.flashscore && result.kind === 'goal' &&
+          (!event?.score || live.changedSides(event.score,next.score).some(Boolean))
+          ? null : snapshot.source;
+        const reason = live.changeReason(result,{ ...snapshot, source, previousSource:prior?.source },[game.away,game.home].map(team =>
           !team.unmapped && /\p{Script=Han}/u.test(team.name ?? '') ? team.name : '隊名尚未對照'));
         const alert = { reason };
         alerts.set(game.id,alert);
@@ -1153,12 +1162,26 @@
     liveState.skipped = 0;
     liveState.busy = true;
     try {
-      const matched = applyEvents(await fetchBoards(urls));
+      const football = flashscore ? active.filter(game => polling.includes(game.provenance.url) &&
+        game.provenance.url.includes('/sports/soccer/')) : [];
+      const primary = football.length ? flashscore.scores(football).catch(() => new Map()) : null;
+      const espn = await fetchBoards(urls);
+      const pending = new Map();
+      for (const game of football) {
+        pending.set(game.id,espn.get(game.id));
+        espn.delete(game.id);
+      }
+      const matched = applyEvents(espn);
+      const espnUpdated = Date.now();
+      const firstMatched = new Set(matched);
+      if (primary) for (const id of applyEvents(pending,await primary)) {
+        matched.add(id);
+      }
       if (!polling.length) return;
       if (!games.some(game => matched.has(game.id) && polling.includes(game.provenance?.url))) { liveState.failures++; return; }
       liveState.failures = 0;
       const updated = Date.now();
-      for (const id of matched) scoreTimes.set(id,updated);
+      for (const id of matched) if (!overrides.get(id)?.held) scoreTimes.set(id,firstMatched.has(id) ? espnUpdated : updated);
     } catch { if (polling.length) liveState.failures++; }
     finally {
       liveState.busy = false;
