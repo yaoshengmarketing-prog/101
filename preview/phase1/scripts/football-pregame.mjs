@@ -1,5 +1,5 @@
 import { day, espnSite, footballTeam } from './sports.mjs';
-import { footballSources, footballCsv, footballSchedule, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
+import { footballSources, footballCsv, footballSchedule, footballHistoryHalf, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
 import { localizedInjuries } from './football-player-names.mjs';
 import { excludedGame, finalScore } from './odds.mjs';
 import format from '../assets/format.js';
@@ -46,6 +46,30 @@ function teamRecord(rows,id,home) {
   }
   return { played:scores.length, wins:counts[0], draws:counts[1], losses:counts[2],
     goalsFor:average.format(goalsFor / scores.length), goalsAgainst:average.format(goalsAgainst / scores.length) };
+}
+
+function halfForm(scores) {
+  if (!scores.length) return {count:0};
+  const result = [0,0,0];
+  for (const [scored,allowed] of scores) result[1 - Math.sign(scored - allowed)]++;
+  return {count:scores.length,result,
+    mean:[0,1].map(i => average.format(scores.reduce((total,row) => total + row[i],0) / scores.length))};
+}
+
+function marketForm(rows,id) {
+  const scores = rows.map(row => teamScore(row,id));
+  const halves = rows.flatMap((row,i) => {
+    if (!row.half?.every(value => Number.isInteger(value) && value >= 0) || row.half.length !== 2 ||
+        row.half[0] > row.homeGoals || row.half[1] > row.awayGoals) return [];
+    const first = row.homeId === id ? row.half : row.half.toReversed();
+    return [[first,scores[i].map((value,j) => value - first[j])]];
+  });
+  const margin = [0,0,0,0,0];
+  for (const [scored,allowed] of scores) margin[Math.max(-2,Math.min(2,scored - allowed)) + 2]++;
+  const totals = scores.map(([scored,allowed]) => scored + allowed).sort((a,b) => a - b);
+  const frequent = Array.from(Map.groupBy(scores,row => row.join(':')),([score,occurrences]) => [score,occurrences.length])
+    .sort(([a,n],[b,m]) => m - n || a.localeCompare(b)).slice(0,3);
+  return {totals,margin,frequent,halves:[0,1].map(i => halfForm(halves.map(row => row[i])))};
 }
 
 function habits(rows,id) {
@@ -101,7 +125,7 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
     const csvGames = (csv ?? []).filter(row => involved(row,id));
     const matches = before(unique(schedules[index] ?? [],csvGames,sameTeams),game.start).map(row => {
       const line = csvGames.find(other => sameTeams(row,other));
-      return { ...row, half:line?.half ?? null, spread:line?.spread ?? null, total:line?.total ?? null };
+      return { ...row, half:line?.half ?? row.half ?? null, spread:line?.spread ?? null, total:line?.total ?? null };
     });
     const recentAll = before(unique(summary?.recent[id] ?? [],matches),game.start);
     const recent = (crossLeagueRecent ? recentAll : matches).slice(0,5).flatMap(row => {
@@ -115,7 +139,7 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
     const marketRows = internationalArchive ? before(internationalArchive,game.start).filter(row => involved(row,id)) : matches;
     const international = marketRates(marketRows,id,internationalArchive ? format.coverMinimum : 0,excluded,fixtures);
     return { recent:recent.length ? recent : null, record:teamRecord(matches,id,index === 1), rest:restDays(recentAll,game.start),
-      habits:habits(matches,id), international:international.spread || international.over ? international : null,
+      habits:habits(matches,id), markets:marketForm(matches,id), international:international.spread || international.over ? international : null,
       taiwan:id ? marketRates(savedLines,id,format.coverMinimum,excluded,fixtures) : null, injuries:injuries?.[id] ?? null };
   });
   const meetings = headToHead(summary?.meetings,[...(csv ?? []), ...(oldCsv ?? [])],game)
@@ -159,6 +183,14 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         JSON.parse,payload => footballSummary(payload,game.espnId)) : null,
       injuries(ids,date),
     ]);
+    // 沒有聯賽 CSV 時，只補最近八場已完賽的半場比分；同場兩隊共用請求。
+    const withHalves = division ? schedules : await Promise.all(schedules.map(async matches => {
+      const recent = before(matches,game.start).filter(row => row.id).slice(0,8);
+      const halves = new Map(await Promise.all(recent.map(async row => [row.id,
+        await once('history-half/' + row.id, () => get('history-half.' + row.id,'ESPN',
+          `${root}/summary?event=${row.id}`,JSON.parse,payload => footballHistoryHalf(payload,row),1))])));
+      return matches?.map(row => ({...row,half:halves.get(row.id) ?? null}));
+    }));
     const oldCsv = division && ids.every(Boolean) && headToHead(summary?.meetings,current,game).length < 5 ? await csv(year - 1) : null;
     const translated = Object.fromEntries([game.away,game.home].map(team =>
       [team.id,localizedInjuries(injuryLists?.[team.id],team,missingPlayerNames)]));
@@ -170,7 +202,7 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
       return [{ ...row.international.close, id:row.id, start:row.start, awayId, homeId,
         awayGoals:row.score[0], homeGoals:row.score[1] }];
     });
-    return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:translated, crossLeagueRecent:!division,
+    return footballAnalysis(game,{ schedules:withHalves, csv:current, summary, oldCsv, injuries:translated, crossLeagueRecent:!division,
       archived:archive.filter(row => row.league === league.id), internationalArchive, excluded, fixtures });
   }
   return Object.assign(collect,{ csv });

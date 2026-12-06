@@ -8,7 +8,7 @@ import format from '../assets/format.js';
 import { build, commitPlan, verify } from './build-phase1.mjs';
 import { espnGames, espnSummary, fotmobSummary, footballTeam, leagues } from './sports.mjs';
 import { archiveFootballLine, footballAnalysis, footballCollector } from './football-pregame.mjs';
-import { csvTeamIds, footballCsv, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
+import { csvTeamIds, footballCsv, footballHistoryHalf, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
 
 const read = file => readFile(new URL('./fixtures/football-pregame/' + file,import.meta.url),'utf8');
 const json = async file => JSON.parse(await read(file));
@@ -190,6 +190,35 @@ test('聯賽分數優先用球隊賽程，CSV 補半場與盤口，缺半場不�
   assert.equal(home.international.over.percent,100);
 });
 
+test('盤口統計採開球前完賽，分半另外計數並檢查比分不大於全場', () => {
+  const game = {start:'2026-12-07T00:00Z',home:{id:'363'},away:{id:'384'}};
+  const base = {homeId:'363',awayId:'384',start:'2026-11-29T20:00Z',homeGoals:3,awayGoals:2};
+  const schedules = [[base,{...base,id:'43',homeId:'384',awayId:'360',homeGoals:0,awayGoals:0,half:[1,0]},
+    {...base,id:'44',homeId:'384',awayId:'366',start:game.start}], [base]];
+  const csv = [{...base,half:[2,1]}];
+  const [away,home] = footballAnalysis(game,{schedules,csv}).sides.map(row => row.markets);
+  assert.deepEqual(away.totals,[0,5]);
+  assert.deepEqual(away.margin,[0,1,1,0,0]);
+  assert.deepEqual(away.halves,[
+    {count:1,result:[0,0,1],mean:['1.00','2.00']},
+    {count:1,result:[0,1,0],mean:['1.00','1.00']},
+  ]);
+  assert.deepEqual(home.frequent,[['3:2',1]]);
+});
+
+test('過往分半要求賽事、方向、正規終場與兩半比分一致', () => {
+  const row = {id:'42',start:'2026-11-25T20:00Z',homeId:'363',awayId:'384',homeGoals:1,awayGoals:1};
+  const header = {id:'42',competitions:[{id:'42',status:{type:{state:'post',name:'STATUS_FULL_TIME'}},competitors:[
+    {homeAway:'away',team:{id:'384'},score:'1'},
+    {homeAway:'home',team:{id:'363'},score:'1'},
+  ]}]};
+  const goal = (id,displayValue) => ({team:{id},scoringPlay:true,clock:{displayValue}});
+  const payload = {header,keyEvents:[goal('384',"45'+4'"),goal('363',"90'+2'")]};
+  assert.deepEqual(footballHistoryHalf(payload,row),[0,1]);
+  assert.equal(footballHistoryHalf({...payload,keyEvents:[goal('384',"45'+4'")]},row),null);
+  assert.equal(footballHistoryHalf(payload,{...row,homeId:'366'}),null);
+});
+
 test('先發陣型採對應隊伍，兩種資料保留既有先發介面', () => {
   const game = { espnId:'42',fotmobPath:'/match#100',away:{id:'384'},home:{id:'363'} };
   const players = Array.from({length:11},(_,i) => '球員 ' + (i+1));
@@ -316,7 +345,7 @@ test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保�
   }
 });
 
-test('快速查看在三種賽事狀態都能顯示八區，往績預設收合且不顯示資料來源或時間', async () => {
+test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料，往績預設收合', async () => {
   const asset = file => readFile(new URL('../assets/' + file,import.meta.url),'utf8');
   const [appCode,formatCode,detailCode] = await Promise.all(['app.js','format.js','detail.js'].map(asset));
   const context = {
@@ -342,7 +371,15 @@ test('快速查看在三種賽事狀態都能顯示八區，往績預設收合�
     const html = block(fixture,status,status === 'scheduled' ? null : [1,2]);
     assert.ok(html);
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>|<summary>(對賽往績)<\/summary>/g)].map(match => match[1] ?? match[2]),
-      ['盤口對照','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
+      ['盤口對照','全場大小・本場門檻 2.5 球','全場讓分','正確比分對照','上半場','下半場','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
+    const scores = html.match(/<th scope="row">常見比分（進：失）<\/th><td>(.*?)<\/td><td>(.*?)<\/td>/);
+    assert.ok(scores);
+    for (const cell of scores.slice(1)) {
+      assert.doesNotMatch(cell, /[、,，]/);
+      const lines = cell.split('<br>');
+      assert.ok(lines.length > 1);
+      for (const line of lines) assert.match(line, /^\d+:\d+　\d+ 場$/u);
+    }
     assert.match(html,/<details class="fp-history"[^>]+>\s*<summary>對賽往績/);
     assert.doesNotMatch(html,/<details class="fp-history"[^>]*\bopen\b/);
     assert.doesNotMatch(html,/ESPN|football-data|FPL|sportsgambler|來源|更新於|資料時間/i);

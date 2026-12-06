@@ -1,3 +1,4 @@
+import live from '../assets/live.js';
 import { TEAM_NAMES } from '../../../football/scripts/football-team-names.mjs';
 import { footballKey } from './sports.mjs';
 
@@ -114,8 +115,29 @@ export function footballSchedule(payload, leagueId, season, teamId) {
         (event.season?.year != null && Number(event.season.year) !== season) ||
         status?.state !== 'post' || /POSTPONED|CANCEL|ABANDON/i.test(status.name ?? '')) return [];
     const row = competitionScore(competition,event.date,event.id);
-    return row && [row.homeId,row.awayId].includes(teamId) ? [row] : [];
+    if (!row || ![row.homeId,row.awayId].includes(teamId)) return [];
+    const result = live.footballResult({...competition,status:competition.status ?? event.status});
+    if (result.extended) {
+      if (!result.regulationScore) return [];
+      [row.awayGoals,row.homeGoals] = result.regulationScore;
+    }
+    return [row];
   });
+}
+
+export function footballHistoryHalf(payload,row) {
+  if (String(payload?.header?.id) !== row.id) return null;
+  const competition = live.summaryCompetition(payload,row.id);
+  if (live.statusOf(competition.status?.type) !== 'final') return null;
+  const match = competitionScore(competition,row.start,row.id);
+  if (match?.homeId !== row.homeId || match.awayId !== row.awayId) return null;
+  const {regulationScore,periods} = live.footballResult({...competition,details:payload.keyEvents ?? competition.details});
+  if (regulationScore?.[0] !== row.awayGoals || regulationScore?.[1] !== row.homeGoals) return null;
+  if (row.awayGoals === 0 && row.homeGoals === 0) return [0,0];
+  const {firstHalf,secondHalf} = periods;
+  return firstHalf?.every(Number.isInteger) && secondHalf?.every(Number.isInteger) &&
+    firstHalf.every((n,i) => n + secondHalf[i] === regulationScore[i])
+    ? firstHalf.toReversed() : null;
 }
 
 export function footballSummary(payload, eventId) {
