@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { loadOddsSnapshots, oddsForTarget, SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
+import { loadOddsSnapshots, oddsForTarget, LOTTERY, SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 import { build } from './build-phase1.mjs';
 import { captureLotteryLines } from './fetch-lottery-lines.mjs';
 import { parseOfficialFootball, parseTaiwanList } from './odds.mjs';
@@ -57,12 +57,13 @@ async function setup(t) {
   }));
   const oddsFile = join(root,'official-odds-snapshots.json');
   await writeFile(oddsFile,'{}\n');
-  return {date,sports:['nba','football'],dataDir,oddsFile,lock:join(root,'capture.lock')};
+  return {date,sports:['nba','football'],dataDir,oddsFile,lock:join(root,'capture.lock'),maxAgeMinutes:2_000_000};
 }
 
 test('離線匯入的 NBA 與足球全場主盤進入實際建置與足球頁快照',async t => {
   const options = await setup(t);
-  const capture = await captureLotteryLines({...options,input,fetcher:() => assert.fail('匯入時應為離線')});
+  const capture = await captureLotteryLines({...options,input:{...input,schema:1},
+    fetcher:() => assert.fail('匯入時應為離線')});
   assert.deepEqual(capture.games,{nba:1,football:1});
   assert.equal(capture.files.length,3);
   const totals = JSON.parse(await readFile(join(options.dataDir,'nba-line-snapshots/2025-totals.json'),'utf8'));
@@ -86,8 +87,14 @@ test('離線匯入的 NBA 與足球全場主盤進入實際建置與足球頁快
     }
     return new Response(null,{status:503});
   };
-  const {today} = await build({dataDir:options.dataDir,footballOddsFile:options.oddsFile,
+  const {today,report} = await build({dataDir:options.dataDir,footballOddsFile:options.oddsFile,
     now:new Date('2025-12-02T17:00:00.000Z'),interval:0,fetcher});
+  // 現況建置仍會詢問戰情室；戰情室失敗時改用已匯入的官網快照。
+  assert.ok(report.requests.some(row => row.url?.includes('www.esportslottery.com.tw') ||
+    row.item.startsWith('odds.taiwan.') || /\.odds\.taiwan\./.test(row.item)));
+  assert.ok(report.requests.filter(row => row.url?.includes('www.esportslottery.com.tw') ||
+    row.item.startsWith('odds.taiwan.') || /\.odds\.taiwan\./.test(row.item))
+    .every(row => row.status === 503 || row.ok === false || row.error));
   const output = id => today.leagues.find(league => league.id === id).games[0].odds.taiwan;
   assert.deepEqual(output('nba'),{
     moneyline:{home:1.8,away:1.8},spread:-3.5,spreadPrice:{home:1.8,away:1.8},
@@ -250,4 +257,46 @@ test('戰情室 403、429 或驗證頁即留下分來源標記並停止',async t
     assert.equal(requests,1);
     assert.equal(await readFile(options.oddsFile,'utf8'),'{}\n');
   }
+});
+
+test('官網足球快照只在比既有戰情室更新時才覆寫', async t => {
+  const options = await setup(t);
+  const first = await captureLotteryLines({
+    ...options, sports:['football'],
+    input:{schema:1,football:{status:200,capturedAt,payload:{data:[soccerEvent]}}},
+    fetcher:() => assert.fail('匯入時應為離線')
+  });
+  assert.equal(first.games.football,1);
+  const official = (await loadOddsSnapshots(options.oddsFile))[soccer.espnId];
+  assert.equal(official.source,LOTTERY);
+
+  const scoreboardNewer = {
+    ...official,
+    capturedAt:'2025-12-02T13:30:00.000Z',
+    source:SCOREBOARD,
+    sourcePage:SCOREBOARD + '/events/football/2025-12-03/example-1189',
+    officialTeams:{home:'較新主隊',away:'較新客隊'}
+  };
+  await writeFile(options.oddsFile,JSON.stringify({[soccer.espnId]:scoreboardNewer}) + '\n');
+  await captureLotteryLines({
+    ...options, sports:['football'],
+    input:{schema:1,football:{status:200,capturedAt,payload:{data:[soccerEvent]}}},
+    fetcher:() => assert.fail('匯入時應為離線')
+  });
+  const kept = (await loadOddsSnapshots(options.oddsFile))[soccer.espnId];
+  assert.equal(kept.source,SCOREBOARD);
+  assert.equal(kept.capturedAt,scoreboardNewer.capturedAt);
+  assert.deepEqual(kept.officialTeams,scoreboardNewer.officialTeams);
+
+  const scoreboardOlder = {...scoreboardNewer,capturedAt:'2025-12-02T12:00:00.000Z'};
+  await writeFile(options.oddsFile,JSON.stringify({[soccer.espnId]:scoreboardOlder}) + '\n');
+  await captureLotteryLines({
+    ...options, sports:['football'],
+    input:{schema:1,football:{status:200,capturedAt,payload:{data:[soccerEvent]}}},
+    fetcher:() => assert.fail('匯入時應為離線')
+  });
+  const replaced = (await loadOddsSnapshots(options.oddsFile))[soccer.espnId];
+  assert.equal(replaced.source,LOTTERY);
+  assert.equal(replaced.capturedAt,capturedAt);
+  assert.deepEqual(replaced.officialTeams,official.officialTeams);
 });

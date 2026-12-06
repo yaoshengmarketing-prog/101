@@ -173,19 +173,24 @@ export function parseTaiwanMarket(html, code) {
   return present(latest) || open ? { code,...latest,...(open ? {open} : {}) } : null;
 }
 
+export function officialFootballLeague({ idfotournament, tournamentname } = {}) {
+  const name = typeof tournamentname === 'string' ? tournamentname.trim() : '';
+  // 未固定編號的聯賽用完整名稱辨認，避免混入青年聯賽或盃賽。
+  const league = Object.hasOwn(officialLeagues,idfotournament) ? officialLeagues[idfotournament] :
+    Object.keys(leagueNames).find(id => id !== 'nba' && new RegExp('^(?:' + leagueNames[id].source + ')$').test(name));
+  return league && leagueNames[league].test(name) ? league : undefined;
+}
+
 export function parseOfficialFootball(payload) {
   if (payload.errorType === 'CONTENT_NOT_FOUND') return [];
   return array(payload.data).flatMap(event => {
     const markets = (event.markets ?? []).filter(row => row.ismainline === true && !row.is4inrunning);
     const first = markets[0];
     if (!first) return [];
-    const name = first.tournamentname?.trim();
-    // 未固定編號的聯賽用完整名稱辨認，避免混入青年聯賽或盃賽。
-    const league = officialLeagues[first.idfotournament] ?? Object.keys(leagueNames).find(id =>
-      id !== 'nba' && new RegExp('^(?:' + leagueNames[id].source + ')$').test(name));
+    const league = officialFootballLeague(first);
     const code = first.listcode;
     const away = event.participantname_away?.trim(), home = event.participantname_home?.trim();
-    if (!league || !leagueNames[league].test(name) || !/^\d+$/.test(code) || !away || !home ||
+    if (!league || !/^\d+$/.test(code) || !away || !home ||
         !Number.isFinite(Date.parse(event.tsstart))) return [];
     const odds = {code};
     const suspended = [];

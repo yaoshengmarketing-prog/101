@@ -103,9 +103,10 @@ export function latestTotals(archive) {
   for (const [fixture,{markets}] of Object.entries(archive.games)) {
     const groups = {};
     for (const [kind,options] of Object.entries(channels)) {
-      const last = options.map(channel => markets[[kind,channel,'total'].join('/')]?.findLast(row =>
-        row.status !== 'suspended' && Number.isFinite(row.line))).filter(Boolean)
-        .sort((a,b) => b.lastObservedAt.localeCompare(a.lastObservedAt))[0];
+      const available = options.map(channel => markets[[kind,channel,'total'].join('/')]?.findLast(row =>
+        row.status !== 'suspended' && Number.isFinite(row.line))).filter(Boolean);
+      const last = kind === 'taiwan' ? available[0] :
+        available.sort((a,b) => b.lastObservedAt.localeCompare(a.lastObservedAt))[0];
       if (last) groups[kind] = last.line;
     }
     if (Object.keys(groups).length) totals[fixture] = groups;
