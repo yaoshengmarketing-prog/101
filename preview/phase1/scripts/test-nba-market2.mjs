@@ -112,9 +112,11 @@ test('同一批賽事按主客、大小及等於直接計數，盤種及固定�
   assert.equal(Object.values(result).flat().reduce((a,b)=>a+b,0),rows.length);
 });
 
+const loadPreviewData = () => Promise.all(['nba-tipoff/2026.json','team-names.json','nba-tipoff/player-names.json'].map(async path =>
+  JSON.parse(await readFile(new URL('../data/' + path,import.meta.url)))));
+
 test('實際分頁有中文更新時間，5、10、整季各用自己的視窗，隱藏缺資料分頁與裁判', async () => {
-  const load = async path => JSON.parse(await readFile(new URL('../data/' + path,import.meta.url)));
-  const [archive,catalog,names] = await Promise.all([load('nba-tipoff/2026.json'),load('team-names.json'),load('nba-tipoff/player-names.json')]);
+  const [archive,catalog,names] = await loadPreviewData();
   const panels = ui.content(lineupGame,archive,catalog.nba,names,['湖人','雷霆'],{disclosure:() => 'open'});
   assert.match(panels.players,/沃克・凱斯勒.*本季出賽/s);
   assert.match(panels.players,/參考門檻（分）.*高於（場）.*等於（場）.*低於（場）/s);
@@ -133,10 +135,22 @@ test('實際分頁有中文更新時間，5、10、整季各用自己的視窗�
   assert.doesNotMatch(prior.recent,/節奏與攻防效率/);
   assert.doesNotMatch(ui.layout(prior,'#tab-players'),/id="tab-players"/);
   assert.doesNotMatch(ui.layout({players:panels.players},'#tab-players'),/role="tablist"/);
+});
+
+test('球員分頁的整季數據與說明採用白話標籤，未滿 10 場仍顯示累積中', async () => {
+  const [archive,catalog,names] = await loadPreviewData();
+  const technicalLabels = /百分位|四分位|中位[數值]|分位[數點值]|\b(?:p[\s_-]*(?:25|50|75)|percentiles?|quartiles?|medians?)\b/i;
+  const panels = ui.content(lineupGame,archive,catalog.nba,names,['湖人','雷霆'],{disclosure:() => 'open'});
+  const html = ui.layout(panels,'#tab-players');
+  assert.doesNotMatch(html,technicalLabels);
+  assert.match(panels.players,/本季各項數據的中間水準　得分 [\d.]+・助攻 [\d.]+・籃板 [\d.]+・三分命中 [\d.]+/);
+  assert.match(panels.players,/本季得分分布　較低的四分之一場次上限 [\d.]+・中間水準 [\d.]+・較高的四分之一場次下限 [\d.]+/);
+  assert.match(panels.players,/本季出賽滿 10 次後，才顯示各項數據的中間水準與得分分布/);
   const tiny = {...archive,games:Object.fromEntries(Object.entries(archive.games).filter(([,row]) => row.teams.includes('LAL')).slice(0,1))};
   const small = ui.content(lineupGame,tiny,catalog.nba,names,['湖人','雷霆']);
+  assert.doesNotMatch(ui.layout(small,'#tab-players'),technicalLabels);
   assert.match(small.players,/最近 1 次出賽/);
-  assert.match(small.players,/累積中（1 場）/);
+  assert.match(small.players,/本季中間水準與得分分布　累積中（1 場）/);
   assert.doesNotMatch(small.players,/參考門檻/);
 });
 
