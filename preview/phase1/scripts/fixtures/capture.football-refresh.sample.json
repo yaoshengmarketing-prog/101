@@ -1,0 +1,35 @@
+{
+  "refresh": {
+    "notificationType": "CONTENT_CHANGES",
+    "data": [
+      {
+        "contentId": {"type": "eventListBySportTypeDay", "id": "FBL/20261207/0/20/D"},
+        "changeType": "refreshed",
+        "version": 2,
+        "change": {
+          "ismarketlistfiltered": true,
+          "events": [
+            {
+              "idfoevent": "91001.1",
+              "idfosporttype": "FBL",
+              "idfoeventtype": "MATCH",
+              "tsstart": "2026-12-06T18:00:00Z",
+              "listcode": "9901",
+              "participantname_away": "客隊甲",
+              "participantname_home": "主隊乙",
+              "tournamentname": "示例聯賽",
+              "markets": []
+            },
+            {"idfoevent": "_TOKEN_"}
+          ]
+        }
+      },
+      {
+        "contentId": {"type": "eventListBySportTypeDay", "id": "FBL/20261207/0/20/D"},
+        "changeType": "added",
+        "change": {"idfoevent": "91002.1"}
+      }
+    ]
+  },
+  "navigation": {"version": 1, "data": [{"idfosporttype": "FBL", "isfootball": -1, "name": "足球"}]}
+}

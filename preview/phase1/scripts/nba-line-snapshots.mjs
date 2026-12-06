@@ -1,11 +1,12 @@
 // 賽前全場主盤。開賽後、回填自舊歷史檔或來自前一次批次的冷凍值都不算新觀測。
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { day, isKnownNbaTeam, shift } from './sports.mjs';
 import { footballSeason } from './football-pregame.mjs';
 import { matchOdds } from './odds.mjs';
+import { diskFiles } from './lottery-file-store.mjs';
 
 const channels = {
   taiwan:['taiwan-official','taiwan-scoreboard'],
@@ -132,14 +133,6 @@ async function read(path) {
   try { return JSON.parse(await readFile(path,'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
-async function save(path,value,previous) {
-  if (isDeepStrictEqual(value,previous)) return;
-  const temporary = path + '.' + process.pid + '.tmp';
-  await mkdir(dirname(path),{recursive:true});
-  await writeFile(temporary,JSON.stringify(value) + '\n');
-  await rename(temporary,path);
-}
-
 export function capturedNbaMarket(archive,game,asOf,channel='taiwan-official') {
   if (!archive || !game.espnId || !Number.isFinite(Date.parse(game.start))) return undefined;
   const start = new Date(game.start).toISOString();
@@ -161,16 +154,18 @@ export function capturedNbaMarket(archive,game,asOf,channel='taiwan-official') {
   return Object.keys(market).length ? market : undefined;
 }
 
-export async function storeLineObservations(dataDir,season,rows) {
+export async function storeLineObservations(dataDir,season,rows,io = diskFiles,onArchive) {
   const file = join(dataDir,'nba-line-snapshots',season + '.json');
   const projectedFile = join(dataDir,'nba-line-snapshots',season + '-totals.json');
-  const previous = await read(file);
+  const previous = await io.readJson(file);
   const existing = previous ?? {schema:1,season,games:{}};
   verifyLineSnapshots(existing,season);
   const archive = appendLineObservations(existing,rows);
   verifyLineSnapshots(archive,season);
-  await save(file,archive,previous);
-  await save(projectedFile,latestTotals(archive),await read(projectedFile));
+  onArchive?.(existing,archive);
+  if (!isDeepStrictEqual(archive,previous)) await io.writeText(file,JSON.stringify(archive) + '\n');
+  const totals = latestTotals(archive);
+  if (!isDeepStrictEqual(totals,await io.readJson(projectedFile))) await io.writeText(projectedFile,JSON.stringify(totals) + '\n');
   return archive;
 }
 

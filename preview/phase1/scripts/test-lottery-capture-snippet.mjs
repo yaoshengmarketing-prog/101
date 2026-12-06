@@ -410,6 +410,7 @@ test('已開啟的 SockJS WebSocket 和之後的新連線只旁聽公開清單',
   existing.onmessage = handler;
   runInNewContext(snippet, context);
   assert.equal(page.panel().接上通知([existing, unrelated]), '已接上 1 條通知連線');
+  assert.equal(page.panel().接上通知(existing), '已接上 1 條通知連線');
   assert.equal(existing.onmessage, handler);
   assert.equal(page.calls.length, 0);
   await context.fetch('/services/content/subscribe', { method: 'POST', body: wire(sample.contentId) });
@@ -474,7 +475,7 @@ test('超量回應留下狀態和已辨識的鍵，頁面仍可讀完整回應',
   assert.equal(capture.calls[0].truncated, true);
   assert.deepEqual(capture.calls[0].responseKeys, ['data']);
   assert.equal(capture.limits.omitted, 1);
-  assert.match(page.panel().children[2].children[3].textContent, /超過容量/);
+  assert.match(page.panel().children[2].children[4].textContent, /超過容量/);
 });
 
 test('原生錯誤、先前保存的 fetch 與整頁重載保持原有行為', async () => {
@@ -553,4 +554,33 @@ test('探索版只輸出疑似公開賽事鍵名和容量中繼資料', async ()
   assert.match(serialized, /__SPORTS_STORE__|sports.cache|eventsCache/);
   assert.doesNotMatch(serialized, /userStore|sessionToken|sessionCache|private/);
   assert.equal(metadata.indexedDBUsageBytes, 80);
+});
+
+test('足球訂閱只回版本時，接上既有通知後才收到完整清單，403 留安全代號', async () => {
+  const {refresh,navigation} = JSON.parse(await readFile(new URL('./fixtures/capture.football-refresh.sample.json',
+    import.meta.url),'utf8'));
+  const contentId = refresh.data[0].contentId;
+  const page = mockPage((url) => Promise.resolve(url === path ? reply(navigation) :
+    url.endsWith('/subscribe') ? reply({version:1}) : new Response('challenge',{status:403})),iframe);
+  const {context} = page;
+  const socket = new context.WebSocket(notificationUrl);
+  runInNewContext(snippet, context);
+  assert.equal(page.panel().接上通知([socket]),'已接上 1 條通知連線');
+  await context.fetch(path,{method:'POST',body:wire({type:'sportTypeByDate',id:'202612070000/202612072359'})});
+  const body = JSON.stringify({contentId,subscriberId:'private-subscriber',clientContext:{ipAddress:'private-ip'}});
+  await context.fetch('/services/content/subscribe',{method:'POST',body});
+  await context.fetch('/services/content/unsubscribe',{method:'POST',body});
+  await tick();
+  assert.equal((await page.capture()).days.length,0);
+  socket.emit(JSON.stringify(refresh));
+  const capture = await page.capture();
+  assert.deepEqual(capture.calls[0].request.contentIds,[{type:'sportTypeByDate',id:'202612070000/202612072359'}]);
+  assert.deepEqual(capture.calls.at(-1).request.contentIds,[contentId]);
+  assert.equal(capture.calls.at(-1).status,403);
+  assert.equal(capture.days.length,1);
+  const [day] = capture.days;
+  assert.deepEqual([day.sport,day.date,day.listIncomplete,day.payload.data[0].idfoevent],
+    ['FBL','2026-12-07',true,'91001.1']);
+  assert.match(page.panel().children[2].children[3].textContent,/2026-12-07 FBL 1 場/);
+  assert.doesNotMatch(JSON.stringify(capture),/private-subscriber|private-ip/);
 });

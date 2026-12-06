@@ -1,6 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { day } from './sports.mjs';
+import { diskFiles } from './lottery-file-store.mjs';
 
 const leagues = new Map([
   ['國家冰球聯盟','nhl'], ['國家冰上曲棍球聯盟','nhl'], ['NHL','nhl'],
@@ -109,9 +109,9 @@ export function hockeyLotteryMarket(index, game, league, teamKey) {
     updatedAt:new Date(stamp).toISOString(), markets:regulationMarkets(row.markets)};
 }
 
-export async function loadHockeyLottery(dataDir, dates, now, captureFile) {
+export async function loadHockeyLottery(dataDir, dates, now, captureFile, io = diskFiles) {
   const read = async file => {
-    try { return JSON.parse(await readFile(file,'utf8')); }
+    try { return await io.readJson(file); }
     catch (error) { if (error.code !== 'ENOENT') console.warn('冰球運彩資料無法讀取：' + error.message); return null; }
   };
   const [capture,raw] = await Promise.all([

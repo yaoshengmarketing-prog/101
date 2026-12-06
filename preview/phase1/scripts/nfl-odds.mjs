@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs, promisify } from 'node:util';
 import { day, shift } from './sports.mjs';
+import { diskFiles, freshness } from './lottery-file-store.mjs';
 
 const origin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const endpoint = `${origin}/services/content/get`;
@@ -251,11 +252,11 @@ async function writeChanged(file, data, previous) {
   return true;
 }
 
-async function saveHistory(out, updates) {
+async function saveHistory(out, updates, io = diskFiles, onDecision = () => {}) {
   const changed = [];
   for (const [season, entries] of Map.groupBy(updates, ({ game }) => seasonOf(game.start))) {
     const name = `nfl-${season}.json`, file = join(out, 'odds-history', name);
-    const previous = await readJson(file);
+    const previous = await io.readJson(file);
     if (previous) verifyNflHistory(name, previous);
     const games = new Map((previous?.games ?? []).map(game => [keyOf(game), game]));
     let accepted = false;
@@ -264,8 +265,11 @@ async function saveHistory(out, updates) {
       const prior = saved?.taiwan;
       const time = observationTime(capturedAt), priorTime = observationTime(saved?.capturedAt);
       // 讀 raw 時須證明觀測更新。既有歷史（含戰情室）若無有效時間，保留原盤。
-      if (!Number.isFinite(time) || (fromRaw && saved && !(time > priorTime)) ||
-          time < priorTime) continue;
+      const comparison = freshness(capturedAt, saved && (saved.capturedAt ?? null));
+      if (!Number.isFinite(time) || (fromRaw && saved && !(time > priorTime)) || time < priorTime) {
+        onDecision({game, capturedAt, previousAt:saved?.capturedAt ?? null, freshness:comparison, action:'preserved'});
+        continue;
+      }
       // 優惠券與每日清單可能只含部分玩法，僅更新實際取得的盤。
       const close = { ...emptyMainOdds, ...(fromRaw || markets === null ? prior?.close : undefined), ...observed };
       const codes = fromRaw && new Set(markets.map(market => market.code));
@@ -274,20 +278,29 @@ async function saveHistory(out, updates) {
       games.set(key, { ...game, capturedAt, taiwan: {
         code: game.taiwan.code, open: prior?.open ?? close, close, markets: secondary,
       } });
+      const closeChanges = Object.keys(close).filter(key => !isDeepStrictEqual(close[key],prior?.close?.[key]));
+      const secondaryCodes = [...new Set([...(prior?.markets ?? []), ...secondary].map(m => m.code))];
+      const secondaryChanges = secondaryCodes.filter(code => !isDeepStrictEqual(
+        prior?.markets?.filter(m => m.code === code) ?? [], secondary.filter(m => m.code === code)));
+      onDecision({game, capturedAt, previousAt:saved?.capturedAt ?? null, freshness:comparison,
+        action:saved ? 'updated' : 'added', closeChanges, secondaryChanges, closeBefore:prior?.close ?? null, closeAfter:close});
       accepted = true;
     }
     if (!accepted) continue;
     const history = { ...previous, league: 'nfl', season, games: [...games.values()].sort((a, b) =>
       a.start.localeCompare(b.start) || a.taiwan.code.localeCompare(b.taiwan.code)) };
-    if (await writeChanged(file, history, previous)) changed.push(file);
+    if (!isDeepStrictEqual(history, previous)) {
+      await io.writeText(file, JSON.stringify(history, null, 2) + '\n');
+      changed.push(file);
+    }
   }
   return changed;
 }
 
-export async function importNflRawOdds(out, files) {
+export async function importNflRawOdds(out, files, io = diskFiles, onDecision) {
   const updates = [];
   for (const file of files) {
-    const raw = await readJson(file);
+    const raw = await io.readJson(file);
     if (raw?.schema !== 1 || !Array.isArray(raw.games)) continue;
     const candidates = [];
     for (const row of raw.games) {
@@ -307,7 +320,7 @@ export async function importNflRawOdds(out, files) {
       if (Object.keys(close).length || markets.length) updates.push({ game, capturedAt, close, markets, fromRaw: true });
     }
   }
-  return saveHistory(out, updates);
+  return saveHistory(out, updates, io, onDecision);
 }
 
 export async function collectNflOdds({ out = directory, date = day(new Date()), runCurl = curl, wait = delay, now = () => new Date() } = {}) {
