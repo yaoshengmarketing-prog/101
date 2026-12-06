@@ -57,7 +57,7 @@ async function setup(t) {
   }));
   const oddsFile = join(root,'official-odds-snapshots.json');
   await writeFile(oddsFile,'{}\n');
-  return {date,sports:['nba','football'],dataDir,oddsFile,lock:join(root,'capture.lock')};
+  return {date,sports:['nba','football'],dataDir,oddsFile,lock:join(root,'capture.lock'),maxAgeMinutes:2_000_000};
 }
 
 test('離線匯入的 NBA 與足球全場主盤進入實際建置與足球頁快照',async t => {
@@ -86,8 +86,10 @@ test('離線匯入的 NBA 與足球全場主盤進入實際建置與足球頁快
     }
     return new Response(null,{status:503});
   };
-  const {today} = await build({dataDir:options.dataDir,footballOddsFile:options.oddsFile,
+  const {today,report} = await build({dataDir:options.dataDir,footballOddsFile:options.oddsFile,
     now:new Date('2025-12-02T17:00:00.000Z'),interval:0,fetcher});
+  assert.ok(!report.requests.some(row => row.url?.includes('www.esportslottery.com.tw') ||
+    row.item.startsWith('odds.taiwan.') || /\.odds\.taiwan\./.test(row.item)));
   const output = id => today.leagues.find(league => league.id === id).games[0].odds.taiwan;
   assert.deepEqual(output('nba'),{
     moneyline:{home:1.8,away:1.8},spread:-3.5,spreadPrice:{home:1.8,away:1.8},

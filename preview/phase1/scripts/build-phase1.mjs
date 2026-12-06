@@ -21,7 +21,7 @@ import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from '.
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
-import { loadOddsSnapshots, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
+import { loadOddsSnapshots, LOTTERY, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
 import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
@@ -409,11 +409,19 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const observedAt = channel === 'espn-draftkings' ? scoreboardObservations.get(game.id) : time;
     oddsData.nbaObservations.push(...observedMarkets(game,market,kind,channel,observedAt,status));
   } : undefined;
-  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe);
+  const nbaArchiveFor = game => oddsData.nbaOfficial.get(footballSeason(game.start));
+  const officialFor = game => nba ? capturedNbaMarket(nbaArchiveFor(game),game,asOf) :
+    oddsData.footballOfficial[game.espnId]?.source === LOTTERY ?
+      previewFootballOdds(game,oddsData.footballOfficial,asOf) : undefined;
+  const official = new Map(eligible.flatMap(game => {
+    const market = officialFor(game);
+    return market ? [[game.id,market]] : [];
+  }));
+  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe,official);
   const oddsFor = game => {
     const prior = priorOdds(game);
     const collected = oddsById.get(game.id);
-    const nbaArchive = nba && oddsData.nbaOfficial.get(footballSeason(game.start));
+    const nbaArchive = nba && nbaArchiveFor(game);
     const scoreboard = nba && capturedNbaMarket(nbaArchive,game,asOf,'taiwan-scoreboard');
     const {code,open} = prior.taiwan ?? {};
     const captured = nba ? capturedNbaMarket(nbaArchive,game,asOf) ??

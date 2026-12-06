@@ -8,7 +8,8 @@ import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { loadOddsSnapshots, LOTTERY, SCOREBOARD, snapshotMarkets } from '../../../football/scripts/official-odds.mjs';
 import { footballSeason } from './football-pregame.mjs';
 import { appendLineObservations, observedMarkets, storeLineObservations, verifyLineSnapshots } from './nba-line-snapshots.mjs';
-import { matchOdds, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
+import { captureTime, lotteryRawFile, readBrowserCapture, storeRawLotteryGames, validDate } from './lottery-capture-import.mjs';
+import { matchOdds, officialFootballLeague, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
 import { taiwanObservations } from './snapshot-nba-taiwan.mjs';
 import { day, shift } from './sports.mjs';
 
@@ -184,19 +185,145 @@ function pair(row,schedule,league,capturedAt) {
   return game;
 }
 
-export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fetcher=fetch,input,source='official',maxRequests,commit=false}) {
-  if (!/^\d{4}-\d\d-\d\d$/.test(date) || !Number.isFinite(Date.parse(date)) || day(date + 'T12:00:00+08:00') !== date)
-    throw new Error('請指定有效的台北日期 YYYY-MM-DD');
-  if (!sports?.length || new Set(sports).size !== sports.length || sports.some(sport => !Object.hasOwn(sportCode,sport)))
-    throw new Error('請以 --sports nba,football 指定運動');
+function footballSnapshot(row,game,capturedAt,markets,scoreboard) {
+  return {
+    eventId:String(game.espnId),kickoffUTC:new Date(row.start).toISOString(),lotteryEventId:row.odds.code,
+    matchedHomeId:game.home.id,matchedAwayId:game.away.id,
+    officialTeams:{home:row.home,away:row.away},capturedAt,markets,
+    source:scoreboard ? SCOREBOARD : LOTTERY,sourcePage:scoreboard ? SCOREBOARD + row.path : LOTTERY
+  };
+}
 
+async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows) {
+  let footballOdds;
+  if (footballRows.size) {
+    footballOdds = await loadOddsSnapshots(oddsFile);
+    for (const [id,row] of footballRows) {
+      const prior = footballOdds[id];
+      if (prior?.source === LOTTERY && row.source === SCOREBOARD) continue;
+      if (prior?.source === row.source && Date.parse(prior.capturedAt) > Date.parse(row.capturedAt)) continue;
+      if (prior?.source === row.source && prior.capturedAt === row.capturedAt && !isDeepStrictEqual(prior,row))
+        throw new Error('同一擷取時間的足球盤口互相衝突：' + id);
+      footballOdds[id] = row;
+    }
+  }
+  const files = [];
+  for (const [season,rows] of Map.groupBy(nbaRows,row => footballSeason(row.start))) {
+    const archiveFile = join(dataDir,'nba-line-snapshots',season + '.json');
+    const archive = JSON.parse(await read(archiveFile) ?? 'null') ?? {schema:1,season,games:{}};
+    verifyLineSnapshots(archive,season);
+    verifyLineSnapshots(appendLineObservations(archive,rows),season);
+    await storeLineObservations(dataDir,season,rows);
+    files.push(archiveFile,join(dataDir,'nba-line-snapshots',season + '-totals.json'));
+  }
+  if (footballOdds) {
+    const contents = json(footballOdds);
+    if (await read(oddsFile) !== contents) {
+      const temporary = oddsFile + '.' + process.pid + '.tmp';
+      await writeFile(temporary,contents);
+      await rename(temporary,oddsFile);
+    }
+    files.push(oddsFile);
+  }
+  return files;
+}
+
+async function importBrowserCapture({date,capturedAt,games,via,incomplete},dataDir,oddsFile) {
+  const raw = [], nbaRows = [], footballRows = new Map(), matched = [];
+  const schedule = new Map(), sports = {};
+  const reportWrite = (report,file) => { report.writtenTo[file] = (report.writtenTo[file] ?? 0) + 1; };
+  function keepRaw(event,report,reason) {
+    raw.push(event);
+    reportWrite(report,lotteryRawFile(dataDir,event.date));
+    if (reason) report.unmatched.push({idfoevent:event.idfoevent,listcode:event.listcode,reason});
+  }
+  for (const event of games) {
+    const sport = event.idfosporttype;
+    const report = sports[sport] ??= {captured:0,writtenTo:{},unmatched:[]};
+    report.captured++;
+    const nba = sport === 'BKB' && event.tournamentname?.trim() === '美國職籃' && event.idfoeventtype === 'MATCH';
+    const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event) ??
+      officialFootballLeague(event.markets.find(market => market.ismainline === true)) : null;
+    if (!league) {
+      keepRaw(event,report);
+      continue;
+    }
+    if (!(Date.parse(event.tsstart) > Date.parse(capturedAt))) {
+      keepRaw(event,report,'已開賽或開賽時間無效');
+      continue;
+    }
+    const observations = nba ? taiwanObservations([event],event.date,capturedAt) : [];
+    const row = nba ? observations[0] : parseOfficialFootball({data:[event]})[0];
+    const markets = !nba && row ? snapshotMarkets(row.odds) : [];
+    if (!row || !nba && !markets.length) {
+      keepRaw(event,report,'缺少可匯入的賽前主盤');
+      continue;
+    }
+    if (!schedule.has(event.date)) {
+      schedule.set(event.date,await fixtures(dataDir,event.date,footballSeason(event.tsstart)));
+    }
+    const {game,reason} = pairLotteryGame(row,schedule.get(event.date),league,capturedAt);
+    if (!game) {
+      keepRaw(event,report,reason);
+      continue;
+    }
+    matched.push({event,report,nba,game,row,markets,observations});
+  }
+  for (const entries of Map.groupBy(matched,({nba,game}) => (nba ? 'nba/' : 'football/') + game.espnId).values()) {
+    if (entries.length > 1) {
+      for (const {event,report} of entries) keepRaw(event,report,'多筆運彩賽事對應同一筆 ESPN 賽程');
+      continue;
+    }
+    const [{nba,game,row,report,observations,markets}] = entries;
+    const id = String(game.espnId);
+    if (nba) {
+      nbaRows.push(...observations.map(quote => ({...quote,id,start:game.start,away:game.away.key,home:game.home.key})));
+      const season = footballSeason(game.start);
+      reportWrite(report,join(dataDir,'nba-line-snapshots',season + '.json'));
+      reportWrite(report,join(dataDir,'nba-line-snapshots',season + '-totals.json'));
+    } else {
+      footballRows.set(id,footballSnapshot(row,game,capturedAt,markets,false));
+      reportWrite(report,oddsFile);
+    }
+  }
+  const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows);
+  files.push(...await storeRawLotteryGames(dataDir,raw,capturedAt));
+  for (const report of Object.values(sports)) report.unmatchedCount = report.unmatched.length;
+  return {date,via,sports,files,incomplete};
+}
+
+export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fetcher=fetch,input,source='official',maxRequests,
+    maxAgeMinutes=30,commit=false}) {
   const offline = input !== undefined;
   if (offline && (!input || typeof input !== 'object' || Array.isArray(input))) throw new Error('匯入檔必須是 JSON 物件');
+  if (offline && input.schema !== undefined && ![1,2].includes(input.schema)) throw new Error('匯入檔 schema 不支援');
+  const browser = input?.schema === 2;
+  const age = Number(maxAgeMinutes);
+  if (!Number.isFinite(age) || age <= 0) throw new Error('--max-age-minutes 必須大於 0');
+  if (offline && !browser) {
+    sports ??= Object.keys(sportCode).filter(sport => Object.hasOwn(input,sport));
+    if (date === undefined) {
+      const time = Date.parse(input[sports[0]]?.capturedAt);
+      if (Number.isFinite(time)) date = day(time);
+    }
+  }
+  if (!browser && !validDate(date))
+    throw new Error('請指定有效的台北日期 YYYY-MM-DD');
+  if (!browser && (!sports?.length || new Set(sports).size !== sports.length || sports.some(sport => !Object.hasOwn(sportCode,sport))))
+    throw new Error('請以 --sports nba,football 指定運動');
+
   const scoreboard = source === 'scoreboard';
   if (!['official','scoreboard'].includes(source) || scoreboard && offline) throw new Error('請選擇 --source official、--source scoreboard 或 --input');
   if (maxRequests !== undefined && (!scoreboard || !/^\d+$/.test(maxRequests) || Number(maxRequests) < 1 || Number(maxRequests) > requestLimit))
     throw new Error('--max-requests 只適用於戰情室，必須介於 1 至 ' + requestLimit);
   return withLock(lock,async () => {
+    if (browser) {
+      const capture = readBrowserCapture(input,age,Date.now());
+      if (commit) prepareMain();
+      const result = await importBrowserCapture(capture,dataDir,oddsFile);
+      if (commit) publishMain(result.files,capture.date);
+      return result;
+    }
     const blockedFile = lock + '.blocked';
     const blocked = offline ? [] : (await read(blockedFile) ?? '').split('\n').filter(line => line.trim());
     if (blocked.some(line => line.startsWith('scoreboard:') === scoreboard))
@@ -205,7 +332,6 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
     if (commit) prepareMain();
     const season = footballSeason(date + 'T12:00:00+08:00');
     const schedule = await fixtures(dataDir,date,season);
-    const archiveFile = join(dataDir,'nba-line-snapshots',season + '.json');
     const nbaRows = [], footballRows = new Map();
     const counts = {}, unmatched = [];
     let requests;
@@ -213,12 +339,7 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
     function saveFootball(row,game,capturedAt,markets) {
       const eventId = String(game.espnId);
       if (footballRows.has(eventId)) throw new Error('足球快照有重複賽事：' + eventId);
-      footballRows.set(eventId,{
-        eventId,kickoffUTC:new Date(row.start).toISOString(),lotteryEventId:row.odds.code,
-        matchedHomeId:game.home.id,matchedAwayId:game.away.id,
-        officialTeams:{home:row.home,away:row.away},capturedAt,markets,
-        source:scoreboard ? SCOREBOARD : LOTTERY,sourcePage:scoreboard ? SCOREBOARD + row.path : LOTTERY
-      });
+      footballRows.set(eventId,footballSnapshot(row,game,capturedAt,markets,scoreboard));
     }
 
     if (scoreboard) {
@@ -248,6 +369,7 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
           const entry = offline ? input[sport] : await fetchOfficial(fetcher,sport,date);
           if (!entry) throw new Error('匯入檔缺少 ' + sport + ' 的回應');
           parsed = parseResponse(entry,Date.now());
+          if (offline) captureTime(entry.capturedAt,age,Date.now());
         } catch (error) {
           if (!offline && error instanceof SourceBlocked) await recordBlock(error);
           throw error;
@@ -276,32 +398,10 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
 
     if (Object.values(counts).every(count => count === 0)) throw new Error('指定台北日期沒有可保存的賽前盤口' +
       (scoreboard ? '（' + requests + ' 筆請求）' + (unmatched.length ? '；配對失敗：' + JSON.stringify(unmatched) : '') : ''));
-    let footballOdds;
-    if (footballRows.size) {
-      footballOdds = await loadOddsSnapshots(oddsFile);
-      for (const [id,row] of footballRows) {
-        if (Date.parse(footballOdds[id]?.capturedAt) > Date.parse(row.capturedAt)) continue;
-        if (footballOdds[id]?.capturedAt === row.capturedAt && !isDeepStrictEqual(footballOdds[id],row))
-          throw new Error('同一擷取時間的足球盤口互相衝突：' + id);
-        footballOdds[id] = row;
-      }
-    }
-    const files = [];
-    if (nbaRows.length) {
-      const archive = JSON.parse(await read(archiveFile) ?? 'null') ?? {schema:1,season,games:{}};
-      verifyLineSnapshots(archive,season);
-      verifyLineSnapshots(appendLineObservations(archive,nbaRows),season);
-      await storeLineObservations(dataDir,season,nbaRows);
-      files.push(archiveFile,join(dataDir,'nba-line-snapshots',season + '-totals.json'));
-    }
-    if (footballOdds) {
-      const temporary = oddsFile + '.' + process.pid + '.tmp';
-      await writeFile(temporary,json(footballOdds));
-      await rename(temporary,oddsFile);
-      files.push(oddsFile);
-    }
+    const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows);
     if (commit) publishMain(files,date);
-    return {date,games:counts,files,...(scoreboard ? {requests,unmatched} : {})};
+    const incomplete = offline && input.stopped ? String(input.stopped) : null;
+    return {date,games:counts,files,...(scoreboard ? {requests,unmatched} : {}),...(incomplete ? {incomplete} : {})};
   });
 }
 
@@ -318,6 +418,7 @@ function prepareMain() {
 }
 
 function publishMain(files,date) {
+  if (!files.length) return;
   git(['add','--',...files]);
   if (!git(['diff','--cached','--name-only','--',...files])) return;
   git(['commit','--only','-m','更新台灣運彩盤口 ' + date,'--',...files]);
@@ -328,15 +429,16 @@ function publishMain(files,date) {
 async function main(args) {
   const {values} = parseArgs({args,options:{
     date:{type:'string'},sports:{type:'string'},input:{type:'string'},commit:{type:'boolean'},
-    source:{type:'string'},'max-requests':{type:'string'}
+    source:{type:'string'},'max-requests':{type:'string'},'max-age-minutes':{type:'string'}
   }});
   const result = await captureLotteryLines({
     date:values.date,sports:values.sports?.split(','),dataDir:join(repo,'preview/phase1/data'),
     oddsFile:join(repo,'football/official-odds-snapshots.json'),
     lock:join(git(['rev-parse','--path-format=absolute','--git-common-dir']),'lottery-lines.lock'),
     input:values.input === undefined ? undefined : JSON.parse(await readFile(resolve(values.input),'utf8')),
-    source:values.source,maxRequests:values['max-requests'],commit:values.commit
+    source:values.source,maxRequests:values['max-requests'],maxAgeMinutes:values['max-age-minutes'],commit:values.commit
   });
+  if (result.incomplete) console.warn('不完整：' + result.incomplete);
   console.log(JSON.stringify(result));
 }
 

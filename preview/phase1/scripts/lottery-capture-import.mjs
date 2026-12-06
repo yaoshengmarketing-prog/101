@@ -1,0 +1,172 @@
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { day } from './sports.mjs';
+
+const knownSports = ['FBL', 'BKB', 'UFB', 'HKY', 'TNS', 'HBL', 'RBU', 'VBL', 'BAD', 'GLF'];
+const sportCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9]*$/.test(value) && value !== 'ALL';
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+const trim = value => typeof value === 'string' ? value.trim() : '';
+const numeric = value => /^[+-]?\d+(?:\.\d+)?$/.test(String(value ?? '').trim()) && Number.isFinite(Number(value)) ?
+  Number(value) : null;
+const boolean = value => typeof value === 'boolean' ? value : null;
+
+export function validDate(date) {
+  return typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) &&
+    day(date + 'T12:00:00+08:00') === date;
+}
+
+export function captureTime(value, maxAgeMinutes, now) {
+  const time = Date.parse(value);
+  if (typeof value !== 'string' || !/(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(time) || time > now)
+    throw new Error('盤口擷取時間無效（capturedAt 須含時區且不得晚於現在）');
+  if (now - time > maxAgeMinutes * 60_000) throw new Error('capture 已超過 ' + maxAgeMinutes + ' 分鐘');
+  return new Date(time).toISOString();
+}
+
+const eventKey = row => JSON.stringify([row.idfosporttype, row.idfoevent]);
+const marketKey = row => trim(row.idfomarket) || JSON.stringify([row.externalreference, row.name]);
+
+function eventMarkets(row, detail) {
+  const markets = Array.isArray(row.markets) ? row.markets.filter(object) : [];
+  if (!object(detail) || detail.idfoevent !== row.idfoevent || detail.idfosporttype !== row.idfosporttype ||
+      Date.parse(detail.tsstart) !== Date.parse(row.tsstart) || !Array.isArray(detail.markets)) return markets;
+  return [...new Map([...markets, ...detail.markets.filter(object)].map(market => [marketKey(market), market])).values()];
+}
+
+export function readBrowserCapture(input, maxAgeMinutes, now) {
+  const { via, stopped, days, details, taipeiToday } = input;
+  const capturedAt = captureTime(input.capturedAt, maxAgeMinutes, now);
+  if (!validDate(taipeiToday) || day(capturedAt) !== taipeiToday || !Array.isArray(days) || !object(details) ||
+      stopped !== null && typeof stopped !== 'string') throw new Error('capture schema 2 欄位無效');
+
+  const observed = new Map();
+  const available = new Set();
+  const sports = new Set(knownSports);
+  const truncated = [];
+  const issues = new Set(stopped ? [stopped] : []);
+  for (const entry of days) {
+    if (!object(entry) || !validDate(entry.date) || entry.sport !== 'ALL' && !sportCode(entry.sport))
+      throw new Error('capture 每日清單的日期或球種無效');
+    const { date, sport, payload, http } = entry;
+    const label = date + ' ' + sport;
+    if (payload?.errorType === 'CONTENT_NOT_FOUND' && [200, 404].includes(http)) {
+      available.add(label);
+      continue;
+    }
+    if (entry.status === 'blocked' || http !== 200 || payload?.errorType || !Array.isArray(payload?.data)) {
+      if (!stopped) issues.add(label + ' 清單未取得');
+      continue;
+    }
+    if (payload.data.some(row => row?.idfoevent === '_TOKEN_')) truncated.push(entry);
+    else available.add(label);
+    for (const row of payload.data) {
+      if (row?.idfoevent === '_TOKEN_') continue;
+      if (!sportCode(row?.idfosporttype) || !trim(row?.idfoevent) || sport !== 'ALL' && sport !== row.idfosporttype) {
+        issues.add(label + ' 有賽事的球種或識別碼不符');
+        continue;
+      }
+      sports.add(row.idfosporttype);
+      const key = eventKey(row);
+      if (sport === 'ALL' && observed.get(key)?.specific) continue;
+      observed.set(key, { row, date, specific: sport !== 'ALL' });
+    }
+  }
+  for (const { date, sport } of truncated) {
+    if (sport !== 'ALL' || [...sports].some(code => !available.has(date + ' ' + code))) {
+      issues.add(date + ' ' + sport + ' 清單含 _TOKEN_，回退未完整');
+    }
+  }
+  const games = [...observed.values()].map(({ row, date }) => ({
+    ...row,
+    date: Number.isFinite(Date.parse(row.tsstart)) ? day(row.tsstart) : date,
+    markets: eventMarkets(row, Object.hasOwn(details, row.idfoevent) ? details[row.idfoevent]?.data : null)
+  }));
+  return { date: taipeiToday, capturedAt, games, via, incomplete: [...issues].join('；') || null };
+}
+
+function referenceLine(reference) {
+  const attributes = new URLSearchParams(reference.split('/')[1]?.replaceAll('|', '&'));
+  const handicap = attributes.get('hcp');
+  const score = /^([0-9]+):([0-9]+)$/.exec(handicap);
+  return score ? Number(score[1]) - Number(score[2]) : numeric(handicap) ?? numeric(attributes.get('total'));
+}
+
+function selectionPrice(selection) {
+  const up = numeric(selection.currentpriceup), down = numeric(selection.currentpricedown);
+  if (up === null || up < 0 || !(down > 0)) return null;
+  const price = Number((1 + up / down).toFixed(4));
+  return Number.isFinite(price) ? price : null;
+}
+
+function compactMarket(market) {
+  const externalreference = trim(market.externalreference);
+  const selections = Array.isArray(market.selections) ? market.selections.filter(object) : [];
+  return {
+    idfomarket: trim(market.idfomarket) || null,
+    externalreference,
+    name: trim(market.name),
+    ismainline: boolean(market.ismainline),
+    istradable: boolean(market.istradable),
+    line: referenceLine(externalreference) ?? numeric(market.line) ??
+      numeric(selections[0]?.currenthandicap) ?? numeric(selections[0]?.line),
+    selections: selections.map(selection => ({
+      name: trim(selection.name),
+      externalreference: trim(selection.externalreference),
+      price: selectionPrice(selection),
+      line: numeric(selection.currenthandicap) ?? numeric(selection.line),
+      istradable: boolean(selection.istradable) ??
+        (selection.idfoselectionsuspensiontype ? false : boolean(market.istradable))
+    }))
+  };
+}
+
+function compactEvent(row) {
+  return {
+    idfosporttype: row.idfosporttype,
+    tournamentname: trim(row.tournamentname),
+    listcode: trim(row.listcode) || null,
+    idfoevent: row.idfoevent,
+    idfoeventtype: trim(row.idfoeventtype) || null,
+    tsstart: row.tsstart ?? null,
+    name: trim(row.name),
+    participantname_away: trim(row.participantname_away),
+    participantname_home: trim(row.participantname_home),
+    istradable: boolean(row.istradable),
+    markets: row.markets.map(compactMarket)
+  };
+}
+
+export const lotteryRawFile = (dataDir, date) => join(dataDir, 'lottery-raw', date + '.json');
+
+export async function storeRawLotteryGames(dataDir, rows, stamp) {
+  const files = [];
+  for (const [date, games] of Map.groupBy(rows, row => row.date)) {
+    const file = lotteryRawFile(dataDir, date);
+    let previous;
+    try { previous = JSON.parse(await readFile(file, 'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (previous && (previous.schema !== 1 || previous.date !== date || !Array.isArray(previous.games)))
+      throw new Error('原始盤口快照格式無效：' + file);
+    const saved = new Map((previous?.games ?? []).map(row => [eventKey(row), row]));
+    for (const row of games) {
+      const key = eventKey(row);
+      const prior = saved.get(key);
+      const firstObservedAt = prior && prior.firstObservedAt < stamp ? prior.firstObservedAt : stamp;
+      if (prior && prior.lastObservedAt >= stamp) {
+        saved.set(key, { ...prior, firstObservedAt });
+      } else {
+        saved.set(key, { ...compactEvent(row), firstObservedAt, lastObservedAt: stamp });
+      }
+    }
+    const snapshot = { schema: 1, date, games: [...saved.values()].sort((a, b) => eventKey(a).localeCompare(eventKey(b))) };
+    if (!isDeepStrictEqual(previous, snapshot)) {
+      await mkdir(dirname(file), { recursive: true });
+      const temporary = file + '.' + process.pid + '.tmp';
+      await writeFile(temporary, JSON.stringify(snapshot, null, 2) + '\n');
+      await rename(temporary, file);
+    }
+    files.push(file);
+  }
+  return files;
+}

@@ -162,6 +162,13 @@ const observation = (hour,extra={}) => ({
 const empty = () => ({schema:1,season,games:{}});
 const fixtureKey = '100/' + fixture.start;
 
+test('NBA 總分採用官網觀測，沒有官網總分時採用戰情室', () => {
+  const fallback = observation(3,{kind:'taiwan',channel:'taiwan-scoreboard',line:225});
+  const official = observation(2,{kind:'taiwan',channel:'taiwan-official',line:224});
+  assert.equal(latestTotals(appendLineObservations(empty(),[fallback])).games[fixtureKey].taiwan,225);
+  assert.equal(latestTotals(appendLineObservations(empty(),[fallback,official])).games[fixtureKey].taiwan,224);
+});
+
 test('觀測去重、同線改價、改線、暫停分開，匯入舊觀測會重算，改期保留原時段', () => {
   const origin = observation(1), repeated = observation(2), price = observation(4,{prices:{over:1.8,under:2}});
   const added = observation(5,{line:226}), pause = observation(6,{status:'suspended',line:null,prices:{}});
