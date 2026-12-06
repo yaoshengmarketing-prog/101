@@ -1,0 +1,167 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import live from '../assets/live.js';
+import format from '../assets/format.js';
+import {day, espnGames, footballTeam, leagues, scoreboard} from './sports.mjs';
+import {archiveOdds, freezeOdds, matchOdds, parseOfficialFootball, parseTaiwanList} from './odds.mjs';
+import {archiveFootballLine, marketRates} from './football-pregame.mjs';
+import {parseScoreboard} from './cover-ledger-sources.mjs';
+
+const ids = ['uefa.champions','uefa.europa','jpn.1','aus.1'];
+const assets = await Promise.all(['live','detail','format','app'].map(name =>
+  readFile(new URL('../assets/' + name + '.js',import.meta.url),'utf8')));
+const teams = [footballTeam('107'), footballTeam('104')];
+const eventId = '401862874';
+const date = '2026-12-09';
+const league = leagues.find(row => row.id === 'uefa.europa');
+
+function render(code, width = 390) {
+  const roots = {main:{},view:{}};
+  const context = {
+    URL, URLSearchParams, location:{href:'https://example.test/'}, matchMedia:() => ({matches:width >= 1024}),
+    localStorage:{getItem:() => null}, document:{getElementById:id => roots[id],currentScript:null,querySelector:() => null,querySelectorAll:() => []},
+  };
+  for (const source of assets.slice(0,3)) runInNewContext(source,context);
+  const app = assets[3];
+  runInNewContext(app.slice(0,app.lastIndexOf('\n  applyTheme();')) + '\n' + code + '\n})();',context);
+  return roots.main.innerHTML ?? roots.view.innerHTML;
+}
+
+test('四聯賽接上賽程、單場白名單與中文篩選', () => {
+  for (const id of ids) {
+    const config = leagues.find(row => row.id === id);
+    assert.ok(live.allowed(scoreboard(config,date)));
+    assert.ok(live.summaryUrl({espnId:eventId},config));
+  }
+  assert.equal(live.summaryUrl({espnId:eventId},{id:'uefaXeuropa'}),null);
+  const labels = render(`
+    data = {date:'2026-12-09',tomorrow:'2026-12-10',leagues:[],lottery:[]};
+    state.sport = 'football';
+    renderHome();`);
+  for (const [id,label] of Object.entries(live.extraFootball)) assert.ok(labels.includes(`data-sport="${id}" aria-pressed="false">${label}`));
+  const selected = render(`
+    data = {date:'2026-12-09',tomorrow:'2026-12-10',leagues:Object.entries(live.extraFootball).map(([id,name],i) =>
+      ({id,name,sport:'football',games:[{id:String(i+1),status:'scheduled',start:'2026-12-08T20:00Z',
+        pregame:{},away:{name:'客隊'},home:{name:'主隊'}}]}))};
+    state.sport = 'uefa.europa'; renderView();`);
+  assert.match(selected,/data-game="2"/);
+  assert.doesNotMatch(selected,/data-game="[134]"/);
+});
+
+test('歐霸比對戰情室已證實字串，排除歐協；新聯賽盤口缺值時省去整列', () => {
+  const event = (tournament,code) => `<li><span class="events_league__item">足球·${tournament}·未開賽</span></div><a data-event-details="true" href="/events/football/2026-12-09/game-${code}"><time datetime="2026-12-08T20:00Z"></time></a><span class="editorial_away__t">本菲卡</span><span class="editorial_home__t">里昂</span></li>`;
+  assert.deepEqual(parseTaiwanList(event('歐足聯歐洲聯賽','1234') + event('歐洲協會聯賽','4321')).games.map(row => row.league),['uefa.europa']);
+  const code = `
+    const game = {id:'1',status:'scheduled',start:'2026-12-08T20:00Z',pregame:{},
+      away:{name:'本菲卡'},home:{name:'里昂'},odds:{international:{total:2.5}}};
+    const league = {id:'uefa.europa',name:'歐霸',sport:'football'};
+    get('view').innerHTML = desktop.matches ? desktopRow(game,league) : tileHtml(game,league,'list');`;
+  for (const width of [390,1440]) {
+    const html = render(code,width);
+    assert.match(html,/國際盤/);
+    assert.doesNotMatch(html,/運彩盤|盤口尚無資料|讓分<\/th>/);
+  }
+});
+
+const competition = ({extra = [1,0], shootout, included = false, leg = 2, state = 'post'}) => {
+  const kicks = shootout ?? [0,0];
+  const base = [1,1];
+  const played = base.map((value,i) => value + extra[i]);
+  const aggregate = played.map((value,i) => value + 1);
+  return {
+    id:eventId, leg:{value:leg},
+    status:{type:{name:shootout ? 'STATUS_FINAL_PEN' : 'STATUS_FINAL_AET',state,completed:state === 'post'}},
+    competitors:teams.map((team,i) => ({
+      homeAway:i ? 'home' : 'away', team:{id:team.id}, score:String(played[i] + (included ? kicks[i] : 0)),
+      linescores:[i,1-i,extra[i],0,...(shootout ? [kicks[i]] : [])].map(value => ({value})),
+      ...(shootout ? {shootoutScore:kicks[i]} : {}),
+    })).reverse(),
+    series:[{title:'Round of 16',leg,totalCompetitions:2,completed:state === 'post',
+      competitors:teams.map((team,i) => ({id:team.id,aggregateScore:aggregate[i],winner:i===0})).reverse()}],
+  };
+};
+
+test('第二戰分開顯示本場、正規、兩回合總比分和延長；點球不計入比分或對帳', () => {
+  const game = {id:eventId,espnId:eventId,date:'2026-12-08T20:00Z',season:{year:2026,slug:'round-of-16'}};
+  const extraGame = competition({});
+  const penGame = competition({extra:[0,0],shootout:[5,4],included:true});
+  for (const [round, expected, aggregate] of [[extraGame,[2,1],[3,2]],[penGame,[1,1],[2,2]]]) {
+    const event = {...game,competitions:[round]};
+    const raw = {events:[event]};
+    const [fixture] = espnGames(raw,league);
+    assert.deepEqual(fixture.score,expected);
+    assert.deepEqual(fixture.tie,{aggregate,winner:0});
+    assert.deepEqual(fixture.regulationScore,[1,1]);
+    assert.deepEqual(live.parse(raw,'football').get(eventId).score,expected);
+    assert.deepEqual(parseScoreboard(raw,league,date)[0].score,[1,1]);
+    const season = [], archive = [];
+    const withOdds = {...fixture,odds:{taiwan:{spread:0,total:2.5}}};
+    archiveFootballLine(season,withOdds,league.id);
+    archiveOdds(archive,withOdds,league.id);
+    assert.deepEqual([season[0].awayGoals,season[0].homeGoals],[1,1]);
+    assert.deepEqual(archive[0].score,[1,1]);
+    const html = render(`const model = Phase1Detail.parse({header:{competitions:[${JSON.stringify(round)}]}},'football');
+      get('view').innerHTML = Phase1Detail.render(model,{awayHtml:'波隆那',homeHtml:'羅馬'});`);
+    assert.match(html,new RegExp('本場比分 ' + expected.join('–')));
+    assert.match(html,new RegExp('兩回合總比分 ' + aggregate.join('–')));
+    assert.match(html,/正規 1–1/);
+    assert.match(html,/晉級：波隆那/);
+    assert.equal(html.includes('點球 5–4'),round === penGame);
+  }
+  assert.equal(live.footballResult(competition({leg:1})).tie,undefined);
+  assert.equal(live.footballResult(competition({state:'in'})).tie.winner,null);
+  const missing = structuredClone(extraGame);
+  missing.competitors[0].linescores = [];
+  assert.equal(live.footballResult(missing).regulationScore,null);
+  assert.deepEqual(espnGames({events:[{...game,season:{slug:'qualifying-playoff'},competitions:[extraGame]}]},league),[]);
+});
+
+test('台灣日期、票面編號、三主盤及暫停保留同一筆有效值', () => {
+  const base = {listcode:'1070',idfotournament:'26032',tournamentname:'歐洲冠軍聯賽',ismainline:true,
+    idfobolifestate:'O',istradable:true};
+  const selections = ['A','D','H'].map(hadvalue => ({hadvalue,currentpriceup:'1',currentpricedown:'2'}));
+  const event = {participantname_away:'薩巴赫.馬薩齊爾\r', participantname_home:'比亞雷亞爾',
+    tsstart:'2026-12-09T01:45:00+08:00',markets:[
+      {...base,name:'不讓分',selections},
+      {...base,name:'讓分 2:0',externalreference:'14/hcp=0:2',selections},
+      {...base,name:'[總分]大小 3.5',externalreference:'18/total=3.5',
+        selections:['12','13'].map(externalreference => ({...selections[0],externalreference}))}
+    ]};
+  const [row] = parseOfficialFootball({data:[event]});
+  const fixture = {start:'2026-12-08T17:45Z',away:footballTeam('21922'),home:footballTeam('102')};
+  assert.equal(day(fixture.start),date);
+  assert.equal(matchOdds(fixture,[row],row.league,'taiwan').row.odds.code,'1070');
+  assert.equal(row.odds.spread,-2);
+  assert.equal(row.odds.total,3.5);
+  assert.deepEqual(Object.keys(row.odds.moneyline),['away','draw','home']);
+  assert.deepEqual(row.odds.totalPrice,{over:1.5,under:1.5});
+  event.markets[1].istradable = false;
+  const [paused] = parseOfficialFootball({data:[event]});
+  const preserved = freezeOdds({taiwan:row.odds},{taiwan:paused.odds},false);
+  assert.equal(preserved.taiwan.spread,-2);
+  assert.match(format.lineProgress({odds:preserved},{football:true,hideMissing:true})[0],/暫停/);
+  assert.deepEqual(parseOfficialFootball({errorType:'CONTENT_NOT_FOUND',data:['2026-12-11']}),[]);
+});
+
+test('隊名、歐戰晉級線及每項至少十場才顯示比率', () => {
+  const names = ['21922','622','22167','5327'].map(id => footballTeam(id).name);
+  assert.deepEqual(names,['薩巴赫.馬薩齊爾','費倫茲瓦洛斯','町田澤維亞','雪梨FC']);
+  const html = render(`
+    const team = {name:'本菲卡'};
+    get('view').innerHTML = standingsTable({id:'uefa.europa',sport:'football',
+      standings:{value:Array.from({length:36},(_,i)=>({rank:i+1,team,points:36-i}))}});`);
+  assert.equal((html.match(/scope="row"/g) ?? []).length,36);
+  assert.match(html,/第 1–8 名直接晉級 16 強/);
+  assert.match(html,/第 9–24 名進入淘汰賽附加賽/);
+  const nine = Array.from({length:9},() => ({awayId:'1',homeId:'2',awayGoals:0,homeGoals:1,spread:-0.5,total:2.5}));
+  const rate = marketRates(nine,'2',format.coverMinimum);
+  assert.deepEqual(rate,{spread:{accumulating:true},over:{accumulating:true}});
+  assert.equal(marketRates([...nine,nine[0]],'2',format.coverMinimum).spread.samples,10);
+  const analysis = render(`
+    const team = {id:'1',name:'本菲卡'};
+    get('view').innerHTML = footballPregame({home:team,away:team,pregame:{}},'uefa.europa','1');`);
+  assert.match(analysis,/讓分過盤率 累積中/);
+  assert.doesNotMatch(analysis,/開始日期|0%/);
+});

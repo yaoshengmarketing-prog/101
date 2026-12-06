@@ -168,15 +168,24 @@ test('建置透過統一請求取得盤口，失敗回退，完賽跨日保存�
     assert.ok(first.report.requests.some(row => row.item === 'nba.odds.markets' && row.status === 'ok'));
     assert.deepEqual(first.report.missingOddsTeams,['nba 運彩 測試未收錄隊伍']);
     assert.ok(first.report.requests.some(row => row.item.startsWith('esp.1.odds.taiwan.') && row.status === 'ok'));
+    const snapshot = async () => JSON.parse(await readFile(join(dataDir,'nba-line-snapshots','2026.json'),'utf8'));
+    const [saved] = Object.values((await snapshot()).games);
+    assert.equal(saved.markets['taiwan/taiwan-scoreboard/spread'][0].line,-8.5);
+    assert.equal(saved.markets['international/pinnacle/total'][0].line,216.5);
     mode = 'unavailable';
     const failed = await run('2026-12-02T16:01:00Z');
     assert.deepEqual(game(failed.today,'nba').odds.taiwan,firstNba.taiwan);
     assert.equal(game(failed.today,'nba').odds.international.spread,-4);
+    const afterFallback = await snapshot();
+    const [fallback] = Object.values(afterFallback.games);
+    assert.deepEqual(fallback.markets['taiwan/taiwan-scoreboard/spread'],saved.markets['taiwan/taiwan-scoreboard/spread']);
+    assert.equal(fallback.markets['international/espn-draftkings/spread'][0].line,-4);
     const kickoff = await run('2026-12-03T00:00:00Z');
     // NBA 賽前資料沿用既有規則（狀態變更才凍結）；盤口在表定開賽後即凍結。
     assert.deepEqual(game(kickoff.today,'nba').odds,game(failed.today,'nba').odds);
     mode = 'final';
     await run('2026-12-03T16:30:00Z');
+    assert.deepEqual(await snapshot(),afterFallback);
     await verify(dataDir);
     const history = JSON.parse(await readFile(join(dataDir,'odds-history','nba-2026.json'),'utf8'));
     assert.equal(history.games.length,1);

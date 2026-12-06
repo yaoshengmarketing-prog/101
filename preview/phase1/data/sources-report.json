@@ -209,7 +209,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 864,
+      "count": 942,
       "attempts": [
         {
           "httpStatus": 200
@@ -223,7 +223,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 328,
+      "count": 406,
       "attempts": [
         {
           "httpStatus": 200
@@ -610,13 +610,27 @@
       ]
     },
     {
+      "item": "esp.1.lineup.401882781",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 949,
+      "count": 991,
       "attempts": [
         {
           "httpStatus": 200
@@ -630,7 +644,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 303,
+      "count": 342,
       "attempts": [
         {
           "httpStatus": 200
@@ -953,7 +967,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 740,
+      "count": 756,
       "attempts": [
         {
           "httpStatus": 200
@@ -967,7 +981,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 239,
+      "count": 254,
       "attempts": [
         {
           "httpStatus": 200
@@ -1346,7 +1360,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 605,
+      "count": 680,
       "attempts": [
         {
           "httpStatus": 200
@@ -1360,7 +1374,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 162,
+      "count": 237,
       "attempts": [
         {
           "httpStatus": 200
@@ -1564,34 +1578,6 @@
       ]
     },
     {
-      "item": "ita.1.football.schedule.239",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/239/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.schedule.3263",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/3263/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.summary.401874995",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874995",
@@ -1609,20 +1595,6 @@
       "item": "ita.1.football.summary.401875006",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875006",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.summary.401875017",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1697,7 +1669,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1089,
+      "count": 1193,
       "attempts": [
         {
           "httpStatus": 200
@@ -1711,7 +1683,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 350,
+      "count": 414,
       "attempts": [
         {
           "httpStatus": 200
@@ -1722,6 +1694,20 @@
       "item": "ita.1.periodScores.401874788",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401875017",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1944,16 +1930,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -2006,7 +1989,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 9,
+      "count": 11,
       "attempts": [
         {
           "httpStatus": 200
@@ -2020,7 +2003,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 374,
+      "count": 396,
       "attempts": [
         {
           "httpStatus": 200
@@ -2034,7 +2017,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 59,
+      "count": 172,
       "attempts": [
         {
           "httpStatus": 200
@@ -2091,6 +2074,48 @@
       "httpStatus": 200,
       "error": null,
       "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.season-schedule.2026-10",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202610&limit=500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 155,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.season-schedule.2026-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202611&limit=500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 215,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.season-schedule.2026-12",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202612&limit=500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 203,
       "attempts": [
         {
           "httpStatus": 200

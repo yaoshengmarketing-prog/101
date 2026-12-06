@@ -3,20 +3,21 @@
 (() => {
   'use strict';
 
-  const footballLeagues = ['eng.1','esp.1','ita.1','ger.1','fra.1'];
   const finite = value => value !== '' && value != null && Number.isFinite(Number(value));
   const num = value => finite(value) ? Number(value) : null;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const sides = ['away','home'];
   const live = globalThis.Phase1Live;
 
-  // 只允許向 ESPN 公開的單場資料查詢（NBA 與五大聯賽）。
-  const allowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(?:basketball\/nba|soccer\/(?:eng|esp|ita|ger|fra)\.1)\/summary\?event=\d+$/;
+  // 只允許向白名單上的聯賽查詢單場資料。
+  const nbaSummary = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/basketball\/nba\/summary\?event=\d+$/;
+  const allowed = { test:value => nbaSummary.test(value) || /\/summary\?event=\d+$/.test(value) && live.allowed(value) };
 
   function url(game, league) {
     if (!game || !/^\d+$/.test(String(game.espnId ?? ''))) return null;
-    const path = league?.sport === 'nba' || league?.id === 'nba' ? 'basketball/nba' : footballLeagues.includes(league?.id) ? 'soccer/' + league.id : null;
-    return path ? `https://site.api.espn.com/apis/site/v2/sports/${path}/summary?event=${game.espnId}` : null;
+    return league?.sport === 'nba' || league?.id === 'nba'
+      ? `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=${game.espnId}`
+      : live.summaryUrl(game,league);
   }
 
   const stateOf = type => type?.state === 'in' ? 'live' : type?.state === 'post' ? 'final' : type?.state === 'pre' ? 'scheduled' : 'unknown';
@@ -66,7 +67,7 @@
       side:side < 0 ? null : side,
       period:num(play.period?.number),
       clock:String(play.clock?.displayValue ?? ''),
-      player:surname(names.get(String(play.participants?.[0]?.athlete?.id))),
+      player:surname(names.get(String(play.participants?.[0]?.athlete?.id))), athleteId:play.participants?.[0]?.athlete?.id,
       points:Number(play.scoreValue),
       text:String(play.text ?? '')
     };
@@ -85,6 +86,8 @@
   function soccerEvents(json, ids) {
     const events = [];
     for (const event of json.keyEvents ?? []) {
+      if (event.shootout || Number(event.period?.number ?? event.period) === 5 ||
+          /shootout/i.test(event.type?.type ?? '')) continue;
       const kind = String(event.type?.type ?? '');
       const text = String(event.text ?? '');
       const side = ids.indexOf(String(event.team?.id));
@@ -97,6 +100,12 @@
       events.push({ side, label, minute:String(event.clock?.displayValue ?? ''), player });
     }
     return events;
+  }
+
+  function soccerResult(model, competition) {
+    const {score, periods, tie, extended, regulationScore} = live.footballResult(competition);
+    return { ...model, scores:score, teams:model.teams.map((team,i) => ({...team,score:score?.[i] ?? null})),
+      periodScores:periods, tie, extended, regulationScore };
   }
 
   // ESPN 單場 JSON → 簡表。格式不對時丟出錯誤，由呼叫端靜默保留舊畫面。
@@ -129,7 +138,7 @@
     } else {
       model.stats = Array.isArray(json.boxscore?.teams) ? soccerStats(json.boxscore.teams) : null;
       model.events = soccerEvents(json, ids);
-      model.periodScores = live.footballLineScores(competition);
+      return soccerResult(model,competition);
     }
     return model;
   }
@@ -152,7 +161,8 @@
     if (!points) return null;
     const name = last.athletesInvolved?.[0]?.displayName ?? last.participants?.[0]?.athlete?.displayName ?? made?.[1];
     const side = ids.indexOf(String(last.team?.id));
-    return { side:side < 0 ? null : side, period:num(last.period?.number), clock:String(last.clock?.displayValue ?? fallbackClock ?? ''), player:surname(name), points, text };
+    const athleteId = last.athletesInvolved?.[0]?.id ?? last.participants?.[0]?.athlete?.id;
+    return { side:side < 0 ? null : side, period:num(last.period?.number), clock:String(last.clock?.displayValue ?? fallbackClock ?? ''), player:surname(name), athleteId, points, text };
   }
 
   function fromScoreboard(source, sport) {
@@ -185,13 +195,13 @@
         team:item.scoringPlay ? { id:ids[live.scoringSide(item,ids)] } : item.team,
         participants:item.athletesInvolved?.[0] ? [{ athlete:item.athletesInvolved[0] }] : []
       })) }, ids);
-      model.periodScores = live.mergeFootballScores(live.footballLineScores(source), live.footballDetailScores(source));
       const cards = (index, label) => model.events.filter(event => event.side === index && event.label === label).length;
       model.stats = competitors.map((team, index) => {
         const list = team.statistics ?? [];
         return { possession:named(list, 'possessionPct'), shots:named(list, 'totalShots'), onTarget:named(list, 'shotsOnTarget'), corners:named(list, 'wonCorners'),
           fouls:named(list, 'foulsCommitted'), yellow:cards(index, 'yellow'), red:cards(index, 'red') };
       });
+      return soccerResult(model,source);
     }
     return model;
   }
@@ -202,7 +212,7 @@
     const teams = sides.map((side, i) => ({ id:game[side]?.id != null ? String(game[side].id) : null, abbreviation:game[side]?.abbreviation ?? null, score:game.score?.[i] ?? null, periods:[] }));
     return { sport, state, statusName:'', period:null, clock:'', detail:'', midText:game.liveDetail ?? '', teams,
       scores:teams.every(team => team.score !== null) ? teams.map(team => team.score) : null, periodScores:game.periodScores ?? null,
-      stats:null, play:null, events:[] };
+      tie:game.tie, extended:game.extended, regulationScore:game.regulationScore, stats:null, play:null, events:[] };
   }
 
   // 賽程資料負責比分與節數；展開數據後取得的單場資料補上完整數據與最新一球。
@@ -223,6 +233,9 @@
       if ((summary.events?.length ?? 0) > (base.events?.length ?? 0)) result.events = summary.events;
       if (!base.stats && summary.stats) result.stats = summary.stats;
       result.periodScores = live.mergeFootballScores(summary.periodScores, base.periodScores);
+      if (summary.tie?.aggregate || !base.tie) result.tie = summary.tie ?? base.tie;
+      result.extended = base.extended || summary.extended;
+      result.regulationScore = summary.regulationScore ?? base.regulationScore;
     }
     return result;
   }
@@ -263,6 +276,7 @@
   }
 
   function leader(model, names) {
+    if (model.tie) return '';
     const difference = scoreDifference(model);
     if (difference == null) return '';
     const final = model.state === 'final';
@@ -270,16 +284,34 @@
     return `${names[difference > 0 ? 0 : 1]}<small>${final ? '獲勝' : '領先'}</small>`;
   }
 
-  function scoreTable(model, names, headers, cells, unit = '') {
+  function tieScore(model, names) {
+    if (model.sport !== 'football' || model.state === 'scheduled' || !model.tie && !model.extended) return '';
+    const pair = values => values?.every(value => value != null) ? values.join('–') : '';
+    const aggregate = pair(model.tie?.aggregate);
+    const shootout = pair(model.periodScores?.shootout);
+    const regulation = model.extended && pair(model.regulationScore);
+    const score = pair(model.scores);
+    const winner = model.tie?.winner;
+    const lines = [
+      score && `本場比分 ${score}${model.extended && model.state === 'final' ? '（延長）' : ''}`,
+      regulation && `正規 ${regulation}`,
+      aggregate && `兩回合總比分 ${aggregate}`,
+      shootout && `點球 ${shootout}`,
+      winner != null && model.state === 'final' && `晉級：${names[winner]}`
+    ].filter(Boolean);
+    return lines.length ? `<p class="gd-tie">${lines.join('｜')}</p>` : '';
+  }
+
+  function scoreTable(model, names, headers, cells, unit = '', localized = false) {
     const [a, b] = model.scores ?? [];
     const difference = scoreDifference(model);
-    const diff = difference == null ? '–' : difference === 0 ? '平手' : `${names[difference > 0 ? 0 : 1]}${model.state === 'final' ? '贏' : '領先'} ${Math.abs(difference)}${unit}`;
+    const diff = difference == null ? '–' : difference === 0 ? '平手' : `${names[difference > 0 ? 0 : 1]}${model.state === 'final' ? (localized ? '勝分' : '贏') : '領先'} ${Math.abs(difference)}${unit}`;
     const row = (team, i) => `<tr><th scope="row">${names[i]}</th><td class="gd-total" data-score-side="${sides[i]}">${team.score ?? '–'}</td>${
       cells[i].map(value => `<td>${value ?? '–'}</td>`).join('')}</tr>`;
     return `<div class="gd-periods"><table class="gd-table"><thead><tr>${
       ['隊名','總分',...headers].map(label => `<th scope="col">${label}</th>`).join('')
     }</tr></thead><tbody>${model.teams.map(row).join('')}</tbody></table>
-      <p class="gd-sum">加總 ${a == null ? '–' : a + b}｜${diff}</p></div>`;
+      ${model.tie ? '' : `<p class="gd-sum">加總 ${a == null ? '–' : a + b}｜${diff}</p>`}</div>`;
   }
 
   function quarterCells(team, model) {
@@ -289,32 +321,34 @@
     return [periods[0], periods[1], periods[2], periods[3], overtime.length ? overtime.reduce((sum, value) => sum + value, 0) : null];
   }
 
-  function periods(model) {
+  function periods(model, hideMissing = false) {
     if (model.sport === 'nba') return {
       headers:['第一節','第二節','第三節','第四節','OT'],
       cells:model.teams.map(team => quarterCells(team,model))
     };
     const { firstHalf, secondHalf, extraTime, shootout } = model.periodScores ?? {};
-    const columns = [['上半',firstHalf],['下半',secondHalf]];
+    const columns = [['上半',firstHalf],['下半',secondHalf]].filter(([,score]) => !hideMissing || score?.every(value => value != null));
     if (extraTime) columns.push(['延長',extraTime]);
     if (shootout) columns.push(['點球',shootout]);
     return { headers:columns.map(([label]) => label), cells:model.teams.map((_,i) => columns.map(([,scores]) => scores?.[i])) };
   }
 
-  function periodTable(model, names) {
+  function periodTable(model, names, {hideMissingPeriods, localized}) {
     if (model.state === 'scheduled') return '';
-    const { headers,cells } = periods(model);
+    const { headers,cells } = periods(model,hideMissingPeriods);
+    if (!headers.length) return '';
     const nba = model.sport === 'nba';
     if (nba && !cells.some(row => row.some(value => value != null))) return '';
-    return scoreTable(model,names,headers,cells,nba ? '' : ' 球');
+    return scoreTable(model,names,localized && nba ? [...headers.slice(0,4),'延長'] : headers,cells,nba ? '' : ' 球',localized);
   }
 
-  function nbaPlayLine(model, names) {
+  function nbaPlayLine(model, names, localized, translatedName) {
     const play = model.play;
     if (!play) return '';
     const action = play.points === 3 ? '三分球進球' : play.points === 1 ? '罰球命中' : '進球';
     const when = model.state === 'final' && play.period ? periodLabel(play.period) + ' ' + play.clock : play.clock;
-    return `<p class="gd-play"><span class="gd-tag">最新一球</span> ${esc(when)} ${play.side == null ? '' : names[play.side] + ' '}${esc(play.player)} ${action}</p>`;
+    const player = localized ? translatedName : play.player;
+    return `<p class="gd-play"><span class="gd-tag">最新一球</span> ${esc(when)} ${play.side == null ? '' : names[play.side] + ' '}${player ? esc(player) + ' ' : ''}${action}</p>`;
   }
 
   // 最新進球／一球的一行文字（不含標籤），列表小方塊也用。足球取最後一個進球。
@@ -404,7 +438,7 @@
     const record = i => options.records?.[i] ? `<small class="gd-rec">${options.records[i]}</small>` : '';
     const side = i => `<div class="gd-side gd-${sides[i]}">
       ${options.records ? `<span class="gd-ha">${i ? '主' : '客'}</span>` : ''}
-      <div class="gd-name">${names[i]}</div>${record(i)}
+      <div class="gd-name">${names[i]}</div>${record(i)}${options.badges?.[i] ?? ''}
       ${scheduled ? '' : `<div class="gd-score" data-score-side="${sides[i]}" aria-label="${i ? '主隊' : '客隊'} ${score(i)} 分">${score(i)}</div>`}
       </div>`;
     const lead = leader(model, names);
@@ -412,10 +446,11 @@
     return {
       lead:lead && !scheduled ? `<p class="gd-lead">${lead}</p>` : '',
       board:`<div class="gd-board">${side(0)}<div class="gd-mid"><b>${esc(middleTop)}</b><span>${esc(middleBottom)}</span></div>${side(1)}</div>`,
-      play:nba ? nbaPlayLine(model, names) : (playText(model, names) ? `<p class="gd-play"><span class="gd-tag">最新進球</span> ${playText(model, names)}</p>` : ''),
+      play:nba ? nbaPlayLine(model, names, options.localized, options.playName) : (playText(model, names) ? `<p class="gd-play"><span class="gd-tag">最新進球</span> ${playText(model, names)}</p>` : ''),
       playText:playText(model, names),
       recent:model.sport === 'nba' ? '' : recentEvents(model, names),
-      table:periodTable(model,names),
+      table:periodTable(model,names,options),
+      tie:tieScore(model,names),
       stats:nba ? nbaStatsHtml(model, options.disclosure) : soccerStatsHtml(model, options.disclosure),
       events:nba ? '' : timeline(model, names, options.eventsDisclosure ?? '')
     };
@@ -430,9 +465,9 @@
   function render(model, options) {
     const p = parts(model, { ...options, eventsDisclosure:options.eventsDisclosure ?? '' });
     const body = model.sport === 'nba' ? p.play + p.table + p.stats : p.table + (p.events || timeline(model, [options.awayHtml, options.homeHtml], '')) + p.stats;
-    return `${p.lead}\n      ${p.board}\n      ${body}`;
+    return `${p.lead}\n      ${p.board}${p.tie}\n      ${body}`;
   }
 
-  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods };
+  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods, tieScore };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Detail = api;
 })();

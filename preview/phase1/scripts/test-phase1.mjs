@@ -436,7 +436,7 @@ test('足球進行中及完賽的 summary 各節寫入每日資料，來源失�
   }
 });
 
-test('NBA 依前一台灣日出賽判斷背靠背，已完場僅補目前戰績', async () => {
+test('NBA 依美東比賽日判斷背靠背，已完場仍顯示休息和目前戰績', async () => {
   const dataDir = await mkdtemp(join(tmpdir(),'phase1-nba-'));
   try {
     const fetcher = async url => {
@@ -462,8 +462,8 @@ test('NBA 依前一台灣日出賽判斷背靠背，已完場僅補目前戰績'
     assert.equal(final.pregame.sides,null);
     assert.deepEqual(final.currentRecords[0].value,[8,4]);
     assert.equal(final.currentRecords[0].provenance.source,'ESPN');
-    assert.equal(final.backToBack[0].value,true);
-    assert.equal(scheduled.backToBack[0].value,true);
+    assert.equal(final.rest.teams[0].days,0);
+    assert.equal(scheduled.rest.teams[0].days,0);
     assert.deepEqual(scheduled.pregame.sides[0].record.value,[8,4]);
     assert.deepEqual(scheduled.pregame.sides[0].injuries.value,[]);
   } finally {
@@ -729,4 +729,43 @@ test('NBA 傷兵：官方抓不到時退回 ESPN，Out 但說明寫 questionable
   const row = report.requests.find(item => item.item === 'nba.injuries.official');
   assert.equal(row.status,'failed');
   assert.equal(row.attempts.length,8);
+});
+
+test('NBA 賽前批次以已存快照比對異動，重跑、失去來源和開打後都保留正確狀態', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-nba-diff-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const tip = '2026-12-02T00:00:00Z';
+  let version = 'first';
+  const starters = ['甲','乙','丙','丁'];
+  const fetcher = async url => {
+    if (url.includes('/scoreboard?')) return Response.json({events:url.includes('/nba/') && url.endsWith('20261201') ? [fixtureEvent('3',tip)] : []});
+    if (url.startsWith('https://ak-static.cms.nba.com/') && version !== 'failed') {
+      const report = version === 'first' ? reportText : reportText.replace('Young, Trae           Questionable','Young, Trae           Out');
+      return new Response(Buffer.from(report));
+    }
+    if (url.includes('/00_daily_lineups_') && version !== 'failed') {
+      const team = (teamAbbreviation, fifth) => ({teamAbbreviation,players:[...starters,fifth].map(playerName => ({
+        playerName,lineupStatus:version === 'first' ? 'Projected' : 'Confirmed',rosterStatus:'Active',position:'G'}))});
+      return Response.json({games:[{gameStatus:1,awayTeam:team('ATL',version === 'first' ? '戊' : '己'),homeTeam:team('BOS','戊')}]});
+    }
+    return new Response(null,{status:503});
+  };
+  const run = time => build({dataDir,fetcher,interval:0,now:new Date(time),pdfToText:buffer => buffer.toString(),
+    nbaLineupSources:new Set(['official','espn'])});
+  const snapshot = (await run('2026-12-01T23:05:00Z')).today;
+  assert.equal(snapshot.nbaChanges,undefined);
+  assert.equal(snapshot.leagues[0].games[0].pregame.lineup.teams[0].confirmed,false);
+  version = 'second';
+  const current = (await run('2026-12-01T23:20:00Z')).today;
+  assert.deepEqual(current.nbaChanges.map(row => [row.kind,row.from,row.to]),[
+    ['injury','出賽待定','缺陣'],['lineup',['戊'],['己']]]);
+  assert.deepEqual((await run('2026-12-01T23:25:00Z')).today.nbaChanges,current.nbaChanges);
+  version = 'failed';
+  assert.deepEqual((await run('2026-12-01T23:30:00Z')).today.nbaChanges,current.nbaChanges);
+  const started = (await run(tip)).today;
+  assert.equal(started.leagues[0].games[0].pregame.locked,true);
+  assert.deepEqual(started.leagues[0].games[0].pregame.lineup,current.leagues[0].games[0].pregame.lineup);
+  assert.equal(started.nbaChanges,undefined);
+  assert.deepEqual(JSON.parse(await readFile(join(dataDir,'nba-changes.json'),'utf8')),[]);
+  assert.deepEqual(await verify(dataDir),started);
 });

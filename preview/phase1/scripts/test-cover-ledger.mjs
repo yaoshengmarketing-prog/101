@@ -313,7 +313,7 @@ function event(game, status = {}) {
       ({homeAway:side,team:{abbreviation:game[side],id:game[side]},score:String(game.score[index])}))}]};
 }
 
-test('CLI 離線寫入七聯賽、摘要與排除清單，回傳 0／1／2 並保留穩定的聯賽檔', async t => {
+test('CLI 離線寫入各聯賽、摘要與排除清單，回傳 0／1／2 並保留穩定的聯賽檔', async t => {
   const root = await mkdtemp(join(tmpdir(),'ledger-test-'));
   t.after(() => rm(root,{recursive:true,force:true}));
   const out = join(root,'ledger'), data = join(root,'data');
@@ -365,7 +365,10 @@ test('CLI 離線寫入七聯賽、摘要與排除清單，回傳 0／1／2 並�
   });
   assert.equal(await run('2026-12-03'),0);
   assert.ok(max > 1 && max <= 6);
-  assert.equal((await readdir(out)).length,8);
+  assert.equal((await readdir(out)).length,ledgerLeagues.length + 1);
+  for (const league of ['uefa.champions','uefa.europa','jpn.1','aus.1']) {
+    assert.equal((await readJson(join(out,league + '-2026.json'))).league,league);
+  }
   const file = join(out,'nba-2026.json');
   const initial = await readFile(file,'utf8');
   const [first] = JSON.parse(initial).games;
