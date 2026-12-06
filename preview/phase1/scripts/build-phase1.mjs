@@ -17,6 +17,7 @@ import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 import { verifyNflHistory } from './nfl-odds.mjs';
+import { collectHockey, verifyHockey } from './hockey-collector.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
@@ -76,7 +77,7 @@ async function writeChanged(file, value, prior) {
   return true;
 }
 
-function requester(fetcher, now, requests, interval, pdfToText = defaultPdfToText) {
+export function phase1Requester(fetcher, now, requests, interval, pdfToText = defaultPdfToText) {
   const schedules = new Map();
   const cache = new Map();
   const started = performance.now();
@@ -628,6 +629,17 @@ async function storeLottery(dataDir, lottery) {
   }
 }
 
+export async function updateHockey({dataDir, file = join(dataDir,'hockey.json'), ...options}) {
+  const historyFile = join(dataDir,'hockey-history.json');
+  const [previous,history] = await Promise.all([read(file),read(historyFile)]);
+  const result = await collectHockey({dataDir,previous,history,...options});
+  if (result) {
+    if (result.history) await writeChanged(historyFile,result.history,history);
+    await writeChanged(file,result.snapshot,previous);
+  }
+  return result;
+}
+
 export async function build({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
   fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText, nbaLineupSources = new Set(),
   footballOddsFile } = {}) {
@@ -670,7 +682,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     return [season,{ file, prior, matches:{ ...prior } }];
   })));
   const missingPlayerNames = new Map();
-  const requests = [], request = requester(fetcher,stamp,requests,interval,pdfToText);
+  const requests = [], request = phase1Requester(fetcher,stamp,requests,interval,pdfToText);
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
   const nbaHistory = Promise.all((await listFiles(join(dataDir,'daily')))
     .filter(file => /^\d{4}-\d\d-\d\d\.json$/.test(file) && file >= shift(date,-14) + '.json' && file <= date + '.json')
@@ -686,7 +698,10 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
       prior?.leagues.find(row => row.id === league.id),footballLines,
       previousDay?.leagues.find(row => row.id === league.id)?.games,
       footballXg,missingPlayerNames,oddsData,priorDaily?.leagues.find(row => row.id === league.id)?.games,nbaHistory,nbaLineupSources))),
-    Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id))))
+    Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id)))),
+    updateHockey({date,stamp,request,dataDir}).catch(error => {
+      console.warn('冰球資料更新失敗，沿用上次快照：' + error.message);
+    })
   ]);
   const nbaTipoff = await updateNbaTipoff({dataDir, stamp,
     candidates:sports.find(league => league.id === 'nba').tipoffEvents,
@@ -795,7 +810,7 @@ async function readBytes(file) {
 
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
-  const files = ['today.json','today.js','nba-changes.json','sources-report.json'];
+  const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','sources-report.json'];
   for (const subdir of ['daily','lottery','football-lines','football-xg','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
@@ -824,6 +839,8 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
 }
 
 export async function verify(dataDir = directory) {
+  const hockey = await read(join(dataDir,'hockey.json'));
+  if (hockey) verifyHockey(hockey);
   const today = await read(join(dataDir,'today.json'));
   const report = await read(join(dataDir,'sources-report.json'));
   validate(today,report,false);

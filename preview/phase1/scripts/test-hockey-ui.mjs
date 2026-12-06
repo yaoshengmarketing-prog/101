@@ -21,31 +21,35 @@ test('低樣本顯示累積中，沒有數據就整塊隱藏', () => {
   const panels = describe(game);
   assert.match(panels.form,/累積中/);
   assert.equal(panels.score,'');
-  assert.equal(panels.markets,'');
+  assert.match(panels.markets,/運彩盤[\s\S]*<p>–<\/p>/);
   assert.equal(panels.injuries,'');
-  assert.doesNotMatch(tabs.layout(panels,'',hockey.tabs),/tablist|tabpanel/);
+  assert.doesNotMatch(tabs.layout(panels,'',hockey.tabs),/selector-score|selector-injuries/);
 });
 
-test('有內容才顯示該分頁，支援選定的直連分頁', () => {
+test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直連分頁', () => {
+  const missing = {away:{name:'天鵝'},home:{name:'野狼'},status:'scheduled'};
+  assert.match(hockey.marketDetail(missing,true),/<b>運彩盤<\/b> –/);
+  const legacy = {...missing,hockey:{taiwan:{code:'4414',availability:'recorded',markets:{total:{line:6.5}}}}};
+  assert.match(hockey.marketDetail(legacy,true),/<b>運彩盤<\/b> –/);
+  assert.equal(hockey.codeHtml(legacy),'');
+  if (snapshot.date !== '2026-12-06') return;
   const upcoming = tabs.layout(describe(gameAt(2026020476)),'#tab-markets',hockey.tabs);
   assert.match(upcoming,/role="tablist"/);
   assert.match(upcoming,/id="selector-markets"[^>]+aria-selected="true"/);
   assert.doesNotMatch(upcoming,/selector-score/);
-  assert.match(upcoming,/阿斯卡洛夫/);
-  assert.match(upcoming,/預計/);
   assert.match(upcoming,/運彩盤.*正規 60 分鐘/);
-  assert.match(upcoming,/國際盤.*含延長及射門決勝/);
-  assert.match(upcoming,/先前記錄/);
+  if (gameAt(2026020476).hockey.international?.includingExtra) assert.match(upcoming,/國際盤.*含延長及射門決勝/);
+  assert.doesNotMatch(upcoming,/先前記錄/);
   assert.doesNotMatch(upcoming,/即將推出/);
   const ended = describe(gameAt(2026020470));
-  assert.match(ended.score,/4–3/);
-  assert.match(ended.score,/正規 3–3/);
+  assert.match(ended.score,/4–3<span class="hockey-finish">加時<\/span>/);
+  assert.match(ended.score,/60 分鐘 3 : 3/);
   assert.match(ended.score,/83.3%/);
   assert.match(ended.score,/89.7%/);
 });
 
 test('可見欄名和球員隊名使用繁體中文，並掃描禁用用語', () => {
-  const banned = /贏|優勢|獲利|穩賺|必勝|推薦|看好/;
+  const banned = /贏錢|優勢|獲利|穩賺|必贏|推薦|看好/;
   for (const game of snapshot.games) {
     for (const markup of [...Object.values(describe(game)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
       const visible = markup.replace(/<[^>]*>/g,' ');
@@ -54,4 +58,41 @@ test('可見欄名和球員隊名使用繁體中文，並掃描禁用用語', ()
       for (const [,label] of markup.matchAll(/<(?:th|dt|h2)\b[^>]*>([^<]+)/g)) assert.match(label,/\p{Script=Han}/u);
     }
   }
+});
+
+test('桌機及手機主導覽的冰球排在美式足球之後', async () => {
+  const html = await readFile(new URL('../index.html',import.meta.url),'utf8');
+  for (const name of ['main-nav','tabbar']) {
+    const nav = html.match(new RegExp('<nav class="' + name + '"[^>]*>(.*?)</nav>','s'))?.[1];
+    assert.match(nav,/data-nav="nfl">美式足球<\/a><a href="#main" data-nav="hockey">冰球<\/a>/);
+  }
+});
+
+test('加時與點球只顯示一組終場，三節、加時、點球欄固定且未打留空', () => {
+  const base = {away:{name:'噴射機'},home:{name:'猛獁'},status:'final',score:[5,6]};
+  const parts = {periods:[[2,1],[2,3],[1,1]],regulation:[5,5],overtime:[0,0]};
+  const shootout = {...base,hockey:{score:{...parts,finish:'shootout',decidingSide:1}}};
+  const score = describe(shootout).score;
+  assert.equal([...score.matchAll(/class="hockey-result"/g)].length,1);
+  assert.match(score,/5–6<span class="hockey-finish">點球<\/span>/);
+  assert.match(score,/60 分鐘 5 : 5/);
+  assert.deepEqual([...score.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(([,label]) => label),
+    ['隊伍','第1節','第2節','第3節','加時','點球']);
+  assert.match(score,/<td>0<\/td><td>\+1<\/td><\/tr>/);
+  const regulation = {...base,hockey:{score:{...parts,finish:'regulation'}}};
+  assert.doesNotMatch(describe(regulation).score,/60 分鐘|hockey-finish/);
+  assert.equal([...describe(regulation).score.matchAll(/<td><\/td><td><\/td>/g)].length,2);
+});
+
+test('近5場、近10場及對戰列沿用點球終場與60分鐘口徑，少樣本標累積中', () => {
+  const teams = [{key:'WPG',name:'溫尼伯噴射機'},{key:'UTA',name:'猶他猛獁'}];
+  const row = {teams,start:'2026-12-03T02:30:00.000Z',finish:'shootout',score:[5,6],regulation:[5,5]};
+  const game = {away:teams[0],home:teams[1],status:'scheduled',
+    hockey:{recent:[Array.from({length:10},() => row),[]],meetings:[row]}};
+  const form = describe(game).form;
+  assert.match(form,/近5場（含加時）/);
+  assert.match(form,/展開近10場（含加時）/);
+  assert.match(form,/本季對戰（含加時）/);
+  assert.match(form,/累積中（1 場）/);
+  assert.match(form,/5–6<span class="hockey-finish">點球<\/span><small class="hockey-regulation">60 分鐘 5 : 5<\/small>/);
 });

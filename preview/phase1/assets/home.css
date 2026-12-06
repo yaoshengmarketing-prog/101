@@ -93,7 +93,8 @@ a{color:inherit}
 .days{display:inline-flex;gap:8px}
 .tabbar{display:none}
 @media (600px <= width <= 767px){
-  .main-nav a{font-size:14px;padding-inline:6px}
+  .main-nav{gap:0}
+  .main-nav a{font-size:14px;padding-inline:3px}
 }
 @media (max-width:599px){
   body{
@@ -101,7 +102,7 @@ a{color:inherit}
     --tabbar-safe-area:env(safe-area-inset-bottom, 0px);
     padding-bottom:calc(var(--tabbar-height) + var(--tabbar-safe-area) + 12px);
   }
-  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabbar-height) + var(--tabbar-safe-area));padding-bottom:var(--tabbar-safe-area);background:var(--surface);border-top:1px solid var(--line);z-index:30}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabbar-height) + var(--tabbar-safe-area));padding-bottom:var(--tabbar-safe-area);background:var(--surface);border-top:1px solid var(--line);z-index:30;overflow-x:auto;scrollbar-width:none}
   .tabbar a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-width:44px;padding-inline:2px;white-space:nowrap;font-size:13px;color:var(--muted);text-decoration:none}
   .tabbar a[aria-current]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
   .days{width:100%}.days .day{flex:1}
@@ -801,3 +802,10 @@ dialog::backdrop{background:#0008}
 .hockey-game-page .hockey-data{table-layout:fixed}
 .hockey-game-page .hockey-data :is(th,td){white-space:normal;overflow-wrap:anywhere}
 .hockey-game-page .hockey-data thead th:first-child{width:27%}
+.hockey-finish{display:inline-block;margin-inline-start:6px;padding:0 4px;border-radius:4px;background:var(--surface-alt,var(--line-soft));color:var(--ink);font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
+.gt-hockey .scoreboard-team:has(.hockey-finish){grid-template-columns:1fr auto auto;column-gap:4px}
+.gt-hockey :is(.scoreboard-team,.gt-row) .hockey-finish{margin-inline-start:0}
+.hockey-recent td,.hockey-recent th{white-space:normal}
+.hockey-recent td:first-child,.hockey-recent td:last-child{white-space:nowrap}
+.hockey-recent td:last-child .hockey-regulation{font-size:12px}
+.hockey-section summary{cursor:pointer;color:var(--ink);font-weight:650;margin-block:8px}
