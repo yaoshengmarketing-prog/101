@@ -200,8 +200,11 @@ async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows) {
     footballOdds = await loadOddsSnapshots(oddsFile);
     for (const [id,row] of footballRows) {
       const prior = footballOdds[id];
+      const priorTime = Date.parse(prior?.capturedAt);
+      const rowTime = Date.parse(row.capturedAt);
       if (prior?.source === LOTTERY && row.source === SCOREBOARD) continue;
-      if (prior?.source === row.source && Date.parse(prior.capturedAt) > Date.parse(row.capturedAt)) continue;
+      if (prior?.source === SCOREBOARD && row.source === LOTTERY && !(rowTime > priorTime)) continue;
+      if (prior?.source === row.source && priorTime > rowTime) continue;
       if (prior?.source === row.source && prior.capturedAt === row.capturedAt && !isDeepStrictEqual(prior,row))
         throw new Error('同一擷取時間的足球盤口互相衝突：' + id);
       footballOdds[id] = row;
