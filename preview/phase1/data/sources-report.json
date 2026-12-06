@@ -304,7 +304,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 911,
+      "count": 828,
       "attempts": [
         {
           "httpStatus": 200
@@ -318,7 +318,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 337,
+      "count": 375,
       "attempts": [
         {
           "httpStatus": 200
@@ -402,7 +402,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 19,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -416,7 +416,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 17,
+      "count": 16,
       "attempts": [
         {
           "httpStatus": 200
@@ -1662,7 +1662,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 24,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -2390,7 +2390,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 35,
+      "count": 36,
       "attempts": [
         {
           "httpStatus": 200
@@ -2404,7 +2404,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 5,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -2525,13 +2539,41 @@
       "selectedFor": "fra.1.football.xg.2026"
     },
     {
+      "item": "fra.1.lineup.401876383",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876383",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.lineup.401876383",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/marseille-vs-nice/2t1qq3",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "fra.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2036/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 691,
+      "count": 659,
       "attempts": [
         {
           "httpStatus": 200
@@ -2545,7 +2587,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 279,
+      "count": 266,
       "attempts": [
         {
           "httpStatus": 200
@@ -2616,6 +2658,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.stats.401876380",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876380",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2909,7 +2965,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 395,
+      "count": 396,
       "attempts": [
         {
           "httpStatus": 200
@@ -3008,6 +3064,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -3226,13 +3296,41 @@
       "selectedFor": "ita.1.football.xg.2026"
     },
     {
+      "item": "ita.1.lineup.401874995",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874995",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401874995",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/milan-vs-parma/2wgcrq",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 973,
+      "count": 972,
       "attempts": [
         {
           "httpStatus": 200
@@ -3246,7 +3344,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 375,
+      "count": 376,
       "attempts": [
         {
           "httpStatus": 200
@@ -3490,16 +3588,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3720,7 +3815,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1624,
+      "count": 1306,
       "attempts": [
         {
           "httpStatus": 200
@@ -3734,7 +3829,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 875,
+      "count": 812,
       "attempts": [
         {
           "httpStatus": 200
