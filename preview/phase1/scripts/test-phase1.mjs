@@ -9,6 +9,7 @@ import { day, leagues, espnGames, espnInjuries, espnStandings, espnSummary, fotm
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
 import { build, commitPlan, freezePregame, verify } from './build-phase1.mjs';
 import Phase1Format from '../assets/format.js';
+import nbaCup from './fixtures/espn-scoreboard-nba-20261208.json' with {type:'json'};
 
 const nba = leagues[0];
 const soccer = leagues[1];
@@ -56,31 +57,25 @@ test('圖卡在最後成功更新超過兩小時才顯示過期警示', async ()
   }
 });
 
-test('例行暫停與寬限期間不顯示過期警示，改顯示中性說明', async () => {
+test('圖卡中午與下午超過兩小時才顯示更新異常，全程省略暫停說明', async () => {
   const date = '2026-12-02';
-  const lastSuccessAt = date + 'T03:46:00Z'; // 台灣 11:46
-  const status = {date,lastSuccessAt};
+  const status = {date,lastSuccessAt:`${date}T11:46:00+08:00`};
   const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
-  const note = '中午 12:00–15:45 為例行暫停更新時段，16:00 後恢復';
-  // 時鐘為 UTC；對應台灣時段寫在註解。皆已超過兩小時，若無視暫停會顯示紅色警示。
-  for (const [clock, stale, paused, label] of [
-    [date + 'T03:59:59Z', false, false, '11:59 暫停前且未滿兩小時'],
-    [date + 'T04:00:00Z', false, true, '12:00 暫停開始'],
-    [date + 'T06:00:00Z', false, true, '14:00 暫停中且已超過兩小時'],
-    [date + 'T07:45:00Z', false, true, '15:45 暫停結束當下仍在寬限前'],
-    [date + 'T08:14:59Z', false, true, '16:14 寬限內'],
-    [date + 'T08:15:00Z', true, false, '16:15 寬限結束後恢復警示'],
+  for (const [time, stale] of [
+    ['12:00:00', false],
+    ['13:46:00', false],
+    ['14:00:00', true],
+    ['15:45:00', true],
+    ['16:00:00', true],
   ]) {
-    const html = await renderCard(snapshot,status,clock);
-    assert.match(html,/11:46 更新/,label);
-    assert.equal(html.includes('資料更新異常'),stale,label);
-    assert.equal(html.includes(note),paused,label);
-    assert.equal(html.includes('class="stale"'),stale,label);
-    assert.equal(html.includes('class="pause-note"'),paused,label);
+    const html = await renderCard(snapshot,status,`${date}T${time}+08:00`);
+    assert.match(html,/12\/02 11:46 更新/,time);
+    assert.equal(html.includes('<p class="stale" role="status">資料更新異常</p>'),stale,time);
+    assert.doesNotMatch(html,/例行暫停更新時段|pause-note/,time);
   }
 });
 
-test('暫停時段外仍依兩小時規則判斷過期，並以台灣時間而非訪客時區計算暫停', async () => {
+test('圖卡早上超過兩小時顯示更新異常，下午成功更新後清除警示', async () => {
   const date = '2026-12-02';
   const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
   const card = (lastSuccessAt, clock) => renderCard(snapshot,{date,lastSuccessAt},clock);
@@ -139,6 +134,108 @@ test('ESPN 賽程依台灣午夜分日，比分依客左主右排列', () => {
   assert.equal(parsed[1].score,null);
   assert.deepEqual(parsed.map(event => day(event.start)),['2026-11-30','2026-12-01']);
   assert.throws(() => espnGames({},nba), /賽程列表/);
+});
+
+test('NBA 盃真實賽程可解析兩場待定隊伍，並保留尚未確定的開賽時間', () => {
+  const games = espnGames(nbaCup,nba);
+  assert.deepEqual(games.map(game => game.id),['401937079','401937080']);
+  for (const game of games) {
+    assert.equal(day(game.start),'2026-12-08');
+    assert.equal(game.status,'scheduled');
+    assert.equal(game.timeValid,false);
+    assert.equal(game.score,null);
+    for (const team of [game.away,game.home]) {
+      assert.equal(team.name,'待定');
+      assert.equal(team.pending,true);
+      assert.equal(team.unmapped,undefined);
+    }
+  }
+
+  const event = structuredClone(nbaCup.events[0]);
+  const comp = event.competitions[0];
+  const [home,away] = comp.competitors;
+  home.id = '2';
+  home.team = {id:'2',abbreviation:'BOS',displayName:'Boston Celtics'};
+  away.id = '1';
+  away.team = {id:'1',abbreviation:'ATL',displayName:' tba '};
+  delete comp.timeValid;
+  const [pending] = espnGames({events:[event]},nba);
+  assert.equal(pending.home.name,'塞爾提克');
+  assert.equal(pending.away.name,'待定');
+  assert.equal(pending.timeValid,false);
+
+  away.team = {id:'-10',abbreviation:'XX',displayName:'Unassigned'};
+  comp.status.type.shortDetail = '12/8';
+  comp.timeValid = false;
+  const [negativeId] = espnGames({events:[event]},nba);
+  assert.equal(negativeId.away.name,'待定');
+  assert.equal(negativeId.timeValid,false);
+
+  delete away.team;
+  away.id = '-2';
+  assert.equal(espnGames({events:[event]},nba)[0].away.name,'待定');
+});
+
+test('NBA 盃同日兩場待定都通過正式建置驗證，跨日重複出現只收一次', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-nba-cup-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const clock = '2026-12-06T16:00:00Z';
+  const [first,second] = nbaCup.events;
+  const calls = [];
+  let partial = false;
+  let events = nbaCup.events;
+  const fetcher = async url => {
+    calls.push(url);
+    if (url.includes('/nba/scoreboard?')) {
+      if (url.endsWith('20261207')) return Response.json({events:[first]});
+      if (url.endsWith('20261208')) return partial ? new Response(null,{status:503}) : Response.json({events});
+    }
+    if (url.includes('/scoreboard?')) return Response.json({events:[]});
+    if (url.endsWith('/nba/standings')) {
+      const stats = [{name:'wins',value:8},{name:'losses',value:4}];
+      const rows = [{id:'2',abbreviation:'BOS'},first.competitions[0].competitors[0].team];
+      return Response.json({standings:{entries:rows.map(team => ({team,stats}))}});
+    }
+    return new Response(null,{status:503});
+  };
+  const run = () => build({dataDir,fetcher,interval:0,now:new Date(clock)});
+  const {today} = await run();
+  const league = today.leagues.find(row => row.id === 'nba');
+  assert.deepEqual(league.games.map(game => game.id),[first.id,second.id]);
+  assert.deepEqual(league.standings.value.map(row => row.team.key),['BOS']);
+  assert.equal(league.next.timeValid,false);
+  assert.deepEqual(today.pregame.nba,[]);
+  for (const game of league.games) {
+    assert.deepEqual(game.pregame,{locked:false,lineup:null,sides:null});
+    assert.equal(game.odds,undefined);
+    assert.equal(game.lineRates,undefined);
+  }
+  assert.ok(calls.every(url => !/injur|summary\?event=|arcadia|events\?sport=basketball/i.test(url)));
+  assert.deepEqual(await verify(dataDir),today);
+  const card = await renderCard(today,{date:today.date,lastSuccessAt:clock},clock);
+  assert.equal([...card.matchAll(/class="kickoff-pending">待定/g)].length,2);
+  assert.equal([...card.matchAll(/class="team-name">待定/g)].length,4);
+  assert.doesNotMatch(card,/13:00|TBD|TBA|ESPN|Pinnacle/);
+
+  partial = true;
+  assert.deepEqual((await run()).today.leagues[0].games.map(game => game.id),[first.id,second.id]);
+
+  partial = false;
+  const unknown = structuredClone(second);
+  Object.assign(unknown.competitions[0].competitors[0],{
+    id:'999',team:{id:'999',abbreviation:'BOZ',displayName:'塞爾提克',isActive:false},
+  });
+  events = [first,unknown];
+  await assert.rejects(run(),/隊名未正確對照：塞爾提克/);
+
+  const confirmed = fixtureEvent(first.id,first.date);
+  confirmed.competitions[0].timeValid = true;
+  events = [confirmed,second];
+  const updated = (await run()).today.leagues[0].games;
+  assert.deepEqual(updated.map(game => game.id),[first.id,second.id]);
+  assert.deepEqual([updated[0].away.name,updated[0].home.name],['老鷹','塞爾提克']);
+  assert.equal(updated[0].timeValid,undefined);
+  assert.equal(updated[1].timeValid,false);
 });
 
 test('足球隊名依球隊 ID 顯示台灣用語與不同的港譯', () => {

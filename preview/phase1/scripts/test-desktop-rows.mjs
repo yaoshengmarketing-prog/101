@@ -5,6 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { browserAvailable } from './nba-post-card-html.mjs';
+import { espnGames } from './sports.mjs';
+import nbaCup from './fixtures/espn-scoreboard-nba-20261208.json' with {type:'json'};
 
 const date = '2026-12-04';
 const now = Date.parse(`${date}T10:01:00+08:00`);
@@ -94,12 +96,13 @@ test('抽屜標題列有釘選與關閉，對戰區分別顯示客主與戰績',
   assert.match(body,/<span class="gd-ha">主<\/span>\s*<div class="gd-name">公牛<\/div><small class="gd-rec">9勝7敗<\/small>/);
 });
 
-test('首頁有更新異常或暫停公告時，更新時間仍留在標題區', () => {
-  for (const [time,notice] of [['11:00','資料更新異常'],['12:30','例行暫停更新時段']]) {
-    const html = renderMarkup(390,`update = {lastSuccessAt: '2026-12-04T08:00:00+08:00'}; renderHome();`,
+test('首頁標題區保留更新時間，中午超過兩小時時顯示更新異常', () => {
+  for (const [time,lastSuccess,stale] of [['11:00','08:00',true],['12:30','08:00',true],['12:30','11:46',false]]) {
+    const html = renderMarkup(390,`update = {lastSuccessAt: '${date}T${lastSuccess}:00+08:00'}; renderHome();`,
       Date.parse(`${date}T${time}:00+08:00`));
-    assert.match(html,/<div class="head head-list"><div id="fresh-line"><p class="fresh">12\/04 08:00 更新<\/p><\/div>/);
-    assert.match(html,new RegExp(`<div class="update-notices">[^]*${notice}[^]*<h1>今日賽程與比分<\\/h1>`));
+    assert.match(html,new RegExp(`<div class="head head-list"><div id="fresh-line"><p class="fresh">12/04 ${lastSuccess} 更新</p></div>`));
+    assert.equal(html.includes('<div class="update-notices"><p class="stale" role="status">資料更新異常</p>'),stale,time);
+    assert.doesNotMatch(html,/例行暫停更新時段|pause-note/,time);
   }
 });
 
@@ -170,10 +173,10 @@ function scoreboard(points) {
   }]}]};
 }
 
-async function openPage(browser, width, data = snapshot) {
+async function openPage(browser, width, feed = snapshot, clock = now) {
   const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
-  await page.clock.install({time:now});
-  await page.clock.pauseAt(now+1000);
+  await page.clock.install({time:clock});
+  await page.clock.pauseAt(clock+1000);
   let points = 106;
   let requests = 0;
   await page.route('**/*', async route => {
@@ -184,8 +187,8 @@ async function openPage(browser, width, data = snapshot) {
       return route.fulfill({json:scoreboard(points),headers:{'Access-Control-Allow-Origin':'*'}});
     }
     if (address.hostname === 'phase1.test') {
-      if (file === 'data/today.json') return route.fulfill({json:data});
-      if (file === 'data/status.json') return route.fulfill({json:{date,lastSuccessAt:new Date(now).toISOString()}});
+      if (file === 'data/today.json') return route.fulfill({json:feed});
+      if (file === 'data/status.json') return route.fulfill({json:{date:feed.date,lastSuccessAt:new Date(clock).toISOString()}});
       if (assets.has(file)) {
         const contentType = file.endsWith('.css') ? 'text/css' : file.endsWith('.js') ? 'text/javascript' : 'text/html';
         return route.fulfill({body:assets.get(file),contentType:`${contentType}; charset=utf-8`});
@@ -462,5 +465,35 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.ok(positions.scroll > 0);
     assert.deepEqual(positions.after.slice(0,2),positions.before.slice(0,2));
     assert.ok(positions.after[2] < positions.before[2]);
+  });
+
+  await t.test('NBA 盃待定場次在桌面、手機及抽屜顯示中文隊名與時間', async () => {
+    const games = espnGames(nbaCup,{sport:'nba'}).map(game => ({...game,pregame:{}}));
+    const feed = {schema:1,date:'2026-12-08',tomorrow:'2026-12-09',leagues:[
+      {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},games},
+    ]};
+    const forbidden = /13:00|TBD|TBA|ESPN|Pinnacle|傷兵與先發名單/;
+    const {page:cupPage} = await openPage(browser,1280,feed,Date.parse('2026-12-08T12:50:00+08:00'));
+    try {
+      for (const [width,layout] of [[1280,'desktop'],[390,'list']]) {
+        await cupPage.setViewportSize({width,height:900});
+        const rows = cupPage.locator('.gt-' + layout);
+        await rows.first().waitFor();
+        assert.equal(await rows.count(),2);
+        for (const row of await rows.all()) {
+          assert.equal(await row.getByText('待定',{exact:true}).count(),3);
+          assert.doesNotMatch(await row.innerText(),forbidden);
+          assert.equal(await row.locator('time,.market-table').count(),0);
+        }
+        await rows.first().locator('.gt-hit').click({position:{x:20,y:20}});
+        const peek = cupPage.locator('#peek');
+        assert.match(await peek.locator('h2').innerText(),/12\/08.*待定/);
+        assert.deepEqual(await peek.locator('.gd-name').allTextContents(),['待定','待定']);
+        assert.doesNotMatch(await peek.innerText(),forbidden);
+        await cupPage.keyboard.press('Escape');
+      }
+    } finally {
+      await cupPage.close();
+    }
   });
 });

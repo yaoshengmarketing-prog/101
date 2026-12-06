@@ -371,13 +371,14 @@
   const redCards = source => (source?.details ?? []).filter(item => item.redCard && !item.shootout).length;
 
   const startTime = game => Date.parse(game.start);
+  const hasPendingTeam = game => game.away?.pending || game.home?.pending;
 
   // 這場比賽現在需要即時查嗎？進行中，或 15 分鐘內開打（含已過開賽時間但靜態資料還沒更新）。
   function due(game, now) {
-    if (!game.espnId || !scoreboardAllowed.test(game.provenance?.url ?? '')) return false;
+    if (!game.espnId || hasPendingTeam(game) || !scoreboardAllowed.test(game.provenance?.url ?? '')) return false;
     const age = now - startTime(game);
     if (!Number.isFinite(age) || age > staleAfter) return false;
-    return game.status === 'live' || game.status === 'scheduled' && age >= -leadTime;
+    return game.status === 'live' || game.status === 'scheduled' && game.timeValid !== false && age >= -leadTime;
   }
 
   // 需要查的 ESPN 網址（去重）。沒有任何一場需要時回傳空陣列，這時完全不會發出網路請求。
@@ -387,7 +388,7 @@
 
   // 第一次載入需要補各節比分的場次：進行中或已結束、尚未取得賽程資料者；回傳要查的網址（去重）。
   function snapshotTargets(games, have) {
-    return [...new Set(games.filter(game => game.espnId &&
+    return [...new Set(games.filter(game => game.espnId && !hasPendingTeam(game) &&
       (game.status === 'live' || game.status === 'final' && game.sport !== 'nfl') && !have?.has(game.id) &&
       scoreboardAllowed.test(game.provenance?.url ?? '')).map(game => game.provenance.url))];
   }

@@ -8,10 +8,18 @@ import catalog from '../data/team-names.json' with { type: 'json' };
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
 const nbaAliases = { BK:'BKN', BRK:'BKN', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', UTH:'UTAH', WAS:'WSH' };
-export const nbaTeamKey = code => nbaAliases[code] || code;
+export const nbaTeamKey = code => Object.hasOwn(nbaAliases,code) ? nbaAliases[code] : code;
+export const isKnownNbaTeam = key => Object.hasOwn(nba,key);
+const pendingLabel = /^(?:TBD|TBA|TO BE (?:DETERMINED|ANNOUNCED|DECIDED)|待定)$/i;
+export function isNbaPlaceholder(team, competitorId) {
+  return [team?.id,competitorId].some(id => /^(?:0|-\d+)$/.test(String(id ?? '').trim())) ||
+    !!team && [team.abbreviation,team.displayName,team.name,team.shortDisplayName,team.location]
+      .some(name => pendingLabel.test(String(name ?? '').trim()));
+}
+export const hasPendingTeam = game => !!(game.away?.pending || game.home?.pending);
 export function nbaConference(code) {
   const key = nbaTeamKey(code);
-  return Object.hasOwn(nba,key) ? eastTeams.has(key) ? 'east' : 'west' : null;
+  return isKnownNbaTeam(key) ? eastTeams.has(key) ? 'east' : 'west' : null;
 }
 const footballAliases = {
   'deportivo la coruna':'deportivo', 'deportivo la coruña':'deportivo', 'deportivo coruna':'deportivo',
@@ -56,7 +64,8 @@ export function footballKey(name) {
 
 function nbaTeam(code, name) {
   const key = nbaTeamKey(code);
-  return { key, abbreviation:key, name:nba[key] || name, sourceName:name, ...(nba[key] ? {} : {unmapped:true}) };
+  const known = isKnownNbaTeam(key);
+  return { key, abbreviation:key, name:known ? nba[key] : name, sourceName:name, ...(known ? {} : {unmapped:true}) };
 }
 
 export function footballTeam(id, name, abbreviation) {
@@ -107,18 +116,28 @@ export function nflScoreboardDates(from, through) {
 
 export function espnGames(json, league) {
   if (!Array.isArray(json?.events)) throw new Error('找不到 ESPN 賽程列表');
+  const nba = league.sport === 'nba';
   const nfl = league.sport === 'nfl';
   return json.events.filter(event => !nfl || Number(event.season?.type) === 2).map(event => {
     const competition = event.competitions?.[0];
     const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
     const type = competition?.status?.type || event.status?.type;
-    if (!event.id || !finiteDate(event.date) || !type || sides.some(side => !side?.team?.id)) throw new Error('ESPN 賽事欄位不完整');
+    const pending = sides.map(side => nba && isNbaPlaceholder(side?.team,side?.id));
+    if (!event.id || !finiteDate(event.date) || !type || sides.some((side,i) => !side?.team?.id && !pending[i])) {
+      throw new Error('ESPN 賽事欄位不完整');
+    }
     const status = nfl ? live.nflStatus(type) : live.statusOf(type);
-    const teams = sides.map(({team}) => league.sport === 'nba' ? nbaTeam(team.abbreviation, team.displayName || team.name)
-      : nfl ? nflTeam(team.abbreviation,team.id,team.displayName) : footballTeam(team.id, team.displayName || team.name, team.abbreviation));
+    const teams = sides.map(({team},i) => {
+      if (pending[i]) return { key:'TBD', name:'待定', pending:true };
+      const name = team.displayName || team.name;
+      if (nfl) return nflTeam(team.abbreviation,team.id,team.displayName);
+      return nba ? nbaTeam(team.abbreviation,name) : footballTeam(team.id,name,team.abbreviation);
+    });
+    const timePending = nba && (competition?.timeValid === false ||
+      status === 'scheduled' && pendingLabel.test(String(type.shortDetail ?? event.status?.type?.shortDetail ?? '').trim()));
     const endedAt = competition?.endDate ?? event.endDate;
     return makeGame(event.id, event.date, status, ...teams, sides.map(side => number(side.score)), {
-      espnId:String(event.id), ...(nfl ? {
+      espnId:String(event.id), ...(timePending ? {timeValid:false} : {}), ...(nfl ? {
         sport:'nfl', season:Number(event.season.year), week:number(event.week?.number),
         competitionId:String(competition.id ?? event.id), nflPeriod:number(competition.status?.period ?? event.status?.period),
         nflPeriods:live.nflLineScores(competition), liveDetail:status === 'live' ? live.detail('nfl',competition.status ?? event.status) : '',
@@ -138,7 +157,8 @@ export function espnStandings(json, league) {
       ...(node.children ?? []).flatMap(child => collect(child,group))
     ];
   };
-  const rows = collect(json).map(({ team, stats, conference, position }) => {
+  const entries = collect(json).filter(({team}) => league.sport !== 'nba' || !isNbaPlaceholder(team));
+  const rows = entries.map(({ team, stats, conference, position }) => {
     const values = Object.fromEntries(stats.map(stat => [stat.name, stat.value]));
     const wins = number(values.wins), losses = number(values.losses);
     if (league.sport === 'nfl') {

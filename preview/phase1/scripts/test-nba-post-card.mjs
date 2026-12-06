@@ -6,9 +6,11 @@ import test from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
 import catalog from '../data/team-names.json' with { type: 'json' };
 import fixture from './fixtures/nba-post-card.json' with { type: 'json' };
+import nbaCup from './fixtures/espn-scoreboard-nba-20261208.json' with { type: 'json' };
 import { buildCard, checkScoreboards, reconcileGames, targetGames } from './nba-post-card-data.mjs';
 import { browserAvailable, cardHtml, renderPng } from './nba-post-card-html.mjs';
 import { generateCard, saveCard, verifyPng } from './nba-post-card.mjs';
+import { espnGames } from './sports.mjs';
 
 const { date, game, history, scoreboard } = fixture;
 const now = new Date('2026-12-03T07:45:00Z');
@@ -53,6 +55,17 @@ test('selects and orders NBA games by Taipei start date, including archived days
   assert.deepEqual(targetGames(snapshot([late, tomorrow, game]), date, snapshot([yesterday, midnight, oldGame])),
     [midnight, game, late]);
   assert.deepEqual(targetGames({ leagues: [{ id: 'eng.1', games: [game] }] }, date), []);
+});
+
+test('NBA 盃待定場次可產生備用圖卡，隊伍與時間顯示待定', () => {
+  const games = espnGames(nbaCup,{sport:'nba'});
+  const card = buildCard(games,[],'2026-12-08',{fallback:true});
+  assert.equal(card.unfinished,2);
+  assert.deepEqual(card.pages[0].map(({time,away,home,markets}) => [time,away,home,markets]),
+    Array.from({length:2},() => ['待定','待定','待定',[null,null]]));
+  const html = cardHtml(card,0,new Date('2026-12-08T00:00Z'));
+  assert.match(html,/待定/);
+  assert.doesNotMatch(html,/13:00|TBD|TBA|ESPN|Pinnacle/);
 });
 
 test('grades signed home spreads, integer pushes, half-points and half wins/losses', () => {

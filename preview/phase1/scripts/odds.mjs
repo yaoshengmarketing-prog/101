@@ -1,6 +1,6 @@
 import catalog from '../data/team-names.json' with { type:'json' };
 import aliases from '../data/odds-team-aliases.json' with { type:'json' };
-import { day, shift, footballKey } from './sports.mjs';
+import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
 
 const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
 const esl = 'https://www.esportslottery.com.tw';
@@ -314,6 +314,7 @@ export function archiveNbaLine(rows, game) {
 }
 
 export function nbaRates(game, taiwan, international, excluded, fixtures) {
+  if (![game.away.key,game.home.key].every(isKnownNbaTeam)) return undefined;
   const settled = margins => {
     const samples = margins.filter(margin => margin !== 0);
     return { samples:samples.length, percent:samples.length ?
@@ -326,7 +327,8 @@ export function nbaRates(game, taiwan, international, excluded, fixtures) {
   return Object.fromEntries([['taiwan',local],['international',international]].map(([kind,rows]) =>
     [kind,[game.away.key,game.home.key].map(team => {
       const samples = rows.filter(row => Date.parse(row.start) < Date.parse(game.start) &&
-        [row.away,row.home].includes(team) && finalScore(row.score) && !excludedGame(row,excluded,fixtures));
+        [row.away,row.home].includes(team) && [row.away,row.home].every(isKnownNbaTeam) &&
+        row.away !== row.home && finalScore(row.score) && !excludedGame(row,excluded,fixtures));
       const margins = (field,margin) => samples.flatMap(row => {
         const line = row[kind]?.close?.[field];
         return Number.isFinite(line) ? [margin(row,line)] : [];

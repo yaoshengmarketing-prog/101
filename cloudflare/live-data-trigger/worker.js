@@ -201,7 +201,7 @@ export function dispatchPreview(env, caller = call) {
 export default {
   async scheduled(event, env, ctx) {
     const isOriginalCron = event.cron === BASEBALL_CRON || event.cron === FOOTBALL_EXTRA_CRON;
-    if (isOriginalCron) ctx.waitUntil(dispatchPreview(env));
+    ctx.waitUntil(dispatchPreview(env));
 
     const taiwanTime = new Date(event.scheduledTime + TAIWAN_OFFSET_MS).toISOString().slice(11, 16);
     for (const { workflow, from, through, times, inputsByTime } of WORKFLOW_WAKES) {
