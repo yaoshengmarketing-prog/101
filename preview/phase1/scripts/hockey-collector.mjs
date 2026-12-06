@@ -1,7 +1,7 @@
 import { day, espnSite, espnStats, nflScoreboardDates, shift } from './sports.mjs';
 import { boxGoalies, compareScores, espnHockey, gameKey, hockeyInjuries, hockeyRest, hockeyTeamStats,
-  internationalHockey, leagueHockey, projectedGoalies, same, scoreBackup, scoreDetails, teamKey,
-  teamName, teamRecords } from './hockey.mjs';
+  internationalHockey, leagueHockey, nhlLineupArticle, nhlProjectedLineup, projectedGoalies, projectedGoalieStats,
+  same, scoreBackup, scoreDetails, teamKey, teamName, teamRecords } from './hockey.mjs';
 import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
 import { collectSeasonHistory, hockeyForm } from './hockey-history.mjs';
 
@@ -27,6 +27,7 @@ const list = value => {
   return value;
 };
 const dateKey = (start,teams) => [day(start),...teams].join('/');
+const goalieWindow = 3*60*60_000;
 
 export function verifyHockey(value) {
   if (value?.schema !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
@@ -83,6 +84,14 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
 
   const matches = [...target].map(key => primaryIndex.get(key) ?? backupIndex.get(key));
   const upcoming = matches.some(game => game.status === 'scheduled' && Date.parse(game.start) > Date.parse(stamp));
+  const closeToStart = game => game.status === 'scheduled' && Date.parse(game.start) > Date.parse(stamp) &&
+    Date.parse(game.start)-Date.parse(stamp) <= goalieWindow && game.probables?.some(Boolean);
+  const lineupSeason = matches.filter(closeToStart).map(game => officialIndex.get(gameKey(game)))
+    .find(game => game?.stage === 2 && game.status === 'scheduled' && /^\d{8}$/.test(game.season))?.season;
+  const seasonId = String(lineupSeason);
+  const lineupArticle = !projections && lineupSeason ? request('hockey.lineups','NHL',
+    'https://www.nhl.com/news/nhl-lineup-projections-' + seasonId.slice(0,4) + '-' + seasonId.slice(-2) + '-season',
+    nhlLineupArticle,value => value,undefined,1) : Promise.resolve(null);
   const [injuries,pinMatches,pinMarkets] = upcoming ? await Promise.all([
     request('hockey.injuries','ESPN',sports + 'injuries',JSON.parse,shape('injuries',value => value.injuries)),
     request('hockey.odds.matchups','Pinnacle',pin + 'matchups',JSON.parse,list,undefined,1),
@@ -146,7 +155,21 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       (await request('hockey.check.injuries.' + id,'365Scores',scores + 'game/?langId=1&gameId=' + second.id,
         JSON.parse,value => value?.game?.competitionId === 366 && value.game.id === second.id ? value.game : null,undefined,1)).data : null;
     const injury = pregame && main ? hockeyInjuries(main,{injuries:injuries?.data},alternate,missing) : [];
-    if (pregame && main) goalie = projectedGoalies(main,projections,missing);
+    if (pregame && main) {
+      const lineup = closeToStart(main) && check?.season === lineupSeason && check?.stage === 2 && check.status === 'scheduled' ?
+        nhlProjectedLineup((await lineupArticle)?.data,check,stamp) : null;
+      goalie = projectedGoalies(main,projections ?? (lineup ? [lineup] : []),missing);
+      if (lineup && goalie.some(Boolean)) {
+        const [summary,landing] = await Promise.all([
+          request('hockey.pregame.summary.' + id,'ESPN',sports + 'summary?event=' + main.id,JSON.parse,
+            value => value?.header?.id === main.id ? value : null,undefined,1),
+          request('hockey.pregame.goalies.' + id,'NHL',nhl + 'gamecenter/' + check.id + '/landing',JSON.parse,
+            value => keyed(value,check.id,'matchup'),undefined,1),
+        ]);
+        const seasonStats = projectedGoalieStats(main,check,summary.data,landing.data);
+        goalie = goalie.map((row,i) => row && seasonStats[i] ? {...row,season:seasonStats[i]} : row);
+      }
+    }
     const standings = teams.map((team,i) => {
       const record = records.get(team);
       if (!record) return espnRecords.data && nhlRecords.data ? null : old?.hockey?.standings?.[i] ?? null;
@@ -166,6 +189,13 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
   }));
   const seasonHistory = await season;
   const archive = seasonHistory?.games ?? [];
+  const regularSeason = archive.filter(game => game.stage === 2);
+  const playable = new Set(['scheduled','live','final']);
+  const restSchedule = officialGames.filter(game => {
+    const espn = primaryIndex.get(gameKey(game));
+    return espn?.stage === game.stage && playable.has(game.status) && playable.has(espn?.status);
+  });
+  const restGames = [...archive,...restSchedule].sort((a,b) => a.start.localeCompare(b.start));
   const stored = new Map(archive.map(row => [row.id,row]));
   for (const {row,check} of rows) {
     const verified = stored.get(officialIndex.get(gameKey(check))?.id);
@@ -180,11 +210,11 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
     const current = officialIndex.get(gameKey(check));
     const saved = previousById.get(row.id);
     row.hockey.rest = check.teams.map((team,i) => {
-      const last = current && archive.findLast(other => other.stage === current?.stage &&
+      const last = current && restGames.findLast(other => other.stage === current.stage &&
         other.start < current.start && other.teams.includes(team));
-      return last ? hockeyRest(current,last) : saved?.hockey?.rest?.[i] ?? null;
+      return current ? hockeyRest(current,last) : saved?.hockey?.rest?.[i] ?? null;
     });
-    Object.assign(row.hockey,hockeyForm(archive,check));
+    Object.assign(row.hockey,hockeyForm(regularSeason,check),{formScope:'regularSeason'});
   }
   rows.sort((a,b) => a.row.start.localeCompare(b.row.start) || a.row.id.localeCompare(b.row.id));
   const snapshot = {schema:1,date,tomorrow,updatedAt:stamp,games:rows.map(({row}) => row),

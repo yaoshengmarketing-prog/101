@@ -123,3 +123,31 @@ test('近5場、近10場及對戰列沿用點球終場與60分鐘口徑，少樣
   assert.match(form,/累積中（1 場）/);
   assert.match(form,/5–6<span class="hockey-finish">點球<\/span><small class="hockey-regulation">60 分鐘 5 : 5<\/small>/);
 });
+
+test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣本與點球', () => {
+  const teams = [{key:'SJS',name:'鯊魚'},{key:'PIT',name:'企鵝'}];
+  const match = {teams,finish:'shootout',score:[3,4],regulation:[3,3]};
+  const form = {final:{count:10},overtime:3,shootout:2,regulation:{count:10,sides:[
+    {count:5,scored:2.4,allowed:3.0,margins:{0:2,1:2,2:1,3:0,'4 以上':0}},
+    {count:5,scored:3.2,allowed:1.4,margins:{0:1,1:1,2:0,3:2,'4 以上':1}}
+  ]}};
+  const game = {away:teams[0],home:teams[1],status:'scheduled',hockey:{formScope:'regularSeason',
+    updatedAt:'2026-12-06T17:14:05Z',form:[form,form],recent:[Array(5).fill(match),[match]],
+    rest:[{days:1,backToBack:false},{days:0,backToBack:true}],
+    goalie:[{name:'門將甲',season:{count:11,savePct:0.887,gaa:3.38}},{name:'門將乙',season:{count:3}}]}};
+  const panel = describe(game).form;
+  assert.match(panel,/場均進球／失球<small>60 分鐘<\/small><\/th><td>2.4／3<small>5 場<\/small><\/td><td>3.2／1.4/);
+  assert.match(panel,/總進球<small>60 分鐘場均<\/small><\/th><td>6.0 球<\/td><td>累積中/);
+  assert.match(panel,/總進球<small>含加時與點球場均<\/small><\/th><td>7.0 球<\/td><td>累積中/);
+  assert.match(panel,/進入加時<small>含點球<\/small><\/th><td>30.0%<small>3／10 場/);
+  assert.match(panel,/進入點球<\/th><td>20.0%<small>2／10 場/);
+  assert.match(panel,/相差 1 球<small>60 分鐘<\/small><\/th><td>30.0%<small>3／10 場/);
+  assert.match(panel,/相差至少 2 球<small>60 分鐘<\/small><\/th><td>40.0%<small>4／10 場/);
+  assert.match(panel,/休息天數<small>依賽程<\/small><\/th><td>1 天<\/td><td>0 天<small>連兩天出賽/);
+  assert.match(panel,/本季撲救率<\/th><td>88.7%<\/td><td>累積中/);
+  assert.match(panel,/本季每 60 分鐘平均失球<\/th><td>3.38<\/td><td>累積中/);
+  assert.match(panel,/<summary>詳細資料<\/summary>[\s\S]*主客場場均進球／失球[\s\S]*<td>6／7<\/td>/);
+  assert.match(panel,/相差剛好 2 球<\/th><td>10.0%<small>1／10 場/);
+  assert.match(panel,/12\/07 01:14 更新/);
+  assert.doesNotMatch(panel.replace(/<[^>]*>/g,' '),/[a-z]|\b來源\b|贏|優勢|利潤|價值|預測/i);
+});

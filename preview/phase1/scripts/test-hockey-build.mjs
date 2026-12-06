@@ -3,9 +3,10 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { build, commitPlan, verify } from './build-phase1.mjs';
+import { build, commitPlan, phase1Requester, updateHockey, verify } from './build-phase1.mjs';
 import capture from './fixtures/hockey-lottery-capture.sample.json' with {type:'json'};
 import raw from './fixtures/hockey-lottery-raw.sample.json' with {type:'json'};
+import goalieFixture from './fixtures/hockey-goalies.sample.json' with {type:'json'};
 
 const now = new Date('2026-12-06T13:30:00Z');
 const final = {id:'401892865',date:'2026-12-06T00:00:00Z',season:{type:2},competitions:[{
@@ -106,4 +107,80 @@ test('正式建置直接讀取放入資料目錄的 schema 2 capture', async t =
   }});
   const output = JSON.parse(await readFile(join(dataDir,'hockey.json'),'utf8'));
   assert.equal(output.games[0].hockey.taiwan.markets.spread.line,-2);
+});
+
+test('冰球建置只在賽前三小時核對門將名單，統計有落差時只顯示人選', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-hockey-goalies-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const {game,official,lineupArticle,summary,landing} = goalieFixture;
+  const paths = [];
+  let conflict = false;
+  const fetcher = async raw => {
+    const url = new URL(raw);
+    paths.push(url.pathname);
+    if (url.pathname.endsWith('/scoreboard')) {
+      return Response.json({events:url.searchParams.get('dates') === '20261206' ? [game] : []});
+    }
+    if (url.pathname.endsWith('/schedule/2026-12-06')) {
+      return Response.json({regularSeasonStartDate:'2026-12-06',gameWeek:[{date:'2026-12-06',games:[official]}]});
+    }
+    if (url.pathname.includes('nhl-lineup-projections')) {
+      return new Response(`<script type="application/ld&#x2B;json">${JSON.stringify(lineupArticle)}</script>`);
+    }
+    if (url.pathname.endsWith('/summary')) {
+      const stats = structuredClone(summary);
+      if (conflict) stats.goalies.homeTeam.athletes[0].statistics.find(row => row.name === 'savePct').displayValue = '.901';
+      return Response.json(stats);
+    }
+    if (url.pathname.endsWith('/landing')) return Response.json(landing);
+    return new Response(null,{status:503});
+  };
+  const run = async stamp => (await updateHockey({
+    date:'2026-12-07',stamp,dataDir,request:phase1Requester(fetcher,stamp,[],0)
+  })).snapshot.games[0].hockey;
+
+  const early = await run('2026-12-06T16:59:00Z');
+  assert.deepEqual(early.goalie,[]);
+  assert.ok(!paths.some(path => /lineup-projections|\/landing|\/summary/.test(path)));
+  const nearby = await run('2026-12-06T17:14:00Z');
+  assert.equal(nearby.formScope,'regularSeason');
+  assert.deepEqual(nearby.goalie,[
+    {name:'雅羅斯拉夫·阿斯卡洛夫',confirmed:false,season:{count:21,savePct:0.89,gaa:3.23}},
+    {name:'謝爾蓋·穆拉紹夫',confirmed:false,season:{count:11,savePct:0.887,gaa:3.38}}
+  ]);
+  conflict = true;
+  const incomplete = await run('2026-12-06T17:29:00Z');
+  assert.deepEqual(incomplete.goalie[1],{name:'謝爾蓋·穆拉紹夫',confirmed:false});
+});
+
+test('下一場休息日納入雙方賽程一致的前一場，延期後移除', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-hockey-rest-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const {game,official} = goalieFixture;
+  const stamp = '2026-12-06T16:59:00Z';
+  const nextStart = '2026-12-07T20:00:00Z';
+  const next = {...game,id:'401892875',date:nextStart,competitions:[{...game.competitions[0],date:nextStart}]};
+  const nextOfficial = {...official,id:2026020481,startTimeUTC:nextStart};
+  let postponed = false;
+  const fetcher = async raw => {
+    const url = new URL(raw);
+    if (url.pathname.endsWith('/scoreboard')) {
+      const date = url.searchParams.get('dates');
+      return Response.json({events:date === '20261206' ? [game] : date === '20261207' ? [next] : []});
+    }
+    if (url.pathname.endsWith('/schedule/2026-12-06')) {
+      const previous = {...official,gameScheduleState:postponed ? 'PPD' : 'OK'};
+      return Response.json({regularSeasonStartDate:'2026-12-06',gameWeek:[
+        {date:'2026-12-06',games:[previous]}, {date:'2026-12-07',games:[nextOfficial]}
+      ]});
+    }
+    return new Response(null,{status:503});
+  };
+  const run = async () => (await updateHockey({
+    date:'2026-12-07',stamp,dataDir,request:phase1Requester(fetcher,stamp,[],0)
+  })).snapshot.games[1].hockey.rest;
+  const rest = {days:0,backToBack:true,hours:24};
+  assert.deepEqual(await run(),[rest,rest]);
+  postponed = true;
+  assert.deepEqual(await run(),[null,null]);
 });

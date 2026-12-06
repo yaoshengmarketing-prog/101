@@ -836,3 +836,16 @@ dialog::backdrop{background:#0008}
 .hockey-recent td:first-child,.hockey-recent td:last-child{white-space:nowrap}
 .hockey-recent td:last-child .hockey-regulation{font-size:12px}
 .hockey-section summary{cursor:pointer;color:var(--ink);font-weight:650;margin-block:8px}
+.hockey-game-page .hockey-note{margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.5}
+.hockey-game-page .hockey-comparison .hockey-data thead th:first-child{width:37%}
+.hockey-game-page .hockey-comparison .hockey-data :is(th,td):not(:first-child){text-align:center}
+.hockey-game-page .hockey-comparison .hockey-data td{font-weight:600;font-variant-numeric:tabular-nums}
+.hockey-game-page .hockey-comparison .hockey-data td small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.hockey-game-page .hockey-recent-totals{table-layout:fixed}
+.hockey-game-page .hockey-recent-totals :is(th,td){width:auto;white-space:normal;overflow-wrap:anywhere}
+.hockey-game-page .hockey-recent-totals :is(th,td):not(:first-child){text-align:center}
+.hockey-game-page .hockey-recent-totals small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.hockey-game-page .hockey-comparison-details>summary{min-height:44px;padding-block:10px}
+@media(min-width:760px){
+  .hockey-game-page .hockey-details-recent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}

@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareScores, hockeyRest, internationalHockey, scopeScore, settleHockey, teamKey, teamRecords, verifiedGoalie } from './hockey.mjs';
+import { compareScores, espnHockey, hockeyRest, internationalHockey, leagueHockey, nhlProjectedLineup, projectedGoalies,
+  scopeScore, settleHockey, teamKey, teamRecords, verifiedGoalie } from './hockey.mjs';
 import preview from '../data/hockey.json' with {type:'json'};
 import { day } from './sports.mjs';
 import { hockeyLotteryIndex, hockeyLotteryMarket } from './hockey-lottery.mjs';
 import capture from './fixtures/hockey-lottery-capture.sample.json' with {type:'json'};
 import raw from './fixtures/hockey-lottery-raw.sample.json' with {type:'json'};
+import goalieFixture from './fixtures/hockey-goalies.sample.json' with {type:'json'};
 
 const final = {status:'final',score:[4,3],hockey:{score:{regulation:[3,3],periods:[[1,0],[1,3],[1,0]]}}};
 const regular = {scope:'regulation'};
@@ -85,6 +87,24 @@ test('先發門將候選有錯隊隊碼、錯名或錯隊證據就隱藏', () =>
   assert.equal(verifiedGoalie(candidate,team,{...independent,team:'NYR'}),null);
   assert.equal(verifiedGoalie(candidate,team,{...independent,name:'Joonas Korpisalo'}),null);
   assert.equal(verifiedGoalie({...candidate,status:{type:'expected'}},team,independent).confirmed,false);
+});
+
+test('聯盟賽前文章須對日期、客主方向及先發順序，編輯名單仍標預計', () => {
+  const {game,official,lineupArticle} = goalieFixture;
+  const [league] = leagueHockey({gameWeek:[{games:[official]}]});
+  const [espn] = espnHockey({events:[game]});
+  const at = '2026-12-06T17:14:00Z';
+  const lineup = nhlProjectedLineup(lineupArticle,league,at);
+  assert.deepEqual(lineup.goalies.map(row => row.name),['Yaroslav Askarov','Sergei Murashov']);
+  assert.equal(nhlProjectedLineup({...lineupArticle,datePublished:'2026-12-05T14:46:00Z'},league,at),null);
+  assert.equal(nhlProjectedLineup({...lineupArticle,dateModified:'2026-12-06T17:15:00Z'},league,at),null);
+  assert.equal(nhlProjectedLineup(lineupArticle,{...league,nicknames:league.nicknames.toReversed()},at),null);
+  const edited = {...lineupArticle,articleBody:lineupArticle.articleBody
+    .replace('Yaroslav Askarov\n\nAlex Nedeljkovic','Alex Nedeljkovic\n\nYaroslav Askarov')};
+  const changed = nhlProjectedLineup(edited,league,at);
+  assert.equal(projectedGoalies(espn,[changed],new Set())[0],null);
+  espn.probables[0] = {...espn.probables[0],status:{type:'confirmed'}};
+  assert.equal(projectedGoalies(espn,[lineup],new Set())[0].confirmed,false);
 });
 
 // Capture 的賽事及票面取自 12/06 ALL、12/07 HKY 公開回應。raw 使用 #178 匯入器產出。
