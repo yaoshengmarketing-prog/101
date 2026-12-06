@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
 for (const [name, path, prefix] of [['根目錄首頁', '../../../index.html', 'preview/phase1/assets/'], ['preview 首頁', '../index.html', 'assets/']]) {
-  test(`${name}：有我的看板、積分榜獨立選單、快速查看與四支腳本`, async () => {
+  test(`${name}：有冰球、我的看板、積分榜獨立選單、快速查看與共用腳本`, async () => {
     const html = await read(path);
     assert.equal(html.match(/data-nav="board"/g)?.length, 2, '主選單與手機選單各一個「我的看板」');
     assert.equal(html.match(/data-nav="standings"/g)?.length, 2);
@@ -15,14 +15,14 @@ for (const [name, path, prefix] of [['根目錄首頁', '../../../index.html', '
       const menu = html.match(new RegExp(`<nav class="${nav}"[^>]*>(.*?)</nav>`, 's'))?.[1];
       assert.ok(menu, nav);
       assert.deepEqual([...menu.matchAll(/data-nav="([^"]+)"/g)].map(match => match[1]),
-        ['all','nba','football','nfl','board','standings']);
+        ['all','nba','football','nfl','hockey','board','standings']);
       assert.match(menu, /<a href="#main" data-nav="nfl">美式足球<\/a>/);
     }
     assert.match(html, /<aside class="peek" id="peek"[^>]*hidden>/);
     const cardPath = prefix.replace(/assets\/$/, '') + 'card/daily-card.html';
     assert.ok(html.includes('<p>運彩 101 免費整理公開的賽事數據</p>'));
     assert.ok(html.includes(`href="${cardPath}">每日圖卡</a>`));
-    for (const script of ['live.js', 'detail.js', 'format.js', 'app.js']) assert.ok(html.includes(prefix + script), script);
+    for (const script of ['live.js', 'detail.js', 'format.js', 'hockey.js', 'app.js']) assert.ok(html.includes(prefix + script), script);
     assert.ok(html.indexOf(prefix + 'live.js') < html.indexOf(prefix + 'app.js'));
   });
 }

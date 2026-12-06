@@ -1,7 +1,6 @@
 import catalog from '../data/team-names.json' with { type:'json' };
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
-import { PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 
 const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
@@ -12,7 +11,6 @@ const leagueNames = {
   'ita.1':/義大利甲級聯賽/, 'ger.1':/德國甲級聯賽/, 'fra.1':/法國甲級聯賽/,
   'uefa.champions':/歐洲冠軍聯賽/, 'uefa.europa':/^(?:歐足聯|歐足總)?歐洲聯賽$/, 'jpn.1':/日本甲級聯賽/, 'aus.1':/澳洲A聯賽/
 };
-const officialOrigin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const officialLeagues = { '26032':'uefa.champions', '26552':'jpn.1', '25835':'aus.1' };
 const clean = entries => Object.fromEntries(entries.filter(([,value]) => value != null));
 const present = value => Object.keys(value).length ? value : undefined;
@@ -296,20 +294,6 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
       if (!teamKeys(name,league,kind).length) missing.add(`${league} ${kind === 'taiwan' ? '運彩' : '國際'} ${name}`);
     }
   }
-  async function officialMarket(game) {
-    const day = new Date(Date.parse(game.start) + 8*3600000).toISOString().slice(0,10);
-    const key = 'official-football/' + day;
-    if (!lists.has(key)) {
-      const options = { method:'POST', headers:{'Content-Type':'application/json',Origin:officialOrigin,Referer:officialOrigin + '/daily-coupons'},
-        body:JSON.stringify({contentId:{type:'eventListBySportTypeDay',id:'FBL/' + day.replaceAll('-','') + '/0/500/D'},
-          clientContext:{language:'ZH',ipAddress:'0.0.0.0'}}) };
-      lists.set(key,request('odds.taiwan.official.' + day,'台灣運彩',officialOrigin + '/services/content/get',
-        JSON.parse,parseOfficialFootball,options,1));
-    }
-    const {data} = await lists.get(key);
-    const match = matchOdds(game,(data ?? []).filter(row => row.league === league),league,'taiwan');
-    return match && match.difference <= 30*60000 && (match.reversed ? reverseMarket(match.row.odds) : match.row.odds);
-  }
   return new Map(await Promise.all(games.map(async game => {
     const pinRow = matchOdds(game,international,league,'international')?.row;
     const pin = pinRow?.odds;
@@ -324,9 +308,7 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
       if (pinRow) observe(game,pin,'international','pinnacle',markets.provenance?.updatedAt,pinRow.marketStatus);
       if (!pin && game.espnOdds) observe(game,game.espnOdds,'international','espn-draftkings');
     }
-    const alternate = !local && Object.hasOwn(PREVIEW_LEAGUES,league) && game.status === 'scheduled'
-      ? await officialMarket(game) : null;
-    return [game.id,clean([['taiwan',local ?? (alternate || undefined)],
+    return [game.id,clean([['taiwan',local ?? undefined],
       ['international',game.status === 'scheduled' ? internationalMarket : undefined]])];
   })));
 }
