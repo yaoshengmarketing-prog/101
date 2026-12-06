@@ -1,223 +1,663 @@
 (() => {
   const page = window;
-  const hosts = ['www.sportslottery.com.tw', 'sportslottery.com.tw',
-    'www-talo-ssb-pr.sportslottery.com.tw', 'cdn1-talo-ssb-pr.sportslottery.com.tw'];
-  if (!hosts.slice(0, 2).includes(page.location.hostname) || !page.location.pathname.startsWith('/sportsbook/')) {
-    console.warn('請在運彩官網公開賽事頁執行。');
+  const hosts = ['www.sportslottery.com.tw', 'sportslottery.com.tw', 'www-talo-ssb-pr.sportslottery.com.tw'];
+  const notificationHost = 'velnt-talo-ssb-pr.sportslottery.com.tw';
+  const contentHosts = [...hosts, 'cdn1-talo-ssb-pr.sportslottery.com.tw'];
+  if (!hosts.includes(page.location.hostname)) {
+    console.warn('請在運彩官網的每日賽事內嵌頁執行。');
     return;
   }
-
-  const panelId = 'lottery-capture-v2';
+  const panelId = 'lottery-capture-v4';
   if (document.getElementById(panelId)) {
-    console.info('運彩旁聽已開啟，請看頁面右下角。');
+    console.info('運彩旁聽已開啟，請看內嵌頁左上角。');
     return;
   }
 
-  const path = '/services/content/get';
   const taipei = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' });
-  const lists = new Map();
-  const details = new Map();
-  const problems = new Map();
-  const seen = new Map();
-  let sequence = 0;
-  let firstResponse;
+  const capturedAt = new Date().toISOString();
+  const responseLimit = 4 * 1024 * 1024;
+  const totalLimit = 40 * 1024 * 1024;
+  const requestLimit = 64 * 1024;
+  const encoder = new TextEncoder();
+  const byteSize = text => encoder.encode(text).byteLength;
+  const calls = [], pushes = [], unclassified = [];
+  const days = new Map(), details = new Map(), problems = new Map();
+  const counts = Object.fromEntries(['get', 'subscribe', 'unsubscribe', 'other']
+    .map(key => [key, { requests: 0, responses: 0 }]));
+  const notification = { existing: 0, connections: 0, messages: 0 };
+  let savedBytes = 0, omitted = 0, sequence = 0;
 
-  const panel = document.createElement('aside');
+  function node(tag, text) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    return element;
+  }
+  const panel = node('aside');
   panel.id = panelId;
   Object.assign(panel.style, {
-    position: 'fixed', right: '12px', bottom: '12px', zIndex: '2147483647',
-    padding: '12px', width: 'min(360px, 90vw)', background: '#fff',
-    color: '#17212b', border: '2px solid #263746', font: '14px/1.5 system-ui'
+    position: 'fixed', top: '8px', left: '8px', zIndex: '2147483647',
+    boxSizing: 'border-box', width: 'min(360px, 90vw)', padding: '8px',
+    background: '#fff', color: '#17212b', border: '2px solid #263746', font: '13px/1.4 system-ui'
   });
-  const summary = document.createElement('div');
-  const notice = document.createElement('div');
-  notice.setAttribute('aria-live', 'polite');
-  notice.textContent = '旁聽中。請在官網切換球種或日期。';
-  const navigation = document.createElement('div');
-  navigation.textContent = '整頁重載前請先下載。面板消失時請重貼。';
-  const download = document.createElement('button');
+  const toggle = node('button', '收合');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'true');
+  const controls = node('div');
+  const guide = node('div', '貼上後才開始記錄。先切到另一個日期，再切回今天。重載前請先下載。');
+  const paths = node('div');
+  const summary = node('div');
+  summary.setAttribute('aria-live', 'polite');
+  const warning = node('div');
+  const download = node('button', '下載 capture.json');
   download.type = 'button';
-  download.textContent = '下載 capture.json';
-  panel.append(summary, notice, navigation, download);
+  toggle.addEventListener('click', () => {
+    controls.hidden = !controls.hidden;
+    toggle.textContent = controls.hidden ? '展開' : '收合';
+    toggle.setAttribute('aria-expanded', String(!controls.hidden));
+  });
+  controls.append(guide, paths, summary, warning, download);
+  panel.append(node('strong', '運彩旁聽'), toggle, controls);
   document.body.append(panel);
 
-  function gameCount(rows) {
-    return new Set(rows.filter(row => row?.idfoevent && row.idfoevent !== '_TOKEN_')
-      .map(row => row.idfosporttype + '/' + row.idfoevent)).size;
-  }
-
   function refresh() {
-    const entries = [...lists.values()];
-    const rows = entries.flatMap(entry => Array.isArray(entry.payload?.data) ? entry.payload.data : []);
-    rows.push(...[...details.values()].filter(entry => !entry.payload.errorType).map(entry => entry.payload.data));
-    summary.textContent = '運彩旁聽 · ' + new Set(entries.map(entry => entry.date)).size + ' 天、' +
-      gameCount(rows) + ' 場、' + entries.length + ' 筆清單、' + details.size + ' 筆詳情';
-    download.disabled = entries.length + details.size + problems.size === 0;
+    const labels = { get: '讀取', subscribe: '訂閱', unsubscribe: '取消訂閱', other: '其他' };
+    paths.textContent = '各路徑呼叫數（請求／回應）' + Object.entries(counts)
+      .map(([key, value]) => '　' + labels[key] + ' ' + value.requests + '／' + value.responses).join('');
+    summary.textContent = '已分類清單 ' + days.size + '　未分類 ' + unclassified.length + '　單場 ' + details.size +
+      '　推送 ' + notification.messages + '（已接上 ' + notification.connections + ' 條）';
+    warning.textContent = omitted ? '有 ' + omitted + ' 筆資料超過容量，已省略全文。' : '';
   }
 
-  function isEndpoint(value) {
-    try {
-      const url = new URL(value, page.location.href);
-      return url.protocol === 'https:' && !url.port && hosts.includes(url.hostname) && url.pathname === path;
-    } catch {
-      return false;
-    }
+  function urlOf(input) {
+    try { return new URL(input, document.baseURI || page.location.href); } catch { return null; }
   }
-
-  function readContentId(body) {
-    let contentId;
-    try { ({ contentId } = JSON.parse(body)); } catch { return null; }
-    if (!contentId || typeof contentId.id !== 'string') return null;
-    const { type, id } = contentId;
-    if (type === 'event' && /^\d{1,12}\.\d{1,4}$/.test(id)) return { contentId: { type, id } };
-    if (!['eventListBySportTypeDay', 'eventListByDay'].includes(type)) return null;
-    const listId = type === 'eventListByDay' ? 'ALL/' + id : id;
-    const match = /^([A-Z][A-Z0-9]{1,7})\/(\d{4})(\d{2})(\d{2})\/\d{1,8}\/\d{1,8}\/D$/.exec(listId);
+  const urlText = url => url.origin + url.pathname + url.search;
+  function contentRoute(input) {
+    const url = urlOf(input);
+    if (!url || url.protocol !== 'https:' || url.port || !contentHosts.includes(url.hostname)) return null;
+    const match = /^\/services\/content\/(.*)$/i.exec(url.pathname);
     if (!match) return null;
-    const [, sport, year, month, day] = match;
-    const date = [year, month, day].join('-');
-    const time = Date.parse(date + 'T12:00:00+08:00');
-    if (!Number.isFinite(time) || taipei.format(time) !== date) return null;
-    return { contentId: { type, id }, date, sport };
+    const path = match[1].toLowerCase().replace(/\/$/, '');
+    const kind = ['get', 'subscribe', 'unsubscribe'].includes(path) ? path : 'other';
+    return { url: urlText(url), kind };
+  }
+  function notificationUrl(input) {
+    const url = urlOf(input);
+    return url && ['https:', 'wss:'].includes(url.protocol) && !url.port &&
+      (url.hostname === notificationHost || hosts.includes(url.hostname)) &&
+      /^\/notification\/listen(?:\/|$)/i.test(url.pathname) ? urlText(url) : null;
   }
 
-  function record(request, status, body, observedAt, order) {
-    if (!request) return;
-    const { contentId, date, sport } = request;
-    const key = contentId.type + ':' + contentId.id;
-    if (order < (seen.get(key) ?? 0)) return;
-    seen.set(key, order);
-    const label = date ? sport + '／' + date : '單場 ' + contentId.id;
-    let payload;
-    try { payload = typeof body === 'string' ? JSON.parse(body) : body; } catch {}
-    const empty = [200, 404].includes(status) && payload?.errorType === 'CONTENT_NOT_FOUND';
-    const valid = status === 200 && !payload?.errorType && (date ? Array.isArray(payload?.data) :
-      payload?.data?.idfoevent === contentId.id && Array.isArray(payload.data.markets));
-    if (empty || valid) {
-      firstResponse = firstResponse && firstResponse < observedAt ? firstResponse : observedAt;
-      problems.delete(key);
-      if (date) {
-        lists.set(key, { date, sport, contentId, observedAt, http: status, status: empty ? 'empty' : 'ok', payload });
-      } else {
-        details.set(contentId.id, { contentId, observedAt, payload });
-      }
-      const rows = date && valid ? payload.data : [];
-      const codes = [...new Set(rows.filter(row => row?.idfoevent !== '_TOKEN_').map(row => row?.idfosporttype)
-        .filter(code => typeof code === 'string' && /^[A-Z][A-Z0-9]{1,7}$/.test(code)))];
-      const sportLabel = sport === 'ALL' && codes.length ? 'ALL（' + codes.join('、') + '）' : sport;
-      notice.textContent = '已攔到：' + (date ? sportLabel + '／' + date + '／' + gameCount(rows) + ' 場' :
-        label + (empty ? '／未掛牌' : '／詳情')) +
-        (rows.some(row => row?.idfoevent === '_TOKEN_') ? '（清單含 _TOKEN_）' : '');
-    } else {
-      const reason = label + ' 未取得公開 JSON（HTTP ' + status + '）';
-      problems.set(key, reason);
-      notice.textContent = reason;
+  function parse(text) {
+    try { return JSON.parse(text); } catch { return undefined; }
+  }
+  const recordObject = value => value && typeof value === 'object' && !Array.isArray(value);
+  const keys = value => recordObject(value) ? Object.keys(value).slice(0, 64).map(key => key.slice(0, 128)) : undefined;
+  const listType = type => ['eventListBySportTypeDay', 'eventListByDay', 'eventListBySportTypeDateAdvanced'].includes(type);
+  const sportCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9]{1,15}$/.test(value);
+  function dateOf(value) {
+    if (typeof value !== 'string') return null;
+    const date = value.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3');
+    if (!/^\d{4}-\d\d-\d\d$/.test(date)) return null;
+    const time = Date.parse(date + 'T12:00:00+08:00');
+    return Number.isFinite(time) && taipei.format(time) === date ? date : null;
+  }
+  function contentIdOf(value) {
+    if (typeof value === 'string') {
+      const match = /^([^:#]+)[:#](.+)$/.exec(value);
+      return match ? contentIdOf({ type: match[1], id: match[2] }) : null;
     }
-    console.info(notice.textContent);
+    if (!recordObject(value)) return null;
+    const type = value.type ?? value.contentType ?? value.contentIdType;
+    const id = value.id ?? value.contentId;
+    if (typeof id !== 'string' || id.length > 512) return null;
+    if (listType(type) || type === 'event' && /^\d{1,12}\.\d{1,4}$/.test(id)) return { type, id };
+    return null;
+  }
+  const listKey = id => id.type + ':' + id.id;
+  function listAddress(contentId) {
+    if (!listType(contentId?.type)) return {};
+    const parts = contentId.id.split('/');
+    const sport = sportCode(parts[0]) ? parts.shift() : contentId.type === 'eventListByDay' ? 'ALL' : null;
+    return { date: dateOf(parts[0]), sport };
+  }
+  function idsIn(value) {
+    const found = new Map();
+    function scan(part, depth) {
+      if (depth > 10 || !part) return;
+      const id = contentIdOf(part.contentId) ?? contentIdOf(part);
+      if (id) found.set(listKey(id), id);
+      if (typeof part === 'object') for (const child of Object.values(part)) scan(child, depth + 1);
+    }
+    scan(value, 0);
+    return [...found.values()];
+  }
+
+  function save(text) {
+    const bytes = byteSize(JSON.stringify(text));
+    if (savedBytes + bytes > totalLimit) return false;
+    savedBytes += bytes;
+    return true;
+  }
+  function markOmitted(target) {
+    if (!target.truncated) {
+      target.truncated = true;
+      omitted++;
+    }
+  }
+
+  function startCall(route, method, transport) {
+    const counter = counts[route.kind];
+    counter.requests++;
+    const call = { id: calls.length + 1, ...route, method: method.toUpperCase(), transport,
+      requestedAt: new Date().toISOString(), request: null, status: null, body: null };
+    calls.push(call);
+    refresh();
+    return call;
+  }
+  function responseStarted(call, status, type) {
+    if (call.respondedAt || call.failedAt) return;
+    call.status = status;
+    call.responseType = type || null;
+    if (status === 0) call.failedAt = new Date().toISOString();
+    else {
+      call.respondedAt = new Date().toISOString();
+      counts[call.kind].responses++;
+    }
     refresh();
   }
 
-  async function readFetch(response, request, observedAt, order) {
-    if (response.url && !isEndpoint(response.url)) return;
-    if (![200, 404].includes(response.status)) {
-      record(await request, response.status, null, observedAt, order);
-      return;
+  function requestValue(text, type) {
+    if (type?.includes('application/x-www-form-urlencoded')) {
+      const fields = new URLSearchParams(text);
+      const value = Object.fromEntries(fields);
+      for (const key of ['contentId', 'contentIds', 'subscriptions', 'requests']) {
+        if (typeof value[key] === 'string') value[key] = parse(value[key]) ?? value[key];
+      }
+      return value;
     }
-    const copy = response.clone();
-    const metadata = await request;
-    if (!metadata) {
-      copy.body?.cancel().catch(() => {});
-      return;
+    return parse(text);
+  }
+  function formValue(form) {
+    return Object.fromEntries([...new Set(form.keys())].map(key => {
+      const values = form.getAll(key).map(value =>
+        typeof value === 'string' && value.length <= requestLimit ? parse(value) ?? value : null);
+      return [key, values.length === 1 ? values[0] : values];
+    }));
+  }
+  async function readRequest(call, body, type, copy) {
+    let value, size;
+    try {
+      if (copy?.body) {
+        const decoder = new TextDecoder();
+        const chunks = [];
+        size = await readClone(copy.body, requestLimit, chunk => chunks.push(
+          typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true })));
+        if (size <= requestLimit) {
+          const text = chunks.join('') + decoder.decode();
+          value = type?.includes('multipart/form-data') ?
+            formValue(await new Response(text, { headers: { 'Content-Type': type } }).formData()) :
+            requestValue(text, type);
+        }
+      } else if (typeof body === 'string') {
+        size = byteSize(body);
+        if (size <= requestLimit) value = requestValue(body, type);
+        type ||= 'text/plain';
+      } else if (body instanceof Blob) {
+        size = body.size;
+        type ||= body.type;
+        if (size <= requestLimit) value = requestValue(await body.text(), type);
+      } else if (body instanceof FormData) {
+        type ||= 'multipart/form-data';
+        value = formValue(body);
+      } else if (body instanceof URLSearchParams) {
+        type ||= 'application/x-www-form-urlencoded';
+        const text = body.toString();
+        size = byteSize(text);
+        if (size <= requestLimit) value = requestValue(text, type);
+      } else if (ArrayBuffer.isView(body) || body instanceof ArrayBuffer) {
+        size = body.byteLength;
+        if (size <= requestLimit) value = requestValue(new TextDecoder().decode(body), type);
+      } else if (body == null) size = copy ? null : 0;
+      else if (typeof body.getReader === 'function') type ||= '串流本文';
+    } catch {}
+    call.request = { type: type || null, bytes: size ?? null, keys: keys(value) ?? null };
+    if (Array.isArray(value)) {
+      call.request.shape = 'array';
+      call.request.keys = [...new Set(value.slice(0, 64).flatMap(item => keys(item) ?? []))].slice(0, 64);
     }
-    try { record(metadata, copy.status, await copy.text(), observedAt, order); }
-    catch { record(metadata, copy.status, null, observedAt, order); }
+    const fromQuery = requestValue(urlOf(call.url).search.slice(1), 'application/x-www-form-urlencoded');
+    return idsIn([value, fromQuery]);
+  }
+
+  function classify(value, requested, from, http, observedAt = new Date().toISOString(), order = ++sequence) {
+    const candidates = requested.filter(id => listType(id.type));
+    const single = candidates.length === 1 ? candidates[0] : null;
+    const saveEntry = (map, key, entry) => {
+      if (order < (map.get(key)?.order ?? 0)) return;
+      if (save(entry)) map.set(key, { order, entry });
+      else markOmitted(from);
+    };
+    const source = { source: from.kind ?? from.transport,
+      ...(from.kind ? { callId: from.id } : { pushId: from.id }) };
+    const isEvent = row => typeof row?.idfoevent === 'string' && row.idfoevent.length > 0;
+
+    function visit(part, meta, depth = 0) {
+      if (depth > 10 || !part || typeof part !== 'object') return;
+      const id = contentIdOf(part.contentId) ?? contentIdOf(part) ?? meta.id;
+      const address = listAddress(id ?? single);
+      const explicitSport = part.sport ?? part.sportType ?? part.idfosporttype;
+      const date = address.date ?? dateOf(part.date ?? part.day) ?? meta.date;
+      const sport = address.sport ?? (sportCode(explicitSport) ? explicitSport : meta.sport);
+      const contentId = id ?? single ?? undefined;
+      const empty = part.errorType === 'CONTENT_NOT_FOUND' && [200, 404, null].includes(http);
+      const version = part.version ?? meta.version;
+      const common = { ...source, observedAt, contentId };
+      const rows = Array.isArray(part) ? part : null;
+      const explicitList = meta.namedList || listType(id?.type) && (depth === 0 || meta.data) ||
+        from.kind !== 'subscribe' && single && (depth === 0 || meta.data);
+      const list = rows && (rows.some(isEvent) || !rows.length && explicitList);
+      if (empty && (id?.type === 'event' || !contentId && requested.length === 1 && requested[0].type === 'event')) {
+        const eventId = id ?? requested[0];
+        saveEntry(details, eventId.id, { ...common, contentId: eventId, payload: part });
+        return;
+      }
+      if (list || empty && listType(contentId?.type)) {
+        const payload = empty ? part : { data: rows, version };
+        const entry = { ...common, date: date ?? null, sport: sport ?? null,
+          http: http ?? 200, status: empty ? 'empty' : 'ok', payload };
+        if (!date || !sport) {
+          const reason = !id && candidates.length > 1 ? '同批有多個清單代號，無法確認這筆屬於哪一個' :
+            '缺少可確認的日期或球種';
+          if (save(entry)) unclassified.push({ ...entry, reason });
+          else markOmitted(from);
+        } else {
+          const key = contentId ? listKey(contentId) : date + '/' + sport;
+          if (http === null || http >= 200 && http < 300 || empty) {
+            saveEntry(days, key, entry);
+            problems.delete(key);
+          }
+        }
+        return;
+      }
+      if (isEvent(part)) {
+        const eventId = id?.type === 'event' ? id : requested.find(item => item.type === 'event' && item.id === part.idfoevent);
+        if (http === 200 && Array.isArray(part.markets) && (!eventId || eventId.id === part.idfoevent)) {
+          const detailId = eventId ?? contentIdOf({ type: 'event', id: part.idfoevent });
+          if (detailId) saveEntry(details, detailId.id, {
+            ...common, contentId: detailId, payload: { data: part, version }
+          });
+        }
+        return;
+      }
+      for (const [key, child] of Object.entries(part)) {
+        visit(child, { id, date, sport, version, data: key === 'data' || key === 'change',
+          namedList: /^(eventList|events)$/i.test(key) }, depth + 1);
+      }
+    }
+    visit(value, {});
+    refresh();
+  }
+
+  // SSE、逐行 JSON 與 SockJS 的訊息可能橫跨數個網路區塊。
+  function lineReader(consume, onOversize = () => {}) {
+    let tail = '', data = '', skipTail = false;
+    function flush() {
+      if (data) consume(data);
+      data = '';
+    }
+    function line(text) {
+      if (text.startsWith('data:')) {
+        data += (data ? '\n' : '') + text.slice(5).replace(/^ /, '');
+        if (data.length > responseLimit) { data = ''; onOversize(); }
+      } else if (!text.trim()) flush();
+      else if (text.length > responseLimit) onOversize();
+      else if (/^[\s\x1e]*[\[{]|^a\[/.test(text)) consume(text.trimStart().replace(/^\x1e/, ''));
+    }
+    return (chunk, done = false) => {
+      const lines = (tail + chunk).split(/\r?\n/);
+      tail = lines.pop();
+      if (skipTail && lines.length) { lines.shift(); skipTail = false; }
+      for (const text of lines) line(text);
+      if (tail.length > responseLimit) { tail = ''; skipTail = true; onOversize(); }
+      if (done) {
+        if (!skipTail) line(tail);
+        flush();
+        tail = '';
+      }
+    };
+  }
+
+  function responseBody(call, requested) {
+    const stream = /event-stream|ndjson|jsonl|json-seq/i.test(call.responseType ?? '') ||
+      call.kind === 'subscribe' && !/application\/json/i.test(call.responseType ?? '');
+    function process(value) {
+      if (value === undefined) return;
+      const observedAt = new Date().toISOString();
+      const order = ++sequence;
+      requested.then(ids => classify(value, ids, call, call.status, observedAt, order)).catch(() => {});
+    }
+    let text = '', seenBytes = 0, frames = 0;
+    const lines = lineReader(line => {
+      const value = parse(line);
+      if (value !== undefined) {
+        frames++;
+        call.frames = frames;
+        process(value);
+      }
+    });
+    return (chunk = '', done = false, oversized = false) => {
+      if (!call.truncated) {
+        const bytes = byteSize(chunk);
+        if (oversized || seenBytes + bytes > responseLimit || !save(chunk)) {
+          call.responseKeys ??= keys(parse(text)) ?? [];
+          const firstKey = /^\s*\{\s*"([^"\\]{1,120})"\s*:/.exec(text || chunk)?.[1];
+          if (!call.responseKeys.length && firstKey) call.responseKeys = [firstKey];
+          call.body = null;
+          text = '';
+          markOmitted(call);
+        } else {
+          seenBytes += bytes;
+          text += chunk;
+          call.body = text;
+          if (stream) lines(/json-seq/i.test(call.responseType ?? '') ? chunk.replaceAll('\x1e', '\n') : chunk, done);
+          if (done && !frames) process(parse(text));
+        }
+      }
+      if (done) {
+        call.finished = true;
+        if (call.status === 0 || call.status >= 400) {
+          requested.then(ids => {
+            const value = parse(text);
+            if (value?.errorType === 'CONTENT_NOT_FOUND' && [200, 404].includes(call.status)) return;
+            for (const id of ids.filter(id => listType(id.type))) {
+              if (!days.has(listKey(id))) problems.set(listKey(id), id.id + ' 清單未取得（回應 ' + call.status + '）');
+            }
+          }).catch(() => {});
+        }
+      }
+      refresh();
+    };
+  }
+
+  async function readClone(body, limit, consume) {
+    const reader = body.getReader();
+    let size = 0, done = false;
+    try {
+      while (!done) {
+        const part = await reader.read();
+        done = part.done;
+        if (done) break;
+        size += typeof part.value === 'string' ? byteSize(part.value) : part.value.byteLength;
+        consume(part.value, size);
+        if (size > limit) break;
+      }
+    } finally {
+      if (!done) reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+    return size;
+  }
+
+  function pushReader(url, transport) {
+    return function receive(text) {
+      if (typeof text !== 'string') return;
+      if (byteSize(text) > responseLimit) {
+        const entry = { id: pushes.length + 1, url, transport, body: null, observedAt: new Date().toISOString() };
+        markOmitted(entry);
+        pushes.push(entry);
+        refresh();
+        return;
+      }
+      if (text.startsWith('a[')) {
+        for (const message of parse(text.slice(1)) ?? []) receive(message);
+        return;
+      }
+      const value = parse(text);
+      if (value?.notificationType !== 'CONTENT_CHANGES' || !Array.isArray(value.data)) return;
+      notification.messages++;
+      const updates = value.data.filter(item => listType(contentIdOf(item?.contentId)?.type));
+      if (updates.length) {
+        const entry = { id: pushes.length + 1, url, transport, body: null, observedAt: new Date().toISOString() };
+        const body = JSON.stringify({ notificationType: value.notificationType, data: updates });
+        if (save(body)) entry.body = body;
+        else markOmitted(entry);
+        pushes.push(entry);
+        // 差量只保留供診斷，只有「完整重送」能當成一份清單匯入。
+        for (const item of updates.filter(item => item.changeType === 'refreshed')) {
+          classify(item.change === null ? { ...item, change: [] } : item, [], entry, null);
+        }
+      }
+      refresh();
+    };
   }
 
   const originalFetch = page.fetch;
   page.fetch = function (input, options) {
-    let request;
+    let call, requested, push;
     try {
-      const url = input?.url ?? input;
-      if (isEndpoint(url) && String(options?.method ?? input?.method ?? 'GET').toUpperCase() === 'POST') {
-        if (typeof options?.body === 'string') {
-          const metadata = readContentId(options.body);
-          if (metadata) request = Promise.resolve(metadata);
-        } else if (options?.body == null && typeof input?.clone === 'function') {
-          request = input.clone().text().then(readContentId, () => null);
+      const target = input?.url ?? input;
+      const route = contentRoute(target);
+      if (route) {
+        call = startCall(route, String(options?.method ?? input?.method ?? 'GET'), 'fetch');
+        const body = options?.body;
+        let copy;
+        if (body == null && input?.body && typeof input.clone === 'function') {
+          try { copy = input.clone(); } catch {}
         }
-      }
+        const headers = options?.headers ?? input?.headers;
+        // 不讀取頁面可能只會走訪一次的標頭迭代器。
+        const type = headers instanceof Headers ? headers.get('content-type') :
+          Array.isArray(headers) ? headers.find(pair => /^content-type$/i.test(pair[0]))?.[1] :
+            headers?.['Content-Type'] ?? headers?.['content-type'];
+        requested = readRequest(call, body, type, copy);
+      } else push = notificationUrl(target);
     } catch {}
-    const pending = Reflect.apply(originalFetch, this, arguments);
-    if (request) {
-      pending.then(response => {
-        readFetch(response, request, new Date().toISOString(), ++sequence).catch(() => {});
+    let pending;
+    try { pending = Reflect.apply(originalFetch, this, arguments); }
+    catch (error) {
+      if (call) responseStarted(call, 0);
+      throw error;
+    }
+    if (call || push) {
+      pending.then(async response => {
+        const type = response.headers.get('content-type');
+        if (call) responseStarted(call, response.status, type);
+        if (push) notification.connections++;
+        const update = call ? responseBody(call, requested ?? Promise.resolve([])) :
+          lineReader(pushReader(push, 'fetch-notification'), () => { omitted++; refresh(); });
+        try {
+          if (response.url && !(call ? contentRoute(response.url) : notificationUrl(response.url))) return;
+          const copy = response.clone();
+          const decoder = new TextDecoder();
+          if (copy.body) await readClone(copy.body, responseLimit, (chunk, size) => {
+            if (size > responseLimit) {
+              if (call) update(typeof chunk === 'string' ? chunk.slice(0, 256) :
+                decoder.decode(chunk.subarray(0, 256), { stream: true }), false, true);
+              else { omitted++; refresh(); }
+            } else update(typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true }));
+          });
+          update(decoder.decode(), true);
+        } catch {
+          if (call) { call.readError = true; refresh(); }
+        }
       }, () => {
-        const observedAt = new Date().toISOString();
-        const order = ++sequence;
-        request.then(metadata => record(metadata, 0, null, observedAt, order)).catch(() => {});
-      });
+        if (call) {
+          responseStarted(call, 0);
+          responseBody(call, requested ?? Promise.resolve([]))('', true);
+        }
+      }).catch(() => {});
     }
     return pending;
   };
 
   const xhr = page.XMLHttpRequest?.prototype;
+  const xhrNotifications = new WeakSet();
+  function observeXhrPush(instance, url, existing) {
+    if (xhrNotifications.has(instance)) return;
+    xhrNotifications.add(instance);
+    notification.connections++;
+    if (existing) notification.existing++;
+    let offset = existing ? instance.responseText.length : 0;
+    const read = lineReader(pushReader(url, 'xhr-notification'), () => { omitted++; refresh(); });
+    const update = () => {
+      try {
+        const text = instance.responseText;
+        const done = instance.readyState === 4;
+        read(text.slice(offset), done);
+        offset = text.length;
+      } catch {}
+    };
+    instance.addEventListener('progress', update);
+    instance.addEventListener('readystatechange', update);
+    instance.addEventListener('loadend', () => {
+      update();
+      instance.removeEventListener('progress', update);
+      instance.removeEventListener('readystatechange', update);
+      xhrNotifications.delete(instance);
+    }, { once: true });
+  }
   if (xhr) {
-    const originalOpen = xhr.open;
-    const originalSend = xhr.send;
-    const watched = new WeakSet();
-    const listeners = new WeakMap();
+    const originalOpen = xhr.open, originalSend = xhr.send;
+    const targets = new WeakMap(), active = new WeakMap();
     xhr.open = function (method, url) {
       const result = Reflect.apply(originalOpen, this, arguments);
-      const listener = listeners.get(this);
-      if (listener) this.removeEventListener('readystatechange', listener, true);
-      listeners.delete(this);
-      watched.delete(this);
-      if (String(method).toUpperCase() === 'POST' && isEndpoint(url)) watched.add(this);
+      active.get(this)?.();
+      targets.delete(this);
+      const route = contentRoute(url), push = notificationUrl(url);
+      if (route || push) targets.set(this, { method: String(method), route, push });
       return result;
     };
     xhr.send = function (body) {
-      const request = watched.has(this) && typeof body === 'string' ? readContentId(body) : null;
-      if (!request) return Reflect.apply(originalSend, this, arguments);
-      const listen = () => {
-        if (this.readyState !== 4) return;
-        this.removeEventListener('readystatechange', listen, true);
-        listeners.delete(this);
-        try {
-          if (this.responseURL && !isEndpoint(this.responseURL)) return;
-          let response;
-          if ([200, 404].includes(this.status)) {
-            response = this.responseType === 'json' ? JSON.stringify(this.response) :
-              ['', 'text'].includes(this.responseType) ? this.responseText : null;
-          }
-          record(request, this.status, response, new Date().toISOString(), ++sequence);
-        } catch {}
+      const target = targets.get(this);
+      if (!target || active.has(this)) return Reflect.apply(originalSend, this, arguments);
+      if (target.push) {
+        observeXhrPush(this, target.push, false);
+        refresh();
+        return Reflect.apply(originalSend, this, arguments);
+      }
+      const call = startCall(target.route, target.method, 'xhr');
+      const requested = readRequest(call, body);
+      let append, offset = 0, finished = false;
+      const cleanup = () => {
+        this.removeEventListener('readystatechange', update);
+        this.removeEventListener('progress', update);
+        active.delete(this);
       };
-      listeners.set(this, listen);
-      this.addEventListener('readystatechange', listen, true);
+      const update = () => {
+        if (finished || this.readyState < 2) return;
+        try {
+          responseStarted(call, this.status, this.getResponseHeader?.('content-type'));
+          if (this.status && this.responseURL && !contentRoute(this.responseURL)) { cleanup(); return; }
+          append ??= responseBody(call, requested);
+          const done = this.readyState === 4;
+          if (done) { finished = true; cleanup(); }
+          if (!this.responseType || this.responseType === 'text') {
+            const text = this.responseText ?? '';
+            const length = text.length - offset;
+            append(text.slice(offset, length > responseLimit ? offset + 256 : undefined), done, length > responseLimit);
+            offset = text.length;
+          } else if (done && this.responseType === 'blob' && this.response) {
+            const blob = this.response;
+            if (blob.size > responseLimit) {
+              blob.slice(0, 256).text().then(text => append(text, true, true), () => append('', true, true));
+            }
+            else blob.text().then(text => append(text, true), () => { call.readError = true; });
+          } else if (done) {
+            if (this.responseType === 'arraybuffer' && this.response?.byteLength > responseLimit) {
+              append(new TextDecoder().decode(this.response.slice(0, 256)), true, true);
+              return;
+            }
+            const text = this.responseType === 'json' ? JSON.stringify(this.response) :
+              this.responseType === 'arraybuffer' && this.response ?
+                new TextDecoder().decode(this.response) :
+                  this.responseType === 'document' && this.response ? new XMLSerializer().serializeToString(this.response) : null;
+            if (text === null) call.readError = true;
+            append(text ?? '', true);
+          }
+        } catch { call.readError = true; }
+      };
+      active.set(this, cleanup);
+      this.addEventListener('readystatechange', update);
+      this.addEventListener('progress', update);
       try { return Reflect.apply(originalSend, this, arguments); }
       catch (error) {
-        this.removeEventListener('readystatechange', listen, true);
-        listeners.delete(this);
+        cleanup();
+        responseStarted(call, 0);
         throw error;
       }
     };
   }
 
+  const connected = new WeakSet();
+  function observeMessages(instance, transport, add, existing) {
+    const url = notificationUrl(instance.url);
+    if (!url || instance.readyState >= 2 || connected.has(instance)) return;
+    const read = pushReader(url, transport);
+    Reflect.apply(add, instance, ['message', event => read(event.data)]);
+    connected.add(instance);
+    notification.connections++;
+    if (existing) notification.existing++;
+    refresh();
+  }
+  function observeTransport(Constructor, transport) {
+    if (!Constructor) return;
+    const proto = Constructor.prototype;
+    const add = proto.addEventListener;
+    const message = Object.getOwnPropertyDescriptor(proto, 'onmessage');
+    if (message?.set && message.configurable) {
+      Object.defineProperty(proto, 'onmessage', { ...message, set(listener) {
+        Reflect.apply(message.set, this, arguments);
+        if (listener) {
+          try { observeMessages(this, transport, add, false); } catch {}
+        }
+      } });
+    }
+    proto.addEventListener = function (type) {
+      const result = Reflect.apply(add, this, arguments);
+      if (type === 'message') {
+        try { observeMessages(this, transport, add, false); } catch {}
+      }
+      return result;
+    };
+    return { Constructor, transport, add };
+  }
+  const transports = [
+    observeTransport(page.WebSocket, 'websocket'),
+    observeTransport(page.EventSource, 'eventsource')
+  ].filter(Boolean);
+  panel.接上通知 = instances => {
+    for (const instance of Array.isArray(instances) ? instances : [instances]) {
+      const source = transports.find(item => instance instanceof item.Constructor);
+      if (source) observeMessages(instance, source.transport, source.add, true);
+      else if (xhr && instance instanceof page.XMLHttpRequest) {
+        const url = notificationUrl(instance.responseURL);
+        if (url && [2, 3].includes(instance.readyState) && ['', 'text'].includes(instance.responseType)) {
+          observeXhrPush(instance, url, true);
+        }
+      }
+    }
+    refresh();
+    return '已接上 ' + notification.connections + ' 條通知連線';
+  };
+
   download.addEventListener('click', () => {
-    const capturedAt = firstResponse ?? new Date().toISOString();
     const capture = {
-      schema: 2, capturedAt, taipeiToday: taipei.format(new Date(capturedAt)), via: 'hook',
-      days: [...lists.values()], details: Object.fromEntries(details), stopped: [...problems.values()].join('；') || null
+      schema: 3, capturedAt, taipeiToday: taipei.format(new Date(capturedAt)), via: 'hook',
+      days: [...days.values()].map(value => value.entry),
+      details: Object.fromEntries([...details].map(([key, value]) => [key, value.entry])),
+      unclassified, calls, pushes, counts, notification,
+      limits: { responseBytes: responseLimit, storedBytes: totalLimit, omitted },
+      stopped: [...problems.values()].join('；') || null
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(capture)], { type: 'application/json' }));
-    const link = document.createElement('a');
+    const link = node('a');
     link.href = url;
     link.download = 'capture.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-  page.addEventListener('pagehide', () => {
-    console.info('運彩旁聽：整頁離開後請重貼。已下載的 capture.json 可以分批匯入。');
-  });
+  page.addEventListener('pagehide', () => console.info('運彩旁聽：整頁離開後請重貼。'));
   refresh();
+  console.info('運彩旁聽已開啟，請看內嵌頁左上角。貼上後才開始記錄。');
 })();

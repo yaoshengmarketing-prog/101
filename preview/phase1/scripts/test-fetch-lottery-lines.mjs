@@ -62,7 +62,8 @@ async function setup(t) {
 
 test('離線匯入的 NBA 與足球全場主盤進入實際建置與足球頁快照',async t => {
   const options = await setup(t);
-  const capture = await captureLotteryLines({...options,input,fetcher:() => assert.fail('匯入時應為離線')});
+  const capture = await captureLotteryLines({...options,input:{...input,schema:1},
+    fetcher:() => assert.fail('匯入時應為離線')});
   assert.deepEqual(capture.games,{nba:1,football:1});
   assert.equal(capture.files.length,3);
   const totals = JSON.parse(await readFile(join(options.dataDir,'nba-line-snapshots/2025-totals.json'),'utf8'));

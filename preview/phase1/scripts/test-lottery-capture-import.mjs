@@ -9,6 +9,7 @@ import { captureLotteryLines } from './fetch-lottery-lines.mjs';
 import { readBrowserCapture } from './lottery-capture-import.mjs';
 
 const sample = JSON.parse(await readFile(new URL('./fixtures/capture.sample.json', import.meta.url), 'utf8'));
+const v4Wire = JSON.parse(await readFile(new URL('./fixtures/capture.v4-wire.sample.json', import.meta.url), 'utf8'));
 const browserReal = JSON.parse(await readFile(new URL('./fixtures/capture.real-20261206.json', import.meta.url), 'utf8'));
 const detail = JSON.parse(await readFile(new URL('./fixtures/nfl-event-3511787-806.json', import.meta.url), 'utf8'));
 const capturedAt = new Date(sample.capturedAt).toISOString();
@@ -174,6 +175,37 @@ test('站主首份瀏覽器實錄離線匯入 72 場，六場足球配對且保�
   assert.equal(basketball.markets.find(row => row.name === '不讓分').istradable, false);
 });
 
+test('新版匯入訂閱與推送清單，診斷和未分類資料保留在原檔', async t => {
+  const options = await setup(t);
+  const observedAt = new Date(Date.parse(capturedAt) + 1_000).toISOString();
+  const entry = { ...v4Wire, date: '2026-12-07', sport: 'HKY', http: 200, status: 'ok', observedAt };
+  const [game] = v4Wire.payload.data;
+  const nextGame = { ...game, idfoevent: '12345.2' };
+  const input = {
+    schema: 3, capturedAt, taipeiToday: sample.taipeiToday, via: 'hook', stopped: null, details: {},
+    days: [
+      { ...entry, http: 201, source: 'subscribe', callId: 1 },
+      { ...entry, source: 'websocket', pushId: 1, payload: { data: [nextGame] } }
+    ],
+    calls: [{ id: 1, method: 'POST', status: 201, body: JSON.stringify(v4Wire.payload) }],
+    pushes: [{ id: 1, transport: 'websocket' }],
+    unclassified: [{ reason: '日期不明', payload: { data: [{ ...game, idfoevent: '12345.3' }] } }],
+    limits: { omitted: 1 }
+  };
+  const run = importer(t, options);
+  const result = await run(input);
+  assert.match(result.incomplete, /1 筆未分類清單.*日期不明.*容量上限/);
+  assert.equal(result.sports.HKY.rawOnlyCount, 2);
+  const { games } = await parse(join(options.dataDir, 'lottery-raw/2026-12-07.json'));
+  assert.deepEqual(games.map(row => [row.idfoevent, row.lastObservedAt]), [
+    [game.idfoevent, observedAt], [nextGame.idfoevent, observedAt]
+  ]);
+  assert.equal(games[0].markets[0].selections[0].price, 2.5);
+  const diagnostics = await run({ ...input, days: [] });
+  assert.deepEqual(diagnostics.files, []);
+  assert.match(diagnostics.incomplete, /1 筆未分類清單/);
+});
+
 test('旁聽的單場可以獨立匯入，較舊詳情與開賽後報價不會覆寫賽前配對', async t => {
   const input = structuredClone(sample);
   const all = input.days[1];
@@ -232,7 +264,7 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   await writeFile(join(dataDir,'untracked.json'),'{}\n');
   const capture = join(root, 'capture.json');
   await writeFile(capture,JSON.stringify({
-    ...sample,stopped:'HTTP 403',days:sample.days.slice(0,2)
+    ...sample,schema:3,calls:[],unclassified:[],stopped:'HTTP 403',days:sample.days.slice(0,2)
   }));
   const clock = join(root,'clock.mjs');
   await writeFile(clock,'Date.now = () => ' + sampleNow);

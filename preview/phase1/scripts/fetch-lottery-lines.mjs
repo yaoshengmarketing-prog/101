@@ -302,8 +302,8 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
     maxAgeMinutes=30,commit=false}) {
   const offline = input !== undefined;
   if (offline && (!input || typeof input !== 'object' || Array.isArray(input))) throw new Error('匯入檔必須是 JSON 物件');
-  if (offline && input.schema !== undefined && ![1,2].includes(input.schema)) throw new Error('匯入檔 schema 不支援');
-  const browser = input?.schema === 2;
+  if (offline && input.schema !== undefined && ![1,2,3].includes(input.schema)) throw new Error('匯入檔 schema 不支援');
+  const browser = [2,3].includes(input?.schema);
   const age = Number(maxAgeMinutes);
   if (!Number.isFinite(age) || age <= 0) throw new Error('--max-age-minutes 必須大於 0');
   if (offline && !browser) {

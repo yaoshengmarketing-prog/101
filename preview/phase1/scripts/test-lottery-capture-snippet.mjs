@@ -10,12 +10,18 @@ const explore = await script('explore');
 const origin = 'https://www.sportslottery.com.tw';
 const path = '/services/content/get';
 const list = { type: 'eventListBySportTypeDay', id: 'ALL/20261207/0/500/D' };
-const game = { idfoevent: '1.1', idfosporttype: 'HKY', markets: [{ ismainline: true }] };
+const sample = JSON.parse(await readFile(new URL('./fixtures/capture.v4-wire.sample.json', import.meta.url), 'utf8'));
+const [game] = sample.payload.data;
+const iframe = 'https://www-talo-ssb-pr.sportslottery.com.tw';
+const notificationUrl = 'wss://velnt-talo-ssb-pr.sportslottery.com.tw/notification/listen/123/session/websocket';
+const notice = (...updates) => ({ notificationType: 'CONTENT_CHANGES', data: updates });
+const snapshot = (contentId, change = sample.payload.data) =>
+  ({ contentId, changeType: 'refreshed', version: sample.payload.version, change });
 const wire = contentId => JSON.stringify({ contentId: { ...contentId, ignored: 'private' }, clientContext: { ignored: 'private' } });
 const reply = payload => Response.json(payload, { headers: { 'Set-Cookie': 'private' } });
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-function mockPage(respond) {
+function mockPage(respond, host = origin) {
   const calls = [], downloads = [], revoked = [], logs = [];
   const events = new EventTarget();
   const created = new Map();
@@ -35,36 +41,63 @@ function mockPage(respond) {
       this.method = method;
       this.url = url;
       this.readyState = 1;
+      this.status = 0;
+      this.responseText = '';
+      this.mime = null;
       this.dispatchEvent(new Event('readystatechange'));
+      return '原始開啟結果';
     }
     send(body) {
-      calls.push({ url: this.url, method: this.method, body });
+      calls.push({ url: this.url, method: this.method, body, receiver: this, args: [...arguments] });
+      return '原始送出結果';
     }
+    feed(text, { status = 200, type = 'application/x-ndjson' } = {}) {
+      this.readyState = 3;
+      this.status = status;
+      this.mime = type;
+      this.responseText = (this.responseText ?? '') + text;
+      this.dispatchEvent(new Event('progress'));
+    }
+    getResponseHeader() { return this.mime; }
     finish({ status = 200, body, type = '' }) {
       this.readyState = 4;
       this.status = status;
       this.responseURL = new URL(this.url, origin).href;
       this.responseType = type;
-      if (type === 'json') this.response = body;
+      if (['json', 'blob', 'arraybuffer'].includes(type)) this.response = body;
       else this.responseText = body;
       this.dispatchEvent(new Event('readystatechange'));
       this.dispatchEvent(new Event('load'));
+      this.dispatchEvent(new Event('loadend'));
     }
   }
+  const messageTransport = () => class extends EventTarget {
+    readyState = 1;
+    constructor(url) { super(); this.url = url; }
+    get onmessage() { return this.handler ?? null; }
+    set onmessage(handler) {
+      if (this.handler) this.removeEventListener('message', this.handler);
+      this.handler = handler;
+      if (handler) super.addEventListener('message', handler);
+    }
+    emit(data) { this.dispatchEvent(new MessageEvent('message', { data })); }
+  };
   const context = {
     Date: class extends Date {
       constructor(...args) { super(...(args.length ? args : ['2026-12-06T16:30:00Z'])); }
     },
-    Intl, Blob, AbortSignal, TextEncoder,
+    Intl, Blob, AbortSignal, TextEncoder, TextDecoder, Headers, FormData, URLSearchParams, Response, ArrayBuffer,
     URL: class extends URL {
       static createObjectURL(value) { blob = value; return 'blob:mock'; }
       static revokeObjectURL(value) { revoked.push(value); }
     },
-    location: new URL('/sportsbook/daily-coupons', origin),
+    location: new URL(host === iframe ? '/daily-coupons' : '/sportsbook/daily-coupons', host),
     XMLHttpRequest: FakeXHR,
+    WebSocket: messageTransport(),
+    EventSource: messageTransport(),
     fetch(...args) {
       calls.push(args);
-      return respond(...args);
+      return Reflect.apply(respond, this, args);
     },
     addEventListener: events.addEventListener.bind(events),
     setTimeout: queueMicrotask,
@@ -82,40 +115,64 @@ function mockPage(respond) {
     get localStorage() { assert.fail('旁聽不應讀取 localStorage'); }
   };
   context.window = context;
-  return { calls, downloads, revoked, logs, context, events, created, read: async () => JSON.parse(await blob.text()) };
+  const read = async () => JSON.parse(await blob.text());
+  return { calls, downloads, revoked, logs, context, events, created, read, panel: () => created.get('lottery-capture-v4'),
+    async capture() {
+      created.get('lottery-capture-v4').children[2].children.at(-1).click();
+      return read();
+    } };
 }
 
-test('fetch 只旁聽指定的公開 POST，原始 Promise 和回應保持可用', async () => {
-  const payload = { version: 7, data: [game, { idfoevent: '_TOKEN_' }] };
+test('貼上和下載完全離線，保留 fetch 的 this、參數、原 Promise 和原回應', async () => {
+  const payload = { ...sample.payload, data: [game, { idfoevent: '_TOKEN_' }] };
   const response = reply(payload);
   const pending = Promise.resolve(response);
-  const page = mockPage(url => url === path ? pending : Promise.resolve(reply(payload)));
-  const { context, calls, created, downloads, revoked, read } = page;
+  const seen = [];
+  const page = mockPage(function (...args) {
+    seen.push([this, args]);
+    return args[0] === path ? pending : Promise.resolve(reply({ data: null }));
+  }, iframe);
+  const { context, calls, downloads, revoked, logs } = page;
   runInNewContext(snippet, context);
   assert.equal(calls.length, 0);
-  const [summary, notice, navigation, download] = created.get('lottery-capture-v2').children;
-  assert.equal(download.disabled, true);
-  await context.fetch('/services/content/get-later', { method: 'POST', body: wire(list) });
-  await context.fetch('https://example.invalid' + path, { method: 'POST', body: wire(list) });
-  await context.fetch(path, { method: 'POST', body: wire({ type: 'account', id: 'private' }) });
-  assert.equal(download.disabled, true);
-  assert.equal(context.fetch(path, { method: 'POST', body: wire(list) }), pending);
+  assert.equal(logs.length, 1);
+  assert.match(logs[0], /左上角.*貼上後才開始記錄/);
+  assert.deepEqual(Object.fromEntries(['position', 'top', 'left', 'zIndex', 'width']
+    .map(key => [key, page.panel().style[key]])), {
+    position: 'fixed', top: '8px', left: '8px', zIndex: '2147483647', width: 'min(360px, 90vw)'
+  });
+  const [, toggle, controls] = page.panel().children;
+  assert.equal(toggle.textContent, '收合');
+  toggle.click();
+  assert.equal(controls.hidden, true);
+  toggle.click();
+  assert.equal(controls.hidden, false);
+
+  const headers = new Headers({ 'Content-Type': 'application/json', Authorization: 'private-header' });
+  const options = { method: 'POST', body: wire(list), headers };
+  const receiver = {};
+  const tail = Symbol('額外原始參數');
+  assert.equal(context.fetch.call(receiver, path, options, tail), pending);
+  assert.equal(seen[0][0], receiver);
+  assert.deepEqual(seen[0][1], [path, options, tail]);
+  assert.equal(seen[0][1][1], options);
   assert.equal(await pending, response);
   assert.deepEqual(await response.json(), payload);
+  await context.fetch('https://example.invalid' + path);
+  await context.fetch('/services/irrelevant');
   await tick();
-  assert.match(summary.textContent, /1 天、1 場、1 筆清單/);
-  assert.match(notice.textContent, /已攔到：ALL（HKY）／2026-12-07／1 場.*_TOKEN_/);
-  assert.match(navigation.textContent, /重載前請先下載.*重貼/);
-  download.click();
-  const capture = await read();
-  assert.deepEqual(capture, {
-    schema: 2, via: 'hook', capturedAt: '2026-12-06T16:30:00.000Z', taipeiToday: '2026-12-07',
-    days: [{
-      date: '2026-12-07', sport: 'ALL', contentId: list, observedAt: '2026-12-06T16:30:00.000Z',
-      http: 200, status: 'ok', payload
-    }],
-    details: {}, stopped: null
-  });
+
+  const capture = await page.capture();
+  assert.equal(calls.length, 3);
+  assert.equal(capture.schema, 3);
+  assert.equal(capture.days.length, 1);
+  assert.deepEqual(capture.days[0].payload, payload);
+  assert.equal(capture.days[0].source, 'get');
+  assert.deepEqual(capture.calls.map(call => [call.method, call.url, call.request.keys, call.status, JSON.parse(call.body)]),
+    [['POST', iframe + path, ['contentId', 'clientContext'], 200, payload]]);
+  assert.match(controls.children[1].textContent, /讀取 1／1/);
+  assert.match(controls.children[2].textContent, /已分類清單 1　未分類 0/);
+  assert.doesNotMatch(JSON.stringify(capture), /private|Set-Cookie/);
   assert.deepEqual(downloads, [['capture.json', 'blob:mock']]);
   assert.deepEqual(revoked, ['blob:mock']);
   const installed = context.fetch;
@@ -123,57 +180,273 @@ test('fetch 只旁聽指定的公開 POST，原始 Promise 和回應保持可用
   assert.equal(installed, context.fetch);
 });
 
-test('Request 物件、XHR 文字／JSON 與重複回應，保留最後一份完整本文', async () => {
+test('記錄所有內容路徑及狀態，支援批次、巢狀代號、網址查詢與未分類', async () => {
+  const another = { type: 'eventListByDay', id: '20261208/0/500/D' };
+  const responses = [
+    [sample, { contentId: another, data: { eventList: [game] } }],
+    { data: { eventList: [game] } },
+    { data: { date: '20261209', sport: 'HKY', eventList: [game] } },
+    { data: [game] },
+    { message: '已取消' },
+    { errorType: 'CONTENT_NOT_FOUND' },
+    '<html>暫時無法讀取</html>'
+  ];
+  const page = mockPage(() => {
+    const payload = responses.shift();
+    return Promise.resolve(typeof payload === 'string' ? new Response(payload, { status: 403 }) : reply(payload));
+  });
+  runInNewContext(snippet, page.context);
+  const fetch = page.context.fetch;
+  const id = { ...sample.contentId, id: 'HKY/20261210/0/500/D/MEDIA[LIVESTR]' };
+  await fetch('/SeRvIcEs/Content/GET/?t=1', {
+    method: 'POST', body: JSON.stringify([{ requests: [sample.contentId] }, { contentId: another }])
+  });
+  await fetch('/services/content/subscribe?list=recent', {
+    method: 'POST', body: JSON.stringify({ subscriptions: [{ contentId: id }] })
+  });
+  await fetch('/services/content/Auxiliary', { method: 'GET' });
+  await fetch(path, { method: 'PUT', body: '無法解成 JSON' });
+  await fetch('/services/content/unsubscribe', { method: 'DELETE' });
+  await fetch(path + '?contentId=' + encodeURIComponent('eventListByDay#20261211/0/500/D'));
+  await fetch(path, { method: 'POST', body: wire({ ...list, id: 'ALL/20261212/0/500/D' }) });
+  await tick();
+  const capture = await page.capture();
+  assert.equal(capture.calls.length, 7);
+  assert.equal(capture.calls[0].url, origin + '/SeRvIcEs/Content/GET/?t=1');
+  assert.equal(capture.calls[0].request.shape, 'array');
+  assert.deepEqual(capture.calls[0].request.keys, ['requests', 'contentId']);
+  assert.equal(capture.calls[3].request.type, 'text/plain');
+  assert.equal(capture.calls[4].method, 'DELETE');
+  assert.equal(capture.calls[6].body, '<html>暫時無法讀取</html>');
+  assert.match(capture.stopped, /20261212.*403/);
+  assert.deepEqual(capture.counts, {
+    get: { requests: 4, responses: 4 }, subscribe: { requests: 1, responses: 1 },
+    unsubscribe: { requests: 1, responses: 1 }, other: { requests: 1, responses: 1 }
+  });
+  assert.deepEqual(capture.days.map(({ date, sport, status, source }) => [date, sport, status, source]).sort(), [
+    ['2026-12-07', 'HKY', 'ok', 'get'], ['2026-12-08', 'ALL', 'ok', 'get'],
+    ['2026-12-09', 'HKY', 'ok', 'other'], ['2026-12-10', 'HKY', 'ok', 'subscribe'],
+    ['2026-12-11', 'ALL', 'empty', 'get']
+  ]);
+  assert.equal(capture.unclassified.length, 1);
+  assert.match(capture.unclassified[0].reason, /缺少/);
+});
+
+test('Request、表單、Blob、ArrayBuffer、URLSearchParams 與原始串流本文', async () => {
   const page = mockPage(() => Promise.resolve(reply({ data: [game] })));
-  const { context, created, read } = page;
+  const { context } = page;
   runInNewContext(snippet, context);
   const request = new Request(origin + path, { method: 'POST', body: wire(list) });
-  await (await context.fetch(request)).json();
+  const form = new FormData();
+  form.set('contentId', JSON.stringify(list));
+  form.set('ignored', 'private-form-value');
+  const multipart = new Request(origin + path, { method: 'POST', body: form });
+  const params = new URLSearchParams({ contentId: JSON.stringify(list) });
+  const blob = new Blob([wire(list)], { type: 'application/json' });
+  const bytes = new TextEncoder().encode(wire(list)).buffer;
+  const stream = new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(bytes)); controller.close(); } });
+  const streamRequest = new Request(origin + path, {
+    method: 'POST', body: new ReadableStream({ start(controller) {
+      controller.enqueue(new Uint8Array(bytes)); controller.close();
+    } }), duplex: 'half'
+  });
+
+  await Promise.all([request, multipart, streamRequest].map(input => context.fetch(input)));
+  await Promise.all([form, params, blob, bytes, stream].map(body => context.fetch(path, { method: 'POST', body })));
   await tick();
+  const capture = await page.capture();
   assert.equal(request.bodyUsed, false);
+  assert.equal(multipart.bodyUsed, false);
+  assert.equal(streamRequest.bodyUsed, false);
+  assert.equal(stream.locked, false);
+  assert.deepEqual(new Uint8Array(await new Response(stream).arrayBuffer()), new Uint8Array(bytes));
+  assert.equal(capture.calls.length, 8);
+  for (const call of capture.calls.slice(0, 7)) assert.ok(call.request.keys.includes('contentId'));
+  assert.equal(capture.calls.at(-1).request.type, '串流本文');
+  assert.equal(capture.days.length, 1);
+  assert.equal(capture.unclassified.length, 1);
+  assert.doesNotMatch(JSON.stringify(capture), /private-form-value/);
+});
 
+test('XHR 文字、JSON、Blob 與二進位回應，原本事件與回傳值保持可用', async () => {
+  const page = mockPage(() => assert.fail('XHR 旁聽不會另外呼叫 fetch'));
+  const { context } = page;
+  runInNewContext(snippet, context);
   const xhr = new context.XMLHttpRequest();
-  const payload = { version: 9, data: [game, { ...game, idfoevent: '2.1' }] };
-  xhr.open('POST', path);
-  xhr.send(wire(list));
-  xhr.finish({ body: JSON.stringify(payload) });
+  const results = [];
+  xhr.addEventListener('load', () => results.push(xhr.status));
+  assert.equal(xhr.open('POST', path, true), '原始開啟結果');
+  const data = new Blob([wire(list)], { type: 'application/json' });
+  assert.equal(xhr.send(data), '原始送出結果');
+  xhr.finish({ body: JSON.stringify(sample.payload) });
 
-  const contentId = { type: 'event', id: '2.1' };
-  const detailPayload = { version: 8, data: payload.data[1] };
-  xhr.open('POST', 'https://www-talo-ssb-pr.sportslottery.com.tw' + path);
+  const contentId = { type: 'event', id: game.idfoevent };
+  const detailPayload = { version: 8, data: game };
+  xhr.open('POST', iframe + path);
   xhr.send(wire(contentId));
   xhr.finish({ type: 'json', body: detailPayload });
   detailPayload.version = -1;
 
-  xhr.open('POST', path);
-  xhr.send(wire({ ...list, id: 'ALL/20261208/0/500/D' }));
-  xhr.finish({ body: '<html>challenge body</html>', status: 403 });
-
-  const [summary, , , download] = created.get('lottery-capture-v2').children;
-  assert.match(summary.textContent, /1 天、2 場、1 筆清單、1 筆詳情/);
-  download.click();
-  const capture = await read();
-  assert.deepEqual(capture.days.map(entry => entry.payload), [payload]);
-  assert.deepEqual(capture.details[contentId.id], {
-    contentId, observedAt: '2026-12-06T16:30:00.000Z', payload: { ...detailPayload, version: 8 }
-  });
-  assert.match(capture.stopped, /2026-12-08.*HTTP 403/);
-  assert.doesNotMatch(JSON.stringify(capture), /challenge body|private/);
+  const next = { ...list, id: 'ALL/20261208/0/500/D' };
+  for (const [type, body] of [['blob', new Blob([JSON.stringify(sample.payload)])],
+    ['arraybuffer', new TextEncoder().encode(JSON.stringify(sample.payload)).buffer]]) {
+    xhr.open('POST', path);
+    xhr.send(wire(next));
+    xhr.finish({ type, body });
+  }
+  await tick();
+  const capture = await page.capture();
+  assert.deepEqual(results, [200, 200, 200, 200]);
+  assert.equal(page.calls.length, 4);
+  assert.equal(page.calls[0].body, data);
+  assert.equal(page.calls[0].receiver, xhr);
+  assert.deepEqual(capture.calls.map(call => call.transport), Array(4).fill('xhr'));
+  assert.equal(capture.days.length, 2);
+  assert.equal(capture.details[contentId.id].payload.version, 8);
+  assert.equal(capture.calls[1].request.keys[0], 'contentId');
 });
 
-test('先前保存的 fetch 參照不受影響，重載會提示並由新頁重貼', async () => {
-  const original = mockPage(() => Promise.resolve(reply({ data: [game] })));
-  const cached = original.context.fetch;
-  runInNewContext(snippet, original.context);
-  await cached(path, { method: 'POST', body: wire(list) });
+test('訂閱串流分段傳來清單時立刻分類，並保留完整本文及原頁面複本', async () => {
+  let feed;
+  const stream = new ReadableStream({ start(controller) { feed = controller; } });
+  const response = new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+  const page = mockPage(() => Promise.resolve(response));
+  runInNewContext(snippet, page.context);
+  const sameResponse = await page.context.fetch('/services/content/subscribe', {
+    method: 'POST', body: wire(list)
+  });
+  const first = 'data: ' + JSON.stringify({ data: [game] }) + '\r\n\r\n';
+  const next = { type: 'eventListByDay', id: '20261208/0/500/D' };
+  const second = 'data: {"contentId":' + JSON.stringify(next) + ',\n' +
+    'data: "data":' + JSON.stringify({ eventList: [game] }) + '}\n\n';
+  for (const text of [first.slice(0, 18), first.slice(18), second]) feed.enqueue(new TextEncoder().encode(text));
   await tick();
-  assert.match(original.created.get('lottery-capture-v2').children[0].textContent, /0 場/);
-  original.events.dispatchEvent(new Event('pagehide'));
-  assert.match(original.logs.at(-1), /整頁離開後請重貼/);
+  let capture = await page.capture();
+  assert.equal(capture.calls[0].finished, undefined);
+  assert.equal(capture.calls[0].frames, 2);
+  assert.equal(capture.days.length, 2);
+  feed.close();
+  assert.equal(sameResponse, response);
+  assert.equal(await sameResponse.text(), first + second);
+  await tick();
+  capture = await page.capture();
+  assert.equal(capture.calls[0].body, first + second);
+  assert.equal(capture.calls[0].finished, true);
+
+  const xhr = new page.context.XMLHttpRequest();
+  xhr.open('POST', '/services/content/subscribe');
+  xhr.send(wire(list));
+  const row = JSON.stringify({ data: [game] });
+  xhr.feed(row.slice(0, 10));
+  xhr.feed(row.slice(10) + '\n');
+  await tick();
+  assert.equal((await page.capture()).calls[1].frames, 1);
+  xhr.finish({ body: row + '\n' });
+});
+
+test('已開啟的 SockJS WebSocket 和之後的新連線只旁聽公開清單', async () => {
+  const page = mockPage(() => Promise.resolve(reply({ subscribed: true })), iframe);
+  const { context } = page;
+  const existing = new context.WebSocket(notificationUrl);
+  const unrelated = new context.WebSocket('wss://example.invalid/notification/listen/websocket');
+  const original = [];
+  const handler = function (event) { original.push([this, event.data]); };
+  existing.onmessage = handler;
+  runInNewContext(snippet, context);
+  assert.equal(page.panel().接上通知([existing, unrelated]), '已接上 1 條通知連線');
+  assert.equal(existing.onmessage, handler);
+  assert.equal(page.calls.length, 0);
+  await context.fetch('/services/content/subscribe', { method: 'POST', body: wire(sample.contentId) });
+  const id = { ...sample.contentId, id: 'HKY/20261207/0/500/D/MEDIA[LIVESTR]' };
+  const text = 'a' + JSON.stringify([JSON.stringify(notice(
+    snapshot(id, { events: [game] }),
+    snapshot({ type: 'market', id: 'private-market-marker' })
+  ))]);
+  existing.emit(text);
+  unrelated.emit(text);
+  const n = new context.WebSocket(notificationUrl);
+  n.addEventListener('message', handler);
+  n.onmessage = handler;
+  n.emit(JSON.stringify(notice({ contentId: id, changeType: 'added', change: { ...game, idfoevent: '2.2' } })));
+  n.emit(JSON.stringify({ notificationType: 'LISTENING_STARTED', data: 'private-subscriber' }));
+  await tick();
+  const capture = await page.capture();
+  assert.deepEqual(capture.notification, { existing: 1, connections: 2, messages: 2 });
+  assert.equal(original[0][0], existing);
+  assert.equal(original[0][1], text);
+  assert.equal(capture.calls[0].body, '{"subscribed":true}');
+  assert.equal(capture.days.length, 1);
+  assert.equal(capture.days[0].source, 'websocket');
+  assert.equal(capture.days[0].pushId, 1);
+  assert.deepEqual(capture.days[0].payload, sample.payload);
+  assert.equal(capture.pushes.length, 2);
+  assert.doesNotMatch(JSON.stringify(capture), /private-market-marker|private-subscriber/);
+});
+
+test('通知服務的 XHR 串流與 EventSource 備援都能擷取', async () => {
+  const page = mockPage(() => assert.fail('通知旁聽不會另外呼叫 fetch'));
+  const { context } = page;
+  runInNewContext(snippet, context);
+  const target = notificationUrl.replace('wss:', 'https:');
+  const xhr = new context.XMLHttpRequest();
+  xhr.open('POST', target.replace('websocket', 'xhr_streaming'));
+  xhr.send();
+  const frame = 'a' + JSON.stringify([JSON.stringify(notice(snapshot(sample.contentId)))]) + '\n';
+  xhr.feed('o\n' + frame.slice(0, 20));
+  xhr.feed(frame.slice(20));
+  const other = { ...list, id: 'ALL/20261208/0/500/D' };
+  const eventSource = new context.EventSource(target.replace('websocket', 'eventsource'));
+  eventSource.onmessage = () => {};
+  eventSource.emit('a' + JSON.stringify([JSON.stringify(notice(snapshot(other)))]));
+  const capture = await page.capture();
+  assert.equal(page.calls.length, 1);
+  assert.deepEqual(capture.days.map(entry => entry.source), ['xhr-notification', 'eventsource']);
+});
+
+test('超量回應留下狀態和已辨識的鍵，頁面仍可讀完整回應', async () => {
+  const body = JSON.stringify({ data: 'a'.repeat(4 * 1024 * 1024) });
+  const page = mockPage(() => Promise.resolve(new Response(body)));
+  runInNewContext(snippet, page.context);
+  const response = await page.context.fetch(path);
+  assert.equal(await response.text(), body);
+  await tick();
+  const capture = await page.capture();
+  assert.equal(capture.calls[0].status, 200);
+  assert.equal(capture.calls[0].body, null);
+  assert.equal(capture.calls[0].truncated, true);
+  assert.deepEqual(capture.calls[0].responseKeys, ['data']);
+  assert.equal(capture.limits.omitted, 1);
+  assert.match(page.panel().children[2].children[3].textContent, /超過容量/);
+});
+
+test('原生錯誤、先前保存的 fetch 與整頁重載保持原有行為', async () => {
+  const error = Error('原頁面斷線');
+  const page = mockPage(() => Promise.reject(error));
+  const { context, events, logs } = page;
+  const cached = context.fetch;
+  runInNewContext(snippet, context);
+  await assert.rejects(cached(path), error);
+  assert.deepEqual((await page.capture()).calls, []);
+  await assert.rejects(context.fetch(path), error);
+  await tick();
+  const capture = await page.capture();
+  assert.equal(capture.calls[0].status, 0);
+  assert.equal(capture.counts.get.responses, 0);
+  events.dispatchEvent(new Event('pagehide'));
+  assert.match(logs.at(-1), /整頁離開後請重貼/);
   const reloaded = mockPage(() => assert.fail('載入片段時不應請求'));
-  assert.equal(reloaded.created.size, 0);
   runInNewContext(snippet, reloaded.context);
-  assert.match(reloaded.created.get('lottery-capture-v2').children[0].textContent, /0 場/);
+  assert.deepEqual((await reloaded.capture()).calls, []);
+});
+
+test('官網三個網域皆可安裝，其他網域完全不安裝', () => {
+  for (const host of [origin, iframe, 'https://sportslottery.com.tw', 'https://example.invalid']) {
+    const page = mockPage(() => assert.fail('安裝時不應呼叫原生 fetch'), host);
+    const originalFetch = page.context.fetch;
+    runInNewContext(snippet, page.context);
+    assert.equal(Boolean(page.panel()), host !== 'https://example.invalid');
+    assert.equal(originalFetch === page.context.fetch, host === 'https://example.invalid');
+  }
 });
 
 test('手動備援只送一筆同源 ALL，區分正常與 403', async () => {

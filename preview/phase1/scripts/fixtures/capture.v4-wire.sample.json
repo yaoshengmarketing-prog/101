@@ -1,0 +1,27 @@
+{
+  "contentId": { "type": "eventListBySportTypeDay", "id": "HKY/20261207/0/500/D" },
+  "payload": {
+    "version": 7,
+    "data": [
+      {
+        "idfoevent": "12345.1",
+        "idfosporttype": "HKY",
+        "tsstart": "2026-12-07T08:00:00+08:00",
+        "tournamentname": "測試冰球聯賽",
+        "participantname_home": "測試主隊",
+        "participantname_away": "測試客隊",
+        "markets": [
+          {
+            "idfomarket": "11.1",
+            "name": "不讓分",
+            "ismainline": true,
+            "istradable": true,
+            "selections": [
+              { "name": "主隊", "currentpriceup": "3", "currentpricedown": "2" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -30,16 +30,27 @@ const eventKey = row => JSON.stringify([row.idfosporttype, row.idfoevent]);
 const marketKey = row => trim(row.idfomarket) || JSON.stringify([row.externalreference, row.name]);
 
 export function readBrowserCapture(input, maxAgeMinutes, now) {
-  const { via, stopped, days, details, taipeiToday } = input;
+  const { schema, via, stopped, days, details, taipeiToday } = input;
   const capturedAt = captureTime(input.capturedAt, maxAgeMinutes, now);
   if (!validDate(taipeiToday) || day(capturedAt) !== taipeiToday || !Array.isArray(days) || !object(details) ||
-      stopped !== null && typeof stopped !== 'string') throw new Error('capture schema 2 欄位無效');
+      stopped !== null && typeof stopped !== 'string') throw new Error('瀏覽器擷取檔欄位無效');
 
   const observed = new Map();
   const available = new Set();
   const sports = new Set(knownSports);
   const truncated = [];
   const issues = new Set(stopped ? [stopped] : []);
+  if (schema === 3) {
+    const { calls, unclassified } = input;
+    if (!Array.isArray(calls) || !Array.isArray(unclassified) ||
+        unclassified.some(entry => !object(entry) || !trim(entry.reason)))
+      throw new Error('瀏覽器擷取檔第 3 版診斷欄位無效');
+    if (unclassified.length) {
+      const reasons = [...new Set(unclassified.map(entry => entry.reason))];
+      issues.add(unclassified.length + ' 筆未分類清單保留於擷取檔（' + reasons.join('、') + '）');
+    }
+    if (input.limits?.omitted > 0) issues.add('部分擷取資料已超過容量上限');
+  }
   function responseTime(entry) {
     if (entry.observedAt === undefined) return capturedAt;
     const stamp = captureTime(entry.observedAt, maxAgeMinutes, now);
@@ -56,7 +67,8 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
       available.add(label);
       continue;
     }
-    if (entry.status === 'blocked' || http !== 200 || payload?.errorType || !Array.isArray(payload?.data)) {
+    const success = schema === 3 ? Number.isInteger(http) && http >= 200 && http < 300 : http === 200;
+    if (entry.status === 'blocked' || !success || payload?.errorType || !Array.isArray(payload?.data)) {
       issues.add(label + ' 清單未取得' + (Number.isInteger(http) ? '（HTTP ' + http + '）' : ''));
       continue;
     }
