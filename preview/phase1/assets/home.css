@@ -775,3 +775,6 @@ dialog::backdrop{background:#0008}
 @media (max-width:599px){
   .filters [data-sport=hockey]{padding-inline:6px}
 }
+.hockey-game-page .hockey-data{table-layout:fixed}
+.hockey-game-page .hockey-data :is(th,td){white-space:normal;overflow-wrap:anywhere}
+.hockey-game-page .hockey-data thead th:first-child{width:27%}
