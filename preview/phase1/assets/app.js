@@ -7,6 +7,15 @@
   const feed = new URL(document.currentScript?.dataset.feed ?? document.querySelector('meta[name="phase1-feed"]')?.content ?? './data/today.json', base);
   const appSource = document.currentScript?.src;
   const params = new URLSearchParams(location.search);
+  // raw.githack 的原始檔網址只能用頁內片段帶冰球場次，查詢參數會交給預覽服務本身。
+  function hockeyLocation() {
+    const match = /^#hockey(?:\/(tomorrow|nhl-\d+))?(?:\/(tab-[a-z]+))?$/.exec(location.hash);
+    if (!match) return null;
+    return {game:match[1]?.startsWith('nhl-') ? match[1] : null, day:match[1] === 'tomorrow' ? 'tomorrow' : 'today',
+      tab:match[2] ? '#' + match[2] : ''};
+  }
+  const hockeyHash = (game,tab = '') => '#hockey' + (game ? '/' + game : '') + (tab ? '/' + tab.slice(1) : '');
+  const hockeyTab = () => hockeyLocation()?.tab ?? location.hash;
   const snapshotDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null;
   const get = id => document.getElementById(id);
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -24,7 +33,7 @@
   let nflOddsCheckedAt;
   let nflTeamNames;
   let coverRates = {};
-  let pageGameId = params.get('game');
+  let pageGameId = params.get('game') ?? hockeyLocation()?.game;
   let nbaSeasonData;
   let nbaTabsLoading;
   let nbaNoticeTimer;
@@ -44,6 +53,12 @@
   if (footballIds.includes(params.get('league'))) state.sport = params.get('league');
   if (europe(state.sport) && params.get('view') === 'standings') state.view = 'standings';
   const detailApi = globalThis.Phase1Detail;
+  const hockey = globalThis.Phase1Hockey;
+  const hockeyLabel = '冰球';
+  if (hockey && (hockeyLocation() || params.get('league') === 'hockey')) {
+    state.sport = 'hockey';
+    if ((hockeyLocation()?.day ?? params.get('day')) === 'tomorrow') state.day = 'tomorrow';
+  }
   const detailCache = new Map();
   const overrides = new Map();
   const scoreTimes = new Map();
@@ -166,7 +181,7 @@
     }));
   }
 
-  async function loadNbaTabs(game) {
+  async function loadGameTabs() {
     if (!globalThis.Phase1NbaTabs && appSource) {
       nbaTabsLoading ??= new Promise(resolve => {
         const script = document.createElement('script');
@@ -176,6 +191,10 @@
       });
       await nbaTabsLoading;
     }
+  }
+
+  async function loadNbaTabs(game) {
+    await loadGameTabs();
     if (feed.protocol === 'file:' || !globalThis.Phase1NbaTabs) return;
     const season = globalThis.Phase1NbaTabs.seasonOf(game.start);
     const signal = globalThis.AbortSignal?.timeout(5000);
@@ -252,6 +271,10 @@
   const byRank = (a,b) => (a.rank ?? Infinity)-(b.rank ?? Infinity) || b.wins/(b.wins+b.losses || 1) - a.wins/(a.wins+a.losses || 1);
 
   function recordText(game, league, i) {
+    if (league.sport === 'hockey') {
+      const value = game.hockey?.standings?.[i]?.overall;
+      return hockey.record(value,5,true);
+    }
     if (league.sport === 'nfl') return game.pregame?.sides?.[i]?.record?.overall ?? game.currentRecords?.[i]?.overall ?? game.records?.[i] ?? '';
     if (league.sport === 'nba') {
       const record = game.pregame.sides?.[i]?.record ?? game.currentRecords?.[i];
@@ -338,7 +361,7 @@
   // 列表與抽屜共用比分模型，足球各節優先使用單場資料。
   function cardModel(game, league) {
     const sport = sportOf(league);
-    if (sport === 'nfl') return detailApi.fromGame(game,sport);
+    if (sport === 'nfl' || sport === 'hockey') return detailApi.fromGame(game,sport);
     const flashScore = sport === 'football' && overrides.get(game.id)?.flashscore;
     let model = null;
     const source = boards.get(game.id);
@@ -537,19 +560,21 @@
     const { sides, meetings, xg } = game.pregame?.football ?? {};
     const lineup = game.pregame?.lineup;
     const expanded = extraLeague(leagueId);
+    const euro = europe(leagueId);
+    const nameFor = euro ? europeName : shownName;
     const md = date => date.split('-').slice(1).map(Number).join('/');
     const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
     const section = (title,content) => content ? `<section><h3>${title}</h3>${content}</section>` : '';
     const byTeam = render => [1,0].map(index => {
-      const name = shownName(index ? game.home : game.away);
+      const name = nameFor(index ? game.home : game.away);
       const content = render(sides?.[index],index);
       return content ? `<div class="fp-team"><b>${index ? '主' : '客'}・${name}</b>${content}</div>` : '';
     }).join('');
-    const lines = fmt()?.lineProgress(game,{football:true,opening:true,hideMissing:expanded,showPrices:expanded,names:[shownName(game.away),shownName(game.home)]}) ?? [];
+    const lines = fmt()?.lineProgress(game,{football:true,opening:true,hideMissing:expanded,showPrices:expanded,names:[nameFor(game.away),nameFor(game.home)]}) ?? [];
     const starters = byTeam((side,index) => {
-      const players = lineup?.value?.[index];
+      const players = lineup?.value?.[index]?.filter(name => !euro || !/[A-Za-z]/.test(name));
       const formation = lineup?.formations?.[index];
-      const injured = side?.injuries?.map(row => `${esc(row.name)}（${esc(row.status)}${
+      const injured = !euro && side?.injuries?.map(row => `${esc(row.name)}（${esc(row.status)}${
         row.chance != null ? '，出賽機率 ' + esc(row.chance) + '%' : ''}${
         row.returnDate && row.returnDate > localDay(game.start) ? '，預計 ' + esc(md(row.returnDate)) + ' 回歸' : ''}）`);
       return (players?.length ? `<p>先發${formation ? '・' + esc(formation) : ''}<br>${players.map(esc).join('、')}</p>` : '') +
@@ -578,26 +603,26 @@
     };
     const history = meetings?.length ? `<details class="fp-history" ${disclosure('meetings/' + key)}>
       <summary>對賽往績</summary>${list(meetings.map(row =>
-        `${esc(row.date.split('-').map(Number).join('/'))}・主 ${shownName(row.home)} ${esc(row.homeGoals)}–${esc(row.awayGoals)} ${shownName(row.away)} 客`))}
+        `${esc(row.date.split('-').map(Number).join('/'))}・主 ${nameFor(row.home)} ${esc(row.homeGoals)}–${esc(row.awayGoals)} ${nameFor(row.away)} 客`))}
       </details>` : '';
-    return `<details class="football-pregame" ${disclosure('pregame/' + key)}><summary>賽前分析</summary>
+    return `<details class="football-pregame" ${disclosure('pregame/' + key)}><summary>${euro ? '賽前資料' : '賽前分析'}</summary>
       ${section('盤口對照',lines.map(line => `<p>${esc(line)}</p>`).join(''))}
-      ${section('先發和傷兵',(lineup || expanded && game.status === 'final' ? '' : '<p>先發尚未公布</p>') + starters)}
+      ${section(euro ? '先發陣容' : '先發和傷兵',(lineup || expanded && game.status === 'final' ? '' : '<p>先發尚未公布</p>') + starters)}
       ${section('近 5 場',byTeam(side => side?.recent ? list(side.recent.map(row =>
-        `${esc(md(row.date))}・${row.home ? '主' : '客'}・${row.opponent ? shownName(row.opponent) + ' ' : ''}${esc(row.scored)}–${esc(row.conceded)} ${esc(row.result)}`)) : ''))}
-      ${section('主客場戰績與場均進失球',byTeam((side,index) => {
+        `${esc(md(row.date))}・${row.home ? '主' : '客'}・${row.opponent ? nameFor(row.opponent) + ' ' : ''}${esc(row.scored)}–${esc(row.conceded)} ${esc(row.result)}`)) : ''))}
+      ${!euro ? section('主客場戰績與場均進失球',byTeam((side,index) => {
         const row = side?.record;
         return row ? `<p>${index ? '主場' : '客場'} ${esc(row.played)} 場・${esc(row.wins)} 勝 ${esc(row.draws)} 和 ${esc(row.losses)} 負</p>
           <p>場均進球 ${esc(row.goalsFor)}・場均失球 ${esc(row.goalsAgainst)}</p>` : '';
-      }))}
-      ${section('休息天數',byTeam(side => side?.rest ? `<p>距上一場 ${esc(side.rest.days)} 天・近 7 天 ${esc(side.rest.week)} 場</p>` : ''))}
+      })) : ''}
+      ${!euro ? section('休息天數',byTeam(side => side?.rest ? `<p>距上一場 ${esc(side.rest.days)} 天・近 7 天 ${esc(side.rest.week)} 場</p>` : '')) : ''}
       ${section('進球習慣',byTeam(side => {
         const labels = [['firstHalf','上半場有進球'],['bothScore','兩隊皆進球'],['cleanSheet','零失球'],['noGoal','未進球'],['draw','和局']];
         const values = labels.flatMap(([key,label]) => side?.habits?.[key] == null ? [] : [`${label} ${esc(side.habits[key])}%`]);
         return values.length ? `<p>${values.join('｜')}</p>` : '';
       }))}
       ${section('亞盤過盤率（本季）',byTeam(markets))}
-      ${section('預期進球（xG）',byTeam(expectedGoals))}
+      ${section(euro ? '預期進球' : '預期進球（xG）',byTeam(expectedGoals))}
       ${history}
     </details>`;
   }
@@ -618,6 +643,7 @@
   }
 
   function oddsCode(game) {
+    if (game.sport === 'hockey') return hockey.codeHtml(game);
     const code = fmt()?.oddsSummary(game)?.code;
     return code ? `<span class="code">運彩編號 ${esc(code)}</span>` : '';
   }
@@ -634,6 +660,7 @@
 
   function leagueBadge(league) {
     if (sportOf(league) === 'nfl') return nflBadge();
+    if (sportOf(league) === 'hockey') return `<span class="league-badge">${hockeyLabel}</span>`;
     const seams = sportOf(league) === 'nba'
       ? '<path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>'
       : '<path d="m12 7 4.5 3.3-1.7 5.2H9.2L7.5 10.3zM12 2v5M2.5 9.5l5 .8m14-.8-5 .8M6 21l3.2-5.5m8.8 5.5-3.2-5.5"/>';
@@ -808,24 +835,27 @@
       </tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
 
+  const hockeyLink = (game,names) => `<a class="gt-hit" href="${hockeyHash(game.id)}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></a>`;
+
   function desktopRow(game, league) {
     if (game.sport === 'nfl') return nflDesktopRow(game,league);
     const sport = sportOf(league);
     const model = cardModel(game,league);
     const names = [shownName(game.away),shownName(game.home)];
     const expanded = extraLeague(league.id);
-    const {headers,cells} = detailApi.periods(model,expanded);
+    const {headers,cells} = sport === 'hockey' ? {} : detailApi.periods(model,expanded);
     const id = esc(game.id);
     const picked = picks.has(game.id);
     const label = game.status === 'scheduled' ? rowStatus.scheduled : statuses[game.status];
+    const hockeyScoreTags = sport === 'hockey' && game.score ? hockey.finishTag(game.hockey?.score?.finish) : '';
     return `<article class="gt gt-desktop gt-${sport}" data-game="${id}" data-status="${game.status}" data-variant="desktop">
       <div class="scoreboard-status">${leagueBadge(league)}<span class="scoreboard-state">${label ?? ''}</span>${kickoffHtml(game)}</div>
-      <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}${sport === 'nba' ? restBadge(game,i) : ''}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? '–')}</b></div>`).join('')}${scorePendingHtml(game.id)}</div>
-      <div class="scoreboard-periods">${expanded && !headers.length ? '' : `<table aria-label="各節比分"><thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
-        <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}${detailApi.tieScore(model,names)}</div>
-      <div class="scoreboard-markets">${marketTable(game,sport === 'football',{always:true,includeMoneyline:true,hideMissing:expanded})}${scoreboardInjuries(game,sport === 'football')}</div>
+      <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}${sport === 'nba' ? restBadge(game,i) : ''}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? (sport === 'hockey' ? recordText(game,league,i) : '–'))}</b>${i === 1 ? hockeyScoreTags : ''}</div>`).join('')}${sport === 'hockey' ? hockey.regulation(game) : ''}${scorePendingHtml(game.id)}</div>
+      <div class="scoreboard-periods">${sport === 'hockey' ? hockey.periods(game,names,true) : expanded && !headers.length ? '' : `<table aria-label="各節比分"><thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+        <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}${sport === 'hockey' ? '' : detailApi.tieScore(model,names)}</div>
+      <div class="scoreboard-markets">${sport === 'hockey' ? hockey.marketDetail(game,true) : marketTable(game,sport === 'football',{always:true,includeMoneyline:true,hideMissing:expanded}) + scoreboardInjuries(game,sport === 'football')}</div>
       <div class="scoreboard-actions">${sport === 'nba' ? nbaChangeBadge(game) : ''}${oddsCode(game)}
-        <button type="button" class="gt-hit" data-peek="${id}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></button>
+        ${sport === 'hockey' ? hockeyLink(game,names) : `<button type="button" class="gt-hit" data-peek="${id}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></button>`}
         <button type="button" class="gt-pin" data-pick="${id}" data-variant="desktop" aria-pressed="${picked}">${pinText(picked)}</button>
       </div>
     </article>`;
@@ -840,29 +870,31 @@
     const names = [shownName(game.away),shownName(game.home)];
     const picked = picks.has(game.id);
     const body = ['live','final'].includes(game.status);
-    const p = detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], disclosure:'', eventsDisclosure:'', hideMissingPeriods:extraLeague(league.id) });
-    const [top,bottom] = body ? detailApi.middle(model) : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''];
+    const p = sport === 'hockey' ? {tie:'',table:hockey.periods(game,names,true),recent:''} :
+      detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], disclosure:'', eventsDisclosure:'', hideMissingPeriods:extraLeague(league.id) });
+    const [top,bottom] = body ? sport === 'hockey' ? [kickoff(game),''] : detailApi.middle(model) : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''];
+    const hockeyScoreTags = sport === 'hockey' && game.score ? hockey.finishTag(game.hockey?.score?.finish) : '';
     const row = i => {
       const score = body && model.teams[i].score != null ? model.teams[i].score : null;
       const rec = recordText(game,league,i);
       const name = `<span class="gt-n">${names[i]}</span>`;
       const team = sport === 'nba' ? `<span class="nba-tile-team">${name}${restBadge(game,i)}</span>` : name;
       return `<div class="gt-row">${team}${
-        score !== null ? `<span class="gt-sc" data-score-side="${i ? 'home' : 'away'}">${score}</span>` : `<span class="gt-rec">${esc(rec)}</span>`}</div>`;
+        score !== null ? `<span class="gt-sc" data-score-side="${i ? 'home' : 'away'}">${score}</span>${i === 1 ? hockeyScoreTags : ''}` : `<span class="gt-rec">${esc(rec)}</span>`}</div>`;
     };
     const compactLayout = !desktop.matches;
-    const injuries = !['final','cancelled'].includes(game.status)
+    const injuries = sport !== 'hockey' && !['final','cancelled'].includes(game.status)
       ? injuryReport(game,sport === 'football' && compactLayout).out : null;
     const note = sport === 'nba' ? p.playText : variant === 'focus' ? '' : p.playText;
     return `<article class="gt gt-${variant} gt-${sport}${extraLeague(league.id) ? ' gt-expanded-league' : ''}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
       <div class="gt-top">${leagueBadge(league)}<span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
-      <div class="gt-rows">${row(0)}${row(1)}</div>${scorePendingHtml(game.id)}
-      <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''} ${sport === 'nba' ? nbaChangeBadge(game) : ''} ${oddsCode(game)}</div>
+      <div class="gt-rows">${row(0)}${row(1)}</div>${sport === 'hockey' ? hockey.regulation(game) : ''}${scorePendingHtml(game.id)}
+      <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${sport === 'hockey' && game.status === 'final' ? '・' + kickoffHtml(game) : ''}${bottom ? ' ' + esc(bottom) : ''} ${sport === 'nba' ? nbaChangeBadge(game) : ''} ${oddsCode(game)}</div>
       ${p.tie}${body ? p.table : ''}
-      ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${marketTable(game,sport === 'football',{always:variant === 'focus',includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}
+      ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${sport === 'hockey' ? hockey.marketDetail(game,true) : marketTable(game,sport === 'football',{always:variant === 'focus',includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}
       ${injuries ? `<p class="gt-inj">缺陣 客 ${injuries[0]}・主 ${injuries[1]}</p>` : ''}
-      <button type="button" class="gt-hit" data-peek="${esc(game.id)}" aria-label="查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')} 詳細資料"></button>
+      ${sport === 'hockey' ? hockeyLink(game,names) : `<button type="button" class="gt-hit" data-peek="${esc(game.id)}" aria-label="查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')} 詳細資料"></button>`}
     </article>`;
   }
 
@@ -871,15 +903,19 @@
     const model = cardModel(game,league);
     const names = [game.away,game.home].map(game.sport === 'nfl' && !desktop.matches ? team => esc(nflShortName(team)) : shownName);
     const [top,bottom] = detailApi.middle(model);
-    const row = i => `<span class="gm-r"><span class="gm-n">${names[i]}</span>${league.sport === 'nba' ? restBadge(game,i) : ''}<b class="gm-sc" data-score-side="${i ? 'home' : 'away'}">${model.teams[i].score ?? '–'}</b></span>`;
+    const hockeyScoreTags = game.sport === 'hockey' && game.score ? hockey.finishTag(game.hockey?.score?.finish) : '';
+    const row = i => `<span class="gm-r"><span class="gm-n">${names[i]}</span>${league.sport === 'nba' ? restBadge(game,i) : ''}<b class="gm-sc" data-score-side="${i ? 'home' : 'away'}">${model.teams[i].score ?? '–'}</b>${i === 1 ? hockeyScoreTags : ''}</span>`;
     return `<button type="button" class="gm gm-${sportOf(league)}" data-peek="${esc(game.id)}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="monitor" aria-label="快速查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')}">
-      ${row(0)}${row(1)}${scorePendingHtml(game.id)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${sportOf(league) === 'nfl' ? nflStateNotes(game,names) : ''}${alertHtml(game.id)}</button>`;
+      ${row(0)}${row(1)}${game.sport === 'hockey' ? hockey.regulation(game) : ''}${scorePendingHtml(game.id)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${sportOf(league) === 'nfl' ? nflStateNotes(game,names) : ''}${alertHtml(game.id)}</button>`;
   }
 
   function gameBody(game, league, full = false) {
     const key = gameKey(game,league);
-    const model = cardModel(game,league);
-    const names = [shownName(game.away),shownName(game.home)];
+    const original = cardModel(game,league);
+    const model = europe(league.id) ? {...original,events:original.events?.map(event => ({
+      ...event,player:/[A-Za-z]/.test(event.player ?? '') ? '' : event.player,
+    }))} : original;
+    const names = [game.away,game.home].map(europe(league.id) ? europeName : shownName);
     const body = ['live','final'].includes(game.status);
     const nba = league.sport === 'nba';
     const more = extras(game);
@@ -887,7 +923,7 @@
     const p = detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], middle:body ? undefined : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''],
       localized:nba && full, playName, badges:nba && !full ? [0,1].map(i => restBadge(game,i)) : undefined, records:[0,1].map(i => esc(recordText(game,league,i))),
       disclosure:disclosure('stats/' + key,false), eventsDisclosure:disclosure('events/' + key,false), hideMissingPeriods:extraLeague(league.id) });
-    if (full && globalThis.Phase1NbaTabs) {
+    if (nba && full && globalThis.Phase1NbaTabs) {
       const tabs = globalThis.Phase1NbaTabs;
       const playerLabel = nbaSeasonData?.playerLabel ?? tabs.localizePlayer();
       const lineup = hasPendingTeam(game) ? '' :
@@ -909,9 +945,11 @@
       </div>`;
     }
     return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
-      ${nba ? nbaChangesHtml(game) : ''}${p.lead}${p.board}${scorePendingHtml(game.id)}${p.tie}${p.play}${nba ? lineHtml(game) : ''}${body ? p.table : ''}
+      ${nba ? nbaChangesHtml(game) : ''}${p.lead}${p.board}${scorePendingHtml(game.id)}${game.europe?.tie ? '' : p.tie}${p.play}${nba ? lineHtml(game) : ''}${body ? p.table : ''}
       ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}
       ${nba ? nbaLineupHtml(game) : ''}${full ? nbaRestHtml(game) : nba && !hasPendingTeam(game) ? `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}">${game.rest ? '查看休息與賽程' : '查看單場資料'}</a>` : ''}
+      ${europe(league.id) ? (full ? europeMatchPanels(game,league) :
+        `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}${snapshotDate ? '&amp;date=' + esc(snapshotDate) : ''}">查看單場資料</a>` + europeMatchPanels(game,league)) : ''}
       ${p.stats}${p.events}${gameDetails(game,league)}
     </div>`;
   }
@@ -930,7 +968,30 @@
   function renderGamePage() {
     const root = get('main');
     const found = findGame(pageGameId);
-    const back = '<a class="nba-detail-link" href="./index.html">返回賽程比分</a>';
+    const back = `<a class="nba-detail-link" href="./index.html${snapshotDate ? '?date=' + esc(snapshotDate) : ''}">返回賽程比分</a>`;
+    if (found && europe(found.league.id)) {
+      const {game,league} = found;
+      root.innerHTML = `<article class="nba-game-page eu-game">${back}
+        <header><p>${esc(when(game))}・${esc(leagueLabel(league))}</p>
+        <h1>${europeName(game.away)} 對 ${europeName(game.home)}</h1></header>
+        ${gameBody(game,league,true)}</article>`;
+      return;
+    }
+    if (found?.league.sport === 'hockey') {
+      const {game,league} = found;
+      const names = [teamName(game.away),teamName(game.home)];
+      const panels = hockey.panels(game,names,league.standings);
+      const shared = globalThis.Phase1NbaTabs;
+      const body = shared ? shared.layout(panels,hockeyTab(),hockey.tabs) : Object.values(panels).join('');
+      const activeTab = root.querySelector('[role=tab]:focus');
+      root.innerHTML = `<article class="nba-game-page hockey-game-page">
+        <a class="nba-detail-link" href="${hockeyHash(localDay(game.start) === data.tomorrow ? 'tomorrow' : null)}">返回冰球賽程</a>
+        <header><p>${esc(when(game))}・國家冰球聯盟・${statuses[game.status]}</p><h1>${esc(names[0])} 對 ${esc(names[1])}</h1></header>
+        ${body}</article>`;
+      shared?.bind(root,{current:hockeyTab,url:tab => hockeyHash(game.id,tab)});
+      if (activeTab) root.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
+      return;
+    }
     if (found?.league.sport !== 'nba') {
       root.innerHTML = `${back}<p>找不到這場比賽。</p>`;
       return;
@@ -945,6 +1006,100 @@
     if (list) list.scrollLeft = scrollLeft;
     globalThis.Phase1NbaTabs?.bind(root);
     if (focused) list?.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
+  }
+
+  const europeName = team => shownName(team).replace(/[A-Za-z]+[. ]*/g,'');
+  const europeBox = (key,title,body) => `<section class="eu-box" data-europe="${key}"><h2>${title}</h2>${body}</section>`;
+  const europeRank = (rank,tied) => Number.isInteger(rank) ? `第 ${rank} 名${tied ? '並列' : ''}` : '排名累積中';
+  const pointsGap = value => Number.isInteger(value) ? `${value > 0 ? '+' : ''}${value}` : '累積中';
+  const europePair = value => value?.every(Number.isInteger) ? value.join('–') : '';
+  const europeStamp = at => Number.isFinite(Date.parse(at)) ?
+    `<time data-europe="updated" datetime="${esc(at)}">${monthDay(localDay(at))} ${hm(at)} 更新</time>` : '';
+
+  function situationTeam(row, team = row?.team) {
+    return `<div class="eu-team"><h3>${europeName(team)}</h3>${row ? `
+      <p>${europeRank(row.rank,row.tied)}・<b>${esc(row.status)}</b></p>
+      <dl><div><dt>剩餘場次</dt><dd>${row.remaining ?? '累積中'}${row.remaining != null ? ' 場' : ''}</dd></div>
+      <div><dt>與第 8 名積分差</dt><dd>${pointsGap(row.topEight)}</dd></div>
+      <div><dt>與第 24 名積分差</dt><dd>${pointsGap(row.topTwentyFour)}</dd></div></dl>
+      ${row.opponents?.length ? `<h4>剩餘對手</h4><ul>${row.opponents.map(({team,rank,tied}) =>
+        `<li>${europeName(team)}・${europeRank(rank,tied)}</li>`).join('')}</ul>` :
+        row.remaining > 0 ? '<p>剩餘對手資料尚未取得</p>' : ''}
+      ` : '<p>累積中</p>'}</div>`;
+  }
+
+  function europeTie(tie) {
+    const leg = (row,index) => {
+      const title = index ? '次回合' : '首回合';
+      if (!row) return `<div class="eu-team"><h3>${title}</h3><p>賽程尚未確認</p></div>`;
+      const scores = [['90 分鐘',row.regulation],['延長賽後',row.extra],['點球',row.penalties]]
+        .filter(([,score]) => europePair(score));
+      const unknown = row.status === 'final' && (!row.regulation || row.penalties && !row.extra);
+      const lines = scores.map(([label,score]) => `<li>${label} ${europePair(score)}</li>`).join('');
+      return `<div class="eu-team"><h3>${title}</h3>
+        ${lines ? `<ul>${lines}</ul>` : !unknown ? '<p>比分累積中</p>' : ''}
+        ${unknown ? `<p>${row.score && !row.regulation ? '終場比分 ' + europePair(row.score) + '・' : ''}階段待確認</p>` : ''}</div>`;
+    };
+    return europeBox('tie','兩回合比分',`<p>${tie.teams.map(europeName).join(' 對 ')}</p>
+      <div class="eu-grid">${tie.legs.map(leg).join('')}</div>
+      <p><b>兩回合總比分 ${europePair(tie.aggregate) || '累積中'}</b></p><p>已無客場進球優先規則</p>`);
+  }
+
+  function europeMatchPanels(game,league) {
+    const info = game.europe ?? {};
+    const teams = [game.away,game.home];
+    const byTeam = render => `<div class="eu-grid">${teams.map((team,i) => render(team,i)).join('')}</div>`;
+    const teamBlock = (team,content) => `<div class="eu-team"><h3>${europeName(team)}</h3>${content}</div>`;
+    const records = europeBox('records','本季歐戰主客場戰績',`<p>聯賽階段起計，排除資格賽與明列的中立場</p>${byTeam((team,i) =>
+      teamBlock(team, (league.europe?.records?.[team.id] ?? info.records?.[i] ?? [null,null]).map((row,j) => `<div class="eu-record"><h4>${j ? '客場' : '主場'}</h4>
+        <p>${row ? `已賽 ${row.played} 場・` : ''}${row?.played >= 2 ?
+          `${row.wins} 勝 ${row.draws} 和 ${row.losses} 負｜進球 ${row.goalsFor}｜失球 ${row.goalsAgainst}` : '累積中'}</p></div>`).join('')))}`);
+    const calendar = (label,row) => row ? `<p>${label} ${esc(monthDay(row.date))}・相隔 ${row.days} 個日曆日${label === '前一場' && row.scheduled ? '・未開賽' : row.live ? '・進行中' : ''}</p>` : '';
+    const rotation = europeBox('rotation','輪換背景',byTeam((team,i) => {
+      const row = info.rotation?.[i];
+      return teamBlock(team,(calendar('前一場',row?.previous) + calendar('下一場',row?.next) +
+        (row?.nextDomestic ? `<p>下一場國內聯賽 ${esc(monthDay(row.nextDomestic.date))}・${europeName(row.nextDomestic.team)}・
+          ${europeRank(row.nextDomestic.rank,false)}</p>` : '')) || '<p>賽程資料尚未取得</p>');
+    }));
+    const venue = info.venue;
+    const offset = venue?.timeDifference;
+    const zone = Number.isInteger(offset) ? `<p>時差・比賽地較客隊主場${offset ? `${offset > 0 ? '快' : '慢'}
+      ${Math.floor(Math.abs(offset)/60)} 小時${offset % 60 ? ` ${Math.abs(offset)%60} 分鐘` : ''}` : '相同'}</p>` : '';
+    const place = venue && europeBox('venue','比賽地點',`<p>${[venue.city,venue.name].filter(Boolean).map(esc).join('・')}</p>
+      ${Number.isInteger(venue.distance) ? `<p>直線距離・客隊主場至比賽球場 ${venue.distance} 公里</p>` : ''}${zone}`);
+    const situation = game.stage === 'league-phase' && europeBox('situation','聯賽階段處境',byTeam(team =>
+      situationTeam(league.europe?.situation?.find(row => row.team.id === team.id),team)));
+    const europaGaps = league.id === 'uefa.europa' ? [
+      game.odds?.taiwan ? '' : '運彩盤口尚未取得',
+      game.pregame?.football?.xg?.some(row => (row?.season?.played ?? 0) >= 5) ? '' : '預期進球資料尚未取得',
+    ].filter(Boolean) : [];
+    const snapshot = snapshotDate && update?.footballPreviews?.[snapshotDate];
+    const stamp = snapshotDate ? (snapshot?.snapshotAt === data?.snapshotAt ? snapshot?.updatedAt : data?.snapshotAt)
+      : update?.standings?.[league.id]?.updatedAt;
+    return `<div class="eu-panels">${europeStamp(stamp)}${info.simultaneous ?
+      '<p class="eu-round" data-europe="round">末輪・同時開球</p>' : ''}${situation || ''}
+      ${info.tie ? europeTie(info.tie) : ''}${records}${rotation}${place || ''}
+      ${europaGaps.length ? `<p class="muted" data-europe="gaps">${europaGaps.join('｜')}</p>` : ''}</div>`;
+  }
+
+  function europeLeagueSituation(info) {
+    const rows = info?.situation;
+    if (!rows?.length) return '';
+    const counts = ['已確定前8','已確定前24','已出局','暫列'].map(label =>
+      `${label} ${rows.filter(row => row.status === label).length} 隊`).join('｜');
+    return europeBox('situation','聯賽階段處境',`<p>${counts}</p>
+      <details><summary>各隊剩餘場次與對手</summary><div class="eu-grid">${rows.map(row => situationTeam(row)).join('')}</div></details>`);
+  }
+
+  function europeDraw(draw) {
+    if (!draw) return '';
+    return europeBox('draw','附加賽籤位',`<p>${draw.finished ? '' : '暫列・'}第 9–16 名為種子，原則上次回合主場</p>
+      <div class="eu-grid">${draw.brackets.map(row => `<div class="eu-team">
+        <h3>第 ${row.seed}／${row.seed+1} 名 對 第 ${row.other}／${row.other+1} 名</h3>
+        ${row.matches.length ? row.matches.map(tie => `<p>${tie.teams.map(europeName).join(' 對 ')}${tie.secondHome ?
+          '・次回合主隊 ' + europeName(tie.secondHome) : ''}</p>`).join('') :
+          `<p>種子・${row.seeded.map(europeName).join('、') || '待確認'}</p>
+          <p>非種子・${row.unseeded.map(europeName).join('、') || '待確認'}</p>`}</div>`).join('')}</div>`);
   }
 
   function europeStandings(league) {
@@ -994,20 +1149,23 @@
         <tr class="stand-zone-heading"><th scope="rowgroup" colspan="10"><span>${head}</span></th></tr>
         ${group.map(({row,provisional}) => {
           const accumulating = !(row.played >= 1) || fields.some(([field]) => !Number.isInteger(row[field]));
-          const notes = [tie ? '並列' : '',provisional ? '暫列' : '',accumulating ? '累積中' : '']
+          const notes = [tie || row.tied ? '並列' : '',provisional ? '暫列' : '',accumulating ? '累積中' : '']
             .filter(Boolean).map(text => `<small>${text}</small>`).join('');
-          return `<tr><td>${esc(row.rank)}</td><th scope="row">${shownName(row.team)}${notes}</th>
+          return `<tr><td>${esc(row.rank)}</td><th scope="row">${europeName(row.team)}${notes}</th>
             ${fields.map(([field]) => `<td>${Number.isInteger(row[field]) ? row[field] : '—'}</td>`).join('')}</tr>`;
         }).join('')}</tbody>`;
     }).join('');
-    const updatedAt = snapshotDate ? data?.snapshotAt :
+    const updatedAt = snapshotDate ? data?.standingsUpdatedAt?.[league.id] ?? data?.snapshotAt :
       update?.standings?.[league.id]?.updatedAt ?? update?.sources?.[standings.provenance?.url];
     const stamp = Number.isFinite(Date.parse(updatedAt)) ?
       `<time datetime="${esc(updatedAt)}">${monthDay(localDay(updatedAt))} ${hm(updatedAt)} 更新</time>` : '';
-    return `<div class="stand-info"><ul aria-label="晉級區間">${legend}</ul>${stamp}</div>
+    return `${league.europe?.simultaneous ? `<p class="eu-round" data-europe="round">末輪・同時開球・
+      ${monthDay(localDay(league.europe.simultaneous.start))} ${hm(league.europe.simultaneous.start)}</p>` : ''}
+      ${europeLeagueSituation(league.europe)}<div class="stand-info"><ul aria-label="晉級區間">${legend}</ul>${stamp}</div>
       <div class="table-wrap" role="region" aria-label="${esc(league.name)}聯賽階段積分榜" tabindex="0">
         <table class="tbl"><thead><tr><th scope="col">排名</th><th scope="col">球隊</th>
-        ${fields.map(([,label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead>${bodies}</table></div>`;
+        ${fields.map(([,label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead>${bodies}</table></div>
+      ${europeDraw(league.europe?.draw)}`;
   }
 
   function standingsTable(league) {
@@ -1018,7 +1176,7 @@
     const grid = (rows, fields, heading) => {
       const body = rows.map((item,index) => {
         const rank = item.rank ?? index+1;
-        const note = heading && cutoffs[rank];
+        const note = league.sport === 'nba' && heading && cutoffs[rank];
         return `<tr${index % 2 ? ' class="stand-alt"' : ''}><td>${esc(rank)}</td><th scope="row">${shownName(item.team)}</th>${fields.map(([field]) => `<td>${esc(item[field] ?? '—')}</td>`).join('')}</tr>
           ${note ? `<tr class="stand-cutoff"><td colspan="${fields.length+2}"><span>${note}</span></td></tr>` : ''}`;
       }).join('');
@@ -1029,6 +1187,13 @@
       const fields = [['wins','勝'],['losses','負'],['home','主場'],['away','客場'],['lastTen','近 10 場']];
       return [['east','東區'],['west','西區']].map(([group,title]) => {
         const rows = table.filter(item => conference(item) === group).sort(byRank);
+        return rows.length ? grid(rows,fields,title) : '';
+      }).join('');
+    }
+    if (league.sport === 'hockey') {
+      const fields = [['played','賽'],['wins','含加時勝'],['losses','正規負'],['otLosses','加時或點球負'],['points','積分']];
+      return hockey.stamp(league.standings.updatedAt) + [['East','東區'],['West','西區']].map(([group,title]) => {
+        const rows = table.filter(item => item.conference === group).sort(byRank);
         return rows.length ? grid(rows,fields,title) : '';
       }).join('');
     }
@@ -1067,10 +1232,13 @@
       : state.liveOnly ? '現在沒有進行中的比賽。'
       : scheduleGap ? `部分賽程${missing}` : state.day === 'today' && !all.length ? '今天沒有比賽。' : '這一天沒有比賽。';
     const render = desktop.matches ? desktopRow : (game,league) => tileHtml(game,league,'list');
-    const sections = Object.entries(groupNames).map(([group,label]) => {
-      const items = cards.filter(({game}) => groupOf(game) === group).sort((a,b) => startOrder(a.game,b.game));
-      return items.length ? `<section class="gsec" data-group="${group}"><h2>${label}<small>${items.length} 場</small></h2><div class="tiles">${items.map(({game,league}) => render(game,league)).join('')}</div></section>` : '';
+    const sectionsFor = (entries, prefix = '') => Object.entries(groupNames).map(([group,label]) => {
+      const items = entries.filter(({game}) => groupOf(game) === group).sort((a,b) => startOrder(a.game,b.game));
+      return items.length ? `<section class="gsec" data-group="${group}"><h2>${prefix}${label}<small>${items.length} 場</small></h2><div class="tiles">${items.map(({game,league}) => render(game,league)).join('')}</div></section>` : '';
     }).join('');
+    const sections = state.sport === 'all' && hockey ?
+      sectionsFor(cards.filter(({game}) => game.sport !== 'hockey')) +
+      sectionsFor(cards.filter(({game}) => game.sport === 'hockey'),'冰球・') : sectionsFor(cards);
     const idle = leagues.filter(league => !league.matches.length);
     return `${sections || `<p class="empty">${empty}${state.day === 'today' && !state.liveOnly && !all.length ? ' <button type="button" class="link" data-day="tomorrow">看明天 ›</button>' : ''}</p>`}
       ${cards.length && scheduleGap ? `<p class="empty">部分賽程${missing}</p>` : ''}
@@ -1120,7 +1288,7 @@
     const selected = europe(state.sport) ? state.sport : null;
     const sections = data.leagues.filter(league => selected ? league.id === selected : europe(league.id) || league.standings?.value)
       .map(league => `<section class="card${europe(league.id) ? ' stand-europe' : ''}"><h2>${leagueBadge(league)} ${
-        league.id === 'nba' ? '戰績排行' : europe(league.id) ? '聯賽階段積分榜' : '積分榜'}</h2>${standingsTable(league)}</section>`);
+        league.id === 'nba' ? '戰績排行' : europe(league.id) ? '聯賽階段積分榜' : league.sport === 'hockey' ? '國家冰球聯盟積分榜' : '積分榜'}</h2>${standingsTable(league)}</section>`);
     return `<div class="stand-grid${selected ? ' stand-single' : ''}">${sections.join('') || `<p class="empty">積分榜${missing}</p>`}</div>`;
   }
 
@@ -1135,13 +1303,14 @@
   }
 
   function renderHome() {
-    const basketball = pageGameId ? '美國職籃' : 'NBA';
+    const localized = pageGameId || state.sport === 'hockey' || europe(state.sport) && state.view === 'standings';
+    const basketball = localized ? '美國職籃' : 'NBA';
     for (const node of document.querySelectorAll('.main-nav [data-nav="nba"],.tabbar [data-nav="nba"]')) {
       if (node.textContent !== basketball) node.textContent = basketball;
     }
     const previewBar = document.querySelector('[data-phase1-caption]');
     if (previewBar) {
-      const caption = `預覽版・${basketball}、美式足球與足球九聯賽`;
+      const caption = `預覽版・${basketball}、美式足球與足球九聯賽${hockey ? '、冰球' : ''}`;
       if (previewBar.textContent !== caption) previewBar.textContent = caption;
     }
     if (pageGameId) { renderGamePage(); return; }
@@ -1151,9 +1320,9 @@
     const liveCount = all.filter(game => game.status === 'live').length;
     const count = key => leagues.filter(league => leagueOf(key,league)).reduce((sum,league) => sum + league.matches.length,0);
     const footballActive = state.sport === 'football' || footballIds.includes(state.sport);
-    const coded = data.leagues.some(league => league.games.some(game => fmt()?.oddsSummary(game)?.code));
-    const stamp = `<div id="fresh-line">${updateStamp()}</div>`;
-    const notices = `${updateNotice()}<p class="live-warning" id="live-warning" role="status"${liveState.warning ? '' : ' hidden'}>資料更新異常，顯示的是最後取得的比分</p>`;
+    const coded = data.leagues.some(league => league.games.some(game => hockey?.code(game) || fmt()?.oddsSummary(game)?.code));
+    const stamp = `<div id="fresh-line">${state.sport === 'hockey' ? hockey?.stamp(data.leagues.find(league => league.id === 'hockey')?.updatedAt) ?? '' : updateStamp()}</div>`;
+    const notices = `${state.sport === 'hockey' ? '' : updateNotice()}<p class="live-warning" id="live-warning" role="status"${liveState.warning ? '' : ' hidden'}>資料更新異常，顯示的是最後取得的比分</p>`;
     let head;
     if (state.view === 'board') {
       head = `<div class="head head-board"><div class="bd-bar"><h1>我的看板</h1>${pickerHtml()}</div></div>`;
@@ -1168,9 +1337,10 @@
       <div class="controls">
         <div class="days" role="group" aria-label="日期">${[['today',data.date,'今天'],['tomorrow',data.tomorrow,'明天']].map(([key,value,label]) =>
           `<button type="button" class="f day" data-day="${key}" aria-pressed="${state.day === key}">${snapshotDate ? '' : label + ' '}${monthDay(value)}<span class="wd">（${weekday.format(new Date(value + 'T00:00:00Z'))}）</span></button>`).join('')}</div>
-        <div class="filters filters-nfl" role="group" aria-label="聯賽">${[['all','全部'],['nba','NBA'],['football','足球'],['nfl',nflLabel]].map(([key,label]) =>
+        <div class="filters filters-nfl" role="group" aria-label="聯賽">${[['all','全部'],['nba',basketball],['football','足球'],['nfl',nflLabel]].map(([key,label]) =>
           `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key || (key === 'football' && footballActive)}">${label}<small>${count(key)}</small></button>`).join('')}
-          <button type="button" class="f" data-live-only aria-pressed="${state.liveOnly}">進行中<small>${liveCount}</small></button></div>
+          <button type="button" class="f" data-live-only aria-pressed="${state.liveOnly}">進行中<small>${liveCount}</small></button>
+          ${hockey ? `<button type="button" class="f" data-sport="hockey" aria-pressed="${state.sport === 'hockey'}">${hockeyLabel}<small>${count('hockey')}</small></button>` : ''}</div>
         ${pickerHtml()}
         ${coded ? `<form class="find" id="find"><input inputmode="numeric" placeholder="運彩編號，例如 1014" aria-label="運彩賽事編號"><button>找比賽</button><span class="muted" id="find-result"></span></form>` : ''}
       </div>
@@ -1178,7 +1348,7 @@
         `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key}">${esc(label)}<small>${count(key)}</small></button>`).join('')}${
           europe(state.sport) ? `<a class="f stand-link" href="?${esc(standingsParams.toString())}">聯賽階段積分榜</a>` : ''}</div>` : ''}
       ${snapshotDate ? '' : `<a class="daily-card-entry" href="${esc(get('daily-card-link')?.getAttribute('href') || 'card/daily-card.html')}">
-        <strong>每日圖卡</strong><span>NBA 今晨結果</span>
+        <strong>每日圖卡</strong><span>${basketball} 今晨結果</span>
       </a>`}
       </div>`;
     }
@@ -1200,7 +1370,7 @@
 
   function findCode(value) {
     const code = String(value).trim();
-    const hit = code && data.leagues.flatMap(league => league.games.map(game => ({game,league}))).find(({game}) => fmt()?.oddsSummary(game)?.code === code);
+    const hit = code && data.leagues.flatMap(league => league.games.map(game => ({game,league}))).find(({game}) => (hockey?.code(game) ?? fmt()?.oddsSummary(game)?.code) === code);
     if (!hit) return void (get('find-result').textContent = code ? '找不到這個編號（只限今天、明天）。' : '');
     state.day = localDay(hit.game.start) === data.tomorrow ? 'tomorrow' : 'today';
     state.sport = 'all'; state.liveOnly = false; state.view = 'list';
@@ -1250,6 +1420,10 @@
   function showPeek(id, opener) {
     const found = findGame(id);
     if (!found || !get('peek')) return;
+    if (found.league.sport === 'hockey') {
+      location.hash = hockeyHash(id);
+      return;
+    }
     peekId = id; peekOpener = opener ?? null;
     clearAlert(id);
     get('peek').hidden = false;
@@ -1287,7 +1461,23 @@
     prunePicks();
     renderHome();
     desktop.addEventListener('change',() => { if (state.view !== 'standings') renderView(); });
-    window.addEventListener('hashchange',() => {
+    window.addEventListener('hashchange',async () => {
+      const route = hockey && hockeyLocation();
+      if (route || pageGameId?.startsWith('nhl-')) {
+        if (route?.game && pageGameId === route.game) {
+          globalThis.Phase1NbaTabs?.select(get('main'),hockeyTab());
+          return;
+        }
+        pageGameId = route?.game;
+        state.view = 'list';
+        state.sport = route ? 'hockey' : 'all';
+        state.day = route?.day ?? 'today';
+        closePeek();
+        if (pageGameId) await loadGameTabs();
+        renderHome();
+        window.scrollTo({top:0});
+        return;
+      }
       if (pageGameId) globalThis.Phase1NbaTabs?.select(get('main'),location.hash);
     });
     document.addEventListener('toggle', event => {
@@ -1326,11 +1516,11 @@
       const nav = event.target.closest('[data-nav]');
       if (nav) {
         event.preventDefault();
-        if (pageGameId) {
+        if (pageGameId || hockeyLocation()) {
           pageGameId = null;
           const url = new URL(location.href);
           url.searchParams.delete('game');
-          if (/^#tab-/.test(url.hash)) url.hash = '';
+          if (/^#tab-/.test(url.hash) || hockeyLocation()) url.hash = '';
           history.replaceState(null,'',url);
         }
         document.querySelector('details.settings')?.removeAttribute('open');
@@ -1375,9 +1565,14 @@
         document.querySelectorAll('[data-names]').forEach(item => item.setAttribute('aria-pressed',String(item === button)));
         renderHome();
       } else if (button.dataset.day) {
-        state.day = button.dataset.day; renderHome();
+        state.day = button.dataset.day;
+        if (state.sport === 'hockey') history.replaceState(null,'',hockeyHash(state.day === 'tomorrow' ? 'tomorrow' : null));
+        renderHome();
       } else if (button.dataset.sport) {
-        state.sport = button.dataset.sport; renderHome();
+        state.sport = button.dataset.sport;
+        if (state.sport === 'hockey') history.replaceState(null,'',hockeyHash(state.day === 'tomorrow' ? 'tomorrow' : null));
+        else if (hockeyLocation()) history.replaceState(null,'',location.pathname + location.search);
+        renderHome();
       } else if (button.hasAttribute('data-live-only')) {
         state.liveOnly = !state.liveOnly; renderHome();
       }
@@ -1714,9 +1909,11 @@
   dark.addEventListener('change',applyTheme);
   const root = get('daily-card') || get('main');
   async function refresh(initial = false) {
-    const [snapshot,status,nflOdds] = await Promise.all([
+    const [snapshot,status,nflOdds,hockeyData] = await Promise.all([
       loadData(),feed.protocol === 'file:' ? null : loadFeedFile('status.json'),
       feed.protocol === 'file:' || get('daily-card') ? null : loadFeedFile('nfl-odds-status.json',globalThis.AbortSignal?.timeout(5000)),
+      hockey && feed.protocol !== 'file:' && !get('daily-card') && !snapshotDate
+        ? loadFeedFile('hockey.json',globalThis.AbortSignal?.timeout(5000)) : null,
       get('daily-card') ? null : loadCoverRates(),
     ]);
     nflOddsCheckedAt = nflOdds?.checkedAt ?? snapshot.nflOddsCheckedAt ?? nflOddsCheckedAt;
@@ -1741,11 +1938,18 @@
         corrections.push([game.id,{ sides, level:'strong' }]);
       }
     }
-    data = snapshot;
+    const savedHockey = hockeyData?.schema === 1 && Array.isArray(hockeyData.games) ? hockeyData : null;
+    if (savedHockey && (savedHockey.date === snapshot.date || pageGameId?.startsWith('nhl-') || state.sport === 'hockey')) {
+      const league = {id:'hockey',sport:'hockey',name:'國家冰球聯盟',schedule:{status:'ok'},games:savedHockey.games,standings:savedHockey.standings,updatedAt:savedHockey.updatedAt};
+      data = {...snapshot,leagues:[...snapshot.leagues,league]};
+    } else {
+      data = snapshot;
+    }
     if (get('daily-card') === null && picks.size) prunePicks();
     const selected = pageGameId && findGame(pageGameId);
     if (selected?.league.sport === 'nba' && !get('daily-card')) await loadNbaTabs(selected.game);
-    if (status?.date === data.date) update = status;
+    if (selected?.league.sport === 'hockey') await loadGameTabs();
+    if (status?.date === data.date || snapshotDate && status?.footballPreviews?.[snapshotDate]) update = status;
     else if (update?.date !== data.date) update = null;
     if (get('daily-card')) renderExport(root);
     else {

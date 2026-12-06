@@ -1,7 +1,6 @@
 import catalog from '../data/team-names.json' with { type:'json' };
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
-import { PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 
 const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
@@ -12,7 +11,6 @@ const leagueNames = {
   'ita.1':/義大利甲級聯賽/, 'ger.1':/德國甲級聯賽/, 'fra.1':/法國甲級聯賽/,
   'uefa.champions':/歐洲冠軍聯賽/, 'uefa.europa':/^(?:歐足聯|歐足總)?歐洲聯賽$/, 'jpn.1':/日本甲級聯賽/, 'aus.1':/澳洲A聯賽/
 };
-const officialOrigin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const officialLeagues = { '26032':'uefa.champions', '26552':'jpn.1', '25835':'aus.1' };
 const clean = entries => Object.fromEntries(entries.filter(([,value]) => value != null));
 const present = value => Object.keys(value).length ? value : undefined;
@@ -175,24 +173,19 @@ export function parseTaiwanMarket(html, code) {
   return present(latest) || open ? { code,...latest,...(open ? {open} : {}) } : null;
 }
 
-export function officialFootballLeague({ idfotournament, tournamentname } = {}) {
-  const name = typeof tournamentname === 'string' ? tournamentname.trim() : '';
-  // 未固定編號的聯賽用完整名稱辨認，避免混入青年聯賽或盃賽。
-  const league = Object.hasOwn(officialLeagues,idfotournament) ? officialLeagues[idfotournament] :
-    Object.keys(leagueNames).find(id => id !== 'nba' && new RegExp('^(?:' + leagueNames[id].source + ')$').test(name));
-  return league && leagueNames[league].test(name) ? league : undefined;
-}
-
 export function parseOfficialFootball(payload) {
   if (payload.errorType === 'CONTENT_NOT_FOUND') return [];
   return array(payload.data).flatMap(event => {
     const markets = (event.markets ?? []).filter(row => row.ismainline === true && !row.is4inrunning);
     const first = markets[0];
     if (!first) return [];
-    const league = officialFootballLeague(first);
+    const name = first.tournamentname?.trim();
+    // 未固定編號的聯賽用完整名稱辨認，避免混入青年聯賽或盃賽。
+    const league = officialLeagues[first.idfotournament] ?? Object.keys(leagueNames).find(id =>
+      id !== 'nba' && new RegExp('^(?:' + leagueNames[id].source + ')$').test(name));
     const code = first.listcode;
     const away = event.participantname_away?.trim(), home = event.participantname_home?.trim();
-    if (!league || !/^\d+$/.test(code) || !away || !home ||
+    if (!league || !leagueNames[league].test(name) || !/^\d+$/.test(code) || !away || !home ||
         !Number.isFinite(Date.parse(event.tsstart))) return [];
     const odds = {code};
     const suspended = [];
@@ -265,7 +258,7 @@ export function reverseMarket(market) {
     ...(market.open ? {open:reverseMarket(market.open)} : {}) };
 }
 
-export async function collectOdds(league, games, date, asOf, request, missing, lists, observe, official = new Map()) {
+export async function collectOdds(league, games, date, asOf, request, missing, lists, observe) {
   if (!games.length) return new Map();
   const sport = league === 'nba' ? 'basketball' : 'football';
   const url = pinnacle + leagueIds[league];
@@ -287,12 +280,11 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
     }
     return [...events.values()];
   };
-  const needsFallback = games.some(game => !official.has(game.id));
-  if (needsFallback && !lists.has(sport)) lists.set(sport,loadList());
+  if (!lists.has(sport)) lists.set(sport,loadList());
   const [matchups,markets,events] = await Promise.all([
     request(league + '.odds.matchups','Pinnacle',url + '/matchups',JSON.parse,array),
     request(league + '.odds.markets','Pinnacle',url + '/markets/straight',JSON.parse,array),
-    needsFallback ? lists.get(sport) : []
+    lists.get(sport)
   ]);
   const international = pinnacleMarkets(matchups.data ?? [],markets.data ?? []);
   const taiwan = events.filter(row => row.league === league && [date,shift(date,1)].includes(row.date) &&
@@ -302,27 +294,12 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
       if (!teamKeys(name,league,kind).length) missing.add(`${league} ${kind === 'taiwan' ? '運彩' : '國際'} ${name}`);
     }
   }
-  async function officialMarket(game) {
-    const day = new Date(Date.parse(game.start) + 8*3600000).toISOString().slice(0,10);
-    const key = 'official-football/' + day;
-    if (!lists.has(key)) {
-      const options = { method:'POST', headers:{'Content-Type':'application/json',Origin:officialOrigin,Referer:officialOrigin + '/daily-coupons'},
-        body:JSON.stringify({contentId:{type:'eventListBySportTypeDay',id:'FBL/' + day.replaceAll('-','') + '/0/500/D'},
-          clientContext:{language:'ZH',ipAddress:'0.0.0.0'}}) };
-      lists.set(key,request('odds.taiwan.official.' + day,'台灣運彩',officialOrigin + '/services/content/get',
-        JSON.parse,parseOfficialFootball,options,1));
-    }
-    const {data} = await lists.get(key);
-    const match = matchOdds(game,(data ?? []).filter(row => row.league === league),league,'taiwan');
-    return match && match.difference <= 30*60000 && (match.reversed ? reverseMarket(match.row.odds) : match.row.odds);
-  }
   return new Map(await Promise.all(games.map(async game => {
     const pinRow = matchOdds(game,international,league,'international')?.row;
     const pin = pinRow?.odds;
     const market = pin ?? game.espnOdds;
     const internationalMarket = league === 'nba' && market ? {...market,source:pin ? 'pinnacle' : 'espn-draftkings'} : market;
-    const captured = official.get(game.id);
-    const match = !captured && matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
+    const match = matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
     const response = match && await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',SCOREBOARD + match.row.path,
       value => value,html => parseTaiwanMarket(html,match.row.code));
     const local = response?.data && (match.reversed ? reverseMarket(response.data) : response.data);
@@ -331,9 +308,7 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
       if (pinRow) observe(game,pin,'international','pinnacle',markets.provenance?.updatedAt,pinRow.marketStatus);
       if (!pin && game.espnOdds) observe(game,game.espnOdds,'international','espn-draftkings');
     }
-    const alternate = !captured && !local && Object.hasOwn(PREVIEW_LEAGUES,league) && game.status === 'scheduled'
-      ? await officialMarket(game) : null;
-    return [game.id,clean([['taiwan',captured ?? local ?? (alternate || undefined)],
+    return [game.id,clean([['taiwan',local ?? undefined],
       ['international',game.status === 'scheduled' ? internationalMarket : undefined]])];
   })));
 }
