@@ -2,8 +2,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { nbaFinals } from './build-cover-rates.mjs';
 import { footballCsv, footballSources, goals, plain } from './football-pregame-sources.mjs';
 import { finalScore, parseTaiwanList } from './odds.mjs';
-import { easternDay, easternStart, scoreboard, shift } from './sports.mjs';
-import { LEDGER_SEASON, matchLedgerFixture, nflTeams } from './cover-ledger.mjs';
+import { easternDay, easternStart, eligibleFootballStage, fotmobGames, fotmobPage, scoreboard, shift } from './sports.mjs';
+import { LEDGER_SEASON, ledgerLeagues, matchLedgerFixture, nflTeams } from './cover-ledger.mjs';
+import live from '../assets/live.js';
 
 const userAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const bbref = 'www.basketball-reference.com';
@@ -41,6 +42,7 @@ export function parseScoreboard(payload, league, scheduleDate) {
   if (!Array.isArray(payload?.events)) throw new Error('找不到 ESPN 賽程列表');
   const nba = league.id === 'nba', nfl = league.id === 'nfl';
   const events = payload.events.filter(event => {
+    if (!eligibleFootballStage(event,league)) return false;
     const status = event.status?.type ?? event.competitions?.[0]?.status?.type;
     if (!status) throw new Error('ESPN 賽事狀態缺失：' + event.id);
     if (!status.completed || bannedStatus.test(status.name ?? '')) return false;
@@ -57,19 +59,22 @@ export function parseScoreboard(payload, league, scheduleDate) {
       return { ...game, league:league.id, scheduleDate:date, start:iso(game.start), endedAt };
     });
   }
-  return events.map(event => {
+  return events.flatMap(event => {
     const competition = event.competitions?.[0];
     const sides = ['away','home'].map(side => competition?.competitors?.find(row => row.homeAway === side));
     const names = sides.map(row => nfl ? row?.team?.abbreviation : row?.team?.id);
-    const score = sides.map(row => goals(row?.score));
+    const result = nfl ? null : live.footballResult(competition);
+    // 沒有可核對的正規比分時，等單場細節補足再結算。
+    if (result?.extended && !result.regulationScore) return [];
+    const score = result?.regulationScore ?? sides.map(row => goals(row?.score));
     const start = iso(event.date), endedAt = iso(competition?.endDate ?? event.endDate);
     if (!event.id || !start || names.some(name => !name) || !finalScore(score)) {
       throw new Error('ESPN 完賽欄位不完整：' + event.id);
     }
     const [away,home] = names.map(String);
     const week = nfl ? Number(event.week?.number ?? payload.week?.number) : null;
-    return { id:String(event.id), league:league.id, start, endedAt, away, home, score, scheduleDate,
-      ...(week >= 1 && week <= 18 ? {week} : {}) };
+    return [{ id:String(event.id), league:league.id, start, endedAt, away, home, score, scheduleDate,
+      ...(week >= 1 && week <= 18 ? {week} : {}) }];
   });
 }
 
@@ -178,7 +183,21 @@ export async function secondaryLookup(league, games, request, optional, names) {
     }
     return game => matchLedgerFixture(rowsByWeek.get(game.week) ?? [],game);
   }
-  const [division] = footballSources[league];
+  const [division] = footballSources[league] ?? [];
+  if (!division) {
+    const config = ledgerLeagues.find(row => row.id === league);
+    const rows = await optional(() => request(config.backup,'text',html => {
+      const page = fotmobPage(html);
+      const fixtures = new Map(page.fixtures?.allMatches?.map(row => [String(row.id),row.status]) ?? []);
+      return fotmobGames(page,config).flatMap(row => {
+        const status = fixtures.get(row.id.replace(/^fotmob-/,''));
+        if (row.status !== 'final' || !finalScore(row.score) || /extra|penalt|aet/i.test(status?.reason?.long ?? '') ||
+            status?.awarded || !row.away.id || !row.home.id) return [];
+        return [{away:row.away.id,home:row.home.id,start:row.start,score:row.score}];
+      });
+    }));
+    return game => matchLedgerFixture(rows ?? [],game);
+  }
   const season = String(LEDGER_SEASON).slice(-2) + String(LEDGER_SEASON + 1).slice(-2);
   const url = `https://football-data.co.uk/mmz4281/${season}/${division}.csv`;
   const rows = await optional(() => request(url,'text',text => {

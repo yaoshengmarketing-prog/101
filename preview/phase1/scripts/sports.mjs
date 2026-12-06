@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import live from '../assets/live.js';
-import { LEAGUES } from '../../../football/scripts/football-leagues.mjs';
+import { LEAGUES, PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team-names.mjs';
 import { hongKongNames } from './football-names.mjs';
 import catalog from '../data/team-names.json' with { type: 'json' };
+import { footballXgLeagues } from './football-catalog.mjs';
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
@@ -45,8 +46,10 @@ const fotmob = {
 };
 export const leagues = [
   { id:'nba', name:'NBA', sport:'nba', api:'basketball/nba' },
-  ...Object.entries(LEAGUES).map(([id, row]) => ({ id, name:row.label, sport:'football', api:'soccer/' + id,
-    backup:'https://www.fotmob.com/leagues/' + fotmob[id] })),
+  ...Object.entries({...LEAGUES,...PREVIEW_LEAGUES}).map(([id, row]) => ({
+    ...row, id, name:row.label, sport:'football', api:'soccer/' + id,
+    backup:'https://www.fotmob.com/leagues/' + (row.fotmob ?? fotmob[id])
+  })),
   { id:'nfl', name:'美式足球', sport:'nfl', api:'football/nfl' },
 ];
 
@@ -118,7 +121,7 @@ export function espnGames(json, league) {
   if (!Array.isArray(json?.events)) throw new Error('找不到 ESPN 賽程列表');
   const nba = league.sport === 'nba';
   const nfl = league.sport === 'nfl';
-  return json.events.filter(event => !nfl || Number(event.season?.type) === 2).map(event => {
+  return json.events.filter(event => nfl ? Number(event.season?.type) === 2 : eligibleFootballStage(event,league)).map(event => {
     const competition = event.competitions?.[0];
     const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
     const type = competition?.status?.type || event.status?.type;
@@ -136,18 +139,29 @@ export function espnGames(json, league) {
     const timePending = nba && (competition?.timeValid === false ||
       status === 'scheduled' && pendingLabel.test(String(type.shortDetail ?? event.status?.type?.shortDetail ?? '').trim()));
     const endedAt = competition?.endDate ?? event.endDate;
-    return makeGame(event.id, event.date, status, ...teams, sides.map(side => number(side.score)), {
-      espnId:String(event.id), ...(timePending ? {timeValid:false} : {}), ...(nfl ? {
+    const football = league.sport === 'football' ? live.footballResult(competition) : {};
+    const cupFinal = nba && competition?.notes?.some(note => /NBA Cup.*Championship/i.test(note.headline));
+    return makeGame(event.id, event.date, status, ...teams, football.score ?? sides.map(side => number(side.score)), {
+      espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
+      ...(football.tie ? {tie:football.tie} : {}),
+      ...(football.extended ? {extended:true, regulationScore:football.regulationScore} : {}),
+      ...(nba && event.season?.type === 1 ? {exhibition:true} : {}),
+      ...(nba && competition?.neutralSite ? {neutralSite:true} : {}), ...(cupFinal ? {cupFinal:true} : {}),
+      ...(nfl ? {
         sport:'nfl', season:Number(event.season.year), week:number(event.week?.number),
         competitionId:String(competition.id ?? event.id), nflPeriod:number(competition.status?.period ?? event.status?.period),
         nflPeriods:live.nflLineScores(competition), liveDetail:status === 'live' ? live.detail('nfl',competition.status ?? event.status) : '',
         nflSituation:status === 'live' ? live.nflSituation(competition.situation,competition.competitors) : null,
         records:sides.map(side => nflRecord(side.records?.find(row => row.type === 'total')?.summary)),
         weather:nflWeather(competition.venue,event.weather ?? competition.weather), neutralSite:competition.neutralSite === true,
-      } : {}), ...(status === 'final' && finiteDate(endedAt) ? { endedAt } : {})
+      } : {}),
+      ...(status === 'final' && finiteDate(endedAt) ? { endedAt } : {})
     });
   });
 }
+
+export const eligibleFootballStage = (event, league) => !league.europe ||
+  !/qualif|prelim/i.test([event.season?.slug,event.competitions?.[0]?.altGameNote].join(' '));
 
 export function espnStandings(json, league) {
   const collect = (node, conference) => {
@@ -157,7 +171,8 @@ export function espnStandings(json, league) {
       ...(node.children ?? []).flatMap(child => collect(child,group))
     ];
   };
-  const entries = collect(json).filter(({team}) => league.sport !== 'nba' || !isNbaPlaceholder(team));
+  const nodes = league.europe ? (json.children ?? []).filter(node => /^league phase$/i.test(node.name)) : [json];
+  const entries = nodes.flatMap(node => collect(node)).filter(({team}) => league.sport !== 'nba' || !isNbaPlaceholder(team));
   const rows = entries.map(({ team, stats, conference, position }) => {
     const values = Object.fromEntries(stats.map(stat => [stat.name, stat.value]));
     const wins = number(values.wins), losses = number(values.losses);
@@ -182,7 +197,8 @@ export function espnStandings(json, league) {
       goalsFor:number(values.pointsFor), goalsAgainst:number(values.pointsAgainst),
       difference:number(values.pointDifferential), points:number(values.points) };
   }).filter(row => league.sport === 'football' ? row.points !== null : row.wins !== null && row.losses !== null);
-  if (!rows.length) throw new Error('找不到有效戰績或積分');
+  if (!rows.length || league.teams && (rows.length !== league.teams ||
+      new Set(rows.map(row => row.team.id)).size !== league.teams)) throw new Error('找不到完整戰績或積分');
   return rows;
 }
 
@@ -196,11 +212,12 @@ export function espnSummary(json, game, kind, { includeFormations = false } = {}
   if (kind === 'periodScores') {
     const competition = live.summaryCompetition(json, game.espnId);
     const state = live.statusOf(competition.status?.type);
+    const result = live.footballResult(competition);
     if (!['live','final'].includes(game.status) || state !== game.status ||
         !['away','home'].every((side, i) => competition.competitors?.some(row =>
           row.homeAway === side && String(row.team?.id) === game[side].id &&
-          (game.score?.[i] == null || number(row.score) === game.score[i])))) return null;
-    const scores = Object.fromEntries(Object.entries(live.footballLineScores(competition))
+          (game.score?.[i] == null || result.score?.[i] === game.score[i])))) return null;
+    const scores = Object.fromEntries(Object.entries(result.periods)
       .map(([period,pair]) => [period,pair?.every(value => value != null) ? pair : null]));
     return Object.values(scores).some(Boolean) ? scores : null;
   }
@@ -213,8 +230,10 @@ export function espnSummary(json, game, kind, { includeFormations = false } = {}
       .filter(player => player.starter === true).map(player => player.athlete?.displayName).filter(Boolean));
     return officialLineup(starters,rosters.map(row => row?.formation),includeFormations);
   }
-  if (header?.status?.type?.state !== 'post' || !game.score || !sides.every((team, index) =>
-    header.competitors?.some(row => String(row.team?.id) === team.id && number(row.score) === game.score[index]))) return null;
+  if (header?.status?.type?.state !== 'post' || !game.score) return null;
+  const result = live.footballResult(header);
+  if (!sides.every((team,index) => result.score?.[index] === game.score[index] &&
+      header.competitors?.some(row => String(row.team?.id) === team.id))) return null;
   const stats = sides.map(team => {
     const values = json.boxscore?.teams?.find(row => String(row.team?.id) === team.id)?.statistics ?? [];
     const get = name => number(values.find(stat => stat.name === name)?.displayValue);
@@ -229,25 +248,25 @@ export function fotmobPage(html) {
   return JSON.parse(content).props.pageProps;
 }
 
-export function fotmobGames(page) {
+export function fotmobGames(page, league) {
   if (!Array.isArray(page.fixtures?.allMatches)) throw new Error('找不到 FotMob 賽程');
   return page.fixtures.allMatches.filter(row => finiteDate(row.status?.utcTime) && row.home?.id && row.away?.id)
     .map(row => {
       const state = row.status;
       const status = /postponed/i.test(state.reason?.long ?? '') ? 'postponed' : state.cancelled ? 'cancelled'
         : state.finished ? 'final' : state.started ? 'live' : 'scheduled';
-      const teams = [row.away, row.home].map(team => footballTeam(null, team.name));
+      const teams = [row.away, row.home].map(team => footballTeam(footballXgLeagues[league?.id]?.fotmob.teams[team.id], team.name));
       const [home, away] = (state.scoreStr ?? '').split(' - ').map(number);
       return makeGame('fotmob-' + row.id, state.utcTime, status, ...teams, [away ?? null, home ?? null], { fotmobPath:row.pageUrl });
     });
 }
 
-export function fotmobStandings(page) {
+export function fotmobStandings(page, league) {
   const rows = page.table?.[0]?.data?.table?.all;
-  if (!rows?.length) throw new Error('找不到 FotMob 積分榜');
+  if (!rows?.length || league?.teams && rows.length !== league.teams) throw new Error('找不到完整積分榜');
   return rows.map(row => {
     const [goalsFor,goalsAgainst] = String(row.scoresStr ?? '').split('-').map(value => number(value.trim()));
-    return { team:footballTeam(null,row.name), rank:number(row.idx), played:number(row.played),
+    return { team:footballTeam(footballXgLeagues[league?.id]?.fotmob.teams[row.id],row.name), rank:number(row.idx), played:number(row.played),
       wins:number(row.wins), draws:number(row.draws), losses:number(row.losses),
       goalsFor:goalsFor ?? null, goalsAgainst:goalsAgainst ?? null, difference:number(row.goalConDiff), points:number(row.pts) };
   });
@@ -318,26 +337,30 @@ export function cbsStandings(html) {
 }
 
 const injuryLabels = { Out:'缺陣', Doubtful:'出賽機率低', Questionable:'出賽待定', Probable:'可能出賽',
-  'Day-To-Day':'每日觀察', 'Game Time Decision':'賽前決定' };
-const injury = (name, status) => ({ name, status:injuryLabels[status] || status || null });
+  Available:'可出賽', 'Day-To-Day':'每日觀察', 'Game Time Decision':'賽前決定' };
+const injury = (name, status) => ({ name, status:injuryLabels[status] || '待確認' });
 // ESPN 的狀態欄有時寫 Out，但自己的說明文字寫 questionable／probable／doubtful（例如 Cade Cunningham）。
 // 只有退回 ESPN 時才會用到；這種不一致標成「待確認」，不直接當缺陣。
 const conflictingComment = /\b(?:questionable|probable|doubtful)\b/i;
 export const byInjuryName = (a, b) => a.name.localeCompare(b.name,'en') || String(a.status).localeCompare(String(b.status));
-export function espnInjuries(json) {
+export function espnInjuries(json, { includeReported = false } = {}) {
   if (!Array.isArray(json?.injuries)) throw new Error('找不到 ESPN 傷兵列表');
-  return Object.fromEntries(json.injuries.map(row => [row.displayName, (row.injuries ?? [])
+  return Object.fromEntries(json.injuries.filter(row => Array.isArray(row.injuries)).map(row => [row.displayName, row.injuries
     .filter(entry => entry.athlete?.displayName).map(entry => {
       const comment = entry.shortComment || entry.longComment || '';
-      const conflict = entry.status === 'Out' && conflictingComment.test(comment);
-      return conflict ? { name:entry.athlete.displayName, status:'待確認' } : injury(entry.athlete.displayName, entry.status);
+      const conflict = entry.status === 'Out' && comment.match(conflictingComment)?.[0];
+      const row = injury(entry.athlete.displayName, entry.status);
+      return { ...row, ...(conflict ? {status:'待確認'} : {}), ...(includeReported ? {
+        reported:row.status, ...(conflict ? {commentStatus:injuryLabels[conflict[0].toUpperCase() + conflict.slice(1).toLowerCase()]} : {}),
+      } : {}) };
     }).sort(byInjuryName)]));
 }
 
 // NBA 官方傷兵報告（PDF，每 15 分鐘一份，美東時間命名）。先轉成文字，再依賽事分組。
 const reportTeams = Object.entries(catalog.nba).map(([key, row]) => [row.english, key]);
-const easternParts = ms => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hourCycle:'h23',
-  year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }).formatToParts(ms).map(part => [part.type, part.value]));
+const easternClock = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hourCycle:'h23',
+  year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+const easternParts = ms => Object.fromEntries(easternClock.formatToParts(ms).map(part => [part.type, part.value]));
 export const easternDay = value => { const p = easternParts(new Date(value).getTime()); return `${p.year}-${p.month}-${p.day}`; };
 export const officialReportBase = 'https://ak-static.cms.nba.com/referee/injury/';
 export function officialReportUrls(now, count = 8) {
@@ -352,7 +375,8 @@ export function pdfToText(buffer) {
 }
 const playerLine = /(\p{L}[\p{L}.'’\- ]*,\s+\p{L}[\p{L}.'’\- ]*?)\s{2,}(Out|Available|Questionable|Doubtful|Probable)\b(.*)$/u;
 export function officialInjuries(text) {
-  if (!/Injury Report:\s*\d\d\/\d\d\/\d\d/.test(text)) throw new Error('找不到 NBA 官方傷兵報告');
+  const stamp = text.match(/Injury Report:\s*(\d\d)\/(\d\d)\/(\d\d)\s+(\d{1,2}:\d\d)\s+([AP])M/);
+  if (!stamp) throw new Error('找不到 NBA 官方傷兵報告');
   const groups = [];
   let date = null, group = null, team = null;
   for (const line of text.split('\n')) {
@@ -362,7 +386,7 @@ export function officialInjuries(text) {
     if (matchup && date) { group = { date, matchup:matchup[1], teams:new Map() }; groups.push(group); team = null; }
     if (!group) continue;
     for (const [english, key] of reportTeams) {
-      if (line.includes(english)) { team = key; if (!group.teams.has(key)) group.teams.set(key, { pending:false, entries:[] }); }
+      if (line.includes(english)) { team = key; if (!group.teams.has(key)) group.teams.set(key, { pending:false, entries:[], available:[] }); }
     }
     if (!team) continue;
     if (line.includes('NOT YET SUBMITTED')) { group.teams.get(team).pending = true; continue; }
@@ -370,22 +394,28 @@ export function officialInjuries(text) {
     if (!player) continue;
     const [lastName, firstName] = player[1].split(/\s{2,}/).at(-1).split(/,\s+/);
     // G League 下放／雙向合約不是傷病，不列入。
-    if (player[2] === 'Available' || /G League/.test(player[3])) continue;
-    group.teams.get(team).entries.push({ name:`${firstName.trim()} ${lastName.trim()}`, status:injuryLabels[player[2]] });
+    if (/G League/.test(player[3])) continue;
+    const name = `${firstName.trim()} ${lastName.trim()}`;
+    if (player[2] === 'Available') group.teams.get(team).available.push(name);
+    else group.teams.get(team).entries.push(injury(name,player[2]));
   }
   if (!groups.length) throw new Error('官方傷兵報告沒有賽事');
-  return { groups };
+  return { groups, publishedAt:easternStart(`20${stamp[3]}-${stamp[1]}-${stamp[2]}`,stamp[4] + stamp[5].toLowerCase()) };
 }
 // 官方報告對某場某隊的名單；沒有涵蓋（還沒提交或報告沒列這場）回傳 null，由呼叫端退回 ESPN。
-export function officialSide(report, team, game) {
-  const keys = [game.away.key, game.home.key];
+export function officialTeamReport(report, team, game) {
+  const keys = [game.away.key,game.home.key];
   const date = easternDay(game.start);
-  const group = report.groups.find(row => row.date === date && keys.some(key => row.teams.has(key)));
+  const group = report.groups.find(row => row.date === date && row.matchup.split('@').map(nbaTeamKey).join('|') === keys.join('|'));
   if (!group) return null;
   const own = group.teams.get(team.key);
-  if (own) return own.pending ? null : own.entries;
+  if (own) return own.pending ? null : own;
   const other = group.teams.get(keys.find(key => key !== team.key));
-  return other && !other.pending ? [] : null;
+  return other && !other.pending ? {entries:[],available:[]} : null;
+}
+
+export function officialSide(report, team, game) {
+  return officialTeamReport(report,team,game)?.entries ?? null;
 }
 const nflInjuryLabels = { Out:'缺陣', Doubtful:'出賽機率低', Questionable:'出賽未定', 'Injured Reserve':'長期傷兵名單', IR:'長期傷兵名單' };
 const bodyParts = {

@@ -692,8 +692,16 @@ test('半場與節次盤口預設收合，四種玩法對照兩個來源並省�
   const noExtras = markup(fixtureGame,390,layoutTime).detail;
   assert.match(noExtras,/<summary>半場與節次盤口<\/summary><p class="muted">–<\/p><\/details>/);
 
-  const empty = markup({...fixtureGame,odds:{}},390,layoutTime).detail;
-  assert.equal([...fullOdds(empty).matchAll(/<td>–<\/td>/g)].length,4);
+});
+
+test('舊版 NFL 賽事缺季別、盤口及過盤率時仍顯示抽屜', () => {
+  const game = {...scheduled};
+  delete game.season;
+  delete game.odds;
+  delete game.pregame;
+  const {detail} = markup(game,390,layoutTime);
+  assert.equal([...fullOdds(detail).matchAll(/<td>–<\/td>/g)].length,4);
+  assert.match(detail,/<h3>本季過盤率<\/h3>.*累積中/s);
 });
 
 const require = createRequire(import.meta.url);

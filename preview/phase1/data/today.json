@@ -56,22 +56,17 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
+          "rest": {
+            "teams": [
+              {
+                "days": 2
+              },
+              {
+                "days": 2,
+                "streak": 5
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -247,22 +242,19 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
+          "rest": {
+            "teams": [
+              {
+                "days": 2,
+                "streak": 3
+              },
+              {
+                "days": 1,
+                "streak": 6
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205"
-              }
-            }
-          ],
+            ],
+            "difference": -1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -460,22 +452,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3
+              },
+              {
+                "days": 4,
+                "streak": 6
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": 1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -525,18 +513,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.23,
-                "away": 4.51
+                "home": 1.22,
+                "away": 4.56
               },
               "spread": -9.5,
               "spreadPrice": {
-                "home": 1.9,
-                "away": 1.98
+                "home": 1.88,
+                "away": 2
               },
               "total": 221.5,
               "totalPrice": {
-                "over": 1.96,
-                "under": 1.91
+                "over": 1.94,
+                "under": 1.93
               },
               "source": "pinnacle"
             }
@@ -569,8 +557,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -597,8 +587,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -649,22 +641,17 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3
+              },
+              {
+                "days": 2
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": -1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -714,18 +701,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.7,
-                "away": 2.26
+                "home": 1.72,
+                "away": 2.23
               },
               "spread": -3,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.93
+                "home": 1.98,
+                "away": 1.91
               },
               "total": 229.5,
               "totalPrice": {
-                "over": 1.98,
-                "under": 1.89
+                "over": 1.91,
+                "under": 1.96
               },
               "source": "pinnacle"
             }
@@ -758,8 +745,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -794,8 +783,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -846,22 +837,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3,
+                "streak": 4
+              },
+              {
+                "days": 2
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": -1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -911,18 +898,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.82,
+                "home": 1.83,
                 "away": 2.08
               },
               "spread": -2,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.93
+                "home": 1.97,
+                "away": 1.92
               },
               "total": 222.5,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.94
+                "over": 1.9,
+                "under": 1.97
               },
               "source": "pinnacle"
             }
@@ -963,8 +950,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -995,8 +984,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1047,22 +1038,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 2,
+                "streak": 3
+              },
+              {
+                "days": 3
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ],
+            "difference": 1
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1112,18 +1099,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.21,
-                "away": 4.79
+                "home": 1.22,
+                "away": 4.65
               },
               "spread": -10.5,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.94
+                "home": 1.99,
+                "away": 1.9
               },
               "total": 218,
               "totalPrice": {
-                "over": 1.9,
-                "under": 1.97
+                "over": 1.89,
+                "under": 1.98
               },
               "source": "pinnacle"
             }
@@ -1164,8 +1151,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -1192,8 +1181,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1244,22 +1235,16 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3
+              },
+              {
+                "days": 3
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1317,10 +1302,10 @@
                 "home": 1.93,
                 "away": 1.96
               },
-              "total": 219,
+              "total": 217.5,
               "totalPrice": {
-                "over": 1.96,
-                "under": 1.91
+                "over": 1.93,
+                "under": 1.94
               },
               "source": "pinnacle"
             }
@@ -1357,8 +1342,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -1393,8 +1380,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1445,22 +1434,18 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3,
+                "streak": 5
+              },
+              {
+                "days": 3,
+                "streak": 2
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1510,18 +1495,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.12,
-                "away": 1.79
+                "home": 2.11,
+                "away": 1.8
               },
               "spread": 2.5,
               "spreadPrice": {
-                "home": 1.89,
-                "away": 2
+                "home": 1.88,
+                "away": 2.01
               },
               "total": 224.5,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.93
+                "over": 1.89,
+                "under": 1.98
               },
               "source": "pinnacle"
             }
@@ -1545,8 +1530,14 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true,
+                  "available": [
+                    "Matisse Thybulle",
+                    "Quentin Grimes"
+                  ]
                 }
               },
               {
@@ -1585,8 +1576,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -1637,22 +1630,17 @@
               }
             }
           ],
-          "backToBack": [
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
+          "rest": {
+            "teams": [
+              {
+                "days": 3,
+                "streak": 2
+              },
+              {
+                "days": 3
               }
-            },
-            {
-              "value": false,
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206"
-              }
-            }
-          ],
+            ]
+          },
           "lineRates": {
             "taiwan": [
               {
@@ -1746,8 +1734,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               },
               {
@@ -1770,8 +1760,10 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                  }
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                    "publishedAt": "2026-12-06T12:00:00.000Z"
+                  },
+                  "complete": true
                 }
               }
             ]
@@ -3822,19 +3814,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.43,
-                "away": 3.26,
-                "draw": 3.27
+                "home": 2.47,
+                "away": 3.21,
+                "draw": 3.25
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 2.07,
-                "away": 1.86
+                "home": 2.11,
+                "away": 1.83
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 2.1,
-                "under": 1.83
+                "over": 2.14,
+                "under": 1.8
               }
             }
           },
@@ -4270,19 +4262,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.8,
-                "away": 5,
-                "draw": 3.68
+                "home": 1.81,
+                "away": 5.01,
+                "draw": 3.61
               },
               "spread": -0.75,
               "spreadPrice": {
-                "home": 2.05,
-                "away": 1.88
+                "home": 2.06,
+                "away": 1.87
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 2.04,
-                "under": 1.88
+                "over": 2.11,
+                "under": 1.81
               }
             }
           },
@@ -4760,19 +4752,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 4.12,
-                "away": 2.01,
-                "draw": 3.5
+                "home": 4.21,
+                "away": 1.98,
+                "draw": 3.52
               },
               "spread": 0.5,
               "spreadPrice": {
-                "home": 1.91,
-                "away": 2.01
+                "home": 1.93,
+                "away": 1.99
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 1.9,
-                "under": 2.01
+                "over": 1.91,
+                "under": 2
               }
             }
           },
@@ -6658,19 +6650,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.01,
-                "away": 4.14,
-                "draw": 3.43
+                "home": 1.88,
+                "away": 4.54,
+                "draw": 3.61
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.01,
-                "away": 1.9
+                "home": 1.89,
+                "away": 2.04
               },
-              "total": 2.25,
+              "total": 2.5,
               "totalPrice": {
-                "over": 1.9,
-                "under": 1.99
+                "over": 2.06,
+                "under": 1.86
               }
             }
           },
@@ -6693,7 +6685,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Matías Dituro",
+                  "Víctor Chust",
+                  "Roy Revivo",
+                  "Federico Redondo",
+                  "Buba Sangaré",
+                  "Gonzalo Villar",
+                  "Javier Morcillo",
+                  "Martim Neto",
+                  "Germán Valera",
+                  "Fer Niño",
+                  "Lucas Cepeda"
+                ],
+                [
+                  "Sergio Herrera",
+                  "Alejandro Catena",
+                  "Valentin Rosier",
+                  "Enzo Boyomo",
+                  "Diego Rico",
+                  "Lucas Torró",
+                  "Aimar Oroz",
+                  "Raúl Moro",
+                  "Jon Moncayola",
+                  "Rubén García",
+                  "Ante Budimir"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781"
+              },
+              "formations": [
+                "4-3-3",
+                "4-2-3-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -7106,19 +7135,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 5.47,
-                "away": 1.58,
-                "draw": 4.59
+                "home": 6.06,
+                "away": 1.52,
+                "draw": 4.81
               },
               "spread": 1,
               "spreadPrice": {
-                "home": 1.95,
-                "away": 1.95
+                "home": 2.03,
+                "away": 1.89
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 1.99,
-                "under": 1.9
+                "over": 1.98,
+                "under": 1.93
               }
             }
           },
@@ -7572,19 +7601,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.79,
-                "away": 3.12,
-                "draw": 2.85
+                "home": 2.81,
+                "away": 3.1,
+                "draw": 2.88
               },
               "spread": 0,
               "spreadPrice": {
-                "home": 1.85,
-                "away": 2.07
+                "home": 1.87,
+                "away": 2.06
               },
               "total": 1.75,
               "totalPrice": {
-                "over": 1.83,
-                "under": 2.07
+                "over": 1.81,
+                "under": 2.12
               }
             }
           },
@@ -8038,19 +8067,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.49,
-                "away": 6.87,
-                "draw": 4.56
+                "home": 1.51,
+                "away": 6.67,
+                "draw": 4.57
               },
-              "spread": -1,
+              "spread": -1.25,
               "spreadPrice": {
-                "home": 1.79,
-                "away": 2.14
+                "home": 2.11,
+                "away": 1.83
               },
-              "total": 2.75,
+              "total": 3,
               "totalPrice": {
-                "over": 1.84,
-                "under": 2.06
+                "over": 2.05,
+                "under": 1.86
               }
             }
           },
@@ -9878,7 +9907,7 @@
         {
           "id": "401875017",
           "start": "2026-12-06T11:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "239",
             "key": "torino",
@@ -9891,7 +9920,10 @@
             "abbreviation": "GEN",
             "name": "熱那亞（熱拿亞）"
           },
-          "score": null,
+          "score": [
+            1,
+            0
+          ],
           "espnId": "401875017",
           "provenance": {
             "source": "ESPN",
@@ -9900,19 +9932,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.32,
-                "away": 3.62,
-                "draw": 3.09
+                "home": 2.29,
+                "away": 3.74,
+                "draw": 3.11
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.94
+                "home": 1.93,
+                "away": 1.98
               },
-              "total": 2.25,
+              "total": 2,
               "totalPrice": {
-                "over": 2.11,
-                "under": 1.81
+                "over": 1.8,
+                "under": 2.13
               }
             }
           },
@@ -9934,8 +9966,45 @@
             }
           },
           "pregame": {
-            "locked": false,
-            "lineup": null,
+            "locked": true,
+            "lineup": {
+              "value": [
+                [
+                  "Niccolò Fortini",
+                  "Nathan Patterson",
+                  "Gvidas Gineitis",
+                  "Lucas Perri",
+                  "Giovanni Simeone",
+                  "Saúl Coco",
+                  "Nikola Vlasic",
+                  "Cesare Casadei",
+                  "Pietro Comuzzo",
+                  "Rolando Mandragora",
+                  "Ché Adams"
+                ],
+                [
+                  "Justin Bijlow",
+                  "Johan Vásquez",
+                  "Alessandro Marcandalli",
+                  "Mario Mitaj",
+                  "Mikael Ellertsson",
+                  "Djibril Sow",
+                  "Hamed Traoré",
+                  "Morten Frendrup",
+                  "Junior Messias",
+                  "Kingsley Ehizibue",
+                  "Milutin Osmajic"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017"
+              },
+              "formations": [
+                "3-5-2",
+                "3-4-2-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -10339,7 +10408,16 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              1,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         },
         {
           "id": "401875029",
@@ -10366,19 +10444,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.93,
-                "away": 3.86,
-                "draw": 3.93
+                "home": 1.94,
+                "away": 3.95,
+                "draw": 3.88
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 1.93,
-                "away": 1.97
+                "home": 1.94,
+                "away": 1.98
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 1.94,
-                "under": 1.94
+                "over": 1.91,
+                "under": 1.99
               }
             }
           },
@@ -10832,19 +10910,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.51,
-                "away": 7.31,
-                "draw": 4.22
+                "home": 1.53,
+                "away": 7.23,
+                "draw": 4.18
               },
               "spread": -1,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.03
+                "home": 1.92,
+                "away": 2.01
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 2.1,
-                "under": 1.81
+                "over": 2.11,
+                "under": 1.82
               }
             }
           },
@@ -11328,19 +11406,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.25,
-                "away": 12.21,
-                "draw": 6.42
+                "home": 1.27,
+                "away": 11.82,
+                "draw": 6.22
               },
               "spread": -1.75,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.94
+                "home": 2.05,
+                "away": 1.86
               },
               "total": 3,
               "totalPrice": {
-                "over": 1.95,
-                "under": 1.92
+                "over": 2.02,
+                "under": 1.87
               }
             }
           },
@@ -12678,19 +12756,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 5.37,
-                "away": 1.63,
-                "draw": 4.31
+                "home": 4.99,
+                "away": 1.69,
+                "draw": 4.19
               },
-              "spread": 1,
+              "spread": 0.75,
               "spreadPrice": {
-                "home": 1.86,
-                "away": 2.05
+                "home": 2.04,
+                "away": 1.88
               },
-              "total": 3,
+              "total": 2.75,
               "totalPrice": {
-                "over": 2.11,
-                "under": 1.8
+                "over": 1.88,
+                "under": 2.03
               }
             }
           },
@@ -13158,13 +13236,13 @@
               "spread": 0.5,
               "total": 3.5,
               "moneyline": {
-                "home": 3.25,
-                "away": 1.91,
-                "draw": 4
+                "home": 3.2,
+                "away": 1.95,
+                "draw": 3.95
               },
               "spreadPrice": {
-                "home": 1.83,
-                "away": 1.87
+                "home": 1.8,
+                "away": 1.91
               },
               "totalPrice": {
                 "over": 1.91,
@@ -16405,18 +16483,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 3.98,
-                "away": 1.98,
-                "draw": 3.63
+                "home": 3.78,
+                "away": 2.08,
+                "draw": 3.58
               },
               "spread": 0.5,
               "spreadPrice": {
-                "home": 1.92,
-                "away": 1.99
+                "home": 1.85,
+                "away": 2.08
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 1.96,
+                "over": 1.98,
                 "under": 1.93
               }
             }
@@ -16865,19 +16943,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.03,
-                "away": 3.5,
-                "draw": 3.96
+                "home": 2.05,
+                "away": 3.52,
+                "draw": 3.95
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.03,
+                "home": 2.05,
                 "away": 1.88
               },
               "total": 3,
               "totalPrice": {
-                "over": 1.89,
-                "under": 2
+                "over": 1.95,
+                "under": 1.95
               }
             }
           },
@@ -17307,19 +17385,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.05,
-                "away": 3.69,
-                "draw": 3.68
+                "home": 2.12,
+                "away": 3.54,
+                "draw": 3.7
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.05,
-                "away": 1.86
+                "home": 2.12,
+                "away": 1.83
               },
               "total": 2.75,
               "totalPrice": {
-                "over": 1.88,
-                "under": 2.02
+                "over": 1.83,
+                "under": 2.09
               }
             }
           },
@@ -18456,8 +18534,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18484,8 +18564,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18523,8 +18605,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18559,8 +18643,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18606,8 +18692,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18638,8 +18726,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18685,8 +18775,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18713,8 +18805,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18756,8 +18850,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18792,8 +18888,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18822,8 +18920,14 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true,
+                "available": [
+                  "Matisse Thybulle",
+                  "Quentin Grimes"
+                ]
               }
             },
             {
@@ -18862,8 +18966,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -18901,8 +19007,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             },
             {
@@ -18925,8 +19033,10 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_03_30AM.pdf"
-                }
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-06_07_00AM.pdf",
+                  "publishedAt": "2026-12-06T12:00:00.000Z"
+                },
+                "complete": true
               }
             }
           ]
@@ -22375,7 +22485,44 @@
         "teams": "elche|osasuna",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Matías Dituro",
+                "Víctor Chust",
+                "Roy Revivo",
+                "Federico Redondo",
+                "Buba Sangaré",
+                "Gonzalo Villar",
+                "Javier Morcillo",
+                "Martim Neto",
+                "Germán Valera",
+                "Fer Niño",
+                "Lucas Cepeda"
+              ],
+              [
+                "Sergio Herrera",
+                "Alejandro Catena",
+                "Valentin Rosier",
+                "Enzo Boyomo",
+                "Diego Rico",
+                "Lucas Torró",
+                "Aimar Oroz",
+                "Raúl Moro",
+                "Jon Moncayola",
+                "Rubén García",
+                "Ante Budimir"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781"
+            },
+            "formations": [
+              "4-3-3",
+              "4-2-3-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -24868,8 +25015,45 @@
         "start": "2026-12-06T11:30Z",
         "teams": "torino|genoa",
         "pregame": {
-          "locked": false,
-          "lineup": null,
+          "locked": true,
+          "lineup": {
+            "value": [
+              [
+                "Niccolò Fortini",
+                "Nathan Patterson",
+                "Gvidas Gineitis",
+                "Lucas Perri",
+                "Giovanni Simeone",
+                "Saúl Coco",
+                "Nikola Vlasic",
+                "Cesare Casadei",
+                "Pietro Comuzzo",
+                "Rolando Mandragora",
+                "Ché Adams"
+              ],
+              [
+                "Justin Bijlow",
+                "Johan Vásquez",
+                "Alessandro Marcandalli",
+                "Mario Mitaj",
+                "Mikael Ellertsson",
+                "Djibril Sow",
+                "Hamed Traoré",
+                "Morten Frendrup",
+                "Junior Messias",
+                "Kingsley Ehizibue",
+                "Milutin Osmajic"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017"
+            },
+            "formations": [
+              "3-5-2",
+              "3-4-2-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [

@@ -34,10 +34,10 @@
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
   const signedLine = value => value === 0 ? '0' : (value > 0 ? '+' : '') + String(value);
-  function marketDetails(game, { football = false, opening = false, compact = false, names, nfl = game?.sport === 'nfl' } = {}) {
-    const score = game?.score;
+  function marketDetails(game, { football = false, opening = false, compact = false, names, showPrices = false, nfl = game?.sport === 'nfl' } = {}) {
     if (nfl) football = false;
-    const pending = nfl && game.status === 'final' && game.scoreCheck !== 'verified';
+    const score = football && game?.extended ? game.regulationScore : game?.score;
+    const pending = nfl && game?.status === 'final' && game.scoreCheck !== 'verified';
     const started = !pending && ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
     const signed = nfl ? nflSpreadLine : signedLine;
@@ -53,7 +53,10 @@
           `（${nfl ? '本站首次記錄' : '開盤'} ${format(open[field])}）`;
       const money = value => [...(nfl ? [['away','客'],['home','主']] : [['home','主'],['away','客']]),...(football ? [['draw','和']] : [])]
         .flatMap(([side,name]) => number(value?.[side]) === null ? [] : [`${name} ${Number(value[side]).toFixed(2)}`]).join(' ');
-      const moneyline = compact ? '' : money(market?.moneyline);
+      const price = (value, sides) => sides.flatMap(([side,label]) =>
+        number(value?.[side]) === null ? [] : [label + ' ' + Number(value[side]).toFixed(2)]).join(' ');
+      const paused = kind => market?.suspended?.includes(kind) ? '暫停' : '';
+      const moneyline = compact ? '' : [money(market?.moneyline),paused('moneyline')].filter(Boolean).join(' ');
       const openMoney = nfl || money(open?.moneyline) === moneyline ? '' : money(open?.moneyline);
       if (total === null && spread === null && !moneyline) return null;
       const row = { spread:null, total:null, ...(pending ? { pending:true } : {}), moneyline:moneyline ? moneyline + (openMoney ? '（開盤 ' + openMoney + '）' : '') : '' };
@@ -63,6 +66,7 @@
           opening:openingLine('spread', signed), result:'', push:false };
         if (started) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
+          const threeWay = football && key === 'taiwan' && number(market?.spreadPrice?.draw) !== null;
           const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
           const prefix = game.status === 'live' ? '目前' : '';
           row.spread.push = result === 'push';
@@ -71,7 +75,13 @@
             row.spread.team = awayName;
             row.spread.line = signed(-spread);
           }
+          if (threeWay && result === 'push') {
+            row.spread.team = '';
+            row.spread.result = prefix + '讓分和局';
+          }
         }
+        if (showPrices) row.spread.prices = price(market?.spreadPrice,[['away','客'],['draw','和'],['home','主']]);
+        if (paused('spread')) row.spread.result = paused('spread');
       }
       if (total !== null) {
         row.total = { line:line(total), opening:openingLine('total'), result:'' };
@@ -80,6 +90,8 @@
           row.total.result = game.status === 'live' ? `目前 ${points} ${football ? '球' : '分'}`
             : points > total ? '開大' : points < total ? '開小' : '走';
         }
+        if (showPrices) row.total.prices = price(market?.totalPrice,[['over','大'],['under','小']]);
+        if (paused('total')) row.total.result = paused('total');
       }
       if (nfl && started && market.moneyline && Object.values(market.moneyline).some(value => number(value) !== null)) {
         const [away,home] = score.map(Number);
@@ -97,19 +109,22 @@
       const parts = [];
       if (spread) {
         const result = spread.result ? ' ' + spread.result : '';
-        parts.push(spread.push ? spread.result : `${spread.team} ${spread.line}${result}${spread.opening}`);
+        parts.push(spread.push ? spread.result : `${spread.team} ${spread.line}${result}${spread.opening}`,
+          ...(spread.prices ? [spread.prices] : []));
       }
-      if (total) parts.push(`大小 ${total.line}${total.opening}`, ...(total.result ? [total.result] : []));
+      if (total) parts.push(`大小 ${total.line}${total.opening}`, ...(total.result ? [total.result] : []),
+        ...(total.prices ? [total.prices] : []));
       if (moneyline) parts.push(`不讓分 ${moneyline}${row.moneylineResult ? ' ' + row.moneylineResult : ''}`);
       if (row.pending) parts.push('比分待確認');
       return parts.join('｜');
     });
   }
 
-  function lineProgress(game, { opening = false, withCode = opening, ...options } = {}) {
+  function lineProgress(game, { opening = false, withCode = opening, hideMissing = false, ...options } = {}) {
     const rows = marketLines(game,{ ...options,opening });
     if (rows.every(row => row === null)) return [];
     const code = withCode && rows[0] && game.odds.taiwan.code ? ' #' + game.odds.taiwan.code : '';
+    if (hideMissing) return rows.flatMap((row,i) => row ? [`${i ? '國際盤' : '運彩盤' + code} ${row}`] : []);
     return ['運彩' + code + ' ' + (rows[0] ?? '尚無資料'),'國際 ' + (rows[1] ?? '尚無資料')];
   }
 

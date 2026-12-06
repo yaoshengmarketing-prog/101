@@ -8,7 +8,7 @@ export const COVER_MIN_SAMPLES = format.coverMinimum;
 export const LEDGER_SEASON = 2026;
 export const ledgerLeagues = [
   // sports.mjs 的 leagues 也含 NFL（首頁用），帳本的 NFL 設定以下面這列為準，避免同一聯賽寫兩次。
-  ...leagues.filter(league => league.id !== 'nfl').map(league => ({ ...league, openingDay:league.id === 'nba' ? '2026-10-20' : '2026-08-01' })),
+  ...leagues.filter(league => league.id !== 'nfl').map(league => ({ ...league, openingDay:league.openingDay ?? (league.id === 'nba' ? '2026-10-20' : '2026-08-01') })),
   { id:'nfl', api:'football/nfl', name:'美式足球', openingDay:'2026-09-01' },
 ];
 
@@ -149,7 +149,7 @@ export function taiwanOffer(game, list) {
   return 'offer_unverified';
 }
 
-export function internationalRecord(game, cache, secondary) {
+export function internationalRecord(game, cache, secondary, history) {
   if (game.league === 'nba') {
     const row = matchLedgerFixture(cache,game);
     const sources = { spread:row?.spread?.source, total:row?.total?.source };
@@ -160,6 +160,10 @@ export function internationalRecord(game, cache, secondary) {
       ...(sources.spread && sources.total && sources.spread !== sources.total ? {marketSources:sources} : {}) };
   }
   if (game.league === 'nfl') return { markets:markets(), notTracked:true };
+  if (ledgerLeagues.find(league => league.id === game.league)?.teams) {
+    const saved = findOddsHistory(history ?? [],marketGame(game));
+    return { score:score(saved?.score), markets:markets(saved?.international?.close?.spread,saved?.international?.close?.total) };
+  }
   return { score:score(secondary?.score),
     markets:markets(secondary?.spread,secondary?.total), source:'football-data' };
 }

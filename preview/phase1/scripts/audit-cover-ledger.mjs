@@ -111,7 +111,7 @@ export async function auditCoverLedger({
     const local = taiwanRecords(id,games(id === 'nba' ? nbaLines : footballLines),history,priorLedgers.get(id));
     const fetched = (schedule.get(id) ?? []).filter(game => id !== 'nfl' || !local.recordStart || game.start >= local.recordStart);
     const current = activeGames(priorLedgers.get(id),fetched,new Set(dates.get(id)),now);
-    return { id,local,...current };
+    return { id,local,history,...current };
   }));
   const offerDates = new Map();
   for (const league of leagues.filter(row => row.id !== 'nfl')) {
@@ -128,13 +128,13 @@ export async function auditCoverLedger({
     if (target.size) offers.set(sport,await optional(() => finishedList(sport,target,request)));
   }
 
-  const rows = await Promise.all(leagues.map(async ({id,local,prior,current,vanished}) => {
+  const rows = await Promise.all(leagues.map(async ({id,local,history,prior,current,vanished}) => {
     const match = await secondaryLookup(id,id.includes('.') ? current : current.filter(game => needsSecondary(game,prior.get(game.id))),
       request,optional,names.nba);
     const rows = current.map(game => {
       const inspected = local.forGame(game);
       const secondary = match(game);
-      const international = internationalRecord(game,games(nbaCache),secondary);
+      const international = internationalRecord(game,games(nbaCache),secondary,history);
       return reconcileLedgerGame(game,{
         previous:prior.get(game.id), now, recordStart:local.recordStart, local:inspected, secondary, international,
         offer:inspected.hasRecord ? 'offer_unverified' : taiwanOffer(game,offers.get(id === 'nba' ? 'basketball' : 'football')),
