@@ -223,7 +223,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 327,
+      "count": 366,
       "attempts": [
         {
           "httpStatus": 200
@@ -1452,6 +1452,20 @@
       ]
     },
     {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -1689,6 +1703,34 @@
         }
       ],
       "selectedFor": "ita.1.football.xg.2026"
+    },
+    {
+      "item": "ita.1.lineup.401875017",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875017",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/torino-vs-genoa/3bizsr",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
     },
     {
       "item": "ita.1.odds.markets",
