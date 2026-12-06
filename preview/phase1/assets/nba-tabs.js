@@ -508,11 +508,10 @@
     };
   }
 
-  const availableTabs = panels => tabs.filter(([key]) => panels[key]);
   const selectedTab = (items, hash) => items.find(([key]) => `#tab-${key}` === hash)?.[0] ?? items[0]?.[0];
 
-  function layout(panels,hash) {
-    const items = availableTabs(panels);
+  function layout(panels,hash,labels = tabs) {
+    const items = labels.filter(([key]) => panels[key]);
     if (items.length < 2) return items.map(([key]) => `<section id="tab-${key}">${panels[key]}</section>`).join('');
     const active = selectedTab(items,hash);
     const list = items.map(([key,label]) => `<button type="button" id="selector-${key}" role="tab" aria-controls="tab-${key}" aria-selected="${key === active}" tabindex="${key === active ? 0 : -1}">${label}</button>`);

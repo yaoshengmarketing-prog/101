@@ -752,3 +752,26 @@ dialog::backdrop{background:#0008}
   .nba-game-page .nba-market-pace .nba-data-table :is(th,td){padding-inline:1px}
   .nba-game-page .nba-market-pace .nba-data-table tr:not(:first-child) td{white-space:nowrap;font-variant-numeric:tabular-nums}
 }
+
+.hockey-stamp,.hockey-regulation{display:block;color:var(--muted);font-size:13px}
+.hockey-card-market{color:var(--muted);font-size:12px;line-height:1.4}
+.hockey-card-market b{color:var(--ink);white-space:nowrap}
+.gt-hockey .hockey-periods{border-collapse:collapse;text-align:center;font-size:12px;width:100%}
+.gt-hockey .hockey-periods th,.gt-hockey .hockey-periods td{padding:1px 3px}
+.gt-hockey .scoreboard-team b{white-space:nowrap}
+.gt-hockey[data-status=scheduled] .scoreboard-team b{font-size:14px}
+.hockey-game-page .hockey-section{margin:12px 0;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.hockey-game-page .hockey-section h2{margin:0 0 6px;font-size:17px}
+.hockey-game-page .hockey-section h2 small,.hockey-data th small{color:var(--muted);font-size:12px;font-weight:500}
+.hockey-game-page .hockey-section h2 small{margin-inline-start:10px}
+.hockey-game-page .hockey-stamp{margin-block-start:8px}
+.hockey-game-page .hockey-periods{width:100%;border-collapse:collapse;text-align:center}
+.hockey-data th small{display:block}
+.hockey-game-page .hockey-periods :is(th,td){padding:5px;border-bottom:1px solid var(--line-soft)}
+.hockey-game-page .hockey-result{font-size:28px;font-weight:750;margin:0}
+.hockey-market-rows{margin:8px 0}
+.hockey-market-rows div{display:grid;grid-template-columns:4em 1fr;border-bottom:1px solid var(--line-soft);padding-block:5px}
+.hockey-market-rows dd{margin:0}
+@media (max-width:599px){
+  .filters [data-sport=hockey]{padding-inline:6px}
+}
