@@ -151,3 +151,27 @@ test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣�
   assert.match(panel,/12\/07 01:14 更新/);
   assert.doesNotMatch(panel.replace(/<[^>]*>/g,' '),/[a-z]|\b來源\b|贏|優勢|利潤|價值|預測/i);
 });
+
+test('盤口對照按場別的有號球差算讓分，大小各用對應的終場口徑', () => {
+  const teams = [{key:'SJS',name:'鯊魚'},{key:'PIT',name:'企鵝'}];
+  const makeForm = count => ({
+    regulation:{count,goalTotals:Array(count).fill(6),sides:[
+      {count:0,goalMargins:Array(count).fill(-2),margins:{0:0,1:0,2:count,3:0,"4 以上":0}},
+      {count:0,goalMargins:Array(count).fill(2),margins:{0:0,1:0,2:count,3:0,"4 以上":0}},
+    ]},
+    final:{count,goalTotals:Array(count).fill(7)},overtime:count,shootout:count,
+    periods:Array(3).fill({count,combined:2,result:{wins:count,draws:0,losses:0}}),
+  });
+  const game = {away:teams[0],home:teams[1],status:'scheduled',hockey:{formScope:'regularSeason',
+    updatedAt:'2026-12-06T17:14:05Z',form:[makeForm(10),makeForm(9)],
+    taiwan:{markets:{total:{line:6.5},spread:{line:-2}}},
+    international:{includingExtra:{markets:{total:{line:6.5}}}},
+  }};
+  const market = describe(game).markets;
+  assert.match(market,/本場讓分<\/th><td>\+2 球<\/td><td>-2 球/);
+  assert.match(market,/調整後領先／持平／落後（場）<\/th><td>0／10／0<\/td><td>累積中/);
+  assert.match(market,/正規 60 分鐘大小[\s\S]*?高於／等於／低於（場）<\/th><td>0／0／10/);
+  assert.match(market,/含延長及射門決勝大小[\s\S]*?高於／等於／低於（場）<\/th><td>10／0／0/);
+  assert.match(market,/第2節・勝／和／負（場）<\/th><td>10／0／0<\/td><td>累積中/);
+  assert.match(market,/12\/07 01:14 更新/);
+});

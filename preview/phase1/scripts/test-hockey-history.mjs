@@ -46,6 +46,12 @@ test('近況與統計只用開球前歷史，兩種戰績、分節場均與節�
   assert.equal(form[0].overtime,1);
   assert.equal(form[0].shootout,1);
   assert.equal(form[0].periods[1].scored,2);
+  assert.deepEqual(form[0].regulation.goalTotals,[10]);
+  assert.deepEqual(form[0].final.goalTotals,[11]);
+  assert.deepEqual(form[0].regulation.sides[0].goalMargins,[0]);
+  assert.deepEqual(form[1].final.sides[1].goalMargins,[1]);
+  assert.equal(form[0].periods[1].combined,5);
+  assert.deepEqual(form[0].periods[1].result,{wins:0,draws:0,losses:1});
   assert.deepEqual(form[0].periods.map(period => period.atEnd),[
     {wins:1,draws:0,losses:0},{wins:0,draws:1,losses:0},{wins:0,draws:1,losses:0}
   ]);
