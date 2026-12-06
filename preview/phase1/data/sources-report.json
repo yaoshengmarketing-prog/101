@@ -236,7 +236,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1093,
+      "count": 1088,
       "attempts": [
         {
           "httpStatus": 200
@@ -250,7 +250,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 405,
+      "count": 467,
       "attempts": [
         {
           "httpStatus": 200
@@ -289,6 +289,20 @@
       "item": "eng.1.periodScores.401879210",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879210",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.periodScores.401879212",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879212",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -405,20 +419,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -626,24 +626,10 @@
       "item": "esp.1.lineup.401882785",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882785",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882785",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/athletic-club-vs-real-madrid/2dil23",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -657,7 +643,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1057,
+      "count": 1012,
       "attempts": [
         {
           "httpStatus": 200
@@ -671,7 +657,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 379,
+      "count": 377,
       "attempts": [
         {
           "httpStatus": 200
@@ -966,7 +952,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 756,
+      "count": 835,
       "attempts": [
         {
           "httpStatus": 200
@@ -980,7 +966,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 254,
+      "count": 286,
       "attempts": [
         {
           "httpStatus": 200
@@ -1493,6 +1479,230 @@
       ]
     },
     {
+      "item": "hockey.check.injuries.nhl-2026020476",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774821",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020477",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774823",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020478",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774824",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020479",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774822",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020480",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774826",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020481",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774825",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 39,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.schedule",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/schedule/2026-12-05",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.standings",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/standings/now",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.injuries",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 31,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 563,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/matchups",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 234,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.schedule.2026-12-05",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.schedule.2026-12-06",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261206",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.schedule.2026-12-07",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.scores",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=06/12/2026&endDate=07/12/2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.standings",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/v2/sports/hockey/nhl/standings",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -1654,7 +1864,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1061,
+      "count": 1149,
       "attempts": [
         {
           "httpStatus": 200
@@ -1668,7 +1878,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 383,
+      "count": 416,
       "attempts": [
         {
           "httpStatus": 200
@@ -1707,6 +1917,20 @@
       "item": "ita.1.periodScores.401875023",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401875029",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875029",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2321,7 +2545,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 775,
+      "count": 774,
       "attempts": [
         {
           "httpStatus": 200
