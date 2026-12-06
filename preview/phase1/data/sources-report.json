@@ -290,7 +290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 379,
+      "count": 413,
       "attempts": [
         {
           "httpStatus": 200
@@ -3464,7 +3464,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 963,
+      "count": 916,
       "attempts": [
         {
           "httpStatus": 200
@@ -3646,7 +3646,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1,
+      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -3780,6 +3780,34 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873101",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-07&endDate=2026-12-07",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873102",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-07&endDate=2026-12-07",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -3787,6 +3815,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873101",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873101",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873102",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873102",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
