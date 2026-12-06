@@ -374,7 +374,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 345,
+      "count": 344,
       "attempts": [
         {
           "httpStatus": 200
@@ -878,7 +878,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 23,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -1116,7 +1116,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -2468,20 +2468,6 @@
       ]
     },
     {
-      "item": "fra.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "fra.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/F1.csv",
@@ -2598,24 +2584,10 @@
       "item": "fra.1.lineup.401876383",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876383",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.lineup.401876383",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/marseille-vs-nice/2t1qq3",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3414,7 +3386,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 415,
+      "count": 411,
       "attempts": [
         {
           "httpStatus": 200
@@ -3658,13 +3630,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3997,7 +3972,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1449,
+      "count": 1366,
       "attempts": [
         {
           "httpStatus": 200
