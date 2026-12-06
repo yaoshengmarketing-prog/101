@@ -63,7 +63,8 @@
     const labels = { get: '讀取', subscribe: '訂閱', unsubscribe: '取消訂閱', other: '其他' };
     paths.textContent = '各路徑呼叫數（請求／回應）' + Object.entries(counts)
       .map(([key, value]) => '　' + labels[key] + ' ' + value.requests + '／' + value.responses).join('');
-    summary.textContent = '已分類清單 ' + days.size + '　未分類 ' + unclassified.length + '　單場 ' + details.size +
+    const dayCount = [...days.values()].reduce((sum, { entries }) => sum + entries.length, 0);
+    summary.textContent = '已分類清單 ' + dayCount + '　未分類 ' + unclassified.length + '　單場 ' + details.size +
       '　推送 ' + notification.messages + '（已接上 ' + notification.connections + ' 條）';
     warning.textContent = omitted ? '有 ' + omitted + ' 筆資料超過容量，已省略全文。' : '';
   }
@@ -94,7 +95,13 @@
   const recordObject = value => value && typeof value === 'object' && !Array.isArray(value);
   const keys = value => recordObject(value) ? Object.keys(value).slice(0, 64).map(key => key.slice(0, 128)) : undefined;
   const listType = type => ['eventListBySportTypeDay', 'eventListByDay', 'eventListBySportTypeDateAdvanced'].includes(type);
-  const sportCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9]{1,15}$/.test(value);
+  const sportCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9]*$/.test(value);
+  const isEvent = row => typeof row?.idfoevent === 'string' && row.idfoevent.trim().length > 0;
+  function eventDate(value) {
+    if (typeof value !== 'string' || !/(?:Z|[+-]\d\d:?\d\d)$/i.test(value)) return null;
+    const time = Date.parse(value);
+    return Number.isFinite(time) ? taipei.format(time) : null;
+  }
   function dateOf(value) {
     if (typeof value !== 'string') return null;
     const date = value.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3');
@@ -231,6 +238,8 @@
   }
 
   function classify(value, requested, from, http, observedAt = new Date().toISOString(), order = ++sequence) {
+    const success = http === null || http >= 200 && http < 300;
+    if (!success && http !== 404) return;
     const candidates = requested.filter(id => listType(id.type));
     const single = candidates.length === 1 ? candidates[0] : null;
     const saveEntry = (map, key, entry) => {
@@ -240,7 +249,11 @@
     };
     const source = { source: from.kind ?? from.transport,
       ...(from.kind ? { callId: from.id } : { pushId: from.id }) };
-    const isEvent = row => typeof row?.idfoevent === 'string' && row.idfoevent.length > 0;
+    function saveUnclassified(entry, reason) {
+      const diagnostic = { ...entry, reason };
+      if (save(diagnostic)) unclassified.push(diagnostic);
+      else markOmitted(from);
+    }
 
     function visit(part, meta, depth = 0) {
       if (depth > 10 || !part || typeof part !== 'object') return;
@@ -252,7 +265,9 @@
       const contentId = id ?? single ?? undefined;
       const empty = part.errorType === 'CONTENT_NOT_FOUND' && [200, 404, null].includes(http);
       const version = part.version ?? meta.version;
-      const common = { ...source, observedAt, contentId };
+      const marketGroup = Array.isArray(part.events) && (part.idfwmarketgroup || part.name) ?
+        { id: part.idfwmarketgroup, name: part.name } : meta.marketGroup;
+      const common = { ...source, observedAt, contentId, marketGroup };
       const rows = Array.isArray(part) ? part : null;
       const explicitList = meta.namedList || listType(id?.type) && (depth === 0 || meta.data) ||
         from.kind !== 'subscribe' && single && (depth === 0 || meta.data);
@@ -262,22 +277,54 @@
         saveEntry(details, eventId.id, { ...common, contentId: eventId, payload: part });
         return;
       }
-      if (list || empty && listType(contentId?.type)) {
-        const payload = empty ? part : { data: rows, version };
-        const entry = { ...common, date: date ?? null, sport: sport ?? null,
-          http: http ?? 200, status: empty ? 'empty' : 'ok', payload };
-        if (!date || !sport) {
-          const reason = !id && candidates.length > 1 ? '同批有多個清單代號，無法確認這筆屬於哪一個' :
-            '缺少可確認的日期或球種';
-          if (save(entry)) unclassified.push({ ...entry, reason });
-          else markOmitted(from);
-        } else {
-          const key = contentId ? listKey(contentId) : date + '/' + sport;
-          if (http === null || http >= 200 && http < 300 || empty) {
-            saveEntry(days, key, entry);
-            problems.delete(key);
-          }
+      if (success && list || empty && listType(contentId?.type)) {
+        const listId = listType(contentId?.type) ? listKey(contentId) : null;
+        const bucket = listId ?? (marketGroup?.id ? 'group:' + marketGroup.id : source.source + ':' + from.id);
+        const entry = { ...common, http: http ?? 200, status: empty ? 'empty' : 'ok' };
+        const dayEntry = (date, sport, payload) => ({ ...entry, date, sport, payload });
+        const saveDays = entries => {
+          if (!entries.length || order < (days.get(bucket)?.order ?? 0)) return;
+          if (!save(entries)) return markOmitted(from);
+          days.set(bucket, { order, entries });
+          if (listId) problems.delete(listId);
+        };
+        if (empty || !rows.length) {
+          const payload = empty ? part : { data: rows, version };
+          if (date && sport) saveDays([dayEntry(date, sport, payload)]);
+          else saveUnclassified({ ...entry, date: date ?? null, sport: sport ?? null, payload }, '缺少可確認的日期或球種');
+          return;
         }
+
+        const groups = new Map(), tokens = [], unresolved = [];
+        for (const row of rows) {
+          if (row?.idfoevent === '_TOKEN_') {
+            tokens.push(row);
+            continue;
+          }
+          const startDate = eventDate(row?.tsstart);
+          const code = row?.idfosporttype;
+          if (!isEvent(row) || !startDate || !sportCode(code) || code === 'ALL') {
+            unresolved.push(row);
+            continue;
+          }
+          const key = startDate + '/' + code;
+          if (!groups.has(key)) groups.set(key, { date: startDate, sport: code, rows: [] });
+          groups.get(key).rows.push(row);
+        }
+        if (tokens.length && date && sport) {
+          const key = date + '/' + sport;
+          if (!groups.has(key)) groups.set(key, { date, sport, rows: [] });
+          groups.get(key).rows.push(...tokens);
+        } else if (tokens.length) {
+          if (!groups.size) unresolved.push(...tokens);
+          for (const group of groups.values()) group.rows.push(...tokens);
+        }
+        saveDays([...groups.values()].map(group => ({
+          ...dayEntry(group.date, group.sport, { data: group.rows, version }),
+          ...(tokens.length ? { listIncomplete: true } : {})
+        })));
+        if (unresolved.length) saveUnclassified({ ...entry, date: null, sport: null,
+          payload: { data: unresolved, version } }, '部分賽事缺少可確認的日期、球種或識別碼');
         return;
       }
       if (isEvent(part)) {
@@ -291,7 +338,7 @@
         return;
       }
       for (const [key, child] of Object.entries(part)) {
-        visit(child, { id, date, sport, version, data: key === 'data' || key === 'change',
+        visit(child, { id, date, sport, version, marketGroup, data: key === 'data' || key === 'change',
           namedList: /^(eventList|events)$/i.test(key) }, depth + 1);
       }
     }
@@ -416,6 +463,7 @@
       const value = parse(text);
       if (value?.notificationType !== 'CONTENT_CHANGES' || !Array.isArray(value.data)) return;
       notification.messages++;
+      // 計數包含所有 CONTENT_CHANGES，只有清單代號的項目會保留本文。
       const updates = value.data.filter(item => listType(contentIdOf(item?.contentId)?.type));
       if (updates.length) {
         const entry = { id: pushes.length + 1, url, transport, body: null, observedAt: new Date().toISOString() };
@@ -644,7 +692,7 @@
   download.addEventListener('click', () => {
     const capture = {
       schema: 3, capturedAt, taipeiToday: taipei.format(new Date(capturedAt)), via: 'hook',
-      days: [...days.values()].map(value => value.entry),
+      days: [...days.values()].flatMap(value => value.entries),
       details: Object.fromEntries([...details].map(([key, value]) => [key, value.entry])),
       unclassified, calls, pushes, counts, notification,
       limits: { responseBytes: responseLimit, storedBytes: totalLimit, omitted },

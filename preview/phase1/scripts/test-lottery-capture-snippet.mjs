@@ -11,6 +11,7 @@ const origin = 'https://www.sportslottery.com.tw';
 const path = '/services/content/get';
 const list = { type: 'eventListBySportTypeDay', id: 'ALL/20261207/0/500/D' };
 const sample = JSON.parse(await readFile(new URL('./fixtures/capture.v4-wire.sample.json', import.meta.url), 'utf8'));
+const coupon = JSON.parse(await readFile(new URL('./fixtures/capture.v4-coupon.sample.json', import.meta.url), 'utf8'));
 const [game] = sample.payload.data;
 const iframe = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const notificationUrl = 'wss://velnt-talo-ssb-pr.sportslottery.com.tw/notification/listen/123/session/websocket';
@@ -149,7 +150,7 @@ test('貼上和下載完全離線，保留 fetch 的 this、參數、原 Promise
   assert.equal(controls.hidden, false);
 
   const headers = new Headers({ 'Content-Type': 'application/json', Authorization: 'private-header' });
-  const options = { method: 'POST', body: wire(list), headers };
+  const options = { method: 'POST', body: wire(sample.contentId), headers };
   const receiver = {};
   const tail = Symbol('額外原始參數');
   assert.equal(context.fetch.call(receiver, path, options, tail), pending);
@@ -182,11 +183,12 @@ test('貼上和下載完全離線，保留 fetch 的 this、參數、原 Promise
 
 test('記錄所有內容路徑及狀態，支援批次、巢狀代號、網址查詢與未分類', async () => {
   const another = { type: 'eventListByDay', id: '20261208/0/500/D' };
+  const onDay = date => ({ ...game, tsstart: date + 'T08:00:00+08:00' });
   const responses = [
-    [sample, { contentId: another, data: { eventList: [game] } }],
-    { data: { eventList: [game] } },
-    { data: { date: '20261209', sport: 'HKY', eventList: [game] } },
-    { data: [game] },
+    [sample, { contentId: another, data: { eventList: [onDay('2026-12-08')] } }],
+    { data: { eventList: [onDay('2026-12-10')] } },
+    { data: { date: '20261209', sport: 'HKY', eventList: [onDay('2026-12-09')] } },
+    { data: [{ idfoevent: game.idfoevent }] },
     { message: '已取消' },
     { errorType: 'CONTENT_NOT_FOUND' },
     '<html>暫時無法讀取</html>'
@@ -224,7 +226,7 @@ test('記錄所有內容路徑及狀態，支援批次、巢狀代號、網址�
     unsubscribe: { requests: 1, responses: 1 }, other: { requests: 1, responses: 1 }
   });
   assert.deepEqual(capture.days.map(({ date, sport, status, source }) => [date, sport, status, source]).sort(), [
-    ['2026-12-07', 'HKY', 'ok', 'get'], ['2026-12-08', 'ALL', 'ok', 'get'],
+    ['2026-12-07', 'HKY', 'ok', 'get'], ['2026-12-08', 'HKY', 'ok', 'get'],
     ['2026-12-09', 'HKY', 'ok', 'other'], ['2026-12-10', 'HKY', 'ok', 'subscribe'],
     ['2026-12-11', 'ALL', 'empty', 'get']
   ]);
@@ -263,9 +265,37 @@ test('Request、表單、Blob、ArrayBuffer、URLSearchParams 與原始串流本
   assert.equal(capture.calls.length, 8);
   for (const call of capture.calls.slice(0, 7)) assert.ok(call.request.keys.includes('contentId'));
   assert.equal(capture.calls.at(-1).request.type, '串流本文');
-  assert.equal(capture.days.length, 1);
-  assert.equal(capture.unclassified.length, 1);
+  assert.deepEqual(capture.days.map(({ date, sport }) => [date, sport]), [
+    ['2026-12-07', 'HKY'], ['2026-12-07', 'HKY']
+  ]);
+  assert.equal(capture.days.find(entry => !entry.contentId).callId, 8);
+  assert.equal(capture.unclassified.length, 0);
   assert.doesNotMatch(JSON.stringify(capture), /private-form-value/);
+});
+
+test('優惠券依逐場的台北日期和球種拆分，同一天不同群組的清單分開保存', async () => {
+  const second = { ...coupon, data: { ...coupon.data, idfwmarketgroup: '102.1', name: 'Main - Second',
+    events: [{ ...coupon.data.events[0], idfoevent: '701.4' }] } };
+  const responses = [reply(coupon), reply(second),
+    new Response('<html><title>Just a moment...</title></html>', { status: 403 }),
+    new Response(JSON.stringify(coupon), { status: 403 })];
+  const page = mockPage(() => Promise.resolve(responses.shift()));
+  runInNewContext(snippet, page.context);
+  for (let index = 0; index < 4; index++) {
+    await page.context.fetch(path, { method: 'POST', body: wire({ type: 'marketGroup', id: '1' }) });
+  }
+  await tick();
+  const capture = await page.capture();
+  assert.deepEqual(capture.days.map(({ date, sport, callId, source, marketGroup, payload }) =>
+    [date, sport, callId, source, marketGroup.name, payload.data.map(row => row.idfoevent)]), [
+    ['2026-12-06', 'HKY', 1, 'get', 'Main - Mixed', ['701.1']],
+    ['2026-12-07', 'HKY', 1, 'get', 'Main - Mixed', ['701.2']],
+    ['2026-12-07', 'FBL', 1, 'get', 'Main - Mixed', ['701.3']],
+    ['2026-12-06', 'HKY', 2, 'get', 'Main - Second', ['701.4']]
+  ]);
+  assert.equal(capture.unclassified.length, 0);
+  assert.equal(capture.calls[2].status, 403);
+  assert.match(capture.calls[2].body, /Just a moment/);
 });
 
 test('XHR 文字、JSON、Blob 與二進位回應，原本事件與回傳值保持可用', async () => {
@@ -368,10 +398,11 @@ test('已開啟的 SockJS WebSocket 和之後的新連線只旁聽公開清單',
   n.addEventListener('message', handler);
   n.onmessage = handler;
   n.emit(JSON.stringify(notice({ contentId: id, changeType: 'added', change: { ...game, idfoevent: '2.2' } })));
+  n.emit(JSON.stringify(notice({ contentId: { type: 'market', id: 'private-market-marker' }, changeType: 'changed' })));
   n.emit(JSON.stringify({ notificationType: 'LISTENING_STARTED', data: 'private-subscriber' }));
   await tick();
   const capture = await page.capture();
-  assert.deepEqual(capture.notification, { existing: 1, connections: 2, messages: 2 });
+  assert.deepEqual(capture.notification, { existing: 1, connections: 2, messages: 3 });
   assert.equal(original[0][0], existing);
   assert.equal(original[0][1], text);
   assert.equal(capture.calls[0].body, '{"subscribed":true}');
@@ -380,6 +411,7 @@ test('已開啟的 SockJS WebSocket 和之後的新連線只旁聽公開清單',
   assert.equal(capture.days[0].pushId, 1);
   assert.deepEqual(capture.days[0].payload, sample.payload);
   assert.equal(capture.pushes.length, 2);
+  assert.equal(JSON.parse(capture.pushes[1].body).data[0].changeType, 'added');
   assert.doesNotMatch(JSON.stringify(capture), /private-market-marker|private-subscriber/);
 });
 

@@ -10,6 +10,93 @@ const trim = value => typeof value === 'string' ? value.trim() : '';
 const numeric = value => /^[+-]?\d+(?:\.\d+)?$/.test(String(value ?? '').trim()) && Number.isFinite(Number(value)) ?
   Number(value) : null;
 const boolean = value => typeof value === 'boolean' ? value : null;
+const taipei = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' });
+const successStatus = http => Number.isInteger(http) && http >= 200 && http < 300;
+const isEvent = row => Boolean(trim(row?.idfoevent));
+const isHtml = call => /^text\/html\b/i.test(call?.responseType ?? '');
+
+function eventDate(value) {
+  if (typeof value !== 'string' || !/(?:Z|[+-]\d\d:?\d\d)$/i.test(value)) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? taipei.format(time) : null;
+}
+
+function listRows(payload) {
+  const data = payload?.data;
+  return Array.isArray(data) ? data : Array.isArray(data?.events) ? data.events : null;
+}
+
+function marketGroupOf(payload) {
+  const { data } = payload ?? {};
+  if (Array.isArray(data?.events) && (trim(data.idfwmarketgroup) || trim(data.name))) {
+    return { id: data.idfwmarketgroup, name: data.name };
+  }
+}
+
+function getPayload(call) {
+  if (call?.kind !== 'get' || !successStatus(call.status) || call.truncated ||
+      isHtml(call) || typeof call.body !== 'string') return;
+  try { return JSON.parse(call.body); } catch {}
+}
+
+function recoverList(entry, call, body) {
+  const http = call?.status ?? entry.http;
+  if (!successStatus(http) || entry.status === 'blocked' || entry.payload?.errorType ||
+      isHtml(call)) return { days: [], partial: true };
+  const payload = listRows(entry.payload)?.some(isEvent) ? entry.payload : body;
+  const rows = listRows(payload);
+  if (!rows?.some(isEvent) || payload.errorType) return { days: [], partial: true };
+
+  const groups = new Map(), tokens = [];
+  let partial = false;
+  for (const row of rows) {
+    if (row?.idfoevent === '_TOKEN_') {
+      tokens.push(row);
+      continue;
+    }
+    const date = eventDate(row?.tsstart);
+    const sport = row?.idfosporttype;
+    if (!isEvent(row) || !date || !sportCode(sport)) {
+      partial = true;
+      continue;
+    }
+    const key = date + '/' + sport;
+    if (!groups.has(key)) groups.set(key, { date, sport, rows: [] });
+    groups.get(key).rows.push(row);
+  }
+  const marketGroup = entry.marketGroup ?? marketGroupOf(payload) ?? marketGroupOf(body);
+  const days = [...groups.values()].map(({ date, sport, rows }) => ({
+    ...entry, date, sport, http, marketGroup, source: entry.source ?? call?.kind,
+    observedAt: entry.observedAt ?? call?.respondedAt, payload: { data: [...rows, ...tokens], version: payload.version }
+  }));
+  return { days, partial: partial || !days.length };
+}
+
+function recoverLists(days, calls, unclassified, issues) {
+  const callsById = new Map(calls.filter(call => Number.isInteger(call?.id)).map(call => [call.id, call]));
+  const seen = new Set(days.filter(entry => successStatus(entry?.http) && entry.status !== 'blocked' &&
+    !entry.payload?.errorType && listRows(entry.payload)).map(entry => entry.callId));
+  const recovered = [], unresolved = [];
+  for (const entry of unclassified) {
+    const call = callsById.get(entry.callId);
+    const result = recoverList(entry, call, getPayload(call));
+    recovered.push(...result.days);
+    if (result.days.length && call) seen.add(call.id);
+    if (result.partial) unresolved.push(entry.reason);
+  }
+  if (unresolved.length) {
+    issues.add(unresolved.length + ' 筆未分類清單保留於擷取檔（' + [...new Set(unresolved)].join('、') + '）');
+  }
+  for (const call of callsById.values()) {
+    if (seen.has(call.id)) continue;
+    const body = getPayload(call);
+    if (!listRows(body)?.some(isEvent)) continue;
+    const result = recoverList({ callId: call.id }, call, body);
+    recovered.push(...result.days);
+    if (result.partial) issues.add('讀取 #' + call.id + ' 有賽事缺少日期、球種或識別碼');
+  }
+  return recovered;
+}
 
 export function validDate(date) {
   return typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) && Number.isFinite(Date.parse(date)) &&
@@ -28,6 +115,9 @@ export function captureTime(value, maxAgeMinutes, now) {
 
 const eventKey = row => JSON.stringify([row.idfosporttype, row.idfoevent]);
 const marketKey = row => trim(row.idfomarket) || JSON.stringify([row.externalreference, row.name]);
+function provenanceOf({ source, callId, pushId, marketGroup }) {
+  return source === undefined ? undefined : { source, callId, pushId, marketGroup };
+}
 
 export function readBrowserCapture(input, maxAgeMinutes, now) {
   const { schema, via, stopped, days, details, taipeiToday } = input;
@@ -40,15 +130,13 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
   const sports = new Set(knownSports);
   const truncated = [];
   const issues = new Set(stopped ? [stopped] : []);
+  let recovered = [];
   if (schema === 3) {
     const { calls, unclassified } = input;
     if (!Array.isArray(calls) || !Array.isArray(unclassified) ||
         unclassified.some(entry => !object(entry) || !trim(entry.reason)))
       throw new Error('瀏覽器擷取檔第 3 版診斷欄位無效');
-    if (unclassified.length) {
-      const reasons = [...new Set(unclassified.map(entry => entry.reason))];
-      issues.add(unclassified.length + ' 筆未分類清單保留於擷取檔（' + reasons.join('、') + '）');
-    }
+    recovered = recoverLists(days, calls, unclassified, issues);
     if (input.limits?.omitted > 0) issues.add('部分擷取資料已超過容量上限');
   }
   function responseTime(entry) {
@@ -58,7 +146,7 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
     return stamp;
   }
 
-  for (const entry of days) {
+  for (const [index, entry] of [...days, ...recovered].entries()) {
     if (!object(entry) || !validDate(entry.date) || entry.sport !== 'ALL' && !sportCode(entry.sport))
       throw new Error('capture 每日清單的日期或球種無效');
     const { date, sport, payload, http } = entry;
@@ -67,17 +155,23 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
       available.add(label);
       continue;
     }
-    const success = schema === 3 ? Number.isInteger(http) && http >= 200 && http < 300 : http === 200;
-    if (entry.status === 'blocked' || !success || payload?.errorType || !Array.isArray(payload?.data)) {
+    const success = schema === 3 ? successStatus(http) : http === 200;
+    const rows = schema === 3 ? listRows(payload) : payload?.data;
+    if (entry.status === 'blocked' || !success || payload?.errorType || !Array.isArray(rows)) {
       issues.add(label + ' 清單未取得' + (Number.isInteger(http) ? '（HTTP ' + http + '）' : ''));
       continue;
     }
     const observedAt = responseTime(entry);
-    if (payload.data.some(row => row?.idfoevent === '_TOKEN_')) truncated.push(entry);
-    else available.add(label);
-    for (const row of payload.data) {
+    const classified = index < days.length;
+    const priority = (sport === 'ALL' ? 0 : 2) + (classified ? 1 : 0);
+    const provenance = provenanceOf({ ...entry, marketGroup: entry.marketGroup ?? marketGroupOf(payload) });
+    if (rows.some(row => row?.idfoevent === '_TOKEN_')) truncated.push(entry);
+    else if (classified && !entry.listIncomplete && !provenance?.marketGroup) available.add(label);
+    for (const row of rows) {
       if (row?.idfoevent === '_TOKEN_') continue;
-      if (!sportCode(row?.idfosporttype) || !trim(row?.idfoevent) || sport !== 'ALL' && sport !== row.idfosporttype) {
+      const startDate = schema === 3 ? eventDate(row?.tsstart) : null;
+      if (!sportCode(row?.idfosporttype) || !isEvent(row) ||
+          !startDate && sport !== 'ALL' && sport !== row.idfosporttype) {
         issues.add(label + ' 有賽事的球種或識別碼不符');
         continue;
       }
@@ -85,8 +179,9 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
       const key = eventKey(row);
       const previous = observed.get(key);
       if (previous && (previous.observedAt > observedAt ||
-          previous.observedAt === observedAt && previous.specific && sport === 'ALL')) continue;
-      observed.set(key, { row, date, observedAt, specific: sport !== 'ALL' });
+          previous.observedAt === observedAt && previous.priority > priority)) continue;
+      const gameDate = startDate ?? (Number.isFinite(Date.parse(row.tsstart)) ? day(row.tsstart) : date);
+      observed.set(key, { row, date: gameDate, observedAt, priority, provenance });
     }
   }
   for (const { date, sport } of truncated) {
@@ -117,11 +212,12 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
     const merged = prior?.observedAt === observedAt
       ? [...new Map([...priorMarkets, ...markets].map(market => [marketKey(market), market])).values()]
       : markets;
-    observed.set(key, { row: { ...prior?.row, ...detail, markets: merged }, date: day(detail.tsstart), observedAt });
+    const date = (schema === 3 ? eventDate(detail.tsstart) : null) ?? day(detail.tsstart);
+    observed.set(key, { row: { ...prior?.row, ...detail, markets: merged }, date, observedAt,
+      provenance: provenanceOf(entry) ?? prior?.provenance });
   }
-  const games = [...observed.values()].map(({ row, date, observedAt }) => ({
-    ...row, observedAt,
-    date: Number.isFinite(Date.parse(row.tsstart)) ? day(row.tsstart) : date,
+  const games = [...observed.values()].map(({ row, date, observedAt, provenance }) => ({
+    ...row, ...provenance, observedAt, date,
     markets: Array.isArray(row.markets) ? row.markets.filter(object) : []
   }));
   return { date: taipeiToday, capturedAt, games, via, incomplete: [...issues].join('；') || null };

@@ -240,8 +240,9 @@ async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile
   }
   for (const event of games) {
     const sport = event.idfosporttype;
-    const report = sports[sport] ??= {captured:0,writtenTo:{},matched:[],unmatched:[],rawOnlyCount:0};
+    const report = sports[sport] ??= {captured:0,byDate:{},writtenTo:{},matched:[],unmatched:[],rawOnlyCount:0};
     report.captured++;
+    report.byDate[event.date] = (report.byDate[event.date] ?? 0) + 1;
     const capturedAt = event.observedAt;
     const nba = sport === 'BKB' && event.tournamentname?.trim() === '美國職籃' && event.idfoeventtype === 'MATCH';
     const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event) ??

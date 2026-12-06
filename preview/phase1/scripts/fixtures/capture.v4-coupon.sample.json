@@ -1,0 +1,35 @@
+{
+  "data": {
+    "name": "Main - Mixed",
+    "idfwmarketgroup": "101.1",
+    "idfwmarketgrouptype": "MATCHESCOUPON",
+    "events": [
+      {
+        "idfoevent": "701.1",
+        "idfosporttype": "HKY",
+        "tsstart": "2026-12-06T15:50:00Z",
+        "participantname_away": "測試冰球客隊",
+        "participantname_home": "測試冰球主隊",
+        "markets": [
+          { "idfomarket": "800.1", "name": "不讓分", "ismainline": true }
+        ]
+      },
+      {
+        "idfoevent": "701.2",
+        "idfosporttype": "HKY",
+        "tsstart": "2026-12-07T00:20:00+08:00",
+        "markets": []
+      },
+      {
+        "idfoevent": "701.3",
+        "idfosporttype": "FBL",
+        "tsstart": "2026-12-06T16:05:00Z",
+        "markets": [
+          { "idfomarket": "800.3", "name": "不讓分", "ismainline": true }
+        ]
+      }
+    ],
+    "isBalancedMarkets": true
+  },
+  "version": 1
+}

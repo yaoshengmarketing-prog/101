@@ -10,6 +10,7 @@ import { readBrowserCapture } from './lottery-capture-import.mjs';
 
 const sample = JSON.parse(await readFile(new URL('./fixtures/capture.sample.json', import.meta.url), 'utf8'));
 const v4Wire = JSON.parse(await readFile(new URL('./fixtures/capture.v4-wire.sample.json', import.meta.url), 'utf8'));
+const coupon = JSON.parse(await readFile(new URL('./fixtures/capture.v4-coupon.sample.json', import.meta.url), 'utf8'));
 const browserReal = JSON.parse(await readFile(new URL('./fixtures/capture.real-20261206.json', import.meta.url), 'utf8'));
 const detail = JSON.parse(await readFile(new URL('./fixtures/nfl-event-3511787-806.json', import.meta.url), 'utf8'));
 const capturedAt = new Date(sample.capturedAt).toISOString();
@@ -115,6 +116,13 @@ test('_TOKEN_ 各球種回退齊全時可完整匯入', async t => {
   const result = await importer(t,await setup(t))(input);
   assert.equal(result.incomplete,null);
   assert.equal(result.sports.VBL.captured,1);
+
+  // 同一頁 ALL 清單拆出的列仍屬於同一份未收齊的回應。
+  const split = input.days.slice(-10).map(entry => ({ ...entry, listIncomplete: true }));
+  const v4 = { ...input, schema: 3, days: [
+    { ...all, payload: { data: [{ idfoevent: '_TOKEN_' }] } }, ...split
+  ], calls: [], unclassified: [] };
+  assert.match(readBrowserCapture(v4, 30, sampleNow).incomplete, /ALL 清單含 _TOKEN_/);
 });
 
 test('預設拒絕超過 30 分鐘的擷取，允許調整上限，重複與亂序匯入保持觀測時間', async t => {
@@ -204,6 +212,71 @@ test('新版匯入訂閱與推送清單，診斷和未分類資料保留在原�
   const diagnostics = await run({ ...input, days: [] });
   assert.deepEqual(diagnostics.files, []);
   assert.match(diagnostics.incomplete, /1 筆未分類清單/);
+});
+
+test('舊 v4 優惠券可從攤平、原始本文或巢狀清單補分類，按台北日期匯入', async t => {
+  const options = await setup(t);
+  const observedAt = new Date(Date.parse(capturedAt) + 5_000).toISOString();
+  const call = { id: 2, kind: 'get', method: 'POST', status: 200, respondedAt: observedAt,
+    body: JSON.stringify(coupon) };
+  const blocked = [
+    { ...call, id: 3, status: 403, responseType: 'text/html', body: '<html><title>Just a moment...</title></html>' },
+    { ...call, id: 4, status: 403 },
+    { ...call, id: 5, body: '<html>驗證頁</html>' }
+  ];
+  const flat = { callId: 2, reason: '缺少可確認的日期或球種', http: 200, source: 'get', observedAt,
+    payload: { data: coupon.data.events, version: coupon.version } };
+  const capture = {
+    schema: 3, capturedAt, taipeiToday: sample.taipeiToday, via: 'hook', stopped: null, details: {},
+    days: [], unclassified: [flat], calls: [call, ...blocked]
+  };
+  const run = importer(t, options);
+  for (const input of [capture, { ...capture, unclassified: [] }, { ...capture, calls: blocked },
+    { ...capture, calls: blocked, unclassified: [{ ...flat, payload: coupon }] },
+    { ...capture, calls: blocked, unclassified: [], days: [{ ...flat, date: '2026-12-07', sport: 'HKY', payload: coupon }] }]) {
+    const result = await run(input);
+    assert.equal(result.incomplete, null);
+    assert.deepEqual(result.sports.HKY.byDate, { '2026-12-06': 1, '2026-12-07': 1 });
+    assert.deepEqual(result.sports.FBL.byDate, { '2026-12-07': 1 });
+  }
+  const normalized = readBrowserCapture(capture, 30, sampleNow);
+  assert.deepEqual(normalized.games.map(({ idfoevent, date, source, callId, marketGroup }) =>
+    [idfoevent, date, source, callId, marketGroup.name]), [
+    ['701.1', '2026-12-06', 'get', 2, 'Main - Mixed'],
+    ['701.2', '2026-12-07', 'get', 2, 'Main - Mixed'],
+    ['701.3', '2026-12-07', 'get', 2, 'Main - Mixed']
+  ]);
+  const htmlCapture = { ...capture, calls: blocked, unclassified: [{ ...flat, callId: 3 }] };
+  const result = await run(htmlCapture);
+  assert.deepEqual(result.files, []);
+  assert.match(result.incomplete, /1 筆未分類清單/);
+});
+
+test('重複賽事以觀測時間去重，同時優先已分類清單，匯入不重播推送增量', async t => {
+  const options = await setup(t);
+  const event = coupon.data.events[2];
+  const observedAt = new Date(Date.parse(capturedAt) + 3_000).toISOString();
+  const newer = new Date(Date.parse(observedAt) + 1_000).toISOString();
+  const pushEvent = { ...event, markets: [{ idfomarket: '999.1', name: '大小' }] };
+  const contentId = { type: 'eventListBySportTypeDay', id: 'FBL/20261207/0/20/D' };
+  const flat = { reason: '缺少可確認的日期或球種', http: 200, source: 'get', callId: 1, observedAt,
+    payload: { data: [event] } };
+  const capture = {
+    schema: 3, capturedAt, taipeiToday: sample.taipeiToday, via: 'hook', stopped: null,
+    calls: [], details: {}, unclassified: [flat],
+    days: [{ date: '2026-12-07', sport: 'FBL', http: 200, source: 'websocket', pushId: 1, observedAt,
+      contentId, payload: { data: [pushEvent] } }],
+    pushes: [{ id: 2, observedAt: newer, transport: 'websocket', body: JSON.stringify({
+      notificationType: 'CONTENT_CHANGES',
+      data: [{ contentId, changeType: 'added', change: { ...event, idfoevent: '701.4' } }]
+    }) }]
+  };
+  const read = input => readBrowserCapture(input, 30, sampleNow).games.map(({ idfoevent, source, pushId, markets }) =>
+    [idfoevent, source, pushId, markets.map(market => market.idfomarket)]);
+  assert.deepEqual(read(capture), [['701.3', 'websocket', 1, ['999.1']]]);
+  assert.deepEqual(read({ ...capture, unclassified: [{ ...flat, observedAt: newer }] }),
+    [['701.3', 'get', undefined, ['800.3']]]);
+  assert.deepEqual((await importer(t, options)(capture)).sports.FBL.byDate, { '2026-12-07': 1 });
 });
 
 test('旁聽的單場可以獨立匯入，較舊詳情與開賽後報價不會覆寫賽前配對', async t => {
