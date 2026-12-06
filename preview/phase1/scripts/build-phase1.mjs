@@ -18,7 +18,8 @@ import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 import { verifyNflHistory } from './nfl-odds.mjs';
-import { nflMarketForm, nflMarketWeek, nflMarketWeekUrl } from './nfl-market-form.mjs';
+import { nflMarketForm, nflMarketWeek, nflMarketWeekUrl, nflTouchdownCandidates, nflTouchdownForm,
+  nflTouchdownSummary, updateNflTouchdowns, verifyNflTouchdownCache } from './nfl-market-form.mjs';
 import { collectHockey, verifyHockey } from './hockey-collector.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
@@ -208,7 +209,7 @@ function recoverPregame(game, saved) {
     (row.teams === gamesKey(game) && (day(row.start) === day(game.start) || Math.abs(Date.parse(row.start) - start) < 12*3600000)))?.pregame;
 }
 
-async function collectNfl(league, date, now, request, saved, previous, dailyGames, oddsData) {
+async function collectNfl(league, date, now, request, saved, previous, dailyGames, oddsData, dataDir) {
   const tomorrow = shift(date,1);
   const sources = (item,url,parse) => request('nfl.' + item,'ESPN',url,json,parse);
   const second = (item,url,parse) => request('nfl.' + item,'365scores',url,json,parse);
@@ -241,7 +242,29 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
       return marketWeeks.get(key);
     })).then(rows => rows.flat());
   };
-  const international = await collectNflInternational(target.filter(canUpdate),request,oddsData.missing);
+  const upcoming = target.filter(canUpdate);
+  const histories = new Map(upcoming.map(game => [game.id,marketHistory(game)]));
+  const touchdownHistory = Promise.all(upcoming.map(async game =>
+    nflTouchdownCandidates(await histories.get(game.id),game))).then(async rows => {
+    const candidates = rows.flat();
+    if (!candidates.length) return null;
+    const file = join(dataDir,'nfl-touchdowns.json');
+    const prior = await read(file).then(cache => {
+      if (cache !== null) verifyNflTouchdownCache(cache);
+      return cache;
+    }).catch(error => {
+      console.warn('NFL 達陣快取讀取失敗：' + error.message);
+      return null;
+    });
+    const cache = await updateNflTouchdowns(prior,candidates,async game => (await request(
+      'nfl.touchdowns.' + game.espnId,'ESPN',espnSite + '/football/nfl/summary?event=' + game.espnId,
+      json,payload => nflTouchdownSummary(payload,game),undefined,1)).data);
+    if (Object.keys(cache).length) await writeChanged(file,cache,prior).catch(error => {
+      console.warn('NFL 達陣快取保存失敗：' + error.message);
+    });
+    return cache;
+  });
+  const international = await collectNflInternational(upcoming,request,oddsData.missing);
   let backupInjuries;
   const fetchBackup = () => backupInjuries ??= request('nfl.injuries','CBS Sports','https://www.cbssports.com/nfl/injuries/',
     identity,html => cbsInjuries(html,'nfl'));
@@ -266,7 +289,7 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
         pointsFor:played && row.pointsFor != null ? (row.pointsFor / played).toFixed(1) : null,
         pointsAgainst:played && row.pointsAgainst != null ? (row.pointsAgainst / played).toFixed(1) : null };
     });
-    const history = canUpdate(game) ? await marketHistory(game) : [];
+    const history = await histories.get(game.id) ?? [];
     const sides = canUpdate(game) ? await Promise.all(teams.map(async (team,i) => {
       const prior = old?.sides?.[i];
       const [schedule, backup] = await Promise.all([
@@ -277,10 +300,12 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
       const injuries = summary?.injuries[i] ?? backup?.data?.[team.key];
       const recent = summary?.recent[i]?.map(row => ({ ...row, overtime:schedule.data?.find(event => event.id === row.id)?.overtime ?? row.overtime }));
       const marketRows = nflMarketForm(history,team.key,game.start);
+      const touchdowns = nflTouchdownForm(history,team.key,game.start,await touchdownHistory);
       return { record:currentRecords[i] ?? prior?.record ?? null,
         injuries:injuries ? {value:injuries} : prior?.injuries ?? null,
         recent:recent ?? prior?.recent ?? null, rest:nflRest(game.start,schedule.data) ?? prior?.rest ?? null,
-        markets:marketRows.length >= (prior?.markets?.length ?? 0) ? marketRows : prior.markets };
+        markets:marketRows.length >= (prior?.markets?.length ?? 0) ? marketRows : prior.markets,
+        touchdowns:touchdowns.length >= (prior?.touchdowns?.length ?? 0) ? touchdowns : prior.touchdowns };
     })) : null;
     const pregame = freezePregame(game,old,{lineup:null,sides},!canUpdate(game));
     const priorGame = [dailyGames,previous?.games].flatMap(rows => rows ?? []).find(row => row.id === game.id &&
@@ -752,7 +777,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const [sports, lottery, inventories] = await Promise.all([
     Promise.all(leagues.map(league => league.id === 'nfl' ?
       collectNfl(league,date,stamp,request,saved.nfl ?? [],prior?.leagues.find(row => row.id === 'nfl'),
-        priorDaily?.leagues.find(row => row.id === 'nfl')?.games,oddsData) :
+        priorDaily?.leagues.find(row => row.id === 'nfl')?.games,oddsData,dataDir) :
       collectLeague(league,date,stamp,request,saved[league.id] ?? [],
       previewLeagues.get(league.id) ?? prior?.leagues.find(row => row.id === league.id),footballLines,
       previousDay?.leagues.find(row => row.id === league.id)?.games,
@@ -901,7 +926,7 @@ async function readBytes(file) {
 
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
-  const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','sources-report.json'];
+  const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json'];
   for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
@@ -936,6 +961,8 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
 export async function verify(dataDir = directory) {
   const hockey = await read(join(dataDir,'hockey.json'));
   if (hockey) verifyHockey(hockey);
+  const nflTouchdowns = await read(join(dataDir,'nfl-touchdowns.json'));
+  if (nflTouchdowns !== null) verifyNflTouchdownCache(nflTouchdowns);
   const today = await read(join(dataDir,'today.json'));
   const report = await read(join(dataDir,'sources-report.json'));
   validate(today,report,false);
