@@ -717,8 +717,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   } else if (process.argv.includes('--commit-plan')) {
     console.log(await commitPlan({dataDir,baselineDir:process.env.PHASE1_BASELINE_DIR}));
   } else {
-    // 公開發佈先發前，須依各來源的再發布權限分別開啟。
-    const nbaLineupSources = new Set((process.env.PHASE1_NBA_LINEUP_SOURCES ?? '').split(',').map(source => source.trim()));
+    // NBA 先發預設只開 ESPN（站上比分、傷兵本來就用同一個公開來源，開賽前 90 分鐘內才查）。
+    // NBA 官方先發資料的再發布條款未確認，維持關閉；需要時用 PHASE1_NBA_LINEUP_SOURCES 指定（空字串為全關）。
+    const nbaLineupSources = new Set((process.env.PHASE1_NBA_LINEUP_SOURCES ?? 'espn').split(',').map(source => source.trim()));
     const { today,report,changed } = await build({dataDir,nbaLineupSources});
     console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
   }
