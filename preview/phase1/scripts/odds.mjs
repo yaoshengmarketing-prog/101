@@ -1,6 +1,6 @@
 import catalog from '../data/team-names.json' with { type:'json' };
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
-import { shift, footballKey, isKnownNbaTeam } from './sports.mjs';
+import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
 import { PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 
 const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
@@ -51,35 +51,82 @@ export function espnMarket(odds) {
     ['spreadPrice',spreadPrice],['totalPrice',totalPrice]]));
 }
 
-export function pinnacleMarkets(matchups, markets) {
-  const grouped = Map.groupBy(markets.filter(row => row?.period === 0 && row.isAlternate === false &&
-    ['moneyline','spread','total'].includes(row.type)),row => row.matchupId);
+function pinnacleMarket(odds, market) {
+  if (!Array.isArray(market.prices)) return;
+  const type = market.type === 'team_total' ? 'total' : market.type;
+  const prices = clean(market.prices.filter(price => price &&
+    (type === 'total' ? ['over','under'] : ['home','away','draw']).includes(price.designation))
+    .map(price => [price.designation,americanPrice(price.price)]));
+  if (type === 'moneyline') {
+    if (present(prices)) odds.moneyline = prices;
+  } else {
+    const points = number(market.prices.find(price => price?.designation === (type === 'spread' ? 'home' : 'over'))?.points);
+    if (points === undefined) return;
+    odds[type] = points;
+    if (present(prices)) odds[type + 'Price'] = prices;
+  }
+}
+
+export function pinnacleMarkets(matchups, markets, nfl = false) {
+  const periods = nfl ? [0,1,3] : [0];
+  const types = nfl ? ['moneyline','spread','total','team_total'] : ['moneyline','spread','total'];
+  const grouped = Map.groupBy(markets.filter(row => row && periods.includes(row.period) && row.isAlternate === false &&
+    types.includes(row.type) && (!nfl || !row.status || row.status === 'open')),row => row.matchupId);
   return matchups.filter(row => row?.type === 'matchup' && row.parentId == null && row.units === 'Regular' &&
+    (!nfl || row.league?.id === 889 && row.isLive !== true) &&
     Number.isFinite(Date.parse(row.startTime)) && Array.isArray(row.participants)).flatMap(row => {
     const name = side => row.participants.find(p => p?.alignment === side)?.name;
     const home = name('home'), away = name('away');
     if (typeof home !== 'string' || typeof away !== 'string') return [];
     const odds = {};
     const marketStatus = {};
+    const half = {}, first = {}, teamTotals = { away:{}, home:{} };
     for (const market of grouped.get(row.id) ?? []) {
-      if (market.status === 'open') marketStatus[market.type] = 'available';
-      else if (['suspended','closed'].includes(market.status)) marketStatus[market.type] = 'suspended';
-      if (!Array.isArray(market.prices)) continue;
-      const prices = clean(market.prices.filter(price => price &&
-        (market.type === 'total' ? ['over','under'] : ['home','away','draw']).includes(price.designation))
-        .map(price => [price.designation,americanPrice(price.price)]));
-      if (market.type === 'moneyline') {
-        if (present(prices)) odds.moneyline = prices;
-      } else {
-        const points = number(market.prices.find(price => price?.designation === (market.type === 'spread' ? 'home' : 'over'))?.points);
-        if (points === undefined) continue;
-        odds[market.type] = points;
-        if (present(prices)) odds[market.type + 'Price'] = prices;
+      if (!nfl) {
+        if (market.status === 'open') marketStatus[market.type] = 'available';
+        else if (['suspended','closed'].includes(market.status)) marketStatus[market.type] = 'suspended';
       }
+      if (market.type === 'team_total') {
+        if (market.period === 0 && ['away','home'].includes(market.side)) pinnacleMarket(teamTotals[market.side],market);
+      } else pinnacleMarket(market.period === 1 ? half : market.period === 3 ? first : odds,market);
     }
-    return [{ home,away,start:row.startTime,odds:present(odds),marketStatus }];
+    if (nfl) {
+      const other = clean([['half',present(half)],['first',present(first)],
+        ['awayTotal',present(teamTotals.away)],['homeTotal',present(teamTotals.home)]]);
+      if (present(other)) odds.markets = other;
+    }
+    return [{ home,away,start:row.startTime,odds:present(odds),...(nfl ? {} : {marketStatus}) }];
   });
 }
+
+export function nflTaiwanOdds(rows, game) {
+  const matches = rows.filter(row => day(row.start) === day(game.start) &&
+    row.away?.trim() === game.away.name && row.home?.trim() === game.home.name);
+  if (matches.length !== 1 || !matches[0].taiwan) return undefined;
+  const { code, open, close, markets } = matches[0].taiwan;
+  return { ...close, code, open, markets:markets?.filter(row => ['60','66','68','235','236','227','228'].includes(String(row.code))) ?? [] };
+}
+
+export async function collectNflInternational(games, request, missing) {
+  if (!games.length) return new Map();
+  const load = root => Promise.all(['matchups','markets/straight'].map(path =>
+    request('nfl.odds.' + path.split('/')[0],'Pinnacle',root + '/' + path,JSON.parse,array,undefined,1)));
+  let [matchups, markets] = await load(pinnacle + '889');
+  if (matchups.data === null || markets.data === null) {
+    [matchups, markets] = await load(new URL('../sports/15',pinnacle).href);
+  }
+  if (matchups.data === null || markets.data === null) return null;
+  const rows = pinnacleMarkets(matchups.data,markets.data,true);
+  for (const row of rows) for (const name of [row.away,row.home]) {
+    if (!teamKeys(name,'nfl','international').length) missing.add('nfl 國際 ' + name);
+  }
+  return new Map(games.flatMap(game => {
+    const odds = matchOdds(game,rows,'nfl','international')?.row.odds;
+    return odds ? [[game.id,{ ...odds, source:'pinnacle' }]] : [];
+  }));
+}
+
+export const nflInternationalHistory = season => 'nfl-pinnacle-' + season + '.json';
 
 export function parseTaiwanList(html) {
   if (!html.includes('data-event-details') && !html.includes('接下來的賽事')) throw new Error('找不到賽事清單');
@@ -163,7 +210,7 @@ export function parseOfficialFootball(payload) {
 const englishAliases = new Map(Object.entries(aliases.english).map(([key,value]) => [footballKey(key),footballKey(value)]));
 const english = name => englishAliases.get(footballKey(name)) ?? footballKey(name);
 function teamKeys(name, league, kind) {
-  const rows = Object.entries(league === 'nba' ? catalog.nba : footballTeams);
+  const rows = Object.entries(league === 'nba' || league === 'nfl' ? catalog[league] : footballTeams);
   if (kind === 'taiwan') {
     const keys = rows.filter(([,row]) => league === 'nba' ? name.endsWith(row.taiwan) :
       [row.taiwan,row.hongKong].includes(name)).map(([key]) => key);
@@ -176,7 +223,7 @@ function teamKeys(name, league, kind) {
 export const taiwanTeamsMapped = row => ['away','home'].every(side => teamKeys(row[side],row.league,'taiwan').length === 1);
 
 export function matchOdds(game, rows, league, kind) {
-  const nba = league === 'nba';
+  const keyByCode = league === 'nba' || league === 'nfl';
   const matches = [];
   for (const row of rows) {
     const difference = Math.abs(Date.parse(game.start) - Date.parse(row.start));
@@ -184,9 +231,9 @@ export function matchOdds(game, rows, league, kind) {
     const keys = [teamKeys(row.away,league,kind),teamKeys(row.home,league,kind)];
     const isTeam = (side,index) => {
       const team = game[side];
-      return keys[index].length === 1 && keys[index][0] === String(nba ? team.key : team.id) ||
-        kind === 'international' && (!keys[index].length || !team.id && !nba) &&
-        [team.sourceName,nba ? catalog.nba[team.key]?.english : team.key].some(value =>
+      return keys[index].length === 1 && keys[index][0] === String(keyByCode ? team.key : team.id) ||
+        kind === 'international' && (!keys[index].length || !team.id && !keyByCode) &&
+        [team.sourceName,keyByCode ? catalog[league][team.key]?.english : team.key].some(value =>
           value && english(value) === english(index ? row.home : row.away));
     };
     if (isTeam('away',0) && isTeam('home',1)) matches.push({ row, reversed:false,difference });
@@ -307,7 +354,8 @@ export const finalScore = score => Array.isArray(score) && score.length === 2 &&
 export function excludedGame(row, excluded, fixtures) {
   if (excluded?.has(row.id)) return true;
   return !!fixtures?.length && !!findOddsHistory(fixtures,{
-    id:row.id, start:row.start, away:{key:row.awayId ?? row.away}, home:{key:row.homeId ?? row.home},
+    id:row.id, start:row.start,
+    away:{key:row.awayId ?? row.away?.key ?? row.away}, home:{key:row.homeId ?? row.home?.key ?? row.home},
   });
 }
 

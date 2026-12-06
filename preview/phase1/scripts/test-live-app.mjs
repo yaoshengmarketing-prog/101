@@ -4,7 +4,8 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const asset = file => readFile(new URL('../assets/' + file,import.meta.url),'utf8');
-const [liveCode,detailCode,appCode] = await Promise.all([asset('live.js'),asset('detail.js'),asset('app.js')]);
+const [liveCode,detailCode,formatCode,appCode] =
+  await Promise.all(['live.js','detail.js','format.js','app.js'].map(asset));
 const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/' + name,import.meta.url),'utf8'));
 const teamNames = JSON.parse(await readFile(new URL('../data/team-names.json',import.meta.url),'utf8'));
 const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201';
@@ -44,6 +45,7 @@ function page(storage = new Map(), proxy = '') {
   });
   vm.runInContext(liveCode,context);
   vm.runInContext(detailCode,context);
+  vm.runInContext(formatCode,context);
   // 保留應用程式的實作，替換首頁啟動流程，讓測試控制資料與時鐘。
   const bootstrap = appCode.lastIndexOf('\n  applyTheme();');
   assert.ok(bootstrap > 0);
@@ -94,14 +96,17 @@ test('預覽頁 Worker 網址留空時，舊格式足球資料只查 ESPN，超�
   assert.deepEqual(requests,[url,url]);
 });
 
-test('已設定 Worker 時，足球先顯示 Flashscore、上游失敗用 ESPN，NBA 仍只用原比分板', async () => {
+test('已設定 Worker 時，足球先顯示 Flashscore、失敗回 ESPN，NBA 與 NFL 繼續用 ESPN', async () => {
   const proxy = 'https://worker.example.test';
   const app = page(new Map(),proxy);
   const nbaUrl = url.replace('soccer/eng.1','basketball/nba');
   const nba = { ...game,id:'23456',espnId:'23456',provenance:{url:nbaUrl} };
+  const nflUrl = url.replace('soccer/eng.1','football/nfl');
+  const nfl = { ...game,id:'34567',espnId:'34567',sport:'nfl',provenance:{url:nflUrl} };
+  const nflLeague = {id:'nfl',name:'美式足球',sport:'nfl',games:[nfl]};
   const football = { ...game,away:{...game.away,key:'liverpool'},home:{...game.home,key:'chelsea'} };
   const data = snapshot('2026-12-01',[football]);
-  data.leagues.push({id:'nba',name:'NBA',sport:'nba',games:[nba]});
+  data.leagues.push({id:'nba',name:'NBA',sport:'nba',games:[nba]},nflLeague);
   app.setData(data);
   const kickoff = Date.parse(game.start) / 1000;
   let workerDown = false;
@@ -109,6 +114,14 @@ test('已設定 Worker 時，足球先顯示 Flashscore、上游失敗用 ESPN�
   app.request(address => {
     requests.push(address);
     if (address === nbaUrl) return {events:[{...response([88,91]).events[0],id:nba.id}]};
+    if (address === nflUrl) {
+      const [event] = response([workerDown ? 23 : 20,17]).events;
+      const [competition] = event.competitions;
+      competition.status = {type:{name:'STATUS_IN_PROGRESS',state:'in'},period:workerDown ? 4 : 3,displayClock:'1:52'};
+      const lines = [[7,10,3,...(workerDown ? [3] : [])],[7,7,3,...(workerDown ? [0] : [])]];
+      competition.competitors.forEach((team,i) => { team.linescores = lines[i].map(value => ({value})); });
+      return {events:[{...event,id:nfl.id,season:{type:2}}]};
+    }
     if (address === url) return response([0,workerDown ? 2 : 0]);
     if (address === proxy + '/football/list/0') {
       return `SA÷1¬~ZA÷League¬ZL÷/football/england/premier-league/¬~AA÷YwsJMXZR¬AD÷${kickoff}¬AE÷Chelsea¬AF÷Liverpool¬~A1÷abc¬~`;
@@ -123,15 +136,26 @@ test('已設定 Worker 時，足球先顯示 Flashscore、上游失敗用 ESPN�
   await app.liveTick();
   assert.deepEqual([...app.findGame(id).game.score],[0,1]);
   assert.deepEqual([...app.findGame(nba.id).game.score],[88,91]);
+  assert.deepEqual([...app.findGame(nfl.id).game.score],[20,17]);
+  assert.equal(app.findGame(nfl.id).game.nflPeriod,3);
   workerDown = true;
   app.at('2026-12-01T23:45:05+08:00');
   await app.liveTick();
   assert.deepEqual([...app.findGame(id).game.score],[0,2]);
   assert.deepEqual([...app.findGame(nba.id).game.score],[88,91]);
+  const currentNfl = app.findGame(nfl.id).game;
+  assert.deepEqual([...currentNfl.score],[23,17]);
+  assert.deepEqual([...currentNfl.nflPeriods.quarters[3]],[3,0]);
+  assert.match(currentNfl.liveDetail,/第4節 剩 01:52/);
+  const nflRow = app.desktopRow(currentNfl,nflLeague);
+  assert.match(nflRow,/第 4 節 01:52/);
+  assert.match(nflRow,/<td class="nfl-current-period">3<\/td>/);
+  assert.doesNotMatch(nflRow,/score-pending/);
   assert.deepEqual(requests.filter(address => address.startsWith(proxy)),[
     proxy + '/football/list/0',proxy + '/football/match/YwsJMXZR',proxy + '/football/match/YwsJMXZR'
   ]);
   assert.equal(requests.filter(address => address === nbaUrl).length,2);
+  assert.equal(requests.filter(address => address === nflUrl).length,2);
 });
 
 function comparisonPage({match = true} = {}) {

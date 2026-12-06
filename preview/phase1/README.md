@@ -74,11 +74,13 @@ node preview/phase1/scripts/nfl-odds.mjs --out /tmp/nfl-odds-trial
 
 ### NFL 排程
 
-GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤口改由共用電腦定時抓取並推回 `main`。需要時仍可在 GitHub Actions 手動執行 `nfl-odds`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
+GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤口改由共用電腦定時抓取並推回 `main`。共用電腦在台北時間每天 10:05、16:05、22:05 抓盤，開賽前 3 小時內每 30 分鐘加抓一次。盤口有變才推送盤口歷史。每次「已取得」或「未完整」都在 `nfl-odds-status.json` 保存台北 ISO 時間 `checkedAt`。狀態檔可單獨推送，讓盤口沒變時網站也能顯示最近成功檢查時間。「本次未取得」沿用上次時間。網站只在 NFL 運彩盤區顯示這個時間，超過 12 小時標示「資料可能過期」。需要時仍可在 GitHub Actions 手動執行 `nfl-odds`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
+
+NFL 賽程的查詢日期使用美東時間，網站按台北開賽日分組，只納入例行賽。運彩歷史為 `odds-history/nfl-<季>.json`，網站批次另存平博賽前最新盤口到 `odds-history/nfl-pinnacle-<季>.json`。例行賽的終場比分與各節加總通過第二來源核對後，網站才顯示過盤結果。需要回看某個時點的本機快照時，可以設定 `PHASE1_NOW=2026-12-07T01:00:00+08:00`，並用 `PHASE1_DATA_DIR` 指定預覽資料輸出目錄。
 
 ## 即時比分（訪客瀏覽器自己更新）
 
-賽事卡上的比分、比賽進度（第幾節／幾分鐘）與狀態，由訪客的瀏覽器每 5 秒直接向 ESPN 公開賽程（NBA 與五大聯賽）取得，不經過本站伺服器，也不會觸發 GitHub Actions、不產生提交，不需要金鑰或付費服務。其餘資料仍是上面每 15 分鐘的排程。
+賽事卡上的比分、比賽進度（第幾節／幾分鐘）與狀態，由訪客的瀏覽器每 5 秒直接向 ESPN 公開賽程（NBA、NFL 與九個足球聯賽）取得，不經過本站伺服器，也不會觸發 GitHub Actions、不產生提交，不需要金鑰或付費服務。其餘資料仍是上面每 15 分鐘的排程。
 
 - 只在有比賽進行中、或 15 分鐘內開打時才查；分頁在背景（`visibilitychange`）時暫停，回到前景立即補查一次；比賽都結束後不再發出任何請求。
 - 以 ESPN 賽事編號對應頁面上的場次，並確認客主隊相同才採用。隊名一律沿用 `data/team-names.json` 對照好的中文，不用 ESPN 的英文名。
@@ -134,7 +136,8 @@ GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤�
 - NBA 從 2026 年 10 月 20 日開幕日累計例行賽，比分含加時。比分取自 ESPN，盤口優先採用 `data/odds-history/nba-2026.json` 的 Pinnacle 終盤，同場缺少的玩法取 ESPN Core 的 DraftKings 終盤。已核對的舊版盤口歷史沿用原有資料，新保存的國際盤會記錄來源，以辨識 Pinnacle 終盤。`data/cover-rates/nba-games.json` 逐場保存比分、盤口與來源。之後只補新完場、最近兩天及還缺終盤的場次，也會套用之後補存的 Pinnacle 終盤。
 - 足球採用 football-data.co.uk 的 2026–27 五聯賽 CSV，使用 90 分鐘的 `FTHG`、`FTAG` 與收盤亞盤 `AHCh`。共有 96 隊，英超、西甲和義甲各 20 隊，德甲和法甲各 18 隊。CSV 簡稱透過既有對照連到 `data/team-names.json` 的球隊編號。上游 CSV 補齊比賽後，數字才會納入該場。
 - 四分之一盤分兩半結算，贏半記一勝、輸半記一負。走盤單獨記，百分比以勝場除以勝負合計並四捨五入至整數。例如 `17勝6負1走 74%`。零場顯示 `—`，只有走盤就顯示紀錄。
-- `data/cover-rates/nba.json` 和 `football.json` 供網站讀取，`snapshot.js` 供直接開啟本機預覽使用。既有資料排程在保存當次盤口後重算，再隨資料提交。任一運動重算失敗會保留該運動上一版，其他資料仍可發布。
+- NFL 採台北時間 12/07 起本站保存的運彩和平博賽前終盤，並用第二來源核對終場比分。12/07 前缺平博盤的場次用 ESPN Core 的 DraftKings 終盤補齊，只用於本季過盤率。逐場及各玩法來源保存在 `nfl-games.json`。讓分與大分開出率各滿 10 場有效樣本才顯示百分比，走盤不計入分母。
+- `data/cover-rates/nba.json`、`nfl.json` 和 `football.json` 供網站讀取，`snapshot.js` 供直接開啟本機預覽使用。既有資料排程在保存當次盤口後重算，再隨資料提交。任一運動重算失敗會保留該運動上一版，其他資料仍可發布。
 
 ## 檔案與保留方式
 
