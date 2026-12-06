@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { collectNflOdds as collectOdds, verifyNflHistory } from './nfl-odds.mjs';
+import { collectNflOdds as collectOdds, importNflRawOdds, verifyNflHistory } from './nfl-odds.mjs';
 
 import dayList from './fixtures/nfl-daylist-20261207.json' with { type: 'json' };
 import event806 from './fixtures/nfl-event-3511787-806.json' with { type: 'json' };
 import event810 from './fixtures/nfl-event-3511831-810.json' with { type: 'json' };
+import raw806 from './fixtures/nfl-lottery-raw-806.sample.json' with { type: 'json' };
 
 const collectNflOdds = options => collectOdds({ now:() => new Date('2026-12-05T02:05:00Z'), ...options });
 const origin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
@@ -315,16 +316,75 @@ test('全部失敗保留歷史原始位元組，未掛牌也保留已存資料',
   assert.equal(await readHistory(out), before);
 });
 
-test('成功重抓只更新檢查時間，開賽後的盤口不補寫', async t => {
+test('相同報價重抓也更新觀測時間，開賽後的盤口不補寫', async t => {
   const out = await dataDirectory(t);
   const options = { out, date:'2026-12-07', wait:noWait, runCurl:curlStub(fixtureSource()) };
   const first = await collectNflOdds(options);
+  const before = byCode(JSON.parse(await readHistory(out)), '806');
   const second = await collectNflOdds({ ...options, now:() => new Date('2026-12-05T08:05:00Z') });
   assert.equal(first.checkedAt,'2026-12-05T10:05:00+08:00');
   assert.equal(second.checkedAt,'2026-12-05T16:05:00+08:00');
-  assert.deepEqual(second.changed,[join(out,'nfl-odds-status.json')]);
+  assert.deepEqual(second.changed,[join(out,'odds-history',historyName),join(out,'nfl-odds-status.json')]);
+  assert.deepEqual(byCode(JSON.parse(await readHistory(out)), '806'), { ...before, capturedAt:'2026-12-05T08:05:00.000Z' });
 
   const late = await dataDirectory(t);
   await collectNflOdds({ ...options, out:late, now:() => new Date('2026-12-07T18:00:00Z') });
   await assert.rejects(readHistory(late),{code:'ENOENT'});
+});
+
+test('離線 raw 較新才更新 NFL 終盤，保留開盤與優惠券未提供的玩法', async t => {
+  const out = await dataDirectory(t);
+  const file = join(out, 'raw.json');
+  await writeFile(file, JSON.stringify(raw806));
+  await collectNflOdds({ out, date:'2026-12-07', wait:noWait, runCurl:curlStub(fixtureSource()) });
+  const before = byCode(JSON.parse(await readHistory(out)), '806');
+  const historyFile = join(out, 'odds-history', historyName);
+  assert.deepEqual(await importNflRawOdds(out, [file]), [historyFile]);
+  const saved = byCode(JSON.parse(await readHistory(out)), '806');
+  assert.deepEqual(saved, { ...before, capturedAt:raw806.games[0].lastObservedAt, taiwan:{
+    ...before.taiwan,
+    close:{
+      spread:-5.5, total:41.5, moneyline:{ home:1.23, away:2.8 },
+      spreadPrice:{ home:1.7, away:1.73 }, totalPrice:{ over:1.72, under:1.72 }
+    }
+  } });
+  assert.deepEqual(await importNflRawOdds(out, [file]), []);
+});
+
+test('離線 raw 保留較新、同時刻或無法確定時間的既有歷史及戰情室', async t => {
+  const out = await dataDirectory(t);
+  const historyFile = join(out, 'odds-history', historyName), file = join(out, 'raw.json');
+  await collectNflOdds({ out, date:'2026-12-07', wait:noWait, runCurl:curlStub(fixtureSource()) });
+  const history = JSON.parse(await readHistory(out));
+  const game = byCode(history, '806');
+  game.source = 'scoreboard';
+  const [row] = raw806.games;
+  const saveRaw = lastObservedAt => writeFile(file, JSON.stringify({ ...raw806, games:[{ ...row, lastObservedAt }] }));
+  for (const [prior, latest] of [
+    ['2026-12-06T23:00:00+08:00', row.lastObservedAt],
+    ['2026-12-06T22:38:54.427+08:00', row.lastObservedAt],
+    ['2026-12-06T22:00:00+08:00', undefined],
+    [undefined, row.lastObservedAt]
+  ]) {
+    game.capturedAt = prior;
+    const before = JSON.stringify(history);
+    await writeFile(historyFile, before);
+    await saveRaw(latest);
+    assert.deepEqual(await importNflRawOdds(out, [file]), []);
+    assert.equal(await readHistory(out), before);
+  }
+});
+
+test('離線 raw 跳過其他球種、非 NFL、缺觀測時間及開賽後資料', async t => {
+  const out = await dataDirectory(t);
+  const [row] = raw806.games;
+  const file = join(out, 'raw.json');
+  await writeFile(file, JSON.stringify({ ...raw806, games:[
+    { ...row, idfosporttype:'HKY' },
+    { ...row, tournamentname:'美國大學聯賽' },
+    { ...row, lastObservedAt:undefined },
+    { ...row, lastObservedAt:row.tsstart }
+  ] }));
+  assert.deepEqual(await importNflRawOdds(out, [file]), []);
+  await assert.rejects(readHistory(out), { code:'ENOENT' });
 });

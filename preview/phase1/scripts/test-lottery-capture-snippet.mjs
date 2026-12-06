@@ -298,6 +298,32 @@ test('優惠券依逐場的台北日期和球種拆分，同一天不同群組�
   assert.match(capture.calls[2].body, /Just a moment/);
 });
 
+test('可旁聽聯賽優惠券回應及分頁的完整推送，較早頁的資料仍保存', async () => {
+  const group = { type:'eventGroup', id:'64236.1' };
+  const id = page => ({ type:'pagedEventGroupByTournament', id:`202612060000/202612072359/ALL/10/${page}/64236.1` });
+  const next = { ...game, idfoevent:'3512700.1' };
+  const page = mockPage(() => Promise.resolve(reply({ data:{ idfwmarketgroup:group.id, events:[game] } })), iframe);
+  const { context } = page;
+  runInNewContext(snippet, context);
+  await context.fetch(path, { method:'POST', body:wire(group) });
+  await tick();
+  const socket = new context.WebSocket(notificationUrl);
+  socket.onmessage = () => {};
+  socket.emit(JSON.stringify(notice(snapshot(id(0), { events:[game, { idfoevent:'_TOKEN_' }] }))));
+  socket.emit(JSON.stringify(notice(snapshot(id(1), { events:[next] }))));
+  await tick();
+  const capture = await page.capture();
+  const compact = ({ contentId, source, listIncomplete, payload }) =>
+    [contentId.id, source, listIncomplete ?? false, payload.data.map(row => row.idfoevent)];
+  assert.deepEqual(capture.days.map(compact), [
+    [group.id, 'get', false, [game.idfoevent]],
+    [id(0).id, 'websocket', true, [game.idfoevent, '_TOKEN_']],
+    [id(1).id, 'websocket', false, [next.idfoevent]]
+  ]);
+  assert.equal(capture.pushes.length, 2);
+  assert.equal(page.calls.length, 1);
+});
+
 test('XHR 文字、JSON、Blob 與二進位回應，原本事件與回傳值保持可用', async () => {
   const page = mockPage(() => assert.fail('XHR 旁聽不會另外呼叫 fetch'));
   const { context } = page;

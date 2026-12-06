@@ -94,7 +94,10 @@
   }
   const recordObject = value => value && typeof value === 'object' && !Array.isArray(value);
   const keys = value => recordObject(value) ? Object.keys(value).slice(0, 64).map(key => key.slice(0, 128)) : undefined;
-  const listType = type => ['eventListBySportTypeDay', 'eventListByDay', 'eventListBySportTypeDateAdvanced'].includes(type);
+  const dayListType = type => ['eventListBySportTypeDay', 'eventListByDay', 'eventListBySportTypeDateAdvanced'].includes(type);
+  const couponType = type => ['eventGroup', 'eventGroupAdvanced', 'prematchEventGroupWithCategories'].includes(type);
+  const listType = type => dayListType(type) || couponType(type) || type === 'pagedEventGroupByTournament';
+  const eventIdPattern = /^\d{1,12}\.\d{1,4}$/;
   const sportCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9]*$/.test(value);
   const isEvent = row => typeof row?.idfoevent === 'string' && row.idfoevent.trim().length > 0;
   function eventDate(value) {
@@ -118,12 +121,15 @@
     const type = value.type ?? value.contentType ?? value.contentIdType;
     const id = value.id ?? value.contentId;
     if (typeof id !== 'string' || id.length > 512) return null;
-    if (listType(type) || type === 'event' && /^\d{1,12}\.\d{1,4}$/.test(id)) return { type, id };
+    if (dayListType(type) || (type === 'event' || couponType(type)) && eventIdPattern.test(id) ||
+        type === 'pagedEventGroupByTournament' && /^\d{12}\/\d{12}\/[A-Z0-9]+\/\d+\/\d+\/\d{1,12}\.\d{1,4}$/.test(id)) {
+      return { type, id };
+    }
     return null;
   }
   const listKey = id => id.type + ':' + id.id;
   function listAddress(contentId) {
-    if (!listType(contentId?.type)) return {};
+    if (!dayListType(contentId?.type)) return {};
     const parts = contentId.id.split('/');
     const sport = sportCode(parts[0]) ? parts.shift() : contentId.type === 'eventListByDay' ? 'ALL' : null;
     return { date: dateOf(parts[0]), sport };

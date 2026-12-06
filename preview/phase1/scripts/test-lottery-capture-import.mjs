@@ -6,7 +6,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { captureLotteryLines } from './fetch-lottery-lines.mjs';
+import { teamKey } from './hockey.mjs';
+import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
 import { readBrowserCapture } from './lottery-capture-import.mjs';
+import { nflTaiwanOdds } from './odds.mjs';
+import nhlDetail from './fixtures/hockey-lottery-detail-v3.sample.json' with { type: 'json' };
 
 const sample = JSON.parse(await readFile(new URL('./fixtures/capture.sample.json', import.meta.url), 'utf8'));
 const v4Wire = JSON.parse(await readFile(new URL('./fixtures/capture.v4-wire.sample.json', import.meta.url), 'utf8'));
@@ -77,7 +81,53 @@ test('真實官網樣本依球種匯入 NBA、足球及原始快照，配對失�
   assert.equal(hockey.markets.find(row => row.name === '不讓分').selections[0].price, 2.5);
   assert.ok(hockey.markets.some(row => row.line !== null));
   assert.ok(raw.games.some(row => row.idfosporttype === 'UFB'));
-  await assert.rejects(readFile(join(options.dataDir,'odds-history/nfl-2026.json')), { code: 'ENOENT' });
+  const nflFile = join(options.dataDir,'odds-history/nfl-2026.json');
+  assert.ok(result.files.includes(nflFile));
+  const nfl = (await parse(nflFile)).games.find(game => game.id === detail.data.idfoevent);
+  assert.equal(nfl.capturedAt, capturedAt);
+  const odds = nflTaiwanOdds([nfl], { start:nfl.start, away:{name:nfl.away}, home:{name:nfl.home} });
+  assert.equal(odds.code, '806');
+  assert.equal(odds.capturedAt, capturedAt);
+  assert.ok(odds.moneyline.home > 1);
+});
+
+test('v3 只有 4414 詳情時，按台北開賽日寫 raw 並配對 NHL 主客與主盤', async t => {
+  const date = '2026-12-07', id = '3512611.1';
+  const observedAt = nhlDetail.details[id].observedAt;
+  const now = Date.parse(observedAt) + 5 * 60_000;
+  const { dataDir, ...options } = await setup(t);
+  const run = importer(t, { dataDir, ...options }, now);
+  const file = join(dataDir,'lottery-raw',date + '.json');
+  const input = structuredClone(nhlDetail);
+  const source = input.details[id].payload.data;
+  const game = { start:'2026-12-06T20:00:00.000Z', teams:['SJS','PIT'], status:'scheduled' };
+  assert.match(source.participantname_away, /\r$/);
+  assert.match(source.participantname_home, /\r$/);
+  for (const [index, suffix] of ['\r', ''].entries()) {
+    const lastObservedAt = new Date(Date.parse(observedAt) + index * 1000).toISOString();
+    input.details[id].observedAt = lastObservedAt;
+    source.participantname_away = '聖荷西鯊魚' + suffix;
+    source.participantname_home = '匹茲堡企鵝' + suffix;
+    assert.deepEqual((await run(input)).files, [file]);
+    const { schema, date:rawDate, games:[row] } = await parse(file);
+    assert.equal(schema, 1);
+    assert.equal(rawDate, date);
+    assert.equal(row.firstObservedAt, observedAt);
+    assert.equal(row.lastObservedAt, lastObservedAt);
+    assert.equal(row.istradable, true);
+    const lottery = await loadHockeyLottery(dataDir, [date], now);
+    const { league, away, home, start } = lottery.get(date + '/4414').get(id);
+    assert.deepEqual({ league, away, home, start }, {
+      league:'nhl', away:'聖荷西鯊魚', home:'匹茲堡企鵝', start:Date.parse(game.start)
+    });
+    assert.deepEqual(hockeyLotteryMarket(lottery, game, 'nhl', teamKey), {
+      code:'4414', availability:'open', updatedAt:lastObservedAt, markets:{
+        moneyline:{ line:null, prices:{ away:2.45, draw:3.6, home:1.95 } },
+        spread:{ line:-2, prices:{ away:1.4, draw:6.5, home:3.15 } },
+        total:{ line:6.5, prices:{ over:1.78, under:1.72 } }
+      }
+    });
+  }
 });
 
 test('截斷保留已讀賽事，補抓去重，未知球種與單場玩法同樣保存', async t => {
@@ -138,7 +188,7 @@ test('預設拒絕超過 30 分鐘的擷取，允許調整上限，重複與亂�
 
   const initial = await run(sample);
   const before = await Promise.all(initial.files.map(file => readFile(file, 'utf8')));
-  assert.deepEqual((await run(sample)).files, initial.files);
+  assert.deepEqual((await run(sample)).files, initial.files.filter(file => !file.endsWith('/odds-history/nfl-2026.json')));
   assert.deepEqual(await Promise.all(initial.files.map(file => readFile(file, 'utf8'))), before);
 
   await run(older, { maxAgeMinutes: 60 });
@@ -324,7 +374,7 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   await mkdir(dirname(join(cwd,script)), { recursive:true });
   await mkdir(join(cwd,'football/scripts'), { recursive:true });
   await copyFile(new URL('./fetch-lottery-lines.mjs',import.meta.url),join(cwd,script));
-  for (const leaf of ['football-pregame','nba-line-snapshots','lottery-capture-import','odds','snapshot-nba-taiwan','sports']) {
+  for (const leaf of ['football-pregame','nba-line-snapshots','lottery-capture-import','nfl-odds','odds','snapshot-nba-taiwan','sports']) {
     await symlink(fileURLToPath(new URL('./' + leaf + '.mjs',import.meta.url)),join(cwd,dirname(script),leaf + '.mjs'));
   }
   await symlink(fileURLToPath(new URL('../../../football/scripts/official-odds.mjs',import.meta.url)),
@@ -352,7 +402,8 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
     'preview/phase1/data/lottery-raw/2026-12-06.json',
     'preview/phase1/data/lottery-raw/2026-12-07.json',
     'preview/phase1/data/nba-line-snapshots/2026-totals.json',
-    'preview/phase1/data/nba-line-snapshots/2026.json'
+    'preview/phase1/data/nba-line-snapshots/2026.json',
+    'preview/phase1/data/odds-history/nfl-2026.json'
   ]);
   const head = git(cwd,'rev-parse','HEAD');
   assert.equal(git(remote,'rev-parse','main'),head);

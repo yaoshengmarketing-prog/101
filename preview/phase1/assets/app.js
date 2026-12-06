@@ -689,10 +689,11 @@
     return `<p class="scoreboard-injuries"><b>缺陣 客 ${out[0]}・主 ${out[1]}</b>${names.length ? '　' + names.join('　') : ''}</p>`;
   }
 
-  function nflOddsStamp() {
-    return Number.isFinite(Date.parse(nflOddsCheckedAt)) ?
-      `<small class="nfl-odds-stamp">${monthDay(localDay(nflOddsCheckedAt))} ${hm(nflOddsCheckedAt)} 更新${
-        Date.now() - Date.parse(nflOddsCheckedAt) > 12*3600000 ? ' <span class="stale">資料可能過期</span>' : ''}</small>` : '';
+  function nflOddsStamp(game) {
+    const stamp = game.odds?.taiwan?.capturedAt ?? nflOddsCheckedAt;
+    return Number.isFinite(Date.parse(stamp)) ?
+      `<small class="nfl-odds-stamp">${monthDay(localDay(stamp))} ${hm(stamp)} 更新${
+        Date.now() - Date.parse(stamp) > 12*3600000 ? ' <span class="stale">資料可能過期</span>' : ''}</small>` : '';
   }
 
   function nflStatus(game, model) {
@@ -740,7 +741,7 @@
       }</div>`).join('')}</div>
       <div class="nfl-tile-status">${esc(game.status === 'live' ? statuses.live : status)}${nflStateNotes(game,labels)}</div>
       ${alertHtml(game.id)}${started && variant === 'focus' ? detailApi.nflPeriodTable(model,labels) : ''}
-      ${detailApi.nflMiniOdds(game,names)}${nflOddsStamp()}
+      ${detailApi.nflMiniOdds(game,names)}${nflOddsStamp(game)}
       ${injuries ? `<p class="gt-inj">缺陣 客 ${injuries[0]}・主 ${injuries[1]}</p>` : ''}
       <div class="nfl-tile-actions">${oddsCode(game)}${nflPin(game,variant)}</div>
       ${nflGameLink(game,labels)}
@@ -762,7 +763,7 @@
         ${started ? `<b class="nfl-desktop-score" data-score-side="${nflScoreSides[i]}">${model.teams[i].score ?? '–'}</b>` : ''}
         </div>${!started && i === 0 ? '<b class="nfl-desktop-score">—</b>' : ''}`).join('')}</div>
       ${detailApi.nflPeriodTable(model,labels,true)}
-      <div class="nfl-desktop-markets">${detailApi.nflMiniOdds(game,names)}${nflOddsStamp()}</div>
+      <div class="nfl-desktop-markets">${detailApi.nflMiniOdds(game,names)}${nflOddsStamp(game)}</div>
       <div class="nfl-desktop-actions">${code ? `<span aria-label="運彩編號 ${esc(code)}">${esc(code)}</span>` : ''}
         ${nflGameLink(game,labels)}${nflPin(game,'desktop')}</div>
     </article>`;
@@ -800,7 +801,7 @@
         ${started || game.status !== 'scheduled' ? `<p class="nfl-peek-status">${game.status === 'live' ? nflLiveClock(status) : esc(status)}</p>` : ''}
         ${nflStateNotes(game,labels)}${game.neutralSite ? '<p class="muted">中立場地</p>' : ''}
         ${detailApi.nflOdds(game,names,{
-          disclosure:disclosure('nfl-markets/' + key), stamp:nflOddsStamp(), firstRecordHome:nflShortName(game.home),
+          disclosure:disclosure('nfl-markets/' + key), stamp:nflOddsStamp(game), firstRecordHome:nflShortName(game.home),
         })}
         ${started ? detailApi.nflPeriodTable(model,labels) : ''}
         ${oddsCode(game)}${nflPregame(game,labels,key)}${game.status === 'final' ? detailApi.nflPostgame(game,labels) : ''}

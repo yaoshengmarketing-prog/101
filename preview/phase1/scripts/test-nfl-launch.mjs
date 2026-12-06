@@ -601,6 +601,12 @@ test('終場的比分核對、資料時間及賽後數據仍顯示，節次僅�
   const desktop = markup({ ...pending,scoreCheck:'verified' },1280,'2026-12-04T20:06:00+08:00','2026-12-04T09:05:00+08:00');
   assert.match(desktop.list,/>第1節<.*>第2節<.*>第3節<.*>第4節</s);
   assert.doesNotMatch(desktop.list,/>延長<|資料可能過期|不讓分/);
+  const recent = { ...pending, odds:{ ...pending.odds,
+    taiwan:{ ...pending.odds.taiwan, capturedAt:'2026-12-04T12:00:00Z' } } };
+  const { list, detail } = markup(recent,390,'2026-12-04T21:06:00+08:00','2026-12-04T09:05:00+08:00');
+  assert.match(list,/12\/04 20:00 更新/);
+  assert.match(detail,/12\/04 20:00 更新/);
+  assert.doesNotMatch(list,/09:05 更新|資料可能過期/);
   assert.match(fullOdds(desktop.detail),/堪薩斯酋長<\/span> <b>-2\.5<\/b><\/span><small class="nfl-market-result">過盤<\/small>/);
   for (const fixture of [overtime,tie,{...overtime,status:'live',nflPeriod:5,nflPeriods:{quarters:fourQuarters,overtime:null}}]) {
     const {list,detail} = markup(fixture,1280,layoutTime);
