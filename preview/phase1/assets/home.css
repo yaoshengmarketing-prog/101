@@ -597,3 +597,42 @@ dialog::backdrop{background:#0008}
   .gt .market-row > td:not(.market-total) .market-result{display:inline-block;margin:0}
   .gt .market-total .market-result{margin-top:0}
 }
+
+/* NBA 單場內頁分頁與歷史數據。 */
+.nba-game-page .nba-tab-list{display:flex;gap:4px;overflow-x:auto;margin:12px 0 8px;padding:3px 3px 5px;border-bottom:1px solid var(--line);scrollbar-width:thin;scroll-padding-inline:3px}
+.nba-game-page .nba-tab-list button{flex:0 0 auto;min-width:76px;min-height:44px;padding:5px 15px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-weight:650;white-space:nowrap;cursor:pointer}
+.nba-game-page .nba-tab-list button[aria-selected=true]{color:var(--brand);background:var(--brand-soft);border-color:var(--brand)}
+.nba-game-page .nba-tab-list button:focus-visible,.nba-game-page [role=tabpanel]:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.nba-data-intro,.nba-data-time{margin:10px 0;color:var(--muted);font-size:13px}
+.nba-data-time{text-align:right}
+.nba-data-section h2{margin-bottom:6px}
+.nba-data-section .nba-scope{margin:16px 0 5px}
+.nba-data-section .nba-team-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nba-data-section .nba-team-pair>div{min-width:0}
+.nba-data-section .nba-team-caption{padding:6px 8px;margin:7px 0 0;border-radius:6px;background:var(--brand-soft);color:var(--brand);font-size:14px}
+.nba-data-section .nba-metric{padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.nba-data-section .nba-metric:last-child{border-bottom:none;padding-bottom:2px}
+.nba-data-section .nba-metric h3{margin-bottom:2px}
+.nba-data-section .nba-metric p{font-size:13px;line-height:1.4}
+.nba-data-section .nba-metric .nba-team-pair{margin-top:4px;padding-inline:8px}
+.nba-data-section .nba-metric strong{font-size:16px}
+.nba-sample,.nba-jumper-label,.nba-missing{color:var(--muted);font-size:13px}
+.nba-jumper-label,.nba-jumper-name,.nba-missing{display:block}
+.nba-data-section .nba-metric .nba-jumper-alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-inline-start:3px solid var(--warn);border-radius:6px;background:var(--warn-soft);color:var(--ink);line-height:1.55}
+.nba-jumper-alert b{align-self:start}
+.nba-data-table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0 0;font-size:13px;text-align:center}
+.nba-data-table th,.nba-data-table td{padding:5px 3px;border-bottom:1px solid var(--line-soft)}
+.nba-data-table thead th{background:var(--bg)}
+.nba-data-table th:first-child{width:38%;text-align:left;padding-left:5px}
+.nba-data-details{margin-top:5px}
+.nba-data-details summary{cursor:pointer;color:var(--brand);font-size:13px;padding:4px 0}
+.nba-recent-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+.nba-recent-team li{display:grid;grid-template-columns:3em 1.2em minmax(0,1fr) auto 1em;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.nba-recent-team li:last-child{border-bottom:none}
+.nba-recent-team li time,.nba-recent-team li>span:nth-child(2){color:var(--muted)}
+.nba-recent-score{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.nba-recent-score small{padding:1px 5px;border-radius:4px;background:var(--brand-soft);color:var(--brand);font-size:12px}
+.nba-recent-result{font-weight:650}
+@media(max-width:599px){
+  .nba-recent-teams{grid-template-columns:minmax(0,1fr);gap:10px}
+}
