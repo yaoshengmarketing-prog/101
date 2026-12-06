@@ -957,15 +957,46 @@
       {key:'playoff',first:9,last:24,label:'附加賽'},
       {key:'out',first:25,last:36,label:'淘汰'},
     ];
-    const rows = standings.value.toSorted((a,b) => a.rank - b.rank);
-    const legend = zones.map(({key,label}) => `<li class="stand-zone-${key}">${label}</li>`).join('');
-    const bodies = zones.map(({key,first,last,label}) => {
-      const group = rows.filter(row => row.rank >= first && row.rank <= last);
+    const rows = standings.value.map((row,index) => ({row,index}))
+      .sort((a,b) => (a.row.rank - b.row.rank) || (a.index - b.index)).map(({row}) => row);
+    // 並列：同名次的球隊跨過第 8／9 位或第 24／25 位分界時，不硬分到不同區，集中成一個「並列」區塊。
+    const boundaryNames = {8:'直接晉級16強與附加賽的交界',24:'附加賽與淘汰的交界'};
+    const ties = new Map();
+    for (const boundary of [8,24]) {
+      const before = rows[boundary-1], after = rows[boundary];
+      if (before && after && before.rank === after.rank) {
+        const entry = ties.get(before.rank) ?? {rank:before.rank,names:[]};
+        entry.names.push(boundaryNames[boundary]);
+        ties.set(before.rank,entry);
+      }
+    }
+    // 聯賽階段尚未全部踢完（有球隊少於 8 場）時，晉級區的名次只是暫列。
+    const finished = rows.length >= 36 && rows.every(row => row.played >= 8);
+    const sections = [];
+    rows.forEach((row,index) => {
+      const tie = ties.get(row.rank);
+      const zone = zones.find(({first,last}) => index + 1 >= first && index + 1 <= last) ?? zones.at(-1);
+      const key = tie ? 'tie' : zone.key;
+      const id = tie ? 'tie-' + row.rank : zone.key;
+      let section = sections.at(-1);
+      if (!section || section.id !== id) {
+        section = {id,key,label:tie ? '並列' : zone.label,tie,rows:[]};
+        sections.push(section);
+      }
+      section.rows.push({row,provisional:!finished && (tie || zone.key !== 'out')});
+    });
+    const legend = [...zones,...(ties.size ? [{key:'tie',label:'並列'}] : [])]
+      .map(({key,label}) => `<li class="stand-zone-${key}">${label}</li>`).join('');
+    const bodies = sections.map(({key,label,tie,rows:group}) => {
+      const first = group[0].row.rank, last = group.at(-1).row.rank;
+      const head = tie ? `第 ${first} 名並列・${ties.get(first).names.join('、')}` : `第 ${first}–${last} 名・${label}`;
       return `<tbody class="stand-zone-${key}">
-        <tr class="stand-zone-heading"><th scope="rowgroup" colspan="10"><span>第 ${first}–${last} 名・${label}</span></th></tr>
-        ${group.map(row => {
+        <tr class="stand-zone-heading"><th scope="rowgroup" colspan="10"><span>${head}</span></th></tr>
+        ${group.map(({row,provisional}) => {
           const accumulating = !(row.played >= 1) || fields.some(([field]) => !Number.isInteger(row[field]));
-          return `<tr><td>${esc(row.rank)}</td><th scope="row">${shownName(row.team)}${accumulating ? '<small>累積中</small>' : ''}</th>
+          const notes = [tie ? '並列' : '',provisional ? '暫列' : '',accumulating ? '累積中' : '']
+            .filter(Boolean).map(text => `<small>${text}</small>`).join('');
+          return `<tr><td>${esc(row.rank)}</td><th scope="row">${shownName(row.team)}${notes}</th>
             ${fields.map(([field]) => `<td>${Number.isInteger(row[field]) ? row[field] : '—'}</td>`).join('')}</tr>`;
         }).join('')}</tbody>`;
     }).join('');

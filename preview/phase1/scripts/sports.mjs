@@ -166,7 +166,6 @@ export const eligibleFootballStage = (event, league) => !league.europe ||
 function leaguePhaseStandings(rows, league) {
   const count = league.teams;
   if (rows.length !== count || new Set(rows.map(row => row.team.id)).size !== count ||
-      new Set(rows.map(row => row.rank)).size !== count ||
       rows.some(row => row.team.unmapped || !Number.isInteger(row.rank) || row.rank < 1 || row.rank > count) ||
       !rows.some(row => Number.isInteger(row.played) && Number.isInteger(row.points))) {
     throw new Error('找不到完整聯賽階段積分榜');
