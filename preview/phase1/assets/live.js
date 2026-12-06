@@ -11,8 +11,17 @@
   const interval = 5000;           // 每 5 秒一次
   const leadTime = 15 * 60000;     // 開賽前 15 分鐘開始查
   const staleAfter = 6 * 3600000;  // 開賽超過 6 小時還沒有結果的場次不再追
-  const scoreboardAllowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/(?:basketball\/nba|soccer\/(?:eng|esp|ita|ger|fra)\.1)\/scoreboard\?dates=\d{8}$/;
-  const summaryAllowed = /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/soccer\/(?:eng|esp|ita|ger|fra)\.1\/summary\?event=\d+$/;
+  const extraFootball = Object.freeze({
+    'uefa.champions':'歐冠', 'uefa.europa':'歐霸', 'jpn.1':'日本J1', 'aus.1':'澳洲A聯賽'
+  });
+  const footballLabels = Object.freeze({
+    'eng.1':'英超', 'esp.1':'西甲', 'ita.1':'義甲', 'ger.1':'德甲', 'fra.1':'法甲', ...extraFootball
+  });
+  const footballIds = Object.freeze(Object.keys(footballLabels));
+  const soccer = 'soccer/(?:' + footballIds.map(id => id.replace('.','\\.')).join('|') + ')';
+  const root = 'https://site.api.espn.com/apis/site/v2/sports/'.replaceAll('.','\\.');
+  const scoreboardAllowed = new RegExp('^' + root + '(?:basketball/nba|' + soccer + ')/scoreboard\\?dates=\\d{8}$');
+  const summaryAllowed = new RegExp('^' + root + soccer + '/summary\\?event=\\d+$');
   const allowed = url => scoreboardAllowed.test(url) || summaryAllowed.test(url);
   const order = { scheduled:0, unknown:0, live:1, final:2, postponed:2, cancelled:2 };
 
@@ -63,6 +72,50 @@
       })),
       shootout:shootoutPlayed ? scorePair(kicks) : null
     };
+  }
+
+  const completeScore = values => values?.length === 2 &&
+    values.every(value => Number.isInteger(value) && value >= 0);
+
+  function footballResult(competition) {
+    const teams = sides.map(side => competition?.competitors?.find(team => team.homeAway === side));
+    const status = competition?.status;
+    const periods = mergeFootballScores(footballLineScores(competition),footballDetailScores(competition ?? {}));
+    const shown = teams.map(team => number(team?.score));
+    const penalty = inShootout(status) || completeScore(periods.shootout);
+    const extended = penalty || /EXTRA|_AET(?:_|$)/i.test(status?.type?.name ?? '') ||
+      [3,4].includes(Number(status?.period)) || completeScore(periods.extraTime);
+    // 有些賽程的第二格是累計比分，只有能與本場總分核對時才換算。
+    if (!extended && completeScore(shown) && completeScore(periods.firstHalf) && completeScore(periods.secondHalf)) {
+      const consistent = periods.secondHalf.every((value,i) => periods.firstHalf[i] + value === shown[i]);
+      if (!consistent) {
+        periods.secondHalf = periods.secondHalf.every((value,i) => value === shown[i] && value >= periods.firstHalf[i])
+          ? shown.map((value,i) => value - periods.firstHalf[i]) : null;
+      }
+    }
+    const halves = completeScore(periods.firstHalf) && completeScore(periods.secondHalf)
+      ? periods.firstHalf.map((value,i) => value + periods.secondHalf[i]) : null;
+    if (extended && statusOf(status?.type) === 'final' && !periods.extraTime &&
+        halves?.every((value,i) => value === shown[i])) periods.extraTime = [0,0];
+    const played = halves && completeScore(periods.extraTime) &&
+      halves.map((value,i) => value + periods.extraTime[i]);
+    const withKicks = played && penalty && completeScore(periods.shootout) &&
+      shown.every((value,i) => value === played[i] + periods.shootout[i]);
+    const score = withKicks ? played : completeScore(shown) ? shown : null;
+    const regulationScore = extended ? (played && score?.every((value,i) => value === played[i]) ? halves : null) : score;
+
+    const series = Array.isArray(competition?.series) ? competition.series.find(row => Number(row.totalCompetitions) === 2) : competition?.series;
+    const leg = Number(competition?.leg?.value ?? competition?.leg ?? series?.leg);
+    const second = Number(series?.totalCompetitions) === 2 && (leg === 2 || !leg &&
+      competition.notes?.some(note => /^2nd Leg\b/i.test(note.headline ?? note.text ?? '')));
+    if (!second) return {score,regulationScore,extended,periods};
+
+    const seriesTeams = teams.map(team => series.competitors?.find(row => String(row.id ?? row.team?.id) === String(team?.team?.id)));
+    const totals = seriesTeams.map((row,i) => number(row?.aggregateScore ?? teams[i]?.aggregateScore));
+    const aggregate = completeScore(totals) && (!score || totals.every((value,i) => value >= score[i])) ? totals : null;
+    const winners = seriesTeams.flatMap((team,i) => team?.winner === true ? [i] : []);
+    const winner = statusOf(status?.type) === 'final' && series.completed === true && winners.length === 1 ? winners[0] : null;
+    return {score,regulationScore,extended,periods,tie:{aggregate,winner}};
   }
 
   // ESPN 的 team 可能是烏龍球球員所屬隊，球員的 team 欄位可辨認已記在受益隊的事件。
@@ -147,11 +200,12 @@
     return {
       status:competition?.status ?? event.status ?? null,
       competitors:(competition?.competitors ?? []).map(team => ({
-        homeAway:team.homeAway, score:team.score, shootoutScore:team.shootoutScore,
+        homeAway:team.homeAway, score:team.score, shootoutScore:team.shootoutScore, aggregateScore:team.aggregateScore,
         linescores:(team.linescores ?? []).map(line => ({ displayValue:line?.displayValue, value:line?.value, period:line?.period })),
         statistics:(team.statistics ?? []).filter(stat => wanted.has(stat.name)).map(stat => ({ name:stat.name, displayValue:stat.displayValue })),
         team:{ id:team.team?.id, abbreviation:team.team?.abbreviation }
       })),
+      ...(sport === 'football' ? {leg:competition?.leg,series:competition?.series,notes:competition?.notes} : {}),
       situation:competition?.situation?.lastPlay ? { lastPlay:competition.situation.lastPlay } : null,
       details:(competition?.details ?? []).map(item => ({ clock:item.clock, team:item.team, period:item.period, scoringPlay:item.scoringPlay, redCard:item.redCard, yellowCard:item.yellowCard,
         penaltyKick:item.penaltyKick, ownGoal:item.ownGoal, shootout:sport === 'football' ? isShootout(item) : item.shootout,
@@ -169,11 +223,14 @@
       const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
       const status = statusOf(competition?.status?.type ?? event.status?.type);
       if (!event.id || sides.some(side => !side?.team?.id) || status === 'unknown') continue;
-      const scores = sides.map(side => finite(side.score) ? Number(side.score) : null);
+      const result = sport === 'football' ? footballResult(competition) : null;
+      const scores = result?.score ?? sides.map(side => finite(side.score) ? Number(side.score) : null);
       events.set(String(event.id), {
         status,
         endedAt: competition?.endDate ?? event.endDate ?? null,
         score: ['live','final'].includes(status) && scores.every(value => value !== null) ? scores : null,
+        ...(result?.extended ? {extended:true,regulationScore:result.regulationScore} : {}),
+        ...(result?.tie ? {tie:result.tie} : {}),
         detail: status === 'live' ? detail(sport, competition?.status ?? event.status) : '',
         teams: sides.map(side => ({ id:String(side.team.id), abbreviation:side.team.abbreviation ?? null })),
         source: sourceOf(competition, event, sport)
@@ -194,14 +251,16 @@
   // 回傳要覆蓋在靜態資料上的即時狀態；對不上就回傳 null。
   function overlay(game, event) {
     if (!event || !sameTeams(game,event)) return null;
-    return { status:event.status, score:event.score, detail:event.detail, source:event.source, endedAt:event.endedAt };
+    return { status:event.status, score:event.score, detail:event.detail, source:event.source, endedAt:event.endedAt,
+      ...(event.tie ? {tie:event.tie} : {}), ...(event.extended ? {extended:true,regulationScore:event.regulationScore} : {}) };
   }
 
   // 靜態資料與即時資料取較新的：狀態只會往前走（未開打 → 進行中 → 已結束）。
   function effective(game, override) {
     if (!override || order[override.status] < order[game.status] ||
         (override.status === game.status && game.status !== 'live') || override.status === 'scheduled') return game;
-    return { ...game, status:override.status, score:override.score ?? game.score, liveDetail:override.detail, endedAt:override.endedAt ?? game.endedAt };
+    return { ...game, status:override.status, score:override.score ?? game.score, liveDetail:override.detail, endedAt:override.endedAt ?? game.endedAt,
+      ...(override.tie ? {tie:override.tie} : {}), ...(override.extended ? {extended:true,regulationScore:override.regulationScore} : {}) };
   }
 
   // 與上一次「已取得的即時比分」相比，哪一邊的比分變了（[客, 主]）。
@@ -321,7 +380,8 @@
   }
 
   const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards,
-    allowed, summaryUrl, summaryCompetition, lineScores, footballLineScores, footballDetailScores, mergeFootballScores, scoringSide, isFirstHalf };
+    allowed, summaryUrl, summaryCompetition, footballIds, footballLabels, extraFootball, lineScores, footballLineScores,
+    footballDetailScores, footballResult, mergeFootballScores, scoringSide, isFirstHalf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.Phase1Live = api;
 })();

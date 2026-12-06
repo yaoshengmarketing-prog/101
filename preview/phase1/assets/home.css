@@ -201,6 +201,7 @@ a{color:inherit}
 .gd-table tbody th{font-weight:600;color:var(--ink)}
 .gd-total{font-weight:700}
 .gd-sum{margin:3px 0 0;font-size:12px;line-height:1.35;color:var(--muted)}
+.gd-tie{margin:5px 0;font-size:12px;line-height:1.5;font-weight:600}
 .gd:has(.gd-table) .gd-name{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .gd-stats{margin-top:10px}
@@ -282,6 +283,7 @@ dialog::backdrop{background:#0008}
 .gt:has(.gd-table){overflow:visible}
 .gt:has(.gd-table) .gt-rows{flex-direction:row;gap:10px;justify-content:space-between}
 .gt:has(.gd-table) .gt-n{font-size:14px;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
+.gt-expanded-league .gt-n{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
 .gt:has(.gd-table) .gt-sc{font-size:25px}
 .gt-status .code{display:block;font-size:11px;line-height:1.35;color:var(--muted)}
 .gt-line{overflow-wrap:anywhere;font-size:12px;line-height:1.35;color:var(--ink);background:var(--brand-soft);border-radius:6px;padding:2px 6px;display:flex;flex-direction:column;margin-top:auto}

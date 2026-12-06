@@ -15,6 +15,14 @@ export const LEAGUES = {
   'fra.1': { label: '法甲', country: '法國', cups: [{ id: 'fra.coupe_de_france', label: '法國盃' }] },
 };
 
+// 首頁與即時比分預覽；舊足球頁的更新範圍由 LEAGUES 決定。
+export const PREVIEW_LEAGUES = {
+  'uefa.champions': { label:'歐冠', fotmob:'42/overview/champions-league', teams:36, europe:true, openingDay:'2026-09-08' },
+  'uefa.europa': { label:'歐霸', fotmob:'73/overview/europa-league', teams:36, europe:true, openingDay:'2026-09-16' },
+  'jpn.1': { label:'日本J1', fotmob:'223/overview/j-league', teams:20, openingDay:'2026-08-07' },
+  'aus.1': { label:'澳洲A聯賽', fotmob:'113/overview/a-league-men', teams:12, openingDay:'2026-10-16' },
+};
+
 export const TOP_LEAGUE_IDS = Object.keys(LEAGUES);
 export const LIVE_LEAGUE_IDS = TOP_LEAGUE_IDS;
 export const FORM_GAMES = 5;

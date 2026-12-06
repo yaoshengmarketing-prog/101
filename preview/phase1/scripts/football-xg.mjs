@@ -1,4 +1,4 @@
-import catalog from '../data/football-xg-ids.json' with { type:'json' };
+import { footballXgLeagues } from './football-catalog.mjs';
 import { fotmobPage } from './sports.mjs';
 import { matchXg, plain } from './football-pregame-sources.mjs';
 import { footballSeason } from './football-pregame.mjs';
@@ -131,13 +131,13 @@ function seasonSources({ league, year, games, asOf, request, csv, cache, budget,
       html => html,html => xgscoreTotals(html,xgscore.teams));
     return [...ids].every(id => result?.[id]) ? result : null;
   }
-  return { year, selection:prefix + year, sources:[
+  return { year, selection:prefix + year, sources:xgscore ? [
     [prefix + overview,fromFotmob], [`${league}.football.csv.${year}`,fromCsv], [prefix + table,fromXgscore],
-  ] };
+  ] : [[prefix + overview,fromFotmob]] };
 }
 
 export async function collectFootballXg({ league, batches, asOf, request, csv, cacheFor }) {
-  const config = catalog.leagues[league];
+  const config = footballXgLeagues[league];
   if (!config || !batches.size) return new Map();
   const budget = { remaining:40 };
   const seasons = [...batches].map(([year,games]) =>
