@@ -21,7 +21,8 @@ import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from '.
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
-import { observedMarkets, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
+import { loadOddsSnapshots, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
+import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -411,7 +412,14 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe);
   const oddsFor = game => {
     const prior = priorOdds(game);
-    const incoming = oddsById.get(game.id);
+    const collected = oddsById.get(game.id);
+    const nbaArchive = nba && oddsData.nbaOfficial.get(footballSeason(game.start));
+    const scoreboard = nba && capturedNbaMarket(nbaArchive,game,asOf,'taiwan-scoreboard');
+    const {code,open} = prior.taiwan ?? {};
+    const captured = nba ? capturedNbaMarket(nbaArchive,game,asOf) ??
+      (scoreboard && {...(code ? {code} : {}),...scoreboard,...(open ? {open} : {})}) :
+      previewFootballOdds(game,oddsData.footballOfficial,asOf);
+    const incoming = captured && !collected?.taiwan ? {...collected,taiwan:captured} : collected;
     // 第一次看到剛完賽的場次，才可用封存的運彩盤初始化。
     if (game.status === 'final' && incoming?.taiwan && !prior.taiwan) prior.taiwan = incoming.taiwan;
     return freezeOdds(prior,incoming,!canUpdateOdds(game));
@@ -621,7 +629,8 @@ async function storeLottery(dataDir, lottery) {
 }
 
 export async function build({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
-  fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText, nbaLineupSources = new Set() } = {}) {
+  fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText, nbaLineupSources = new Set(),
+  footballOddsFile } = {}) {
   const stamp = now.toISOString();
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
     report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json'),
@@ -643,6 +652,10 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     nflTaiwan:new Map(await Promise.all([...seasons].map(async season =>
       [season,(await read(join(dataDir,'odds-history','nfl-' + season + '.json')))?.games ?? []]))),
     nba:await archives('nba-lines',[...seasons]),
+    nbaOfficial:new Map(await Promise.all([...seasons].map(async season => [
+      season, await read(join(dataDir,'nba-line-snapshots',season + '.json'))
+    ]))),
+    footballOfficial:await loadOddsSnapshots(footballOddsFile),
     nbaObservations:[],
     missing:new Set(), lists:new Map(), ledgers, exclusions:await loadLedgerExclusions(ledgerDir,ledgers)
   };

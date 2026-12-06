@@ -3,11 +3,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { loadOddsSnapshots, oddsForTarget } from './official-odds.mjs';
 import { personnelChange } from './personnel-change.mjs';
 import { LEAGUES, FORM_GAMES, USAGE_DAYS, competitionsFor, competitionLabel } from './football-leagues.mjs';
 
 const API = 'https://site.api.espn.com/apis/site/v2/sports/soccer';
-const LOTTERY = 'https://www-talo-ssb-pr.sportslottery.com.tw/daily-coupons';
 const TZ = 'Asia/Taipei';
 const args = process.argv.slice(2);
 const arg = key => { const i = args.indexOf(key); return i < 0 ? null : args[i + 1]; };
@@ -223,42 +223,6 @@ function makePlayers(games, teamId, details) {
   });
 }
 
-async function loadOddsSnapshots() {
-  const file = path.resolve(oddsFile || 'football/official-odds-snapshots.json');
-  let raw;
-  try { raw = await fs.readFile(file, 'utf8'); }
-  catch (error) {
-    if (!oddsFile && error?.code === 'ENOENT') return {};
-    throw error;
-  }
-  const parsed = JSON.parse(raw);
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('台彩快照必須是以賽事 ID 為鍵的物件');
-  return parsed;
-}
-
-function oddsForTarget(target, snapshots) {
-  const snapshot = snapshots[target.id];
-  const empty = { status: 'not_acquired', capturedAt: null, source: LOTTERY,
-    reason: '本場尚未取得已配對的台彩官方賠率快照。', lotteryEventId: null, markets: null };
-  if (!snapshot) return empty;
-  const sameTeams = String(snapshot.matchedHomeId) === target.home.id && String(snapshot.matchedAwayId) === target.away.id;
-  const sameKickoff = Math.abs(Date.parse(snapshot.kickoffUTC) - Date.parse(target.kickoffUTC)) <= 3 * 3600000;
-  const sourcePage = snapshot.sourcePage || LOTTERY;
-  const officialPage = /^https:\/\/www-talo-ssb-pr\.sportslottery\.com\.tw\//.test(sourcePage);
-  const marketsValid = Array.isArray(snapshot.markets) && snapshot.markets.length > 0
-    && snapshot.markets.every(m => typeof m.play === 'string' && m.play.length > 0
-      && Array.isArray(m.odds) && m.odds.length > 0
-      && m.odds.every(o => typeof o.choice === 'string' && o.choice.length > 0 && Number(o.price) > 1));
-  const valid = String(snapshot.eventId) === target.id && sameTeams && sameKickoff
-    && /^\d+$/.test(String(snapshot.lotteryEventId || '')) && Number.isFinite(Date.parse(snapshot.capturedAt))
-    && snapshot.source === LOTTERY && officialPage && marketsValid;
-  if (!valid) return { ...empty, status: 'match_failed', reason: '快照的賽事 ID、主客隊、開球時間或必要欄位與本場不符；未顯示賠率。' };
-  return { status: 'snapshot', lotteryEventId: String(snapshot.lotteryEventId),
-    capturedAt: snapshot.capturedAt, source: LOTTERY, sourcePage,
-    officialTeams: snapshot.officialTeams || null, markets: snapshot.markets,
-    matchedHomeId: target.home.id, matchedAwayId: target.away.id, eventId: target.id };
-}
-
 function deriveLineupStatus(target, detail) {
   if (detail.status === 'not_acquired') return 'fetch_failed';
   if ([target.home.id, target.away.id].every(id => detail.completeRosters?.[id])) return 'source_listed';
@@ -287,7 +251,7 @@ async function main() {
   selected.sort((a, b) => a.kickoffUTC.localeCompare(b.kickoffUTC));
   if (!selected.length) throw new Error(`目前賽程來源未提供可顯示的${LEAGUES[targetLeague].label}場次`);
   const expiresAt = new Date(now.getTime() + 18 * 3600000).toISOString();
-  const snapshots = await loadOddsSnapshots();
+  const snapshots = await loadOddsSnapshots(oddsFile);
   const overview = { generatedAt, expiresAt, scope: LEAGUES[targetLeague].label, league: targetLeague, dates: [...new Set(selected.map(g => g.twDate))],
     games: selected.map(g => ({ ...g, dataStatus: 'pending' })),
     source: `${API}/${targetLeague}/scoreboard`, coverage: `台灣昨天至後天的已知${LEAGUES[targetLeague].label}場次；空窗時顯示下一個賽事日` };
