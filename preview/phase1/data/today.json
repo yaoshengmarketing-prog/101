@@ -26,8 +26,8 @@
             "sourceName": "Houston Rockets"
           },
           "score": [
-            27,
-            39
+            40,
+            53
           ],
           "espnId": "401937096",
           "provenance": {
@@ -1494,13 +1494,13 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.34,
-                "away": 3.52
+                "home": 1.35,
+                "away": 3.48
               },
-              "spread": -8,
+              "spread": -7.5,
               "spreadPrice": {
-                "home": 2.04,
-                "away": 1.87
+                "home": 1.98,
+                "away": 1.93
               },
               "total": 217,
               "totalPrice": {
@@ -1846,13 +1846,13 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.86,
-                "away": 2.06
+                "home": 1.88,
+                "away": 2.04
               },
               "spread": -1.5,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.96
+                "home": 1.95,
+                "away": 1.95
               },
               "total": 222.5,
               "totalPrice": {
@@ -5552,8 +5552,8 @@
             "name": "馬德里競技（馬德里體育會）"
           },
           "score": [
-            3,
-            2
+            4,
+            3
           ],
           "espnId": "401882784",
           "provenance": {
@@ -6395,8 +6395,8 @@
               2
             ],
             "secondHalf": [
-              2,
-              0
+              3,
+              1
             ],
             "extraTime": null,
             "shootout": null
@@ -8193,7 +8193,7 @@
           },
           "score": [
             0,
-            0
+            1
           ],
           "espnId": "401874995",
           "provenance": {
@@ -9048,7 +9048,7 @@
             ],
             "secondHalf": [
               0,
-              0
+              1
             ],
             "extraTime": null,
             "shootout": null
@@ -20423,6 +20423,695 @@
       "sport": "nfl",
       "games": [
         {
+          "id": "401873097",
+          "start": "2026-12-06T18:00Z",
+          "status": "final",
+          "away": {
+            "key": "CIN",
+            "id": "4",
+            "abbreviation": "CIN",
+            "name": "辛辛那提孟加拉虎",
+            "short": "孟加拉虎"
+          },
+          "home": {
+            "key": "CLE",
+            "id": "5",
+            "abbreviation": "CLE",
+            "name": "克里夫蘭布朗",
+            "short": "布朗"
+          },
+          "score": [
+            10,
+            27
+          ],
+          "espnId": "401873097",
+          "sport": "nfl",
+          "season": 2026,
+          "week": 13,
+          "competitionId": "401873097",
+          "nflPeriod": 4,
+          "nflPeriods": {
+            "quarters": [
+              [
+                7,
+                14
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                0,
+                3
+              ]
+            ],
+            "overtime": null
+          },
+          "liveDetail": "",
+          "nflSituation": null,
+          "records": [
+            "8-4",
+            "7-5"
+          ],
+          "weather": null,
+          "neutralSite": false,
+          "provenance": {
+            "source": "ESPN",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206"
+          },
+          "odds": {
+            "taiwan": {
+              "spread": 6.5,
+              "total": 38.5,
+              "moneyline": {
+                "home": 2.95,
+                "away": 1.2
+              },
+              "spreadPrice": {
+                "home": 1.78,
+                "away": 1.65
+              },
+              "totalPrice": {
+                "over": 1.68,
+                "under": 1.75
+              },
+              "code": "808",
+              "open": {
+                "spread": 7.5,
+                "total": 42.5,
+                "moneyline": {
+                  "home": 3.1,
+                  "away": 1.18
+                },
+                "spreadPrice": {
+                  "home": 1.66,
+                  "away": 1.76
+                },
+                "totalPrice": {
+                  "over": 1.7,
+                  "under": 1.73
+                }
+              },
+              "capturedAt": "2026-12-06T17:55:18.223Z",
+              "markets": [
+                {
+                  "code": "60",
+                  "name": "[上半場]不讓分",
+                  "line": null,
+                  "options": [
+                    {
+                      "side": "home",
+                      "name": "克里夫蘭布朗",
+                      "price": 2.55
+                    },
+                    {
+                      "side": "away",
+                      "name": "辛辛那提孟加拉虎",
+                      "price": 1.4
+                    },
+                    {
+                      "side": "draw",
+                      "name": "和局",
+                      "price": 7.25
+                    }
+                  ]
+                },
+                {
+                  "code": "66",
+                  "name": "[上半場]讓分 3.5",
+                  "line": 3.5,
+                  "options": [
+                    {
+                      "side": "home",
+                      "name": "克里夫蘭布朗 +3.5",
+                      "price": 1.76,
+                      "handicap": 3.5
+                    },
+                    {
+                      "side": "away",
+                      "name": "辛辛那提孟加拉虎 -3.5",
+                      "price": 1.66,
+                      "handicap": -3.5
+                    }
+                  ]
+                },
+                {
+                  "code": "68",
+                  "name": "[上半場]大小 19.5",
+                  "line": 19.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 19.5",
+                      "price": 1.66
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 19.5",
+                      "price": 1.76
+                    }
+                  ]
+                },
+                {
+                  "code": "227",
+                  "name": "克里夫蘭布朗 大小 15.5",
+                  "line": 15.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 15.5",
+                      "price": 1.7
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 15.5",
+                      "price": 1.73
+                    }
+                  ]
+                },
+                {
+                  "code": "228",
+                  "name": "辛辛那提孟加拉虎 大小 23.5",
+                  "line": 23.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 23.5",
+                      "price": 1.78
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 23.5",
+                      "price": 1.65
+                    }
+                  ]
+                },
+                {
+                  "code": "235",
+                  "name": "[第1節]不讓分",
+                  "line": null,
+                  "options": [
+                    {
+                      "side": "home",
+                      "name": "克里夫蘭布朗",
+                      "price": 2.8
+                    },
+                    {
+                      "side": "away",
+                      "name": "辛辛那提孟加拉虎",
+                      "price": 1.7
+                    },
+                    {
+                      "side": "draw",
+                      "name": "和局",
+                      "price": 3.3
+                    }
+                  ]
+                },
+                {
+                  "code": "236",
+                  "name": "[第1節]大小 7.5",
+                  "line": 7.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 7.5",
+                      "price": 1.9
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 7.5",
+                      "price": 1.55
+                    }
+                  ]
+                }
+              ]
+            },
+            "international": {
+              "moneyline": {
+                "home": 3.72,
+                "away": 1.31
+              },
+              "spread": 7,
+              "spreadPrice": {
+                "home": 1.9,
+                "away": 2.01
+              },
+              "total": 39.5,
+              "totalPrice": {
+                "over": 2.03,
+                "under": 1.86
+              },
+              "markets": {
+                "half": {
+                  "moneyline": {
+                    "home": 3.13,
+                    "away": 1.4
+                  },
+                  "spread": 4.5,
+                  "spreadPrice": {
+                    "home": 1.83,
+                    "away": 2.07
+                  },
+                  "total": 21,
+                  "totalPrice": {
+                    "over": 2.35,
+                    "under": 1.64
+                  }
+                },
+                "first": {
+                  "moneyline": {
+                    "home": 2.8,
+                    "away": 1.47
+                  },
+                  "spread": 0.5,
+                  "spreadPrice": {
+                    "home": 1.98,
+                    "away": 1.89
+                  },
+                  "total": 7.5,
+                  "totalPrice": {
+                    "over": 2.25,
+                    "under": 1.68
+                  }
+                },
+                "awayTotal": {
+                  "total": 25.5,
+                  "totalPrice": {
+                    "over": 2.43,
+                    "under": 1.59
+                  }
+                },
+                "homeTotal": {
+                  "total": 16.5,
+                  "totalPrice": {
+                    "over": 2.02,
+                    "under": 1.84
+                  }
+                }
+              },
+              "source": "pinnacle"
+            }
+          },
+          "pregame": {
+            "locked": true,
+            "lineup": null,
+            "sides": [
+              {
+                "record": {
+                  "overall": "8-3",
+                  "home": "4-1",
+                  "away": "4-2",
+                  "division": "2-1",
+                  "conference": "5-2",
+                  "streak": "W1",
+                  "pointsFor": "28.8",
+                  "pointsAgainst": "20.4"
+                },
+                "injuries": {
+                  "value": [
+                    {
+                      "name": "Brian Parker II",
+                      "status": "缺陣",
+                      "position": "OT"
+                    },
+                    {
+                      "name": "Connor Lew",
+                      "status": "缺陣",
+                      "position": "C"
+                    },
+                    {
+                      "name": "Jalen Davis",
+                      "status": "缺陣",
+                      "position": "CB"
+                    },
+                    {
+                      "name": "Landon Robinson",
+                      "status": "缺陣",
+                      "position": "DT"
+                    },
+                    {
+                      "name": "Tee Higgins",
+                      "status": "缺陣",
+                      "position": "WR",
+                      "bodyPart": "大腿後側"
+                    }
+                  ]
+                },
+                "recent": [
+                  {
+                    "id": "401873087",
+                    "date": "2026-11-30",
+                    "home": true,
+                    "score": [
+                      19,
+                      9
+                    ],
+                    "opponent": {
+                      "key": "NO",
+                      "id": "18",
+                      "abbreviation": "NO",
+                      "name": "紐奧良聖徒",
+                      "short": "聖徒"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873078",
+                    "date": "2026-11-24",
+                    "home": false,
+                    "score": [
+                      20,
+                      22
+                    ],
+                    "opponent": {
+                      "key": "WSH",
+                      "id": "28",
+                      "abbreviation": "WSH",
+                      "name": "華盛頓司令",
+                      "short": "司令"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873064",
+                    "date": "2026-11-16",
+                    "home": true,
+                    "score": [
+                      38,
+                      18
+                    ],
+                    "opponent": {
+                      "key": "PIT",
+                      "id": "23",
+                      "abbreviation": "PIT",
+                      "name": "匹茲堡鋼人",
+                      "short": "鋼人"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873038",
+                    "date": "2026-11-08",
+                    "home": false,
+                    "score": [
+                      34,
+                      17
+                    ],
+                    "opponent": {
+                      "key": "ATL",
+                      "id": "1",
+                      "abbreviation": "ATL",
+                      "name": "亞特蘭大獵鷹",
+                      "short": "獵鷹"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873031",
+                    "date": "2026-11-02",
+                    "home": true,
+                    "score": [
+                      43,
+                      36
+                    ],
+                    "opponent": {
+                      "key": "TEN",
+                      "id": "10",
+                      "abbreviation": "TEN",
+                      "name": "田納西泰坦",
+                      "short": "泰坦"
+                    },
+                    "overtime": true
+                  }
+                ],
+                "rest": {
+                  "days": 6,
+                  "shortWeek": false
+                }
+              },
+              {
+                "record": {
+                  "overall": "6-5",
+                  "home": "4-1",
+                  "away": "2-4",
+                  "division": "2-1",
+                  "conference": "4-4",
+                  "streak": "L1",
+                  "pointsFor": "18.3",
+                  "pointsAgainst": "21.5"
+                },
+                "injuries": {
+                  "value": [
+                    {
+                      "name": "Taylen Green",
+                      "status": "缺陣",
+                      "position": "QB"
+                    },
+                    {
+                      "name": "Derek Barnett",
+                      "status": "缺陣",
+                      "position": "DE",
+                      "bodyPart": "大腿後側"
+                    },
+                    {
+                      "name": "Justin Jefferson",
+                      "status": "缺陣",
+                      "position": "LB"
+                    },
+                    {
+                      "name": "Malachi Corley",
+                      "status": "缺陣",
+                      "position": "WR"
+                    },
+                    {
+                      "name": "Noah Igbinoghene",
+                      "status": "缺陣",
+                      "position": "CB"
+                    }
+                  ]
+                },
+                "recent": [
+                  {
+                    "id": "401873086",
+                    "date": "2026-11-30",
+                    "home": true,
+                    "score": [
+                      13,
+                      16
+                    ],
+                    "opponent": {
+                      "key": "LV",
+                      "id": "13",
+                      "abbreviation": "LV",
+                      "name": "拉斯維加斯突襲者",
+                      "short": "突襲者"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873056",
+                    "date": "2026-11-16",
+                    "home": true,
+                    "score": [
+                      27,
+                      24
+                    ],
+                    "opponent": {
+                      "key": "HOU",
+                      "id": "34",
+                      "abbreviation": "HOU",
+                      "name": "休士頓德州人",
+                      "short": "德州人"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873039",
+                    "date": "2026-11-09",
+                    "home": false,
+                    "score": [
+                      22,
+                      23
+                    ],
+                    "opponent": {
+                      "key": "NO",
+                      "id": "18",
+                      "abbreviation": "NO",
+                      "name": "紐奧良聖徒",
+                      "short": "聖徒"
+                    },
+                    "overtime": true
+                  },
+                  {
+                    "id": "401873027",
+                    "date": "2026-11-02",
+                    "home": false,
+                    "score": [
+                      6,
+                      27
+                    ],
+                    "opponent": {
+                      "key": "PIT",
+                      "id": "23",
+                      "abbreviation": "PIT",
+                      "name": "匹茲堡鋼人",
+                      "short": "鋼人"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873013",
+                    "date": "2026-10-26",
+                    "home": false,
+                    "score": [
+                      27,
+                      24
+                    ],
+                    "opponent": {
+                      "key": "TEN",
+                      "id": "10",
+                      "abbreviation": "TEN",
+                      "name": "田納西泰坦",
+                      "short": "泰坦"
+                    },
+                    "overtime": false
+                  }
+                ],
+                "rest": {
+                  "days": 6,
+                  "shortWeek": false
+                }
+              }
+            ]
+          },
+          "currentRecords": [
+            {
+              "overall": "8-4",
+              "home": "4-1",
+              "away": "4-3",
+              "division": "2-2",
+              "conference": "5-3",
+              "streak": "L1",
+              "pointsFor": "27.3",
+              "pointsAgainst": "20.9"
+            },
+            {
+              "overall": "7-5",
+              "home": "5-1",
+              "away": "2-4",
+              "division": "3-1",
+              "conference": "5-4",
+              "streak": "W1",
+              "pointsFor": "19.0",
+              "pointsAgainst": "20.5"
+            }
+          ],
+          "scoreCheck": "pending",
+          "nflStats": [
+            {
+              "thirdDownEff": "3-13",
+              "fourthDownEff": "1-1",
+              "totalYards": "358",
+              "netPassingYards": "297",
+              "interceptions": "1",
+              "rushingYards": "61",
+              "redZoneAttempts": "1-2",
+              "totalPenaltiesYards": "9-83",
+              "turnovers": "2",
+              "possessionTime": "31:20"
+            },
+            {
+              "thirdDownEff": "5-12",
+              "fourthDownEff": "0-0",
+              "totalYards": "367",
+              "netPassingYards": "197",
+              "interceptions": "0",
+              "rushingYards": "170",
+              "redZoneAttempts": "2-5",
+              "totalPenaltiesYards": "6-35",
+              "turnovers": "1",
+              "possessionTime": "28:40"
+            }
+          ],
+          "nflScoring": [
+            {
+              "side": 1,
+              "period": 1,
+              "clock": "13:10",
+              "label": "達陣",
+              "score": [
+                0,
+                7
+              ]
+            },
+            {
+              "side": 0,
+              "period": 1,
+              "clock": "9:33",
+              "label": "達陣",
+              "score": [
+                7,
+                7
+              ]
+            },
+            {
+              "side": 1,
+              "period": 1,
+              "clock": "7:56",
+              "label": "達陣",
+              "score": [
+                7,
+                14
+              ]
+            },
+            {
+              "side": 0,
+              "period": 2,
+              "clock": "0:05",
+              "label": "射門得分",
+              "score": [
+                10,
+                14
+              ]
+            },
+            {
+              "side": 1,
+              "period": 3,
+              "clock": "10:48",
+              "label": "達陣",
+              "score": [
+                10,
+                21
+              ]
+            },
+            {
+              "side": 1,
+              "period": 3,
+              "clock": "1:21",
+              "label": "射門得分",
+              "score": [
+                10,
+                24
+              ]
+            },
+            {
+              "side": 1,
+              "period": 4,
+              "clock": "4:05",
+              "label": "射門得分",
+              "score": [
+                10,
+                27
+              ]
+            }
+          ]
+        },
+        {
           "id": "401873098",
           "start": "2026-12-06T18:00Z",
           "status": "final",
@@ -21809,67 +22498,61 @@
           ]
         },
         {
-          "id": "401873097",
+          "id": "401873102",
           "start": "2026-12-06T18:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
-            "key": "CIN",
-            "id": "4",
-            "abbreviation": "CIN",
-            "name": "辛辛那提孟加拉虎",
-            "short": "孟加拉虎"
+            "key": "WSH",
+            "id": "28",
+            "abbreviation": "WSH",
+            "name": "華盛頓司令",
+            "short": "司令"
           },
           "home": {
-            "key": "CLE",
-            "id": "5",
-            "abbreviation": "CLE",
-            "name": "克里夫蘭布朗",
-            "short": "布朗"
+            "key": "TEN",
+            "id": "10",
+            "abbreviation": "TEN",
+            "name": "田納西泰坦",
+            "short": "泰坦"
           },
           "score": [
-            10,
+            20,
             27
           ],
-          "espnId": "401873097",
+          "espnId": "401873102",
           "sport": "nfl",
           "season": 2026,
           "week": 13,
-          "competitionId": "401873097",
+          "competitionId": "401873102",
           "nflPeriod": 4,
           "nflPeriods": {
             "quarters": [
-              [
-                7,
-                14
-              ],
-              [
-                3,
-                0
-              ],
               [
                 0,
                 10
               ],
               [
-                0,
+                3,
                 3
+              ],
+              [
+                7,
+                7
+              ],
+              [
+                10,
+                7
               ]
             ],
             "overtime": null
           },
-          "liveDetail": "第4節 剩 02:00",
-          "nflSituation": {
-            "possession": 0,
-            "down": 2,
-            "redZone": false
-          },
+          "liveDetail": "",
+          "nflSituation": null,
           "records": [
-            "8-3",
-            "6-5"
+            "5-6-1",
+            "2-10"
           ],
-          "weather": {
-            "celsius": 15
-          },
+          "weather": null,
           "neutralSite": false,
           "provenance": {
             "source": "ESPN",
@@ -21877,38 +22560,38 @@
           },
           "odds": {
             "taiwan": {
-              "spread": 6.5,
-              "total": 38.5,
+              "spread": 4.5,
+              "total": 41.5,
               "moneyline": {
-                "home": 2.95,
-                "away": 1.2
+                "home": 2.35,
+                "away": 1.33
               },
               "spreadPrice": {
-                "home": 1.78,
-                "away": 1.65
+                "home": 1.68,
+                "away": 1.75
               },
               "totalPrice": {
-                "over": 1.68,
-                "under": 1.75
+                "over": 1.72,
+                "under": 1.72
               },
-              "code": "808",
+              "code": "807",
               "open": {
-                "spread": 7.5,
-                "total": 42.5,
+                "spread": 4.5,
+                "total": 43.5,
                 "moneyline": {
-                  "home": 3.1,
-                  "away": 1.18
+                  "home": 2.35,
+                  "away": 1.33
                 },
                 "spreadPrice": {
-                  "home": 1.66,
-                  "away": 1.76
+                  "home": 1.68,
+                  "away": 1.75
                 },
                 "totalPrice": {
-                  "over": 1.7,
-                  "under": 1.73
+                  "over": 1.76,
+                  "under": 1.66
                 }
               },
-              "capturedAt": "2026-12-06T17:55:18.223Z",
+              "capturedAt": "2026-12-06T17:55:21.909Z",
               "markets": [
                 {
                   "code": "60",
@@ -21917,88 +22600,88 @@
                   "options": [
                     {
                       "side": "home",
-                      "name": "克里夫蘭布朗",
-                      "price": 2.55
+                      "name": "田納西泰坦",
+                      "price": 2.2
                     },
                     {
                       "side": "away",
-                      "name": "辛辛那提孟加拉虎",
-                      "price": 1.4
+                      "name": "華盛頓司令",
+                      "price": 1.5
                     },
                     {
                       "side": "draw",
                       "name": "和局",
-                      "price": 7.25
+                      "price": 7.75
                     }
                   ]
                 },
                 {
                   "code": "66",
-                  "name": "[上半場]讓分 3.5",
-                  "line": 3.5,
+                  "name": "[上半場]讓分 2.5",
+                  "line": 2.5,
                   "options": [
                     {
                       "side": "home",
-                      "name": "克里夫蘭布朗 +3.5",
-                      "price": 1.76,
-                      "handicap": 3.5
+                      "name": "田納西泰坦 +2.5",
+                      "price": 1.8,
+                      "handicap": 2.5
                     },
                     {
                       "side": "away",
-                      "name": "辛辛那提孟加拉虎 -3.5",
-                      "price": 1.66,
-                      "handicap": -3.5
+                      "name": "華盛頓司令 -2.5",
+                      "price": 1.63,
+                      "handicap": -2.5
                     }
                   ]
                 },
                 {
                   "code": "68",
-                  "name": "[上半場]大小 19.5",
-                  "line": 19.5,
+                  "name": "[上半場]大小 20.5",
+                  "line": 20.5,
                   "options": [
                     {
                       "side": "over",
-                      "name": "大 19.5",
-                      "price": 1.66
+                      "name": "大 20.5",
+                      "price": 1.73
                     },
                     {
                       "side": "under",
-                      "name": "小 19.5",
-                      "price": 1.76
+                      "name": "小 20.5",
+                      "price": 1.7
                     }
                   ]
                 },
                 {
                   "code": "227",
-                  "name": "克里夫蘭布朗 大小 15.5",
-                  "line": 15.5,
+                  "name": "田納西泰坦 大小 17.5",
+                  "line": 17.5,
                   "options": [
                     {
                       "side": "over",
-                      "name": "大 15.5",
-                      "price": 1.7
+                      "name": "大 17.5",
+                      "price": 1.73
                     },
                     {
                       "side": "under",
-                      "name": "小 15.5",
-                      "price": 1.73
+                      "name": "小 17.5",
+                      "price": 1.7
                     }
                   ]
                 },
                 {
                   "code": "228",
-                  "name": "辛辛那提孟加拉虎 大小 23.5",
+                  "name": "華盛頓司令 大小 23.5",
                   "line": 23.5,
                   "options": [
                     {
                       "side": "over",
                       "name": "大 23.5",
-                      "price": 1.78
+                      "price": 1.8
                     },
                     {
                       "side": "under",
                       "name": "小 23.5",
-                      "price": 1.65
+                      "price": 1.63
                     }
                   ]
                 },
@@ -22009,13 +22692,13 @@
                   "options": [
                     {
                       "side": "home",
-                      "name": "克里夫蘭布朗",
-                      "price": 2.8
+                      "name": "田納西泰坦",
+                      "price": 2.5
                     },
                     {
                       "side": "away",
-                      "name": "辛辛那提孟加拉虎",
-                      "price": 1.7
+                      "name": "華盛頓司令",
+                      "price": 1.85
                     },
                     {
                       "side": "draw",
@@ -22032,12 +22715,12 @@
                     {
                       "side": "over",
                       "name": "大 7.5",
-                      "price": 1.9
+                      "price": 1.85
                     },
                     {
                       "side": "under",
                       "name": "小 7.5",
-                      "price": 1.55
+                      "price": 1.6
                     }
                   ]
                 }
@@ -22045,64 +22728,64 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.72,
-                "away": 1.31
+                "home": 2.83,
+                "away": 1.48
               },
-              "spread": 7,
+              "spread": 3.5,
               "spreadPrice": {
-                "home": 1.9,
-                "away": 2.01
+                "home": 2.04,
+                "away": 1.87
               },
-              "total": 39.5,
+              "total": 41.5,
               "totalPrice": {
-                "over": 2.03,
-                "under": 1.86
+                "over": 1.93,
+                "under": 1.96
               },
               "markets": {
                 "half": {
                   "moneyline": {
-                    "home": 3.13,
-                    "away": 1.4
+                    "home": 2.51,
+                    "away": 1.58
                   },
-                  "spread": 4.5,
+                  "spread": 3.5,
                   "spreadPrice": {
-                    "home": 1.83,
-                    "away": 2.07
+                    "home": 1.81,
+                    "away": 2.1
                   },
-                  "total": 21,
+                  "total": 24,
                   "totalPrice": {
-                    "over": 2.35,
-                    "under": 1.64
+                    "over": 2.82,
+                    "under": 1.46
                   }
                 },
                 "first": {
                   "moneyline": {
-                    "home": 2.8,
-                    "away": 1.47
+                    "home": 2.29,
+                    "away": 1.67
                   },
                   "spread": 0.5,
                   "spreadPrice": {
-                    "home": 1.98,
-                    "away": 1.89
+                    "home": 1.74,
+                    "away": 2.17
                   },
-                  "total": 7.5,
+                  "total": 9.5,
                   "totalPrice": {
-                    "over": 2.25,
+                    "over": 2.26,
                     "under": 1.68
                   }
                 },
                 "awayTotal": {
-                  "total": 25.5,
+                  "total": 27.5,
                   "totalPrice": {
-                    "over": 2.43,
-                    "under": 1.59
+                    "over": 2.96,
+                    "under": 1.42
                   }
                 },
                 "homeTotal": {
-                  "total": 16.5,
+                  "total": 21.5,
                   "totalPrice": {
-                    "over": 2.02,
-                    "under": 1.84
+                    "over": 2.74,
+                    "under": 1.48
                   }
                 }
               },
@@ -22115,130 +22798,130 @@
             "sides": [
               {
                 "record": {
-                  "overall": "8-3",
-                  "home": "4-1",
-                  "away": "4-2",
-                  "division": "2-1",
-                  "conference": "5-2",
-                  "streak": "W1",
-                  "pointsFor": "28.8",
-                  "pointsAgainst": "20.4"
+                  "overall": "5-5-1",
+                  "home": "3-2-1",
+                  "away": "2-3",
+                  "division": "2-2-1",
+                  "conference": "4-4-1",
+                  "streak": "W3",
+                  "pointsFor": "22.3",
+                  "pointsAgainst": "23.6"
                 },
                 "injuries": {
                   "value": [
                     {
-                      "name": "Brian Parker II",
+                      "name": "Athan Kaliakmanis",
                       "status": "缺陣",
-                      "position": "OT"
+                      "position": "QB"
                     },
                     {
-                      "name": "Connor Lew",
+                      "name": "Amik Robertson",
                       "status": "缺陣",
-                      "position": "C"
+                      "position": "CB",
+                      "bodyPart": "腳踝"
                     },
                     {
-                      "name": "Jalen Davis",
+                      "name": "Antonio Williams",
                       "status": "缺陣",
-                      "position": "CB"
+                      "position": "WR"
                     },
                     {
-                      "name": "Landon Robinson",
+                      "name": "Robert Henry Jr.",
                       "status": "缺陣",
-                      "position": "DT"
+                      "position": "RB"
                     },
                     {
-                      "name": "Tee Higgins",
+                      "name": "Tanoa Togiai",
                       "status": "缺陣",
-                      "position": "WR",
-                      "bodyPart": "大腿後側"
+                      "position": "G"
                     }
                   ]
                 },
                 "recent": [
                   {
-                    "id": "401873087",
+                    "id": "401873092",
                     "date": "2026-11-30",
-                    "home": true,
+                    "home": false,
                     "score": [
-                      19,
-                      9
+                      27,
+                      17
                     ],
                     "opponent": {
-                      "key": "NO",
-                      "id": "18",
-                      "abbreviation": "NO",
-                      "name": "紐奧良聖徒",
-                      "short": "聖徒"
+                      "key": "ARI",
+                      "id": "22",
+                      "abbreviation": "ARI",
+                      "name": "亞歷桑那紅雀",
+                      "short": "紅雀"
                     },
                     "overtime": false
                   },
                   {
                     "id": "401873078",
                     "date": "2026-11-24",
-                    "home": false,
-                    "score": [
-                      20,
-                      22
-                    ],
-                    "opponent": {
-                      "key": "WSH",
-                      "id": "28",
-                      "abbreviation": "WSH",
-                      "name": "華盛頓司令",
-                      "short": "司令"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873064",
-                    "date": "2026-11-16",
                     "home": true,
                     "score": [
-                      38,
-                      18
+                      22,
+                      20
                     ],
                     "opponent": {
-                      "key": "PIT",
-                      "id": "23",
-                      "abbreviation": "PIT",
-                      "name": "匹茲堡鋼人",
-                      "short": "鋼人"
+                      "key": "CIN",
+                      "id": "4",
+                      "abbreviation": "CIN",
+                      "name": "辛辛那提孟加拉虎",
+                      "short": "孟加拉虎"
                     },
                     "overtime": false
                   },
                   {
-                    "id": "401873038",
-                    "date": "2026-11-08",
+                    "id": "401873052",
+                    "date": "2026-11-13",
                     "home": false,
                     "score": [
-                      34,
-                      17
+                      24,
+                      21
                     ],
                     "opponent": {
-                      "key": "ATL",
-                      "id": "1",
-                      "abbreviation": "ATL",
-                      "name": "亞特蘭大獵鷹",
-                      "short": "獵鷹"
+                      "key": "NYG",
+                      "id": "19",
+                      "abbreviation": "NYG",
+                      "name": "紐約巨人",
+                      "short": "巨人"
                     },
                     "overtime": false
                   },
                   {
-                    "id": "401873031",
+                    "id": "401873043",
+                    "date": "2026-11-09",
+                    "home": true,
+                    "score": [
+                      13,
+                      20
+                    ],
+                    "opponent": {
+                      "key": "LAR",
+                      "id": "14",
+                      "abbreviation": "LAR",
+                      "name": "洛杉磯公羊",
+                      "short": "公羊"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873035",
                     "date": "2026-11-02",
                     "home": true,
                     "score": [
-                      43,
-                      36
+                      27,
+                      10
                     ],
                     "opponent": {
-                      "key": "TEN",
-                      "id": "10",
-                      "abbreviation": "TEN",
-                      "name": "田納西泰坦",
-                      "short": "泰坦"
+                      "key": "PHI",
+                      "id": "21",
+                      "abbreviation": "PHI",
+                      "name": "費城老鷹",
+                      "short": "老鷹"
                     },
-                    "overtime": true
+                    "overtime": false
                   }
                 ],
                 "rest": {
@@ -22248,128 +22931,131 @@
               },
               {
                 "record": {
-                  "overall": "6-5",
-                  "home": "4-1",
-                  "away": "2-4",
-                  "division": "2-1",
-                  "conference": "4-4",
-                  "streak": "L1",
-                  "pointsFor": "18.3",
-                  "pointsAgainst": "21.5"
+                  "overall": "1-10",
+                  "home": "0-5",
+                  "away": "1-5",
+                  "division": "1-3",
+                  "conference": "1-7",
+                  "streak": "L5",
+                  "pointsFor": "19.7",
+                  "pointsAgainst": "29.7"
                 },
                 "injuries": {
                   "value": [
                     {
-                      "name": "Taylen Green",
+                      "name": "Alontae Taylor",
                       "status": "缺陣",
-                      "position": "QB"
+                      "position": "CB",
+                      "bodyPart": "頸部"
                     },
                     {
-                      "name": "Derek Barnett",
+                      "name": "Chandler Zavala",
                       "status": "缺陣",
-                      "position": "DE",
+                      "position": "G",
                       "bodyPart": "大腿後側"
                     },
                     {
-                      "name": "Justin Jefferson",
+                      "name": "Dan Moore Jr.",
                       "status": "缺陣",
-                      "position": "LB"
+                      "position": "OT"
                     },
                     {
-                      "name": "Malachi Corley",
+                      "name": "John Franklin-Myers",
                       "status": "缺陣",
-                      "position": "WR"
+                      "position": "DE",
+                      "bodyPart": "背部"
                     },
                     {
-                      "name": "Noah Igbinoghene",
+                      "name": "Terrell Burgess",
                       "status": "缺陣",
-                      "position": "CB"
+                      "position": "S",
+                      "bodyPart": "膝蓋"
                     }
                   ]
                 },
                 "recent": [
                   {
-                    "id": "401873086",
+                    "id": "401873090",
                     "date": "2026-11-30",
-                    "home": true,
+                    "home": false,
                     "score": [
-                      13,
-                      16
+                      20,
+                      37
                     ],
                     "opponent": {
-                      "key": "LV",
-                      "id": "13",
-                      "abbreviation": "LV",
-                      "name": "拉斯維加斯突襲者",
-                      "short": "突襲者"
+                      "key": "JAX",
+                      "id": "30",
+                      "abbreviation": "JAX",
+                      "name": "傑克森維爾美洲虎",
+                      "short": "美洲豹"
                     },
                     "overtime": false
                   },
                   {
-                    "id": "401873056",
+                    "id": "401873073",
+                    "date": "2026-11-23",
+                    "home": false,
+                    "score": [
+                      30,
+                      51
+                    ],
+                    "opponent": {
+                      "key": "DAL",
+                      "id": "6",
+                      "abbreviation": "DAL",
+                      "name": "達拉斯牛仔",
+                      "short": "牛仔"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873057",
                     "date": "2026-11-16",
                     "home": true,
                     "score": [
-                      27,
-                      24
+                      23,
+                      40
                     ],
                     "opponent": {
-                      "key": "HOU",
-                      "id": "34",
-                      "abbreviation": "HOU",
-                      "name": "休士頓德州人",
-                      "short": "德州人"
+                      "key": "JAX",
+                      "id": "30",
+                      "abbreviation": "JAX",
+                      "name": "傑克森維爾美洲虎",
+                      "short": "美洲豹"
                     },
                     "overtime": false
                   },
                   {
-                    "id": "401873039",
-                    "date": "2026-11-09",
+                    "id": "401873031",
+                    "date": "2026-11-02",
                     "home": false,
                     "score": [
-                      22,
-                      23
+                      36,
+                      43
                     ],
                     "opponent": {
-                      "key": "NO",
-                      "id": "18",
-                      "abbreviation": "NO",
-                      "name": "紐奧良聖徒",
-                      "short": "聖徒"
+                      "key": "CIN",
+                      "id": "4",
+                      "abbreviation": "CIN",
+                      "name": "辛辛那提孟加拉虎",
+                      "short": "孟加拉虎"
                     },
                     "overtime": true
                   },
                   {
-                    "id": "401873027",
-                    "date": "2026-11-02",
-                    "home": false,
+                    "id": "401873013",
+                    "date": "2026-10-26",
+                    "home": true,
                     "score": [
-                      6,
+                      24,
                       27
                     ],
                     "opponent": {
-                      "key": "PIT",
-                      "id": "23",
-                      "abbreviation": "PIT",
-                      "name": "匹茲堡鋼人",
-                      "short": "鋼人"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873013",
-                    "date": "2026-10-26",
-                    "home": false,
-                    "score": [
-                      27,
-                      24
-                    ],
-                    "opponent": {
-                      "key": "TEN",
-                      "id": "10",
-                      "abbreviation": "TEN",
-                      "name": "田納西泰坦",
-                      "short": "泰坦"
+                      "key": "CLE",
+                      "id": "5",
+                      "abbreviation": "CLE",
+                      "name": "克里夫蘭布朗",
+                      "short": "布朗"
                     },
                     "overtime": false
                   }
@@ -22383,28 +23069,145 @@
           },
           "currentRecords": [
             {
-              "overall": "8-3",
-              "home": "4-1",
-              "away": "4-2",
-              "division": "2-1",
-              "conference": "5-2",
-              "streak": "W1",
-              "pointsFor": "28.8",
-              "pointsAgainst": "20.4"
+              "overall": "5-6-1",
+              "home": "3-2-1",
+              "away": "2-4",
+              "division": "2-2-1",
+              "conference": "4-4-1",
+              "streak": "L1",
+              "pointsFor": "22.1",
+              "pointsAgainst": "23.9"
             },
             {
-              "overall": "6-5",
-              "home": "4-1",
-              "away": "2-4",
-              "division": "2-1",
-              "conference": "4-4",
-              "streak": "L1",
-              "pointsFor": "18.3",
-              "pointsAgainst": "21.5"
+              "overall": "2-10",
+              "home": "1-5",
+              "away": "1-5",
+              "division": "1-3",
+              "conference": "1-7",
+              "streak": "W1",
+              "pointsFor": "20.3",
+              "pointsAgainst": "28.9"
             }
           ],
-          "nflStats": null,
-          "nflScoring": null
+          "scoreCheck": "pending",
+          "nflStats": [
+            {
+              "thirdDownEff": "3-9",
+              "fourthDownEff": "0-0",
+              "totalYards": "333",
+              "netPassingYards": "220",
+              "interceptions": "0",
+              "rushingYards": "113",
+              "redZoneAttempts": "1-1",
+              "totalPenaltiesYards": "4-34",
+              "turnovers": "1",
+              "possessionTime": "22:01"
+            },
+            {
+              "thirdDownEff": "9-19",
+              "fourthDownEff": "2-2",
+              "totalYards": "391",
+              "netPassingYards": "275",
+              "interceptions": "0",
+              "rushingYards": "116",
+              "redZoneAttempts": "2-4",
+              "totalPenaltiesYards": "4-35",
+              "turnovers": "0",
+              "possessionTime": "37:59"
+            }
+          ],
+          "nflScoring": [
+            {
+              "side": 1,
+              "period": 1,
+              "clock": "14:42",
+              "label": "達陣",
+              "score": [
+                0,
+                7
+              ]
+            },
+            {
+              "side": 1,
+              "period": 1,
+              "clock": "6:46",
+              "label": "射門得分",
+              "score": [
+                0,
+                10
+              ]
+            },
+            {
+              "side": 1,
+              "period": 2,
+              "clock": "7:07",
+              "label": "射門得分",
+              "score": [
+                0,
+                13
+              ]
+            },
+            {
+              "side": 0,
+              "period": 2,
+              "clock": "0:00",
+              "label": "射門得分",
+              "score": [
+                3,
+                13
+              ]
+            },
+            {
+              "side": 0,
+              "period": 3,
+              "clock": "8:36",
+              "label": "達陣",
+              "score": [
+                10,
+                13
+              ]
+            },
+            {
+              "side": 1,
+              "period": 3,
+              "clock": "0:23",
+              "label": "達陣",
+              "score": [
+                10,
+                20
+              ]
+            },
+            {
+              "side": 0,
+              "period": 4,
+              "clock": "13:24",
+              "label": "達陣",
+              "score": [
+                17,
+                20
+              ]
+            },
+            {
+              "side": 1,
+              "period": 4,
+              "clock": "3:34",
+              "label": "達陣",
+              "score": [
+                17,
+                27
+              ]
+            },
+            {
+              "side": 0,
+              "period": 4,
+              "clock": "2:21",
+              "label": "射門得分",
+              "score": [
+                20,
+                27
+              ]
+            }
+          ]
         },
         {
           "id": "401873099",
@@ -23861,718 +24664,6 @@
           ]
         },
         {
-          "id": "401873102",
-          "start": "2026-12-06T18:00Z",
-          "status": "final",
-          "away": {
-            "key": "WSH",
-            "id": "28",
-            "abbreviation": "WSH",
-            "name": "華盛頓司令",
-            "short": "司令"
-          },
-          "home": {
-            "key": "TEN",
-            "id": "10",
-            "abbreviation": "TEN",
-            "name": "田納西泰坦",
-            "short": "泰坦"
-          },
-          "score": [
-            20,
-            27
-          ],
-          "espnId": "401873102",
-          "sport": "nfl",
-          "season": 2026,
-          "week": 13,
-          "competitionId": "401873102",
-          "nflPeriod": 4,
-          "nflPeriods": {
-            "quarters": [
-              [
-                0,
-                10
-              ],
-              [
-                3,
-                3
-              ],
-              [
-                7,
-                7
-              ],
-              [
-                10,
-                7
-              ]
-            ],
-            "overtime": null
-          },
-          "liveDetail": "",
-          "nflSituation": null,
-          "records": [
-            "5-6-1",
-            "2-10"
-          ],
-          "weather": null,
-          "neutralSite": false,
-          "provenance": {
-            "source": "ESPN",
-            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206"
-          },
-          "odds": {
-            "taiwan": {
-              "spread": 4.5,
-              "total": 41.5,
-              "moneyline": {
-                "home": 2.35,
-                "away": 1.33
-              },
-              "spreadPrice": {
-                "home": 1.68,
-                "away": 1.75
-              },
-              "totalPrice": {
-                "over": 1.72,
-                "under": 1.72
-              },
-              "code": "807",
-              "open": {
-                "spread": 4.5,
-                "total": 43.5,
-                "moneyline": {
-                  "home": 2.35,
-                  "away": 1.33
-                },
-                "spreadPrice": {
-                  "home": 1.68,
-                  "away": 1.75
-                },
-                "totalPrice": {
-                  "over": 1.76,
-                  "under": 1.66
-                }
-              },
-              "capturedAt": "2026-12-06T17:55:21.909Z",
-              "markets": [
-                {
-                  "code": "60",
-                  "name": "[上半場]不讓分",
-                  "line": null,
-                  "options": [
-                    {
-                      "side": "home",
-                      "name": "田納西泰坦",
-                      "price": 2.2
-                    },
-                    {
-                      "side": "away",
-                      "name": "華盛頓司令",
-                      "price": 1.5
-                    },
-                    {
-                      "side": "draw",
-                      "name": "和局",
-                      "price": 7.75
-                    }
-                  ]
-                },
-                {
-                  "code": "66",
-                  "name": "[上半場]讓分 2.5",
-                  "line": 2.5,
-                  "options": [
-                    {
-                      "side": "home",
-                      "name": "田納西泰坦 +2.5",
-                      "price": 1.8,
-                      "handicap": 2.5
-                    },
-                    {
-                      "side": "away",
-                      "name": "華盛頓司令 -2.5",
-                      "price": 1.63,
-                      "handicap": -2.5
-                    }
-                  ]
-                },
-                {
-                  "code": "68",
-                  "name": "[上半場]大小 20.5",
-                  "line": 20.5,
-                  "options": [
-                    {
-                      "side": "over",
-                      "name": "大 20.5",
-                      "price": 1.73
-                    },
-                    {
-                      "side": "under",
-                      "name": "小 20.5",
-                      "price": 1.7
-                    }
-                  ]
-                },
-                {
-                  "code": "227",
-                  "name": "田納西泰坦 大小 17.5",
-                  "line": 17.5,
-                  "options": [
-                    {
-                      "side": "over",
-                      "name": "大 17.5",
-                      "price": 1.73
-                    },
-                    {
-                      "side": "under",
-                      "name": "小 17.5",
-                      "price": 1.7
-                    }
-                  ]
-                },
-                {
-                  "code": "228",
-                  "name": "華盛頓司令 大小 23.5",
-                  "line": 23.5,
-                  "options": [
-                    {
-                      "side": "over",
-                      "name": "大 23.5",
-                      "price": 1.8
-                    },
-                    {
-                      "side": "under",
-                      "name": "小 23.5",
-                      "price": 1.63
-                    }
-                  ]
-                },
-                {
-                  "code": "235",
-                  "name": "[第1節]不讓分",
-                  "line": null,
-                  "options": [
-                    {
-                      "side": "home",
-                      "name": "田納西泰坦",
-                      "price": 2.5
-                    },
-                    {
-                      "side": "away",
-                      "name": "華盛頓司令",
-                      "price": 1.85
-                    },
-                    {
-                      "side": "draw",
-                      "name": "和局",
-                      "price": 3.3
-                    }
-                  ]
-                },
-                {
-                  "code": "236",
-                  "name": "[第1節]大小 7.5",
-                  "line": 7.5,
-                  "options": [
-                    {
-                      "side": "over",
-                      "name": "大 7.5",
-                      "price": 1.85
-                    },
-                    {
-                      "side": "under",
-                      "name": "小 7.5",
-                      "price": 1.6
-                    }
-                  ]
-                }
-              ]
-            },
-            "international": {
-              "moneyline": {
-                "home": 2.83,
-                "away": 1.48
-              },
-              "spread": 3.5,
-              "spreadPrice": {
-                "home": 2.04,
-                "away": 1.87
-              },
-              "total": 41.5,
-              "totalPrice": {
-                "over": 1.93,
-                "under": 1.96
-              },
-              "markets": {
-                "half": {
-                  "moneyline": {
-                    "home": 2.51,
-                    "away": 1.58
-                  },
-                  "spread": 3.5,
-                  "spreadPrice": {
-                    "home": 1.81,
-                    "away": 2.1
-                  },
-                  "total": 24,
-                  "totalPrice": {
-                    "over": 2.82,
-                    "under": 1.46
-                  }
-                },
-                "first": {
-                  "moneyline": {
-                    "home": 2.29,
-                    "away": 1.67
-                  },
-                  "spread": 0.5,
-                  "spreadPrice": {
-                    "home": 1.74,
-                    "away": 2.17
-                  },
-                  "total": 9.5,
-                  "totalPrice": {
-                    "over": 2.26,
-                    "under": 1.68
-                  }
-                },
-                "awayTotal": {
-                  "total": 27.5,
-                  "totalPrice": {
-                    "over": 2.96,
-                    "under": 1.42
-                  }
-                },
-                "homeTotal": {
-                  "total": 21.5,
-                  "totalPrice": {
-                    "over": 2.74,
-                    "under": 1.48
-                  }
-                }
-              },
-              "source": "pinnacle"
-            }
-          },
-          "pregame": {
-            "locked": true,
-            "lineup": null,
-            "sides": [
-              {
-                "record": {
-                  "overall": "5-5-1",
-                  "home": "3-2-1",
-                  "away": "2-3",
-                  "division": "2-2-1",
-                  "conference": "4-4-1",
-                  "streak": "W3",
-                  "pointsFor": "22.3",
-                  "pointsAgainst": "23.6"
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Athan Kaliakmanis",
-                      "status": "缺陣",
-                      "position": "QB"
-                    },
-                    {
-                      "name": "Amik Robertson",
-                      "status": "缺陣",
-                      "position": "CB",
-                      "bodyPart": "腳踝"
-                    },
-                    {
-                      "name": "Antonio Williams",
-                      "status": "缺陣",
-                      "position": "WR"
-                    },
-                    {
-                      "name": "Robert Henry Jr.",
-                      "status": "缺陣",
-                      "position": "RB"
-                    },
-                    {
-                      "name": "Tanoa Togiai",
-                      "status": "缺陣",
-                      "position": "G"
-                    }
-                  ]
-                },
-                "recent": [
-                  {
-                    "id": "401873092",
-                    "date": "2026-11-30",
-                    "home": false,
-                    "score": [
-                      27,
-                      17
-                    ],
-                    "opponent": {
-                      "key": "ARI",
-                      "id": "22",
-                      "abbreviation": "ARI",
-                      "name": "亞歷桑那紅雀",
-                      "short": "紅雀"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873078",
-                    "date": "2026-11-24",
-                    "home": true,
-                    "score": [
-                      22,
-                      20
-                    ],
-                    "opponent": {
-                      "key": "CIN",
-                      "id": "4",
-                      "abbreviation": "CIN",
-                      "name": "辛辛那提孟加拉虎",
-                      "short": "孟加拉虎"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873052",
-                    "date": "2026-11-13",
-                    "home": false,
-                    "score": [
-                      24,
-                      21
-                    ],
-                    "opponent": {
-                      "key": "NYG",
-                      "id": "19",
-                      "abbreviation": "NYG",
-                      "name": "紐約巨人",
-                      "short": "巨人"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873043",
-                    "date": "2026-11-09",
-                    "home": true,
-                    "score": [
-                      13,
-                      20
-                    ],
-                    "opponent": {
-                      "key": "LAR",
-                      "id": "14",
-                      "abbreviation": "LAR",
-                      "name": "洛杉磯公羊",
-                      "short": "公羊"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873035",
-                    "date": "2026-11-02",
-                    "home": true,
-                    "score": [
-                      27,
-                      10
-                    ],
-                    "opponent": {
-                      "key": "PHI",
-                      "id": "21",
-                      "abbreviation": "PHI",
-                      "name": "費城老鷹",
-                      "short": "老鷹"
-                    },
-                    "overtime": false
-                  }
-                ],
-                "rest": {
-                  "days": 6,
-                  "shortWeek": false
-                }
-              },
-              {
-                "record": {
-                  "overall": "1-10",
-                  "home": "0-5",
-                  "away": "1-5",
-                  "division": "1-3",
-                  "conference": "1-7",
-                  "streak": "L5",
-                  "pointsFor": "19.7",
-                  "pointsAgainst": "29.7"
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Alontae Taylor",
-                      "status": "缺陣",
-                      "position": "CB",
-                      "bodyPart": "頸部"
-                    },
-                    {
-                      "name": "Chandler Zavala",
-                      "status": "缺陣",
-                      "position": "G",
-                      "bodyPart": "大腿後側"
-                    },
-                    {
-                      "name": "Dan Moore Jr.",
-                      "status": "缺陣",
-                      "position": "OT"
-                    },
-                    {
-                      "name": "John Franklin-Myers",
-                      "status": "缺陣",
-                      "position": "DE",
-                      "bodyPart": "背部"
-                    },
-                    {
-                      "name": "Terrell Burgess",
-                      "status": "缺陣",
-                      "position": "S",
-                      "bodyPart": "膝蓋"
-                    }
-                  ]
-                },
-                "recent": [
-                  {
-                    "id": "401873090",
-                    "date": "2026-11-30",
-                    "home": false,
-                    "score": [
-                      20,
-                      37
-                    ],
-                    "opponent": {
-                      "key": "JAX",
-                      "id": "30",
-                      "abbreviation": "JAX",
-                      "name": "傑克森維爾美洲虎",
-                      "short": "美洲豹"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873073",
-                    "date": "2026-11-23",
-                    "home": false,
-                    "score": [
-                      30,
-                      51
-                    ],
-                    "opponent": {
-                      "key": "DAL",
-                      "id": "6",
-                      "abbreviation": "DAL",
-                      "name": "達拉斯牛仔",
-                      "short": "牛仔"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873057",
-                    "date": "2026-11-16",
-                    "home": true,
-                    "score": [
-                      23,
-                      40
-                    ],
-                    "opponent": {
-                      "key": "JAX",
-                      "id": "30",
-                      "abbreviation": "JAX",
-                      "name": "傑克森維爾美洲虎",
-                      "short": "美洲豹"
-                    },
-                    "overtime": false
-                  },
-                  {
-                    "id": "401873031",
-                    "date": "2026-11-02",
-                    "home": false,
-                    "score": [
-                      36,
-                      43
-                    ],
-                    "opponent": {
-                      "key": "CIN",
-                      "id": "4",
-                      "abbreviation": "CIN",
-                      "name": "辛辛那提孟加拉虎",
-                      "short": "孟加拉虎"
-                    },
-                    "overtime": true
-                  },
-                  {
-                    "id": "401873013",
-                    "date": "2026-10-26",
-                    "home": true,
-                    "score": [
-                      24,
-                      27
-                    ],
-                    "opponent": {
-                      "key": "CLE",
-                      "id": "5",
-                      "abbreviation": "CLE",
-                      "name": "克里夫蘭布朗",
-                      "short": "布朗"
-                    },
-                    "overtime": false
-                  }
-                ],
-                "rest": {
-                  "days": 6,
-                  "shortWeek": false
-                }
-              }
-            ]
-          },
-          "currentRecords": [
-            {
-              "overall": "5-6-1",
-              "home": "3-2-1",
-              "away": "2-4",
-              "division": "2-2-1",
-              "conference": "4-4-1",
-              "streak": "L1",
-              "pointsFor": "22.1",
-              "pointsAgainst": "23.9"
-            },
-            {
-              "overall": "2-10",
-              "home": "1-5",
-              "away": "1-5",
-              "division": "1-3",
-              "conference": "1-7",
-              "streak": "W1",
-              "pointsFor": "20.3",
-              "pointsAgainst": "28.9"
-            }
-          ],
-          "scoreCheck": "pending",
-          "nflStats": [
-            {
-              "thirdDownEff": "3-9",
-              "fourthDownEff": "0-0",
-              "totalYards": "333",
-              "netPassingYards": "220",
-              "interceptions": "0",
-              "rushingYards": "113",
-              "redZoneAttempts": "1-1",
-              "totalPenaltiesYards": "4-34",
-              "turnovers": "1",
-              "possessionTime": "22:01"
-            },
-            {
-              "thirdDownEff": "9-19",
-              "fourthDownEff": "2-2",
-              "totalYards": "391",
-              "netPassingYards": "275",
-              "interceptions": "0",
-              "rushingYards": "116",
-              "redZoneAttempts": "2-4",
-              "totalPenaltiesYards": "4-35",
-              "turnovers": "0",
-              "possessionTime": "37:59"
-            }
-          ],
-          "nflScoring": [
-            {
-              "side": 1,
-              "period": 1,
-              "clock": "14:42",
-              "label": "達陣",
-              "score": [
-                0,
-                7
-              ]
-            },
-            {
-              "side": 1,
-              "period": 1,
-              "clock": "6:46",
-              "label": "射門得分",
-              "score": [
-                0,
-                10
-              ]
-            },
-            {
-              "side": 1,
-              "period": 2,
-              "clock": "7:07",
-              "label": "射門得分",
-              "score": [
-                0,
-                13
-              ]
-            },
-            {
-              "side": 0,
-              "period": 2,
-              "clock": "0:00",
-              "label": "射門得分",
-              "score": [
-                3,
-                13
-              ]
-            },
-            {
-              "side": 0,
-              "period": 3,
-              "clock": "8:36",
-              "label": "達陣",
-              "score": [
-                10,
-                13
-              ]
-            },
-            {
-              "side": 1,
-              "period": 3,
-              "clock": "0:23",
-              "label": "達陣",
-              "score": [
-                10,
-                20
-              ]
-            },
-            {
-              "side": 0,
-              "period": 4,
-              "clock": "13:24",
-              "label": "達陣",
-              "score": [
-                17,
-                20
-              ]
-            },
-            {
-              "side": 1,
-              "period": 4,
-              "clock": "3:34",
-              "label": "達陣",
-              "score": [
-                17,
-                27
-              ]
-            },
-            {
-              "side": 0,
-              "period": 4,
-              "clock": "2:21",
-              "label": "射門得分",
-              "score": [
-                20,
-                27
-              ]
-            }
-          ]
-        },
-        {
           "id": "401873101",
           "start": "2026-12-06T18:00Z",
           "status": "final",
@@ -25291,7 +25382,7 @@
             "short": "野馬"
           },
           "score": [
-            0,
+            3,
             3
           ],
           "espnId": "401873103",
@@ -25303,7 +25394,7 @@
           "nflPeriods": {
             "quarters": [
               [
-                0,
+                3,
                 3
               ],
               null,
@@ -25312,10 +25403,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 09:44",
+          "liveDetail": "第1節 剩 02:58",
           "nflSituation": {
-            "possession": null,
-            "down": 1,
+            "possession": 1,
+            "down": 3,
             "redZone": false
           },
           "records": [
@@ -25323,7 +25414,7 @@
             "8-3"
           ],
           "weather": {
-            "celsius": 0
+            "celsius": 3
           },
           "neutralSite": false,
           "provenance": {
@@ -26063,7 +26154,7 @@
             "short": "紅雀"
           },
           "score": [
-            0,
+            7,
             7
           ],
           "espnId": "401873104",
@@ -26075,7 +26166,7 @@
           "nflPeriods": {
             "quarters": [
               [
-                0,
+                7,
                 7
               ],
               null,
@@ -26084,9 +26175,9 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 08:05",
+          "liveDetail": "第1節 剩 04:52",
           "nflSituation": {
-            "possession": 1,
+            "possession": 0,
             "down": null,
             "redZone": true
           },
@@ -26842,7 +26933,7 @@
         {
           "id": "401873106",
           "start": "2026-12-06T21:25Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "CAR",
             "id": "29",
@@ -26857,24 +26948,34 @@
             "name": "明尼蘇達維京人",
             "short": "維京人"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401873106",
           "sport": "nfl",
           "season": 2026,
           "week": 13,
           "competitionId": "401873106",
-          "nflPeriod": 0,
+          "nflPeriod": 1,
           "nflPeriods": {
             "quarters": [
-              null,
+              [
+                0,
+                0
+              ],
               null,
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "",
-          "nflSituation": null,
+          "liveDetail": "第1節 剩 13:52",
+          "nflSituation": {
+            "possession": 1,
+            "down": 2,
+            "redZone": false
+          },
           "records": [
             "6-5",
             "8-3"
@@ -27122,7 +27223,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -27625,7 +27726,7 @@
         {
           "id": "401873105",
           "start": "2026-12-06T21:25Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "BUF",
             "id": "2",
@@ -27640,31 +27741,40 @@
             "name": "新英格蘭愛國者",
             "short": "愛國者"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401873105",
           "sport": "nfl",
           "season": 2026,
           "week": 13,
           "competitionId": "401873105",
-          "nflPeriod": 0,
+          "nflPeriod": 1,
           "nflPeriods": {
             "quarters": [
-              null,
+              [
+                0,
+                0
+              ],
               null,
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "",
-          "nflSituation": null,
+          "liveDetail": "第1節 剩 13:48",
+          "nflSituation": {
+            "possession": 1,
+            "down": 1,
+            "redZone": false
+          },
           "records": [
             "10-1",
             "6-5"
           ],
           "weather": {
-            "celsius": 6,
-            "condition": "多雲"
+            "celsius": 5
           },
           "neutralSite": false,
           "provenance": {
@@ -27906,7 +28016,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -28431,7 +28541,7 @@
             "7-4"
           ],
           "weather": {
-            "celsius": 16,
+            "celsius": 14,
             "condition": "雨"
           },
           "neutralSite": false,
@@ -29960,6 +30070,26 @@
         "value": [
           {
             "team": {
+              "key": "LAC",
+              "id": "24",
+              "abbreviation": "LAC",
+              "name": "洛杉磯電光",
+              "short": "電光"
+            },
+            "wins": 1,
+            "losses": 11,
+            "ties": 0,
+            "overall": "1-11",
+            "home": "0-6",
+            "away": "1-5",
+            "division": "0-3",
+            "conference": "1-7",
+            "streak": "L3",
+            "pointsFor": 190,
+            "pointsAgainst": 321
+          },
+          {
+            "team": {
               "key": "BUF",
               "id": "2",
               "abbreviation": "BUF",
@@ -29997,26 +30127,6 @@
             "streak": "W1",
             "pointsFor": 298,
             "pointsAgainst": 186
-          },
-          {
-            "team": {
-              "key": "CIN",
-              "id": "4",
-              "abbreviation": "CIN",
-              "name": "辛辛那提孟加拉虎",
-              "short": "孟加拉虎"
-            },
-            "wins": 8,
-            "losses": 3,
-            "ties": 0,
-            "overall": "8-3",
-            "home": "4-1",
-            "away": "4-2",
-            "division": "2-1",
-            "conference": "5-2",
-            "streak": "W1",
-            "pointsFor": 317,
-            "pointsAgainst": 224
           },
           {
             "team": {
@@ -30060,6 +30170,26 @@
           },
           {
             "team": {
+              "key": "CIN",
+              "id": "4",
+              "abbreviation": "CIN",
+              "name": "辛辛那提孟加拉虎",
+              "short": "孟加拉虎"
+            },
+            "wins": 8,
+            "losses": 4,
+            "ties": 0,
+            "overall": "8-4",
+            "home": "4-1",
+            "away": "4-3",
+            "division": "2-2",
+            "conference": "5-3",
+            "streak": "L1",
+            "pointsFor": 327,
+            "pointsAgainst": 251
+          },
+          {
+            "team": {
               "key": "PIT",
               "id": "23",
               "abbreviation": "PIT",
@@ -30080,6 +30210,26 @@
           },
           {
             "team": {
+              "key": "CLE",
+              "id": "5",
+              "abbreviation": "CLE",
+              "name": "克里夫蘭布朗",
+              "short": "布朗"
+            },
+            "wins": 7,
+            "losses": 5,
+            "ties": 0,
+            "overall": "7-5",
+            "home": "5-1",
+            "away": "2-4",
+            "division": "3-1",
+            "conference": "5-4",
+            "streak": "W1",
+            "pointsFor": 228,
+            "pointsAgainst": 246
+          },
+          {
+            "team": {
               "key": "NE",
               "id": "17",
               "abbreviation": "NE",
@@ -30097,26 +30247,6 @@
             "streak": "W1",
             "pointsFor": 256,
             "pointsAgainst": 252
-          },
-          {
-            "team": {
-              "key": "CLE",
-              "id": "5",
-              "abbreviation": "CLE",
-              "name": "克里夫蘭布朗",
-              "short": "布朗"
-            },
-            "wins": 6,
-            "losses": 5,
-            "ties": 0,
-            "overall": "6-5",
-            "home": "4-1",
-            "away": "2-4",
-            "division": "2-1",
-            "conference": "4-4",
-            "streak": "L1",
-            "pointsFor": 201,
-            "pointsAgainst": 236
           },
           {
             "team": {
@@ -30257,26 +30387,6 @@
             "streak": "L5",
             "pointsFor": 169,
             "pointsAgainst": 273
-          },
-          {
-            "team": {
-              "key": "LAC",
-              "id": "24",
-              "abbreviation": "LAC",
-              "name": "洛杉磯電光",
-              "short": "電光"
-            },
-            "wins": 1,
-            "losses": 11,
-            "ties": 0,
-            "overall": "1-11",
-            "home": "0-6",
-            "away": "1-5",
-            "division": "0-3",
-            "conference": "1-7",
-            "streak": "L3",
-            "pointsFor": 190,
-            "pointsAgainst": 321
           },
           {
             "team": {
@@ -48789,6 +48899,283 @@
     "aus.1": [],
     "nfl": [
       {
+        "id": "401873097",
+        "start": "2026-12-06T18:00Z",
+        "teams": "CIN|CLE",
+        "pregame": {
+          "locked": true,
+          "lineup": null,
+          "sides": [
+            {
+              "record": {
+                "overall": "8-3",
+                "home": "4-1",
+                "away": "4-2",
+                "division": "2-1",
+                "conference": "5-2",
+                "streak": "W1",
+                "pointsFor": "28.8",
+                "pointsAgainst": "20.4"
+              },
+              "injuries": {
+                "value": [
+                  {
+                    "name": "Brian Parker II",
+                    "status": "缺陣",
+                    "position": "OT"
+                  },
+                  {
+                    "name": "Connor Lew",
+                    "status": "缺陣",
+                    "position": "C"
+                  },
+                  {
+                    "name": "Jalen Davis",
+                    "status": "缺陣",
+                    "position": "CB"
+                  },
+                  {
+                    "name": "Landon Robinson",
+                    "status": "缺陣",
+                    "position": "DT"
+                  },
+                  {
+                    "name": "Tee Higgins",
+                    "status": "缺陣",
+                    "position": "WR",
+                    "bodyPart": "大腿後側"
+                  }
+                ]
+              },
+              "recent": [
+                {
+                  "id": "401873087",
+                  "date": "2026-11-30",
+                  "home": true,
+                  "score": [
+                    19,
+                    9
+                  ],
+                  "opponent": {
+                    "key": "NO",
+                    "id": "18",
+                    "abbreviation": "NO",
+                    "name": "紐奧良聖徒",
+                    "short": "聖徒"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873078",
+                  "date": "2026-11-24",
+                  "home": false,
+                  "score": [
+                    20,
+                    22
+                  ],
+                  "opponent": {
+                    "key": "WSH",
+                    "id": "28",
+                    "abbreviation": "WSH",
+                    "name": "華盛頓司令",
+                    "short": "司令"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873064",
+                  "date": "2026-11-16",
+                  "home": true,
+                  "score": [
+                    38,
+                    18
+                  ],
+                  "opponent": {
+                    "key": "PIT",
+                    "id": "23",
+                    "abbreviation": "PIT",
+                    "name": "匹茲堡鋼人",
+                    "short": "鋼人"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873038",
+                  "date": "2026-11-08",
+                  "home": false,
+                  "score": [
+                    34,
+                    17
+                  ],
+                  "opponent": {
+                    "key": "ATL",
+                    "id": "1",
+                    "abbreviation": "ATL",
+                    "name": "亞特蘭大獵鷹",
+                    "short": "獵鷹"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873031",
+                  "date": "2026-11-02",
+                  "home": true,
+                  "score": [
+                    43,
+                    36
+                  ],
+                  "opponent": {
+                    "key": "TEN",
+                    "id": "10",
+                    "abbreviation": "TEN",
+                    "name": "田納西泰坦",
+                    "short": "泰坦"
+                  },
+                  "overtime": true
+                }
+              ],
+              "rest": {
+                "days": 6,
+                "shortWeek": false
+              }
+            },
+            {
+              "record": {
+                "overall": "6-5",
+                "home": "4-1",
+                "away": "2-4",
+                "division": "2-1",
+                "conference": "4-4",
+                "streak": "L1",
+                "pointsFor": "18.3",
+                "pointsAgainst": "21.5"
+              },
+              "injuries": {
+                "value": [
+                  {
+                    "name": "Taylen Green",
+                    "status": "缺陣",
+                    "position": "QB"
+                  },
+                  {
+                    "name": "Derek Barnett",
+                    "status": "缺陣",
+                    "position": "DE",
+                    "bodyPart": "大腿後側"
+                  },
+                  {
+                    "name": "Justin Jefferson",
+                    "status": "缺陣",
+                    "position": "LB"
+                  },
+                  {
+                    "name": "Malachi Corley",
+                    "status": "缺陣",
+                    "position": "WR"
+                  },
+                  {
+                    "name": "Noah Igbinoghene",
+                    "status": "缺陣",
+                    "position": "CB"
+                  }
+                ]
+              },
+              "recent": [
+                {
+                  "id": "401873086",
+                  "date": "2026-11-30",
+                  "home": true,
+                  "score": [
+                    13,
+                    16
+                  ],
+                  "opponent": {
+                    "key": "LV",
+                    "id": "13",
+                    "abbreviation": "LV",
+                    "name": "拉斯維加斯突襲者",
+                    "short": "突襲者"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873056",
+                  "date": "2026-11-16",
+                  "home": true,
+                  "score": [
+                    27,
+                    24
+                  ],
+                  "opponent": {
+                    "key": "HOU",
+                    "id": "34",
+                    "abbreviation": "HOU",
+                    "name": "休士頓德州人",
+                    "short": "德州人"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873039",
+                  "date": "2026-11-09",
+                  "home": false,
+                  "score": [
+                    22,
+                    23
+                  ],
+                  "opponent": {
+                    "key": "NO",
+                    "id": "18",
+                    "abbreviation": "NO",
+                    "name": "紐奧良聖徒",
+                    "short": "聖徒"
+                  },
+                  "overtime": true
+                },
+                {
+                  "id": "401873027",
+                  "date": "2026-11-02",
+                  "home": false,
+                  "score": [
+                    6,
+                    27
+                  ],
+                  "opponent": {
+                    "key": "PIT",
+                    "id": "23",
+                    "abbreviation": "PIT",
+                    "name": "匹茲堡鋼人",
+                    "short": "鋼人"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873013",
+                  "date": "2026-10-26",
+                  "home": false,
+                  "score": [
+                    27,
+                    24
+                  ],
+                  "opponent": {
+                    "key": "TEN",
+                    "id": "10",
+                    "abbreviation": "TEN",
+                    "name": "田納西泰坦",
+                    "short": "泰坦"
+                  },
+                  "overtime": false
+                }
+              ],
+              "rest": {
+                "days": 6,
+                "shortWeek": false
+              }
+            }
+          ]
+        }
+      },
+      {
         "id": "401873098",
         "start": "2026-12-06T18:00Z",
         "teams": "DET|ATL",
@@ -49349,139 +49736,139 @@
         }
       },
       {
-        "id": "401873097",
+        "id": "401873102",
         "start": "2026-12-06T18:00Z",
-        "teams": "CIN|CLE",
+        "teams": "WSH|TEN",
         "pregame": {
           "locked": true,
           "lineup": null,
           "sides": [
             {
               "record": {
-                "overall": "8-3",
-                "home": "4-1",
-                "away": "4-2",
-                "division": "2-1",
-                "conference": "5-2",
-                "streak": "W1",
-                "pointsFor": "28.8",
-                "pointsAgainst": "20.4"
+                "overall": "5-5-1",
+                "home": "3-2-1",
+                "away": "2-3",
+                "division": "2-2-1",
+                "conference": "4-4-1",
+                "streak": "W3",
+                "pointsFor": "22.3",
+                "pointsAgainst": "23.6"
               },
               "injuries": {
                 "value": [
                   {
-                    "name": "Brian Parker II",
+                    "name": "Athan Kaliakmanis",
                     "status": "缺陣",
-                    "position": "OT"
+                    "position": "QB"
                   },
                   {
-                    "name": "Connor Lew",
+                    "name": "Amik Robertson",
                     "status": "缺陣",
-                    "position": "C"
+                    "position": "CB",
+                    "bodyPart": "腳踝"
                   },
                   {
-                    "name": "Jalen Davis",
+                    "name": "Antonio Williams",
                     "status": "缺陣",
-                    "position": "CB"
+                    "position": "WR"
                   },
                   {
-                    "name": "Landon Robinson",
+                    "name": "Robert Henry Jr.",
                     "status": "缺陣",
-                    "position": "DT"
+                    "position": "RB"
                   },
                   {
-                    "name": "Tee Higgins",
+                    "name": "Tanoa Togiai",
                     "status": "缺陣",
-                    "position": "WR",
-                    "bodyPart": "大腿後側"
+                    "position": "G"
                   }
                 ]
               },
               "recent": [
                 {
-                  "id": "401873087",
+                  "id": "401873092",
                   "date": "2026-11-30",
-                  "home": true,
+                  "home": false,
                   "score": [
-                    19,
-                    9
+                    27,
+                    17
                   ],
                   "opponent": {
-                    "key": "NO",
-                    "id": "18",
-                    "abbreviation": "NO",
-                    "name": "紐奧良聖徒",
-                    "short": "聖徒"
+                    "key": "ARI",
+                    "id": "22",
+                    "abbreviation": "ARI",
+                    "name": "亞歷桑那紅雀",
+                    "short": "紅雀"
                   },
                   "overtime": false
                 },
                 {
                   "id": "401873078",
                   "date": "2026-11-24",
-                  "home": false,
-                  "score": [
-                    20,
-                    22
-                  ],
-                  "opponent": {
-                    "key": "WSH",
-                    "id": "28",
-                    "abbreviation": "WSH",
-                    "name": "華盛頓司令",
-                    "short": "司令"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873064",
-                  "date": "2026-11-16",
                   "home": true,
                   "score": [
-                    38,
-                    18
+                    22,
+                    20
                   ],
                   "opponent": {
-                    "key": "PIT",
-                    "id": "23",
-                    "abbreviation": "PIT",
-                    "name": "匹茲堡鋼人",
-                    "short": "鋼人"
+                    "key": "CIN",
+                    "id": "4",
+                    "abbreviation": "CIN",
+                    "name": "辛辛那提孟加拉虎",
+                    "short": "孟加拉虎"
                   },
                   "overtime": false
                 },
                 {
-                  "id": "401873038",
-                  "date": "2026-11-08",
+                  "id": "401873052",
+                  "date": "2026-11-13",
                   "home": false,
                   "score": [
-                    34,
-                    17
+                    24,
+                    21
                   ],
                   "opponent": {
-                    "key": "ATL",
-                    "id": "1",
-                    "abbreviation": "ATL",
-                    "name": "亞特蘭大獵鷹",
-                    "short": "獵鷹"
+                    "key": "NYG",
+                    "id": "19",
+                    "abbreviation": "NYG",
+                    "name": "紐約巨人",
+                    "short": "巨人"
                   },
                   "overtime": false
                 },
                 {
-                  "id": "401873031",
+                  "id": "401873043",
+                  "date": "2026-11-09",
+                  "home": true,
+                  "score": [
+                    13,
+                    20
+                  ],
+                  "opponent": {
+                    "key": "LAR",
+                    "id": "14",
+                    "abbreviation": "LAR",
+                    "name": "洛杉磯公羊",
+                    "short": "公羊"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873035",
                   "date": "2026-11-02",
                   "home": true,
                   "score": [
-                    43,
-                    36
+                    27,
+                    10
                   ],
                   "opponent": {
-                    "key": "TEN",
-                    "id": "10",
-                    "abbreviation": "TEN",
-                    "name": "田納西泰坦",
-                    "short": "泰坦"
+                    "key": "PHI",
+                    "id": "21",
+                    "abbreviation": "PHI",
+                    "name": "費城老鷹",
+                    "short": "老鷹"
                   },
-                  "overtime": true
+                  "overtime": false
                 }
               ],
               "rest": {
@@ -49491,128 +49878,131 @@
             },
             {
               "record": {
-                "overall": "6-5",
-                "home": "4-1",
-                "away": "2-4",
-                "division": "2-1",
-                "conference": "4-4",
-                "streak": "L1",
-                "pointsFor": "18.3",
-                "pointsAgainst": "21.5"
+                "overall": "1-10",
+                "home": "0-5",
+                "away": "1-5",
+                "division": "1-3",
+                "conference": "1-7",
+                "streak": "L5",
+                "pointsFor": "19.7",
+                "pointsAgainst": "29.7"
               },
               "injuries": {
                 "value": [
                   {
-                    "name": "Taylen Green",
+                    "name": "Alontae Taylor",
                     "status": "缺陣",
-                    "position": "QB"
+                    "position": "CB",
+                    "bodyPart": "頸部"
                   },
                   {
-                    "name": "Derek Barnett",
+                    "name": "Chandler Zavala",
                     "status": "缺陣",
-                    "position": "DE",
+                    "position": "G",
                     "bodyPart": "大腿後側"
                   },
                   {
-                    "name": "Justin Jefferson",
+                    "name": "Dan Moore Jr.",
                     "status": "缺陣",
-                    "position": "LB"
+                    "position": "OT"
                   },
                   {
-                    "name": "Malachi Corley",
+                    "name": "John Franklin-Myers",
                     "status": "缺陣",
-                    "position": "WR"
+                    "position": "DE",
+                    "bodyPart": "背部"
                   },
                   {
-                    "name": "Noah Igbinoghene",
+                    "name": "Terrell Burgess",
                     "status": "缺陣",
-                    "position": "CB"
+                    "position": "S",
+                    "bodyPart": "膝蓋"
                   }
                 ]
               },
               "recent": [
                 {
-                  "id": "401873086",
+                  "id": "401873090",
                   "date": "2026-11-30",
-                  "home": true,
+                  "home": false,
                   "score": [
-                    13,
-                    16
+                    20,
+                    37
                   ],
                   "opponent": {
-                    "key": "LV",
-                    "id": "13",
-                    "abbreviation": "LV",
-                    "name": "拉斯維加斯突襲者",
-                    "short": "突襲者"
+                    "key": "JAX",
+                    "id": "30",
+                    "abbreviation": "JAX",
+                    "name": "傑克森維爾美洲虎",
+                    "short": "美洲豹"
                   },
                   "overtime": false
                 },
                 {
-                  "id": "401873056",
+                  "id": "401873073",
+                  "date": "2026-11-23",
+                  "home": false,
+                  "score": [
+                    30,
+                    51
+                  ],
+                  "opponent": {
+                    "key": "DAL",
+                    "id": "6",
+                    "abbreviation": "DAL",
+                    "name": "達拉斯牛仔",
+                    "short": "牛仔"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873057",
                   "date": "2026-11-16",
                   "home": true,
                   "score": [
-                    27,
-                    24
+                    23,
+                    40
                   ],
                   "opponent": {
-                    "key": "HOU",
-                    "id": "34",
-                    "abbreviation": "HOU",
-                    "name": "休士頓德州人",
-                    "short": "德州人"
+                    "key": "JAX",
+                    "id": "30",
+                    "abbreviation": "JAX",
+                    "name": "傑克森維爾美洲虎",
+                    "short": "美洲豹"
                   },
                   "overtime": false
                 },
                 {
-                  "id": "401873039",
-                  "date": "2026-11-09",
+                  "id": "401873031",
+                  "date": "2026-11-02",
                   "home": false,
                   "score": [
-                    22,
-                    23
+                    36,
+                    43
                   ],
                   "opponent": {
-                    "key": "NO",
-                    "id": "18",
-                    "abbreviation": "NO",
-                    "name": "紐奧良聖徒",
-                    "short": "聖徒"
+                    "key": "CIN",
+                    "id": "4",
+                    "abbreviation": "CIN",
+                    "name": "辛辛那提孟加拉虎",
+                    "short": "孟加拉虎"
                   },
                   "overtime": true
                 },
                 {
-                  "id": "401873027",
-                  "date": "2026-11-02",
-                  "home": false,
+                  "id": "401873013",
+                  "date": "2026-10-26",
+                  "home": true,
                   "score": [
-                    6,
+                    24,
                     27
                   ],
                   "opponent": {
-                    "key": "PIT",
-                    "id": "23",
-                    "abbreviation": "PIT",
-                    "name": "匹茲堡鋼人",
-                    "short": "鋼人"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873013",
-                  "date": "2026-10-26",
-                  "home": false,
-                  "score": [
-                    27,
-                    24
-                  ],
-                  "opponent": {
-                    "key": "TEN",
-                    "id": "10",
-                    "abbreviation": "TEN",
-                    "name": "田納西泰坦",
-                    "short": "泰坦"
+                    "key": "CLE",
+                    "id": "5",
+                    "abbreviation": "CLE",
+                    "name": "克里夫蘭布朗",
+                    "short": "布朗"
                   },
                   "overtime": false
                 }
@@ -50173,286 +50563,6 @@
                     "short": "德州人"
                   },
                   "overtime": true
-                }
-              ],
-              "rest": {
-                "days": 6,
-                "shortWeek": false
-              }
-            }
-          ]
-        }
-      },
-      {
-        "id": "401873102",
-        "start": "2026-12-06T18:00Z",
-        "teams": "WSH|TEN",
-        "pregame": {
-          "locked": true,
-          "lineup": null,
-          "sides": [
-            {
-              "record": {
-                "overall": "5-5-1",
-                "home": "3-2-1",
-                "away": "2-3",
-                "division": "2-2-1",
-                "conference": "4-4-1",
-                "streak": "W3",
-                "pointsFor": "22.3",
-                "pointsAgainst": "23.6"
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Athan Kaliakmanis",
-                    "status": "缺陣",
-                    "position": "QB"
-                  },
-                  {
-                    "name": "Amik Robertson",
-                    "status": "缺陣",
-                    "position": "CB",
-                    "bodyPart": "腳踝"
-                  },
-                  {
-                    "name": "Antonio Williams",
-                    "status": "缺陣",
-                    "position": "WR"
-                  },
-                  {
-                    "name": "Robert Henry Jr.",
-                    "status": "缺陣",
-                    "position": "RB"
-                  },
-                  {
-                    "name": "Tanoa Togiai",
-                    "status": "缺陣",
-                    "position": "G"
-                  }
-                ]
-              },
-              "recent": [
-                {
-                  "id": "401873092",
-                  "date": "2026-11-30",
-                  "home": false,
-                  "score": [
-                    27,
-                    17
-                  ],
-                  "opponent": {
-                    "key": "ARI",
-                    "id": "22",
-                    "abbreviation": "ARI",
-                    "name": "亞歷桑那紅雀",
-                    "short": "紅雀"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873078",
-                  "date": "2026-11-24",
-                  "home": true,
-                  "score": [
-                    22,
-                    20
-                  ],
-                  "opponent": {
-                    "key": "CIN",
-                    "id": "4",
-                    "abbreviation": "CIN",
-                    "name": "辛辛那提孟加拉虎",
-                    "short": "孟加拉虎"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873052",
-                  "date": "2026-11-13",
-                  "home": false,
-                  "score": [
-                    24,
-                    21
-                  ],
-                  "opponent": {
-                    "key": "NYG",
-                    "id": "19",
-                    "abbreviation": "NYG",
-                    "name": "紐約巨人",
-                    "short": "巨人"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873043",
-                  "date": "2026-11-09",
-                  "home": true,
-                  "score": [
-                    13,
-                    20
-                  ],
-                  "opponent": {
-                    "key": "LAR",
-                    "id": "14",
-                    "abbreviation": "LAR",
-                    "name": "洛杉磯公羊",
-                    "short": "公羊"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873035",
-                  "date": "2026-11-02",
-                  "home": true,
-                  "score": [
-                    27,
-                    10
-                  ],
-                  "opponent": {
-                    "key": "PHI",
-                    "id": "21",
-                    "abbreviation": "PHI",
-                    "name": "費城老鷹",
-                    "short": "老鷹"
-                  },
-                  "overtime": false
-                }
-              ],
-              "rest": {
-                "days": 6,
-                "shortWeek": false
-              }
-            },
-            {
-              "record": {
-                "overall": "1-10",
-                "home": "0-5",
-                "away": "1-5",
-                "division": "1-3",
-                "conference": "1-7",
-                "streak": "L5",
-                "pointsFor": "19.7",
-                "pointsAgainst": "29.7"
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Alontae Taylor",
-                    "status": "缺陣",
-                    "position": "CB",
-                    "bodyPart": "頸部"
-                  },
-                  {
-                    "name": "Chandler Zavala",
-                    "status": "缺陣",
-                    "position": "G",
-                    "bodyPart": "大腿後側"
-                  },
-                  {
-                    "name": "Dan Moore Jr.",
-                    "status": "缺陣",
-                    "position": "OT"
-                  },
-                  {
-                    "name": "John Franklin-Myers",
-                    "status": "缺陣",
-                    "position": "DE",
-                    "bodyPart": "背部"
-                  },
-                  {
-                    "name": "Terrell Burgess",
-                    "status": "缺陣",
-                    "position": "S",
-                    "bodyPart": "膝蓋"
-                  }
-                ]
-              },
-              "recent": [
-                {
-                  "id": "401873090",
-                  "date": "2026-11-30",
-                  "home": false,
-                  "score": [
-                    20,
-                    37
-                  ],
-                  "opponent": {
-                    "key": "JAX",
-                    "id": "30",
-                    "abbreviation": "JAX",
-                    "name": "傑克森維爾美洲虎",
-                    "short": "美洲豹"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873073",
-                  "date": "2026-11-23",
-                  "home": false,
-                  "score": [
-                    30,
-                    51
-                  ],
-                  "opponent": {
-                    "key": "DAL",
-                    "id": "6",
-                    "abbreviation": "DAL",
-                    "name": "達拉斯牛仔",
-                    "short": "牛仔"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873057",
-                  "date": "2026-11-16",
-                  "home": true,
-                  "score": [
-                    23,
-                    40
-                  ],
-                  "opponent": {
-                    "key": "JAX",
-                    "id": "30",
-                    "abbreviation": "JAX",
-                    "name": "傑克森維爾美洲虎",
-                    "short": "美洲豹"
-                  },
-                  "overtime": false
-                },
-                {
-                  "id": "401873031",
-                  "date": "2026-11-02",
-                  "home": false,
-                  "score": [
-                    36,
-                    43
-                  ],
-                  "opponent": {
-                    "key": "CIN",
-                    "id": "4",
-                    "abbreviation": "CIN",
-                    "name": "辛辛那提孟加拉虎",
-                    "short": "孟加拉虎"
-                  },
-                  "overtime": true
-                },
-                {
-                  "id": "401873013",
-                  "date": "2026-10-26",
-                  "home": true,
-                  "score": [
-                    24,
-                    27
-                  ],
-                  "opponent": {
-                    "key": "CLE",
-                    "id": "5",
-                    "abbreviation": "CLE",
-                    "name": "克里夫蘭布朗",
-                    "short": "布朗"
-                  },
-                  "overtime": false
                 }
               ],
               "rest": {
@@ -51695,7 +51805,7 @@
         "start": "2026-12-06T21:25Z",
         "teams": "CAR|MIN",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {
@@ -52176,7 +52286,7 @@
         "start": "2026-12-06T21:25Z",
         "teams": "BUF|NE",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {

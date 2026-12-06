@@ -276,7 +276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 871,
+      "count": 899,
       "attempts": [
         {
           "httpStatus": 200
@@ -290,7 +290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 414,
+      "count": 436,
       "attempts": [
         {
           "httpStatus": 200
@@ -2782,7 +2782,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 950,
+      "count": 848,
       "attempts": [
         {
           "httpStatus": 200
@@ -2796,7 +2796,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 425,
+      "count": 359,
       "attempts": [
         {
           "httpStatus": 200
@@ -3077,7 +3077,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 984,
+      "count": 1131,
       "attempts": [
         {
           "httpStatus": 200
@@ -3091,7 +3091,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 450,
+      "count": 472,
       "attempts": [
         {
           "httpStatus": 200
@@ -3467,7 +3467,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 912,
+      "count": 788,
       "attempts": [
         {
           "httpStatus": 200
@@ -3649,7 +3649,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 7,
+      "count": 8,
       "attempts": [
         {
           "httpStatus": 200
@@ -3719,7 +3719,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1002,
+      "count": 902,
       "attempts": [
         {
           "httpStatus": 200
@@ -3733,7 +3733,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 732,
+      "count": 660,
       "attempts": [
         {
           "httpStatus": 200
@@ -3784,6 +3784,20 @@
     },
     {
       "item": "nfl.score-check.401873095",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-07&endDate=2026-12-07",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873097",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-07&endDate=2026-12-07",
       "status": "unavailable",
@@ -3895,6 +3909,20 @@
       ]
     },
     {
+      "item": "nfl.summary.401873097",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873097",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.summary.401873098",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873098",
@@ -3965,34 +3993,6 @@
       ]
     },
     {
-      "item": "nfl.summary.401873105",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873105",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.summary.401873106",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873106",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.summary.401873107",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873107",
@@ -4021,34 +4021,6 @@
       ]
     },
     {
-      "item": "nfl.team-schedule.BUF",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/2/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.CAR",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/29/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.team-schedule.DAL",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/6/schedule?season=2026&seasontype=2",
@@ -4066,34 +4038,6 @@
       "item": "nfl.team-schedule.HOU",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/34/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.MIN",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/16/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.NE",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/17/schedule?season=2026&seasontype=2",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
