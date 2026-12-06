@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import format from '../../preview/phase1/assets/format.js';
 
 export const LOTTERY = 'https://www-talo-ssb-pr.sportslottery.com.tw/daily-coupons';
 export const SCOREBOARD = 'https://www.esportslottery.com.tw';
@@ -55,13 +56,26 @@ const ways = [
   ['totalPrice','大小','total',{over:'大',under:'小'}],
 ];
 
-export function snapshotMarkets(market) {
-  return ways.flatMap(([key,play,line,choices]) => {
+export function snapshotMarkets(market, extra = [], teams = {}) {
+  const main = ways.flatMap(([key,play,line,choices]) => {
     if (!market[key] || line && !Number.isFinite(market[line])) return [];
     const odds = Object.entries(choices).flatMap(([side,choice]) =>
       market[key][side] > 1 ? [{choice,price:market[key][side]}] : []);
     return odds.length ? [{play,threshold:line ? market[line] : null,odds}] : [];
   });
+  const teamTotals = extra.flatMap(row => {
+    if (!row.istradable || row.is4inrunning) return [];
+    const total = format.footballTeamTotalLine(row,{away:[teams.away],home:[teams.home]});
+    if (!total) return [];
+    const odds = (row.selections ?? []).flatMap(selection => {
+      const choice = String(selection.name ?? '').trim();
+      const price = Number((1 + Number(selection.currentpriceup) / Number(selection.currentpricedown)).toFixed(4));
+      return /^[大小]/.test(choice) && Number.isFinite(price) && price > 1 ? [{choice,price}] : [];
+    });
+    return odds.some(row => row.choice.startsWith('大')) && odds.some(row => row.choice.startsWith('小'))
+      ? [{play:total.side === 'away' ? '客隊大小' : '主隊大小',threshold:total.line,odds}] : [];
+  });
+  return [...main,...teamTotals];
 }
 
 export function previewFootballOdds(game, snapshots, asOf) {
@@ -79,5 +93,10 @@ export function previewFootballOdds(game, snapshots, asOf) {
     }));
     if (line && Number.isFinite(saved.threshold)) market[line] = saved.threshold;
   }
+  const markets = snapshot.markets.flatMap(row => {
+    const total = format.footballTeamTotalLine(row,{away:[snapshot.officialTeams?.away],home:[snapshot.officialTeams?.home]});
+    return total ? [{play:total.side === 'away' ? '客隊大小' : '主隊大小',threshold:total.line}] : [];
+  });
+  if (markets.length) market.markets = markets;
   return Object.keys(market).length > 1 ? market : undefined;
 }

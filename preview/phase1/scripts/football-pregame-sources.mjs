@@ -113,7 +113,7 @@ export function footballSchedule(payload, leagueId, season, teamId) {
     const status = competition?.status?.type ?? event.status?.type;
     if ((event.league?.slug && event.league.slug !== leagueId) ||
         (event.season?.year != null && Number(event.season.year) !== season) ||
-        status?.state !== 'post' || /POSTPONED|CANCEL|ABANDON/i.test(status.name ?? '')) return [];
+        status?.state !== 'post' || invalidFootballFinal(status)) return [];
     const row = competitionScore(competition,event.date,event.id);
     if (!row || ![row.homeId,row.awayId].includes(teamId)) return [];
     const result = live.footballResult({...competition,status:competition.status ?? event.status});
@@ -125,19 +125,55 @@ export function footballSchedule(payload, leagueId, season, teamId) {
   });
 }
 
-export function footballHistoryHalf(payload,row) {
+const invalidFootballFinal = status => /POSTPONED|CANCEL|ABANDON|FORFEIT|SUSPEND/i.test(status?.name ?? '');
+
+function regulationGoals(events,row) {
+  const ids = [row.homeId,row.awayId];
+  const sequence = [];
+  const counts = [0,0];
+  for (const event of events) {
+    if (!event.scoringPlay || event.shootout || /shootout|disallowed|overturn/i.test(event.type?.type ?? event.type?.text ?? '')) continue;
+    const period = Number(event.period?.number ?? event.period);
+    const display = String(event.clock?.displayValue ?? '').match(/^\s*(\d+)\s*['′’]?(?:\s*\+\s*(\d+)\s*['′’]?)?\s*$/);
+    const seconds = numeric(event.clock?.value);
+    const minute = display ? Number(display[1]) : Math.ceil(seconds / 60);
+    if (period > 2 || (period !== 1 && period !== 2 && minute > 90)) continue;
+    const side = live.scoringSide(event,ids);
+    if (side < 0 || (!display && seconds === null)) return null;
+    counts[side]++;
+    sequence.push({side,half:period === 1 || (period !== 2 && minute <= 45) ? 1 : 2,
+      clock:seconds ?? (minute + Number(display?.[2] ?? 0)) * 60});
+  }
+  if (counts[0] !== row.homeGoals || counts[1] !== row.awayGoals) return null;
+  sequence.sort((a,b) => a.half - b.half || a.clock - b.clock);
+  const first = sequence[0];
+  const tied = first && sequence.some(goal => goal.half === first.half && goal.clock === first.clock && goal.side !== first.side);
+  return {
+    half:counts.map((_,i) => sequence.filter(goal => goal.half === 1 && goal.side === i).length),
+    ...(!tied ? {firstGoal:first ? ids[first.side] : null} : {}),
+  };
+}
+
+export function footballHistoryMatch(payload,row) {
   if (String(payload?.header?.id) !== row.id) return null;
   const competition = live.summaryCompetition(payload,row.id);
-  if (live.statusOf(competition.status?.type) !== 'final') return null;
+  const status = competition.status?.type;
+  if (live.statusOf(status) !== 'final' || invalidFootballFinal(status)) return null;
   const match = competitionScore(competition,row.start,row.id);
   if (match?.homeId !== row.homeId || match.awayId !== row.awayId) return null;
   const {regulationScore,periods} = live.footballResult({...competition,details:payload.keyEvents ?? competition.details});
   if (regulationScore?.[0] !== row.awayGoals || regulationScore?.[1] !== row.homeGoals) return null;
-  if (row.awayGoals === 0 && row.homeGoals === 0) return [0,0];
+  const sequence = [payload.keyEvents,competition.details,[]].filter(Array.isArray)
+    .map(events => regulationGoals(events,row)).find(Boolean);
   const {firstHalf,secondHalf} = periods;
-  return firstHalf?.every(Number.isInteger) && secondHalf?.every(Number.isInteger) &&
+  const half = firstHalf?.every(Number.isInteger) && secondHalf?.every(Number.isInteger) &&
     firstHalf.every((n,i) => n + secondHalf[i] === regulationScore[i])
     ? firstHalf.toReversed() : null;
+  return {...sequence,half:sequence?.half ?? half};
+}
+
+export function footballHistoryHalf(payload,row) {
+  return footballHistoryMatch(payload,row)?.half ?? null;
 }
 
 export function footballSummary(payload, eventId) {

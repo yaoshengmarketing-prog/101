@@ -28,6 +28,19 @@
 
   const number = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) &&
     Number.isFinite(Number(value)) ? Number(value) : null;
+
+  function footballTeamTotalLine(market, teams) {
+    if (market?.istradable === false) return null;
+    const label = String(market?.play ?? market?.name ?? '').normalize('NFKC').trim();
+    const match = /^(?:\[([^\]]+)\]|(.+?))\s*大小\s*(\d+(?:\.\d+)?)?$/.exec(label);
+    if (!match) return null;
+    const team = (match[1] ?? match[2]).trim();
+    const side = ['away','home'].filter(key => (key === 'away' ? '客隊' : '主隊') === team ||
+      teams?.[key]?.some(name => typeof name === 'string' && name.normalize('NFKC').trim() === team));
+    const lines = [market.threshold,market.line,match[3]].map(number).filter(value => value !== null);
+    return side.length === 1 && lines[0] >= 0 && lines.every(line => line === lines[0])
+      ? {side:side[0],line:lines[0]} : null;
+  }
   function asianOutcome(margin) {
     if (margin === 0.25) return 'halfWin';
     if (margin === -0.25) return 'halfLoss';
@@ -175,7 +188,8 @@
     });
   }
 
-  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, coverMinimum };
+  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
+    footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();

@@ -382,7 +382,7 @@ async function importBrowserCapture({date,capturedAt,games,via,incomplete,diagno
     }
     const observations = nba ? taiwanObservations([event],event.date,capturedAt) : [];
     const row = nba ? observations[0] : parseOfficialFootball({data:[event]})[0];
-    const markets = !nba && row ? snapshotMarkets(row.odds) : [];
+    const markets = !nba && row ? snapshotMarkets(row.odds,event.markets,row) : [];
     if (!row || !nba && !markets.length) {
       keepRaw(event,report,'缺少可匯入的賽前主盤');
       continue;

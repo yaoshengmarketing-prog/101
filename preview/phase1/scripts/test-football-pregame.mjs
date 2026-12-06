@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import format from '../assets/format.js';
 import { build, commitPlan, verify } from './build-phase1.mjs';
+import { previewFootballOdds, snapshotMarkets, LOTTERY } from '../../../football/scripts/official-odds.mjs';
 import { espnGames, espnSummary, fotmobSummary, footballTeam, leagues } from './sports.mjs';
-import { archiveFootballLine, footballAnalysis, footballCollector } from './football-pregame.mjs';
-import { csvTeamIds, footballCsv, footballHistoryHalf, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
+import { archiveFootballLine, footballAnalysis, footballCollector, footballHistoryLimit } from './football-pregame.mjs';
+import { csvTeamIds, footballCsv, footballHistoryHalf, footballHistoryMatch, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
 
 const read = file => readFile(new URL('./fixtures/football-pregame/' + file,import.meta.url),'utf8');
 const json = async file => JSON.parse(await read(file));
@@ -219,6 +220,141 @@ test('過往分半要求賽事、方向、正規終場與兩半比分一致', ()
   assert.equal(footballHistoryHalf(payload,{...row,homeId:'366'}),null);
 });
 
+const historyGame = {start:'2026-12-07T00:00Z',home:footballTeam('363'),away:footballTeam('384')};
+const histories = [
+  [2,1,1,0,'363'],[2,2,1,0,'363'],[1,2,1,0,'363'],[1,0,0,0,'363'],[0,0,0,0],
+  [0,1,0,0,'384'],[2,1,0,1,'384'],[1,1,0,1,'384'],[1,3,0,1,'384'],[1,1,1,4],
+].map(([homeGoals,awayGoals,first,second,firstGoal],i) => ({
+  id:String(i+1),start:`2026-11-${String(i+1).padStart(2,'0')}T20:00Z`, ...(i % 2 ?
+    {awayId:'363',homeId:'384',awayGoals:homeGoals,homeGoals:awayGoals,half:[second,first]} :
+    {homeId:'363',awayId:'384',homeGoals,awayGoals,half:[first,second]}),firstGoal,
+}));
+const historyTitles = ['兩隊是否都進球','半／全場','第1球','隊伍大小','總進球數','得分較高半場','單雙','上半場單雙'];
+
+test('新增盤口以本隊視角計算，分半與第1球各用驗證後的樣本', () => {
+  const future = {...histories[0],id:'future',start:historyGame.start};
+  const schedules = [histories,[...histories,histories[0],future]];
+  const [away,home] = footballAnalysis(historyGame,{schedules}).sides.map(side => side.markets.history);
+  const check = (key,count,values) => assert.deepEqual(home[key],{count,values},key);
+  check('bothScore',10,[7]);
+  check('bothHome',5,[4]);
+  check('bothAway',5,[3]);
+  check('halfFull',9,[1,1,1,1,1,1,1,1,1]);
+  check('firstGoal',9,[4,4,1]);
+  check('teamGoals',10,[0,0,1,1,1,1,1,2,2,2]);
+  check('totalGoals',10,[1,2,2,3,2]);
+  check('highHalf',9,[0,7,2]);
+  check('highTeamHalf',9,[1,4,4]);
+  check('oddEven',10,[5,5]);
+  check('teamOddEven',10,[5,5]);
+  check('halfOddEven',9,[6,3]);
+  assert.deepEqual(away.bothHome,home.bothAway);
+  assert.deepEqual(away.highHalf,home.highHalf);
+  assert.deepEqual(away.teamGoals.values,[0,0,1,1,1,1,1,2,2,3]);
+  const previous = {sides:[{markets:{history:away}},{markets:{history:home}}]};
+  const outage = footballAnalysis(historyGame,{schedules:[null,[]],previous});
+  assert.deepEqual(outage.sides.map(side => side.markets.history),[away,home]);
+  const next = footballAnalysis({...historyGame,start:'2027-08-20T20:00Z'},{schedules:[[],[]],previous});
+  assert.equal(next.sides[1].markets.history.firstGoal.count,0);
+  const locked = footballAnalysis(historyGame,{schedules,includeMarketHistory:false});
+  assert.ok(locked.sides.every(side => !side.markets.history));
+});
+
+test('同年度上半年前一季場次不納入新盤口的本季分母', () => {
+  const spring = {...histories[0],id:'spring',start:'2026-05-23T08:30Z'};
+  const schedules = [[],[...histories,spring]];
+  const {markets} = footballAnalysis(historyGame,{schedules}).sides[1];
+  assert.equal(markets.totals.length,11);
+  assert.equal(markets.history.totalGoals.count,10);
+  assert.equal(markets.history.halfFull.count,9);
+  assert.equal(markets.history.firstGoal.count,9);
+});
+
+test('第1球依半場與事件秒數排序，計入補時及烏龍球，排除延長與點球', () => {
+  const row = {id:'42',start:'2026-11-25T20:00Z',homeId:'363',awayId:'384',homeGoals:1,awayGoals:1};
+  const event = (id,period,value,displayValue,more) =>
+    ({team:{id},period:{number:period},clock:{value,displayValue},scoringPlay:true,...more});
+  const competition = {
+    status:{period:5,type:{state:'post',name:'STATUS_FULL_PEN'}},
+    competitors:[
+      {homeAway:'home',team:{id:'363'},score:'2',linescores:[0,1,1,0,5].map(value => ({value}))},
+      {homeAway:'away',team:{id:'384'},score:'2',linescores:[1,0,1,0,4].map(value => ({value}))},
+    ],
+  };
+  const keyEvents = [
+    event('363',5,7200,"120'",{shootout:true}),
+    event('384',4,6840,"114'"),
+    event('363',3,5940,"99'"),
+    event('363',2,2760,"46'"),
+    event('363',1,2940,"45'+4'",{ownGoal:true,athletesInvolved:[{team:{id:'363'}}]}),
+    event('363',1,720,"12'",{type:{type:'goal-disallowed'}}),
+  ];
+  const payload = {header:{id:'42',competitions:[competition]},keyEvents};
+  assert.deepEqual(footballHistoryMatch(payload,row),{half:[0,1],firstGoal:'384'});
+  assert.deepEqual(footballHistoryMatch({...payload,keyEvents:keyEvents.slice(0,4)},row),{half:[0,1]});
+  assert.equal(footballHistoryMatch(payload,{...row,awayGoals:2}),null);
+  const regular = {status:{type:{state:'post',name:'STATUS_FULL_TIME'}},competitors:competition.competitors.map(side =>
+    ({...side,score:'1',linescores:undefined}))};
+  const stoppage = [keyEvents[3],{...keyEvents[4],clock:{value:2940,displayValue:"49'"}}];
+  assert.deepEqual(footballHistoryMatch({header:{id:'42',competitions:[regular]},keyEvents:stoppage},row),
+    {half:[0,1],firstGoal:'384'});
+});
+
+test('逐場明細每聯賽每輪有上限，跨輪共用已存資料，請求失敗後分批重試', async () => {
+  const now = Date.parse('2026-12-06T00:00Z');
+  const saved = {};
+  const events = Array.from({length:footballHistoryLimit + 2},(_,i) => {
+    const id = String(i+1);
+    const start = `2026-11-${id.padStart(2,'0')}T20:00Z`;
+    return {id,date:start,competitions:[{
+      status:{type:{state:'post',name:'STATUS_FULL_TIME'}},
+      competitors:[
+        {homeAway:'home',team:{id:'363'},score:'1'},
+        {homeAway:'away',team:{id:'384'},score:'1'},
+      ],
+    }]};
+  });
+  const attempts = [];
+  const fetch = async (_item,_source,url,_decode,parse) => {
+    const id = /event=(\d+)$/.exec(url)?.[1];
+    if (!id) return {data:url.includes('/schedule') ? parse({requestedSeason:{year:2026},events}) : null};
+    assert.notEqual(_item,'',url);
+    attempts.push(id);
+    if (attempts.length === 1) return {data:null};
+    return {data:parse({header:{id,competitions:events[Number(id)-1].competitions},
+      keyEvents:['363','384'].map((team,i) => ({scoringPlay:true,team:{id:team},clock:{value:100 + i}}))})};
+  };
+  const run = time => footballCollector(leagueId('aus.1'),fetch,undefined,undefined,undefined,() => saved)
+    .prefetchHistory([historyGame],time);
+  await run(now);
+  assert.equal(attempts.length,footballHistoryLimit);
+  assert.equal(new Set(attempts).size,footballHistoryLimit);
+  assert.equal(saved['aus.1/' + attempts[0]].retryAfter,now + 6*3600000);
+  assert.equal(saved['aus.1/' + attempts[1]].firstGoal,'363');
+  await run(now + 3600000);
+  assert.equal(attempts.length,events.length);
+  assert.equal(new Set(attempts).size,events.length);
+  await run(now + 7*3600000);
+  assert.equal(attempts.at(-1),attempts[0]);
+  assert.equal(saved['aus.1/' + attempts[0]].firstGoal,'363');
+  await run(now + 8*3600000);
+  assert.equal(attempts.length,events.length + 1);
+});
+
+test('匯入快照保留與該場配對的全場隊伍大小盤及真實門檻', () => {
+  const game = {...historyGame,espnId:'42'};
+  const teams = {away:'水晶宮',home:'切爾西'};
+  const raw = ['切爾西 大小 1', '客隊大小 1.5', '[上半場]切爾西 大小 0.5','角球數大小 9.5'].map(name => ({
+    name,istradable:true,selections:['大','小'].map(name => ({name,currentpriceup:8,currentpricedown:10})),
+  }));
+  const markets = snapshotMarkets({total:2.5,totalPrice:{over:1.8,under:1.8}},raw,teams);
+  const odds = previewFootballOdds(game,{'42':{source:LOTTERY,eventId:'42',lotteryEventId:'1092',kickoffUTC:game.start,
+    matchedHomeId:game.home.id,matchedAwayId:game.away.id,capturedAt:'2026-12-06T18:00Z',officialTeams:teams,markets}},
+  Date.parse('2026-12-06T20:00Z'));
+  assert.deepEqual(odds.markets,[{play:'主隊大小',threshold:1},{play:'客隊大小',threshold:1.5}]);
+  assert.equal(format.footballTeamTotalLine({play:'主隊大小 1.5',threshold:2},{}),null);
+});
+
 test('先發陣型採對應隊伍，兩種資料保留既有先發介面', () => {
   const game = { espnId:'42',fotmobPath:'/match#100',away:{id:'384'},home:{id:'363'} };
   const players = Array.from({length:11},(_,i) => '球員 ' + (i+1));
@@ -356,7 +492,7 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   runInNewContext(formatCode,context);
   runInNewContext(detailCode,context);
   runInNewContext(appCode.slice(0,appCode.lastIndexOf('\n  applyTheme();')) +
-    '\n globalThis.renderPeek = peekHtml; globalThis.setRates = value => { coverRates = value; };\n})();',context);
+    '\n globalThis.renderPeek = peekHtml; globalThis.renderMarkets = footballMarketData; globalThis.setRates = value => { coverRates = value; };\n})();',context);
   const league = leagueId('eng.1');
   const {game,analysis} = await collect(league);
   const fixture = {...game,pregame:{football:analysis,lineup:null},odds:{taiwan:{spread:-0.75,total:2.5}}};
@@ -371,7 +507,8 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
     const html = block(fixture,status,status === 'scheduled' ? null : [1,2]);
     assert.ok(html);
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>|<summary>(對賽往績)<\/summary>/g)].map(match => match[1] ?? match[2]),
-      ['盤口對照','全場大小・本場門檻 2.5 球','全場讓分','正確比分對照','上半場','下半場','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
+      ['盤口對照','全場大小・本場門檻 2.5 球','全場讓分','正確比分對照','上半場','下半場',...historyTitles,
+        '先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
     const scores = html.match(/<th scope="row">常見比分（進：失）<\/th><td>(.*?)<\/td><td>(.*?)<\/td>/);
     assert.ok(scores);
     for (const cell of scores.slice(1)) {
@@ -411,4 +548,31 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   assert.match(seasonOnly,/本季/);
   assert.doesNotMatch(seasonOnly,/客場|近 5 場|\b0\.00\b|來源|更新於/);
   assert.doesNotMatch(withXg(null),/預期進球/);
+  const sections = (schedules,markets) => {
+    const {sides} = footballAnalysis(historyGame,{schedules});
+    const html = context.renderMarkets({...historyGame,odds:{taiwan:{markets}}},sides,['水晶宮','切爾西'])
+      .split('<div class="football-market-history">')[1];
+    return new Map([...html.matchAll(/<section><h3>([^<]+)<\/h3>([\s\S]*?)<\/section>/g)].map(([,title,body]) => [title,body]));
+  };
+  const enough = sections([histories,histories]);
+  const short = sections([histories.slice(0,4),histories.slice(0,4)]);
+  assert.deepEqual([...enough.keys()],historyTitles);
+  for (const title of historyTitles) {
+    assert.deepEqual([...enough.get(title).matchAll(/<th scope="col">([^<]+)<\/th>/g)].map(([,name]) => name),
+      ['歷史紀錄','水晶宮','切爾西']);
+    assert.doesNotMatch(enough.get(title),/累積中|ESPN|football-data|365scores|資料來源|贏錢|獲利|優勢|穩賺|必勝/i);
+    assert.match(short.get(title),/<td>累積中<\/td><td>累積中<\/td>/);
+  }
+  assert.match(enough.get('兩隊是否都進球'),/70%<br>7／10 場/);
+  assert.match(enough.get('第1球'),/44%<br>4／9 場/);
+  assert.match(enough.get('隊伍大小'),/參考門檻 1\.5 球<\/th><td>3／0／7<\/td><td>3／0／7<\/td>/);
+  assert.doesNotMatch(enough.get('隊伍大小'),/本場門檻/);
+  const offered = sections([histories,histories],[{play:'主隊大小',threshold:1},{name:'客隊大小 1.5'},
+    {play:'[總分]大小 3.5'}, {play:'上半場主隊大小 0.5'}]).get('隊伍大小');
+  assert.match(offered,/本場門檻 1\.5 球<br>3／0／7<\/td><td>本場門檻 1 球<br>3／5／2/);
+  assert.doesNotMatch(offered,/參考門檻 \d|本場門檻 0\.5|本場門檻 3\.5/);
+  const pending = context.renderMarkets(historyGame,[],['水晶宮','切爾西'],true);
+  for (const title of historyTitles) assert.ok(pending.includes(`<h3>${title}</h3>`),title);
+  assert.match(pending,/<td>累積中<\/td><td>累積中<\/td>/);
+  assert.equal(context.renderMarkets(historyGame,[],['水晶宮','切爾西']),'');
 });
