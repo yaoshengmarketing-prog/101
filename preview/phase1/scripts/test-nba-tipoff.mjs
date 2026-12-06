@@ -75,6 +75,7 @@ test('補登跳球、罰球首分、第一個運動戰進球、投失首投、�
   assert.deepEqual(game.race,[0,1,0]);
   assert.equal(game.lastScore,1);
   assert.deepEqual(game.totals,[[24,15,6],[23,17,4]]);
+  assert.deepEqual(game.quarterTotals,[29,3,6,4]);
   assert.deepEqual(game.parity,[1,0,0,1]);
   assert.deepEqual(game.lead,[10,5]);
 

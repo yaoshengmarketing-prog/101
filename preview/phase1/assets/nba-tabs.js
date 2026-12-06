@@ -484,6 +484,51 @@
     return marketSection('勝負與總分',`<p>每場以當時的主客隊和含延長總分計算。優先用該場可用的運彩盤最後觀測線，其次用國際盤，缺線用固定參考門檻。三組各自計數。${dateUpdate(archive)}</p>${blocks}`,'totals');
   }
 
+  const scoreMinimum = 8;
+  const scoreRow = (label,values,calculate) => [label,...values.map(value =>
+    value.length < scoreMinimum ? accumulating(value.length) : calculate(value))];
+
+  function scoreMarkets(history,names,archive,line) {
+    const quarterTotals = game => game.quarterTotals ?? game.periods[0].slice(0,4).map((score,i) => score + game.periods[1][i]);
+    const totals = read => history.map(rows => rows.map(read));
+    const counts = (label,values,test) => scoreRow(label,values,rows => rows.filter(test).length);
+    const sampleRow = values => ['樣本（場）',...values.map(rows => rows.length)];
+    const totalSection = (title,description,key,values,threshold) => {
+      const rows = [sampleRow(values),scoreRow('平均（分）',values,average),
+        scoreRow('中間水準（分）',values,rows => percentile(rows,.5))];
+      if (Number.isFinite(threshold)) {
+        rows.push(counts('高於門檻（場）',values,n => n > threshold),
+          counts('等於門檻（場）',values,n => n === threshold),counts('低於門檻（場）',values,n => n < threshold));
+      } else {
+        rows.push(scoreRow('中間半數（分）',values,rows => [percentile(rows,.25),percentile(rows,.75)]
+          .map(n => Number(n.toFixed(1))).join('–')));
+      }
+      return marketSection(title,`<p>${description}${Number.isFinite(threshold) ? ` 本場門檻 ${threshold} 分。` : ''}</p>
+        ${table(['歷史紀錄',...names],rows)}`,'score-' + key);
+    };
+
+    const full = totals(({game}) => game.totals[0][0] + game.totals[1][0]);
+    const half = totals(({game}) => sum(quarterTotals(game).slice(0,2)));
+    const first = totals(({game}) => quarterTotals(game)[0]);
+    const margins = totals(({game,side}) => game.periods[side][0] - game.periods[1-side][0]);
+    const highest = totals(({game}) => {
+      const scores = quarterTotals(game), best = Math.max(...scores);
+      return scores.filter(n => n === best).length === 1 ? scores.indexOf(best) : 4;
+    });
+    const firstMargin = [['落後至少 3 分',n => n < -2],['落後 1–2 分',n => n === -2 || n === -1],
+      ['平手',n => n === 0],['領先 1–2 分',n => n === 1 || n === 2],['領先至少 3 分',n => n > 2]];
+    const highestRows = ['第1節','第2節','第3節','第4節','一樣多']
+      .map((label,i) => counts(label,highest,n => n === i));
+    return `<div class="nba-score-markets"><p>本季開賽前例行賽，每隊滿 ${scoreMinimum} 場顯示。${dateUpdate(archive)}</p>
+      ${totalSection('全場大小','兩隊終場合計，含延長。','full',full,line)}
+      ${totalSection('上半場大小','兩隊第 1、2 節得分合計。','half',half)}
+      ${totalSection('第1節大小','兩隊第 1 節得分合計。','first',first)}
+      ${marketSection('第1節讓分與勝分差',table(['本隊首節分差',...names],
+        [sampleRow(margins),...firstMargin.map(([label,test]) => counts(label + '（場）',margins,test))]),'score-margin')}
+      ${marketSection('得分最高單節','<p>比較四節的雙方合計分數，同分最高歸入「一樣多」。</p>' +
+        table(['最高分節（場）',...names],[sampleRow(highest),...highestRows]),'score-highest')}</div>`;
+  }
+
   function content(game,archive,catalog,playerNames,names,{line = '',trailing = '',simulatedInjury,totals,disclosure = () => ''} = {}) {
     const teams = archive?.schema === 1 && archive.games ? [game.away.key,game.home.key].map(key => teamGames(archive,key)) : [];
     if (!teams.some(rows => rows.length)) return {periods:line+trailing};
@@ -495,6 +540,8 @@
     const history = [game.away.key,game.home.key].map(key => season.flatMap(([id,game]) =>
       game.teams.includes(key) ? [{id,game,side:game.teams.indexOf(key)}] : []));
     const hasHistory = history.some(rows => rows.length);
+    const priorHistory = history.map(rows => rows.filter(({game: row}) => Date.parse(row.start) < Date.parse(game.start)));
+    const marketScores = scoreMarkets(priorHistory,names,archive,game.odds?.taiwan?.total);
     const recent = hasHistory ? paceHtml(history,names,archive) +
       marketSection('第一節得分占比',
         `<p>每場第一節兩隊合計分數除以含延長的終場總分，再取平均。淨勝分以本隊減對手計算。${dateUpdate(archive)}</p>
@@ -503,7 +550,7 @@
       players:playersHtml(game,history,names,season.map(([,row]) => row),archive,playerNames,catalog,disclosure),
       recent:recentHtml(teams,names,catalog) + recent,
       open:openHtml(teams,names,archive,game,label,simulatedInjury),
-      periods:parityHtml(teams,names,line) + segmentHtml(teams,names) + leadHtml(teams,names) + trailing +
+      periods:parityHtml(teams,names,line) + marketScores + segmentHtml(teams,names) + leadHtml(teams,names) + trailing +
         (hasHistory ? marginsHtml(history,names,archive) + resultTotalsHtml(history,names,totals,archive) : ''),
     };
   }
