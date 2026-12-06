@@ -564,7 +564,11 @@
     const pair = (label,read,half) => [label,...forms.map(form => {
       const row = half === undefined ? form : form?.halves?.[half];
       const count = half === undefined ? row?.totals?.length : row?.count;
-      return count >= 5 ? esc(read(row)) : '累積中';
+      if (count >= 5) {
+        const value = read(row);
+        return Array.isArray(value) ? value.map(esc).join('<br>') : esc(value);
+      }
+      return '累積中';
     })];
     const group = (title,rows) => `<section><h3>${title}</h3><table class="nba-data-table">
       <thead><tr><th scope="col">歷史紀錄</th>${names.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead>
@@ -590,7 +594,7 @@
         sample,pair('平均總進球',row => (row.totals.reduce((a,b) => a + b,0) / row.totals.length).toFixed(2)),...totals])}
       ${group('全場讓分', ['落後至少 2 球','落後 1 球','和局','領先 1 球','領先至少 2 球']
         .map((label,i) => pair(label + '（場）',row => row.margin[i])))}
-      ${group('正確比分對照',[pair('常見比分（進：失）',row => row.frequent.map(([score,count]) => `${score}（${count} 場）`).join('、'))])}
+      ${group('正確比分對照',[pair('常見比分（進：失）',row => row.frequent.map(([score,count]) => `${score}　${count} 場`))])}
       ${halves.join('')}</div>`;
   }
 
