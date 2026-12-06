@@ -1,5 +1,5 @@
-import { easternDay, shift } from './sports.mjs';
-import { gameKey, same, teamName } from './hockey.mjs';
+import { easternDay, pregameLocked, shift } from './sports.mjs';
+import { gameKey, same, teamKey, teamName } from './hockey.mjs';
 
 const sum = pairs => pairs.reduce(([a,b],[x,y]) => [a+x,b+y],[0,0]);
 const tally = (values,labels,group) => values.reduce((counts,value) => {
@@ -30,6 +30,16 @@ export function verifiedHistoryGame(espn, official) {
     same(sum(espn.periods),regulation) ? espn.periods : null;
   return {id:official.id,start,teams,score,finish,zone:official.zone,stage:official.stage,regulation:periods ? regulation : null,
     ...(periods ? {periods} : {})};
+}
+
+function storeHistoryGame(archive,row) {
+  const old = archive.get(row.id);
+  const sameFinal = same(old?.teams,row.teams) && same(old?.score,row.score) && old.finish === row.finish;
+  const next = {...old,...row};
+  if (sameFinal && !row.periods && old.periods) next.regulation = old.regulation;
+  if (!sameFinal && !row.periods) delete next.periods;
+  if (!sameFinal || row.periods && !same(old?.periods,row.periods)) delete next.goals60;
+  archive.set(row.id,next);
 }
 
 export async function collectSeasonHistory({seasonStart,firstEastern,previous,primaryGames,officialGames,loadEspn,loadOfficial}) {
@@ -63,7 +73,7 @@ export async function collectSeasonHistory({seasonStart,firstEastern,previous,pr
       }
       const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
       if (row) {
-        archive.set(row.id,{...archive.get(row.id),...row});
+        storeHistoryGame(archive,row);
         completed.add(row.id);
       }
     }
@@ -73,10 +83,56 @@ export async function collectSeasonHistory({seasonStart,firstEastern,previous,pr
   const checks = new Map(officialGames.map(row => [gameKey(row),row]));
   for (const game of primaryGames) {
     const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
-    if (row) archive.set(row.id,{...archive.get(row.id),...row});
+    if (row) storeHistoryGame(archive,row);
   }
   return {schema:1,seasonStart,checked:[...checked].sort(),
+    ...(Number.isInteger(prior?.goalDetailsCursor) ? {goalDetailsCursor:prior.goalDetailsCursor} : {}),
     games:[...archive.values()].sort((a,b) => a.start.localeCompare(b.start) || a.id-b.id)};
+}
+
+// 快取欄位依進球順序排列，每筆為節次、進球方（客 0／主 1）、該節已過秒數。
+export function regulationGoals(payload,game) {
+  const periods = payload?.summary?.scoring;
+  if (payload?.id !== game.id || payload.gameType !== 2 || !['OFF','FINAL'].includes(payload.gameState) ||
+      !same([teamKey(payload.awayTeam?.abbrev),teamKey(payload.homeTeam?.abbrev)],game.teams) ||
+      !same([payload.awayTeam.score,payload.homeTeam.score],game.score) ||
+      !Array.isArray(periods) || game.periods?.length !== 3) return null;
+  const running = [0,0], result = [];
+  for (const [i,expected] of game.periods.entries()) {
+    const number = i+1;
+    const matches = periods.filter(entry => entry?.periodDescriptor?.number === number);
+    if (matches.length !== 1 || matches[0].periodDescriptor.periodType !== 'REG' ||
+        !Array.isArray(matches[0].goals)) return null;
+    const period = [0,0];
+    let lastTime = 0;
+    for (const goal of matches[0].goals) {
+      const side = game.teams.indexOf(teamKey(goal?.teamAbbrev?.default));
+      const time = /^(\d{1,2}):([0-5]\d)$/.exec(goal?.timeInPeriod);
+      const elapsed = time ? Number(time[1])*60+Number(time[2]) : NaN;
+      if (side < 0 || !Number.isFinite(elapsed) || elapsed < lastTime || elapsed > 20*60) return null;
+      period[side]++;
+      running[side]++;
+      if (!same(running,[goal.awayScore,goal.homeScore])) return null;
+      result.push([number,side,elapsed]);
+      lastTime = elapsed;
+    }
+    if (!same(period,expected)) return null;
+  }
+  return result;
+}
+
+const goalsBatchLimit = 24;
+export async function backfillRegulationGoals(history,loadLanding) {
+  if (!history) return history;
+  const pending = history.games.filter(game => game.stage === 2 && game.regulation && game.periods &&
+    !Array.isArray(game.goals60)).sort((a,b) => b.id-a.id);
+  if (!pending.length) return history;
+  const split = pending.findIndex(game => game.id < history.goalDetailsCursor);
+  const batch = (split > 0 ? [...pending.slice(split),...pending.slice(0,split)] : pending).slice(0,goalsBatchLimit);
+  const fetched = await Promise.allSettled(batch.map(async game => [game.id,await loadLanding(game)]));
+  const good = new Map(fetched.flatMap(row => row.status === 'fulfilled' && Array.isArray(row.value[1]) ? [row.value] : []));
+  return {...history,goalDetailsCursor:batch.at(-1).id,
+    games:history.games.map(game => good.has(game.id) ? {...game,goals60:good.get(game.id)} : game)};
 }
 
 const relative = (score,i) => [score[i],score[1-i]];
@@ -87,19 +143,20 @@ const spreadBucket = ([scored,allowed]) => {
   const margin = Math.abs(scored-allowed);
   return margin >= 4 ? '4 以上' : String(margin);
 };
+const topScores = pairs => Array.from(Map.groupBy(pairs,score => score.join(' : ')),
+  ([score,games]) => [score,games.length]).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,3);
+const oddTotals = totals => totals.filter(total => total % 2).length;
 function scoped(pairs,locations) {
   const totals = pairs.map(([scored,allowed]) => scored+allowed);
   const both = pairs.filter(([scored,allowed]) => scored > 0 && allowed > 0).length;
-  const top = Array.from(Map.groupBy(pairs,score => score.join(' : ')),
-    ([score,games]) => [score,games.length]).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,3);
   const record = tally(pairs,['wins','draws','losses'],outcome);
   const sides = [0,1].map(side => {
     const split = pairs.filter((_,i) => locations[i] === side);
     return {...goalMeans(split), goalMargins:split.map(([scored,allowed]) => scored - allowed),
       margins:tally(split,['0','1','2','3','4 以上'],spreadBucket)};
   });
-  return {count:pairs.length,record,both,goalTotals:totals,odd:totals.filter(total => total % 2).length,
-    totals:tally(totals,['0–4','5','6','7','8 以上'],totalBucket),top,sides};
+  return {count:pairs.length,record,both,goalTotals:totals,odd:oddTotals(totals),
+    totals:tally(totals,['0–4','5','6','7','8 以上'],totalBucket),top:topScores(pairs),sides};
 }
 
 function seasonForm(games,team) {
@@ -136,4 +193,54 @@ export function hockeyForm(history,game) {
   const meetings = earlier.filter(row => game.teams.every(team => row.teams.includes(team))).map(compact);
   const form = game.teams.map(team => seasonForm(earlier,team));
   return {recent,meetings,form};
+}
+
+const goalSide = (goal,i) => !goal ? 'none' : goal[1] === i ? 'team' : 'opponent';
+function goalOrder(games) {
+  const labels = ['team','opponent','none'];
+  return {count:games.length,
+    first:tally(games,labels,({goals60,i}) => goalSide(goals60[0],i)),
+    last:tally(games,labels,({goals60,i}) => goalSide(goals60.at(-1),i))};
+}
+
+function highestPeriod(periods) {
+  const totals = periods.map(([away,home]) => away+home);
+  const max = Math.max(...totals);
+  return totals.indexOf(max) === totals.lastIndexOf(max) ? String(totals.indexOf(max)+1) : 'tied';
+}
+
+const totalLineKeys = ['awayTotal','homeTotal','firstPeriodTotal'];
+const goalSums = pairs => pairs.map(([away,home]) => away+home);
+function marketTeamForm(games,team,venue) {
+  const playable = games.flatMap(game => {
+    const i = game.teams.indexOf(team);
+    return i < 0 || !game.regulation ? [] : [{...game,i}];
+  });
+  const scores = playable.map(({regulation,i}) => relative(regulation,i));
+  const periods = playable.filter(game => game.periods?.length === 3);
+  const first = periods.map(({periods,i}) => relative(periods[0],i));
+  const firstTotals = goalSums(first);
+  const goals = playable.filter(game => Array.isArray(game.goals60));
+  return {
+    regulation:{count:scores.length,scored:scores.map(([scored]) => scored),odd:oddTotals(goalSums(scores)),top:topScores(scores)},
+    firstPeriod:{count:first.length,result:tally(first,['wins','draws','losses'],outcome),
+      goalTotals:firstTotals,combined:average(firstTotals)},
+    highestPeriod:{count:periods.length,results:tally(periods,['1','2','3','tied'],game => highestPeriod(game.periods))},
+    goals:goalOrder(goals),venueGoals:goalOrder(goals.filter(game => game.i === venue)),
+  };
+}
+
+export function hockeyMarketPregame(history,game,stamp,taiwan,previous) {
+  if (pregameLocked(game,previous,Date.parse(game.start) <= Date.parse(stamp))) {
+    return {...previous,locked:true};
+  }
+  if (!history) return previous;
+  const earlier = history.games.filter(row => row.stage === 2 && row.start < stamp && row.start < game.start);
+  const markets = taiwan?.availability === 'recorded' ? null : taiwan?.markets;
+  const lines = Object.fromEntries(totalLineKeys.flatMap(key => {
+    const line = markets?.[key]?.line;
+    return Number.isFinite(line) && line >= 0 ? [[key,line]] : [];
+  }));
+  return {locked:false,updatedAt:stamp,lines,
+    teams:game.teams.map((team,i) => marketTeamForm(earlier,team,i))};
 }

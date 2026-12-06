@@ -56,6 +56,8 @@ export const leagues = [
 
 export const day = value => new Date(new Date(value).getTime() + 8 * 3600000).toISOString().slice(0, 10);
 export const shift = (date, amount) => new Date(Date.parse(date) + amount * 86400000).toISOString().slice(0, 10);
+export const pregameLocked = (game, previous, pastKickoff) =>
+  Boolean(previous?.locked || game.status !== 'scheduled' || pastKickoff);
 const compactDay = date => date.replaceAll('-', '');
 const finiteDate = value => value && Number.isFinite(Date.parse(value));
 const number = value => /^[+-]?\d+(?:\.\d+)?%?$/.test(String(value ?? '')) ? parseFloat(value) : null;

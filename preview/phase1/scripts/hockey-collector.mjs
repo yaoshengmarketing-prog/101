@@ -3,7 +3,7 @@ import { boxGoalies, compareScores, espnHockey, gameKey, hockeyInjuries, hockeyR
   internationalHockey, leagueHockey, nhlLineupArticle, nhlProjectedLineup, projectedGoalies, projectedGoalieStats,
   same, scoreBackup, scoreDetails, teamKey, teamName, teamRecords } from './hockey.mjs';
 import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
-import { collectSeasonHistory, hockeyForm } from './hockey-history.mjs';
+import { backfillRegulationGoals, collectSeasonHistory, hockeyForm, hockeyMarketPregame, regulationGoals } from './hockey-history.mjs';
 
 const sports = espnSite + '/hockey/nhl/';
 const nhl = 'https://api-web.nhle.com/v1/';
@@ -187,7 +187,9 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       secondScore:second?.score ?? null,officialScore:check?.score ?? null,regulation:parts?.regulation ?? null,
       schedule:[main && 'ESPN',second && '365Scores',check && 'NHL'].filter(Boolean)}};
   }));
-  const seasonHistory = await season;
+  const seasonHistory = await backfillRegulationGoals(await season,async game =>
+    (await request('hockey.history.goals.' + game.id,'NHL',nhl + 'gamecenter/' + game.id + '/landing',
+      JSON.parse,value => regulationGoals(value,game),undefined,1)).data);
   const archive = seasonHistory?.games ?? [];
   const regularSeason = archive.filter(game => game.stage === 2);
   const playable = new Set(['scheduled','live','final']);
@@ -215,6 +217,8 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       return current ? hockeyRest(current,last) : saved?.hockey?.rest?.[i] ?? null;
     });
     Object.assign(row.hockey,hockeyForm(regularSeason,check),{formScope:'regularSeason'});
+    const marketForm = hockeyMarketPregame(seasonHistory,check,stamp,row.hockey.taiwan,saved?.hockey?.marketForm);
+    if (marketForm) row.hockey.marketForm = marketForm;
   }
   rows.sort((a,b) => a.row.start.localeCompare(b.row.start) || a.row.id.localeCompare(b.row.id));
   const snapshot = {schema:1,date,tomorrow,updatedAt:stamp,games:rows.map(({row}) => row),

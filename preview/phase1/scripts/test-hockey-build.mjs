@@ -29,6 +29,13 @@ const rail = {linescore:{byPeriod:[
   ...[[1,0],[1,3],[1,0]].map(([away,home],i) => ({away,home,periodDescriptor:{number:i+1,periodType:'REG'}})),
   {away:1,home:0,periodDescriptor:{number:4,periodType:'OT'}}
 ]}};
+const historyLanding = {...nhlGame,summary:{scoring:[
+  [[0,1,0]],[[1,1,1],[1,1,2],[0,2,2],[1,2,3]],[[0,3,3]],[[0,4,3]],
+].map((goals,i) => ({
+  periodDescriptor:{number:i+1,periodType:i < 3 ? 'REG' : 'OT'},
+  goals:goals.map(([side,awayScore,homeScore],j) => ({timeInPeriod:`0${j+1}:00`,awayScore,homeScore,
+    teamAbbrev:{default:side ? 'NYR' : 'COL'}})),
+}))}};
 
 test('每小時正式入口保存冰球、辨認盤口檔、不經過運彩 403，已核完賽不再請求單場', async t => {
   const temp = await mkdtemp(join(tmpdir(),'phase1-hockey-'));
@@ -50,11 +57,12 @@ test('每小時正式入口保存冰球、辨認盤口檔、不經過運彩 403�
       return unavailable ? new Response(null,{status:503}) : Response.json({games:[score365]});
     }
     if (hostname === 'api-web.nhle.com' && pathname.endsWith('/schedule/2026-12-05')) {
-      return Response.json({gameWeek:[{games:[nhlGame]}]});
+      return Response.json({regularSeasonStartDate:'2026-12-05',gameWeek:[{date:'2026-12-05',games:[nhlGame]}]});
     }
     if (pathname.includes('/hockey/nhl/summary')) return Response.json({header:{id:final.id},boxscore:{}});
     if (pathname.endsWith('/right-rail')) return Response.json(rail);
     if (pathname.endsWith('/boxscore')) return Response.json({id:nhlGame.id,playerByGameStats:{}});
+    if (pathname.endsWith('/landing')) return Response.json(historyLanding);
     return new Response(null,{status:503});
   };
   const run = time => build({dataDir,now:time,fetcher,interval:0});
@@ -70,7 +78,11 @@ test('每小時正式入口保存冰球、辨認盤口檔、不經過運彩 403�
   assert.deepEqual(first.games[0].hockey.score.regulation,[3,3]);
   assert.deepEqual(first.games[0].score,[4,3]);
   assert.equal(first.games[1].hockey.taiwan,null);
-  assert.equal(detailCalls(),3);
+  assert.deepEqual(first.games[0].hockey.marketForm,{locked:true});
+  assert.equal(first.games[1].hockey.marketForm.locked,false);
+  assert.equal(detailCalls(),4);
+  const history = JSON.parse(await readFile(join(dataDir,'hockey-history.json'),'utf8'));
+  assert.deepEqual(history.games[0].goals60,[[1,0,60],[2,1,60],[2,1,120],[2,0,180],[2,1,240],[3,0,60]]);
   await verify(dataDir);
 
   await mkdir(baselineDir,{recursive:true});
@@ -87,13 +99,16 @@ test('每小時正式入口保存冰球、辨認盤口檔、不經過運彩 403�
   const second = await read();
   assert.equal(second.games[1].hockey.taiwan.code,'4414');
   assert.equal(second.games[1].hockey.taiwan.markets.total.line,6.5);
-  assert.equal(detailCalls(),3);
+  assert.equal(detailCalls(),4);
   await copyFile(file,join(hockeyOnly,'hockey.json'));
   assert.equal(await commitPlan({dataDir:hockeyOnly,baselineDir,now}),'full');
 
   unavailable = true;
   await run(new Date(+now+2*60*60_000));
   assert.deepEqual(await read(),second);
+  unavailable = false;
+  await run(new Date(+now+7*60*60_000));
+  assert.deepEqual((await read()).games[0].hockey.marketForm,{...second.games[1].hockey.marketForm,locked:true});
   assert.ok(calls.every(({hostname}) => !/(^|\.)sportslottery\.com\.tw$/.test(hostname)));
 });
 

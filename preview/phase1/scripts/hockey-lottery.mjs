@@ -14,21 +14,32 @@ const selections = {
   total:{12:'over',13:'under'}
 };
 
+function extraTotal(name) {
+  const label = trim(name).replace(/[\s\[\]［］]/g,'');
+  const match = /^(主隊大小|客隊大小|第[1１一]節(?:總分)?大小)(\d+(?:\.\d+)?)?$/.exec(label);
+  if (!match) return null;
+  const kind = match[1] === '主隊大小' ? 'homeTotal' : match[1] === '客隊大小' ? 'awayTotal' : 'firstPeriodTotal';
+  return {kind,line:number(match[2])};
+}
+
 function regulationMarkets(rows) {
   const markets = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     if (row?.ismainline !== true) continue;
     const [code,query] = trim(row.externalreference).split('/');
-    const kind = ({1:'moneyline',14:'spread',18:'total'})[code];
+    const extra = extraTotal(row.name);
+    const kind = extra?.kind ?? ({1:'moneyline',14:'spread',18:'total'})[code];
     if (!kind) continue;
     const params = new URLSearchParams(query?.replaceAll('|','&'));
     const [home,away] = params.get('hcp')?.split(':').map(number) ?? [];
-    const line = kind === 'spread' && Number.isInteger(home) && Number.isInteger(away) ? home-away :
+    const total = number(params.get('total'));
+    if (extra && total !== null && extra.line !== null && total !== extra.line) continue;
+    const line = extra ? total ?? extra.line : kind === 'spread' && Number.isInteger(home) && Number.isInteger(away) ? home-away :
       kind === 'total' ? number(params.get('total')) : null;
     if (kind !== 'moneyline' && !Number.isFinite(line)) continue;
     const prices = {};
     if (row.istradable !== false) for (const selection of Array.isArray(row.selections) ? row.selections : []) {
-      const side = selections[kind][trim(selection?.externalreference)];
+      const side = selections[kind]?.[trim(selection?.externalreference)];
       if (!side || selection.istradable === false || selection.idfoselectionsuspensiontype) continue;
       const up = number(selection.currentpriceup), down = number(selection.currentpricedown);
       const price = number(selection.price) ?? (up !== null && up >= 0 && down > 0 ? 1 + up/down : null);
@@ -53,7 +64,8 @@ function captureRows(capture, dates, now) {
       if (row?.idfosporttype !== 'HKY' || !row.idfoevent || row.idfoevent === '_TOKEN_') continue;
       const key = entry.date + '/' + row.idfoevent;
       if (entry.sport === 'ALL' && rows.get(key)?.sport === 'HKY') continue;
-      const detail = capture.details?.[row.idfoevent]?.data;
+      const detailEntry = capture.details?.[row.idfoevent];
+      const detail = detailEntry?.payload?.data ?? detailEntry?.data;
       const markets = new Map();
       const merge = list => {
         for (const item of Array.isArray(list) ? list : []) {

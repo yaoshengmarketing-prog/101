@@ -849,6 +849,12 @@ dialog::backdrop{background:#0008}
 .hockey-game-page .hockey-recent-totals :is(th,td):not(:first-child){text-align:center}
 .hockey-game-page .hockey-recent-totals small{display:block;color:var(--muted);font-size:12px;font-weight:500}
 .hockey-game-page .hockey-comparison-details>summary{min-height:44px;padding-block:10px}
+.hockey-game-page .hockey-regulation-markets{margin-block:16px}
+.hockey-game-page .hockey-regulation-tables .hockey-section{min-width:0}
+.hockey-game-page .hockey-regulation-tables .hockey-data thead th:first-child{width:32%}
+.hockey-game-page .hockey-regulation-tables .hockey-data :is(th,td):not(:first-child){text-align:center}
+.hockey-game-page .hockey-regulation-tables .hockey-data td small,.hockey-cell-line{display:block}
 @media(min-width:760px){
   .hockey-game-page .hockey-details-recent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .hockey-game-page .hockey-regulation-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
 }

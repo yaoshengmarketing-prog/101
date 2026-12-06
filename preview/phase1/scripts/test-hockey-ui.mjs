@@ -76,7 +76,7 @@ test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直�
 });
 
 test('可見欄名和球員隊名使用繁體中文，並掃描禁用用語', () => {
-  const banned = /贏錢|優勢|獲利|穩賺|必贏|推薦|看好/;
+  const banned = /贏錢|優勢|獲利|穩賺|必勝|必贏|推薦|看好/;
   for (const game of snapshot.games) {
     for (const markup of [...Object.values(describe(game,snapshot.standings)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
       const visible = markup.replace(/<[^>]*>/g,' ');
@@ -167,11 +167,73 @@ test('盤口對照按場別的有號球差算讓分，大小各用對應的終�
     taiwan:{markets:{total:{line:6.5},spread:{line:-2}}},
     international:{includingExtra:{markets:{total:{line:6.5}}}},
   }};
-  const market = describe(game).markets;
+  const {markets:market,form} = describe(game);
   assert.match(market,/本場讓分<\/th><td>\+2 球<\/td><td>-2 球/);
   assert.match(market,/調整後領先／持平／落後（場）<\/th><td>0／10／0<\/td><td>累積中/);
   assert.match(market,/正規 60 分鐘大小[\s\S]*?高於／等於／低於（場）<\/th><td>0／0／10/);
-  assert.match(market,/含延長及射門決勝大小[\s\S]*?高於／等於／低於（場）<\/th><td>10／0／0/);
+  assert.doesNotMatch(market,/含延長及射門決勝大小/);
+  const details = form.match(/<details class="hockey-section hockey-comparison-details"><summary>詳細資料<\/summary>[\s\S]*?<\/details>/)[0];
+  assert.match(details,/含延長及射門決勝大小<small>參考（運彩沒有對應盤口）<\/small>[\s\S]*?高於／等於／低於（場）<\/th><td>10／0／0/);
+  assert.doesNotMatch(details,/本場門檻/);
   assert.match(market,/第2節・勝／和／負（場）<\/th><td>10／0／0<\/td><td>累積中/);
   assert.match(market,/12\/07 01:14 更新/);
+});
+
+const marketTeam = count => ({
+  regulation:{count,scored:[0,1,2,3,4,5,2,3,4,5].slice(0,count),odd:6,top:[['2 : 2',3],['4 : 1',2],['1 : 3',1]]},
+  firstPeriod:{count,combined:1.5,result:{wins:3,draws:4,losses:3},goalTotals:[0,1,2,3,4,0,1,2,1,1].slice(0,count)},
+  highestPeriod:{count,results:{1:1,2:3,3:4,tied:2}},
+  goals:{count,first:{team:5,opponent:4,none:1},last:{team:6,opponent:3,none:1}},
+  venueGoals:{count:9,first:{team:5,opponent:3,none:1},last:{team:6,opponent:2,none:1}},
+});
+const marketGame = lines => ({
+  away:{key:'SJS',name:'鯊魚'},home:{key:'PIT',name:'企鵝'},status:'scheduled',
+  hockey:{marketForm:{lines,teams:[marketTeam(10),marketTeam(9)],updatedAt:'2026-12-06T17:14:05Z'}},
+});
+const marketSections = markup => Object.fromEntries([...markup.matchAll(/<section class="hockey-section"><h2>([^<]+)<\/h2>(.*?)<\/section>/gs)]
+  .map(([,title,section]) => [title,section]));
+
+test('正規盤口各自顯示繁中欄名、計算值與少於十場的提示', async t => {
+  const markup = describe(marketGame({})).markets;
+  const sections = marketSections(markup);
+  const checks = {
+    第1球:[/本隊先進球/,/50\.0%/,/同場別 累積中/],
+    最後進球球隊:[/本隊進最後一球/,/60\.0%/,/無進球/],
+    '主隊大小／客隊大小':[/2\.5 球/,/3\.5 球/,/高於 6 場/,/等於 0 場/,/低於 4 場/],
+    第1節不讓分:[/>勝<\/th><td>3 場/,/>和<\/th><td>4 場/,/>負<\/th><td>3 場/],
+    第1節大小:[/0\.5 球/,/1\.5 球/,/高於 8 場/,/低於 6 場/,/1\.50 球/],
+    得分最高單節:[/第1節/,/第2節/,/第3節/,/同分<\/th><td>2 場/],
+    單雙:[/單數<\/th><td>60\.0%/,/雙數<\/th><td>40\.0%/],
+    正確比數:[/2 : 2（3 場）<\/span><span class="hockey-cell-line">4 : 1（2 場）/,/1 : 3（1 場）/],
+  };
+  for (const [title,patterns] of Object.entries(checks)) {
+    await t.test(title,() => {
+      const section = sections[title];
+      assert.ok(section);
+      assert.deepEqual([...section.matchAll(/<th scope="col">([^<]+)/g)].map(([,title]) => title),['項目','鯊魚','企鵝']);
+      for (const pattern of patterns) assert.match(section,pattern);
+      assert.match(section,/<td>(?:<span[^>]+>)?累積中/);
+      assert.doesNotMatch(section.replace(/<[^>]*>/g,' '),/[a-z]|來源|贏錢|優勢|獲利|穩賺|必勝|必贏/i);
+    });
+  }
+  assert.doesNotMatch(markup,/本場門檻/);
+  assert.match(markup,/12\/07 01:14 更新/);
+});
+
+test('本場大小線優先使用賽前快照，整數球可平手，並移除第1節與比數重複列', () => {
+  const game = marketGame({awayTotal:3,firstPeriodTotal:1});
+  const record = {wins:3,draws:4,losses:3};
+  game.hockey.form = ['away','home'].map(() => ({
+    regulation:{count:10,record,odd:6,totals:{'0–4':4,5:1,6:3,7:1,'8 以上':1},top:[['2 : 2',3]],sides:[null,null]},
+    final:{count:10,record,goalTotals:Array(10).fill(6),totals:{'0–4':4,5:1,6:3,7:1,'8 以上':1},top:[['2 : 2',3]],sides:[null,null]},
+    periods:Array(3).fill({count:10,combined:2,result:{wins:2,draws:5,losses:3},atEnd:{wins:2,draws:5,losses:3},sides:[null,null]}),
+  }));
+  const {markets,form} = describe(game);
+  const sections = marketSections(markets);
+  assert.match(sections['主隊大小／客隊大小'],/本場門檻<\/th><td><span[^>]+>3 球<\/span><span[^>]+>高於 4 場<\/span><span[^>]+>等於 2 場<\/span><span[^>]+>低於 4 場<\/span><\/td><td>—/);
+  assert.match(sections['第1節大小'],/本場門檻<small>1 球<\/small><\/th><td><span[^>]+>高於 4 場<\/span><span[^>]+>等於 4 場/);
+  assert.doesNotMatch(sections['各節比分對照'],/第1節/);
+  assert.match(sections['各節比分對照'],/第2節/);
+  assert.doesNotMatch(form,/60 分鐘常見比分|60 分鐘總進球奇數比率|第1節結束領先/);
+  assert.match(form,/含加時常見比分/);
 });
