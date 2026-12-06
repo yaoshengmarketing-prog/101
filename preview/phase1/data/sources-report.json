@@ -304,7 +304,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 841,
+      "count": 834,
       "attempts": [
         {
           "httpStatus": 200
@@ -318,7 +318,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 306,
+      "count": 337,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882782",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882782",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2517,7 +2531,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 707,
+      "count": 703,
       "attempts": [
         {
           "httpStatus": 200
@@ -2531,7 +2545,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 283,
+      "count": 281,
       "attempts": [
         {
           "httpStatus": 200
@@ -2685,7 +2699,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2861,13 +2875,27 @@
       ]
     },
     {
+      "item": "hockey.lineups",
+      "source": "NHL",
+      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 723,
+      "count": 721,
       "attempts": [
         {
           "httpStatus": 200
@@ -2881,7 +2909,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 394,
+      "count": 393,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020476",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020476/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020476",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892871",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -3176,7 +3232,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1055,
+      "count": 1046,
       "attempts": [
         {
           "httpStatus": 200
@@ -3190,7 +3246,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 402,
+      "count": 378,
       "attempts": [
         {
           "httpStatus": 200
@@ -3434,13 +3490,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3521,7 +3580,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 860,
+      "count": 965,
       "attempts": [
         {
           "httpStatus": 200
@@ -3535,7 +3594,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 275,
+      "count": 320,
       "attempts": [
         {
           "httpStatus": 200
@@ -3661,7 +3720,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1622,
+      "count": 1621,
       "attempts": [
         {
           "httpStatus": 200
