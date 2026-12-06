@@ -185,7 +185,20 @@
       ${dataTable('球差與總進球',names,full)}${sections.join('')}</details>`;
   }
 
-  function panels(game,names) {
+  function rankingCells(game,leagueStandings,updatedAt) {
+    // 積分榜只收錄 ESPN 與 NHL 一致的資料。來源缺漏時，建置可能沿用上一輪積分榜。
+    if (!updatedAt || leagueStandings?.updatedAt !== updatedAt || !Array.isArray(leagueStandings.value)) return [];
+    const cells = [game.away,game.home].map(team => {
+      const row = leagueStandings.value.find(entry => entry?.team?.key === team.key);
+      const conference = row?.conference === 'East' ? '東區' : row?.conference === 'West' ? '西區' : '';
+      if (!conference || !Number.isInteger(row.rank) || row.rank < 1 ||
+          !Number.isInteger(row.points) || row.points < 0) return '';
+      return `${conference}第 ${row.rank}，${row.points} 分`;
+    });
+    return cells.some(Boolean) ? cells.map(cell => cell || '累積中') : [];
+  }
+
+  function panels(game,names,leagueStandings) {
     const {goalie,standings,rest,injury,stats,updatedAt,form} = data(game);
     const onIce = dataTable('本場數據',names,[['含加時射正',stats?.shots ?? []],['含加時受罰分鐘',stats?.penaltyMinutes ?? []],
       ['含加時多打少得球／機會',stats?.powerPlay ?? []],
@@ -202,6 +215,7 @@
     return {
       score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,
       form:(game.status === 'scheduled' ? goalkeeper : '') + dataTable('截至更新的戰績與賽程',names,[
+        ['含加時・聯盟排名',rankingCells(game,leagueStandings,updatedAt)],
         ...[['overall','含加時本季戰績'],['home','含加時主場戰績'],['away','含加時客場戰績'],['lastTen','含加時近10場戰績']]
           .map(([key,label]) => [label,standings?.map(row => record(row?.[key],key === 'lastTen' ? 10 : 5)) ?? []]),
         ['休息天數',rest?.map(row => row ? row.days+' 天' : '') ?? []],

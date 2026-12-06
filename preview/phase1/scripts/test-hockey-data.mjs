@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareScores, hockeyRest, internationalHockey, scopeScore, settleHockey, teamKey, verifiedGoalie } from './hockey.mjs';
+import { compareScores, hockeyRest, internationalHockey, scopeScore, settleHockey, teamKey, teamRecords, verifiedGoalie } from './hockey.mjs';
 import preview from '../data/hockey.json' with {type:'json'};
 import { day } from './sports.mjs';
 import { hockeyLotteryIndex, hockeyLotteryMarket } from './hockey-lottery.mjs';
@@ -46,6 +46,25 @@ test('比分允許免費備援，缺分留空，兩邊衝突不猜', () => {
   assert.deepEqual(compareScores({score:[0,1]},{score:[0,1]}),{score:[0,1],check:'verified'});
   assert.deepEqual(compareScores(null,null),{score:null,check:'missing'});
   assert.deepEqual(compareScores({score:[1,0]},{score:[0,1]}),{score:null,check:'conflict'});
+});
+
+test('聯盟排名只收錄 ESPN 與 NHL 一致的分區、名次和積分', () => {
+  const stats = [{name:'overall',summary:'19-7-3'},{name:'playoffSeed',value:4},
+    {name:'gamesPlayed',value:29},{name:'points',value:41}];
+  const espn = {children:[{abbreviation:'West',standings:{entries:[{team:{abbreviation:'COL'},stats}]}}]};
+  const row = {teamAbbrev:{default:'COL'},conferenceAbbrev:'W',conferenceSequence:4,
+    gamesPlayed:29,wins:19,losses:7,otLosses:3,points:41};
+  const verified = teamRecords(espn,{standings:[row]}).get('COL')?.table;
+  assert.equal(verified?.conference,'West');
+  assert.equal(verified?.rank,4);
+  assert.equal(verified?.points,41);
+  for (const changes of [{conferenceAbbrev:'E'},{conferenceSequence:5},{points:40}]) {
+    const result = teamRecords(espn,{standings:[{...row,...changes}]}).get('COL');
+    assert.deepEqual(result?.overall,[19,7,3]);
+    assert.equal(result?.table,undefined);
+  }
+  assert.equal(teamRecords(espn,null).size,0);
+  assert.equal(teamRecords(null,{standings:[row]}).size,0);
 });
 
 test('跨午夜及跨時區用場館的開賽日，另算實際相隔時間', () => {

@@ -10,7 +10,7 @@ for (const file of ['hockey.js','nba-tabs.js']) {
 }
 const hockey = context.Phase1Hockey;
 const tabs = context.Phase1NbaTabs;
-const describe = game => hockey.panels(game,[game.away.name,game.home.name]);
+const describe = (game,standings) => hockey.panels(game,[game.away.name,game.home.name],standings);
 const gameAt = id => snapshot.games.find(game => game.id === 'nhl-'+id);
 
 test('低樣本顯示累積中，沒有數據就整塊隱藏', () => {
@@ -24,6 +24,33 @@ test('低樣本顯示累積中，沒有數據就整塊隱藏', () => {
   assert.match(panels.markets,/運彩盤[\s\S]*<p>–<\/p>/);
   assert.equal(panels.injuries,'');
   assert.doesNotMatch(tabs.layout(panels,'',hockey.tabs),/selector-score|selector-injuries/);
+});
+
+test('單場近況按客隊與主隊隊碼顯示繁中分區、名次與積分', () => {
+  const updatedAt = '2026-12-06T13:44:27.384Z';
+  const game = {away:{key:'COL',name:'科羅拉多雪崩'},home:{key:'NYR',name:'紐約遊騎兵'},hockey:{updatedAt}};
+  const west = {team:{key:'COL'},conference:'West',rank:4,points:41};
+  const east = {team:{key:'NYR'},conference:'East',rank:9,points:32};
+  const form = describe(game,{value:[east,west],updatedAt}).form;
+  assert.match(form,/<h2>截至更新的戰績與賽程<\/h2>[\s\S]*<th scope="row">含加時・聯盟排名<\/th><td>西區第 4，41 分<\/td><td>東區第 9，32 分<\/td>/);
+  assert.doesNotMatch(form,/East|West/);
+  for (const value of [[west], [west,{...east,conference:'North'}], [west,{...east,points:null}]]) {
+    assert.match(describe(game,{value,updatedAt}).form,/含加時・聯盟排名<\/th><td>西區第 4，41 分<\/td><td>累積中<\/td>/);
+  }
+  assert.match(describe(game,{value:[{...east,points:0}],updatedAt}).form,/含加時・聯盟排名<\/th><td>累積中<\/td><td>東區第 9，0 分<\/td>/);
+});
+
+test('雙方均無本次核對排名時隱藏排名列，保留戰績', () => {
+  const updatedAt = '2026-12-06T13:44:27.384Z';
+  const game = {away:{key:'COL',name:'科羅拉多雪崩'},home:{key:'NYR',name:'紐約遊騎兵'},
+    hockey:{updatedAt,standings:[{overall:[19,7,3]},null]}};
+  const row = {team:{key:'COL'},conference:'West',rank:4,points:41};
+  for (const standings of [undefined,{value:[],updatedAt},{value:[{...row,rank:0}],updatedAt},
+    {value:[row],updatedAt:'2026-12-06T12:44:27.384Z'}]) {
+    const form = describe(game,standings).form;
+    assert.doesNotMatch(form,/含加時・聯盟排名/);
+    assert.match(form,/含加時本季戰績/);
+  }
 });
 
 test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直連分頁', () => {
@@ -51,7 +78,7 @@ test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直�
 test('可見欄名和球員隊名使用繁體中文，並掃描禁用用語', () => {
   const banned = /贏錢|優勢|獲利|穩賺|必贏|推薦|看好/;
   for (const game of snapshot.games) {
-    for (const markup of [...Object.values(describe(game)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
+    for (const markup of [...Object.values(describe(game,snapshot.standings)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
       const visible = markup.replace(/<[^>]*>/g,' ');
       assert.doesNotMatch(visible,/[a-z]/i,game.id);
       assert.doesNotMatch(visible,banned,game.id);

@@ -963,9 +963,9 @@
     const found = findGame(pageGameId);
     const back = '<a class="nba-detail-link" href="./index.html">返回賽程比分</a>';
     if (found?.league.sport === 'hockey') {
-      const {game} = found;
+      const {game,league} = found;
       const names = [teamName(game.away),teamName(game.home)];
-      const panels = hockey.panels(game,names);
+      const panels = hockey.panels(game,names,league.standings);
       const shared = globalThis.Phase1NbaTabs;
       const body = shared ? shared.layout(panels,hockeyTab(),hockey.tabs) : Object.values(panels).join('');
       const activeTab = root.querySelector('[role=tab]:focus');
