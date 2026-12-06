@@ -18,6 +18,7 @@ import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 import { verifyNflHistory } from './nfl-odds.mjs';
+import { nflMarketForm, nflMarketWeek, nflMarketWeekUrl } from './nfl-market-form.mjs';
 import { collectHockey, verifyHockey } from './hockey-collector.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
@@ -226,6 +227,18 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
   const table = standings.data === null ? previous?.standings ?? null : { value:standings.data, provenance:standings.provenance };
   const asOf = Date.parse(now);
   const canUpdate = game => game.status === 'scheduled' && Date.parse(game.start) > asOf && !recoverPregame(game,saved)?.locked;
+  const marketWeeks = new Map();
+  const marketHistory = game => {
+    const {season,week} = game;
+    if (!Number.isInteger(season) || !Number.isInteger(week) || week < 1 || week > 18) return [];
+    return Promise.all(Array.from({length:Math.min(8,week)},(_,i) => {
+      const number = week - i;
+      const key = season + '/' + number;
+      if (!marketWeeks.has(key)) marketWeeks.set(key,sources('market-week.' + key,nflMarketWeekUrl(season,number),
+        payload => nflMarketWeek(payload,league,season,number)).then(row => row.data ?? []));
+      return marketWeeks.get(key);
+    })).then(rows => rows.flat());
+  };
   const international = await collectNflInternational(target.filter(canUpdate),request,oddsData.missing);
   let backupInjuries;
   const fetchBackup = () => backupInjuries ??= request('nfl.injuries','CBS Sports','https://www.cbssports.com/nfl/injuries/',
@@ -251,6 +264,7 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
         pointsFor:played && row.pointsFor != null ? (row.pointsFor / played).toFixed(1) : null,
         pointsAgainst:played && row.pointsAgainst != null ? (row.pointsAgainst / played).toFixed(1) : null };
     });
+    const history = canUpdate(game) ? await marketHistory(game) : [];
     const sides = canUpdate(game) ? await Promise.all(teams.map(async (team,i) => {
       const prior = old?.sides?.[i];
       const [schedule, backup] = await Promise.all([
@@ -260,9 +274,11 @@ async function collectNfl(league, date, now, request, saved, previous, dailyGame
       ]);
       const injuries = summary?.injuries[i] ?? backup?.data?.[team.key];
       const recent = summary?.recent[i]?.map(row => ({ ...row, overtime:schedule.data?.find(event => event.id === row.id)?.overtime ?? row.overtime }));
+      const marketRows = nflMarketForm(history,team.key,game.start);
       return { record:currentRecords[i] ?? prior?.record ?? null,
         injuries:injuries ? {value:injuries} : prior?.injuries ?? null,
-        recent:recent ?? prior?.recent ?? null, rest:nflRest(game.start,schedule.data) ?? prior?.rest ?? null };
+        recent:recent ?? prior?.recent ?? null, rest:nflRest(game.start,schedule.data) ?? prior?.rest ?? null,
+        markets:marketRows.length >= (prior?.markets?.length ?? 0) ? marketRows : prior.markets };
     })) : null;
     const pregame = freezePregame(game,old,{lineup:null,sides},!canUpdate(game));
     const priorGame = [dailyGames,previous?.games].flatMap(rows => rows ?? []).find(row => row.id === game.id &&
