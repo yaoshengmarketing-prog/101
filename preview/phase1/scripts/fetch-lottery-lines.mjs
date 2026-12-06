@@ -9,6 +9,7 @@ import { loadOddsSnapshots, LOTTERY, SCOREBOARD, snapshotMarkets } from '../../.
 import { footballSeason } from './football-pregame.mjs';
 import { appendLineObservations, observedMarkets, storeLineObservations, verifyLineSnapshots } from './nba-line-snapshots.mjs';
 import { captureTime, lotteryRawFile, readBrowserCapture, storeRawLotteryGames, validDate } from './lottery-capture-import.mjs';
+import { importNflRawOdds } from './nfl-odds.mjs';
 import { matchOdds, officialFootballLeague, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
 import { taiwanObservations } from './snapshot-nba-taiwan.mjs';
 import { day, shift } from './sports.mjs';
@@ -295,6 +296,8 @@ async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile
   }
   const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows);
   files.push(...await storeRawLotteryGames(dataDir,raw));
+  const nflDates = new Set(raw.filter(event => event.idfosporttype === 'UFB').map(event => event.date));
+  files.push(...await importNflRawOdds(dataDir,[...nflDates].map(date => lotteryRawFile(dataDir,date))));
   for (const report of Object.values(sports)) {
     report.matchedCount = report.matched.length;
     report.unmatchedCount = report.unmatched.length;

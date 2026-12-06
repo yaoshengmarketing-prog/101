@@ -101,8 +101,9 @@ export function nflTaiwanOdds(rows, game) {
   const matches = rows.filter(row => day(row.start) === day(game.start) &&
     row.away?.trim() === game.away.name && row.home?.trim() === game.home.name);
   if (matches.length !== 1 || !matches[0].taiwan) return undefined;
-  const { code, open, close, markets } = matches[0].taiwan;
-  return { ...close, code, open, markets:markets?.filter(row => ['60','66','68','235','236','227','228'].includes(String(row.code))) ?? [] };
+  const { capturedAt, taiwan:{ code, open, close, markets } } = matches[0];
+  return { ...close, code, open, ...(Number.isFinite(Date.parse(capturedAt)) ? { capturedAt } : {}),
+    markets:markets?.filter(row => ['60','66','68','235','236','227','228'].includes(String(row.code))) ?? [] };
 }
 
 export async function collectNflInternational(games, request, missing) {

@@ -38,6 +38,7 @@ const marketTypes = new Map([
 
 const trim = value => typeof value === 'string' ? value.trim() : '';
 const label = value => trim(value).replace(/\s+/g, ' ');
+const observationTime = value => /(?:Z|[+-]\d\d:\d\d)$/.test(trim(value)) ? Date.parse(value) : NaN;
 const numberText = '[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
 const numberPattern = new RegExp(`^${numberText}$`);
 const lineSuffix = new RegExp(`^(.+) (${numberText})$`);
@@ -54,7 +55,7 @@ function decimalPrice(selection) {
   return price;
 }
 
-function parseMarket(row, game, code, params) {
+function parseMarket(row, game, code, params, compact) {
   const type = marketTypes.get(code);
   if (!type) throw new Error('未識別的玩法代碼');
 
@@ -84,9 +85,12 @@ function parseMarket(row, game, code, params) {
     const withLine = hasLine && lineSuffix.exec(name);
     const side = kind === 'total' ? ({ 大: 'over', 小: 'under' })[withLine?.[1]] :
       kind === 'parity' ? (!trim(selection.hadvalue) && ({ 單: 'odd', 雙: 'even' })[name]) :
-        ({ H: 'home', A: 'away', D: 'draw' })[trim(selection.hadvalue)];
+        compact ? compactSide(withLine?.[1] ?? name, game) :
+          ({ H: 'home', A: 'away', D: 'draw' })[trim(selection.hadvalue)];
     if (!sides.includes(side) || options.has(side)) throw new Error('選項無法對應或重複');
-    const option = { side, name, price: decimalPrice(selection) };
+    const price = compact ? numeric(selection.price) : decimalPrice(selection);
+    if (compact && (!(price >= 1) || selection.istradable === false)) throw new Error('選項賠率無效或已停開');
+    const option = { side, name, price };
     if (hasLine) {
       const selectionLine = numeric(withLine?.[2]);
       const expectedLine = kind === 'hcp' && side === 'away' ? -line : line;
@@ -102,7 +106,14 @@ function parseMarket(row, game, code, params) {
   return { code, name, line, options: sides.map(side => options.get(side)) };
 }
 
-function parseOdds(rows, game, issues) {
+// Schema 1 的選項沒有 hadvalue，隊名與和局是可核對的主客標記。
+function compactSide(name, game) {
+  if (name === label(game.home)) return 'home';
+  if (name === label(game.away)) return 'away';
+  if (name === '和局') return 'draw';
+}
+
+function parseOdds(rows, game, issues, compact = false) {
   const close = {};
   const candidates = new Map(), markets = [];
   for (const row of rows) {
@@ -110,7 +121,7 @@ function parseOdds(rows, game, issues) {
     const reference = trim(row?.externalreference);
     const [code, params] = reference.split('/');
     try {
-      const market = parseMarket(row, game, code, params);
+      const market = parseMarket(row, game, code, params, compact);
       const main = marketTypes.get(code).main;
       if (main) {
         if (!candidates.has(main)) candidates.set(main, []);
@@ -247,20 +258,56 @@ async function saveHistory(out, updates) {
     const previous = await readJson(file);
     if (previous) verifyNflHistory(name, previous);
     const games = new Map((previous?.games ?? []).map(game => [keyOf(game), game]));
-    for (const { game, close: observed, markets } of entries) {
+    let accepted = false;
+    for (const { game, close: observed, markets, capturedAt, fromRaw } of entries) {
       const key = keyOf(game), saved = games.get(key);
       const prior = saved?.taiwan;
-      // 單場請求失敗時，每日清單只覆寫確實取得的主盤。
-      const close = { ...emptyMainOdds, ...(markets === null ? prior?.close : undefined), ...observed };
-      games.set(key, { ...game, taiwan: {
-        code: game.taiwan.code, open: prior?.open ?? close, close, markets: markets ?? prior?.markets ?? [],
+      const time = observationTime(capturedAt), priorTime = observationTime(saved?.capturedAt);
+      // 讀 raw 時須證明觀測更新。既有歷史（含戰情室）若無有效時間，保留原盤。
+      if (!Number.isFinite(time) || (fromRaw && saved && !(time > priorTime)) ||
+          time < priorTime) continue;
+      // 優惠券與每日清單可能只含部分玩法，僅更新實際取得的盤。
+      const close = { ...emptyMainOdds, ...(fromRaw || markets === null ? prior?.close : undefined), ...observed };
+      const codes = fromRaw && new Set(markets.map(market => market.code));
+      const secondary = fromRaw ? [...(prior?.markets ?? []).filter(market => !codes.has(market.code)), ...markets]
+        .sort((a, b) => Number(a.code) - Number(b.code) || a.line - b.line) : markets ?? prior?.markets ?? [];
+      games.set(key, { ...game, capturedAt, taiwan: {
+        code: game.taiwan.code, open: prior?.open ?? close, close, markets: secondary,
       } });
+      accepted = true;
     }
-    const history = { league: 'nfl', season, games: [...games.values()].sort((a, b) =>
+    if (!accepted) continue;
+    const history = { ...previous, league: 'nfl', season, games: [...games.values()].sort((a, b) =>
       a.start.localeCompare(b.start) || a.taiwan.code.localeCompare(b.taiwan.code)) };
     if (await writeChanged(file, history, previous)) changed.push(file);
   }
   return changed;
+}
+
+export async function importNflRawOdds(out, files) {
+  const updates = [];
+  for (const file of files) {
+    const raw = await readJson(file);
+    if (raw?.schema !== 1 || !Array.isArray(raw.games)) continue;
+    const candidates = [];
+    for (const row of raw.games) {
+      if (!isNflMatch(row) || row.istradable === false) continue;
+      const time = observationTime(row.lastObservedAt);
+      if (!(time < Date.parse(row.tsstart))) continue;
+      let game;
+      try { game = readGame(row); }
+      catch { continue; }
+      if (day(game.start) !== raw.date) continue;
+      candidates.push({ row, game, capturedAt: new Date(time).toISOString() });
+    }
+    for (const entries of Map.groupBy(candidates, ({ game }) => keyOf(game)).values()) {
+      if (entries.length !== 1) continue;
+      const [{ row, game, capturedAt }] = entries;
+      const { close, markets } = parseOdds(row.markets, game, [], true);
+      if (Object.keys(close).length || markets.length) updates.push({ game, capturedAt, close, markets, fromRaw: true });
+    }
+  }
+  return saveHistory(out, updates);
 }
 
 export async function collectNflOdds({ out = directory, date = day(new Date()), runCurl = curl, wait = delay, now = () => new Date() } = {}) {
@@ -280,6 +327,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
     const list = await request(dayList, `UFB/${dateOfList.replaceAll('-', '')}/0/500/D`, data => {
       if (!Array.isArray(data) || data.some(row => !trim(row?.idfoevent))) throw new Error('每日清單格式無效');
     });
+    const listObservedAt = now();
     const listStatus = requests.at(-1).status;
     days.push({ date: dateOfList, status: listStatus, games: list === null ? null : 0 });
     if (list === null) {
@@ -309,7 +357,10 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
       if (!detail) gameIssues.push('單場玩法本次未取得，使用每日清單');
       const { close, markets } = parseOdds((detail ?? row).markets, game, gameIssues);
       issues.push(...gameIssues.map(issue => `${keyOf(game)}：${issue}`));
-      if (Date.parse(game.start) > now().getTime()) updates.push({ game, close, markets: detail ? markets : null });
+      const observedAt = detail ? now() : listObservedAt;
+      if (Date.parse(game.start) > observedAt.getTime()) {
+        updates.push({ game, capturedAt: observedAt.toISOString(), close, markets: detail ? markets : null });
+      }
       if (dateOfList === '2026-12-07' && !truncated && games.size === 12 && game.taiwan.code === '810' &&
           game.id === '3511831.1' && detail &&
           !detail.markets.some(market => trim(market?.externalreference).split('/')[0] === '219')) {
