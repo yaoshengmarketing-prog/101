@@ -61,7 +61,10 @@ function habits(rows,id) {
 }
 
 function marketRate(rows, line, margin, minimum) {
-  const outcomes = rows.filter(row => marketNumber(row[line]) !== null).map(row => format.asianOutcome(margin(row)));
+  const outcomes = rows.filter(row => marketNumber(row[line]) !== null).map(row => {
+    const result = format.asianOutcome(margin(row));
+    return line === 'spread' && row.threeWay && result === 'push' ? 'loss' : result;
+  });
   const settled = outcomes.filter(result => result !== 'push');
   if (settled.length < minimum) return { accumulating:true };
   if (!settled.length) return null;
@@ -91,7 +94,7 @@ function headToHead(primary, fallback, game) {
   return (meetings.length >= 5 ? meetings : before(unique(meetings,pair(fallback)),game.start)).slice(0,5);
 }
 
-export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, archived, excluded, fixtures }) {
+export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, archived, internationalArchive, excluded, fixtures, crossLeagueRecent }) {
   const sides = [game.away,game.home].map((team,index) => {
     const id = team.id;
     // 比分以球隊賽程為準，CSV 補比分缺漏、半場及盤口。
@@ -100,16 +103,17 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
       const line = csvGames.find(other => sameTeams(row,other));
       return { ...row, half:line?.half ?? null, spread:line?.spread ?? null, total:line?.total ?? null };
     });
-    const recent = matches.slice(0,5).flatMap(row => {
+    const recentAll = before(unique(summary?.recent[id] ?? [],matches),game.start);
+    const recent = (crossLeagueRecent ? recentAll : matches).slice(0,5).flatMap(row => {
       const home = row.homeId === id;
       const opponent = namedTeam(home ? row.awayId : row.homeId);
       const [scored,conceded] = teamScore(row,id);
-      return opponent ? [{ date:day(row.start), home, opponent, scored, conceded,
+      return opponent || crossLeagueRecent ? [{ date:day(row.start), home, opponent, scored, conceded,
         result:scored > conceded ? '勝' : scored < conceded ? '負' : '和' }] : [];
     });
-    const recentAll = before(unique(summary?.recent[id] ?? [],matches),game.start);
     const savedLines = before(archived,game.start).filter(row => involved(row,id));
-    const international = marketRates(matches,id,0,excluded,fixtures);
+    const marketRows = internationalArchive ? before(internationalArchive,game.start).filter(row => involved(row,id)) : matches;
+    const international = marketRates(marketRows,id,internationalArchive ? format.coverMinimum : 0,excluded,fixtures);
     return { recent:recent.length ? recent : null, record:teamRecord(matches,id,index === 1), rest:restDays(recentAll,game.start),
       habits:habits(matches,id), international:international.spread || international.over ? international : null,
       taiwan:id ? marketRates(savedLines,id,format.coverMinimum,excluded,fixtures) : null, injuries:injuries?.[id] ?? null };
@@ -121,7 +125,7 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
 }
 
 export function footballCollector(league, request, missingPlayerNames, excluded, fixtures) {
-  const [division,slug] = footballSources[league.id];
+  const [division,slug] = footballSources[league.id] ?? [];
   const root = `${espnSite}/${league.api}`;
   const get = (item,source,url,decode,parse,attempts) =>
     request(`${league.id}.football.${item}`,source,url,decode,parse,undefined,attempts).then(row => row.data);
@@ -130,21 +134,22 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
     if (!cache.has(key)) cache.set(key,fetchData());
     return cache.get(key);
   }
-  const csv = year => once('csv/' + year, () => get('csv.' + year,'football-data',
+  const csv = year => division ? once('csv/' + year, () => get('csv.' + year,'football-data',
     `https://www.football-data.co.uk/mmz4281/${seasonCode(year)}/${division}.csv`,
-    text => text, text => footballCsv(text,division),1));
+    text => text, text => footballCsv(text,division),1)) : null;
   const schedule = (id,year) => id ? once('schedule/' + year + '/' + id, () => get('schedule.' + id,'ESPN',
     `${root}/teams/${id}/schedule?season=${year}`,JSON.parse,payload => footballSchedule(payload,league.id,year,id),1)) : null;
   const backupInjuries = () => once('injuries', () => get('injuries','sportsgambler',
     `https://www.sportsgambler.com/injuries/football/${slug}/`,text => text,text => sportsgamblerInjuries(text,division)));
   async function injuries(ids,date) {
+    if (!slug) return null;
     if (league.id !== 'eng.1') return backupInjuries();
     const primary = await once('fpl', () => get('injuries.fpl','FPL','https://fantasy.premierleague.com/api/bootstrap-static/',
       JSON.parse,payload => fplInjuries(payload,date)));
     if (ids.every(id => primary?.[id] != null)) return primary;
     return { ...await backupInjuries(), ...primary };
   }
-  async function collect(game,date,archive) {
+  async function collect(game,date,archive,oddsHistory) {
     const year = footballSeason(game.start);
     const ids = [game.away.id,game.home.id];
     const [schedules, current, summary, injuryLists] = await Promise.all([
@@ -154,11 +159,19 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         JSON.parse,payload => footballSummary(payload,game.espnId)) : null,
       injuries(ids,date),
     ]);
-    const oldCsv = ids.every(Boolean) && headToHead(summary?.meetings,current,game).length < 5 ? await csv(year - 1) : null;
+    const oldCsv = division && ids.every(Boolean) && headToHead(summary?.meetings,current,game).length < 5 ? await csv(year - 1) : null;
     const translated = Object.fromEntries([game.away,game.home].map(team =>
       [team.id,localizedInjuries(injuryLists?.[team.id],team,missingPlayerNames)]));
-    return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:translated,
-      archived:archive.filter(row => row.league === league.id), excluded, fixtures });
+    const internationalArchive = !division && oddsHistory?.flatMap(row => {
+      if (!row.id || !finalScore(row.score) || !row.international?.close) return [];
+      const awayId = [game.away,game.home].find(team => team.key === row.away)?.id;
+      const homeId = [game.away,game.home].find(team => team.key === row.home)?.id;
+      if (!awayId && !homeId) return [];
+      return [{ ...row.international.close, id:row.id, start:row.start, awayId, homeId,
+        awayGoals:row.score[0], homeGoals:row.score[1] }];
+    });
+    return footballAnalysis(game,{ schedules, csv:current, summary, oldCsv, injuries:translated, crossLeagueRecent:!division,
+      archived:archive.filter(row => row.league === league.id), internationalArchive, excluded, fixtures });
   }
   return Object.assign(collect,{ csv });
 }
@@ -169,11 +182,13 @@ const marketNumber = value => typeof value === 'number' || (typeof value === 'st
 export function archiveFootballLine(rows, game, league) {
   const market = game.odds?.taiwan;
   const spread = marketNumber(market?.spread), total = marketNumber(market?.total);
-  if (game.status !== 'final' || !game.away.id || !game.home.id || game.score?.length !== 2 ||
-      !game.score.every(score => Number.isInteger(score) && score >= 0) ||
+  const score = game.extended ? game.regulationScore : game.score;
+  if (game.status !== 'final' || !game.away.id || !game.home.id || !finalScore(score) ||
       (spread === null && total === null)) return;
-  const [awayGoals,homeGoals] = game.score;
+  const [awayGoals,homeGoals] = score;
   const row = { id:game.espnId ?? game.id, league, start:game.start, homeId:game.home.id, awayId:game.away.id,
-    homeGoals, awayGoals, spread, total };
-  if (!rows.some(existing => existing.league === league && (existing.id === row.id || sameTeams(existing,row)))) rows.push(row);
+    homeGoals, awayGoals, spread, total, ...(marketNumber(market?.spreadPrice?.draw) !== null ? {threeWay:true} : {}) };
+  const previous = rows.findIndex(existing => existing.league === league && sameGame(existing,row));
+  if (previous < 0) rows.push(row);
+  else rows[previous] = row;
 }

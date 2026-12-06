@@ -1,9 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import live from '../assets/live.js';
-import { LEAGUES } from '../../../football/scripts/football-leagues.mjs';
+import { LEAGUES, PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team-names.mjs';
 import { hongKongNames } from './football-names.mjs';
 import catalog from '../data/team-names.json' with { type: 'json' };
+import xgIds from '../data/football-xg-ids.json' with { type:'json' };
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
@@ -45,8 +46,10 @@ const fotmob = {
 };
 export const leagues = [
   { id:'nba', name:'NBA', sport:'nba', api:'basketball/nba' },
-  ...Object.entries(LEAGUES).map(([id, row]) => ({ id, name:row.label, sport:'football', api:'soccer/' + id,
-    backup:'https://www.fotmob.com/leagues/' + fotmob[id] })),
+  ...Object.entries({...LEAGUES,...PREVIEW_LEAGUES}).map(([id, row]) => ({
+    ...row, id, name:row.label, sport:'football', api:'soccer/' + id,
+    backup:'https://www.fotmob.com/leagues/' + (row.fotmob ?? fotmob[id])
+  })),
 ];
 
 export const day = value => new Date(new Date(value).getTime() + 8 * 3600000).toISOString().slice(0, 10);
@@ -82,7 +85,7 @@ function makeGame(id, start, status, away, home, scores, extra = {}) {
 export function espnGames(json, league) {
   if (!Array.isArray(json?.events)) throw new Error('找不到 ESPN 賽程列表');
   const nba = league.sport === 'nba';
-  return json.events.map(event => {
+  return json.events.filter(event => eligibleFootballStage(event,league)).map(event => {
     const competition = event.competitions?.[0];
     const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
     const type = competition?.status?.type || event.status?.type;
@@ -100,12 +103,18 @@ export function espnGames(json, league) {
     const timePending = nba && (competition?.timeValid === false ||
       status === 'scheduled' && pendingLabel.test(String(type.shortDetail ?? event.status?.type?.shortDetail ?? '').trim()));
     const endedAt = competition?.endDate ?? event.endDate;
-    return makeGame(event.id, event.date, status, ...teams, sides.map(side => number(side.score)), {
+    const football = nba ? {} : live.footballResult(competition);
+    return makeGame(event.id, event.date, status, ...teams, football.score ?? sides.map(side => number(side.score)), {
       espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
+      ...(football.tie ? {tie:football.tie} : {}),
+      ...(football.extended ? {extended:true, regulationScore:football.regulationScore} : {}),
       ...(status === 'final' && finiteDate(endedAt) ? { endedAt } : {})
     });
   });
 }
+
+export const eligibleFootballStage = (event, league) => !league.europe ||
+  !/qualif|prelim/i.test([event.season?.slug,event.competitions?.[0]?.altGameNote].join(' '));
 
 export function espnStandings(json, league) {
   const collect = (node, conference) => {
@@ -115,7 +124,8 @@ export function espnStandings(json, league) {
       ...(node.children ?? []).flatMap(child => collect(child,group))
     ];
   };
-  const entries = collect(json).filter(({team}) => league.sport !== 'nba' || !isNbaPlaceholder(team));
+  const nodes = league.europe ? (json.children ?? []).filter(node => /^league phase$/i.test(node.name)) : [json];
+  const entries = nodes.flatMap(node => collect(node)).filter(({team}) => league.sport !== 'nba' || !isNbaPlaceholder(team));
   const rows = entries.map(({ team, stats, conference, position }) => {
     const values = Object.fromEntries(stats.map(stat => [stat.name, stat.value]));
     const wins = number(values.wins), losses = number(values.losses);
@@ -133,7 +143,8 @@ export function espnStandings(json, league) {
       goalsFor:number(values.pointsFor), goalsAgainst:number(values.pointsAgainst),
       difference:number(values.pointDifferential), points:number(values.points) };
   }).filter(row => league.sport === 'nba' ? row.wins !== null && row.losses !== null : row.points !== null);
-  if (!rows.length) throw new Error('找不到有效戰績或積分');
+  if (!rows.length || league.teams && (rows.length !== league.teams ||
+      new Set(rows.map(row => row.team.id)).size !== league.teams)) throw new Error('找不到完整戰績或積分');
   return rows;
 }
 
@@ -147,11 +158,12 @@ export function espnSummary(json, game, kind, { includeFormations = false } = {}
   if (kind === 'periodScores') {
     const competition = live.summaryCompetition(json, game.espnId);
     const state = live.statusOf(competition.status?.type);
+    const result = live.footballResult(competition);
     if (!['live','final'].includes(game.status) || state !== game.status ||
         !['away','home'].every((side, i) => competition.competitors?.some(row =>
           row.homeAway === side && String(row.team?.id) === game[side].id &&
-          (game.score?.[i] == null || number(row.score) === game.score[i])))) return null;
-    const scores = Object.fromEntries(Object.entries(live.footballLineScores(competition))
+          (game.score?.[i] == null || result.score?.[i] === game.score[i])))) return null;
+    const scores = Object.fromEntries(Object.entries(result.periods)
       .map(([period,pair]) => [period,pair?.every(value => value != null) ? pair : null]));
     return Object.values(scores).some(Boolean) ? scores : null;
   }
@@ -164,8 +176,10 @@ export function espnSummary(json, game, kind, { includeFormations = false } = {}
       .filter(player => player.starter === true).map(player => player.athlete?.displayName).filter(Boolean));
     return officialLineup(starters,rosters.map(row => row?.formation),includeFormations);
   }
-  if (header?.status?.type?.state !== 'post' || !game.score || !sides.every((team, index) =>
-    header.competitors?.some(row => String(row.team?.id) === team.id && number(row.score) === game.score[index]))) return null;
+  if (header?.status?.type?.state !== 'post' || !game.score) return null;
+  const result = live.footballResult(header);
+  if (!sides.every((team,index) => result.score?.[index] === game.score[index] &&
+      header.competitors?.some(row => String(row.team?.id) === team.id))) return null;
   const stats = sides.map(team => {
     const values = json.boxscore?.teams?.find(row => String(row.team?.id) === team.id)?.statistics ?? [];
     const get = name => number(values.find(stat => stat.name === name)?.displayValue);
@@ -180,25 +194,25 @@ export function fotmobPage(html) {
   return JSON.parse(content).props.pageProps;
 }
 
-export function fotmobGames(page) {
+export function fotmobGames(page, league) {
   if (!Array.isArray(page.fixtures?.allMatches)) throw new Error('找不到 FotMob 賽程');
   return page.fixtures.allMatches.filter(row => finiteDate(row.status?.utcTime) && row.home?.id && row.away?.id)
     .map(row => {
       const state = row.status;
       const status = /postponed/i.test(state.reason?.long ?? '') ? 'postponed' : state.cancelled ? 'cancelled'
         : state.finished ? 'final' : state.started ? 'live' : 'scheduled';
-      const teams = [row.away, row.home].map(team => footballTeam(null, team.name));
+      const teams = [row.away, row.home].map(team => footballTeam(xgIds.leagues[league?.id]?.fotmob.teams[team.id], team.name));
       const [home, away] = (state.scoreStr ?? '').split(' - ').map(number);
       return makeGame('fotmob-' + row.id, state.utcTime, status, ...teams, [away ?? null, home ?? null], { fotmobPath:row.pageUrl });
     });
 }
 
-export function fotmobStandings(page) {
+export function fotmobStandings(page, league) {
   const rows = page.table?.[0]?.data?.table?.all;
-  if (!rows?.length) throw new Error('找不到 FotMob 積分榜');
+  if (!rows?.length || league?.teams && rows.length !== league.teams) throw new Error('找不到完整積分榜');
   return rows.map(row => {
     const [goalsFor,goalsAgainst] = String(row.scoresStr ?? '').split('-').map(value => number(value.trim()));
-    return { team:footballTeam(null,row.name), rank:number(row.idx), played:number(row.played),
+    return { team:footballTeam(xgIds.leagues[league?.id]?.fotmob.teams[row.id],row.name), rank:number(row.idx), played:number(row.played),
       wins:number(row.wins), draws:number(row.draws), losses:number(row.losses),
       goalsFor:goalsFor ?? null, goalsAgainst:goalsAgainst ?? null, difference:number(row.goalConDiff), points:number(row.pts) };
   });

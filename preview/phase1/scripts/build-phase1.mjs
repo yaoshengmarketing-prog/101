@@ -208,12 +208,12 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     if (primary.data !== null) return primary;
     return nba
       ? request('nba.schedule.' + value,'Basketball Reference',reference(value),identity,html => referenceGames(html,value))
-      : fot('schedule.' + value, page => fotmobGames(page));
+      : fot('schedule.' + value, page => fotmobGames(page,league));
   }));
   const standingsPromise = (async () => {
     const primary = await espn('standings',`${espnStats}/${league.api}/standings`,payload => espnStandings(payload,league));
     if (primary.data !== null) return primary;
-    return nba ? cbs('standings',cbsStandings) : fot('standings',fotmobStandings);
+    return nba ? cbs('standings',cbsStandings) : fot('standings',page => fotmobStandings(page,league));
   })();
   const schedule = await schedules;
   const events = combine(schedule);
@@ -237,7 +237,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const table = standings.data === null ? previous?.standings ?? null : { value:standings.data, provenance:standings.provenance };
   let fotEvents;
   async function fotMatches() {
-    fotEvents ??= fot('fixture-index',fotmobGames);
+    fotEvents ??= fot('fixture-index',page => fotmobGames(page,league));
     return fotEvents;
   }
   let next = null;
@@ -322,13 +322,15 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const capture = game.status === 'scheduled' && !old?.locked;
     const untilStart = Date.parse(game.start) - asOf;
     const collectAnalysis = footballCapture(game);
-    const lineupNeeded = collectAnalysis && untilStart <= 90*60000;
+    const lineupNeeded = collectAnalysis && untilStart <= 90*60000 ||
+      league.teams && !old?.lineup && ['live','final'].includes(game.status);
     const statsNeeded = !nba && currentDay === date && game.status === 'final';
     const periodsNeeded = !nba && ['live','final'].includes(game.status) && game.espnId;
     const [lineup,stats,analysis,xg,periods] = await Promise.all([
       lineupNeeded ? details(game,'lineup') : null,
       statsNeeded ? details(game,'stats') : null,
-      collectAnalysis ? collectFootball(game,date,footballLines.get(footballSeason(game.start)).games) : null,
+      (collectAnalysis || league.teams && !old?.football) ? collectFootball(game,date,
+        footballLines.get(footballSeason(game.start)).games,archiveFor(game)) : null,
       collectAnalysis ? xgBySeason.then(teams => teams.get(footballSeason(game.start))) : null,
       periodsNeeded ? espn('periodScores.' + game.id,`${espnSite}/${league.api}/summary?event=${game.espnId}`,
         payload => espnSummary(payload,game,'periodScores')) : null,
@@ -336,6 +338,9 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const priorPeriods = !nba && [dailyGames, previous?.games, yesterdayGames].map(rows => rows?.find(row =>
       row.periodScores && (game.espnId ? row.espnId === game.espnId : dateKey(row) === dateKey(game)))?.periodScores).find(Boolean);
     const periodScores = periods?.data ?? priorPeriods;
+    const extended = periods?.data?.extraTime || periods?.data?.shootout;
+    const regulation = periodScores?.firstHalf?.every(Number.isInteger) && periodScores?.secondHalf?.every(Number.isInteger) &&
+      periodScores.firstHalf.map((value,i) => value + periodScores.secondHalf[i]);
     const teams = [game.away,game.home];
     const records = nba ? teams.map(team => {
       const record = table?.value.find(row => row.team.key === team.key);
@@ -374,9 +379,14 @@ async function collectLeague(league, date, now, request, saved, previous, footba
         firstAt:lineup.provenance.updatedAt } : null,
       sides, ...(nba ? {} : { football:analysis ? { ...analysis, xg:gameXg(game,xg) } : null }),
     },!nba && untilStart <= 0);
+    if (league.teams && !pregame.lineup && lineup) {
+      pregame.lineup = {...lineup, value:lineup.value.starters, formations:lineup.value.formations, firstAt:lineup.provenance.updatedAt};
+    }
+    if (league.teams && !pregame.football && analysis) pregame.football = {...analysis,xg:gameXg(game,xg)};
     return { ...fixture, ...nbaDetails, ...(odds ? {odds} : {}), ...(internationalOpen ? {internationalOpen} : {}), pregame,
       stats:stats ?? (same(game.score,previousGame?.score ?? null) ? previousGame?.stats ?? null : null),
-      ...(periodScores ? {periodScores} : {}) };
+      ...(periodScores ? {periodScores} : {}),
+      ...(extended ? {extended:true, regulationScore:game.regulationScore ?? regulation ?? null} : {}) };
   }));
   const scheduleSources = [...new Map(schedule.filter(result => result.data !== null)
     .map(({provenance}) => [provenance.source,provenance])).values()];
@@ -460,8 +470,8 @@ async function storeLottery(dataDir, lottery) {
 }
 
 export async function build({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
-  fetcher = fetch, now = new Date(), interval = 300, pdfToText } = {}) {
-  const stamp = now.toISOString(), date = day(now);
+  fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText } = {}) {
+  const stamp = now.toISOString();
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
     report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json') };
   const [prior, priorDaily, priorReport, previousDay, priorStatus] = await Promise.all([

@@ -131,9 +131,9 @@ function seasonSources({ league, year, games, asOf, request, csv, cache, budget,
       html => html,html => xgscoreTotals(html,xgscore.teams));
     return [...ids].every(id => result?.[id]) ? result : null;
   }
-  return { year, selection:prefix + year, sources:[
+  return { year, selection:prefix + year, sources:xgscore ? [
     [prefix + overview,fromFotmob], [`${league}.football.csv.${year}`,fromCsv], [prefix + table,fromXgscore],
-  ] };
+  ] : [[prefix + overview,fromFotmob]] };
 }
 
 export async function collectFootballXg({ league, batches, asOf, request, csv, cacheFor }) {
