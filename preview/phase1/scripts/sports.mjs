@@ -4,7 +4,7 @@ import { LEAGUES, PREVIEW_LEAGUES } from '../../../football/scripts/football-lea
 import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team-names.mjs';
 import { hongKongNames } from './football-names.mjs';
 import catalog from '../data/team-names.json' with { type: 'json' };
-import xgIds from '../data/football-xg-ids.json' with { type:'json' };
+import { footballXgLeagues } from './football-catalog.mjs';
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
@@ -104,10 +104,13 @@ export function espnGames(json, league) {
       status === 'scheduled' && pendingLabel.test(String(type.shortDetail ?? event.status?.type?.shortDetail ?? '').trim()));
     const endedAt = competition?.endDate ?? event.endDate;
     const football = nba ? {} : live.footballResult(competition);
+    const cupFinal = nba && competition?.notes?.some(note => /NBA Cup.*Championship/i.test(note.headline));
     return makeGame(event.id, event.date, status, ...teams, football.score ?? sides.map(side => number(side.score)), {
       espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
       ...(football.tie ? {tie:football.tie} : {}),
       ...(football.extended ? {extended:true, regulationScore:football.regulationScore} : {}),
+      ...(nba && event.season?.type === 1 ? {exhibition:true} : {}),
+      ...(nba && competition?.neutralSite ? {neutralSite:true} : {}), ...(cupFinal ? {cupFinal:true} : {}),
       ...(status === 'final' && finiteDate(endedAt) ? { endedAt } : {})
     });
   });
@@ -201,7 +204,7 @@ export function fotmobGames(page, league) {
       const state = row.status;
       const status = /postponed/i.test(state.reason?.long ?? '') ? 'postponed' : state.cancelled ? 'cancelled'
         : state.finished ? 'final' : state.started ? 'live' : 'scheduled';
-      const teams = [row.away, row.home].map(team => footballTeam(xgIds.leagues[league?.id]?.fotmob.teams[team.id], team.name));
+      const teams = [row.away, row.home].map(team => footballTeam(footballXgLeagues[league?.id]?.fotmob.teams[team.id], team.name));
       const [home, away] = (state.scoreStr ?? '').split(' - ').map(number);
       return makeGame('fotmob-' + row.id, state.utcTime, status, ...teams, [away ?? null, home ?? null], { fotmobPath:row.pageUrl });
     });
@@ -212,7 +215,7 @@ export function fotmobStandings(page, league) {
   if (!rows?.length || league?.teams && rows.length !== league.teams) throw new Error('找不到完整積分榜');
   return rows.map(row => {
     const [goalsFor,goalsAgainst] = String(row.scoresStr ?? '').split('-').map(value => number(value.trim()));
-    return { team:footballTeam(xgIds.leagues[league?.id]?.fotmob.teams[row.id],row.name), rank:number(row.idx), played:number(row.played),
+    return { team:footballTeam(footballXgLeagues[league?.id]?.fotmob.teams[row.id],row.name), rank:number(row.idx), played:number(row.played),
       wins:number(row.wins), draws:number(row.draws), losses:number(row.losses),
       goalsFor:goalsFor ?? null, goalsAgainst:goalsAgainst ?? null, difference:number(row.goalConDiff), points:number(row.pts) };
   });
@@ -283,26 +286,30 @@ export function cbsStandings(html) {
 }
 
 const injuryLabels = { Out:'缺陣', Doubtful:'出賽機率低', Questionable:'出賽待定', Probable:'可能出賽',
-  'Day-To-Day':'每日觀察', 'Game Time Decision':'賽前決定' };
-const injury = (name, status) => ({ name, status:injuryLabels[status] || status || null });
+  Available:'可出賽', 'Day-To-Day':'每日觀察', 'Game Time Decision':'賽前決定' };
+const injury = (name, status) => ({ name, status:injuryLabels[status] || '待確認' });
 // ESPN 的狀態欄有時寫 Out，但自己的說明文字寫 questionable／probable／doubtful（例如 Cade Cunningham）。
 // 只有退回 ESPN 時才會用到；這種不一致標成「待確認」，不直接當缺陣。
 const conflictingComment = /\b(?:questionable|probable|doubtful)\b/i;
 export const byInjuryName = (a, b) => a.name.localeCompare(b.name,'en') || String(a.status).localeCompare(String(b.status));
-export function espnInjuries(json) {
+export function espnInjuries(json, { includeReported = false } = {}) {
   if (!Array.isArray(json?.injuries)) throw new Error('找不到 ESPN 傷兵列表');
-  return Object.fromEntries(json.injuries.map(row => [row.displayName, (row.injuries ?? [])
+  return Object.fromEntries(json.injuries.filter(row => Array.isArray(row.injuries)).map(row => [row.displayName, row.injuries
     .filter(entry => entry.athlete?.displayName).map(entry => {
       const comment = entry.shortComment || entry.longComment || '';
-      const conflict = entry.status === 'Out' && conflictingComment.test(comment);
-      return conflict ? { name:entry.athlete.displayName, status:'待確認' } : injury(entry.athlete.displayName, entry.status);
+      const conflict = entry.status === 'Out' && comment.match(conflictingComment)?.[0];
+      const row = injury(entry.athlete.displayName, entry.status);
+      return { ...row, ...(conflict ? {status:'待確認'} : {}), ...(includeReported ? {
+        reported:row.status, ...(conflict ? {commentStatus:injuryLabels[conflict[0].toUpperCase() + conflict.slice(1).toLowerCase()]} : {}),
+      } : {}) };
     }).sort(byInjuryName)]));
 }
 
 // NBA 官方傷兵報告（PDF，每 15 分鐘一份，美東時間命名）。先轉成文字，再依賽事分組。
 const reportTeams = Object.entries(catalog.nba).map(([key, row]) => [row.english, key]);
-const easternParts = ms => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hourCycle:'h23',
-  year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' }).formatToParts(ms).map(part => [part.type, part.value]));
+const easternClock = new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', hourCycle:'h23',
+  year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+const easternParts = ms => Object.fromEntries(easternClock.formatToParts(ms).map(part => [part.type, part.value]));
 export const easternDay = value => { const p = easternParts(new Date(value).getTime()); return `${p.year}-${p.month}-${p.day}`; };
 export const officialReportBase = 'https://ak-static.cms.nba.com/referee/injury/';
 export function officialReportUrls(now, count = 8) {
@@ -317,7 +324,8 @@ export function pdfToText(buffer) {
 }
 const playerLine = /(\p{L}[\p{L}.'’\- ]*,\s+\p{L}[\p{L}.'’\- ]*?)\s{2,}(Out|Available|Questionable|Doubtful|Probable)\b(.*)$/u;
 export function officialInjuries(text) {
-  if (!/Injury Report:\s*\d\d\/\d\d\/\d\d/.test(text)) throw new Error('找不到 NBA 官方傷兵報告');
+  const stamp = text.match(/Injury Report:\s*(\d\d)\/(\d\d)\/(\d\d)\s+(\d{1,2}:\d\d)\s+([AP])M/);
+  if (!stamp) throw new Error('找不到 NBA 官方傷兵報告');
   const groups = [];
   let date = null, group = null, team = null;
   for (const line of text.split('\n')) {
@@ -327,7 +335,7 @@ export function officialInjuries(text) {
     if (matchup && date) { group = { date, matchup:matchup[1], teams:new Map() }; groups.push(group); team = null; }
     if (!group) continue;
     for (const [english, key] of reportTeams) {
-      if (line.includes(english)) { team = key; if (!group.teams.has(key)) group.teams.set(key, { pending:false, entries:[] }); }
+      if (line.includes(english)) { team = key; if (!group.teams.has(key)) group.teams.set(key, { pending:false, entries:[], available:[] }); }
     }
     if (!team) continue;
     if (line.includes('NOT YET SUBMITTED')) { group.teams.get(team).pending = true; continue; }
@@ -335,22 +343,28 @@ export function officialInjuries(text) {
     if (!player) continue;
     const [lastName, firstName] = player[1].split(/\s{2,}/).at(-1).split(/,\s+/);
     // G League 下放／雙向合約不是傷病，不列入。
-    if (player[2] === 'Available' || /G League/.test(player[3])) continue;
-    group.teams.get(team).entries.push({ name:`${firstName.trim()} ${lastName.trim()}`, status:injuryLabels[player[2]] });
+    if (/G League/.test(player[3])) continue;
+    const name = `${firstName.trim()} ${lastName.trim()}`;
+    if (player[2] === 'Available') group.teams.get(team).available.push(name);
+    else group.teams.get(team).entries.push(injury(name,player[2]));
   }
   if (!groups.length) throw new Error('官方傷兵報告沒有賽事');
-  return { groups };
+  return { groups, publishedAt:easternStart(`20${stamp[3]}-${stamp[1]}-${stamp[2]}`,stamp[4] + stamp[5].toLowerCase()) };
 }
 // 官方報告對某場某隊的名單；沒有涵蓋（還沒提交或報告沒列這場）回傳 null，由呼叫端退回 ESPN。
-export function officialSide(report, team, game) {
-  const keys = [game.away.key, game.home.key];
+export function officialTeamReport(report, team, game) {
+  const keys = [game.away.key,game.home.key];
   const date = easternDay(game.start);
-  const group = report.groups.find(row => row.date === date && keys.some(key => row.teams.has(key)));
+  const group = report.groups.find(row => row.date === date && row.matchup.split('@').map(nbaTeamKey).join('|') === keys.join('|'));
   if (!group) return null;
   const own = group.teams.get(team.key);
-  if (own) return own.pending ? null : own.entries;
+  if (own) return own.pending ? null : own;
   const other = group.teams.get(keys.find(key => key !== team.key));
-  return other && !other.pending ? [] : null;
+  return other && !other.pending ? {entries:[],available:[]} : null;
+}
+
+export function officialSide(report, team, game) {
+  return officialTeamReport(report,team,game)?.entries ?? null;
 }
 export function cbsInjuries(html) {
   const rows = {};

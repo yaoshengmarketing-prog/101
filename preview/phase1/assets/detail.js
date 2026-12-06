@@ -67,7 +67,7 @@
       side:side < 0 ? null : side,
       period:num(play.period?.number),
       clock:String(play.clock?.displayValue ?? ''),
-      player:surname(names.get(String(play.participants?.[0]?.athlete?.id))),
+      player:surname(names.get(String(play.participants?.[0]?.athlete?.id))), athleteId:play.participants?.[0]?.athlete?.id,
       points:Number(play.scoreValue),
       text:String(play.text ?? '')
     };
@@ -161,7 +161,8 @@
     if (!points) return null;
     const name = last.athletesInvolved?.[0]?.displayName ?? last.participants?.[0]?.athlete?.displayName ?? made?.[1];
     const side = ids.indexOf(String(last.team?.id));
-    return { side:side < 0 ? null : side, period:num(last.period?.number), clock:String(last.clock?.displayValue ?? fallbackClock ?? ''), player:surname(name), points, text };
+    const athleteId = last.athletesInvolved?.[0]?.id ?? last.participants?.[0]?.athlete?.id;
+    return { side:side < 0 ? null : side, period:num(last.period?.number), clock:String(last.clock?.displayValue ?? fallbackClock ?? ''), player:surname(name), athleteId, points, text };
   }
 
   function fromScoreboard(source, sport) {
@@ -301,10 +302,10 @@
     return lines.length ? `<p class="gd-tie">${lines.join('｜')}</p>` : '';
   }
 
-  function scoreTable(model, names, headers, cells, unit = '') {
+  function scoreTable(model, names, headers, cells, unit = '', localized = false) {
     const [a, b] = model.scores ?? [];
     const difference = scoreDifference(model);
-    const diff = difference == null ? '–' : difference === 0 ? '平手' : `${names[difference > 0 ? 0 : 1]}${model.state === 'final' ? '贏' : '領先'} ${Math.abs(difference)}${unit}`;
+    const diff = difference == null ? '–' : difference === 0 ? '平手' : `${names[difference > 0 ? 0 : 1]}${model.state === 'final' ? (localized ? '勝分' : '贏') : '領先'} ${Math.abs(difference)}${unit}`;
     const row = (team, i) => `<tr><th scope="row">${names[i]}</th><td class="gd-total" data-score-side="${sides[i]}">${team.score ?? '–'}</td>${
       cells[i].map(value => `<td>${value ?? '–'}</td>`).join('')}</tr>`;
     return `<div class="gd-periods"><table class="gd-table"><thead><tr>${
@@ -332,21 +333,22 @@
     return { headers:columns.map(([label]) => label), cells:model.teams.map((_,i) => columns.map(([,scores]) => scores?.[i])) };
   }
 
-  function periodTable(model, names, hideMissing) {
+  function periodTable(model, names, {hideMissingPeriods, localized}) {
     if (model.state === 'scheduled') return '';
-    const { headers,cells } = periods(model,hideMissing);
+    const { headers,cells } = periods(model,hideMissingPeriods);
     if (!headers.length) return '';
     const nba = model.sport === 'nba';
     if (nba && !cells.some(row => row.some(value => value != null))) return '';
-    return scoreTable(model,names,headers,cells,nba ? '' : ' 球');
+    return scoreTable(model,names,localized && nba ? [...headers.slice(0,4),'延長'] : headers,cells,nba ? '' : ' 球',localized);
   }
 
-  function nbaPlayLine(model, names) {
+  function nbaPlayLine(model, names, localized, translatedName) {
     const play = model.play;
     if (!play) return '';
     const action = play.points === 3 ? '三分球進球' : play.points === 1 ? '罰球命中' : '進球';
     const when = model.state === 'final' && play.period ? periodLabel(play.period) + ' ' + play.clock : play.clock;
-    return `<p class="gd-play"><span class="gd-tag">最新一球</span> ${esc(when)} ${play.side == null ? '' : names[play.side] + ' '}${esc(play.player)} ${action}</p>`;
+    const player = localized ? translatedName : play.player;
+    return `<p class="gd-play"><span class="gd-tag">最新一球</span> ${esc(when)} ${play.side == null ? '' : names[play.side] + ' '}${player ? esc(player) + ' ' : ''}${action}</p>`;
   }
 
   // 最新進球／一球的一行文字（不含標籤），列表小方塊也用。足球取最後一個進球。
@@ -436,7 +438,7 @@
     const record = i => options.records?.[i] ? `<small class="gd-rec">${options.records[i]}</small>` : '';
     const side = i => `<div class="gd-side gd-${sides[i]}">
       ${options.records ? `<span class="gd-ha">${i ? '主' : '客'}</span>` : ''}
-      <div class="gd-name">${names[i]}</div>${record(i)}
+      <div class="gd-name">${names[i]}</div>${record(i)}${options.badges?.[i] ?? ''}
       ${scheduled ? '' : `<div class="gd-score" data-score-side="${sides[i]}" aria-label="${i ? '主隊' : '客隊'} ${score(i)} 分">${score(i)}</div>`}
       </div>`;
     const lead = leader(model, names);
@@ -444,10 +446,10 @@
     return {
       lead:lead && !scheduled ? `<p class="gd-lead">${lead}</p>` : '',
       board:`<div class="gd-board">${side(0)}<div class="gd-mid"><b>${esc(middleTop)}</b><span>${esc(middleBottom)}</span></div>${side(1)}</div>`,
-      play:nba ? nbaPlayLine(model, names) : (playText(model, names) ? `<p class="gd-play"><span class="gd-tag">最新進球</span> ${playText(model, names)}</p>` : ''),
+      play:nba ? nbaPlayLine(model, names, options.localized, options.playName) : (playText(model, names) ? `<p class="gd-play"><span class="gd-tag">最新進球</span> ${playText(model, names)}</p>` : ''),
       playText:playText(model, names),
       recent:model.sport === 'nba' ? '' : recentEvents(model, names),
-      table:periodTable(model,names,options.hideMissingPeriods),
+      table:periodTable(model,names,options),
       tie:tieScore(model,names),
       stats:nba ? nbaStatsHtml(model, options.disclosure) : soccerStatsHtml(model, options.disclosure),
       events:nba ? '' : timeline(model, names, options.eventsDisclosure ?? '')

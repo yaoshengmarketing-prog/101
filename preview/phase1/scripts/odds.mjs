@@ -1,5 +1,5 @@
 import catalog from '../data/team-names.json' with { type:'json' };
-import aliases from '../data/odds-team-aliases.json' with { type:'json' };
+import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { shift, footballKey, isKnownNbaTeam } from './sports.mjs';
 import { PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
 
@@ -160,7 +160,7 @@ export function parseOfficialFootball(payload) {
 const englishAliases = new Map(Object.entries(aliases.english).map(([key,value]) => [footballKey(key),footballKey(value)]));
 const english = name => englishAliases.get(footballKey(name)) ?? footballKey(name);
 function teamKeys(name, league, kind) {
-  const rows = Object.entries(league === 'nba' ? catalog.nba : catalog.football);
+  const rows = Object.entries(league === 'nba' ? catalog.nba : footballTeams);
   if (kind === 'taiwan') {
     const keys = rows.filter(([,row]) => league === 'nba' ? name.endsWith(row.taiwan) :
       [row.taiwan,row.hongKong].includes(name)).map(([key]) => key);
