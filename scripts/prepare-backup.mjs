@@ -59,7 +59,7 @@ nav = nav.replace(originalLoader[0], `  async function loadFootball(){
       let overview;
       try{ overview = await json(base + '/overview.json'); }
       catch{ return {ok:false,reason:league+' 賽程檔未取得',status}; }
-      if(overview.generatedAt !== status.generatedAt || !Array.isArray(overview.games) || overview.games.length !== row.gameCount)
+      if(overview.generatedAt !== row.generatedAt || !Array.isArray(overview.games) || overview.games.length !== row.gameCount)
         return {ok:false,reason:league+' 賽程與狀態版本不一致',status};
       games.push(...overview.games.map(game => ({...game,league})));
     }

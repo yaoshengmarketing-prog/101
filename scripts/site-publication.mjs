@@ -3,96 +3,67 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { LIVE_LEAGUE_IDS } from '../football/scripts/football-leagues.mjs';
+import { leagueDir, leagueSnapshotFiles, readSnapshotFile, verifyLeagueSnapshot, verifySnapshotManifest } from '../football/scripts/football-snapshot.mjs';
 
 const PRODUCER = '.github/workflows/football-data.yml';
-const LEAGUES = ['eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.1'];
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const json = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 const writeJson = async (file, value) => { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, JSON.stringify(value) + '\n'); };
-const leagueDir = (root, league) => league === 'eng.1' ? root : path.join(root, 'leagues', league);
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
 export function trustedProducer(run, repository) {
   return run?.path === PRODUCER
     && run.head_branch === 'main' && run.repository?.full_name === repository
     && run.head_repository?.full_name === repository && run.status === 'completed'
-    && ['success', 'failure'].includes(run.conclusion);
+    && run.conclusion === 'success';
 }
 
-// Completion events are wake-ups. Select the newest saved batch, not the old triggering run.
-export async function selectArtifact(artifacts, getRun, repository) {
+// Completion events are wake-ups. Only a usable artifact from a successful producer may replace live data.
+export async function selectArtifact(artifacts, getRun, repository, accept = async () => true) {
   const candidates = artifacts.filter(a => a.name === 'football-current' && !a.expired
     && a.workflow_run?.head_branch === 'main').sort((a, b) =>
     Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id);
   for (const artifact of candidates) {
     const run = await getRun(artifact.workflow_run.id);
-    if (trustedProducer(run, repository) && String(run.id) === String(artifact.workflow_run.id)
-      && artifact.workflow_run.head_sha === run.head_sha) return { artifact, run };
+    if (!trustedProducer(run, repository) || String(run.id) !== String(artifact.workflow_run.id)
+      || artifact.workflow_run.head_sha !== run.head_sha) continue;
+    const selection = { artifact, run };
+    if (await accept(selection)) return selection;
   }
   return null;
 }
 
 export async function validateSnapshot(root, selection, repository, now = Date.now()) {
   const manifest = await json(path.join(root, 'manifest.json'));
-  assert(['ok', 'partial', 'failed'].includes(manifest.status), '足球 manifest 狀態無效');
-  assert(String(manifest.runId) === String(selection.run.id), '足球快照與來源 run ID 不一致');
-  assert(Number.isFinite(Date.parse(manifest.generatedAt)) && Number.isFinite(Date.parse(manifest.expiresAt)), '足球快照缺少有效時間');
-  assert(Date.parse(manifest.expiresAt) > now, '足球快照已逾期，等待下次獨立更新');
-  let provenance;
-  try { provenance = await json(path.join(root, 'snapshot-source.json')); }
-  catch (error) { if (error.code !== 'ENOENT') throw error; }
-  if (provenance) {
-    assert(provenance.repository === repository && provenance.workflow === PRODUCER
-      && provenance.branch === 'main' && provenance.sourceSha === selection.run.head_sha
-      && String(provenance.runId) === String(selection.run.id)
-      && Number(provenance.runAttempt) === Number(selection.run.run_attempt), '足球快照來源版本不一致');
-  }
-  const rootStatus = await json(path.join(root, 'status.json'));
-  assert(String(rootStatus.runId) === String(manifest.runId) && rootStatus.generatedAt === manifest.generatedAt, '足球根狀態與批次不一致');
-  if (manifest.status === 'failed') return failedSnapshot(root,
-    manifest.reason || rootStatus.reason || '本次足球取數或 QA 失敗', selection, manifest);
-  if (manifest.status !== 'failed') assert(LEAGUES.every(id => manifest.leagues?.[id]), '足球快照缺少聯賽狀態');
-  for (const [league, row] of Object.entries(manifest.leagues || {})) {
-    assert(LEAGUES.includes(league), '足球快照含未知聯賽');
-    const dir = leagueDir(root, league), status = await json(path.join(dir, 'status.json'));
-    assert(status.status === row.status && status.generatedAt === manifest.generatedAt
-      && String(status.runId) === String(manifest.runId), `${league} 批次狀態不一致`);
-    if (row.status === 'failed') continue;
-    assert(Array.isArray(row.gameIds) && row.gameIds.length === row.gameCount, `${league} 場次清單不一致`);
-    const overview = await json(path.join(dir, 'overview.json'));
-    assert(overview.generatedAt === manifest.generatedAt && overview.games.length === row.gameCount, `${league} 總覽批次不一致`);
-    for (const id of row.gameIds) {
-      assert(/^\d+$/.test(String(id)), '足球場次 ID 無效');
-      const game = await json(path.join(dir, 'games', `${id}.json`));
-      assert(String(game.target?.id) === String(id) && game.target.league === league
-        && game.generatedAt === manifest.generatedAt, `${league}/${id} 身分或批次不一致`);
+  verifySnapshotManifest(manifest, now);
+  if (selection) {
+    assert(String(manifest.runId) === String(selection.run.id), '足球快照與來源 run ID 不一致');
+    let provenance;
+    try { provenance = await json(path.join(root, 'snapshot-source.json')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    if (provenance) {
+      assert(provenance.repository === repository && provenance.workflow === PRODUCER
+        && provenance.branch === 'main' && provenance.sourceSha === selection.run.head_sha
+        && String(provenance.runId) === String(selection.run.id)
+        && Number(provenance.runAttempt) === Number(selection.run.run_attempt), '足球快照來源版本不一致');
     }
   }
-  return manifest;
-}
-
-export async function failedSnapshot(root, reason, selection, prior = {}) {
-  await fs.rm(root, { recursive: true, force: true });
-  const common = { status: 'failed', runId: selection?.run.id ?? null,
-    generatedAt: prior.generatedAt ?? null, expiresAt: prior.expiresAt ?? null, reason };
-  const leagues = {};
-  for (const league of LEAGUES) {
-    leagues[league] = { status: 'failed', gameIds: [], gameCount: 0, generatedAt: common.generatedAt };
-    await writeJson(path.join(leagueDir(root, league), 'status.json'), { ...common, league, gameIds: [], gameCount: 0 });
+  for (const league of LIVE_LEAGUE_IDS) {
+    await verifyLeagueSnapshot(league, manifest, readSnapshotFile(leagueDir(root, league)), now);
   }
-  const manifest = { ...common, leagues, gameCount: 0 };
-  await writeJson(path.join(root, 'manifest.json'), manifest);
   return manifest;
 }
 
-export function publicationRecord(sourceSha, selection, manifest, unavailableReason = null, publishedAt = null) {
-  const footballWatermark = [publishedAt, unavailableReason ? null : manifest.generatedAt]
-    .filter(value => Number.isFinite(Date.parse(value))).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
-  const identity = { sourceSha, footballWatermark, football: { artifactId: selection?.artifact.id ?? null,
-    artifactDigest: selection?.artifact.digest ?? null, runId: selection?.run.id ?? null,
-    runAttempt: selection?.run.run_attempt ?? null, sourceSha: selection?.run.head_sha ?? null,
+export function publicationRecord(sourceSha, selection, manifest, previousFootball = null) {
+  const footballWatermark = manifest.generatedAt;
+  const prior = String(previousFootball?.runId) === String(manifest.runId)
+    && previousFootball?.generatedAt === manifest.generatedAt ? previousFootball : null;
+  const identity = { sourceSha, footballWatermark, football: { artifactId: selection?.artifact.id ?? prior?.artifactId ?? null,
+    artifactDigest: selection?.artifact.digest ?? prior?.artifactDigest ?? null, runId: selection?.run.id ?? prior?.runId ?? manifest.runId,
+    runAttempt: selection?.run.run_attempt ?? prior?.runAttempt ?? null, sourceSha: selection?.run.head_sha ?? prior?.sourceSha ?? null,
     status: manifest.status, generatedAt: manifest.generatedAt, expiresAt: manifest.expiresAt,
-    unavailableReason } };
+    unavailableReason: null } };
   return { schemaVersion: 1, ...identity, publicationKey: sha256(JSON.stringify(identity)) };
 }
 
@@ -102,30 +73,61 @@ export function assertNotOlder(manifest, publishedAt) {
   }
 }
 
-export async function prepareFootball({ root, published = {}, select, load, loadPublished }) {
-  const record = published.record;
-  const publishedAt = [record?.footballWatermark, record?.football?.generatedAt, published.manifest?.generatedAt]
-    .filter(value => Number.isFinite(Date.parse(value))).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
-  let selection = null, manifest, unavailableReason = null;
+export async function prepareFootball({ published = {}, select, loadPublic, now = Date.now() }) {
+  const { record, manifest: publicManifest } = published;
+  // Older publishers gave failed runs a watermark too. Only usable batches establish a publication floor.
+  let publicAt;
   try {
-    selection = await select();
-    assert(selection, '足球短期快照本次未取得');
-    manifest = await load(selection);
-    if (Number.isFinite(Date.parse(publishedAt)) && Date.parse(manifest.generatedAt) < Date.parse(publishedAt)
-      && record?.football?.artifactId && loadPublished) {
-      // A later upload may contain older data. Reuse the already-published artifact when available.
-      selection = await loadPublished(record.football.artifactId);
-      assert(selection, '已公開的較新足球 artifact 本次未取得');
-      manifest = await load(selection);
-    }
-    assertNotOlder(manifest, publishedAt);
+    verifySnapshotManifest(publicManifest || {}, -Infinity);
+    publicAt = publicManifest.generatedAt;
+  } catch {}
+  const recordedAt = ['ok', 'partial'].includes(record?.football?.status) && (!publicManifest || publicAt)
+    ? record.football.generatedAt : null;
+  const publishedAt = [
+    recordedAt, publicAt
+  ].filter(value => Number.isFinite(Date.parse(value))).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
+  let artifactError;
+  try {
+    const selected = await select(publishedAt);
+    assert(selected, '足球短期快照本次未取得');
+    return selected;
   } catch (error) {
-    unavailableReason = String(error.message).slice(0, 1000);
-    let prior = published.manifest || {};
-    try { prior = await json(path.join(root, 'manifest.json')); } catch {}
-    manifest = await failedSnapshot(root, unavailableReason, selection, prior);
+    artifactError = error.message;
   }
-  return { selection, manifest, unavailableReason, publishedAt };
+  try {
+    verifySnapshotManifest(publicManifest || {}, now);
+    assertNotOlder(publicManifest, publishedAt);
+    const manifest = await loadPublic(publicManifest);
+    return { selection: null, manifest, fallbackReason: artifactError };
+  } catch (error) {
+    throw new Error(`沒有可發布的足球快照，保留已發布網站。Artifact：${artifactError}。公開資料：${error.message}`);
+  }
+}
+
+export async function loadPublicSnapshot(base, root, manifest, getText, now = Date.now()) {
+  verifySnapshotManifest(manifest, now);
+  await fs.rm(root, { recursive: true, force: true });
+  const footballBase = `${base}/football/data`;
+  for (const league of LIVE_LEAGUE_IDS) {
+    const relative = league === 'eng.1' ? '' : `leagues/${league}/`;
+    const files = [...leagueSnapshotFiles, ...manifest.leagues[league].gameIds.map(id => `games/${id}.json`)];
+    await fs.mkdir(path.join(leagueDir(root, league), 'games'), { recursive: true });
+    await Promise.all(files.map(async name => {
+      const data = await getText(`${footballBase}/${relative}${name}`);
+      await fs.writeFile(path.join(leagueDir(root, league), name), data);
+    }));
+  }
+  try {
+    const provenance = await getText(`${footballBase}/snapshot-source.json`);
+    await fs.writeFile(path.join(root, 'snapshot-source.json'), provenance);
+  } catch (error) {
+    if (error.status !== 404) throw error;
+  }
+  // Confirm the public version stayed fixed while individual files were being read.
+  const current = JSON.parse(await getText(`${footballBase}/manifest.json`));
+  assert(sha256(JSON.stringify(current)) === sha256(JSON.stringify(manifest)), '公開足球批次在回退下載期間已變更');
+  await writeJson(path.join(root, 'manifest.json'), manifest);
+  return validateSnapshot(root, null, null, now);
 }
 
 export async function readPublishedState(base, getJson) {
@@ -145,7 +147,7 @@ export async function readPublishedState(base, getJson) {
 export async function composeSite(root, footballRoot, output, record) {
   await fs.rm(output, { recursive: true, force: true });
   await fs.mkdir(output, { recursive: true });
-  const excluded = new Set(['.git', '.github', '.site', '.backup-site', '.site-publication', '.football-publish', '_baseline', 'backup-upload.zip']);
+  const excluded = new Set(['.git', '.github', '.site', '.backup-site', '.site-publication', '.football-publish', '.football-build', '_baseline', 'backup-upload.zip']);
   for (const entry of await fs.readdir(root)) {
     if (excluded.has(entry)) continue;
     await fs.cp(path.join(root, entry), path.join(output, entry), { recursive: true,
@@ -166,19 +168,10 @@ export async function verifyPublic(base, expected, manifest, getJson, getText) {
   const footballBase = `${base}/football/data`, actual = await getJson(`${footballBase}/manifest.json`);
   assert(actual.status === manifest.status && actual.generatedAt === manifest.generatedAt
     && actual.expiresAt === manifest.expiresAt && String(actual.runId) === String(manifest.runId), '公開足球批次不一致');
-  for (const [league, row] of Object.entries(manifest.leagues || {})) {
+  assert(sha256(JSON.stringify(actual.leagues)) === sha256(JSON.stringify(manifest.leagues)), '公開足球聯賽版本不一致');
+  for (const league of LIVE_LEAGUE_IDS) {
     const dir = league === 'eng.1' ? footballBase : `${footballBase}/leagues/${league}`;
-    const status = await getJson(`${dir}/status.json`);
-    assert(status.status === row.status && status.generatedAt === manifest.generatedAt
-      && String(status.runId) === String(manifest.runId), `${league} 公開狀態不一致`);
-    if (row.status === 'failed') continue;
-    const overview = await getJson(`${dir}/overview.json`);
-    assert(overview.generatedAt === manifest.generatedAt && overview.games.length === row.gameCount, `${league} 公開總覽不一致`);
-    for (const id of row.gameIds) {
-      const game = await getJson(`${dir}/games/${id}.json`);
-      assert(String(game.target?.id) === String(id) && game.target.league === league
-        && game.generatedAt === manifest.generatedAt, `${league}/${id} 公開身分或批次不一致`);
-    }
+    await verifyLeagueSnapshot(league, actual, file => getJson(`${dir}/${file}`), -Infinity);
   }
 }
 
@@ -189,14 +182,14 @@ async function githubJson(route, repository, token) {
   return response.json();
 }
 
-async function currentArtifact(repository, token) {
+async function currentArtifact(repository, token, accept) {
   const artifacts = [];
   for (let page = 1; ; page++) {
     const result = await githubJson(`actions/artifacts?name=football-current&per_page=100&page=${page}`, repository, token);
     artifacts.push(...result.artifacts);
     if (result.artifacts.length < 100 || artifacts.length >= result.total_count) break;
   }
-  return selectArtifact(artifacts, id => githubJson(`actions/runs/${id}`, repository, token), repository);
+  return selectArtifact(artifacts, id => githubJson(`actions/runs/${id}`, repository, token), repository, accept);
 }
 
 async function downloadArtifact(selection, root, work, repository, token) {
@@ -228,23 +221,58 @@ async function main() {
   assert(/^[\w.-]+\/[\w.-]+$/.test(repository || ''), '缺少有效 GITHUB_REPOSITORY');
   const base = process.env.SITE_PUBLICATION_BASE_URL || `https://${repository.split('/')[0]}.github.io/${repository.split('/')[1]}`;
   const output = path.join(root, '.site'), footballRoot = path.join(root, '.football-publish');
-  if (process.argv[2] === 'prepare') {
+  const command = process.argv[2];
+  if (command === 'prepare' || command === 'restore-football') {
     const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
     assert(token, '缺少 Actions 讀取權限');
-    const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-    const published = await readPublishedState(base, publicFetch);
-    const previous = published.record;
-    const { selection, manifest, unavailableReason, publishedAt } = await prepareFootball({
-      root: footballRoot, published,
-      select: () => currentArtifact(repository, token),
-      loadPublished: async id => selectArtifact([await githubJson(`actions/artifacts/${id}`, repository, token)],
-        runId => githubJson(`actions/runs/${runId}`, repository, token), repository),
-      load: async selected => {
-        await downloadArtifact(selected, footballRoot, path.join(root, '.site-publication'), repository, token);
-        return validateSnapshot(footballRoot, selected, repository);
-      }
+    const destination = command === 'prepare' ? footballRoot : path.join(root, '.football-build/previous');
+    // Check the public watermark before Pages publishes. The producer may still use an artifact during a public read outage.
+    const published = await readPublishedState(base, publicFetch).catch(error => {
+      if (command === 'prepare') throw error;
+      console.warn(error.message);
+      return {};
     });
-    const record = publicationRecord(sourceSha, selection, manifest, unavailableReason, publishedAt);
+    const previous = published.record;
+    const workRoot = path.join(root, '.site-publication');
+    await fs.mkdir(workRoot, { recursive: true });
+    const work = await fs.mkdtemp(path.join(workRoot, 'football-'));
+    const staged = path.join(work, 'data');
+    let prepared;
+    try {
+      prepared = await prepareFootball({
+        published,
+        select: async floor => {
+          let manifest;
+          const selection = await currentArtifact(repository, token, async selected => {
+            try {
+              await downloadArtifact(selected, staged, work, repository, token);
+              const candidate = await validateSnapshot(staged, selected, repository);
+              assertNotOlder(candidate, floor);
+              manifest = candidate;
+              return true;
+            } catch (error) {
+              console.warn(`略過足球 artifact ${selected.artifact.id}：${error.message}`);
+              return false;
+            }
+          });
+          return selection && { selection, manifest };
+        },
+        loadPublic: manifest => loadPublicSnapshot(base, staged, manifest, url => publicFetch(url, true))
+      });
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      await fs.rm(destination, { recursive: true, force: true });
+      await fs.rename(staged, destination);
+    } finally {
+      await fs.rm(work, { recursive: true, force: true });
+    }
+    const { selection, manifest, fallbackReason } = prepared;
+    if (fallbackReason) console.warn(`沿用已公開足球快照：${fallbackReason}`);
+    if (command === 'restore-football') {
+      console.log(JSON.stringify({ restoredFootballRunId: manifest.runId, gameCount: manifest.gameCount }));
+      return;
+    }
+    const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    const record = publicationRecord(sourceSha, selection, manifest, previous?.football);
     record.publisherRunId = process.env.GITHUB_RUN_ID;
     record.publisherRunAttempt = Number(process.env.GITHUB_RUN_ATTEMPT);
     await composeSite(root, footballRoot, output, record);
@@ -258,7 +286,7 @@ async function main() {
       try { await verifyPublic(base, expected, manifest, publicFetch, url => publicFetch(url, true)); console.log(JSON.stringify({ verified: true, ...expected })); return; }
       catch (error) { if (attempt === 19) throw error; console.log(`公開回查重試 ${attempt + 1}: ${error.message}`); await new Promise(resolve => setTimeout(resolve, 15000)); }
     }
-  } else throw new Error('使用 prepare 或 verify');
+  } else throw new Error('使用 prepare、verify 或 restore-football');
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {

@@ -42,6 +42,7 @@ on:
         type: string
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: football-data-producer-${{ github.ref }}
   cancel-in-progress: false
@@ -62,7 +63,13 @@ jobs:
         run: node football/scripts/football-due.mjs
       - name: 足球缺資料與配對測試
         if: steps.due.outputs.build == 'true'
-        run: node --test football/scripts/test-football.mjs football/scripts/test-football-page.mjs football/scripts/test-personnel-change.mjs football/scripts/test-five-leagues.mjs cloudflare/live-data-trigger/test-football-trigger.mjs
+        run: node --test football/scripts/test-*.mjs cloudflare/live-data-trigger/test-football-trigger.mjs
+      - name: 下載上一份可用足球快照
+        if: steps.due.outputs.build == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/site-publication.mjs restore-football
       - name: 取數並組合五聯賽各場資料
         if: steps.due.outputs.build == 'true'
         env:
@@ -77,33 +84,13 @@ jobs:
             printf '%s' "$ODDS_SNAPSHOT_JSON" > .football-build/official-odds.json
             export ODDS_FILE=.football-build/official-odds.json
           fi
-          node football/scripts/build-five-leagues.mjs --out .football-build/data
-      - name: 更新失敗時保存明確狀態
-        if: failure()
-        run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const root = '.football-build/data', now = new Date();
-          const common = { status: 'failed', generatedAt: now.toISOString(),
-            expiresAt: new Date(now.getTime() + 7200000).toISOString(),
-            reason: '本次足球取數或 QA 失敗；未回退舊快照', runId: process.env.GITHUB_RUN_ID };
-          fs.rmSync(root, { recursive: true, force: true });
-          const leagues = {};
-          for (const league of ['eng.1', 'esp.1', 'ger.1', 'ita.1', 'fra.1']) {
-            const dir = league === 'eng.1' ? root : `${root}/leagues/${league}`;
-            fs.mkdirSync(dir, { recursive: true });
-            fs.writeFileSync(`${dir}/status.json`, JSON.stringify({ ...common, league, gameIds: [], gameCount: 0 }) + '\n');
-            leagues[league] = { status: 'failed', generatedAt: common.generatedAt, gameIds: [], gameCount: 0 };
-          }
-          fs.writeFileSync(`${root}/manifest.json`, JSON.stringify({ ...common, leagues, gameCount: 0 }) + '\n');
-          NODE
+          node football/scripts/build-five-leagues.mjs --out .football-build/data --previous .football-build/previous
       - name: 記錄快照來源版本
-        if: always() && (steps.due.outputs.build == 'true' || failure())
+        if: steps.due.outputs.build == 'true'
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
-          fs.mkdirSync('.football-build/data', { recursive: true });
           fs.writeFileSync('.football-build/data/snapshot-source.json', JSON.stringify({
             schemaVersion: 1,
             repository: process.env.GITHUB_REPOSITORY,
@@ -115,11 +102,12 @@ jobs:
           }) + '\n');
           NODE
       - name: 保留本次短期快照供部署與查核
-        if: always() && (steps.due.outputs.build == 'true' || failure())
+        if: success() && steps.due.outputs.build == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: football-current
           path: .football-build/data/
           retention-days: 2
+          overwrite: true
           if-no-files-found: error
 
