@@ -713,7 +713,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1071,
+      "count": 1062,
       "attempts": [
         {
           "httpStatus": 200
@@ -727,7 +727,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 370,
+      "count": 367,
       "attempts": [
         {
           "httpStatus": 200
@@ -1496,10 +1496,10 @@
       "item": "ger.1.lineup.401884711",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/borussia-dortmund-vs-schalke-04/3atoxg",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1836,7 +1836,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1088,
+      "count": 1085,
       "attempts": [
         {
           "httpStatus": 200
@@ -1850,7 +1850,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 380,
+      "count": 407,
       "attempts": [
         {
           "httpStatus": 200
@@ -1959,6 +1959,20 @@
       "item": "ita.1.stats.401874788",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.stats.401875017",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2248,16 +2262,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2338,7 +2349,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 336,
+      "count": 398,
       "attempts": [
         {
           "httpStatus": 200
