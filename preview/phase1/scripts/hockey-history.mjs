@@ -95,9 +95,10 @@ function scoped(pairs,locations) {
   const record = tally(pairs,['wins','draws','losses'],outcome);
   const sides = [0,1].map(side => {
     const split = pairs.filter((_,i) => locations[i] === side);
-    return {...goalMeans(split),margins:tally(split,['0','1','2','3','4 以上'],spreadBucket)};
+    return {...goalMeans(split), goalMargins:split.map(([scored,allowed]) => scored - allowed),
+      margins:tally(split,['0','1','2','3','4 以上'],spreadBucket)};
   });
-  return {count:pairs.length,record,both,odd:totals.filter(total => total % 2).length,
+  return {count:pairs.length,record,both,goalTotals:totals,odd:totals.filter(total => total % 2).length,
     totals:tally(totals,['0–4','5','6','7','8 以上'],totalBucket),top,sides};
 }
 
@@ -109,7 +110,9 @@ function seasonForm(games,team) {
   const periods = [0,1,2].map(p => {
     const score = complete.map(({game,i}) => relative(game.periods[p],i));
     const cumulative = complete.map(({game,i}) => relative(sum(game.periods.slice(0,p+1)),i));
-    return {...goalMeans(score),sides:[0,1].map(side => goalMeans(score.filter((_,i) => complete[i].i === side))),
+    return {...goalMeans(score), combined:average(score.map(([scored,allowed]) => scored + allowed)),
+      result:tally(score,['wins','draws','losses'],outcome),
+      sides:[0,1].map(side => goalMeans(score.filter((_,i) => complete[i].i === side))),
       atEnd:tally(cumulative,['wins','draws','losses'],outcome)};
   });
   const perGame = stats => byTeam.flatMap(({game,i}) => Number.isFinite(game.stats?.[stats]?.[i]) ? [game.stats[stats][i]] : []);

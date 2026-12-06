@@ -238,6 +238,43 @@
       ${dataTable('球差與總進球',names,full)}${sections.join('')}</details>`;
   }
 
+  function marketComparison(game,names) {
+    const {form,taiwan,international,updatedAt} = data(game);
+    if (!form?.some(team => team?.final?.goalTotals)) return '';
+    const sampleLimit = 10;
+    const market = taiwan?.availability === 'recorded' ? null : taiwan?.markets;
+    const byTeam = read => names.map((_,i) => read(form[i],i));
+    const signed = value => `${value > 0 ? '+' : ''}${value} 球`;
+    const compare = (values,line) => [n => n > line,n => n === line,n => n < line]
+      .map(test => values.filter(test).length).join('／');
+    const readSamples = (values,render) => values?.length >= sampleLimit ? render(values) : '累積中';
+    const totalTable = (line,key,title) => {
+      if (!Number.isFinite(line)) return '';
+      return dataTable(title,names,[
+        ['本場門檻',names.map(() => `${line} 球`)],
+        ['樣本（場）',byTeam(team => team?.[key]?.goalTotals?.length ?? 0)],
+        ['高於／等於／低於（場）',byTeam(team => readSamples(team?.[key]?.goalTotals,values => compare(values,line)))],
+      ]);
+    };
+    const line = market?.spread?.line;
+    const spread = Number.isFinite(line) ? dataTable('正規 60 分鐘讓分',names,[
+      ['本場讓分',names.map((_,i) => signed(i ? line : -line))],
+      ['同場別樣本（場）',byTeam((team,i) => team?.regulation?.sides?.[i]?.goalMargins?.length ?? 0)],
+      ['調整後領先／持平／落後（場）',byTeam((team,i) =>
+        readSamples(team?.regulation?.sides?.[i]?.goalMargins,values => compare(values,i ? -line : line)))],
+    ],null,'客隊用客場紀錄，主隊用主場紀錄。') : '';
+    const regulation = totalTable(market?.total?.line,'regulation','正規 60 分鐘大小');
+    const extended = totalTable(international?.includingExtra?.markets?.total?.line,'final','含延長及射門決勝大小');
+    const periods = dataTable('各節比分對照',names,periodsLabels.flatMap((title,i) => [
+      [`${title}・雙方場均合計`,byTeam(team => sample(team?.periods?.[i],sampleLimit,row =>
+        row.combined != null ? row.combined.toFixed(2) + ' 球' : '') || '累積中')],
+      [`${title}・勝／和／負（場）`,byTeam(team => sample(team?.periods?.[i],sampleLimit,row =>
+        row.result ? [row.result.wins,row.result.draws,row.result.losses].join('／') : '') || '累積中')],
+    ]),null,'每節單獨比較。');
+    return `<div class="hockey-market-data"><p class="hockey-note">本季開球前例行賽，每隊各項滿 ${sampleLimit} 場顯示。</p>
+      ${stamp(updatedAt)}${spread}${regulation}${extended}${periods}</div>`;
+  }
+
   function rankingCells(game,leagueStandings,updatedAt) {
     // 積分榜只收錄 ESPN 與 NHL 一致的資料。來源缺漏時，建置可能沿用上一輪積分榜。
     if (!updatedAt || leagueStandings?.updatedAt !== updatedAt || !Array.isArray(leagueStandings.value)) return [];
@@ -291,7 +328,7 @@
     return {
       score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,
       form:formPanel,
-      markets:marketDetail(game),
+      markets:marketDetail(game) + marketComparison(game,names),
       injuries:dataTable('傷兵名單',names,[['傷兵',injury?.map(rows => rows.join('、')) ?? []]],updatedAt)
     };
   }
