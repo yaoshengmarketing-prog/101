@@ -168,8 +168,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.football.injuries",
@@ -186,37 +185,9 @@
       ]
     },
     {
-      "item": "esp.1.football.schedule.1068",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/1068/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.schedule.243",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/243/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.244",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/244/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -245,20 +216,6 @@
       "item": "esp.1.football.summary.401882778",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.summary.401882784",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882784",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -309,21 +266,8 @@
         {
           "httpStatus": 200
         }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882784",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882784",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.odds.markets",
@@ -2636,20 +2580,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020476",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774821",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 40,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020477",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774823",
@@ -2838,7 +2768,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 722,
+      "count": 723,
       "attempts": [
         {
           "httpStatus": 200
@@ -2852,21 +2782,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 394,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.goalies.nhl-2026020476",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020476/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
+      "count": 393,
       "attempts": [
         {
           "httpStatus": 200
@@ -2881,20 +2797,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.summary.nhl-2026020476",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892871",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -3161,7 +3063,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1008,
+      "count": 1092,
       "attempts": [
         {
           "httpStatus": 200
@@ -3175,7 +3077,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 452,
+      "count": 453,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401874995",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874995",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -3789,7 +3705,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1305,
+      "count": 1259,
       "attempts": [
         {
           "httpStatus": 200
@@ -3803,7 +3719,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 774,
+      "count": 754,
       "attempts": [
         {
           "httpStatus": 200
