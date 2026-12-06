@@ -536,12 +536,12 @@
     else if (buttonBounds.right > bounds.right) list.scrollLeft += buttonBounds.right-bounds.right;
   }
 
-  function bind(root) {
+  function bind(root,{current = () => location.hash,url = hash => hash} = {}) {
     const list = root.querySelector('.nba-tab-list');
     if (!list) return;
     const activate = button => {
       const hash = '#' + button.getAttribute('aria-controls');
-      if (location.hash !== hash) history.pushState(null,'',hash);
+      if (current() !== hash) history.pushState(null,'',url(hash));
       select(root,hash,true);
     };
     list.addEventListener('click',event => {
@@ -558,7 +558,7 @@
       event.preventDefault();
       activate(buttons[index]);
     });
-    select(root,location.hash);
+    select(root,current());
   }
 
   globalThis.Phase1NbaTabs = {content,layout,bind,select,seasonOf,openStats,teamGames,localizePlayer,mainPlayers,playerForm,

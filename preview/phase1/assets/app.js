@@ -7,6 +7,15 @@
   const feed = new URL(document.currentScript?.dataset.feed ?? document.querySelector('meta[name="phase1-feed"]')?.content ?? './data/today.json', base);
   const appSource = document.currentScript?.src;
   const params = new URLSearchParams(location.search);
+  // raw.githack 的原始檔網址只能用頁內片段帶冰球場次，查詢參數會交給預覽服務本身。
+  function hockeyLocation() {
+    const match = /^#hockey(?:\/(tomorrow|nhl-\d+))?(?:\/(tab-[a-z]+))?$/.exec(location.hash);
+    if (!match) return null;
+    return {game:match[1]?.startsWith('nhl-') ? match[1] : null, day:match[1] === 'tomorrow' ? 'tomorrow' : 'today',
+      tab:match[2] ? '#' + match[2] : ''};
+  }
+  const hockeyHash = (game,tab = '') => '#hockey' + (game ? '/' + game : '') + (tab ? '/' + tab.slice(1) : '');
+  const hockeyTab = () => hockeyLocation()?.tab ?? location.hash;
   const snapshotDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : null;
   const get = id => document.getElementById(id);
   const dark = matchMedia('(prefers-color-scheme: dark)');
@@ -24,7 +33,7 @@
   let nflOddsCheckedAt;
   let nflTeamNames;
   let coverRates = {};
-  let pageGameId = params.get('game');
+  let pageGameId = params.get('game') ?? hockeyLocation()?.game;
   let nbaSeasonData;
   let nbaTabsLoading;
   let nbaNoticeTimer;
@@ -45,9 +54,9 @@
   const detailApi = globalThis.Phase1Detail;
   const hockey = globalThis.Phase1Hockey;
   const hockeyLabel = '冰球';
-  if (hockey && params.get('league') === 'hockey') {
+  if (hockey && (hockeyLocation() || params.get('league') === 'hockey')) {
     state.sport = 'hockey';
-    if (params.get('day') === 'tomorrow') state.day = 'tomorrow';
+    if ((hockeyLocation()?.day ?? params.get('day')) === 'tomorrow') state.day = 'tomorrow';
   }
   const detailCache = new Map();
   const overrides = new Map();
@@ -823,7 +832,7 @@
       </tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
 
-  const hockeyLink = (game,names) => `<a class="gt-hit" href="?league=hockey&amp;game=${encodeURIComponent(game.id)}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></a>`;
+  const hockeyLink = (game,names) => `<a class="gt-hit" href="${hockeyHash(game.id)}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></a>`;
 
   function desktopRow(game, league) {
     if (game.sport === 'nfl') return nflDesktopRow(game,league);
@@ -954,13 +963,13 @@
       const names = [teamName(game.away),teamName(game.home)];
       const panels = hockey.panels(game,names);
       const shared = globalThis.Phase1NbaTabs;
-      const body = shared ? shared.layout(panels,location.hash,hockey.tabs) : Object.values(panels).join('');
+      const body = shared ? shared.layout(panels,hockeyTab(),hockey.tabs) : Object.values(panels).join('');
       const activeTab = root.querySelector('[role=tab]:focus');
       root.innerHTML = `<article class="nba-game-page hockey-game-page">
-        <a class="nba-detail-link" href="?league=hockey${localDay(game.start) === data.tomorrow ? '&amp;day=tomorrow' : ''}">返回冰球賽程</a>
+        <a class="nba-detail-link" href="${hockeyHash(localDay(game.start) === data.tomorrow ? 'tomorrow' : null)}">返回冰球賽程</a>
         <header><p>${esc(when(game))}・國家冰球聯盟・${statuses[game.status]}</p><h1>${esc(names[0])} 對 ${esc(names[1])}</h1></header>
         ${body}</article>`;
-      shared?.bind(root);
+      shared?.bind(root,{current:hockeyTab,url:tab => hockeyHash(game.id,tab)});
       if (activeTab) root.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
       return;
     }
@@ -1219,7 +1228,7 @@
     const found = findGame(id);
     if (!found || !get('peek')) return;
     if (found.league.sport === 'hockey') {
-      location.href = '?league=hockey&game=' + encodeURIComponent(id);
+      location.hash = hockeyHash(id);
       return;
     }
     peekId = id; peekOpener = opener ?? null;
@@ -1259,7 +1268,23 @@
     prunePicks();
     renderHome();
     desktop.addEventListener('change',() => { if (state.view !== 'standings') renderView(); });
-    window.addEventListener('hashchange',() => {
+    window.addEventListener('hashchange',async () => {
+      const route = hockey && hockeyLocation();
+      if (route || pageGameId?.startsWith('nhl-')) {
+        if (route?.game && pageGameId === route.game) {
+          globalThis.Phase1NbaTabs?.select(get('main'),hockeyTab());
+          return;
+        }
+        pageGameId = route?.game;
+        state.view = 'list';
+        state.sport = route ? 'hockey' : 'all';
+        state.day = route?.day ?? 'today';
+        closePeek();
+        if (pageGameId) await loadGameTabs();
+        renderHome();
+        window.scrollTo({top:0});
+        return;
+      }
       if (pageGameId) globalThis.Phase1NbaTabs?.select(get('main'),location.hash);
     });
     document.addEventListener('toggle', event => {
@@ -1298,11 +1323,11 @@
       const nav = event.target.closest('[data-nav]');
       if (nav) {
         event.preventDefault();
-        if (pageGameId) {
+        if (pageGameId || hockeyLocation()) {
           pageGameId = null;
           const url = new URL(location.href);
           url.searchParams.delete('game');
-          if (/^#tab-/.test(url.hash)) url.hash = '';
+          if (/^#tab-/.test(url.hash) || hockeyLocation()) url.hash = '';
           history.replaceState(null,'',url);
         }
         document.querySelector('details.settings')?.removeAttribute('open');
@@ -1344,9 +1369,14 @@
         document.querySelectorAll('[data-names]').forEach(item => item.setAttribute('aria-pressed',String(item === button)));
         renderHome();
       } else if (button.dataset.day) {
-        state.day = button.dataset.day; renderHome();
+        state.day = button.dataset.day;
+        if (state.sport === 'hockey') history.replaceState(null,'',hockeyHash(state.day === 'tomorrow' ? 'tomorrow' : null));
+        renderHome();
       } else if (button.dataset.sport) {
-        state.sport = button.dataset.sport; renderHome();
+        state.sport = button.dataset.sport;
+        if (state.sport === 'hockey') history.replaceState(null,'',hockeyHash(state.day === 'tomorrow' ? 'tomorrow' : null));
+        else if (hockeyLocation()) history.replaceState(null,'',location.pathname + location.search);
+        renderHome();
       } else if (button.hasAttribute('data-live-only')) {
         state.liveOnly = !state.liveOnly; renderHome();
       }
