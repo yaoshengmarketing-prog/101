@@ -154,7 +154,8 @@ export function parseNbaTipoff(summary, event) {
   // 單雙由整數比分取餘數。全場含延長、下半場只含第三和第四節。
   const parity = [(totals[0][0] + totals[1][0]) % 2,(totals[0][1] + totals[1][1]) % 2,
     totals[0][0] % 2,totals[1][0] % 2];
-  const game = {start:event.start, day:day(event.start), teams:event.teams, periods, totals, parity,
+  const quarterTotals = periods[0].slice(0,4).map((score,i) => score + periods[1][i]);
+  const game = {start:event.start, day:day(event.start), teams:event.teams, periods, totals, quarterTotals, parity,
     ...opening, firstScore, firstGoal, race:race.map(side => side ?? null), lastScore, firstShot, teamShots, lead};
   const relevant = [...(game.tip?.slice(1) ?? []),game.firstScore?.[1],game.firstGoal?.[1]].filter(Boolean);
   const market = parseNbaBox(summary.boxscore,ids);
@@ -179,6 +180,8 @@ export function verifyTipoff(archive, season) {
         !pair(g.teams,validTeam) || g.teams[0] === g.teams[1] || !validPeriods ||
         !pair(g.totals, totals => Array.isArray(totals) && totals.length === 3 && totals.every(natural)) ||
         !g.periods.every((p,i) => [sum(p),sum(p.slice(0,2)),sum(p.slice(2,4))].every((n,j) => n === g.totals[i][j])) ||
+        (g.quarterTotals !== undefined && (!Array.isArray(g.quarterTotals) || g.quarterTotals.length !== 4 ||
+          !g.quarterTotals.every((n,i) => n === g.periods[0][i] + g.periods[1][i]))) ||
         !Array.isArray(g.parity) || g.parity.length !== 4 ||
         ![g.totals[0][0]+g.totals[1][0],g.totals[0][1]+g.totals[1][1],g.totals[0][0],g.totals[1][0]]
           .every((n,i) => n % 2 === g.parity[i]) ||

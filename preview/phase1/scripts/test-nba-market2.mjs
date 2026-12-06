@@ -217,3 +217,22 @@ test('箱內清單取賽前的全場主盤，保留明確鎖盤，可重複匯�
   await writeFile(input,JSON.stringify({...result[0],home:'波士頓塞爾提克'}));
   await assert.rejects(importTaiwanLines(root,input),/找不到明確的賽程/);
 });
+
+test('大小、首節分差與最高分節只採開賽前分節，含延長的分數只進全場合計', () => {
+  const rows = Array.from({length:8},(_,i) => game(i+1,[22,26,20,20,8],[24,22,20,22,4]));
+  rows.push(game(29,[60,40,10,0],[40,40,40,10]));
+  for (const row of rows) Object.assign(row,{race:[null,null,null],teamShots:[null,null]});
+  const archive = {schema:1,players:{},games:Object.fromEntries(rows.map((row,i) => [String(i),row])),
+    updatedAt:'2026-12-07T16:05:00Z'};
+  const page = ui.content({...lineupGame,odds:{taiwan:{total:188}}},archive,{},{},['客隊','主隊']).periods;
+  const group = key => page.match(new RegExp('nba-market-score-' + key + '[^>]*>([\\s\\S]*?)</section>'))[1];
+  assert.match(group('full'),/本場門檻 188 分/);
+  assert.match(group('full'),/等於門檻（場）<\/th><td>8<\/td><td>8/);
+  assert.match(group('half'),/平均（分）<\/th><td>94.0<\/td><td>94.0/);
+  assert.match(group('first'),/平均（分）<\/th><td>46.0<\/td><td>46.0/);
+  assert.match(group('margin'),/落後 1–2 分（場）<\/th><td>8<\/td><td>0/);
+  assert.match(group('highest'),/第2節<\/th><td>8<\/td><td>8/);
+  assert.match(page,/12\/08 00:05 更新/);
+  const small = ui.content(lineupGame,{...archive,games:{1:rows[0]}},{},{},['客隊','主隊']).periods;
+  assert.match(small,/平均（分）<\/th><td>累積中/);
+});
