@@ -94,12 +94,14 @@
     }).join('');
   }
 
-  function dataTable(title,names,rows,updatedAt) {
+  function dataTable(title,names,rows,updatedAt,description = '') {
     const values = rows.filter(([,cells]) => cells.some(value => value != null && value !== ''));
     if (!values.length) return '';
-    return `<section class="hockey-section"><h2>${title}</h2>
+    const text = value => Array.isArray(value) ? `${esc(value[0])}<small>${esc(value[1])}</small>` :
+      esc(value || value === 0 ? value : '—');
+    return `<section class="hockey-section"><h2>${title}</h2>${description ? `<p class="hockey-note">${description}</p>` : ''}
       <table class="tbl hockey-data"><thead><tr><th scope="col">項目</th>${names.map((name,i) => `<th scope="col">${esc(name)}<small>${sideLabels[i]}</small></th>`).join('')}</tr></thead>
-      <tbody>${values.map(([label,cells]) => `<tr><th scope="row">${label}</th>${cells.map(value => `<td>${esc(value || value === 0 ? value : '—')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <tbody>${values.map(([label,cells]) => `<tr><th scope="row">${text(label)}</th>${cells.map(value => `<td>${text(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>
       ${updatedAt ? stamp(updatedAt) : ''}</section>`;
   }
 
@@ -107,7 +109,18 @@
   const sample = (entry,minimum,format) =>
     !entry ? '' : entry.count < minimum ? '累積中' : format(entry);
 
-  function recentTable(rows,team) {
+  function recentTable(rows,team,comparison) {
+    if (comparison) {
+      return `<table class="tbl hockey-recent hockey-recent-totals"><thead><tr><th scope="col">對手<small>場別</small></th>
+        <th scope="col">比分（客 : 主）</th><th scope="col">總進球<small>60 分鐘／含加時與點球</small></th></tr></thead>
+        <tbody>${rows.map(row => {
+          const rival = row.teams.find(side => side.key !== team);
+          const game = {score:row.score,hockey:{score:row}};
+          const venue = row.teams[0].key === team ? '客場' : '主場';
+          return `<tr><th scope="row">${esc(rival?.name)}<small>${venue}</small></th><td>${result(game)}${regulation(game)}</td>
+            <td>${numbers(row.regulation) ? row.regulation[0]+row.regulation[1] : '—'}／${row.score[0]+row.score[1]}</td></tr>`;
+        }).join('')}</tbody></table>`;
+    }
     return `<table class="tbl hockey-recent"><thead><tr><th scope="col">日期</th>
       <th scope="col">${team ? '對手' : '客隊對主隊'}</th><th scope="col">總分（客 : 主）</th></tr></thead>
       <tbody>${rows.map(row => {
@@ -119,16 +132,17 @@
       }).join('')}</tbody></table>`;
   }
 
-  function recentGames(game,names) {
+  function recentGames(game,names,comparison = false) {
     const {recent,meetings} = data(game);
     if (!recent?.some(rows => rows.length)) return '';
     const recentHtml = recent.map((rows,i) => {
       const team = i === 0 ? game.away.key : game.home.key;
       if (!rows.length) return '';
-      return `<section class="hockey-section hockey-recent-list"><h2>${esc(names[i])}近5場（含加時）</h2>
-        ${recentTable(rows.slice(0,5),team)}${rows.length > 5 ? `
-          <details><summary>展開近10場（含加時）</summary>${recentTable(rows.slice(5),team)}</details>` : ''}</section>`;
+      return `<section class="hockey-section hockey-recent-list"><h2>${esc(names[i])}${comparison ? '近 5 場比分' : '近5場（含加時）'}</h2>
+        ${recentTable(rows.slice(0,5),team,comparison)}${rows.length > 5 ? `
+          <details><summary>${comparison ? '再看前 5 場' : '展開近10場（含加時）'}</summary>${recentTable(rows.slice(5),team,comparison)}</details>` : ''}</section>`;
     }).join('');
+    if (comparison) return recentHtml;
     const opponents = meetings ?? [];
     const wins = opponents.filter(row => row.teams[row.score[0] > row.score[1] ? 0 : 1].key === game.away.key).length;
     const summary = opponents.length >= 3 ? `${esc(names[0])}含加時對戰 ${wins} 勝 ${opponents.length-wins} 負` :
@@ -142,6 +156,45 @@
     return buckets.map(bucket => `${bucket} 球 ${counts[bucket]} 場`).join('・');
   }
   const goalsAverage = value => `${value.scored}／${value.allowed}（${value.count} 場）`;
+  const splitGoals = (team,i) => sample(team?.regulation?.sides[i],5,row =>
+    [`${row.scored}／${row.allowed}`,`${row.count} 場`]);
+  const comparisonRate = (value,count) => [`${(100*value/count).toFixed(1)}%`,`${value}／${count} 場`];
+  const marginRate = (team,buckets) => sample(team?.regulation,10,({sides,count}) =>
+    comparisonRate(sides.reduce((total,side) => total+buckets.reduce((sum,bucket) => sum+side.margins[bucket],0),0),count));
+
+  function gameComparison(game,names) {
+    const {form,recent,rest,updatedAt} = data(game);
+    const byTeam = format => names.map((_,i) => format(form?.[i],i) || '累積中');
+    const averageTotal = (i,key) => {
+      const scores = recent?.[i]?.slice(0,5).map(row => row[key]);
+      return scores?.length === 5 && scores.every(numbers) ?
+        (scores.reduce((total,[away,home]) => total+away+home,0)/5).toFixed(1) + ' 球' : '';
+    };
+    const comparison = dataTable('賽前數據對照',names,[
+      [['場均進球／失球','60 分鐘'],byTeam(splitGoals)],
+      [['近 5 場總進球','60 分鐘場均'],byTeam((_,i) => averageTotal(i,'regulation'))],
+      [['近 5 場總進球','含加時與點球場均'],byTeam((_,i) => averageTotal(i,'score'))],
+      [['進入加時','含點球'],byTeam(team => sample(team?.final,10,row => comparisonRate(team.overtime,row.count)))],
+      ['進入點球',byTeam(team => sample(team?.final,10,row => comparisonRate(team.shootout,row.count)))],
+      [['相差 1 球','60 分鐘'],byTeam(team => marginRate(team,['1']))],
+      [['相差至少 2 球','60 分鐘'],byTeam(team => marginRate(team,['2','3','4 以上']))],
+      [['休息天數','依賽程'],byTeam((_,i) => rest?.[i] ? rest[i].backToBack ? ['0 天','連兩天出賽'] : rest[i].days + ' 天' : '')]
+    ],updatedAt,'本季例行賽。進失球依本場主客場別。球差分母含平手。');
+    return `<div class="hockey-comparison">${comparison}</div>`;
+  }
+
+  function pregameGoalkeepers(game,names) {
+    const goalies = data(game).goalie;
+    if (!goalies?.some(Boolean)) return '';
+    const cells = read => names.map((_,i) => goalies[i] ? read(goalies[i]) : '尚未核對');
+    const stats = format => cells(({season}) => sample(season,5,format) || '尚未核對');
+    return `<div class="hockey-comparison hockey-pregame-goalies">${dataTable('賽前門將',names,[
+      ['球員',cells(row => row.name)],
+      ['先發狀態',cells(row => row.confirmed ? '已確認' : '預計先發')],
+      ['本季撲救率',stats(row => (row.savePct*100).toFixed(1) + '%')],
+      ['本季每 60 分鐘平均失球',stats(row => row.gaa.toFixed(2))]
+    ])}</div>`;
+  }
 
   function seasonStats(names,form) {
     if (!form?.some(Boolean)) return '';
@@ -199,7 +252,7 @@
   }
 
   function panels(game,names,leagueStandings) {
-    const {goalie,standings,rest,injury,stats,updatedAt,form} = data(game);
+    const {goalie,standings,rest,injury,stats,updatedAt,form,formScope} = data(game);
     const onIce = dataTable('本場數據',names,[['含加時射正',stats?.shots ?? []],['含加時受罰分鐘',stats?.penaltyMinutes ?? []],
       ['含加時多打少得球／機會',stats?.powerPlay ?? []],
       ['含加時爭球成功率',stats?.faceoffs?.map(value => value+'%') ?? []]]);
@@ -212,16 +265,32 @@
     const lines = periods(game,names);
     const section = numbers(game.score) ? `<section class="hockey-section"><h2>${game.status === 'final' ? '終場比分' : '目前比分'}</h2>
       <p class="hockey-result">${result(game)}</p>${regulation(game)}${lines}${stamp(updatedAt)}</section>` : '';
-    return {
-      score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,
-      form:(game.status === 'scheduled' ? goalkeeper : '') + dataTable('截至更新的戰績與賽程',names,[
+    let formPanel;
+    if (formScope === 'regularSeason') {
+      const recent = recentGames(game,names,true);
+      const venues = dataTable('主客場場均進球／失球',names,['客場','主場'].map((label,i) =>
+        [[label,'60 分鐘'],names.map((_,team) => splitGoals(form?.[team],i) || '累積中')]));
+      const margins = dataTable('60 分鐘球差明細',names,[
+        ['平手',['0']],['相差剛好 2 球',['2']],['相差至少 3 球',['3','4 以上']]
+      ].map(([label,buckets]) => [label,names.map((_,i) => marginRate(form?.[i],buckets) || '累積中')]));
+      formPanel = gameComparison(game,names) + (game.status === 'scheduled' ? pregameGoalkeepers(game,names) : '') +
+        `<details class="hockey-section hockey-comparison-details"><summary>詳細資料</summary>
+          <div class="hockey-comparison hockey-detail-tables">${venues}${margins}</div>
+          ${recent ? `<div class="hockey-details-recent">${recent}</div>` : ''}</details>`;
+    } else {
+      const recordTable = dataTable('截至更新的戰績與賽程',names,[
         ['含加時・聯盟排名',rankingCells(game,leagueStandings,updatedAt)],
         ...[['overall','含加時本季戰績'],['home','含加時主場戰績'],['away','含加時客場戰績'],['lastTen','含加時近10場戰績']]
           .map(([key,label]) => [label,standings?.map(row => record(row?.[key],key === 'lastTen' ? 10 : 5)) ?? []]),
         ['休息天數',rest?.map(row => row ? row.days+' 天' : '') ?? []],
         ['連兩天出賽',rest?.map(row => row ? row.backToBack ? '是' : '否' : '') ?? []],
         ['距上一場開賽',rest?.map(row => row ? row.hours+' 小時' : '') ?? []]
-      ],updatedAt) + recentGames(game,names) + seasonStats(names,form),
+      ],updatedAt);
+      formPanel = (game.status === 'scheduled' ? goalkeeper : '') + recordTable + recentGames(game,names) + seasonStats(names,form);
+    }
+    return {
+      score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,
+      form:formPanel,
       markets:marketDetail(game),
       injuries:dataTable('傷兵名單',names,[['傷兵',injury?.map(rows => rows.join('、')) ?? []]],updatedAt)
     };

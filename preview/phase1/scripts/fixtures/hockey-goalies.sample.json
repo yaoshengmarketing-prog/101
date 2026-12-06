@@ -1,0 +1,205 @@
+{
+  "game": {
+    "id": "401892871",
+    "date": "2026-12-06T20:00Z",
+    "season": {
+      "year": 2027,
+      "type": 2,
+      "slug": "regular-season"
+    },
+    "competitions": [
+      {
+        "date": "2026-12-06T20:00Z",
+        "status": {
+          "clock": 0.0,
+          "displayClock": "0:00",
+          "period": 0,
+          "type": {
+            "id": "1",
+            "name": "STATUS_SCHEDULED",
+            "state": "pre",
+            "completed": false,
+            "description": "Scheduled",
+            "detail": "Sun, December 6th at 3:00 PM EST",
+            "shortDetail": "12/6 - 3:00 PM EST"
+          }
+        },
+        "competitors": [
+          {
+            "homeAway": "home",
+            "team": {
+              "id": "16",
+              "abbreviation": "PIT"
+            },
+            "probables": [
+              {
+                "name": "probableStartingGoalie",
+                "athlete": {
+                  "id": "5188366",
+                  "displayName": "Sergei Murashov",
+                  "team": {
+                    "id": "16"
+                  }
+                },
+                "status": {
+                  "type": "expected"
+                }
+              }
+            ]
+          },
+          {
+            "homeAway": "away",
+            "team": {
+              "id": "18",
+              "abbreviation": "SJ"
+            },
+            "probables": [
+              {
+                "name": "probableStartingGoalie",
+                "athlete": {
+                  "id": "4697394",
+                  "displayName": "Yaroslav Askarov",
+                  "team": {
+                    "id": "18"
+                  }
+                },
+                "status": {
+                  "type": "expected"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "official": {
+    "id": 2026020476,
+    "season": 20262027,
+    "startTimeUTC": "2026-12-06T20:00:00Z",
+    "gameState": "FUT",
+    "gameScheduleState": "OK",
+    "gameType": 2,
+    "venueTimezone": "US/Eastern",
+    "awayTeam": {
+      "id": 28,
+      "abbrev": "SJS",
+      "commonName": {
+        "default": "Sharks"
+      }
+    },
+    "homeTeam": {
+      "id": 5,
+      "abbrev": "PIT",
+      "commonName": {
+        "default": "Penguins"
+      }
+    }
+  },
+  "lineupArticle": {
+    "@type": "NewsArticle",
+    "datePublished": "2026-12-06T14:46:00Z",
+    "dateModified": "2026-12-06T14:46:40.037Z",
+    "articleBody": "## **Other coverage**## **SHARKS (13-17-2) at PENGUINS (10-17-2)**\n\n**Sharks projected lineup**\n\nYaroslav Askarov\n\nAlex Nedeljkovic\n\n***Scratched:** None*\n\n**Penguins projected lineup**\n\nSergei Murashov\n\nArturs Silovs\n\n***Scratched:** None*"
+  },
+  "summary": {
+    "header": {
+      "id": "401892871"
+    },
+    "goalies": {
+      "awayTeam": {
+        "teamId": "18",
+        "athletes": [
+          {
+            "id": "4697394",
+            "displayName": "Yaroslav Askarov",
+            "statistics": [
+              {
+                "name": "avgGoalsAgainst",
+                "displayValue": "3.23"
+              },
+              {
+                "name": "savePct",
+                "displayValue": ".890"
+              },
+              {
+                "name": "games",
+                "displayValue": "21"
+              }
+            ]
+          }
+        ]
+      },
+      "homeTeam": {
+        "teamId": "16",
+        "athletes": [
+          {
+            "id": "5188366",
+            "displayName": "Sergei Murashov",
+            "statistics": [
+              {
+                "name": "avgGoalsAgainst",
+                "displayValue": "3.38"
+              },
+              {
+                "name": "savePct",
+                "displayValue": ".887"
+              },
+              {
+                "name": "games",
+                "displayValue": "11"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "landing": {
+    "id": 2026020476,
+    "awayTeam": {
+      "abbrev": "SJS"
+    },
+    "homeTeam": {
+      "abbrev": "PIT"
+    },
+    "matchup": {
+      "goalieComparison": {
+        "contextSeason": 20262027,
+        "contextLabel": "regular_season",
+        "awayTeam": {
+          "leaders": [
+            {
+              "firstName": {
+                "default": "Yaroslav"
+              },
+              "lastName": {
+                "default": "Askarov"
+              },
+              "positionCode": "G",
+              "gamesPlayed": 21,
+              "gaa": 3.23,
+              "savePctg": 0.89
+            }
+          ]
+        },
+        "homeTeam": {
+          "leaders": [
+            {
+              "firstName": {
+                "default": "Sergei"
+              },
+              "lastName": {
+                "default": "Murashov"
+              },
+              "positionCode": "G",
+              "gamesPlayed": 11,
+              "gaa": 3.38,
+              "savePctg": 0.887
+            }
+          ]
+        }
+      }
+    }
+  }
+}

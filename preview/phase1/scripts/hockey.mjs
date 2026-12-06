@@ -1,7 +1,7 @@
 import names from '../data/team-names.json' with {type:'json'};
 import players from '../data/player-names.json' with {type:'json'};
 import { americanPrice, espnMarket } from './odds.mjs';
-import { day } from './sports.mjs';
+import { day, easternDay } from './sports.mjs';
 
 const sides = ['away','home'];
 const nameKey = value => String(value ?? '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
@@ -35,7 +35,7 @@ export function espnHockey(payload) {
       finish:status === 'final' ? finishType(type.shortDetail ?? '') : null,
       periods:Array.from({length:3},(_,i) => scorePair(...teams.map(team => team?.linescores?.find(item => item.period === i+1)?.value))),
       overtime:scorePair(...teams.map(team => team?.linescores?.find(item => item.period === 4)?.value)),
-      probables:teams.map(team => team?.probables?.[0] ?? null),
+      probables:teams.map(team => team?.probables?.find(row => row.name === 'probableStartingGoalie') ?? null),
       odds:espnMarket(competition?.odds)
     };
     return gameKey(row) ? [row] : [];
@@ -46,7 +46,9 @@ export function leagueHockey(payload) {
   return (payload?.gameWeek ?? []).flatMap(date => (date.games ?? []).flatMap(game => {
     const status = ({OFF:'final',FINAL:'final',LIVE:'live',CRIT:'live',FUT:'scheduled',PRE:'scheduled'})[game.gameState];
     const row = {id:game.id, start:timeOf(game.startTimeUTC), teams:sides.map(side => teamKey(game[side+'Team']?.abbrev)),
-      zone:game.venueTimezone, stage:game.gameType, status:game.gameScheduleState === 'PPD' ? 'postponed' : status ?? 'unknown',
+      zone:game.venueTimezone, stage:game.gameType, season:game.season,
+      nicknames:sides.map(side => game[side+'Team']?.commonName?.default),
+      status:game.gameScheduleState === 'PPD' ? 'postponed' : status ?? 'unknown',
       score:['live','final'].includes(status) ? scorePair(game.awayTeam.score,game.homeTeam.score) : null,
       finish:({REG:'regulation',OT:'overtime',SO:'shootout'})[game.gameOutcome?.lastPeriodType]};
     return gameKey(row) ? [row] : [];
@@ -156,6 +158,63 @@ export function projectedGoalies(game, entries, missing) {
     const name = players.nhl?.[team]?.[candidate.name];
     if (!name) { missing.add(team + ' / ' + candidate.name); return null; }
     return {...candidate,name};
+  });
+}
+
+export function nhlLineupArticle(html) {
+  for (const [,json] of html.matchAll(/<script\b[^>]*\btype=["']application\/ld(?:\+|&#x2b;|&#43;)json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const article = JSON.parse(json);
+      if (article['@type'] === 'NewsArticle' && typeof article.articleBody === 'string' &&
+          timeOf(article.datePublished) && timeOf(article.dateModified)) return article;
+    } catch { /* 其他結構化資料可能無法解析。 */ }
+  }
+  return null;
+}
+
+export function nhlProjectedLineup(article, game, stamp) {
+  if (!article || !game?.nicknames?.every(Boolean) || Date.parse(article.dateModified) > Date.parse(stamp) ||
+      Date.parse(article.datePublished) > Date.parse(stamp) || easternDay(article.datePublished) !== easternDay(game.start)) return null;
+  const sections = article.articleBody.split(/##\s+\*\*([^*\n]+)\*\*/g);
+  const matches = [];
+  for (let i = 1; i < sections.length; i += 2) {
+    const heading = /^(.+?) \([\d-]+\) (?:at|vs\.?) (.+?) \([\d-]+\)$/i.exec(sections[i].trim());
+    if (heading && same(heading.slice(1).map(nameKey),game.nicknames.map(nameKey))) matches.push(sections[i+1]);
+  }
+  if (matches.length !== 1) return null;
+  const lines = matches[0].split('\n').map(line => line.trim()).filter(Boolean);
+  const goalies = game.nicknames.flatMap((name,i) => {
+    const title = nameKey(name + ' projected lineup');
+    const start = lines.findIndex(line => nameKey(line) === title);
+    if (start === -1) return [];
+    const end = lines.findIndex((line,j) => j > start && /^\*+Scratched:/i.test(line));
+    if (end - start < 3) return [];
+    const pair = lines.slice(end-2,end);
+    // 名單末尾的兩個單人欄位依序為先發、替補。隊名與先發人選還要核對 ESPN。
+    return pair.every(line => /^[\p{L}\p{M} .’'-]+$/u.test(line)) ?
+      [{team:game.teams[i],name:pair[0],confirmed:false}] : [];
+  });
+  return goalies.length ? {start:game.start,teams:game.teams,goalies} : null;
+}
+
+export function projectedGoalieStats(game, official, summary, landing) {
+  const comparison = landing?.matchup?.goalieComparison;
+  if (landing?.id !== official.id || comparison?.contextSeason !== official.season ||
+      comparison?.contextLabel !== 'regular_season' || summary?.header?.id !== game.id) return [];
+  return sides.map((side,i) => {
+    const label = side+'Team', athlete = game.probables[i]?.athlete;
+    const team = summary.goalies?.[label];
+    if (!athlete?.id || team?.teamId !== game.teamIds[i] || teamKey(landing[label]?.abbrev) !== game.teams[i]) return null;
+    const espn = team.athletes?.find(row => row.id === athlete.id && nameKey(row.displayName) === nameKey(athlete.displayName));
+    const nhl = comparison[label]?.leaders?.find(row => row.positionCode === 'G' &&
+      nameKey(row.firstName?.default + ' ' + row.lastName?.default) === nameKey(athlete.displayName));
+    if (!espn || !nhl) return null;
+    const read = name => amount(espn.statistics?.find(row => row.name === name)?.displayValue);
+    const {gamesPlayed:count,savePctg:savePct,gaa} = nhl;
+    if (!Number.isInteger(count) || count < 0 || count !== read('games') ||
+        !Number.isFinite(savePct) || savePct < 0 || savePct > 1 || !Number.isFinite(gaa) || gaa < 0 ||
+        savePct !== read('savePct') || gaa !== read('avgGoalsAgainst')) return null;
+    return {count,savePct,gaa};
   });
 }
 

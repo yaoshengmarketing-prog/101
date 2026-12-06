@@ -19,13 +19,15 @@ const matchHistoryGame = (game,checks) => {
 
 export function verifiedHistoryGame(espn, official) {
   if (espn?.status !== 'final' || official?.status !== 'final' || !espn.score ||
-      !same(espn.score,official.score) || espn.finish !== official.finish || ![2,3].includes(espn.stage)) return null;
+      !same(espn.score,official.score) || espn.finish !== official.finish ||
+      ![2,3].includes(espn.stage) || espn.stage !== official.stage) return null;
   const {start,teams,score,finish} = espn;
   const extra = finish !== 'regulation';
   const [away,home] = score;
   if (away === home || extra && Math.abs(away-home) !== 1) return null;
   const regulation = extra ? [Math.min(away,home),Math.min(away,home)] : score;
-  const periods = espn.periods?.every(Boolean) && same(sum(espn.periods),regulation) ? espn.periods : null;
+  const periods = espn.periods?.length === 3 && espn.periods.every(Boolean) &&
+    same(sum(espn.periods),regulation) ? espn.periods : null;
   return {id:official.id,start,teams,score,finish,zone:official.zone,stage:official.stage,regulation:periods ? regulation : null,
     ...(periods ? {periods} : {})};
 }

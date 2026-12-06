@@ -987,7 +987,7 @@
       const activeTab = root.querySelector('[role=tab]:focus');
       root.innerHTML = `<article class="nba-game-page hockey-game-page">
         <a class="nba-detail-link" href="${hockeyHash(localDay(game.start) === data.tomorrow ? 'tomorrow' : null)}">返回冰球賽程</a>
-        <header><p>${esc(when(game))}・國家冰球聯盟・${statuses[game.status]}</p><h1>${esc(names[0])} 對 ${esc(names[1])}</h1></header>
+        <header><p>國家冰球聯盟・${statuses[game.status]}</p><h1>${esc(names[0])} 對 ${esc(names[1])}</h1></header>
         ${body}</article>`;
       shared?.bind(root,{current:hockeyTab,url:tab => hockeyHash(game.id,tab)});
       if (activeTab) root.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
