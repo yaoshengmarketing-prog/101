@@ -208,7 +208,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 815,
+      "count": 737,
       "attempts": [
         {
           "httpStatus": 200
@@ -222,7 +222,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 368,
+      "count": 321,
       "attempts": [
         {
           "httpStatus": 200
@@ -531,7 +531,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 886,
+      "count": 951,
       "attempts": [
         {
           "httpStatus": 200
@@ -545,7 +545,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 366,
+      "count": 337,
       "attempts": [
         {
           "httpStatus": 200
@@ -1847,7 +1847,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -2653,20 +2653,6 @@
       ]
     },
     {
-      "item": "fra.1.football.schedule.169",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/169/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "fra.1.football.schedule.176",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/176/schedule?season=2026",
@@ -2688,34 +2674,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.football.schedule.6997",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/6997/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.football.summary.401876380",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876380",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2780,27 +2738,13 @@
       "selectedFor": "fra.1.football.xg.2026"
     },
     {
-      "item": "fra.1.lineup.401876380",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876380",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "fra.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2036/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 673,
+      "count": 649,
       "attempts": [
         {
           "httpStatus": 200
@@ -2814,7 +2758,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 234,
+      "count": 210,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.periodScores.401876380",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876380",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -3025,7 +2983,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 697,
+      "count": 714,
       "attempts": [
         {
           "httpStatus": 200
@@ -3039,7 +2997,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 271,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -3096,20 +3054,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.history.2026-12-05",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-05",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -3193,7 +3137,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -3285,20 +3229,6 @@
       ]
     },
     {
-      "item": "hockey.history.2026-12-05",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -3319,7 +3249,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 720,
+      "count": 724,
       "attempts": [
         {
           "httpStatus": 200
@@ -3333,7 +3263,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 392,
+      "count": 391,
       "attempts": [
         {
           "httpStatus": 200
@@ -3404,20 +3334,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -3663,34 +3579,6 @@
       ]
     },
     {
-      "item": "ita.1.football.xg.match.5749679",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5749679",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.xg.match.5749738",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5749738",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/55/overview/serie",
@@ -3709,24 +3597,10 @@
       "item": "ita.1.lineup.401875006",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875006",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.lineup.401875006",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/udinese-vs-juventus/2tq9mc",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3740,7 +3614,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1019,
+      "count": 994,
       "attempts": [
         {
           "httpStatus": 200
@@ -3754,7 +3628,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 403,
+      "count": 378,
       "attempts": [
         {
           "httpStatus": 200
@@ -4211,7 +4085,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1627,
+      "count": 1626,
       "attempts": [
         {
           "httpStatus": 200
@@ -4225,7 +4099,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 879,
+      "count": 878,
       "attempts": [
         {
           "httpStatus": 200
