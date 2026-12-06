@@ -581,7 +581,7 @@
     const injuries = !['final','cancelled'].includes(game.status)
       ? injuryReport(game,sport === 'football' && compactLayout).out : null;
     const note = sport === 'nba' ? p.playText : variant === 'focus' ? '' : p.playText;
-    return `<article class="gt gt-${variant} gt-${sport}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
+    return `<article class="gt gt-${variant} gt-${sport}${extraLeague(league.id) ? ' gt-expanded-league' : ''}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
       <div class="gt-top">${leagueBadge(league)}<span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
       <div class="gt-rows">${row(0)}${row(1)}</div>
@@ -752,18 +752,18 @@
         snapshotDate ? monthDay(date) + ' 賽程與比分' : state.day === 'today' ? '今日賽程與比分' : '明天賽程'}</h1>
       <div class="controls">
         <div class="days" role="group" aria-label="日期">${[['today',data.date,'今天'],['tomorrow',data.tomorrow,'明天']].map(([key,value,label]) =>
-          `<button type="button" class="f day" data-day="${key}" aria-pressed="${state.day === key}">${label} ${monthDay(value)}<span class="wd">（${weekday.format(new Date(value + 'T00:00:00Z'))}）</span></button>`).join('')}</div>
+          `<button type="button" class="f day" data-day="${key}" aria-pressed="${state.day === key}">${snapshotDate ? '' : label + ' '}${monthDay(value)}<span class="wd">（${weekday.format(new Date(value + 'T00:00:00Z'))}）</span></button>`).join('')}</div>
         <div class="filters" role="group" aria-label="聯賽">${[['all','全部'],['nba','NBA'],['football','足球']].map(([key,label]) =>
           `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key || (key === 'football' && footballActive)}">${label}<small>${count(key)}</small></button>`).join('')}
           <button type="button" class="f" data-live-only aria-pressed="${state.liveOnly}">進行中<small>${liveCount}</small></button></div>
         ${pickerHtml()}
         ${coded ? `<form class="find" id="find"><input inputmode="numeric" placeholder="運彩編號，例如 1014" aria-label="運彩賽事編號"><button>找比賽</button><span class="muted" id="find-result"></span></form>` : ''}
       </div>
-      ${footballActive ? `<div class="sub" role="group" aria-label="足球聯賽">${[['football','全部足球'],...footballIds.map(id => [id,data.leagues.find(league => league.id === id)?.name ?? live.extraFootball[id] ?? id])].map(([key,label]) =>
+      ${footballActive ? `<div class="sub" role="group" aria-label="足球聯賽">${[['football','全部足球'],...footballIds.map(id => [id,data.leagues.find(league => league.id === id)?.name ?? live.footballLabels[id]])].map(([key,label]) =>
         `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key}">${esc(label)}<small>${count(key)}</small></button>`).join('')}</div>` : ''}
-      <a class="daily-card-entry" href="${esc(get('daily-card-link')?.getAttribute('href') || 'card/daily-card.html')}">
+      ${snapshotDate ? '' : `<a class="daily-card-entry" href="${esc(get('daily-card-link')?.getAttribute('href') || 'card/daily-card.html')}">
         <strong>每日圖卡</strong><span>NBA 今晨結果</span>
-      </a>
+      </a>`}
       </div>`;
     }
     get('main').innerHTML = `${state.view === 'list' ? '' : stamp + notices}${head}<div id="view" class="view view-${state.view}"></div>`;
@@ -1101,7 +1101,12 @@
       const board = boards.get(id);
       const complete = periods => periods?.firstHalf?.every(score => score != null) &&
         (periods.secondHalf?.every(score => score != null) || game.status === 'live' && live.isFirstHalf(board?.status));
-      if ((currentStoredScore(game,league) && complete(game.periodScores)) || complete(live.footballLineScores(board))) return;
+      const result = live.footballResult(board);
+      const needsTieDetail = (game.tie || result.tie) &&
+        (!(game.tie?.aggregate || result.tie?.aggregate) ||
+         (game.extended || result.extended) && !(game.regulationScore || result.regulationScore));
+      if (!needsTieDetail && ((currentStoredScore(game,league) && complete(game.periodScores)) ||
+          complete(live.footballLineScores(board)))) return;
     }
     const entry = detailCache.get(id) ?? { model:null, at:null, final:false, failures:0, busy:false };
     detailCache.set(id,entry);

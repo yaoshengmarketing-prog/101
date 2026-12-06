@@ -14,7 +14,10 @@
   const extraFootball = Object.freeze({
     'uefa.champions':'歐冠', 'uefa.europa':'歐霸', 'jpn.1':'日本J1', 'aus.1':'澳洲A聯賽'
   });
-  const footballIds = Object.freeze(['eng.1','esp.1','ita.1','ger.1','fra.1',...Object.keys(extraFootball)]);
+  const footballLabels = Object.freeze({
+    'eng.1':'英超', 'esp.1':'西甲', 'ita.1':'義甲', 'ger.1':'德甲', 'fra.1':'法甲', ...extraFootball
+  });
+  const footballIds = Object.freeze(Object.keys(footballLabels));
   const soccer = 'soccer/(?:' + footballIds.map(id => id.replace('.','\\.')).join('|') + ')';
   const root = 'https://site.api.espn.com/apis/site/v2/sports/'.replaceAll('.','\\.');
   const scoreboardAllowed = new RegExp('^' + root + '(?:basketball/nba|' + soccer + ')/scoreboard\\?dates=\\d{8}$');
@@ -92,6 +95,8 @@
     }
     const halves = completeScore(periods.firstHalf) && completeScore(periods.secondHalf)
       ? periods.firstHalf.map((value,i) => value + periods.secondHalf[i]) : null;
+    if (extended && statusOf(status?.type) === 'final' && !periods.extraTime &&
+        halves?.every((value,i) => value === shown[i])) periods.extraTime = [0,0];
     const played = halves && completeScore(periods.extraTime) &&
       halves.map((value,i) => value + periods.extraTime[i]);
     const withKicks = played && penalty && completeScore(periods.shootout) &&
@@ -375,7 +380,7 @@
   }
 
   const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards,
-    allowed, summaryUrl, summaryCompetition, footballIds, extraFootball, lineScores, footballLineScores,
+    allowed, summaryUrl, summaryCompetition, footballIds, footballLabels, extraFootball, lineScores, footballLineScores,
     footballDetailScores, footballResult, mergeFootballScores, scoringSide, isFirstHalf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.Phase1Live = api;

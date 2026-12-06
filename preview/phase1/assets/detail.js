@@ -310,7 +310,7 @@
     return `<div class="gd-periods"><table class="gd-table"><thead><tr>${
       ['隊名','總分',...headers].map(label => `<th scope="col">${label}</th>`).join('')
     }</tr></thead><tbody>${model.teams.map(row).join('')}</tbody></table>
-      <p class="gd-sum">加總 ${a == null ? '–' : a + b}｜${diff}</p></div>`;
+      ${model.tie ? '' : `<p class="gd-sum">加總 ${a == null ? '–' : a + b}｜${diff}</p>`}</div>`;
   }
 
   function quarterCells(team, model) {
