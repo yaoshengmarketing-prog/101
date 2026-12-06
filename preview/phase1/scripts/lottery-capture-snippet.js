@@ -46,6 +46,7 @@
   const guide = node('div', '貼上後才開始記錄。先切到另一個日期，再切回今天。重載前請先下載。');
   const paths = node('div');
   const summary = node('div');
+  const coverage = node('div');
   summary.setAttribute('aria-live', 'polite');
   const warning = node('div');
   const download = node('button', '下載 capture.json');
@@ -55,7 +56,7 @@
     toggle.textContent = controls.hidden ? '展開' : '收合';
     toggle.setAttribute('aria-expanded', String(!controls.hidden));
   });
-  controls.append(guide, paths, summary, warning, download);
+  controls.append(guide, paths, summary, coverage, warning, download);
   panel.append(node('strong', '運彩旁聽'), toggle, controls);
   document.body.append(panel);
 
@@ -67,6 +68,18 @@
     summary.textContent = '已分類清單 ' + dayCount + '　未分類 ' + unclassified.length + '　單場 ' + details.size +
       '　推送 ' + notification.messages + '（已接上 ' + notification.connections + ' 條）';
     warning.textContent = omitted ? '有 ' + omitted + ' 筆資料超過容量，已省略全文。' : '';
+  }
+
+  function refreshCoverage() {
+    const events = new Map();
+    for (const { entries } of days.values()) for (const entry of entries) {
+      const key = entry.date + ' ' + entry.sport;
+      const rows = events.get(key) ?? new Set();
+      for (const row of entry.payload.data ?? []) if (row.idfoevent !== '_TOKEN_') rows.add(row.idfoevent);
+      events.set(key, rows);
+    }
+    coverage.textContent = [...events].filter(([, rows]) => rows.size)
+      .sort(([a], [b]) => a.localeCompare(b)).map(([key, rows]) => key + ' ' + rows.size + ' 場').join('　');
   }
 
   function urlOf(input) {
@@ -95,7 +108,7 @@
   const recordObject = value => value && typeof value === 'object' && !Array.isArray(value);
   const keys = value => recordObject(value) ? Object.keys(value).slice(0, 64).map(key => key.slice(0, 128)) : undefined;
   const dayListType = type => ['eventListBySportTypeDay', 'eventListByDay', 'eventListBySportTypeDateAdvanced'].includes(type);
-  const couponType = type => ['eventGroup', 'eventGroupAdvanced', 'prematchEventGroupWithCategories'].includes(type);
+  const couponType = type => ['marketGroup', 'eventGroup', 'eventGroupAdvanced', 'prematchEventGroupWithCategories'].includes(type);
   const listType = type => dayListType(type) || couponType(type) || type === 'pagedEventGroupByTournament';
   const eventIdPattern = /^\d{1,12}\.\d{1,4}$/;
   const sportCode = value => typeof value === 'string' && /^[A-Z][A-Z0-9]*$/.test(value);
@@ -121,7 +134,9 @@
     const type = value.type ?? value.contentType ?? value.contentIdType;
     const id = value.id ?? value.contentId;
     if (typeof id !== 'string' || id.length > 512) return null;
-    if (dayListType(type) || (type === 'event' || couponType(type)) && eventIdPattern.test(id) ||
+    if (dayListType(type) && /^(?:[A-Z0-9]+\/)?\d{8}\/\d+\/\d+\/[DS](?:\/MEDIA\[[A-Z,!]+\])?$/.test(id) ||
+        (type === 'event' || type === 'marketGroup' || couponType(type)) && eventIdPattern.test(id) ||
+        type === 'sportTypeByDate' && /^\d{12}\/\d{12}$/.test(id) || type === 'sportTypeList' && id === '' ||
         type === 'pagedEventGroupByTournament' && /^\d{12}\/\d{12}\/[A-Z0-9]+\/\d+\/\d+\/\d{1,12}\.\d{1,4}$/.test(id)) {
       return { type, id };
     }
@@ -240,7 +255,9 @@
       call.request.keys = [...new Set(value.slice(0, 64).flatMap(item => keys(item) ?? []))].slice(0, 64);
     }
     const fromQuery = requestValue(urlOf(call.url).search.slice(1), 'application/x-www-form-urlencoded');
-    return idsIn([value, fromQuery]);
+    const ids = idsIn([value, fromQuery]);
+    if (ids.length) call.request.contentIds = ids.slice(0, 64);
+    return ids;
   }
 
   function classify(value, requested, from, http, observedAt = new Date().toISOString(), order = ++sequence) {
@@ -268,9 +285,11 @@
       const explicitSport = part.sport ?? part.sportType ?? part.idfosporttype;
       const date = address.date ?? dateOf(part.date ?? part.day) ?? meta.date;
       const sport = address.sport ?? (sportCode(explicitSport) ? explicitSport : meta.sport);
-      const contentId = id ?? single ?? undefined;
+      const contentId = id ?? single ?? (requested.length === 1 ? requested[0] : undefined);
+      if (part.changeType && part.changeType !== 'refreshed' && Object.hasOwn(part,'change')) return;
       const empty = part.errorType === 'CONTENT_NOT_FOUND' && [200, 404, null].includes(http);
       const version = part.version ?? meta.version;
+      const filtered = part.ismarketlistfiltered === true || meta.filtered;
       const marketGroup = Array.isArray(part.events) && (part.idfwmarketgroup || part.name) ?
         { id: part.idfwmarketgroup, name: part.name } : meta.marketGroup;
       const common = { ...source, observedAt, contentId, marketGroup };
@@ -292,6 +311,7 @@
           if (!entries.length || order < (days.get(bucket)?.order ?? 0)) return;
           if (!save(entries)) return markOmitted(from);
           days.set(bucket, { order, entries });
+          refreshCoverage();
           if (listId) problems.delete(listId);
         };
         if (empty || !rows.length) {
@@ -327,7 +347,7 @@
         }
         saveDays([...groups.values()].map(group => ({
           ...dayEntry(group.date, group.sport, { data: group.rows, version }),
-          ...(tokens.length ? { listIncomplete: true } : {})
+          ...(tokens.length || filtered ? { listIncomplete: true } : {})
         })));
         if (unresolved.length) saveUnclassified({ ...entry, date: null, sport: null,
           payload: { data: unresolved, version } }, '部分賽事缺少可確認的日期、球種或識別碼');
@@ -344,7 +364,7 @@
         return;
       }
       for (const [key, child] of Object.entries(part)) {
-        visit(child, { id, date, sport, version, marketGroup, data: key === 'data' || key === 'change',
+        visit(child, { id, date, sport, version, marketGroup, filtered, data: key === 'data' || key === 'change',
           namedList: /^(eventList|events)$/i.test(key) }, depth + 1);
       }
     }

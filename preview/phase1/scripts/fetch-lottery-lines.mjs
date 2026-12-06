@@ -1,16 +1,19 @@
 import { execFileSync } from 'node:child_process';
 import { closeSync, openSync, unlinkSync } from 'node:fs';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { loadOddsSnapshots, LOTTERY, SCOREBOARD, snapshotMarkets } from '../../../football/scripts/official-odds.mjs';
 import { footballSeason } from './football-pregame.mjs';
-import { appendLineObservations, observedMarkets, storeLineObservations, verifyLineSnapshots } from './nba-line-snapshots.mjs';
+import { capturedNbaMarket, observedMarkets, storeLineObservations } from './nba-line-snapshots.mjs';
 import { captureTime, lotteryRawFile, readBrowserCapture, storeRawLotteryGames, validDate } from './lottery-capture-import.mjs';
 import { importNflRawOdds } from './nfl-odds.mjs';
-import { matchOdds, officialFootballLeague, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
+import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
+import { teamKey as hockeyTeamKey } from './hockey.mjs';
+import { freshness, planLotteryFiles } from './lottery-file-store.mjs';
+import { findOddsHistory, matchOdds, nflTaiwanOdds, officialFootballLeague, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
 import { taiwanObservations } from './snapshot-nba-taiwan.mjs';
 import { day, shift } from './sports.mjs';
 
@@ -195,7 +198,7 @@ function footballSnapshot(row,game,capturedAt,markets,scoreboard) {
   };
 }
 
-async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows) {
+async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions) {
   let footballOdds;
   if (footballRows.size) {
     footballOdds = await loadOddsSnapshots(oddsFile);
@@ -203,50 +206,168 @@ async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows) {
       const prior = footballOdds[id];
       const priorTime = Date.parse(prior?.capturedAt);
       const rowTime = Date.parse(row.capturedAt);
-      if (prior?.source === LOTTERY && row.source === SCOREBOARD) continue;
-      if (prior?.source === SCOREBOARD && row.source === LOTTERY && !(rowTime > priorTime)) continue;
-      if (prior?.source === row.source && priorTime > rowTime) continue;
-      if (prior?.source === row.source && prior.capturedAt === row.capturedAt && !isDeepStrictEqual(prior,row))
+      const preserve = prior?.source === LOTTERY && row.source === SCOREBOARD ||
+        prior?.source === SCOREBOARD && row.source === LOTTERY && !(rowTime > priorTime) ||
+        prior?.source === row.source && priorTime > rowTime;
+      if (!preserve && prior?.source === row.source && prior.capturedAt === row.capturedAt && !isDeepStrictEqual(prior,row))
         throw new Error('同一擷取時間的足球盤口互相衝突：' + id);
-      footballOdds[id] = row;
+      const action = preserve || isDeepStrictEqual(prior,row) ? 'preserved' : prior ? 'updated' : 'added';
+      if (!preserve) footballOdds[id] = row;
+      decisions?.football.set(id,{
+        action, observedAt:row.capturedAt, previousAt:prior?.capturedAt ?? null, previousSource:prior?.source ?? null,
+        freshness:freshness(row.capturedAt,prior && (prior.capturedAt ?? null)), pageSnapshot:footballOdds[id]
+      });
     }
   }
   const files = [];
   for (const [season,rows] of Map.groupBy(nbaRows,row => footballSeason(row.start))) {
-    const archiveFile = join(dataDir,'nba-line-snapshots',season + '.json');
-    const archive = JSON.parse(await read(archiveFile) ?? 'null') ?? {schema:1,season,games:{}};
-    verifyLineSnapshots(archive,season);
-    verifyLineSnapshots(appendLineObservations(archive,rows),season);
-    await storeLineObservations(dataDir,season,rows);
-    files.push(archiveFile,join(dataDir,'nba-line-snapshots',season + '-totals.json'));
+    const onArchive = decisions && ((before,after) => decisions.nba.set(season,{before,after}));
+    await storeLineObservations(dataDir,season,rows,io,onArchive);
+    files.push(join(dataDir,'nba-line-snapshots',season + '.json'),join(dataDir,'nba-line-snapshots',season + '-totals.json'));
   }
   if (footballOdds) {
     const contents = json(footballOdds);
-    if (await read(oddsFile) !== contents) {
-      const temporary = oddsFile + '.' + process.pid + '.tmp';
-      await writeFile(temporary,contents);
-      await rename(temporary,oddsFile);
-    }
+    if (await io.readText(oddsFile) !== contents) await io.writeText(oddsFile,contents);
     files.push(oddsFile);
   }
   return files;
 }
 
-async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile) {
+async function priorTaiwan(dataDir,io,game) {
+  const season = footballSeason(game.start);
+  const history = await io.readJson(join(dataDir,'odds-history',game.league + '-' + season + '.json'));
+  return findOddsHistory(history?.games ?? [],game)?.taiwan;
+}
+
+async function nbaDecision(dataDir,io,{event,game,observations},archives) {
+  const season = footballSeason(game.start);
+  const {before,after} = archives.get(season);
+  const fixture = game.espnId + '/' + game.start;
+  const prior = before.games[fixture]?.markets;
+  const saved = after.games[fixture].markets;
+  const archived = await priorTaiwan(dataDir,io,game);
+  const scoreboard = Object.keys(prior ?? {}).some(key => key.startsWith('taiwan/taiwan-scoreboard/'));
+  const comparisons = observations.map(({market,observedAt}) => {
+    const officialKey = 'taiwan/taiwan-official/' + market;
+    const officialAt = prior?.[officialKey]?.at(-1)?.lastObservedAt;
+    const scoreboardAt = prior?.['taiwan/taiwan-scoreboard/' + market]?.at(-1)?.lastObservedAt;
+    const historyAt = archived?.capturedAt ?? (archived ? null : undefined);
+    const current = saved[officialKey].at(-1);
+    return {market, officialAt:officialAt ?? null, scoreboardAt:scoreboardAt ?? null, historyAt:historyAt ?? null,
+      freshness:{official:freshness(observedAt,officialAt),scoreboard:freshness(observedAt,scoreboardAt),
+        history:freshness(observedAt,historyAt)},
+      latestChanged:!isDeepStrictEqual(current,prior?.[officialKey]?.at(-1)),
+      archiveChanged:!isDeepStrictEqual(saved[officialKey],prior?.[officialKey])};
+  });
+  const officialChanged = comparisons.some(row => row.latestChanged);
+  return {
+    action:officialChanged ? (Object.keys(prior ?? {}).some(key => key.startsWith('taiwan/')) || archived ? 'updated' : 'added') : 'preserved',
+    observedAt:event.observedAt, scoreboardPreserved:scoreboard, historyPreserved:!!archived,
+    backfilled:comparisons.some(row => row.archiveChanged && !row.latestChanged),
+    comparisons, pageMarket:capturedNbaMarket(after,game,Math.min(Date.now(),Date.parse(game.start) - 1))
+  };
+}
+
+async function footballDecision(dataDir,io,game,decision) {
+  const archived = await priorTaiwan(dataDir,io,game);
+  const scoreboard = decision.previousSource === SCOREBOARD;
+  return {...decision,scoreboardPreserved:scoreboard && decision.action === 'preserved',
+    scoreboardReplaced:scoreboard && decision.action === 'updated',historyPreserved:!!archived,
+    historyAt:archived?.capturedAt ?? null,
+    historyFreshness:freshness(decision.observedAt,archived && (archived.capturedAt ?? null))};
+}
+
+function dateReport(byDate,date) {
+  return byDate[date] ??= {captured:0,rawStored:0,matched:0,added:0,updated:0,preserved:0,
+    scoreboardPreserved:0,scoreboardReplaced:0,historyPreserved:0};
+}
+
+function sportReport(sports,sport) {
+  return sports[sport] ??= {captured:0,rawStored:0,byDate:{},writtenTo:{},matched:[],unmatched:[],raw:[],rawOnlyCount:0};
+}
+
+function reportMatch(report,event,match) {
+  report.matched.push({idfoevent:event.idfoevent,listcode:event.listcode,date:event.date,...match});
+  const daily = dateReport(report.byDate,event.date);
+  daily.matched++;
+  countDecision(daily,match);
+}
+
+function countDecision(daily,decision) {
+  if (decision.action) daily[decision.action]++;
+  for (const key of ['scoreboardPreserved','scoreboardReplaced','historyPreserved']) {
+    if (decision[key]) daily[key]++;
+  }
+}
+
+async function matchRawPages({dataDir,dates,raw,sports,io,getSchedule,nflUpdates,nflHistory,now}) {
+  const [hockey,fixtures] = sports.HKY ? await Promise.all([
+    loadHockeyLottery(dataDir,dates,now,undefined,io),io.readJson(join(dataDir,'hockey.json'))
+  ]) : [];
+  const nhl = (fixtures?.games ?? []).filter(game =>
+    Number.isFinite(Date.parse(game.start)) && dates.includes(day(game.start))).flatMap(game => {
+    const market = hockeyLotteryMarket(hockey,{...game,teams:[game.away.key,game.home.key]},'nhl',hockeyTeamKey);
+    if (!market) return [];
+    const [id] = hockey.get(day(game.start) + '/' + market.code).keys();
+    return [{id, date:day(game.start), gameId:game.id, market}];
+  });
+  for (const event of raw) {
+    const {idfosporttype:sport,idfoevent,listcode,date} = event;
+    const report = sports[sport];
+    if (sport === 'HKY') {
+      const candidates = nhl.filter(row => row.date === date && row.id === idfoevent);
+      if (candidates.length !== 1) continue;
+      reportMatch(report,event,{league:'nhl',gameId:candidates[0].gameId,pageMarket:candidates[0].market});
+      report.rawOnlyCount--;
+    } else if (sport === 'UFB') {
+      if (event.tournamentname?.trim() !== '國家美式足球聯盟' || event.idfoeventtype !== 'MATCH' ||
+          !Number.isFinite(Date.parse(event.tsstart))) continue;
+      const season = footballSeason(event.tsstart);
+      const {before,after} = nflHistory.get(season) ?? {before:[],after:[]};
+      const isEvent = row => row.id === idfoevent && row.taiwan?.code === listcode?.trim() && day(row.start) === date;
+      const fromHistory = before.filter(isEvent);
+      const schedule = (await getSchedule(date,event.tsstart)).filter(game => game.league === 'nfl');
+      const current = after.filter(isEvent);
+      const local = schedule.flatMap(game => {
+        const market = nflTaiwanOdds(after,game);
+        return market && current.some(row => row.taiwan.code === market.code &&
+          row.away === game.away.name && row.home === game.home.name) ? [{game,market}] : [];
+      });
+      if (local.length > 1 || !local.length && fromHistory.length !== 1) continue;
+      const decision = nflUpdates.find(row => row.idfoevent === idfoevent && row.date === date);
+      const game = local[0]?.game;
+      const prior = fromHistory[0];
+      const pageMarket = local[0]?.market ?? nflTaiwanOdds(after,{
+        start:prior.start,away:{name:prior.away},home:{name:prior.home}
+      });
+      if (!pageMarket) continue;
+      reportMatch(report,event,{league:'nfl',...(game && {espnId:String(game.espnId)}),
+        matchedBy:game ? 'pageSchedule' : 'existingHistory',action:decision?.action ?? 'preserved',pageMarket});
+      report.rawOnlyCount--;
+    }
+  }
+}
+
+async function importBrowserCapture({date,capturedAt,games,via,incomplete,diagnostics,listDates},dataDir,oddsFile,io,now) {
   const raw = [], nbaRows = [], footballRows = new Map(), matched = [];
   const schedule = new Map(), sports = {};
+  async function getSchedule(date,start) {
+    if (!schedule.has(date)) schedule.set(date,await fixtures(dataDir,date,footballSeason(start)));
+    return schedule.get(date);
+  }
+  const dates = [...new Set([date,...listDates,...games.map(game => game.date)])].sort();
   const reportWrite = (report,file) => { report.writtenTo[file] = (report.writtenTo[file] ?? 0) + 1; };
   function keepRaw(event,report,reason) {
     raw.push(event);
     reportWrite(report,lotteryRawFile(dataDir,event.date));
-    if (reason) report.unmatched.push({idfoevent:event.idfoevent,listcode:event.listcode,reason});
+    if (reason) report.unmatched.push({idfoevent:event.idfoevent,listcode:event.listcode,date:event.date,reason});
     else report.rawOnlyCount++;
   }
   for (const event of games) {
     const sport = event.idfosporttype;
-    const report = sports[sport] ??= {captured:0,byDate:{},writtenTo:{},matched:[],unmatched:[],rawOnlyCount:0};
+    const report = sportReport(sports,sport);
     report.captured++;
-    report.byDate[event.date] = (report.byDate[event.date] ?? 0) + 1;
+    dateReport(report.byDate,event.date).captured++;
     const capturedAt = event.observedAt;
     const nba = sport === 'BKB' && event.tournamentname?.trim() === '美國職籃' && event.idfoeventtype === 'MATCH';
     const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event) ??
@@ -266,16 +387,14 @@ async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile
       keepRaw(event,report,'缺少可匯入的賽前主盤');
       continue;
     }
-    if (!schedule.has(event.date)) {
-      schedule.set(event.date,await fixtures(dataDir,event.date,footballSeason(event.tsstart)));
-    }
-    const {game,reason} = pairLotteryGame(row,schedule.get(event.date),league,capturedAt);
+    const {game,reason} = pairLotteryGame(row,await getSchedule(event.date,event.tsstart),league,capturedAt);
     if (!game) {
       keepRaw(event,report,reason);
       continue;
     }
     matched.push({event,report,nba,game,row,markets,observations});
   }
+  const unique = [];
   for (const entries of Map.groupBy(matched,({nba,game}) => (nba ? 'nba/' : 'football/') + game.espnId).values()) {
     if (entries.length > 1) {
       for (const {event,report} of entries) keepRaw(event,report,'多筆運彩賽事對應同一筆 ESPN 賽程');
@@ -283,7 +402,7 @@ async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile
     }
     const [{event,nba,game,row,report,observations,markets}] = entries;
     const id = String(game.espnId);
-    report.matched.push({idfoevent:event.idfoevent,listcode:event.listcode,espnId:id,league:game.league});
+    unique.push(entries[0]);
     if (nba) {
       nbaRows.push(...observations.map(quote => ({...quote,id,start:game.start,away:game.away.key,home:game.home.key})));
       const season = footballSeason(game.start);
@@ -294,20 +413,60 @@ async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile
       reportWrite(report,oddsFile);
     }
   }
-  const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows);
-  files.push(...await storeRawLotteryGames(dataDir,raw));
+  const decisions = {nba:new Map(),football:new Map()};
+  const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions);
+  for (const entry of unique) {
+    const {event,report,nba,game} = entry;
+    const id = String(game.espnId);
+    const decision = nba ? await nbaDecision(dataDir,io,entry,decisions.nba) :
+      await footballDecision(dataDir,io,game,decisions.football.get(id));
+    reportMatch(report,event,{espnId:id,league:game.league,...decision});
+  }
+  files.push(...await storeRawLotteryGames(dataDir,raw,io,(event,decision) => {
+    const report = sports[event.idfosporttype];
+    report.raw.push({idfoevent:event.idfoevent,listcode:event.listcode,date:event.date,
+      tournament:event.tournamentname?.trim(),tournamentId:event.idfotournament ?? null,...decision});
+    if (decision.action !== 'preserved' || decision.firstObservedAtChanged) {
+      report.rawStored++;
+      dateReport(report.byDate,event.date).rawStored++;
+    }
+  }));
   const nflDates = new Set(raw.filter(event => event.idfosporttype === 'UFB').map(event => event.date));
-  files.push(...await importNflRawOdds(dataDir,[...nflDates].map(date => lotteryRawFile(dataDir,date))));
+  const nflUpdates = [];
+  const historyPath = season => join(dataDir,'odds-history','nfl-' + season + '.json');
+  const nflHistory = new Map();
+  for (const season of new Set([...nflDates].map(date => footballSeason(date + 'T12:00:00+08:00')))) {
+    nflHistory.set(season,{before:(await io.readJson(historyPath(season)))?.games ?? []});
+  }
+  files.push(...await importNflRawOdds(dataDir,[...nflDates].map(date => lotteryRawFile(dataDir,date)),io,decision => {
+    const {game,...update} = decision;
+    nflUpdates.push({date:day(game.start),idfoevent:game.id,listcode:game.taiwan.code,start:game.start,
+      away:game.away,home:game.home,...update});
+  }));
+  for (const [season,history] of nflHistory) history.after = (await io.readJson(historyPath(season)))?.games ?? [];
+  if (sports.HKY || sports.UFB) await matchRawPages({dataDir,dates,raw,sports,io,getSchedule,nflUpdates,nflHistory,now});
+
+  const byDate = Object.fromEntries(dates.map(date => [date,Object.fromEntries(
+    [...new Set(['FBL','BKB','HKY','UFB',...Object.keys(sports)])].map(sport => [
+      sport,sports[sport]?.byDate[date] ?? dateReport({},date)
+    ]))]));
   for (const report of Object.values(sports)) {
     report.matchedCount = report.matched.length;
     report.unmatchedCount = report.unmatched.length;
   }
-  return {date,via,sports,files,incomplete};
+  const nfl = Object.fromEntries(dates.map(date => [date,{
+    added:nflUpdates.filter(row => row.date === date && row.action === 'added').length,
+    updated:nflUpdates.filter(row => row.date === date && row.action === 'updated').length,
+    preserved:nflUpdates.filter(row => row.date === date && row.action === 'preserved').length
+  }]));
+  return {date,capturedAt,via,sports,byDate,nfl,nflUpdates,files,incomplete,...(diagnostics && {diagnostics})};
 }
 
 export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fetcher=fetch,input,source='official',maxRequests,
-    maxAgeMinutes=30,commit=false}) {
+    maxAgeMinutes=30,commit=false,dryRun=false}) {
   const offline = input !== undefined;
+  if (dryRun && commit) throw new Error('--dry-run 與 --commit 互斥');
+  if (dryRun && !offline) throw new Error('--dry-run 需要 --input');
   if (offline && (!input || typeof input !== 'object' || Array.isArray(input))) throw new Error('匯入檔必須是 JSON 物件');
   if (offline && input.schema !== undefined && ![1,2,3].includes(input.schema)) throw new Error('匯入檔 schema 不支援');
   const browser = [2,3].includes(input?.schema);
@@ -329,13 +488,16 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
   if (!['official','scoreboard'].includes(source) || scoreboard && offline) throw new Error('請選擇 --source official、--source scoreboard 或 --input');
   if (maxRequests !== undefined && (!scoreboard || !/^\d+$/.test(maxRequests) || Number(maxRequests) < 1 || Number(maxRequests) > requestLimit))
     throw new Error('--max-requests 只適用於戰情室，必須介於 1 至 ' + requestLimit);
-  return withLock(lock,async () => {
+  const work = async () => {
+    const io = planLotteryFiles(dryRun);
     if (browser) {
-      const capture = readBrowserCapture(input,age,Date.now());
+      const now = Date.now();
+      const capture = readBrowserCapture(input,age,now);
       if (commit) prepareMain();
-      const result = await importBrowserCapture(capture,dataDir,oddsFile);
+      const result = await importBrowserCapture(capture,dataDir,oddsFile,io,now);
+      const changedFiles = await io.flush();
       if (commit) publishMain(result.files,capture.date);
-      return result;
+      return {...result,dryRun,changedFiles};
     }
     const blockedFile = lock + '.blocked';
     const blocked = offline ? [] : (await read(blockedFile) ?? '').split('\n').filter(line => line.trim());
@@ -346,7 +508,7 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
     const season = footballSeason(date + 'T12:00:00+08:00');
     const schedule = await fixtures(dataDir,date,season);
     const nbaRows = [], footballRows = new Map();
-    const counts = {}, unmatched = [];
+    const counts = {}, captured = {}, unmatched = [];
     let requests;
 
     function saveFootball(row,game,capturedAt,markets) {
@@ -388,6 +550,7 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
           throw error;
         }
         const {data,capturedAt} = parsed;
+        captured[sport] = data.data.filter(row => row?.idfoevent && row.idfoevent !== '_TOKEN_').length;
         if (sport === 'nba') {
           const rows = taiwanObservations(data.data,date,capturedAt);
           for (const row of rows) {
@@ -409,13 +572,32 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
       }
     }
 
-    if (Object.values(counts).every(count => count === 0)) throw new Error('指定台北日期沒有可保存的賽前盤口' +
+    if (!dryRun && Object.values(counts).every(count => count === 0)) throw new Error('指定台北日期沒有可保存的賽前盤口' +
       (scoreboard ? '（' + requests + ' 筆請求）' + (unmatched.length ? '；配對失敗：' + JSON.stringify(unmatched) : '') : ''));
-    const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows);
+    const decisions = dryRun ? {nba:new Map(),football:new Map()} : null;
+    const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions);
+    const changedFiles = await io.flush();
     if (commit) publishMain(files,date);
     const incomplete = offline && input.stopped ? String(input.stopped) : null;
-    return {date,games:counts,files,...(scoreboard ? {requests,unmatched} : {}),...(incomplete ? {incomplete} : {})};
-  });
+    const report = {date,games:counts,files,...(scoreboard ? {requests,unmatched} : {}),...(incomplete ? {incomplete} : {})};
+    if (!dryRun) return report;
+    const byDate = {[date]:{}};
+    for (const sport of sports) {
+      const daily = byDate[date][sportCode[sport]] = dateReport({},date);
+      daily.captured = captured[sport] ?? 0;
+      daily.matched = counts[sport] ?? 0;
+      const rows = sport === 'nba' ? [...Map.groupBy(nbaRows,row => row.id).values()] : [...footballRows.values()];
+      for (const row of rows) {
+        const decision = sport === 'nba' ? await nbaDecision(dataDir,io,{
+          event:row[0],game:schedule.find(game => String(game.espnId) === row[0].id),observations:row
+        },decisions.nba) : await footballDecision(dataDir,io,
+          schedule.find(game => String(game.espnId) === String(row.eventId)),decisions.football.get(String(row.eventId)));
+        countDecision(daily,decision);
+      }
+    }
+    return {...report,dryRun,byDate,changedFiles};
+  };
+  return dryRun ? work() : withLock(lock,work);
 }
 
 function git(args) {
@@ -439,20 +621,68 @@ function publishMain(files,date) {
   git(['push','origin','HEAD:main']);
 }
 
+function printDryRun(result) {
+  console.log('離線試跑　擷取時間 ' + (result.capturedAt ?? '見各來源資料') + '　實際寫入 0 個檔案');
+  console.log('日期          球種  擷取  寫 raw  配對  新增  更新  保留');
+  for (const [date,sports] of Object.entries(result.byDate)) {
+    for (const [sport,row] of Object.entries(sports)) console.log([
+      date,sport.padEnd(4),...['captured','rawStored','matched','added','updated','preserved']
+        .map(key => String(row[key]).padStart(4))
+    ].join('  '));
+    for (const sport of ['FBL','BKB']) {
+      const row = sports[sport];
+      if (row?.matched) console.log(`  ${sport} 戰情室快照覆蓋 ${row.scoreboardReplaced}、保留 ${row.scoreboardPreserved}，odds-history 保留 ${row.historyPreserved}`);
+    }
+    if (result.nfl?.[date]) {
+      const {added,updated,preserved} = result.nfl[date];
+      console.log(`  NFL 歷史　新增 ${added}、更新 ${updated}、保留 ${preserved}`);
+    }
+  }
+  console.log('raw 比各場 observedAt／lastObservedAt。NFL 比 raw lastObservedAt／歷史 capturedAt。');
+  console.log('足球比匯入與現有官方或戰情室快照 capturedAt。NBA 按玩法與來源比 lastObservedAt，舊資料可補歷史。');
+  if (result.diagnostics) {
+    const {notification,blockedCalls,missingContent} = result.diagnostics;
+    if (notification) console.log(`通知連線 ${notification.connections}（手動接上 ${notification.existing}），推送 ${notification.messages}`);
+    const content = row => row.contentIds.map(({type,id}) => type + ' ' + id).join('、') || '未記錄代號';
+    for (const row of blockedCalls) console.log(`  #${row.callId} ${row.kind} HTTP ${row.http}（${content(row)}）`);
+    for (const row of missingContent) console.log(`  #${row.callId} HTTP ${row.http} CONTENT_NOT_FOUND（${content(row)}）`);
+  }
+  for (const [sport,report] of Object.entries(result.sports ?? {})) {
+    for (const [date,rows] of Map.groupBy(report.raw,row => row.date)) {
+      const counts = [...Map.groupBy(rows,row => row.freshness)].map(([key,items]) => key + ' ' + items.length);
+      console.log(`  ${sport} ${date} raw ${counts.join('、')}`);
+    }
+    for (const row of report.matched.filter(row => row.action && sport !== 'UFB')) {
+      const comparisons = row.comparisons?.map(item => item.market + ' ' + Object.entries(item.freshness)
+        .map(([source,value]) => source + '=' + value).join(' ')).join('、');
+      console.log(`  ${sport} ${row.date} ${row.listcode} ${row.action} ${comparisons ?? row.freshness}`);
+    }
+    for (const row of report.unmatched) console.log(`  ${sport} ${row.date} ${row.listcode} ${row.reason}`);
+  }
+  for (const row of result.nflUpdates ?? []) {
+    console.log(`  NFL ${row.date} ${row.listcode} ${row.action}（${row.freshness}）主盤 ${row.closeChanges?.join('、') || '無變動'}，其他玩法 ${row.secondaryChanges?.join('、') || '無變動'}`);
+  }
+  console.log('預計變更檔案 ' + result.changedFiles.length);
+  for (const file of result.changedFiles) console.log('  ' + file);
+}
+
 async function main(args) {
   const {values} = parseArgs({args,options:{
     date:{type:'string'},sports:{type:'string'},input:{type:'string'},commit:{type:'boolean'},
-    source:{type:'string'},'max-requests':{type:'string'},'max-age-minutes':{type:'string'}
+    source:{type:'string'},'max-requests':{type:'string'},'max-age-minutes':{type:'string'},
+    'dry-run':{type:'boolean'},json:{type:'boolean'}
   }});
+  if (values['dry-run'] && values.commit) throw new Error('--dry-run 與 --commit 互斥');
   const result = await captureLotteryLines({
     date:values.date,sports:values.sports?.split(','),dataDir:join(repo,'preview/phase1/data'),
     oddsFile:join(repo,'football/official-odds-snapshots.json'),
-    lock:join(git(['rev-parse','--path-format=absolute','--git-common-dir']),'lottery-lines.lock'),
+    lock:values['dry-run'] ? undefined : join(git(['rev-parse','--path-format=absolute','--git-common-dir']),'lottery-lines.lock'),
     input:values.input === undefined ? undefined : JSON.parse(await readFile(resolve(values.input),'utf8')),
-    source:values.source,maxRequests:values['max-requests'],maxAgeMinutes:values['max-age-minutes'],commit:values.commit
+    source:values.source,maxRequests:values['max-requests'],maxAgeMinutes:values['max-age-minutes'],commit:values.commit,dryRun:values['dry-run']
   });
   if (result.incomplete) console.warn('不完整：' + result.incomplete);
-  console.log(JSON.stringify(result));
+  if (result.dryRun && !values.json) printDryRun(result);
+  else console.log(JSON.stringify(result,null,values.json ? 2 : undefined));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

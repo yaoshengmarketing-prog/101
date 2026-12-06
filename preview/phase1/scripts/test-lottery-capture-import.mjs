@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -286,8 +287,9 @@ test('舊 v4 優惠券可從攤平、原始本文或巢狀清單補分類，按�
     { ...capture, calls: blocked, unclassified: [], days: [{ ...flat, date: '2026-12-07', sport: 'HKY', payload: coupon }] }]) {
     const result = await run(input);
     assert.equal(result.incomplete, null);
-    assert.deepEqual(result.sports.HKY.byDate, { '2026-12-06': 1, '2026-12-07': 1 });
-    assert.deepEqual(result.sports.FBL.byDate, { '2026-12-07': 1 });
+    assert.equal(result.sports.HKY.byDate['2026-12-06'].captured,1);
+    assert.equal(result.sports.HKY.byDate['2026-12-07'].captured,1);
+    assert.equal(result.sports.FBL.byDate['2026-12-07'].captured,1);
   }
   const normalized = readBrowserCapture(capture, 30, sampleNow);
   assert.deepEqual(normalized.games.map(({ idfoevent, date, source, callId, marketGroup }) =>
@@ -326,7 +328,7 @@ test('重複賽事以觀測時間去重，同時優先已分類清單，匯入�
   assert.deepEqual(read(capture), [['701.3', 'websocket', 1, ['999.1']]]);
   assert.deepEqual(read({ ...capture, unclassified: [{ ...flat, observedAt: newer }] }),
     [['701.3', 'get', undefined, ['800.3']]]);
-  assert.deepEqual((await importer(t, options)(capture)).sports.FBL.byDate, { '2026-12-07': 1 });
+  assert.equal((await importer(t, options)(capture)).sports.FBL.byDate['2026-12-07'].captured,1);
 });
 
 test('旁聽的單場可以獨立匯入，較舊詳情與開賽後報價不會覆寫賽前配對', async t => {
@@ -374,7 +376,7 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   await mkdir(dirname(join(cwd,script)), { recursive:true });
   await mkdir(join(cwd,'football/scripts'), { recursive:true });
   await copyFile(new URL('./fetch-lottery-lines.mjs',import.meta.url),join(cwd,script));
-  for (const leaf of ['football-pregame','nba-line-snapshots','lottery-capture-import','nfl-odds','odds','snapshot-nba-taiwan','sports']) {
+  for (const leaf of ['football-pregame','nba-line-snapshots','lottery-capture-import','nfl-odds','odds','snapshot-nba-taiwan','sports','lottery-file-store','hockey-lottery','hockey']) {
     await symlink(fileURLToPath(new URL('./' + leaf + '.mjs',import.meta.url)),join(cwd,dirname(script),leaf + '.mjs'));
   }
   await symlink(fileURLToPath(new URL('../../../football/scripts/official-odds.mjs',import.meta.url)),
@@ -411,4 +413,87 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   const second = run();
   assert.equal(second.status,0,second.stderr);
   assert.equal(git(remote,'rev-parse','main'),head);
+});
+
+test('足球完整重送可從推送本文或成功的訂閱回應補回，略過導航及差量', async t => {
+  const {refresh,navigation} = await parse(new URL('./fixtures/capture.football-refresh.sample.json',import.meta.url));
+  const observedAt = new Date(Date.parse(capturedAt) + 1_000).toISOString();
+  const input = {schema:3,capturedAt,taipeiToday:sample.taipeiToday,via:'hook',stopped:null,days:[],details:{},
+    unclassified:[],calls:[{id:1,kind:'get',status:200,body:JSON.stringify(navigation)}],
+    pushes:[{id:1,observedAt,transport:'websocket',body:JSON.stringify(refresh)}]};
+  const options = await setup(t);
+  const run = importer(t,options);
+  for (const capture of [input,{...input,pushes:[],calls:[...input.calls,
+    {id:2,kind:'subscribe',status:200,respondedAt:observedAt,body:JSON.stringify(refresh.data[0])}]}]) {
+    const result = await run(capture,{dryRun:true});
+    assert.equal(result.byDate['2026-12-07'].FBL.captured,1);
+    assert.equal(result.byDate['2026-12-07'].FBL.rawStored,1);
+    assert.equal(result.sports.FBL.raw[0].idfoevent,'91001.1');
+    assert.match(result.incomplete,/_TOKEN_/);
+  }
+  const invalid = {...input,pushes:[],calls:[...input.calls,
+    {id:2,kind:'subscribe',status:403,respondedAt:observedAt,body:JSON.stringify(refresh.data[0]),
+      request:{contentIds:[{type:'eventListBySportTypeDay',id:'FBL/20261209/0/20/D'}]}},
+    {id:3,kind:'get',status:200,body:JSON.stringify({errorType:'CONTENT_NOT_FOUND',
+      data:['sportTypeByDate','202612100000/202612102359','ContentServiceImpl.get()']})}]};
+  const missing = await run(invalid,{dryRun:true});
+  assert.equal(missing.byDate['2026-12-09'].FBL.captured,0);
+  assert.equal(missing.diagnostics.blockedCalls[0].callId,2);
+  assert.deepEqual(missing.diagnostics.missingContent[0].contentIds,
+    [{type:'sportTypeByDate',id:'202612100000/202612102359'}]);
+});
+
+async function dataHash(root) {
+  const hash = createHash('sha256');
+  const files = (await readdir(root,{recursive:true,withFileTypes:true}))
+    .filter(item => item.isFile()).map(item => join(item.parentPath,item.name)).sort();
+  for (const file of files) hash.update(file.slice(root.length)).update(await readFile(file));
+  return hash.digest('hex');
+}
+
+test('試跑走完整寫入規劃，磁碟與鎖未變，可分辨足球保留、NHL 配對及 NFL 更新', async t => {
+  const options = await setup(t);
+  const nfl = detail.data;
+  const start = new Date(nfl.tsstart).toISOString();
+  const id = '3512611.1';
+  const hky = nhlDetail.details[id].payload.data;
+  const date = '2026-12-07';
+  const seeded = structuredClone(schedule);
+  seeded.leagues.push({id:'nfl',games:[fixture('300', start,
+    {name:nfl.participantname_away.trim()}, {name:nfl.participantname_home.trim()})]});
+  await writeFile(join(options.dataDir,'today.json'),JSON.stringify(seeded));
+  await writeFile(join(options.dataDir,'hockey.json'),JSON.stringify({games:[
+    {id:'nhl-test',start:hky.tsstart,status:'scheduled',away:{key:'SJS'},home:{key:'PIT'}}
+  ]}));
+  const realRun = importer(t,options);
+  const input = structuredClone(sample);
+  input.details[id] = nhlDetail.details[id].payload;
+  await realRun(input);
+
+  const stamp = new Date(Date.parse(capturedAt) + 60_000).toISOString();
+  input.capturedAt = stamp;
+  const football = await parse(options.oddsFile);
+  const source = 'https://www.esportslottery.com.tw';
+  football['200'] = {...football['200'],capturedAt:new Date(Date.parse(stamp) + 1_000).toISOString(),source,
+    sourcePage:source + '/events/football/2026-12-07/test-1015'};
+  await writeFile(options.oddsFile,JSON.stringify(football));
+  const beforeData = await dataHash(options.root);
+  const plan = await realRun(input,{dryRun:true});
+  assert.equal(await dataHash(options.root),beforeData);
+  assert.equal(plan.byDate[date].HKY.matched,1);
+  assert.equal(plan.sports.HKY.matched[0].pageMarket.markets.total.line,6.5);
+  assert.equal(plan.byDate[date].UFB.matched,1);
+  assert.equal(plan.nfl[date].updated,1);
+  assert.equal(plan.nflUpdates.find(row => row.listcode === '806').freshness,'newer');
+  assert.equal(plan.byDate[date].FBL.preserved,1);
+  assert.equal(plan.byDate[date].FBL.scoreboardPreserved,1);
+  assert.equal(plan.byDate[date].BKB.matched,1);
+  assert.ok(plan.changedFiles.some(file => file.endsWith('/odds-history/nfl-2026.json')));
+  assert.ok(plan.changedFiles.some(file => file.endsWith('/nba-line-snapshots/2026.json')));
+  await assert.rejects(realRun(input,{dryRun:true,commit:true}),/互斥/);
+  await assert.rejects(realRun(undefined,{dryRun:true}),/需要 --input/);
+  assert.equal(await dataHash(options.root),beforeData);
+  const saved = await realRun(input);
+  assert.deepEqual(saved.changedFiles,plan.changedFiles);
+  assert.deepEqual(saved.byDate,plan.byDate);
 });
