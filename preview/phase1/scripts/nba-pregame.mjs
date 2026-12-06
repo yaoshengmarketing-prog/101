@@ -23,8 +23,9 @@ export function nbaScheduleIndex(lists) {
     const prior = games.get(key);
     if (prior && started.has(prior.status) && game.status === 'scheduled') continue;
     const previousKey = byId.get(game.id);
-    if (previousKey && previousKey !== key) {
-      if (!hasPendingTeam(games.get(previousKey)) && hasPendingTeam(game)) continue;
+    const previous = games.get(previousKey);
+    if (previous?.id === game.id && previousKey !== key) {
+      if (!hasPendingTeam(previous) && hasPendingTeam(game)) continue;
       games.delete(previousKey);
     }
     games.set(key,game);
