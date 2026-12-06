@@ -404,7 +404,7 @@
     const record = i => options.records?.[i] ? `<small class="gd-rec">${options.records[i]}</small>` : '';
     const side = i => `<div class="gd-side gd-${sides[i]}">
       ${options.records ? `<span class="gd-ha">${i ? '主' : '客'}</span>` : ''}
-      <div class="gd-name">${names[i]}</div>${record(i)}
+      <div class="gd-name">${names[i]}</div>${record(i)}${options.badges?.[i] ?? ''}
       ${scheduled ? '' : `<div class="gd-score" data-score-side="${sides[i]}" aria-label="${i ? '主隊' : '客隊'} ${score(i)} 分">${score(i)}</div>`}
       </div>`;
     const lead = leader(model, names);
