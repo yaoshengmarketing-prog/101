@@ -489,6 +489,33 @@
       "start": "2026-12-06T15:15Z",
       "away": "real madrid",
       "home": "athletic bilbao",
+      "taiwan": {
+        "code": "1205",
+        "open": {
+          "spread": 1,
+          "total": 3.5,
+          "moneyline": {
+            "home": 4.25,
+            "away": 1.45
+          }
+        },
+        "close": {
+          "spread": 1,
+          "total": 3.5,
+          "moneyline": {
+            "home": 4.55,
+            "away": 1.35
+          },
+          "spreadPrice": {
+            "home": 2.4,
+            "away": 1.95
+          },
+          "totalPrice": {
+            "over": 1.88,
+            "under": 1.56
+          }
+        }
+      },
       "international": {
         "open": {
           "moneyline": {
@@ -552,6 +579,8 @@
           "total": 1.5
         },
         "close": {
+          "spread": -1,
+          "total": 1.5,
           "moneyline": {
             "home": 2.45,
             "away": 2.55
@@ -560,12 +589,10 @@
             "home": 5.45,
             "away": 1.35
           },
-          "spread": -1,
           "totalPrice": {
             "over": 1.46,
             "under": 2.05
-          },
-          "total": 1.5
+          }
         }
       },
       "international": {

@@ -777,6 +777,24 @@ dialog::backdrop{background:#0008}
   .nba-game-page .nba-market-pace .nba-data-table tr:not(:first-child) td{white-space:nowrap;font-variant-numeric:tabular-nums}
 }
 
+/* 歐戰單場與聯賽階段。 */
+.eu-panels,.eu-grid{display:grid;gap:.65rem;min-width:0}
+.eu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.eu-box,.eu-team{min-width:0;overflow-wrap:anywhere;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:.65rem;padding:.75rem}
+.eu-box h2,.eu-team h3,.eu-team h4,.eu-box p,.eu-round{margin:0 0 .4rem}
+.eu-box h2{font-size:1.08rem}
+.eu-team h3,.eu-team h4{font-size:1rem}
+.eu-team dl{display:grid;gap:.15rem;margin:.5rem 0}
+.eu-team dl div{display:flex;justify-content:space-between;gap:.45rem}
+.eu-team dd{margin:0;font-variant-numeric:tabular-nums}
+.eu-team ul{margin:.3rem 0 0;padding-inline-start:1.15rem}
+.eu-box summary{cursor:pointer;margin:.45rem 0}
+.eu-round{font-weight:bold;border-inline-start:4px solid #16846b;padding:.3rem .6rem}
+.eu-panels time{font-size:.88rem}
+.stand-europe>.eu-box{margin-block:.7rem}
+.eu-game{max-width:65rem}
+@media(max-width:650px){.eu-grid{grid-template-columns:minmax(0,1fr)}}
+
 .hockey-stamp,.hockey-regulation{display:block;color:var(--muted);font-size:13px}
 .hockey-card-market{color:var(--muted);font-size:12px;line-height:1.4}
 .hockey-card-market b{color:var(--ink);white-space:nowrap}

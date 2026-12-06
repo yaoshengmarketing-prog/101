@@ -445,6 +445,33 @@
       "start": "2026-12-06T14:30Z",
       "away": "borussia dortmund",
       "home": "schalke 04",
+      "taiwan": {
+        "code": "1202",
+        "open": {
+          "spread": 1,
+          "total": 2.5,
+          "moneyline": {
+            "home": 4.05,
+            "away": 1.5
+          }
+        },
+        "close": {
+          "spread": 1,
+          "total": 2.5,
+          "moneyline": {
+            "home": 3.9,
+            "away": 1.55
+          },
+          "spreadPrice": {
+            "home": 2,
+            "away": 2.45
+          },
+          "totalPrice": {
+            "over": 1.53,
+            "under": 1.93
+          }
+        }
+      },
       "international": {
         "open": {
           "moneyline": {
@@ -508,6 +535,8 @@
           "total": 3.5
         },
         "close": {
+          "spread": 1,
+          "total": 3.5,
           "moneyline": {
             "home": 2.9,
             "away": 1.75
@@ -516,12 +545,10 @@
             "home": 1.7,
             "away": 2.8
           },
-          "spread": 1,
           "totalPrice": {
             "over": 1.72,
             "under": 1.72
-          },
-          "total": 3.5
+          }
         }
       },
       "international": {
