@@ -128,7 +128,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -310,8 +311,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.lineup.401878748",
@@ -713,7 +713,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 991,
+      "count": 1071,
       "attempts": [
         {
           "httpStatus": 200
@@ -727,7 +727,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 342,
+      "count": 370,
       "attempts": [
         {
           "httpStatus": 200
@@ -738,6 +738,20 @@
       "item": "esp.1.periodScores.401882777",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882777",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882781",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1605,20 +1619,6 @@
       ]
     },
     {
-      "item": "ita.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -1819,24 +1819,10 @@
       "item": "ita.1.lineup.401875029",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875029",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.lineup.401875029",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/atalanta-vs-lazio/2epyoh",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1850,7 +1836,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1086,
+      "count": 1088,
       "attempts": [
         {
           "httpStatus": 200
@@ -1864,7 +1850,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 382,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -2352,7 +2338,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 396,
+      "count": 336,
       "attempts": [
         {
           "httpStatus": 200
@@ -2366,7 +2352,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 172,
+      "count": 174,
       "attempts": [
         {
           "httpStatus": 200
