@@ -22,7 +22,7 @@ import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNba
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
 import { loadOddsSnapshots, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
-import { observedMarkets, officialNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
+import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -413,7 +413,11 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const oddsFor = game => {
     const prior = priorOdds(game);
     const collected = oddsById.get(game.id);
-    const captured = nba ? officialNbaMarket(oddsData.nbaOfficial.get(footballSeason(game.start)),game,asOf) :
+    const nbaArchive = nba && oddsData.nbaOfficial.get(footballSeason(game.start));
+    const scoreboard = nba && capturedNbaMarket(nbaArchive,game,asOf,'taiwan-scoreboard');
+    const {code,open} = prior.taiwan ?? {};
+    const captured = nba ? capturedNbaMarket(nbaArchive,game,asOf) ??
+      (scoreboard && {...(code ? {code} : {}),...scoreboard,...(open ? {open} : {})}) :
       previewFootballOdds(game,oddsData.footballOfficial,asOf);
     const incoming = captured && !collected?.taiwan ? {...collected,taiwan:captured} : collected;
     // 第一次看到剛完賽的場次，才可用封存的運彩盤初始化。

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 export const LOTTERY = 'https://www-talo-ssb-pr.sportslottery.com.tw/daily-coupons';
+export const SCOREBOARD = 'https://www.esportslottery.com.tw';
 
 export const footballOddsFile = fileURLToPath(new URL('../official-odds-snapshots.json', import.meta.url));
 
@@ -26,17 +27,19 @@ export function oddsForTarget(target, snapshots) {
   const sameTeams = String(snapshot.matchedHomeId) === target.home.id && String(snapshot.matchedAwayId) === target.away.id;
   const sameKickoff = Math.abs(Date.parse(snapshot.kickoffUTC) - Date.parse(target.kickoffUTC)) <= 3 * 3600000;
   const sourcePage = snapshot.sourcePage || LOTTERY;
-  const officialPage = /^https:\/\/www-talo-ssb-pr\.sportslottery\.com\.tw\//.test(sourcePage);
+  const validSource = snapshot.source === LOTTERY && /^https:\/\/www-talo-ssb-pr\.sportslottery\.com\.tw\//.test(sourcePage)
+    || snapshot.source === SCOREBOARD && /^https:\/\/www\.esportslottery\.com\.tw\/events\/football\/\d{4}-\d{2}-\d{2}\/[\w-]+-\d+$/.test(sourcePage)
+      && sourcePage.endsWith('-' + snapshot.lotteryEventId);
   const marketsValid = Array.isArray(snapshot.markets) && snapshot.markets.length > 0
     && snapshot.markets.every(m => typeof m.play === 'string' && m.play.length > 0
       && Array.isArray(m.odds) && m.odds.length > 0
       && m.odds.every(o => typeof o.choice === 'string' && o.choice.length > 0 && Number(o.price) > 1));
   const valid = String(snapshot.eventId) === target.id && sameTeams && sameKickoff
     && /^\d+$/.test(String(snapshot.lotteryEventId || '')) && Number.isFinite(Date.parse(snapshot.capturedAt))
-    && snapshot.source === LOTTERY && officialPage && marketsValid;
+    && validSource && marketsValid;
   if (!valid) return { ...empty, status: 'match_failed', reason: '快照的賽事 ID、主客隊、開球時間或必要欄位與本場不符；未顯示賠率。' };
   return { status: 'snapshot', lotteryEventId: String(snapshot.lotteryEventId),
-    capturedAt: snapshot.capturedAt, source: LOTTERY, sourcePage,
+    capturedAt: snapshot.capturedAt, source: snapshot.source, sourcePage,
     officialTeams: snapshot.officialTeams || null, markets: snapshot.markets,
     matchedHomeId: target.home.id, matchedAwayId: target.away.id, eventId: target.id };
 }

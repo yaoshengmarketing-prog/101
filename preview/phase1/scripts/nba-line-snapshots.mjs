@@ -139,7 +139,7 @@ async function save(path,value,previous) {
   await rename(temporary,path);
 }
 
-export function officialNbaMarket(archive,game,asOf) {
+export function capturedNbaMarket(archive,game,asOf,channel='taiwan-official') {
   if (!archive || !game.espnId || !Number.isFinite(Date.parse(game.start))) return undefined;
   const start = new Date(game.start).toISOString();
   const saved = archive.games[game.espnId + '/' + start];
@@ -147,7 +147,7 @@ export function officialNbaMarket(archive,game,asOf) {
   const market = {};
   const suspended = [];
   for (const key of Object.keys(selections)) {
-    const row = saved.markets['taiwan/taiwan-official/' + key]?.findLast(row => Date.parse(row.firstObservedAt) <= asOf);
+    const row = saved.markets['taiwan/' + channel + '/' + key]?.findLast(row => Date.parse(row.firstObservedAt) <= asOf);
     if (!row) continue;
     if (row.status === 'suspended') {
       suspended.push(key);

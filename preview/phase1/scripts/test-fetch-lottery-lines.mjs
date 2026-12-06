@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { loadOddsSnapshots, oddsForTarget } from '../../../football/scripts/official-odds.mjs';
+import { loadOddsSnapshots, oddsForTarget, SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 import { build } from './build-phase1.mjs';
 import { captureLotteryLines } from './fetch-lottery-lines.mjs';
-import { parseOfficialFootball } from './odds.mjs';
+import { parseOfficialFootball, parseTaiwanList } from './odds.mjs';
 
 const date = '2025-12-03';
 const capturedAt = '2025-12-02T13:00:00.000Z';
@@ -146,4 +146,108 @@ test('官方足球清單只收所需的九個聯賽，排除名稱相近的青�
   assert.deepEqual(parseOfficialFootball({data}).map(r => r.league),[
     'eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa','jpn.1','aus.1'
   ]);
+});
+
+const boxDate = '2026-12-07';
+const boxFixture = name => readFile(new URL(`fixtures/esl-box-${name}.html`,import.meta.url),'utf8');
+const basketballPath = '/events?sport=basketball';
+const basketballNext = basketballPath + '&pastOffset=0&offset=20';
+
+test('戰情室分頁真實片段經限速抓到 NBA 和足球快照，並進入建置',async t => {
+  const options = await setup(t);
+  t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-06T13:00:00Z')});
+  const basketball = game('401937096','2026-12-06T20:30:00.000Z',{key:'PHX'},{key:'HOU'});
+  basketball.odds = {taiwan:{code:'330',spread:-8.5,open:{spread:-8.5}}};
+  const football = game('401879209','2026-12-06T16:30:00.000Z',{id:'359',key:'arsenal'},{id:'367',key:'tottenham hotspur'});
+  const nbaPath = '/events/basketball/2026-12-07/jbot-nba-2026-12-07-330';
+  const footballPath = '/events/football/2026-12-07/jbot-ftb-2026-12-07-1015';
+  const entries = new Map([
+    [basketballPath,'nba-list-1'],[basketballNext,'nba-list-2'],['/events?sport=football','football-list'],
+    [nbaPath,'nba-event'],[footballPath,'football-event']
+  ]);
+  await writeFile(join(options.dataDir,'today.json'),JSON.stringify({
+    date:boxDate,tomorrow:'2026-12-08',leagues:[{id:'nba',games:[basketball]},{id:'eng.1',games:[football]}],lottery:[]
+  }));
+  await writeFile(options.lock + '.blocked','既有官方來源 HTTP 403\n');
+  const calls = [];
+  const capture = await captureLotteryLines({...options,date:boxDate,source:'scoreboard',maxRequests:5,
+    fetcher:async (url,options) => {
+      const address = new URL(url), path = address.pathname + address.search;
+      assert.equal(address.origin,SCOREBOARD);
+      assert.equal(options.method,'GET');
+      assert.equal(options.credentials,'omit');
+      assert.equal(options.redirect,'manual');
+      assert.deepEqual(new Headers(options.headers),new Headers({Accept:'text/html'}));
+      const previous = calls.at(-1);
+      const now = performance.now();
+      if (previous) assert.ok(now - previous.endedAt >= 5000);
+      assert.ok(entries.has(path),path);
+      const html = await boxFixture(entries.get(path));
+      calls.push({path,endedAt:performance.now()});
+      return new Response(html);
+    }
+  });
+  assert.deepEqual(calls.map(row => row.path),[...entries.keys()]);
+  assert.deepEqual(capture.games,{nba:1,football:1});
+  assert.deepEqual(capture.unmatched,[]);
+  assert.equal(capture.requests,5);
+  const firstPage = parseTaiwanList(await boxFixture('nba-list-1'),{allLeagues:true});
+  assert.equal(firstPage.games[0].home,'米蘭奧林匹亞');
+
+  const totals = JSON.parse(await readFile(join(options.dataDir,'nba-line-snapshots/2026-totals.json'),'utf8'));
+  assert.equal(totals.games[basketball.espnId + '/' + basketball.start].taiwan,221.5);
+  const snapshots = await loadOddsSnapshots(options.oddsFile);
+  const {source,sourcePage,markets} = oddsForTarget({...football,id:football.espnId,kickoffUTC:football.start},snapshots);
+  assert.equal(source,SCOREBOARD);
+  assert.equal(sourcePage,SCOREBOARD + footballPath);
+  assert.deepEqual(markets.map(row => [row.play,row.threshold]),[['不讓分',null],['讓分',1],['大小',2.5]]);
+
+  const fetcher = async url => {
+    const address = new URL(url);
+    if (address.hostname !== 'site.api.espn.com' || !address.pathname.endsWith('/scoreboard')) return new Response(null,{status:503});
+    const fixture = {nba:basketball,'eng.1':football}[address.pathname.split('/').at(-2)];
+    return Response.json({events:fixture && address.searchParams.get('dates') === '20261206' ? [{
+      id:fixture.espnId,date:fixture.start,competitions:[{status:{type:{state:'pre'}},competitors:['away','home'].map(homeAway => ({
+        homeAway,team:{id:fixture[homeAway].id ?? fixture[homeAway].key,abbreviation:fixture[homeAway].key}
+      }))}]
+    }] : []});
+  };
+  const {today} = await build({dataDir:options.dataDir,footballOddsFile:options.oddsFile,
+    now:new Date('2026-12-06T16:05:00.000Z'),interval:0,fetcher});
+  const odds = id => today.leagues.find(league => league.id === id).games[0].odds.taiwan;
+  assert.deepEqual([odds('nba').moneyline.home,odds('nba').spread,odds('nba').total],[1.16,-9.5,221.5]);
+  assert.deepEqual(odds('nba').open,{spread:-8.5});
+  assert.deepEqual([odds('eng.1').moneyline.home,odds('eng.1').spread,odds('eng.1').total],[3.3,1,2.5]);
+});
+
+test('戰情室達到請求上限即停止，未跟隨分頁，也不寫快照',async t => {
+  const options = await setup(t);
+  let requests = 0;
+  const run = maxRequests => captureLotteryLines({...options,date:boxDate,sports:['nba'],source:'scoreboard',maxRequests,
+    fetcher:async () => { requests++; return new Response(await boxFixture('nba-list-1')); }});
+  await assert.rejects(run(81),/介於 1 至 80/);
+  assert.equal(requests,0);
+  await assert.rejects(run(1),/已達 1 筆請求上限/);
+  assert.equal(requests,1);
+  assert.equal(await readFile(options.oddsFile,'utf8'),'{}\n');
+  await assert.rejects(readFile(options.lock + '.blocked'),{code:'ENOENT'});
+});
+
+test('戰情室 403、429 或驗證頁即留下分來源標記並停止',async t => {
+  for (const status of [403,429,200]) {
+    const options = await setup(t);
+    let requests = 0;
+    const run = () => captureLotteryLines({...options,date:boxDate,source:'scoreboard',fetcher:async () => {
+      requests++;
+      return new Response('<title>Just a moment...</title>',{status});
+    }});
+    await writeFile(options.lock + '.blocked','既有官方來源 HTTP 403\n');
+    await assert.rejects(run(),/已擋下/);
+    assert.equal(requests,1);
+    assert.match(await readFile(options.lock + '.blocked','utf8'),/^既有官方來源 HTTP 403\nscoreboard:.*已擋下/);
+    await writeFile(options.lock + '.finished',String(Date.now() - 5000));
+    await assert.rejects(run(),/已暫停連線/);
+    assert.equal(requests,1);
+    assert.equal(await readFile(options.oddsFile,'utf8'),'{}\n');
+  }
 });

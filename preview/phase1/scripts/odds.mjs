@@ -2,9 +2,9 @@ import catalog from '../data/team-names.json' with { type:'json' };
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
 import { PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
+import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 
 const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
-const esl = 'https://www.esportslottery.com.tw';
 const leagueIds = { nba:487, 'eng.1':1980, 'esp.1':2196, 'ita.1':2436, 'ger.1':1842, 'fra.1':2036,
   'uefa.champions':2627, 'uefa.europa':2630, 'jpn.1':2157, 'aus.1':1766 };
 const leagueNames = {
@@ -128,18 +128,26 @@ export async function collectNflInternational(games, request, missing) {
 
 export const nflInternationalHistory = season => 'nfl-pinnacle-' + season + '.json';
 
-export function parseTaiwanList(html) {
+export function parseTaiwanList(html, {allLeagues = false} = {}) {
   if (!html.includes('data-event-details') && !html.includes('接下來的賽事')) throw new Error('找不到賽事清單');
+  // 串流頁面有時將同一張卡的主隊或詳情連結放在後面的片段。
+  const links = new Map([...html.matchAll(/<div hidden id="S:([\da-f]+)">(<a\b[^>]*>[\s\S]*?<\/a>)<\/div><script>[^<]*?\$RS\("S:\1","P:([\da-f]+)"\)/g)]
+    .map(([, ,link,id]) => [id,link]));
+  html = html.replace(/<template id="P:([\da-f]+)"><\/template>/g,(placeholder,id) => links.get(id) ?? placeholder);
   const games = [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].flatMap(([,card]) => {
-    const path = card.match(/data-event-details="true"[^>]*href="(\/events\/(?:basketball|football)\/(\d{4}-\d{2}-\d{2})\/[\w-]+-(\d+))"/);
+    const path = card.match(/data-event-details="true"[^>]*href="(\/events\/([a-z_]+)\/(\d{4}-\d{2}-\d{2})\/[\w-]+-(\d+))"/);
     const start = card.match(/<time\b[^>]*datetime="([^"]+)"/i)?.[1];
     const meta = strip(card.match(/<span class="events_league[^"]*">([\s\S]*?)<\/div>/)?.[1] ?? '');
-    const tournament = meta.split('·').at(-2)?.trim();
-    const league = Object.keys(leagueNames).find(id => leagueNames[id].test(tournament ?? meta));
+    const [,tournament,status = meta.match(/未開賽|已結束/)?.[0]] = meta.split('·').map(value => value.trim());
     const team = side => strip(card.match(new RegExp('<(?:a|span)[^>]*class="editorial_' + side + '__[^"]*"[^>]*>([\\s\\S]*?)</(?:a|span)>'))?.[1] ?? '');
     const away = team('away'), home = team('home');
-    if (!path || !league || !away || !home || !Number.isFinite(Date.parse(start)) || !/未開賽|已結束/.test(meta)) return [];
-    return [{ path:path[1], date:path[2], code:path[3], start, league, away, home, final:meta.includes('已結束') }];
+    if (!path || !away || !home || !Number.isFinite(Date.parse(start))) return [];
+    const [url,sport,date,code] = path.slice(1);
+    const league = Object.keys(leagueNames).find(id => (id === 'nba' ? sport === 'basketball' : sport === 'football') &&
+      leagueNames[id].test(tournament ?? meta));
+    if (allLeagues) return [{path:url,sport,date,code,start,league,tournament,status,away,home}];
+    if (!league || !['basketball','football'].includes(sport) || !['未開賽','已結束'].includes(status)) return [];
+    return [{path:url,date,code,start,league,away,home,final:status === '已結束'}];
   });
   const pages = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]*賽事分頁)"[^>]*>([\s\S]*?)<\/nav>/g)];
   const nextPage = finished => pages.filter(([,label]) => label.includes('已結束') === finished)
@@ -263,7 +271,7 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
       const {path,finished} = pending.shift();
       if (seen.has(path)) continue;
       seen.add(path);
-      const {data} = await request('odds.taiwan.list.' + sport,'運彩戰情室',esl + path,value => value,parseTaiwanList);
+      const {data} = await request('odds.taiwan.list.' + sport,'運彩戰情室',SCOREBOARD + path,value => value,parseTaiwanList);
       if (!data) continue;
       for (const row of data.games) events.set(row.path,row);
       if (!finished && data.next) pending.push({path:data.next,finished:false});
@@ -308,7 +316,7 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
     const market = pin ?? game.espnOdds;
     const internationalMarket = league === 'nba' && market ? {...market,source:pin ? 'pinnacle' : 'espn-draftkings'} : market;
     const match = matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
-    const response = match && await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',esl + match.row.path,
+    const response = match && await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',SCOREBOARD + match.row.path,
       value => value,html => parseTaiwanMarket(html,match.row.code));
     const local = response?.data && (match.reversed ? reverseMarket(response.data) : response.data);
     if (observe && game.status === 'scheduled') {
