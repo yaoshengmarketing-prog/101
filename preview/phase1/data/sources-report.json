@@ -128,7 +128,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -226,8 +227,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.lineup.401879209",
@@ -250,7 +250,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 880,
+      "count": 815,
       "attempts": [
         {
           "httpStatus": 200
@@ -264,7 +264,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 401,
+      "count": 396,
       "attempts": [
         {
           "httpStatus": 200
@@ -2968,7 +2968,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 731,
+      "count": 711,
       "attempts": [
         {
           "httpStatus": 200
@@ -2982,7 +2982,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 251,
+      "count": 246,
       "attempts": [
         {
           "httpStatus": 200
@@ -3200,20 +3200,6 @@
       ]
     },
     {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
@@ -3344,24 +3330,10 @@
       "item": "ger.1.lineup.401884710",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884710",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884710",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/elversberg-vs-vfb-stuttgart/2twknr",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3375,7 +3347,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 703,
+      "count": 702,
       "attempts": [
         {
           "httpStatus": 200
@@ -3571,7 +3543,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -3627,7 +3599,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 722,
+      "count": 723,
       "attempts": [
         {
           "httpStatus": 200
@@ -3641,7 +3613,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 392,
+      "count": 394,
       "attempts": [
         {
           "httpStatus": 200
@@ -3922,7 +3894,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1079,
+      "count": 1047,
       "attempts": [
         {
           "httpStatus": 200
@@ -3936,7 +3908,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 418,
+      "count": 416,
       "attempts": [
         {
           "httpStatus": 200
@@ -4362,13 +4334,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -4603,7 +4578,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 880,
+      "count": 879,
       "attempts": [
         {
           "httpStatus": 200
