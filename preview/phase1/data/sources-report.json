@@ -209,7 +209,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 902,
+      "count": 942,
       "attempts": [
         {
           "httpStatus": 200
@@ -223,7 +223,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 366,
+      "count": 406,
       "attempts": [
         {
           "httpStatus": 200
@@ -364,20 +364,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -627,24 +613,10 @@
       "item": "esp.1.lineup.401882781",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882781",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/osasuna-vs-elche/2vfi6j",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -672,7 +644,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 341,
+      "count": 342,
       "attempts": [
         {
           "httpStatus": 200
@@ -1697,7 +1669,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1208,
+      "count": 1193,
       "attempts": [
         {
           "httpStatus": 200
@@ -1711,7 +1683,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 420,
+      "count": 414,
       "attempts": [
         {
           "httpStatus": 200
@@ -1941,13 +1913,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2099,6 +2074,48 @@
       "httpStatus": 200,
       "error": null,
       "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.season-schedule.2026-10",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202610&limit=500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 155,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.season-schedule.2026-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202611&limit=500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 215,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.season-schedule.2026-12",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=202612&limit=500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 203,
       "attempts": [
         {
           "httpStatus": 200
