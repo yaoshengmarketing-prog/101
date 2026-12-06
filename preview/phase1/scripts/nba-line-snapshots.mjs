@@ -139,6 +139,27 @@ async function save(path,value,previous) {
   await rename(temporary,path);
 }
 
+export function capturedNbaMarket(archive,game,asOf,channel='taiwan-official') {
+  if (!archive || !game.espnId || !Number.isFinite(Date.parse(game.start))) return undefined;
+  const start = new Date(game.start).toISOString();
+  const saved = archive.games[game.espnId + '/' + start];
+  if (!saved || saved.away !== game.away.key || saved.home !== game.home.key) return undefined;
+  const market = {};
+  const suspended = [];
+  for (const key of Object.keys(selections)) {
+    const row = saved.markets['taiwan/' + channel + '/' + key]?.findLast(row => Date.parse(row.firstObservedAt) <= asOf);
+    if (!row) continue;
+    if (row.status === 'suspended') {
+      suspended.push(key);
+      continue;
+    }
+    if (key !== 'moneyline') market[key] = row.line;
+    if (Object.keys(row.prices).length) market[key === 'moneyline' ? key : key + 'Price'] = row.prices;
+  }
+  if (suspended.length) market.suspended = suspended;
+  return Object.keys(market).length ? market : undefined;
+}
+
 export async function storeLineObservations(dataDir,season,rows) {
   const file = join(dataDir,'nba-line-snapshots',season + '.json');
   const projectedFile = join(dataDir,'nba-line-snapshots',season + '-totals.json');

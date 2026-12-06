@@ -363,10 +363,11 @@ async function renderGame() {
     const odds = d.lottery;
     const totalMarket = odds.status === 'snapshot' ? odds.markets.find(m => m.play === '大小' && Number.isFinite(Number(m.threshold))) : null;
     const threshold = totalMarket ? Number(totalMarket.threshold) : null;
-    const market = odds.status === 'snapshot' ? `<div class="panel"><strong>官方賠率快照 · 賽事編號 ${esc(odds.lotteryEventId)}</strong>
-      <p class="meta">本站取得：${esc(fmt(odds.capturedAt))}（台灣）；非即時報價，最新賠率請看台彩。</p>
+    const scoreboard = odds.source === 'https://www.esportslottery.com.tw';
+    const market = odds.status === 'snapshot' ? `<div class="panel"><strong>${scoreboard ? '運彩戰情室' : '官方'}賠率快照 · 賽事編號 ${esc(odds.lotteryEventId)}</strong>
+      <p class="meta">本站取得：${esc(fmt(odds.capturedAt))}（台灣）；非即時報價，最新賠率請看來源頁。</p>
       ${odds.markets.map(m => `<div class="market-grid"><div><div class="market-label">${esc(m.play)}${m.threshold === null || m.threshold === undefined ? '' : ` · 門檻 ${esc(m.threshold)}`}</div><div class="market-number">${m.odds.map(o => `${esc(o.choice)} ${esc(o.price)}`).join('　')}</div></div></div>`).join('')}
-      <a class="source-link" href="${esc(odds.sourcePage)}" target="_blank" rel="noopener noreferrer">前往台彩查看最新賠率 ↗</a></div>`
+      <a class="source-link" href="${esc(odds.sourcePage)}" target="_blank" rel="noopener noreferrer">前往${scoreboard ? '運彩戰情室' : '台彩'}查看最新賠率 ↗</a></div>`
       : `<div class="panel missing"><strong>台彩官方賠率快照：本場未取得</strong><p class="meta">${esc(odds.reason)}不顯示舊樣本賠率。</p><a class="source-link" href="${esc(odds.source)}" target="_blank" rel="noopener noreferrer">前往台彩查看最新賠率 ↗</a></div>`;
     node.innerHTML = `${isPreview ? `<div class="preview-note">內容候選：全場射門與射正 · 供閱讀試看 <a href="game.html?id=${esc(id)}">查看現有公開頁 ↗</a></div>` : ''}<div class="sample">${fixedCandidate ? '五大聯賽研究候選 · 固定取數樣本，非即時更新' : '當季資料試行'} · 本次取數 ${esc(fmt(d.generatedAt))}（台灣） · 賽事 ID ${esc(id)}</div>
       <p class="match-meta">${esc(target.leagueLabel)} · ${esc(phaseLabel[target.phase] || '狀態未取得')} · 賽前研究資料</p><h1>${esc(sides(target))}</h1>
@@ -374,7 +375,7 @@ async function renderGame() {
       ${target.score ? `<p class="status">目前來源比分：${esc(scoreAt(target.score, target))}</p>` : ''}
       ${target.phase === 'pre' ? '' : '<p class="tiny">本頁保留賽前研究脈絡；賽事狀態會更新，並非即時戰況頁。</p>'}
       ${lineupBlock(d)}
-      <section class="section"><h2>台灣運彩官方賠率快照</h2>${market}</section>
+      <section class="section"><h2>${scoreboard ? '台灣運彩賠率快照' : '台灣運彩官方賠率快照'}</h2>${market}</section>
       <section class="section"><h2>兩隊${esc(target.leagueLabel)}近況</h2><div class="number-grid">
         ${[away, home].map(t => `<div class="number-card"><small>${esc(teamName(t.team))} · ${t.goals.games}/${t.goals.requested} 場比分完整</small><b>${t.goals.for === null ? '進失球本次未能完整合計' : `${t.goals.for} 進 ${t.goals.against} 失`}</b></div>`).join('')}</div>
         <p class="compare-note">分母是各隊開球前最近取得的${esc(target.leagueLabel)}比賽；不是勝率或本場預測。</p></section>

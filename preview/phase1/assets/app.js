@@ -51,6 +51,7 @@
   const extraLeague = id => !!live?.extraFootball && Object.hasOwn(live.extraFootball,id);
   const europe = id => id === 'uefa.champions' || id === 'uefa.europa';
   if (footballIds.includes(params.get('league'))) state.sport = params.get('league');
+  if (europe(state.sport) && params.get('view') === 'standings') state.view = 'standings';
   const detailApi = globalThis.Phase1Detail;
   const hockey = globalThis.Phase1Hockey;
   const hockeyLabel = '冰球';
@@ -989,15 +990,78 @@
     if (focused) list?.querySelector('[aria-selected=true]')?.focus({preventScroll:true});
   }
 
+  function europeStandings(league) {
+    const standings = league.standings;
+    if (!standings?.value?.length) return '<p class="muted">積分榜累積中</p>';
+    const fields = [['played','已賽'],['wins','勝'],['draws','和'],['losses','負'],['goalsFor','進球'],
+      ['goalsAgainst','失球'],['difference','淨勝球'],['points','積分']];
+    const zones = [
+      {key:'direct',first:1,last:8,label:'直接晉級16強'},
+      {key:'playoff',first:9,last:24,label:'附加賽'},
+      {key:'out',first:25,last:36,label:'淘汰'},
+    ];
+    const rows = standings.value.map((row,index) => ({row,index}))
+      .sort((a,b) => (a.row.rank - b.row.rank) || (a.index - b.index)).map(({row}) => row);
+    // 並列：同名次的球隊跨過第 8／9 位或第 24／25 位分界時，不硬分到不同區，集中成一個「並列」區塊。
+    const boundaryNames = {8:'直接晉級16強與附加賽的交界',24:'附加賽與淘汰的交界'};
+    const ties = new Map();
+    for (const boundary of [8,24]) {
+      const before = rows[boundary-1], after = rows[boundary];
+      if (before && after && before.rank === after.rank) {
+        const entry = ties.get(before.rank) ?? {rank:before.rank,names:[]};
+        entry.names.push(boundaryNames[boundary]);
+        ties.set(before.rank,entry);
+      }
+    }
+    // 聯賽階段尚未全部踢完（有球隊少於 8 場）時，晉級區的名次只是暫列。
+    const finished = rows.length >= 36 && rows.every(row => row.played >= 8);
+    const sections = [];
+    rows.forEach((row,index) => {
+      const tie = ties.get(row.rank);
+      const zone = zones.find(({first,last}) => index + 1 >= first && index + 1 <= last) ?? zones.at(-1);
+      const key = tie ? 'tie' : zone.key;
+      const id = tie ? 'tie-' + row.rank : zone.key;
+      let section = sections.at(-1);
+      if (!section || section.id !== id) {
+        section = {id,key,label:tie ? '並列' : zone.label,tie,rows:[]};
+        sections.push(section);
+      }
+      section.rows.push({row,provisional:!finished && (tie || zone.key !== 'out')});
+    });
+    const legend = [...zones,...(ties.size ? [{key:'tie',label:'並列'}] : [])]
+      .map(({key,label}) => `<li class="stand-zone-${key}">${label}</li>`).join('');
+    const bodies = sections.map(({key,label,tie,rows:group}) => {
+      const first = group[0].row.rank, last = group.at(-1).row.rank;
+      const head = tie ? `第 ${first} 名並列・${ties.get(first).names.join('、')}` : `第 ${first}–${last} 名・${label}`;
+      return `<tbody class="stand-zone-${key}">
+        <tr class="stand-zone-heading"><th scope="rowgroup" colspan="10"><span>${head}</span></th></tr>
+        ${group.map(({row,provisional}) => {
+          const accumulating = !(row.played >= 1) || fields.some(([field]) => !Number.isInteger(row[field]));
+          const notes = [tie ? '並列' : '',provisional ? '暫列' : '',accumulating ? '累積中' : '']
+            .filter(Boolean).map(text => `<small>${text}</small>`).join('');
+          return `<tr><td>${esc(row.rank)}</td><th scope="row">${shownName(row.team)}${notes}</th>
+            ${fields.map(([field]) => `<td>${Number.isInteger(row[field]) ? row[field] : '—'}</td>`).join('')}</tr>`;
+        }).join('')}</tbody>`;
+    }).join('');
+    const updatedAt = snapshotDate ? data?.snapshotAt :
+      update?.standings?.[league.id]?.updatedAt ?? update?.sources?.[standings.provenance?.url];
+    const stamp = Number.isFinite(Date.parse(updatedAt)) ?
+      `<time datetime="${esc(updatedAt)}">${monthDay(localDay(updatedAt))} ${hm(updatedAt)} 更新</time>` : '';
+    return `<div class="stand-info"><ul aria-label="晉級區間">${legend}</ul>${stamp}</div>
+      <div class="table-wrap" role="region" aria-label="${esc(league.name)}聯賽階段積分榜" tabindex="0">
+        <table class="tbl"><thead><tr><th scope="col">排名</th><th scope="col">球隊</th>
+        ${fields.map(([,label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead>${bodies}</table></div>`;
+  }
+
   function standingsTable(league) {
+    if (europe(league.id)) return europeStandings(league);
     const table = league.standings?.value;
     if (!table) return `<p class="muted">${league.sport === 'nba' ? '戰績' : '積分榜'} ${missing}</p>`;
-    const cutoffs = europe(league.id) ? {8:'第 1–8 名直接晉級 16 強',24:'第 9–24 名進入淘汰賽附加賽'}
-      : {6:'以上直接進入季後賽',10:'以上進入附加賽區（第 7–10）'};
+    const cutoffs = {6:'以上直接進入季後賽',10:'以上進入附加賽區（第 7–10）'};
     const grid = (rows, fields, heading) => {
       const body = rows.map((item,index) => {
         const rank = item.rank ?? index+1;
-        const note = (heading || europe(league.id)) && cutoffs[rank];
+        const note = heading && cutoffs[rank];
         return `<tr${index % 2 ? ' class="stand-alt"' : ''}><td>${esc(rank)}</td><th scope="row">${shownName(item.team)}</th>${fields.map(([field]) => `<td>${esc(item[field] ?? '—')}</td>`).join('')}</tr>
           ${note ? `<tr class="stand-cutoff"><td colspan="${fields.length+2}"><span>${note}</span></td></tr>` : ''}`;
       }).join('');
@@ -1099,9 +1163,11 @@
   }
 
   function standingsPage() {
-    const sections = data.leagues.filter(league => league.standings?.value).map(league =>
-      `<section class="card"><h2>${leagueBadge(league)} ${league.id === 'nba' ? '戰績排行' : '積分榜'}</h2>${standingsTable(league)}</section>`);
-    return `<div class="stand-grid">${sections.join('') || `<p class="empty">積分榜${missing}</p>`}</div>`;
+    const selected = europe(state.sport) ? state.sport : null;
+    const sections = data.leagues.filter(league => selected ? league.id === selected : europe(league.id) || league.standings?.value)
+      .map(league => `<section class="card${europe(league.id) ? ' stand-europe' : ''}"><h2>${leagueBadge(league)} ${
+        league.id === 'nba' ? '戰績排行' : europe(league.id) ? '聯賽階段積分榜' : '積分榜'}</h2>${standingsTable(league)}</section>`);
+    return `<div class="stand-grid${selected ? ' stand-single' : ''}">${sections.join('') || `<p class="empty">積分榜${missing}</p>`}</div>`;
   }
 
   // 主要區塊：依 state.view 畫賽程比分、我的看板或積分榜。
@@ -1140,6 +1206,9 @@
     } else if (state.view === 'standings') {
       head = `<div class="head"><h1>積分榜</h1></div>`;
     } else {
+      const standingsParams = new URLSearchParams(params);
+      standingsParams.set('league',state.sport);
+      standingsParams.set('view','standings');
       head = `<div class="head head-list">${stamp}<div class="update-notices">${notices}</div><h1>${
         snapshotDate ? monthDay(date) + ' 賽程與比分' : state.day === 'today' ? '今日賽程與比分' : '明天賽程'}</h1>
       <div class="controls">
@@ -1153,7 +1222,8 @@
         ${coded ? `<form class="find" id="find"><input inputmode="numeric" placeholder="運彩編號，例如 1014" aria-label="運彩賽事編號"><button>找比賽</button><span class="muted" id="find-result"></span></form>` : ''}
       </div>
       ${footballActive ? `<div class="sub" role="group" aria-label="足球聯賽">${[['football','全部足球'],...footballIds.map(id => [id,data.leagues.find(league => league.id === id)?.name ?? live.footballLabels[id]])].map(([key,label]) =>
-        `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key}">${esc(label)}<small>${count(key)}</small></button>`).join('')}</div>` : ''}
+        `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key}">${esc(label)}<small>${count(key)}</small></button>`).join('')}${
+          europe(state.sport) ? `<a class="f stand-link" href="?${esc(standingsParams.toString())}">聯賽階段積分榜</a>` : ''}</div>` : ''}
       ${snapshotDate ? '' : `<a class="daily-card-entry" href="${esc(get('daily-card-link')?.getAttribute('href') || 'card/daily-card.html')}">
         <strong>每日圖卡</strong><span>${basketball} 今晨結果</span>
       </a>`}
@@ -1333,7 +1403,10 @@
         document.querySelector('details.settings')?.removeAttribute('open');
         const target = nav.dataset.nav;
         state.liveOnly = false;
-        if (target === 'board' || target === 'standings') state.view = target;
+        if (target === 'board' || target === 'standings') {
+          state.view = target;
+          if (target === 'standings' && europe(state.sport)) state.sport = 'football';
+        }
         else { state.view = 'list'; state.sport = target; }
         closePeek(); renderHome(); window.scrollTo({top:0});
         if (state.view === 'board') liveTick();

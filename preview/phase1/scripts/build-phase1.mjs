@@ -21,7 +21,8 @@ import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from '.
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
-import { observedMarkets, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
+import { loadOddsSnapshots, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
+import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -411,7 +412,14 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe);
   const oddsFor = game => {
     const prior = priorOdds(game);
-    const incoming = oddsById.get(game.id);
+    const collected = oddsById.get(game.id);
+    const nbaArchive = nba && oddsData.nbaOfficial.get(footballSeason(game.start));
+    const scoreboard = nba && capturedNbaMarket(nbaArchive,game,asOf,'taiwan-scoreboard');
+    const {code,open} = prior.taiwan ?? {};
+    const captured = nba ? capturedNbaMarket(nbaArchive,game,asOf) ??
+      (scoreboard && {...(code ? {code} : {}),...scoreboard,...(open ? {open} : {})}) :
+      previewFootballOdds(game,oddsData.footballOfficial,asOf);
+    const incoming = captured && !collected?.taiwan ? {...collected,taiwan:captured} : collected;
     // 第一次看到剛完賽的場次，才可用封存的運彩盤初始化。
     if (game.status === 'final' && incoming?.taiwan && !prior.taiwan) prior.taiwan = incoming.taiwan;
     return freezeOdds(prior,incoming,!canUpdateOdds(game));
@@ -621,7 +629,8 @@ async function storeLottery(dataDir, lottery) {
 }
 
 export async function build({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
-  fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText, nbaLineupSources = new Set() } = {}) {
+  fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText, nbaLineupSources = new Set(),
+  footballOddsFile } = {}) {
   const stamp = now.toISOString();
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
     report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json'),
@@ -643,6 +652,10 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     nflTaiwan:new Map(await Promise.all([...seasons].map(async season =>
       [season,(await read(join(dataDir,'odds-history','nfl-' + season + '.json')))?.games ?? []]))),
     nba:await archives('nba-lines',[...seasons]),
+    nbaOfficial:new Map(await Promise.all([...seasons].map(async season => [
+      season, await read(join(dataDir,'nba-line-snapshots',season + '.json'))
+    ]))),
+    footballOfficial:await loadOddsSnapshots(footballOddsFile),
     nbaObservations:[],
     missing:new Set(), lists:new Map(), ledgers, exclusions:await loadLedgerExclusions(ledgerDir,ledgers)
   };
@@ -731,6 +744,14 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   };
   visit({sports,lottery});
   visit({published,schedule});
+  // 積分榜備援與賽程共用網址，因此只採用成功解析積分榜的時間。
+  const standings = Object.fromEntries(sports.filter(league =>
+    leagues.find(({id}) => id === league.id)?.europe).flatMap(({id,standings:table}) => {
+    if (!table) return [];
+    const updatedAt = table.provenance.updatedAt ?? priorStatus?.standings?.[id]?.updatedAt ??
+      priorStatus?.sources?.[table.provenance.url];
+    return updatedAt ? [[id,{updatedAt}]] : [];
+  }));
   const lineups = report.requests.filter(row => row.item.includes('.lineup.'));
   const lineupFailures = [...new Set(lineups.filter(row => row.status === 'failed' &&
     !lineups.some(other => other.item === row.item && other.status !== 'failed'))
@@ -740,7 +761,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const status = { date, attemptedAt:stamp, complete, lastSuccessAt:complete ?
     report.requests.reduce((latest,row) => row.status === 'ok' && !row.item.startsWith('nfl.') && row.updatedAt > latest ? row.updatedAt : latest,stamp) :
     priorStatus ? priorStatus.lastSuccessAt : prior?.generatedAt ?? null,
-    schedule, sources:times, published:publishedTimes, lineupFailures,
+    schedule, standings, sources:times, published:publishedTimes, lineupFailures,
     outcomes:report.requests.map(({item,source,status,updatedAt}) => [item,source,status,updatedAt]),
     firstSeen: Object.fromEntries(lottery.filter(draw => draw.localDate).map(draw => {
       const key = draw.id + '/' + draw.localDate;
@@ -793,7 +814,11 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
   const [before,after] = await Promise.all([baselineDir,dataDir].map(dir => read(join(dir,'status.json'))));
   const last = Date.parse(before?.lastSuccessAt);
   const latest = Date.parse(after?.lastSuccessAt);
-  if (Number.isFinite(latest) &&
+  const standingsDue = Object.entries(after?.standings ?? {}).some(([id,{updatedAt}]) => {
+    const prior = Date.parse(before?.standings?.[id]?.updatedAt);
+    return !Number.isFinite(prior) || (Date.parse(updatedAt) > prior && now - prior >= 55*60000);
+  });
+  if (standingsDue || Number.isFinite(latest) &&
       (!Number.isFinite(last) || (latest > last && now - last >= 55*60000))) return reportChanged ? 'full' : 'heartbeat';
   return 'none';
 }
