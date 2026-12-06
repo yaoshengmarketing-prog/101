@@ -308,7 +308,7 @@
       ? { ...summary, periodScores:live.mergeFootballScores(summary.periodScores,game.periodScores) } : summary;
     else if (model && summary && (sport === 'nba' || model.state === summary.state &&
       !live.changedSides(model.scores,summary.scores).some(Boolean))) model = detailApi.merge(model,summary);
-    if (flashScore && model?.state !== 'live') model = null;
+    if (flashScore && model?.state !== game.status) model = null;
     if (model && (!model.scores || flashScore) && game.score?.length === 2 && game.score.every(score => score != null)) {
       model = { ...model, scores:game.score, teams:model.teams.map((team,i) => ({ ...team, score:game.score[i] })) };
     }
@@ -474,6 +474,7 @@
 
   const pinText = picked => picked ? '取消釘選' : '＋ 釘選';
   const alertHtml = id => alerts.has(id) ? `<span class="gt-reason"><i class="gt-dot" aria-hidden="true"></i>${esc(alerts.get(id).reason)}</span>` : '';
+  const scorePendingHtml = id => overrides.get(id)?.scorePending ? '<span class="score-pending">比分待確認</span>' : '';
   const lineHtml = (game, football = false, compact = false) => {
     const lines = fmt()?.lineProgress(game,{football,compact,names:[shownName(game.away),shownName(game.home)]}) ?? [];
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
@@ -533,7 +534,7 @@
     const label = game.status === 'scheduled' ? rowStatus.scheduled : statuses[game.status];
     return `<article class="gt gt-desktop gt-${sport}" data-game="${id}" data-status="${game.status}" data-variant="desktop">
       <div class="scoreboard-status">${leagueBadge(league)}<span class="scoreboard-state">${label ?? ''}</span>${kickoffHtml(game)}</div>
-      <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? '–')}</b></div>`).join('')}</div>
+      <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? '–')}</b></div>`).join('')}${scorePendingHtml(game.id)}</div>
       <div class="scoreboard-periods"><table aria-label="各節比分"><thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
         <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="scoreboard-markets">${marketTable(game,sport === 'football',{always:true,includeMoneyline:true})}${scoreboardInjuries(game,sport === 'football')}</div>
@@ -567,7 +568,7 @@
     return `<article class="gt gt-${variant} gt-${sport}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
       <div class="gt-top">${leagueBadge(league)}<span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
-      <div class="gt-rows">${row(0)}${row(1)}</div>
+      <div class="gt-rows">${row(0)}${row(1)}</div>${scorePendingHtml(game.id)}
       <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${bottom ? ' ' + esc(bottom) : ''} ${oddsCode(game)}</div>
       ${body ? p.table : ''}
       ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${marketTable(game,sport === 'football',{always:variant === 'focus'})}
@@ -583,7 +584,7 @@
     const [top,bottom] = detailApi.middle(model);
     const row = i => `<span class="gm-r"><span class="gm-n">${names[i]}</span><b class="gm-sc" data-score-side="${i ? 'home' : 'away'}">${model.teams[i].score ?? '–'}</b></span>`;
     return `<button type="button" class="gm gm-${sportOf(league)}" data-peek="${esc(game.id)}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="monitor" aria-label="快速查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')}">
-      ${row(0)}${row(1)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${alertHtml(game.id)}</button>`;
+      ${row(0)}${row(1)}${scorePendingHtml(game.id)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${alertHtml(game.id)}</button>`;
   }
 
   // 快速查看：由右側抽屜（手機是底部面板）顯示各節比分、最新一球、數據；有「釘選」按鈕，不會直接換位。
@@ -601,7 +602,7 @@
         ${picked ? '取消釘選' : '＋ 釘選<span class="pk-pin-full">到我的看板</span>'}</button>
       <button type="button" class="pk-close" data-peek-close aria-label="關閉">✕</button></div>
       <div class="pk-body gd" data-peek-game="${esc(game.id)}">
-        ${p.lead}${p.board}${p.play}${league.sport === 'nba' ? lineHtml(game) : ''}${body ? p.table : ''}
+        ${p.lead}${p.board}${scorePendingHtml(game.id)}${p.play}${league.sport === 'nba' ? lineHtml(game) : ''}${body ? p.table : ''}
         ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}${p.stats}${p.events}${gameDetails(game,league)}
       </div>`;
   }
@@ -675,6 +676,11 @@
   // 手動展開後：版面變高會讓瀏覽器自己調整捲動位置，這段時間的捲動不算使用者往下捲，之後要再往下捲 40px 才會再縮。
   const holdMonitor = () => { monitorState.holdUntil = Date.now() + 700; monitorState.lockY = window.scrollY; };
 
+  function compactScoreHtml({game,league}) {
+    const scores = cardModel(game,league).teams.map(team => esc(team.score ?? '–')).join('–');
+    return scores + scorePendingHtml(game.id);
+  }
+
   function boardHtml() {
     const pinned = pickedGames();
     const monitor = monitorGames();
@@ -689,10 +695,9 @@
           <button type="button" class="f" data-nav="all">去挑比賽</button></section>`;
     const watch = monitor.length
       ? `<aside class="bd-monitor" data-collapsed="${monitorState.collapsed}" data-all="${monitorState.all}" aria-label="其他進行中的比賽"><h2>其他進行中<small>${monitor.length}</small></h2>
-        <button type="button" class="f bd-compact" data-monitor-expand aria-label="展開監看區" aria-controls="monitor-grid" aria-expanded="false">${monitor.slice(0,4).map(({game,league}) => {
-          const model = cardModel(game,league);
-          const label = [game.away.name,game.home.name].join(' 對 ');
-          return `<span aria-label="${esc(label)}">${model.teams.map(team => team.score ?? '–').join('–')}</span>`;
+        <button type="button" class="f bd-compact" data-monitor-expand aria-label="展開監看區" aria-controls="monitor-grid" aria-expanded="false">${monitor.slice(0,4).map(item => {
+          const label = [item.game.away.name,item.game.home.name].join(' 對 ');
+          return `<span aria-label="${esc(label)}">${compactScoreHtml(item)}</span>`;
         }).join('')}<span aria-hidden="true">⌄</span></button>
         <div class="bd-mgrid" id="monitor-grid">${monitor.map(monitorTile).join('')}</div>
         ${monitor.length > 4 ? `<button type="button" class="f bd-more" data-monitor-all aria-controls="monitor-grid" aria-expanded="${monitorState.all}">${monitorState.all ? '收合場次' : '展開全部'}</button>` : ''}</aside>` : '';
@@ -979,6 +984,10 @@
       node.querySelectorAll('[data-score-side]').forEach((score,i) => {
         if (score.textContent !== scores[i].textContent) score.textContent = scores[i].textContent;
       });
+      const pending = node.querySelector('.score-pending');
+      const updatedPending = next.querySelector('.score-pending');
+      if (updatedPending && !pending) node.querySelector('.scoreboard-teams').append(updatedPending);
+      else if (!updatedPending) pending?.remove();
       for (const selector of ['.scoreboard-periods','.scoreboard-markets']) {
         const current = node.querySelector(selector);
         const updated = next.querySelector(selector);
@@ -988,24 +997,52 @@
     if (peekId === id) refreshPeek();
   }
 
+  function patchCompactScores() {
+    const compact = document.querySelector('.bd-compact');
+    if (!compact) return;
+    const games = monitorGames().slice(0,4);
+    compact.querySelectorAll('span[aria-label]').forEach((node,i) => { node.innerHTML = compactScoreHtml(games[i]); });
+  }
+
+  function announceScoreDisagreement(id, since) {
+    const remaining = since + live.disagreementGrace - Date.now();
+    setTimeout(() => {
+      const score = overrides.get(id);
+      if (score?.disagreement?.since !== since || score.scorePending) return;
+      score.scorePending = true;
+      patchGame(id);
+      if (state.view === 'board') patchCompactScores();
+    },remaining);
+  }
+
   // 把查到的賽程資料套用到頁面：更新狀態與比分、必要時換版、只重畫有變的方塊並提示。
   function applyEvents(events, flashScores) {
     let reorder = false;
     const changes = [];
     const matched = new Set();
     for (const {game,league} of scoreGames()) {
+      if (!events.has(game.id)) continue;
       const prior = overrides.get(game.id);
       const event = events.get(game.id);
-      const flash = flashScores?.get(game.id);
-      const next = live.overlay(game,flash || prior?.flashscore
-        ? live.selectFlashscore(game,event,flash,prior,Date.now()) : event);
-      if (!next) continue;
+      const next = live.overlay(game,flashScores
+        ? live.selectFlashscore(game,event,flashScores.get(game.id),prior,Date.now()) : event);
+      if (!next) {
+        if (prior?.disagreement) {
+          overrides.set(game.id,{ ...prior, disagreement:null, scorePending:false });
+          if (prior.scorePending) changes.push({ id:game.id, result:{level:'none'} });
+        }
+        continue;
+      }
       if (next.score && ['live','final'].includes(next.status)) matched.add(game.id);
       const before = effective(game);
       if ((before.status === 'final' || picks.get(game.id)?.game?.status === 'final') && next.status !== 'final') continue;
       const hadBoard = boards.has(game.id);
       const scoreboard = { ...next, score:next.score ?? prior?.score, endedAt:next.endedAt ?? prior?.endedAt };
+      if (flashScores || prior?.comparedFootballScore) scoreboard.comparedFootballScore = true;
       overrides.set(game.id,scoreboard);
+      if (next.disagreement && !next.scorePending && prior?.disagreement?.since !== next.disagreement.since) {
+        announceScoreDisagreement(game.id,next.disagreement.since);
+      }
       if (next.source && (next.score || !before.score || !hadBoard && ['live','final'].includes(next.status))) boards.set(game.id,next.source);
       const after = effective(game);
       if (after.status !== before.status) reorder = true;
@@ -1014,7 +1051,9 @@
       scoreHistory.set(game.id,history.slice(-8));
       const sport = sportOf(league);
       const snapshot = { ...next, reds:live.redCards(next.source), period:next.source?.status?.period, clock:next.source?.status?.displayClock };
-      const result = live.classify(sport,prior ? { score:prior.score, reds:live.redCards(prior.source) } : null,snapshot,history);
+      const previous = prior ? { score:prior.score, reds:live.redCards(prior.source) }
+        : next.disagreement && before.score ? { score:before.score, reds:snapshot.reds } : null;
+      const result = live.classify(sport,previous,snapshot,history);
       if (result.level === 'strong') {
         const source = next.flashscore && result.kind === 'goal' &&
           (!event?.score || live.changedSides(event.score,next.score).some(Boolean))
@@ -1028,7 +1067,8 @@
         },3000);
       }
       const signature = JSON.stringify(next.source ?? null);
-      const moved = signature !== boardSignature.get(game.id) || JSON.stringify(after.score) !== JSON.stringify(before.score);
+      const moved = signature !== boardSignature.get(game.id) || JSON.stringify(after.score) !== JSON.stringify(before.score) ||
+        Boolean(next.scorePending) !== Boolean(prior?.scorePending);
       boardSignature.set(game.id,signature);
       if (!hadBoard || moved || result.level !== 'none') changes.push({ id:game.id, result });
     }
@@ -1038,11 +1078,7 @@
       if (picks.size !== count) { reorder = true; updatePickCounts(); }
     }
     if (reorder) renderView();
-    if (state.view === 'board' && changes.length && !reorder) {
-      const compact = document.querySelector('.bd-compact');
-      const scores = monitorGames().slice(0,4).map(({ game,league }) => cardModel(game,league).teams.map(team => team.score ?? '–').join('–'));
-      compact?.querySelectorAll('span[aria-label]').forEach((node,i) => { node.textContent = scores[i]; });
-    }
+    if (state.view === 'board' && changes.length && !reorder) patchCompactScores();
     for (const { id, result } of changes) {
       if (!reorder) patchGame(id);
       showChange(id,result);
@@ -1150,12 +1186,15 @@
     prunePicks();
     if (picks.size !== count) { updatePickCounts(); renderView(); }
     const games = watchedGames();
-    const polling = live.targets(games,Date.now()).filter(url => !boardRequests.has(url));
+    // ESPN 確認完賽後仍比對尚未同步的總分，直到兩邊一致或只剩一邊可用。
+    const pollingGames = games.map(game => game.status === 'final' && overrides.get(game.id)?.disagreement
+      ? { ...game, status:'live' } : game);
+    const polling = live.targets(pollingGames,Date.now()).filter(url => !boardRequests.has(url));
     // 開頁時將補查與第一次輪詢併在一起，同一聯賽日期只查一次。
     const snapshotGames = initial ? [...data.leagues.flatMap(league => league.games.map(effective)),...pickedGames().map(({game}) => game)] : [];
     const snapshots = snapshotUrls(snapshotGames);
     const urls = [...new Set([...polling,...snapshots])];
-    const active = games.filter(game => live.due(game,Date.now()));
+    const active = pollingGames.filter(game => live.due(game,Date.now()));
     updateScoreWarning(games);
     if (!urls.length) return loadFootballDetails([...snapshotGames,...active]);
     if (!force && liveState.failures >= 5 && ++liveState.skipped < 120000 / live.interval) return;
@@ -1164,7 +1203,7 @@
     try {
       const football = flashscore ? active.filter(game => polling.includes(game.provenance.url) &&
         game.provenance.url.includes('/sports/soccer/')) : [];
-      const primary = football.length ? flashscore.scores(football).catch(() => new Map()) : null;
+      const comparison = football.length ? flashscore.scores(football).catch(() => new Map()) : null;
       const espn = await fetchBoards(urls);
       const pending = new Map();
       for (const game of football) {
@@ -1174,14 +1213,14 @@
       const matched = applyEvents(espn);
       const espnUpdated = Date.now();
       const firstMatched = new Set(matched);
-      if (primary) for (const id of applyEvents(pending,await primary)) {
+      if (comparison) for (const id of applyEvents(pending,await comparison)) {
         matched.add(id);
       }
       if (!polling.length) return;
       if (!games.some(game => matched.has(game.id) && polling.includes(game.provenance?.url))) { liveState.failures++; return; }
       liveState.failures = 0;
       const updated = Date.now();
-      for (const id of matched) if (!overrides.get(id)?.held) scoreTimes.set(id,firstMatched.has(id) ? espnUpdated : updated);
+      for (const id of matched) scoreTimes.set(id,firstMatched.has(id) ? espnUpdated : updated);
     } catch { if (polling.length) liveState.failures++; }
     finally {
       liveState.busy = false;

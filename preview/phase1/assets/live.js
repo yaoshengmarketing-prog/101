@@ -1,5 +1,5 @@
 /* 即時比分：只做資料判斷，不碰網頁。由 app.js 呼叫，scripts/test-live.mjs 也會單獨測試。
-   ESPN 提供賽程與單場數據。足球可透過預覽專用 Worker 先取得即時總比分。 */
+   ESPN 提供賽程與單場數據。足球可透過預覽專用 Worker 比對即時總比分。 */
 (() => {
   'use strict';
 
@@ -30,7 +30,7 @@
   const flashMatchPath = /^\/football\/match\/[A-Za-z0-9]{8}$/;
   const kickoffTolerance = 10 * 60000;
   const matchListTTL = 10 * 60000;
-  const correctionGrace = 60000;
+  const disagreementGrace = 60000;
   const dayMs = 86400000;
   // 隊碼沿用 team-names.json 的 ESPN ID。只列已確認的英文異名，避免模糊比對到另一隊。
   const flashAliases = {
@@ -165,30 +165,39 @@
     return { scores };
   }
 
-  const belowScore = (score, previous) => score && previous && score.some((value,i) => value < previous[i]);
   const sameScore = (left, right) => left && right && left.every((value,i) => value === right[i]);
+  const footballScore = value => (typeof value === 'number' || typeof value === 'string' && /^\d+$/.test(value)) &&
+    Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+
+  // 落後一方若只是追到一部分，保留已顯示的比分。退到區間外的更正也可先顯示。
+  const catchingUp = (score, previous, displayed) => previous && displayed && score.every((value,i) =>
+    value >= Math.min(previous[i],displayed[i]) && value <= Math.max(previous[i],displayed[i]));
 
   function selectFlashscore(game, event, score, prior, now) {
     const espn = event && sameTeams(game,event) ? event : null;
-    if (['final','postponed','cancelled'].includes(espn?.status)) return espn;
-    const previous = prior?.score ?? game.score;
-    const metadata = espn?.status === 'live' ? espn : prior?.status === 'live' ? prior : game;
-    const liveEvent = (score,flashscore,held = false) => ({
-      status:'live', score, flashscore, held, source:metadata.source, detail:metadata.detail ?? game.liveDetail ?? '',
-      teams:sides.map(side => ({ id:String(game[side]?.id), abbreviation:game[side]?.abbreviation }))
-    });
-    if (score && !belowScore(score,previous) && !belowScore(score,espn?.score)) {
-      return liveEvent(score,{ at:now });
+    if (['postponed','cancelled'].includes(espn?.status)) return espn;
+    if (!score || sameScore(score,espn?.score)) {
+      return espn && !espn.score && prior?.flashscore ? { ...espn, flashscore:true } : espn;
     }
-    if (!prior?.flashscore) return espn;
-    if (!espn?.score) return null;
-    if (!belowScore(espn.score,previous)) return espn;
-    const agreement = sameScore(score,espn.score);
-    const pending = prior.flashscore.correction;
-    // ESPN 落後時先保留已顯示總分。兩次輪詢同時確認回退，或主來源停更滿一分鐘，才採用 ESPN 修正。
-    if ((agreement && sameScore(score,pending?.score) && now > pending.at && now - pending.at <= interval * 2) ||
-        now - prior.flashscore.at >= correctionGrace) return espn;
-    return liveEvent(previous,{ ...prior.flashscore,correction:agreement ? { score,at:now } : null },true);
+    const metadata = ['live','final'].includes(espn?.status) ? espn : prior ?? game;
+    const flashEvent = {
+      status:metadata.status === 'final' ? 'final' : 'live', score, flashscore:true, source:metadata.source,
+      detail:metadata.detail ?? game.liveDetail ?? '', endedAt:metadata.endedAt,
+      teams:sides.map(side => ({ id:String(game[side]?.id), abbreviation:game[side]?.abbreviation }))
+    };
+    if (!espn?.score) return flashEvent;
+
+    const displayed = prior?.score ?? game.score;
+    const previous = prior?.disagreement;
+    const lastEspn = previous?.espn ?? displayed;
+    const lastFlash = previous?.flash ?? displayed;
+    const espnUpdate = !sameScore(espn.score,lastEspn) && !catchingUp(espn.score,lastEspn,displayed);
+    const flashUpdate = !sameScore(score,lastFlash) && !catchingUp(score,lastFlash,displayed);
+    const useFlash = !espnUpdate && (flashUpdate || prior?.flashscore);
+
+    const since = previous?.since ?? now;
+    return { ...(useFlash ? flashEvent : espn), disagreement:{ since, espn:espn.score, flash:score },
+      scorePending:now - since >= disagreementGrace };
   }
 
   function summaryUrl(game, league) {
@@ -339,7 +348,7 @@
       const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
       const status = statusOf(competition?.status?.type ?? event.status?.type);
       if (!event.id || sides.some(side => !side?.team?.id) || status === 'unknown') continue;
-      const scores = sides.map(side => finite(side.score) ? Number(side.score) : null);
+      const scores = sides.map(side => sport === 'football' ? footballScore(side.score) : number(side.score));
       events.set(String(event.id), {
         status,
         endedAt: competition?.endDate ?? event.endDate ?? null,
@@ -365,13 +374,16 @@
   function overlay(game, event) {
     if (!event || !sameTeams(game,event)) return null;
     const result = { status:event.status, score:event.score, detail:event.detail, source:event.source, endedAt:event.endedAt };
-    return event.flashscore ? { ...result, flashscore:event.flashscore, held:event.held } : result;
+    if (event.flashscore) result.flashscore = true;
+    if (event.disagreement) Object.assign(result,{ disagreement:event.disagreement, scorePending:event.scorePending });
+    return result;
   }
 
   // 靜態資料與即時資料取較新的：狀態只會往前走（未開打 → 進行中 → 已結束）。
   function effective(game, override) {
     if (!override || order[override.status] < order[game.status] ||
-        (override.status === game.status && game.status !== 'live') || override.status === 'scheduled') return game;
+        (override.status === game.status && game.status !== 'live' && !override.comparedFootballScore) ||
+        override.status === 'scheduled') return game;
     return { ...game, status:override.status, score:override.score ?? game.score, liveDetail:override.detail, endedAt:override.endedAt ?? game.endedAt };
   }
 
@@ -493,7 +505,7 @@
 
   const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards,
     allowed, summaryUrl, summaryCompetition, lineScores, footballLineScores, footballDetailScores, mergeFootballScores, scoringSide, isFirstHalf,
-    createFlashscore, matchFlashscore, parseFlashscoreList, parseFlashscoreMatch, selectFlashscore };
+    createFlashscore, matchFlashscore, parseFlashscoreList, parseFlashscoreMatch, selectFlashscore, disagreementGrace };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.Phase1Live = api;
 })();

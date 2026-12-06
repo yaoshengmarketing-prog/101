@@ -129,14 +129,52 @@ test('Flashscore 早到的進球只觸發一次，ESPN 補上時不用重播或�
   assert.equal(live.selectFlashscore(game,null,[0,1],catchup,now+10000).detail,"38'");
 });
 
-test('比分倒退先用 ESPN 核對，確認取消或備援等待逾時後才修正', () => {
-  const first = live.selectFlashscore(game,espn([0,0]),[0,1],null,now);
-  const hold = live.selectFlashscore(game,espn([0,0]),[0,0],first,now+5000);
-  assert.deepEqual(hold.score,[0,1]);
-  assert.equal(hold.held,true);
-  const correction = live.selectFlashscore(game,espn([0,0]),[0,0],hold,now+10000);
-  assert.equal(live.classify('football',hold,correction).kind,'correction');
-  assert.deepEqual(live.selectFlashscore(game,espn([0,0]),null,first,now+60000).score,[0,0]);
-  assert.deepEqual(live.selectFlashscore(game,espn([0,0],'final'),[0,1],first,now+5000).score,[0,0]);
-  assert.equal(live.selectFlashscore(game,espn(null,'scheduled'),null,first,now+5000),null);
+test('兩邊比分一致時直接使用 ESPN，沒有待確認狀態', () => {
+  const event = espn([1,2]);
+  assert.strictEqual(live.selectFlashscore(game,event,[1,2],null,now),event);
+});
+
+test('任一邊先更新都可顯示暫定比分，滿 60 秒才提示並維持比分', () => {
+  for (const espnFirst of [false,true]) {
+    const event = espn(espnFirst ? [0,1] : [0,0]);
+    const flash = espnFirst ? [0,0] : [0,1];
+    let prior = espn([0,0]);
+    for (const elapsed of [0,5000,59999,60000,300000]) {
+      prior = live.selectFlashscore(game,event,flash,prior,now+elapsed);
+      assert.deepEqual(prior.score,[0,1]);
+      assert.equal(prior.scorePending,elapsed >= 60000);
+      assert.equal(prior.disagreement.since,now);
+    }
+  }
+});
+
+test('進球取消可先顯示較低比分，兩邊一起更正時立即清除計時', () => {
+  for (const espnFirst of [false,true]) {
+    const prior = espn([0,1]);
+    const event = espn(espnFirst ? [0,0] : [0,1]);
+    const flash = espnFirst ? [0,1] : [0,0];
+    const correction = live.selectFlashscore(game,event,flash,prior,now);
+    assert.deepEqual(correction.score,[0,0]);
+    assert.equal(live.classify('football',prior,correction).kind,'correction');
+    const pending = live.selectFlashscore(game,event,flash,correction,now+60000);
+    assert.deepEqual(pending.score,[0,0]);
+    assert.equal(pending.scorePending,true);
+    const confirmed = espn([0,0]);
+    assert.strictEqual(live.selectFlashscore(game,confirmed,[0,0],pending,now+65000),confirmed);
+    const nextGoal = live.selectFlashscore(game,confirmed,[1,0],confirmed,now+70000);
+    assert.equal(nextGoal.scorePending,false);
+    assert.equal(nextGoal.disagreement.since,now+70000);
+  }
+});
+
+test('落後的一邊追上一部分時保留暫定比分，新進球沿用原分歧時間', () => {
+  const lead = live.selectFlashscore(game,espn([0,0]),[0,2],espn([0,0]),now);
+  const catchup = live.selectFlashscore(game,espn([0,1]),[0,2],lead,now+55000);
+  assert.deepEqual(catchup.score,[0,2]);
+  const goal = live.selectFlashscore(game,espn([0,1]),[0,3],catchup,now+60000);
+  assert.deepEqual(goal.score,[0,3]);
+  assert.equal(goal.scorePending,true);
+  const sameRound = live.selectFlashscore(game,espn([0,2]),[0,4],goal,now+65000);
+  assert.deepEqual(sameRound.score,[0,4]);
+  assert.equal(sameRound.scorePending,true);
 });
