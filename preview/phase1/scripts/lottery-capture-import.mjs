@@ -20,19 +20,14 @@ export function captureTime(value, maxAgeMinutes, now) {
   const time = Date.parse(value);
   if (typeof value !== 'string' || !/(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(time) || time > now)
     throw new Error('盤口擷取時間無效（capturedAt 須含時區且不得晚於現在）');
-  if (now - time > maxAgeMinutes * 60_000) throw new Error('capture 已超過 ' + maxAgeMinutes + ' 分鐘');
+  if (now - time > maxAgeMinutes * 60_000) {
+    throw new Error('capture 已超過 ' + maxAgeMinutes + ' 分鐘。離線匯入歷史檔可調高 --max-age-minutes');
+  }
   return new Date(time).toISOString();
 }
 
 const eventKey = row => JSON.stringify([row.idfosporttype, row.idfoevent]);
 const marketKey = row => trim(row.idfomarket) || JSON.stringify([row.externalreference, row.name]);
-
-function eventMarkets(row, detail) {
-  const markets = Array.isArray(row.markets) ? row.markets.filter(object) : [];
-  if (!object(detail) || detail.idfoevent !== row.idfoevent || detail.idfosporttype !== row.idfosporttype ||
-      Date.parse(detail.tsstart) !== Date.parse(row.tsstart) || !Array.isArray(detail.markets)) return markets;
-  return [...new Map([...markets, ...detail.markets.filter(object)].map(market => [marketKey(market), market])).values()];
-}
 
 export function readBrowserCapture(input, maxAgeMinutes, now) {
   const { via, stopped, days, details, taipeiToday } = input;
@@ -45,6 +40,13 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
   const sports = new Set(knownSports);
   const truncated = [];
   const issues = new Set(stopped ? [stopped] : []);
+  function responseTime(entry) {
+    if (entry.observedAt === undefined) return capturedAt;
+    const stamp = captureTime(entry.observedAt, maxAgeMinutes, now);
+    if (stamp < capturedAt) throw new Error('回應的 observedAt 早於擷取批次的 capturedAt');
+    return stamp;
+  }
+
   for (const entry of days) {
     if (!object(entry) || !validDate(entry.date) || entry.sport !== 'ALL' && !sportCode(entry.sport))
       throw new Error('capture 每日清單的日期或球種無效');
@@ -55,9 +57,10 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
       continue;
     }
     if (entry.status === 'blocked' || http !== 200 || payload?.errorType || !Array.isArray(payload?.data)) {
-      if (!stopped) issues.add(label + ' 清單未取得');
+      issues.add(label + ' 清單未取得' + (Number.isInteger(http) ? '（HTTP ' + http + '）' : ''));
       continue;
     }
+    const observedAt = responseTime(entry);
     if (payload.data.some(row => row?.idfoevent === '_TOKEN_')) truncated.push(entry);
     else available.add(label);
     for (const row of payload.data) {
@@ -68,8 +71,10 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
       }
       sports.add(row.idfosporttype);
       const key = eventKey(row);
-      if (sport === 'ALL' && observed.get(key)?.specific) continue;
-      observed.set(key, { row, date, specific: sport !== 'ALL' });
+      const previous = observed.get(key);
+      if (previous && (previous.observedAt > observedAt ||
+          previous.observedAt === observedAt && previous.specific && sport === 'ALL')) continue;
+      observed.set(key, { row, date, observedAt, specific: sport !== 'ALL' });
     }
   }
   for (const { date, sport } of truncated) {
@@ -77,10 +82,35 @@ export function readBrowserCapture(input, maxAgeMinutes, now) {
       issues.add(date + ' ' + sport + ' 清單含 _TOKEN_，回退未完整');
     }
   }
-  const games = [...observed.values()].map(({ row, date }) => ({
-    ...row,
+  for (const [id, entry] of Object.entries(details)) {
+    const payload = entry?.payload ?? entry;
+    if (payload?.errorType === 'CONTENT_NOT_FOUND') continue;
+    const detail = payload?.data;
+    if (!sportCode(detail?.idfosporttype) || detail.idfoevent !== id || !Array.isArray(detail.markets) ||
+        !Number.isFinite(Date.parse(detail.tsstart))) {
+      issues.add(id + ' 單場詳情欄位不符');
+      continue;
+    }
+    const key = eventKey(detail);
+    const prior = observed.get(key);
+    const observedAt = responseTime(entry);
+    if (prior && Date.parse(prior.row.tsstart) !== Date.parse(detail.tsstart)) {
+      issues.add(id + ' 單場詳情與清單開賽時間不符');
+      continue;
+    }
+    if (prior && prior.observedAt > observedAt) continue;
+    const markets = detail.markets.filter(object);
+    // 同一觀測時間的舊版清單與詳情可以補齊。新版有時間差時保留最新回應的盤口。
+    const priorMarkets = Array.isArray(prior?.row.markets) ? prior.row.markets.filter(object) : [];
+    const merged = prior?.observedAt === observedAt
+      ? [...new Map([...priorMarkets, ...markets].map(market => [marketKey(market), market])).values()]
+      : markets;
+    observed.set(key, { row: { ...prior?.row, ...detail, markets: merged }, date: day(detail.tsstart), observedAt });
+  }
+  const games = [...observed.values()].map(({ row, date, observedAt }) => ({
+    ...row, observedAt,
     date: Number.isFinite(Date.parse(row.tsstart)) ? day(row.tsstart) : date,
-    markets: eventMarkets(row, Object.hasOwn(details, row.idfoevent) ? details[row.idfoevent]?.data : null)
+    markets: Array.isArray(row.markets) ? row.markets.filter(object) : []
   }));
   return { date: taipeiToday, capturedAt, games, via, incomplete: [...issues].join('；') || null };
 }
@@ -139,7 +169,7 @@ function compactEvent(row) {
 
 export const lotteryRawFile = (dataDir, date) => join(dataDir, 'lottery-raw', date + '.json');
 
-export async function storeRawLotteryGames(dataDir, rows, stamp) {
+export async function storeRawLotteryGames(dataDir, rows) {
   const files = [];
   for (const [date, games] of Map.groupBy(rows, row => row.date)) {
     const file = lotteryRawFile(dataDir, date);
@@ -150,6 +180,7 @@ export async function storeRawLotteryGames(dataDir, rows, stamp) {
       throw new Error('原始盤口快照格式無效：' + file);
     const saved = new Map((previous?.games ?? []).map(row => [eventKey(row), row]));
     for (const row of games) {
+      const stamp = row.observedAt;
       const key = eventKey(row);
       const prior = saved.get(key);
       const firstObservedAt = prior && prior.firstObservedAt < stamp ? prior.firstObservedAt : stamp;

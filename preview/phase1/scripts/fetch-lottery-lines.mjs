@@ -228,7 +228,7 @@ async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows) {
   return files;
 }
 
-async function importBrowserCapture({date,capturedAt,games,via,incomplete},dataDir,oddsFile) {
+async function importBrowserCapture({date,games,via,incomplete},dataDir,oddsFile) {
   const raw = [], nbaRows = [], footballRows = new Map(), matched = [];
   const schedule = new Map(), sports = {};
   const reportWrite = (report,file) => { report.writtenTo[file] = (report.writtenTo[file] ?? 0) + 1; };
@@ -236,11 +236,13 @@ async function importBrowserCapture({date,capturedAt,games,via,incomplete},dataD
     raw.push(event);
     reportWrite(report,lotteryRawFile(dataDir,event.date));
     if (reason) report.unmatched.push({idfoevent:event.idfoevent,listcode:event.listcode,reason});
+    else report.rawOnlyCount++;
   }
   for (const event of games) {
     const sport = event.idfosporttype;
-    const report = sports[sport] ??= {captured:0,writtenTo:{},unmatched:[]};
+    const report = sports[sport] ??= {captured:0,writtenTo:{},matched:[],unmatched:[],rawOnlyCount:0};
     report.captured++;
+    const capturedAt = event.observedAt;
     const nba = sport === 'BKB' && event.tournamentname?.trim() === '美國職籃' && event.idfoeventtype === 'MATCH';
     const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event) ??
       officialFootballLeague(event.markets.find(market => market.ismainline === true)) : null;
@@ -274,21 +276,25 @@ async function importBrowserCapture({date,capturedAt,games,via,incomplete},dataD
       for (const {event,report} of entries) keepRaw(event,report,'多筆運彩賽事對應同一筆 ESPN 賽程');
       continue;
     }
-    const [{nba,game,row,report,observations,markets}] = entries;
+    const [{event,nba,game,row,report,observations,markets}] = entries;
     const id = String(game.espnId);
+    report.matched.push({idfoevent:event.idfoevent,listcode:event.listcode,espnId:id,league:game.league});
     if (nba) {
       nbaRows.push(...observations.map(quote => ({...quote,id,start:game.start,away:game.away.key,home:game.home.key})));
       const season = footballSeason(game.start);
       reportWrite(report,join(dataDir,'nba-line-snapshots',season + '.json'));
       reportWrite(report,join(dataDir,'nba-line-snapshots',season + '-totals.json'));
     } else {
-      footballRows.set(id,footballSnapshot(row,game,capturedAt,markets,false));
+      footballRows.set(id,footballSnapshot(row,game,event.observedAt,markets,false));
       reportWrite(report,oddsFile);
     }
   }
   const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows);
-  files.push(...await storeRawLotteryGames(dataDir,raw,capturedAt));
-  for (const report of Object.values(sports)) report.unmatchedCount = report.unmatched.length;
+  files.push(...await storeRawLotteryGames(dataDir,raw));
+  for (const report of Object.values(sports)) {
+    report.matchedCount = report.matched.length;
+    report.unmatchedCount = report.unmatched.length;
+  }
   return {date,via,sports,files,incomplete};
 }
 

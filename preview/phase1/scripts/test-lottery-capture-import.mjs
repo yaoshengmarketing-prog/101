@@ -6,8 +6,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { captureLotteryLines } from './fetch-lottery-lines.mjs';
+import { readBrowserCapture } from './lottery-capture-import.mjs';
 
 const sample = JSON.parse(await readFile(new URL('./fixtures/capture.sample.json', import.meta.url), 'utf8'));
+const browserReal = JSON.parse(await readFile(new URL('./fixtures/capture.real-20261206.json', import.meta.url), 'utf8'));
 const detail = JSON.parse(await readFile(new URL('./fixtures/nfl-event-3511787-806.json', import.meta.url), 'utf8'));
 const capturedAt = new Date(sample.capturedAt).toISOString();
 const sampleNow = Date.parse(capturedAt) + 5 * 60_000;
@@ -38,8 +40,8 @@ async function setup(t, gitRepo = false) {
 }
 
 // 每次測試都用原始樣本時間，連續匯入時以新鎖路徑模擬另一輪。
-function importer(t, options) {
-  t.mock.method(Date, 'now', () => sampleNow);
+function importer(t, options, now = sampleNow) {
+  t.mock.method(Date, 'now', () => now);
   let run = 0;
   return (input, overrides) => captureLotteryLines({
     ...options, ...overrides, input, lock: options.lock + run++,
@@ -142,6 +144,68 @@ test('預設拒絕超過 30 分鐘的擷取，允許調整上限，重複與亂�
   assert.equal(latest.firstObservedAt, older.capturedAt);
   assert.equal(latest.lastObservedAt, newer.capturedAt);
   assert.notDeepEqual(latest.markets, original.markets);
+});
+
+test('站主首份瀏覽器實錄離線匯入 72 場，六場足球配對且保留第二天被擋的資訊', async t => {
+  const options = await setup(t);
+  await mkdir(join(options.dataDir, 'daily'));
+  await copyFile(new URL('../data/daily/2026-12-06.json', import.meta.url),
+    join(options.dataDir, 'daily/2026-12-06.json'));
+  const result = await importer(t, options, Date.parse(browserReal.capturedAt) + 60_000)(browserReal);
+  assert.equal(result.via, 'relative');
+  assert.match(result.incomplete, /收到 HTML 驗證頁，HTTP 403/);
+  assert.match(result.incomplete, /2026-12-07 ALL 清單未取得/);
+  assert.deepEqual(Object.fromEntries(Object.entries(result.sports).map(([sport, report]) =>
+    [sport, [report.captured, report.matchedCount, report.unmatchedCount, report.rawOnlyCount]])),
+  { FBL:[34,6,0,28], HKY:[21,0,0,21], BKB:[8,0,0,8], TNS:[1,0,0,1], VBL:[6,0,0,6], GLF:[1,0,0,1], HBL:[1,0,0,1] });
+  assert.deepEqual(result.sports.FBL.matched.map(row => row.espnId).sort(),
+    ['401875029','401876377','401878748','401879212','401882785','401884711']);
+  const rawFile = join(options.dataDir, 'lottery-raw/2026-12-06.json');
+  assert.deepEqual(result.files, [options.oddsFile, rawFile]);
+  const { games } = await parse(rawFile);
+  assert.equal(games.length, 66);
+  const soccer = games.find(row => row.listcode === '1369');
+  assert.deepEqual(soccer.markets.find(row => row.name === '不讓分').selections.map(row => row.price), [2.35, 2.8, 2.25]);
+  const golf = games.find(row => row.idfosporttype === 'GLF');
+  assert.equal(golf.idfoeventtype, 'OUTRIGHT');
+  assert.equal(golf.markets[0].ismainline, false);
+  assert.equal(golf.markets[0].selections.length, 19);
+  const basketball = games.find(row => row.idfosporttype === 'BKB' && row.listcode === '367');
+  assert.equal(basketball.markets.find(row => row.name === '不讓分').istradable, false);
+});
+
+test('旁聽的單場可以獨立匯入，較舊詳情與開賽後報價不會覆寫賽前配對', async t => {
+  const input = structuredClone(sample);
+  const all = input.days[1];
+  const event = all.payload.data.find(row => row.idfoevent === '3512613.1');
+  const observedAt = new Date(Date.parse(capturedAt) + 60_000).toISOString();
+  const older = { ...event, markets: [] };
+  const later = { ...event, markets: [] };
+  const nfl = detail.data;
+  input.via = 'hook';
+  input.days = [{ ...all, observedAt, payload: { data: [event] } }];
+  input.details = {
+    [event.idfoevent]: { contentId: { type: 'event', id: event.idfoevent }, observedAt: capturedAt, payload: { data: older } },
+    [nfl.idfoevent]: { contentId: { type: 'event', id: nfl.idfoevent }, observedAt, payload: detail }
+  };
+  const normalized = readBrowserCapture(input, 30, sampleNow);
+  assert.deepEqual(normalized.games.map(row => [row.idfoevent, row.observedAt, row.markets.length]), [
+    [event.idfoevent, observedAt, event.markets.length], [nfl.idfoevent, observedAt, nfl.markets.length]
+  ]);
+  const options = await setup(t);
+  const run = importer(t, options);
+  const result = await run(input);
+  assert.equal(result.sports.BKB.matchedCount, 1);
+  assert.equal(result.sports.UFB.rawOnlyCount, 1);
+  const stamp = new Date(Date.parse(event.tsstart) + 60_000).toISOString();
+  t.mock.method(Date, 'now', () => Date.parse(stamp));
+  input.details[event.idfoevent] = { ...input.details[event.idfoevent], observedAt: stamp, payload: { data: later } };
+  const late = await captureLotteryLines({
+    ...options, input, lock: options.lock + '-late', maxAgeMinutes: 7 * 1440,
+    fetcher: () => assert.fail('匯入時應為離線')
+  });
+  assert.equal(late.sports.BKB.matchedCount, 0);
+  assert.match(late.sports.BKB.unmatched[0].reason, /已開賽/);
 });
 
 test('--commit 使用本機遠端，只提交盤口資料，成功保留被封鎖前的部分', async t => {
