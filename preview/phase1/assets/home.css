@@ -191,6 +191,10 @@ a{color:inherit}
 .gd-name{font-size:18px;line-height:26px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gd-name .team-alias{font-size:14px}
 .gd-score{display:inline-block;font-size:44px;line-height:52px;font-weight:700;padding:0 6px;margin:0 -6px}
+.score-pending{display:block;width:max-content;margin-inline-start:auto;padding:1px 6px;border-radius:5px;
+  background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:650;line-height:1.5;white-space:nowrap}
+.pk-body > .score-pending{margin-top:4px}
+.bd-compact:has(.score-pending){flex-wrap:wrap}
 .gd-mid{text-align:center;line-height:24px}
 .gd-mid b{display:block;font-size:17px;color:var(--brand)}
 .gd-mid span{display:block;font-size:20px;font-weight:600;color:var(--ink)}

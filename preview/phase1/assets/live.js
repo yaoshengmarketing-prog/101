@@ -1,5 +1,5 @@
 /* 即時比分：只做資料判斷，不碰網頁。由 app.js 呼叫，scripts/test-live.mjs 也會單獨測試。
-   資料直接由訪客的瀏覽器向 ESPN 公開賽程與足球單場資料取得。 */
+   ESPN 提供賽程與單場數據。足球可透過預覽專用 Worker 比對即時總比分。 */
 (() => {
   'use strict';
 
@@ -29,6 +29,185 @@
   const number = value => finite(value) ? Number(value) : null;
   const sides = ['away','home'];
   const footballPeriods = ['firstHalf','secondHalf','extraTime','shootout'];
+  const footballLists = new Map([
+    ['/football/england/premier-league/','eng.1'], ['/football/spain/laliga/','esp.1'],
+    ['/football/italy/serie-a/','ita.1'], ['/football/germany/bundesliga/','ger.1'],
+    ['/football/france/ligue-1/','fra.1']
+  ]);
+  const flashId = /^[A-Za-z0-9]{8}$/;
+  const flashListPath = /^\/football\/list\/(?:-1|0|1)$/;
+  const flashMatchPath = /^\/football\/match\/[A-Za-z0-9]{8}$/;
+  const kickoffTolerance = 10 * 60000;
+  const matchListTTL = 10 * 60000;
+  const disagreementGrace = 60000;
+  const dayMs = 86400000;
+  // 隊碼沿用 team-names.json 的 ESPN ID。只列已確認的英文異名，避免模糊比對到另一隊。
+  const flashAliases = {
+    90:['Dep. A Coruna'], 93:['Ath Bilbao'], 110:['Inter'], 122:['FC Koln','1. FC Koln'],
+    124:['Dortmund'], 126:['Freiburg'], 127:['Hamburger SV','Hamburger'], 133:['Schalke'],
+    169:['Rennes'], 172:['Auxerre'], 174:['Monaco'],
+    244:['Betis'], 268:['B. Monchengladbach'], 331:['Brighton'], 349:['Bournemouth'],
+    357:['Leeds'], 361:['Newcastle','Newcastle Utd'], 367:['Tottenham'], 373:['Ipswich'],
+    388:['Coventry'], 393:['Nottingham'], 598:['Union Berlin'], 1068:['Atl. Madrid'],
+    2950:['Mainz'], 3236:['Le Havre'], 3841:['Augsburg'], 7911:['Hoffenheim'], 10388:['Elversberg']
+  };
+
+  const normalizedName = value => String(value ?? '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const flashFields = row => new Map(row.split('¬').filter(field => field.includes('÷')).map(field => {
+    const separator = field.indexOf('÷');
+    return [field.slice(0,separator),field.slice(separator + 1)];
+  }));
+  const flashTimestamp = value => /^\d{10}$/.test(value) ? Number(value) * 1000 : NaN;
+  const flashEnd = /(?:^|[~¬])A1÷[a-f0-9]*¬~$/;
+
+  function parseFlashscoreList(text) {
+    if (!text.startsWith('SA÷1¬~') || !flashEnd.test(text)) throw new Error('Flashscore 足球列表格式不符');
+    const matches = [];
+    let league;
+    for (const row of text.split('~')) {
+      if (row.startsWith('ZA÷')) league = footballLists.get(flashFields(row).get('ZL'));
+      if (!league || !row.startsWith('AA÷')) continue;
+      const fields = flashFields(row);
+      const id = fields.get('AA');
+      const start = flashTimestamp(fields.get('AD'));
+      const names = keys => keys.map(key => normalizedName(fields.get(key))).filter(Boolean);
+      const home = names(['AE','FH','WU']);
+      const away = names(['AF','FK','WV']);
+      if (flashId.test(id) && Number.isFinite(start) && home.length && away.length) matches.push({ id,league,start,home,away });
+    }
+    return matches;
+  }
+
+  function parseFlashscoreMatch(text, start) {
+    if (!text.startsWith('DA÷') || !flashEnd.test(text)) throw new Error('Flashscore 單場格式不符');
+    const fields = flashFields(text.split('~')[0]);
+    const stage = fields.get('DB');
+    const kickoff = flashTimestamp(fields.get('DC'));
+    const scores = ['DF','DE'].map(key => fields.get(key));
+    if (!Number.isFinite(kickoff) || !Number.isFinite(start) || Math.abs(kickoff - start) > kickoffTolerance ||
+        !['12','13','38','3'].includes(stage) || !scores.every(value => /^\d{1,2}$/.test(value))) {
+      throw new Error('Flashscore 單場缺少可用比分');
+    }
+    return scores.map(Number);
+  }
+
+  function flashscoreLeague(game) {
+    return game.provenance?.url?.match(/^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/soccer\/((?:eng|esp|ita|ger|fra)\.1)\/scoreboard\?dates=\d{8}$/)?.[1];
+  }
+
+  function matchFlashscore(game, matches) {
+    const league = flashscoreLeague(game);
+    const start = startTime(game);
+    if (!league || !Number.isFinite(start) || hasPendingTeam(game)) return null;
+    const names = sides.map(side => {
+      const team = game[side];
+      return new Set([team?.key,team?.english,team?.sourceName,...String(team?.name ?? '').split(/[（）()]/),
+        ...(flashAliases[team?.id] ?? [])].map(normalizedName).filter(Boolean));
+    });
+    const ids = new Set(matches.filter(match => match.league === league && Math.abs(match.start - start) <= kickoffTolerance &&
+      sides.every((side,i) => match[side].some(name => names[i].has(name)))).map(match => match.id));
+    return ids.size === 1 ? [...ids][0] : null;
+  }
+
+  // 列表以相對日期請求。UTC 與台北日期切換時都查到，重複的同一場 ID 會去重。
+  function flashscoreDays(start, now) {
+    const offsets = new Set();
+    for (const zone of [0,8 * 3600000]) for (const edge of [start - kickoffTolerance,start + kickoffTolerance]) {
+      const offset = Math.floor((edge + zone) / dayMs) - Math.floor((now + zone) / dayMs);
+      if (Math.abs(offset) <= 1) offsets.add(offset);
+    }
+    return [...offsets];
+  }
+
+  function flashscoreProxy(value) {
+    try {
+      const url = new URL(value);
+      const loopback = url.protocol === 'http:' && ['localhost','127.0.0.1'].includes(url.hostname);
+      if ((url.protocol === 'https:' || loopback) && !url.username && !url.password && url.href === url.origin + '/') return url.origin;
+    } catch { /* 空值或無效設定就沿用 ESPN */ }
+    return null;
+  }
+
+  function createFlashscore(config, request = (...args) => fetch(...args), clock = () => Date.now()) {
+    const origin = flashscoreProxy(config);
+    if (!origin) return null;
+    const lists = new Map();
+    async function get(path, signal) {
+      if (!flashListPath.test(path) && !flashMatchPath.test(path)) throw new Error('Flashscore 網址不在白名單');
+      const response = await request(origin + path,{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+      if (!response.ok) throw new Error('Flashscore HTTP ' + response.status);
+      return response.text();
+    }
+    async function list(day, now, signal) {
+      const key = [0,8 * 3600000].map(zone => Math.floor((now + zone) / dayMs)).join('/');
+      const cached = lists.get(day);
+      if (cached?.key === key && now - cached.at < matchListTTL) return cached.matches;
+      const matches = parseFlashscoreList(await get('/football/list/' + day,signal));
+      lists.set(day,{ key,at:now,matches });
+      return matches;
+    }
+    async function scores(games) {
+      const now = clock();
+      const signal = AbortSignal.timeout(4000);
+      const days = new Map();
+      const details = new Map();
+      const counts = new Map();
+      const unique = new Map(games.filter(flashscoreLeague).map(game => [game.id,game]));
+      const requested = [...unique.values()].map(game => {
+        const offsets = flashscoreDays(startTime(game),now);
+        for (const day of offsets) if (!days.has(day)) days.set(day,list(day,now,signal));
+        return {game,offsets};
+      });
+      const results = await Promise.allSettled(requested.map(async ({game,offsets}) => {
+        const matches = (await Promise.all(offsets.map(day => days.get(day)))).flat();
+        const id = matchFlashscore(game,matches);
+        if (!id) return null;
+        counts.set(id,(counts.get(id) ?? 0) + 1);
+        if (!details.has(id)) details.set(id,get('/football/match/' + id,signal));
+        return { id,game,score:parseFlashscoreMatch(await details.get(id),startTime(game)) };
+      }));
+      return new Map(results.flatMap(result => {
+        if (result.status !== 'fulfilled' || !result.value || counts.get(result.value.id) !== 1) return [];
+        return [[result.value.game.id,result.value.score]];
+      }));
+    }
+    return { scores, supports:flashscoreLeague };
+  }
+
+  const sameScore = (left, right) => left && right && left.every((value,i) => value === right[i]);
+  const footballScore = value => (typeof value === 'number' || typeof value === 'string' && /^\d+$/.test(value)) &&
+    Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+
+  // 落後一方若只是追到一部分，保留已顯示的比分。退到區間外的更正也可先顯示。
+  const catchingUp = (score, previous, displayed) => previous && displayed && score.every((value,i) =>
+    value >= Math.min(previous[i],displayed[i]) && value <= Math.max(previous[i],displayed[i]));
+
+  function selectFlashscore(game, event, score, prior, now) {
+    const espn = event && sameTeams(game,event) ? event : null;
+    if (['postponed','cancelled'].includes(espn?.status)) return espn;
+    if (!score || sameScore(score,espn?.score)) {
+      return espn && !espn.score && prior?.flashscore ? { ...espn, flashscore:true } : espn;
+    }
+    const metadata = ['live','final'].includes(espn?.status) ? espn : prior ?? game;
+    const flashEvent = {
+      status:metadata.status === 'final' ? 'final' : 'live', score, flashscore:true, source:metadata.source,
+      detail:metadata.detail ?? game.liveDetail ?? '', endedAt:metadata.endedAt,
+      teams:sides.map(side => ({ id:String(game[side]?.id), abbreviation:game[side]?.abbreviation }))
+    };
+    if (!espn?.score) return flashEvent;
+
+    const displayed = prior?.score ?? game.score;
+    const previous = prior?.disagreement;
+    const lastEspn = previous?.espn ?? displayed;
+    const lastFlash = previous?.flash ?? displayed;
+    const espnUpdate = !sameScore(espn.score,lastEspn) && !catchingUp(espn.score,lastEspn,displayed);
+    const flashUpdate = !sameScore(score,lastFlash) && !catchingUp(score,lastFlash,displayed);
+    const useFlash = !espnUpdate && (flashUpdate || prior?.flashscore);
+
+    const since = previous?.since ?? now;
+    return { ...(useFlash ? flashEvent : espn), disagreement:{ since, espn:espn.score, flash:score },
+      scorePending:now - since >= disagreementGrace };
+  }
 
   function summaryUrl(game, league) {
     const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${league?.id}/summary?event=${game?.espnId}`;
@@ -105,7 +284,7 @@
     const teams = sides.map(side => competition?.competitors?.find(team => team.homeAway === side));
     const status = competition?.status;
     const periods = mergeFootballScores(footballLineScores(competition),footballDetailScores(competition ?? {}));
-    const shown = teams.map(team => number(team?.score));
+    const shown = teams.map(team => footballScore(team?.score));
     const penalty = inShootout(status) || completeScore(periods.shootout);
     const extended = penalty || /EXTRA|_AET(?:_|$)/i.test(status?.type?.name ?? '') ||
       [3,4].includes(Number(status?.period)) || completeScore(periods.extraTime);
@@ -267,11 +446,11 @@
       const status = sport === 'nfl' ? nflStatus(type) : statusOf(type);
       if (!event.id || sides.some(side => !side?.team?.id) || status === 'unknown') continue;
       const result = sport === 'football' ? footballResult(competition) : null;
-      const scores = result?.score ?? sides.map(side => finite(side.score) ? Number(side.score) : null);
+      const scores = result ? result.score : sides.map(side => number(side.score));
       events.set(String(event.id), {
         status,
         endedAt: competition?.endDate ?? event.endDate ?? null,
-        score: ['live','final'].includes(status) && scores.every(value => value !== null) ? scores : null,
+        score: ['live','final'].includes(status) && scores?.every(value => value !== null) ? scores : null,
         ...(result?.extended ? {extended:true,regulationScore:result.regulationScore} : {}),
         ...(result?.tie ? {tie:result.tie} : {}),
         detail: status === 'live' ? detail(sport, competition?.status ?? event.status) : '',
@@ -294,8 +473,11 @@
   // 回傳要覆蓋在靜態資料上的即時狀態；對不上就回傳 null。
   function overlay(game, event) {
     if (!event || !sameTeams(game,event)) return null;
-    return { status:event.status, score:event.score, detail:event.detail, source:event.source, endedAt:event.endedAt,
+    const result = { status:event.status, score:event.score, detail:event.detail, source:event.source, endedAt:event.endedAt,
       ...(event.tie ? {tie:event.tie} : {}), ...(event.extended ? {extended:true,regulationScore:event.regulationScore} : {}) };
+    if (event.flashscore) result.flashscore = true;
+    if (event.disagreement) Object.assign(result,{ disagreement:event.disagreement, scorePending:event.scorePending });
+    return result;
   }
 
   // 靜態資料與即時資料取較新的：狀態只會往前走（未開打 → 進行中 → 已結束）。
@@ -315,7 +497,7 @@
         nflStats:sameScore ? game.nflStats : null, nflScoring:sameScore ? game.nflScoring : null };
     }
     if (!override || order[override.status] < order[game.status] ||
-        (override.status === game.status && game.status !== 'live') || override.status === 'scheduled') return game;
+        (override.status === game.status && game.status !== 'live' && !override.comparedFootballScore) || override.status === 'scheduled') return game;
     return { ...game, status:override.status, score:override.score ?? game.score, liveDetail:override.detail, endedAt:override.endedAt ?? game.endedAt,
       ...(override.tie ? {tie:override.tie} : {}), ...(override.extended ? {extended:true,regulationScore:override.regulationScore} : {}) };
   }
@@ -453,8 +635,10 @@
   }
 
   const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards,
-    allowed, summaryUrl, summaryCompetition, footballIds, footballLabels, extraFootball, lineScores, nflLineScores, nflSituation, nflStatus, nflFinalLabel, footballLineScores,
-    footballDetailScores, footballResult, mergeFootballScores, scoringSide, isFirstHalf };
+    allowed, summaryUrl, summaryCompetition, footballIds, footballLabels, extraFootball, lineScores,
+    nflLineScores, nflSituation, nflStatus, nflFinalLabel, footballLineScores,
+    footballDetailScores, footballResult, mergeFootballScores, scoringSide, isFirstHalf,
+    createFlashscore, matchFlashscore, parseFlashscoreList, parseFlashscoreMatch, selectFlashscore, disagreementGrace };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.Phase1Live = api;
 })();

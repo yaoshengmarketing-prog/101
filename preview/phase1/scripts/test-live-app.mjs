@@ -4,7 +4,8 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 
 const asset = file => readFile(new URL('../assets/' + file,import.meta.url),'utf8');
-const [liveCode,detailCode,appCode] = await Promise.all([asset('live.js'),asset('detail.js'),asset('app.js')]);
+const [liveCode,detailCode,formatCode,appCode] =
+  await Promise.all(['live.js','detail.js','format.js','app.js'].map(asset));
 const fixture = async name => JSON.parse(await readFile(new URL('./fixtures/' + name,import.meta.url),'utf8'));
 const teamNames = JSON.parse(await readFile(new URL('../data/team-names.json',import.meta.url),'utf8'));
 const url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201';
@@ -20,36 +21,266 @@ const response = (scores,final = false) => ({events:[{id,competitions:[{
   competitors:['away','home'].map((homeAway,i) => ({homeAway,score:scores[i],team:{id:String(i+1)}}))
 }]}]});
 
-function page(storage = new Map()) {
+function page(storage = new Map(), proxy = '') {
   let now = Date.parse('2026-12-01T23:45:00+08:00');
   let request = () => response([0,0]);
+  let timerId = 0;
+  const timers = new Map();
   const warning = {hidden:true};
   const document = {
-    hidden:false, currentScript:null, querySelector:() => null, querySelectorAll:() => [],
+    hidden:false, currentScript:null,
+    querySelector:selector => selector === 'meta[name="phase1-flashscore-proxy"]' ? {content:proxy} : null,
+    querySelectorAll:() => [],
     getElementById:id => id === 'live-warning' ? warning : null,
     addEventListener:(event,callback) => { document[event] = callback; }
   };
   const context = vm.createContext({
     document, location:{href:'https://example.test/'}, matchMedia:() => ({}),
-    URL, URLSearchParams, CSS:{escape:String}, AbortController,
+    URL, URLSearchParams, CSS:{escape:String}, AbortController, AbortSignal,
     Date:class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } },
-    fetch:async address => ({ok:true,json:() => request(address)}),
-    setTimeout:() => 1, clearTimeout:() => {}, setInterval:() => 1, clearInterval:() => {},
+    fetch:async address => ({ok:true,json:() => request(address),text:() => request(address)}),
+    setTimeout:(run,delay) => { timers.set(++timerId,{run,at:now+delay}); return timerId; },
+    clearTimeout:id => { timers.delete(id); }, setInterval:() => 1, clearInterval:() => {},
     localStorage:{getItem:key => storage.get(key),setItem:(key,value) => storage.set(key,value)}
   });
   vm.runInContext(liveCode,context);
   vm.runInContext(detailCode,context);
+  vm.runInContext(formatCode,context);
   // 保留應用程式的實作，替換首頁啟動流程，讓測試控制資料與時鐘。
   const bootstrap = appCode.lastIndexOf('\n  applyTheme();');
   assert.ok(bootstrap > 0);
   vm.runInContext(appCode.slice(0,bootstrap) + `
     globalThis.page = { loadPicks, prunePicks, togglePin, findGame, liveTick, detailTick, startLive, ensureBoard,
-      tileHtml, monitorTile, peekHtml, boards, watchPeek:id => { peekId = id; },
+      tileHtml, desktopRow, monitorTile, peekHtml, boards, watchPeek:id => { peekId = id; },
       setData:snapshot => { data = snapshot; }, showBoard:() => { state.view = 'board'; } };
   })();`,context);
   return { ...context.page, document, warning, storage,
+    runTimers:() => {
+      for (const [id,timer] of timers) if (timer.at <= now) { timers.delete(id); timer.run(); }
+    },
     at:value => { now = Date.parse(value); }, request:callback => { request = callback; } };
 }
+
+test('預覽頁 Worker 網址留空時，舊格式足球資料只查 ESPN，超過 60 秒仍無待確認提示', async () => {
+  const index = await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const proxy = index.match(/<meta name="phase1-flashscore-proxy" content="([^"]*)">/)?.[1];
+  assert.equal(proxy,'');
+  const app = page(new Map(),proxy);
+  const football = { ...game,away:{...game.away,key:'liverpool'},home:{...game.home,key:'chelsea'} };
+  const data = snapshot('2026-12-01',[football]);
+  const [league] = data.leagues;
+  const requests = [];
+  app.setData(data);
+  app.request(address => {
+    requests.push(address);
+    const board = response([0,requests.length]);
+    const competition = board.events[0].competitions[0];
+    Object.assign(competition.status,{displayClock:"38'",period:1});
+    for (const team of competition.competitors) team.linescores = [{value:team.score}];
+    return board;
+  });
+
+  for (const [timestamp,home] of [['23:45:00',1],['23:46:01',2]]) {
+    app.at(`2026-12-01T${timestamp}+08:00`);
+    app.runTimers();
+    await app.liveTick();
+    const current = app.findGame(id).game;
+    assert.deepEqual([...current.score],[0,home]);
+    for (const html of [app.desktopRow(current,league),app.tileHtml(current,league,'list'),app.tileHtml(current,league,'focus'),
+      app.monitorTile({game:current,league}),app.peekHtml(current,league)]) {
+      assert.match(html,new RegExp(`data-score-side="home"[^>]*>${home}<`));
+      assert.doesNotMatch(html,/比分待確認/);
+    }
+    assert.equal(app.warning.hidden,true);
+  }
+  assert.deepEqual(requests,[url,url]);
+});
+
+test('已設定 Worker 時，足球先顯示 Flashscore、失敗回 ESPN，NBA 與 NFL 繼續用 ESPN', async () => {
+  const proxy = 'https://worker.example.test';
+  const app = page(new Map(),proxy);
+  const nbaUrl = url.replace('soccer/eng.1','basketball/nba');
+  const nba = { ...game,id:'23456',espnId:'23456',provenance:{url:nbaUrl} };
+  const nflUrl = url.replace('soccer/eng.1','football/nfl');
+  const nfl = { ...game,id:'34567',espnId:'34567',sport:'nfl',provenance:{url:nflUrl} };
+  const nflLeague = {id:'nfl',name:'美式足球',sport:'nfl',games:[nfl]};
+  const football = { ...game,away:{...game.away,key:'liverpool'},home:{...game.home,key:'chelsea'} };
+  const data = snapshot('2026-12-01',[football]);
+  data.leagues.push({id:'nba',name:'NBA',sport:'nba',games:[nba]},nflLeague);
+  app.setData(data);
+  const kickoff = Date.parse(game.start) / 1000;
+  let workerDown = false;
+  const requests = [];
+  app.request(address => {
+    requests.push(address);
+    if (address === nbaUrl) return {events:[{...response([88,91]).events[0],id:nba.id}]};
+    if (address === nflUrl) {
+      const [event] = response([workerDown ? 23 : 20,17]).events;
+      const [competition] = event.competitions;
+      competition.status = {type:{name:'STATUS_IN_PROGRESS',state:'in'},period:workerDown ? 4 : 3,displayClock:'1:52'};
+      const lines = [[7,10,3,...(workerDown ? [3] : [])],[7,7,3,...(workerDown ? [0] : [])]];
+      competition.competitors.forEach((team,i) => { team.linescores = lines[i].map(value => ({value})); });
+      return {events:[{...event,id:nfl.id,season:{type:2}}]};
+    }
+    if (address === url) return response([0,workerDown ? 2 : 0]);
+    if (address === proxy + '/football/list/0') {
+      return `SA÷1¬~ZA÷League¬ZL÷/football/england/premier-league/¬~AA÷YwsJMXZR¬AD÷${kickoff}¬AE÷Chelsea¬AF÷Liverpool¬~A1÷abc¬~`;
+    }
+    if (address === proxy + '/football/match/YwsJMXZR') {
+      if (workerDown) throw new Error('模擬 Worker 502');
+      return `DA÷2¬DB÷12¬DC÷${kickoff}¬DE÷1¬DF÷0¬DI÷0¬A1÷¬~`;
+    }
+    return {};
+  });
+
+  await app.liveTick();
+  assert.deepEqual([...app.findGame(id).game.score],[0,1]);
+  assert.deepEqual([...app.findGame(nba.id).game.score],[88,91]);
+  assert.deepEqual([...app.findGame(nfl.id).game.score],[20,17]);
+  assert.equal(app.findGame(nfl.id).game.nflPeriod,3);
+  workerDown = true;
+  app.at('2026-12-01T23:45:05+08:00');
+  await app.liveTick();
+  assert.deepEqual([...app.findGame(id).game.score],[0,2]);
+  assert.deepEqual([...app.findGame(nba.id).game.score],[88,91]);
+  const currentNfl = app.findGame(nfl.id).game;
+  assert.deepEqual([...currentNfl.score],[23,17]);
+  assert.deepEqual([...currentNfl.nflPeriods.quarters[3]],[3,0]);
+  assert.match(currentNfl.liveDetail,/第4節 剩 01:52/);
+  const nflRow = app.desktopRow(currentNfl,nflLeague);
+  assert.match(nflRow,/第 4 節 01:52/);
+  assert.match(nflRow,/<td class="nfl-current-period">3<\/td>/);
+  assert.doesNotMatch(nflRow,/score-pending/);
+  assert.deepEqual(requests.filter(address => address.startsWith(proxy)),[
+    proxy + '/football/list/0',proxy + '/football/match/YwsJMXZR',proxy + '/football/match/YwsJMXZR'
+  ]);
+  assert.equal(requests.filter(address => address === nbaUrl).length,2);
+  assert.equal(requests.filter(address => address === nflUrl).length,2);
+});
+
+function comparisonPage({match = true} = {}) {
+  const proxy = 'https://worker.example.test';
+  const app = page(new Map(),proxy);
+  const football = { ...game,away:{...game.away,key:'liverpool'},home:{...game.home,key:'chelsea'} };
+  const data = snapshot('2026-12-01',[football]);
+  app.setData(data);
+  const [league] = data.leagues;
+  const kickoff = Date.parse(football.start) / 1000;
+  const started = Date.parse('2026-12-01T23:45:00+08:00');
+  let espnScore = 0;
+  let flashScore = 0;
+  let final = false;
+  app.request(address => {
+    if (address === url) {
+      if (espnScore === null) throw new Error('模擬 ESPN 逾時');
+      if (espnScore === undefined) return {events:[]};
+      const board = response([0,espnScore],final);
+      const competition = board.events[0].competitions[0];
+      Object.assign(competition.status,{displayClock:"38'",period:1});
+      return board;
+    }
+    if (address === proxy + '/football/list/0') {
+      const row = match ? `AA÷YwsJMXZR¬AD÷${kickoff}¬AE÷Chelsea¬AF÷Liverpool¬~` : '';
+      return `SA÷1¬~ZA÷League¬ZL÷/football/england/premier-league/¬~${row}A1÷abc¬~`;
+    }
+    if (address === proxy + '/football/match/YwsJMXZR') {
+      if (flashScore === null) throw new Error('模擬 Worker 502');
+      return `DA÷2¬DB÷12¬DC÷${kickoff}¬DE÷${flashScore}¬DF÷0¬DI÷0¬A1÷¬~`;
+    }
+    return {};
+  });
+  const at = ms => app.at(new Date(started+ms).toISOString());
+  return {
+    async update(ms,espn,flash,{finished = false} = {}) {
+      at(ms);
+      espnScore = espn;
+      flashScore = flash;
+      final = finished;
+      await app.liveTick();
+    },
+    elapse(ms) { at(ms); app.runTimers(); },
+    check(home,pending,status = 'live') {
+      const current = app.findGame(id).game;
+      assert.deepEqual([...current.score],[0,home]);
+      assert.equal(current.status,status);
+      for (const html of [app.desktopRow(current,league),app.tileHtml(current,league,'list'),app.tileHtml(current,league,'focus'),
+        app.monitorTile({game:current,league}),app.peekHtml(current,league)]) {
+        assert.match(html,new RegExp(`data-score-side="home"[^>]*>${home}<`));
+        assert.equal(html.includes('比分待確認'),pending);
+        assert.doesNotMatch(html,/Flashscore|ESPN|國際盤來源/i);
+      }
+      if (status === 'live') assert.match(app.peekHtml(current,league),/38(?:&#39;|′)/);
+    }
+  };
+}
+
+test('足球各版型一致時無提示，分歧滿 60 秒即顯示，同分立即移除', async () => {
+  const app = comparisonPage();
+  await app.update(0,0,0);
+  app.check(0,false);
+  await app.update(5000,0,1);
+  app.check(1,false);
+  await app.update(60000,0,1);
+  app.elapse(64999);
+  app.check(1,false);
+  app.elapse(65000);
+  app.check(1,true);
+  await app.update(70000,1,1);
+  app.check(1,false);
+});
+
+test('足球 ESPN 逾時、分數格式異常或缺少該場時，單用 Flashscore 並重算分歧時間', async () => {
+  const app = comparisonPage();
+  await app.update(0,0,1);
+  app.elapse(60000);
+  app.check(1,true);
+  for (const [ms,espn,flash] of [[65000,null,2],[70000,'無資料',3],[75000,undefined,4]]) {
+    await app.update(ms,espn,flash);
+    app.check(flash,false);
+  }
+  await app.update(80000,4,5);
+  app.elapse(139999);
+  app.check(5,false);
+  app.elapse(140000);
+  app.check(5,true);
+});
+
+test('足球 Flashscore 失敗、格式異常或配不到時，立刻採用 ESPN 並清除提示', async () => {
+  const app = comparisonPage();
+  await app.update(0,0,1);
+  app.elapse(60000);
+  app.check(1,true);
+  await app.update(65000,0,null);
+  app.check(0,false);
+  await app.update(70000,2,'無資料');
+  app.check(2,false);
+
+  const unmatched = comparisonPage({match:false});
+  await unmatched.update(0,1,2);
+  unmatched.check(1,false);
+});
+
+test('足球兩邊都失敗時保留最後比分並清除提示，恢復後重新計時', async () => {
+  const app = comparisonPage();
+  await app.update(0,0,1);
+  app.elapse(60000);
+  app.check(1,true);
+  await app.update(65000,null,null);
+  app.check(1,false);
+  await app.update(70000,1,2);
+  app.check(2,false);
+  app.elapse(130000);
+  app.check(2,true);
+});
+
+test('足球完賽狀態由 ESPN 決定，總分在完賽後仍可確認', async () => {
+  const app = comparisonPage();
+  await app.update(0,0,1,{finished:true});
+  app.elapse(60000);
+  app.check(1,true,'final');
+  await app.update(65000,1,1,{finished:true});
+  app.check(1,false,'final');
+});
 
 test('看板跨日重載能用釘選快照查完賽，且仍可手動取消', async () => {
   const first = page(new Map([['phase1-board',JSON.stringify({[id]:'2026-12-01'})]]));
