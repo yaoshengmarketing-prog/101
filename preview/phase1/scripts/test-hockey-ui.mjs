@@ -31,6 +31,8 @@ test('有內容才顯示該分頁，支援選定的直連分頁', () => {
   assert.match(upcoming,/role="tablist"/);
   assert.match(upcoming,/id="selector-markets"[^>]+aria-selected="true"/);
   assert.doesNotMatch(upcoming,/selector-score/);
+  assert.match(upcoming,/阿斯卡洛夫/);
+  assert.match(upcoming,/預計/);
   assert.match(upcoming,/運彩盤.*正規 60 分鐘/);
   assert.match(upcoming,/國際盤.*含延長及射門決勝/);
   assert.match(upcoming,/先前記錄/);

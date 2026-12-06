@@ -143,6 +143,20 @@ export function verifiedGoalie(candidate, team, independent) {
     confirmed:state === 'confirmed' && independent.confirmed === true} : null;
 }
 
+export function projectedGoalies(game, entries, missing) {
+  if (game.status !== 'scheduled') return [];
+  const match = entries?.find(row => timeOf(row.start) === game.start && same(row.teams,game.teams));
+  if (!match) return [];
+  return game.teams.map((team,i) => {
+    const candidate = verifiedGoalie(game.probables[i],{id:game.teamIds[i],key:team},
+      match.goalies?.find(goalie => goalie.team === team));
+    if (!candidate) return null;
+    const name = players.nhl?.[team]?.[candidate.name];
+    if (!name) { missing.add(team + ' / ' + candidate.name); return null; }
+    return {...candidate,name};
+  });
+}
+
 const goalieName = name => nameKey(name?.replace(/^(.).*?\s+/u,'$1 '));
 export function boxGoalies(game, summary, box, missing) {
   return game.teams.map((team,i) => {

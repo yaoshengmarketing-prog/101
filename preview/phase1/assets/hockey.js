@@ -101,8 +101,8 @@
     const section = numbers(game.score) ? `<section class="hockey-section"><h2>${game.status === 'final' ? '終場比分' : '目前比分'}</h2>
       <p class="hockey-result">${scoreLine(game.score)}</p>${regulation(game)}${lines}${stamp(updatedAt)}</section>` : '';
     return {
-      score:section + goalkeeper + onIce,
-      form:dataTable('截至更新的戰績與賽程',names,[
+      score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,
+      form:(game.status === 'scheduled' ? goalkeeper : '') + dataTable('截至更新的戰績與賽程',names,[
         ...[['overall','本季戰績'],['home','主場戰績'],['away','客場戰績'],['lastTen','近十場戰績']]
           .map(([key,label]) => [label,standings?.map(row => record(row?.[key],key === 'lastTen' ? 10 : 5)) ?? []]),
         ['休息天數',rest?.map(row => row ? row.days+' 天' : '') ?? []],

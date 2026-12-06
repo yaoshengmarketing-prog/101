@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { day, shift } from './sports.mjs';
 import { boxGoalies, compareScores, espnHockey, gameKey, hockeyInjuries, hockeyRest, hockeyTeamStats, internationalHockey,
-  leagueHockey, scoreBackup, scoreDetails, taiwanHockey, taiwanPageMatches, teamKey, teamName, teamRecords } from './hockey.mjs';
+  leagueHockey, projectedGoalies, scoreBackup, scoreDetails, taiwanHockey, taiwanPageMatches, teamKey, teamName, teamRecords } from './hockey.mjs';
 
 const {values} = parseArgs({options:{
   evidence:{type:'string'}, at:{type:'string'}, output:{type:'string'}, audit:{type:'string'},
@@ -29,7 +29,7 @@ const espn = index(documents.flatMap(espnHockey));
 const nhl = index((await Promise.all(['nhl-prev','nhl'].map(json))).flatMap(leagueHockey));
 const scores = index(scoreBackup(await json('365')));
 const records = teamRecords(await json('espn-standing'),await json('nhl-standing'));
-const injuries = await json('espn-injuries');
+const [injuries, projections] = await Promise.all(['espn-injuries','projected-goalies'].map(json));
 const [pinMatches, pinMarkets] = await Promise.all(['pin-matches','pin-markets'].map(json));
 const pinHeaders = await text('pin-markets.headers');
 const pinModified = pinHeaders?.match(/^last-modified: (.+)$/im)?.[1];
@@ -56,7 +56,8 @@ async function buildGame(key) {
     json('rail-'+suffix),json('box-'+suffix),json('summary-'+primary?.id),json('365-'+backup?.id)
   ]);
   const parts = scoreDetails(primary,official,rail,score);
-  const goalie = summary && box && primary ? boxGoalies(primary,summary,box,missing) : [];
+  const goalie = summary && box && primary ? boxGoalies(primary,summary,box,missing) :
+    primary ? projectedGoalies(primary,projections,missing) : [];
   const injury = primary ? hockeyInjuries(primary,injuries,alternate?.game,missing) : [];
   const stats = summary && rail && primary ? hockeyTeamStats(primary,summary,rail) : {};
   const standings = teams.map(team => records.get(team) ?? null);
