@@ -1,8 +1,6 @@
 {
   "date": "2026-12-07",
-  "missingOddsTeams": [
-    "ger.1 國際 FC Koln"
-  ],
+  "missingOddsTeams": [],
   "requests": [
     {
       "item": "aus.1.fixture-index",
@@ -75,154 +73,13 @@
       ]
     },
     {
-      "item": "eng.1.football.csv.2026",
-      "source": "football-data",
-      "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 130,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
-    },
-    {
-      "item": "eng.1.football.injuries.fpl",
-      "source": "FPL",
-      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.schedule.359",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.schedule.367",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/367/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.summary.401879209",
+      "item": "eng.1.periodScores.401879209",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879209",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.xg.expected_goals_conceded_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/47/season/36781/expected_goals_conceded_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.xg.expected_goals_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/47/season/36781/expected_goals_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.xg.overview.2026",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879209",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879209",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1980/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 737,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1980/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 321,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -279,20 +136,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -500,24 +343,10 @@
       "item": "esp.1.lineup.401882782",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882782",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882782",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/getafe-vs-valencia/2uos8v",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -531,7 +360,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 951,
+      "count": 919,
       "attempts": [
         {
           "httpStatus": 200
@@ -937,7 +766,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -1231,7 +1060,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 21,
+      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -1245,7 +1074,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -1861,7 +1690,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -2744,7 +2573,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 649,
+      "count": 736,
       "attempts": [
         {
           "httpStatus": 200
@@ -2758,7 +2587,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 210,
+      "count": 212,
       "attempts": [
         {
           "httpStatus": 200
@@ -2836,168 +2665,13 @@
       ]
     },
     {
-      "item": "ger.1.football.csv.2025",
-      "source": "football-data",
-      "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 240,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.csv.2026",
-      "source": "football-data",
-      "url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 99,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.injuries",
-      "source": "sportsgambler",
-      "url": "https://www.sportsgambler.com/injuries/football/germany-bundesliga/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.schedule.10388",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/10388/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.schedule.134",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/134/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 11,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.summary.401884710",
+      "item": "ger.1.periodScores.401884710",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884710",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.xg.expected_goals_conceded_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/54/season/1000001451/expected_goals_conceded_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.xg.expected_goals_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/54/season/1000001451/expected_goals_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.xg.overview.2026",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ],
-      "selectedFor": "ger.1.football.xg.2026"
-    },
-    {
-      "item": "ger.1.lineup.401884710",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884710",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 714,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -3179,7 +2853,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -3249,7 +2923,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 724,
+      "count": 723,
       "attempts": [
         {
           "httpStatus": 200
@@ -3263,7 +2937,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 391,
+      "count": 394,
       "attempts": [
         {
           "httpStatus": 200
@@ -3858,13 +3532,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
