@@ -34,32 +34,36 @@
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
   const signedLine = value => value === 0 ? '0' : (value > 0 ? '+' : '') + String(value);
-  function marketDetails(game, { football = false, opening = false, compact = false, names, showPrices = false } = {}) {
+  function marketDetails(game, { football = false, opening = false, compact = false, names, showPrices = false, nfl = game?.sport === 'nfl' } = {}) {
+    if (nfl) football = false;
     const score = football && game?.extended ? game.regulationScore : game?.score;
-    const started = ['live','final'].includes(game?.status) && Array.isArray(score) &&
+    const pending = nfl && game?.status === 'final' && game.scoreCheck !== 'verified';
+    const started = !pending && ['live','final'].includes(game?.status) && Array.isArray(score) &&
       score.length === 2 && score.every(value => number(value) !== null);
+    const signed = nfl ? nflSpreadLine : signedLine;
+    const line = nfl ? nflNumber : String;
     const awayName = (Array.isArray(names) && names[0]) || game?.away?.name || '客隊';
     const homeName = (Array.isArray(names) && names[1]) || game?.home?.name || '主隊';
     return ['taiwan','international'].map(key => {
       const market = game?.odds?.[key];
       const total = number(market?.total), spread = number(market?.spread);
-      const open = opening ? market?.open ?? (key === 'international' ? game?.internationalOpen : null) : null;
-      // 開盤與最新相同就不重複寫。
-      const openingLine = (field, format = value => value) =>
-        number(open?.[field]) === null || number(open[field]) === number(market?.[field]) ? '' : `（開盤 ${format(open[field])}）`;
-      const money = value => [['home','主'],['away','客'],...(football ? [['draw','和']] : [])]
+      const open = opening ? market?.open ?? (!nfl && key === 'international' ? game?.internationalOpen : null) : null;
+      const openingLine = (field, format = line) =>
+        number(open?.[field]) === null || !nfl && number(open[field]) === number(market?.[field]) ? '' :
+          `（${nfl ? '本站首次記錄' : '開盤'} ${format(open[field])}）`;
+      const money = value => [...(nfl ? [['away','客'],['home','主']] : [['home','主'],['away','客']]),...(football ? [['draw','和']] : [])]
         .flatMap(([side,name]) => number(value?.[side]) === null ? [] : [`${name} ${Number(value[side]).toFixed(2)}`]).join(' ');
       const price = (value, sides) => sides.flatMap(([side,label]) =>
         number(value?.[side]) === null ? [] : [label + ' ' + Number(value[side]).toFixed(2)]).join(' ');
       const paused = kind => market?.suspended?.includes(kind) ? '暫停' : '';
       const moneyline = compact ? '' : [money(market?.moneyline),paused('moneyline')].filter(Boolean).join(' ');
-      const openMoney = money(open?.moneyline) === moneyline ? '' : money(open?.moneyline);
+      const openMoney = nfl || money(open?.moneyline) === moneyline ? '' : money(open?.moneyline);
       if (total === null && spread === null && !moneyline) return null;
-      const row = { spread:null, total:null, moneyline:moneyline ? moneyline + (openMoney ? '（開盤 ' + openMoney + '）' : '') : '' };
+      const row = { spread:null, total:null, ...(pending ? { pending:true } : {}), moneyline:moneyline ? moneyline + (openMoney ? '（開盤 ' + openMoney + '）' : '') : '' };
       if (spread !== null) {
         // 國際格式：寫出隊名與該隊盤口，例如「快艇 +4.5 目前過盤」「黃蜂 +12.5 過盤」。不寫 50%。
-        row.spread = { team:homeName, line:spread === 0 && !started ? '平手盤' : signedLine(spread),
-          opening:openingLine('spread', signedLine), result:'', push:false };
+        row.spread = { team:homeName, line:!nfl && spread === 0 && !started ? '平手盤' : signed(spread),
+          opening:openingLine('spread', signed), result:'', push:false };
         if (started) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
           const threeWay = football && key === 'taiwan' && number(market?.spreadPrice?.draw) !== null;
@@ -69,7 +73,7 @@
           row.spread.result = prefix + (result === 'push' ? '走盤' : ['halfWin','halfLoss'].includes(result) ? '贏半' : '過盤');
           if (['loss','halfLoss'].includes(result)) {
             row.spread.team = awayName;
-            row.spread.line = signedLine(-spread);
+            row.spread.line = signed(-spread);
           }
           if (threeWay && result === 'push') {
             row.spread.team = '';
@@ -80,7 +84,7 @@
         if (paused('spread')) row.spread.result = paused('spread');
       }
       if (total !== null) {
-        row.total = { line:String(total), opening:openingLine('total'), result:'' };
+        row.total = { line:line(total), opening:openingLine('total'), result:'' };
         if (started) {
           const points = Number(score[0]) + Number(score[1]);
           row.total.result = game.status === 'live' ? `目前 ${points} ${football ? '球' : '分'}`
@@ -88,6 +92,11 @@
         }
         if (showPrices) row.total.prices = price(market?.totalPrice,[['over','大'],['under','小']]);
         if (paused('total')) row.total.result = paused('total');
+      }
+      if (nfl && started && market.moneyline && Object.values(market.moneyline).some(value => number(value) !== null)) {
+        const [away,home] = score.map(Number);
+        const result = home === away ? '和局' : (home > away ? homeName : awayName) + (game.status === 'live' ? '領先' : '勝');
+        row.moneylineResult = (game.status === 'live' ? '目前' : '') + result;
       }
       return row;
     });
@@ -105,7 +114,8 @@
       }
       if (total) parts.push(`大小 ${total.line}${total.opening}`, ...(total.result ? [total.result] : []),
         ...(total.prices ? [total.prices] : []));
-      if (moneyline) parts.push(`不讓分 ${moneyline}`);
+      if (moneyline) parts.push(`不讓分 ${moneyline}${row.moneylineResult ? ' ' + row.moneylineResult : ''}`);
+      if (row.pending) parts.push('比分待確認');
       return parts.join('｜');
     });
   }
@@ -121,7 +131,51 @@
   // 抽樣誤差約 ±50/√n 個百分點。10 場約 ±15.8，8 場約 ±17.7，20 場約 ±11。
   // 近 10 場是常用門檻，能兼顧單場結果的影響與球季中可顯示的時間。
   const coverMinimum = 10;
-  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome, coverMinimum };
+  const nflNumber = value => Number(value).toFixed(1);
+  const nflSpreadLine = value => (value > 0 ? '+' : '') + nflNumber(value);
+
+  function nflPeriodTotal(periods, count) {
+    const quarters = periods?.quarters?.slice(0,count);
+    if (quarters?.length !== count || quarters.some(pair =>
+      pair?.length !== 2 || pair.some(value => number(value) === null))) return null;
+    return [0,1].map(i => quarters.reduce((total,pair) => total + Number(pair[i]),0));
+  }
+
+  const nflMarketGroups = [
+    ['half','上半場',[['spread','讓分','66'],['total','大小','68'],['moneyline','不讓分','60']]],
+    ['first','第1節',[['spread','讓分',null],['total','大小','236'],['moneyline','不讓分','235']]],
+    ['awayTotal','客隊大小',[['total','大小','228']]],
+    ['homeTotal','主隊大小',[['total','大小','227']]],
+  ];
+
+  function nflExtraMarkets(game) {
+    const local = game.odds?.taiwan?.markets ?? [];
+    const international = game.odds?.international?.markets;
+    return nflMarketGroups.map(([period,label,fields]) => {
+      const score = period === 'half' || period === 'first' ? nflPeriodTotal(game.nflPeriods,period === 'half' ? 2 : 1)
+        : game.score ? [game.score[period === 'homeTotal' ? 1 : 0],0] : null;
+      return { label, rows:fields.map(([field,title,code]) => {
+        const markets = local.filter(row => String(row.code) === code).map(row => {
+          const prices = Object.fromEntries(row.options.map(({side,price}) => [side,price]));
+          return field === 'moneyline' ? { moneyline:prices } : { [field]:row.line, [field+'Price']:prices };
+        });
+        const other = international?.[period];
+        const rows = [markets,other?.[field] != null ? [other] : []].map(list => list.map(market => {
+          const odds = field === 'moneyline' ? { moneyline:market.moneyline } : { [field]:market[field] };
+          // 上半場在第3節開始後、第1節在第2節開始後就已結算，不再寫「目前」。
+          const settled = game.status === 'live' && (period === 'half' ? game.nflPeriod > 2 : period === 'first' ? game.nflPeriod > 1 : false);
+          const [result] = marketDetails({ ...game, ...(settled ? {status:'final',scoreCheck:'verified'} : {}), score, odds:{taiwan:odds} });
+          const spread = result?.spread;
+          const outcome = field === 'spread' ? spread?.push ? spread.result : spread?.result ? (spread.team === (game.home?.name || '主隊') ? '主隊' : '客隊') + spread.result : ''
+            : result?.total?.result ?? result?.moneylineResult;
+          return { line:market[field], prices:market[field === 'moneyline' ? field : field+'Price'], outcome };
+        }));
+        return { title, field, rows };
+      }) };
+    });
+  }
+
+  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();

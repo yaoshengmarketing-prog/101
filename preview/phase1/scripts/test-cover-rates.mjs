@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { runInNewContext } from 'node:vm';
@@ -156,7 +156,8 @@ test('產生器只重抓近兩天或缺盤，重用舊完場，來源出錯保�
   const target = join(dataDir,'cover-rates');
   const archive = join(dataDir,'odds-history');
   await Promise.all([mkdir(baseline),mkdir(archive,{recursive:true})]);
-  await copyFile(new URL('../data/team-names.json',import.meta.url),join(dataDir,'team-names.json'));
+  const {nba,football} = JSON.parse(await readFile(new URL('../data/team-names.json',import.meta.url),'utf8'));
+  await writeFile(join(dataDir,'team-names.json'),JSON.stringify({nba,football}));
   const {events} = await opening(), close = await odds();
   const placeholders = cupFinals();
   const fetched = [];

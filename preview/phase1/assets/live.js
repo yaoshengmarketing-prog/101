@@ -20,10 +20,10 @@
   const footballIds = Object.freeze(Object.keys(footballLabels));
   const soccer = 'soccer/(?:' + footballIds.map(id => id.replace('.','\\.')).join('|') + ')';
   const root = 'https://site.api.espn.com/apis/site/v2/sports/'.replaceAll('.','\\.');
-  const scoreboardAllowed = new RegExp('^' + root + '(?:basketball/nba|' + soccer + ')/scoreboard\\?dates=\\d{8}$');
+  const scoreboardAllowed = new RegExp('^' + root + '(?:basketball/nba|football/nfl|' + soccer + ')/scoreboard\\?dates=\\d{8}$');
   const summaryAllowed = new RegExp('^' + root + soccer + '/summary\\?event=\\d+$');
   const allowed = url => scoreboardAllowed.test(url) || summaryAllowed.test(url);
-  const order = { scheduled:0, unknown:0, live:1, final:2, postponed:2, cancelled:2 };
+  const order = { scheduled:0, unknown:0, live:1, final:2, postponed:2, cancelled:2, abandoned:2 };
 
   const finite = value => value !== '' && value != null && Number.isFinite(Number(value));
   const number = value => finite(value) ? Number(value) : null;
@@ -72,6 +72,30 @@
       })),
       shootout:shootoutPlayed ? scorePair(kicks) : null
     };
+  }
+
+  function nflLineScores(competition) {
+    const lines = sides.map(side => lineScores(competition?.competitors?.find(team => team.homeAway === side)?.linescores));
+    const quarters = Array.from({length:4}, (_, i) => scorePair(lines.map(row => row[i] ?? null)));
+    const overtime = scorePair(lines.map(row => {
+      const extra = row.slice(4);
+      return extra.length && Array.from(extra).every(value => value != null)
+        ? extra.reduce((sum, value) => sum + value, 0) : null;
+    }));
+    return { quarters, overtime };
+  }
+
+  function nflSituation(situation, competitors) {
+    const id = situation?.possession?.id ?? situation?.possession;
+    const possession = id == null ? -1 : sides.findIndex(side =>
+      competitors?.some(team => team.homeAway === side && String(team.team?.id) === String(id)));
+    const down = number(situation?.down) ?? number(String(situation?.downDistanceText ?? '').match(/^([1-4])(?:st|nd|rd|th)\b/i)?.[1]);
+    return { possession:possession < 0 ? null : possession, down:[1,2,3,4].includes(down) ? down : null, redZone:situation?.isRedZone === true };
+  }
+
+  function nflFinalLabel(score, periods, period) {
+    if (score?.length === 2 && score[0] != null && score[0] === score[1]) return '終場（和局）';
+    return periods?.overtime || period > 4 ? '終場（延長）' : '終場';
   }
 
   const completeScore = values => values?.length === 2 &&
@@ -176,14 +200,31 @@
       : type.state === 'post' ? 'final' : type.state === 'in' ? 'live' : type.state === 'pre' ? 'scheduled' : 'unknown';
   }
 
+  function nflStatus(type) {
+    const name = type?.name ?? '';
+    if (/ABANDON|FORFEIT/i.test(name)) return 'abandoned';
+    if (/DELAY|SUSPEND/i.test(name) && !type.completed) return 'live';
+    if (name === 'STATUS_FINAL') return 'final';
+    const state = statusOf(type);
+    return state === 'final' ? 'unknown' : state;
+  }
+
+  const nflClock = value => /^\d:\d{2}(?:\.\d+)?$/.test(value) ? '0' + value : value;
+
   function detail(sport, status) {
     const type = status?.type ?? {};
     const name = String(type.name ?? '');
     const clock = String(status?.displayClock ?? '').trim();
     const period = Number(status?.period);
-    if (/DELAY|SUSPEND/i.test(name)) return '比賽暫停';
+    if (/DELAY|SUSPEND/i.test(name)) return sport === 'nfl' ? '暫停' : '比賽暫停';
     if (/SHOOTOUT/i.test(name)) return '點球大戰';
     if (/HALFTIME/i.test(name)) return '中場休息';
+    if (sport === 'nfl') {
+      if (period < 1 || !Number.isFinite(period)) return '';
+      const label = period > 4 ? '延長' : '第' + period + '節';
+      if (/END_(PERIOD|QUARTER)/i.test(name)) return label + '結束';
+      return clock ? label + ' 剩 ' + nflClock(clock) : label;
+    }
     if (sport === 'nba') {
       const label = period > 4 ? '加時' + (period > 5 ? period - 4 : '') : '第 ' + period + ' 節';
       if (!Number.isFinite(period) || period < 1) return clock;
@@ -206,7 +247,7 @@
         team:{ id:team.team?.id, abbreviation:team.team?.abbreviation }
       })),
       ...(sport === 'football' ? {leg:competition?.leg,series:competition?.series,notes:competition?.notes} : {}),
-      situation:competition?.situation?.lastPlay ? { lastPlay:competition.situation.lastPlay } : null,
+      situation:sport === 'nfl' ? nflSituation(competition?.situation, competition?.competitors) : competition?.situation?.lastPlay ? { lastPlay:competition.situation.lastPlay } : null,
       details:(competition?.details ?? []).map(item => ({ clock:item.clock, team:item.team, period:item.period, scoringPlay:item.scoringPlay, redCard:item.redCard, yellowCard:item.yellowCard,
         penaltyKick:item.penaltyKick, ownGoal:item.ownGoal, shootout:sport === 'football' ? isShootout(item) : item.shootout,
         athletesInvolved:(item.athletesInvolved ?? []).slice(0,1)
@@ -219,9 +260,11 @@
     if (!Array.isArray(json?.events)) throw new Error('找不到 ESPN 賽程列表');
     const events = new Map();
     for (const event of json.events) {
+      if (sport === 'nfl' && Number(event?.season?.type) !== 2) continue;
       const competition = event?.competitions?.[0];
       const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
-      const status = statusOf(competition?.status?.type ?? event.status?.type);
+      const type = competition?.status?.type ?? event.status?.type;
+      const status = sport === 'nfl' ? nflStatus(type) : statusOf(type);
       if (!event.id || sides.some(side => !side?.team?.id) || status === 'unknown') continue;
       const result = sport === 'football' ? footballResult(competition) : null;
       const scores = result?.score ?? sides.map(side => finite(side.score) ? Number(side.score) : null);
@@ -257,6 +300,20 @@
 
   // 靜態資料與即時資料取較新的：狀態只會往前走（未開打 → 進行中 → 已結束）。
   function effective(game, override) {
+    if (game.sport === 'nfl' && override && order[override.status] >= order[game.status] &&
+        ['live','final'].includes(override.status) && override.score) {
+      const nflPeriods = nflLineScores(override.source);
+      const sameScore = game.status === override.status && JSON.stringify(game.score) === JSON.stringify(override.score);
+      const usedPeriods = sameScore ? {
+        quarters:nflPeriods.quarters.map((pair,i) => pair?.every(value => value != null) ? pair : game.nflPeriods?.quarters[i] ?? pair),
+        overtime:nflPeriods.overtime ?? game.nflPeriods?.overtime ?? null,
+      } : nflPeriods;
+      const verificationChanged = !sameScore || JSON.stringify(usedPeriods) !== JSON.stringify(game.nflPeriods);
+      return { ...game, status:override.status, score:override.score, liveDetail:override.detail,
+        endedAt:override.endedAt ?? game.endedAt, nflPeriods:usedPeriods, nflPeriod:override.source?.status?.period ?? game.nflPeriod,
+        nflSituation:override.source?.situation, scoreCheck:verificationChanged ? 'pending' : game.scoreCheck,
+        nflStats:sameScore ? game.nflStats : null, nflScoring:sameScore ? game.nflScoring : null };
+    }
     if (!override || order[override.status] < order[game.status] ||
         (override.status === game.status && game.status !== 'live') || override.status === 'scheduled') return game;
     return { ...game, status:override.status, score:override.score ?? game.score, liveDetail:override.detail, endedAt:override.endedAt ?? game.endedAt,
@@ -315,6 +372,17 @@
     if (sides.some((changed,i) => changed && Number(next.score[i]) < Number(prev.score[i]))) {
       return { sides, level:'strong', kind:'correction' };
     }
+    if (sport === 'nfl') {
+      if (!sides.some(Boolean)) return { sides, level:'none', kind:null };
+      if (leadChange(prev.score,next.score)) return { sides, level:'strong', kind:'lead' };
+      const gain = Math.max(...next.score.map((value,i) => value - prev.score[i]));
+      if (gain >= 6) return { sides, level:'strong', kind:'touchdown' };
+      const seconds = clockSeconds(next.clock);
+      if (Number(next.period) >= 4 && seconds !== null && seconds <= 120 && Math.abs(next.score[0] - next.score[1]) <= 8) {
+        return { sides, level:'strong', kind:'nfl-clutch' };
+      }
+      return { sides, level:'soft', kind:gain === 3 ? 'field-goal' : gain === 1 ? 'extra-point' : 'nfl-score' };
+    }
     if (sport !== 'nba') {
       if (sides.some(Boolean)) return { sides, level:'strong', kind:'goal' };
       if (reds) return { sides, level:'strong', kind:'red' };
@@ -337,6 +405,11 @@
         const clock = /^\d:\d{2}/.test(next.clock) ? '0' + next.clock : next.clock;
         return `${period} ${clock}｜分差 ${gap()} 分`;
       }
+      case 'nfl-clutch': return `${Number(next.period) === 4 ? '第4節' : '延長'} ${nflClock(String(next.clock))}｜分差 ${gap()} 分`;
+      case 'touchdown': return '達陣';
+      case 'field-goal': return '射門得分';
+      case 'extra-point': return '加分';
+      case 'nfl-score': return '得分';
       case 'run': return '分差快速變動';
       case 'goal':
       case 'red': {
@@ -375,12 +448,12 @@
   // 第一次載入需要補各節比分的場次：進行中或已結束、尚未取得賽程資料者；回傳要查的網址（去重）。
   function snapshotTargets(games, have) {
     return [...new Set(games.filter(game => game.espnId && !hasPendingTeam(game) &&
-      (game.status === 'live' || game.status === 'final') && !have?.has(game.id) &&
+      (game.status === 'live' || game.status === 'final' && game.sport !== 'nfl') && !have?.has(game.id) &&
       scoreboardAllowed.test(game.provenance?.url ?? '')).map(game => game.provenance.url))];
   }
 
   const api = { interval, pinExpired, scoreIsStale, scoreStaleAfter, changeReason, parse, overlay, effective, due, targets, detail, statusOf, changedSides, snapshotTargets, classify, clutch, leadChange, detectRun, clockSeconds, redCards,
-    allowed, summaryUrl, summaryCompetition, footballIds, footballLabels, extraFootball, lineScores, footballLineScores,
+    allowed, summaryUrl, summaryCompetition, footballIds, footballLabels, extraFootball, lineScores, nflLineScores, nflSituation, nflStatus, nflFinalLabel, footballLineScores,
     footballDetailScores, footballResult, mergeFootballScores, scoringSide, isFirstHalf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.Phase1Live = api;

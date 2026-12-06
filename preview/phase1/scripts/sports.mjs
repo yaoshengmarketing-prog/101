@@ -50,6 +50,7 @@ export const leagues = [
     ...row, id, name:row.label, sport:'football', api:'soccer/' + id,
     backup:'https://www.fotmob.com/leagues/' + (row.fotmob ?? fotmob[id])
   })),
+  { id:'nfl', name:'美式足球', sport:'nfl', api:'football/nfl' },
 ];
 
 export const day = value => new Date(new Date(value).getTime() + 8 * 3600000).toISOString().slice(0, 10);
@@ -82,10 +83,45 @@ function makeGame(id, start, status, away, home, scores, extra = {}) {
   return { id:String(id), start, status, away, home, score:scores.every(n => n !== null) && ['live','final'].includes(status) ? scores : null, ...extra };
 }
 
+const nflTeams = Object.entries(catalog.nfl);
+export const nflTeamKey = (code, id) => nflTeams.find(([key, row]) =>
+  (id != null ? row.espnId === String(id) : key === code || row.scores365 === code))?.[0];
+export function nflTeam(code, id, name) {
+  const key = nflTeamKey(code, id);
+  const row = catalog.nfl[key];
+  return row ? { key, id:row.espnId, abbreviation:key, name:row.taiwan, short:row.short }
+    : { key:code, id:String(id ?? ''), abbreviation:code, name, unmapped:true };
+}
+
+function nflRecord(value) {
+  const parts = /^(\d+)-(\d+)(?:-(\d+))?$/.exec(value ?? '');
+  return parts ? parts[1] + '-' + parts[2] + (Number(parts[3]) > 0 ? '-' + parts[3] : '') : null;
+}
+const weatherLabels = {
+  sunny:'晴朗', 'mostly sunny':'大致晴朗', 'partly sunny':'晴時多雲', 'intermittent clouds':'晴時多雲',
+  'partly cloudy':'局部多雲', 'mostly cloudy':'多雲', cloudy:'陰天', rain:'雨', showers:'陣雨',
+  'light rain':'小雨', 'heavy rain':'大雨', thunderstorms:'雷雨', snow:'雪', fog:'霧', clear:'晴朗',
+};
+function nflWeather(venue, weather) {
+  if (venue?.indoor === true) return { indoor:true };
+  const temperature = number(weather?.temperature);
+  const condition = weatherLabels[weather?.displayValue?.toLowerCase()];
+  return temperature !== null || condition ? { celsius:temperature === null ? null : Math.round((temperature-32)*5/9), condition } : null;
+}
+
+export function nflScoreboardDates(from, through) {
+  const start = easternDay(from + 'T00:00:00+08:00');
+  const end = easternDay(through + 'T23:59:59+08:00');
+  const dates = [];
+  for (let date = start; date <= end; date = shift(date,1)) dates.push(date);
+  return dates;
+}
+
 export function espnGames(json, league) {
   if (!Array.isArray(json?.events)) throw new Error('找不到 ESPN 賽程列表');
   const nba = league.sport === 'nba';
-  return json.events.filter(event => eligibleFootballStage(event,league)).map(event => {
+  const nfl = league.sport === 'nfl';
+  return json.events.filter(event => nfl ? Number(event.season?.type) === 2 : eligibleFootballStage(event,league)).map(event => {
     const competition = event.competitions?.[0];
     const sides = ['away','home'].map(side => competition?.competitors?.find(team => team.homeAway === side));
     const type = competition?.status?.type || event.status?.type;
@@ -93,17 +129,17 @@ export function espnGames(json, league) {
     if (!event.id || !finiteDate(event.date) || !type || sides.some((side,i) => !side?.team?.id && !pending[i])) {
       throw new Error('ESPN 賽事欄位不完整');
     }
-    const status = /POSTPONED/i.test(type.name) ? 'postponed' : /CANCEL/i.test(type.name) ? 'cancelled'
-      : type.state === 'post' ? 'final' : type.state === 'in' ? 'live' : type.state === 'pre' ? 'scheduled' : 'unknown';
+    const status = nfl ? live.nflStatus(type) : live.statusOf(type);
     const teams = sides.map(({team},i) => {
       if (pending[i]) return { key:'TBD', name:'待定', pending:true };
       const name = team.displayName || team.name;
+      if (nfl) return nflTeam(team.abbreviation,team.id,team.displayName);
       return nba ? nbaTeam(team.abbreviation,name) : footballTeam(team.id,name,team.abbreviation);
     });
     const timePending = nba && (competition?.timeValid === false ||
       status === 'scheduled' && pendingLabel.test(String(type.shortDetail ?? event.status?.type?.shortDetail ?? '').trim()));
     const endedAt = competition?.endDate ?? event.endDate;
-    const football = nba ? {} : live.footballResult(competition);
+    const football = league.sport === 'football' ? live.footballResult(competition) : {};
     const cupFinal = nba && competition?.notes?.some(note => /NBA Cup.*Championship/i.test(note.headline));
     return makeGame(event.id, event.date, status, ...teams, football.score ?? sides.map(side => number(side.score)), {
       espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
@@ -111,6 +147,14 @@ export function espnGames(json, league) {
       ...(football.extended ? {extended:true, regulationScore:football.regulationScore} : {}),
       ...(nba && event.season?.type === 1 ? {exhibition:true} : {}),
       ...(nba && competition?.neutralSite ? {neutralSite:true} : {}), ...(cupFinal ? {cupFinal:true} : {}),
+      ...(nfl ? {
+        sport:'nfl', season:Number(event.season.year), week:number(event.week?.number),
+        competitionId:String(competition.id ?? event.id), nflPeriod:number(competition.status?.period ?? event.status?.period),
+        nflPeriods:live.nflLineScores(competition), liveDetail:status === 'live' ? live.detail('nfl',competition.status ?? event.status) : '',
+        nflSituation:status === 'live' ? live.nflSituation(competition.situation,competition.competitors) : null,
+        records:sides.map(side => nflRecord(side.records?.find(row => row.type === 'total')?.summary)),
+        weather:nflWeather(competition.venue,event.weather ?? competition.weather), neutralSite:competition.neutralSite === true,
+      } : {}),
       ...(status === 'final' && finiteDate(endedAt) ? { endedAt } : {})
     });
   });
@@ -132,6 +176,13 @@ export function espnStandings(json, league) {
   const rows = entries.map(({ team, stats, conference, position }) => {
     const values = Object.fromEntries(stats.map(stat => [stat.name, stat.value]));
     const wins = number(values.wins), losses = number(values.losses);
+    if (league.sport === 'nfl') {
+      const record = (...types) => nflRecord(stats.find(stat => types.includes(stat.type))?.displayValue);
+      return { team:nflTeam(team.abbreviation,team.id,team.displayName), wins, losses, ties:number(values.ties) ?? 0,
+        overall:record('total'), home:record('home'), away:record('road'), division:record('vsdiv','divisionrecord'),
+        conference:record('vsconf'), streak:stats.find(stat => stat.name === 'streak')?.displayValue,
+        pointsFor:number(values.pointsFor), pointsAgainst:number(values.pointsAgainst) };
+    }
     if (league.sport === 'nba') {
       const record = (...keys) => {
         const value = stats.find(stat => keys.includes(stat.type) || keys.includes(stat.name))?.displayValue;
@@ -145,7 +196,7 @@ export function espnStandings(json, league) {
       rank:number(values.rank) ?? position, played:number(values.gamesPlayed), draws:number(values.ties),
       goalsFor:number(values.pointsFor), goalsAgainst:number(values.pointsAgainst),
       difference:number(values.pointDifferential), points:number(values.points) };
-  }).filter(row => league.sport === 'nba' ? row.wins !== null && row.losses !== null : row.points !== null);
+  }).filter(row => league.sport === 'football' ? row.points !== null : row.wins !== null && row.losses !== null);
   if (!rows.length || league.teams && (rows.length !== league.teams ||
       new Set(rows.map(row => row.team.id)).size !== league.teams)) throw new Error('找不到完整戰績或積分');
   return rows;
@@ -366,19 +417,160 @@ export function officialTeamReport(report, team, game) {
 export function officialSide(report, team, game) {
   return officialTeamReport(report,team,game)?.entries ?? null;
 }
-export function cbsInjuries(html) {
+const nflInjuryLabels = { Out:'缺陣', Doubtful:'出賽機率低', Questionable:'出賽未定', 'Injured Reserve':'長期傷兵名單', IR:'長期傷兵名單' };
+const bodyParts = {
+  ankle:'腳踝', back:'背部', calf:'小腿', chest:'胸部', concussion:'腦震盪', elbow:'手肘', finger:'手指',
+  foot:'足部', groin:'鼠蹊部', hamstring:'大腿後側', hand:'手部', hip:'髖部', knee:'膝蓋',
+  neck:'頸部', shoulder:'肩部', thigh:'大腿', toe:'腳趾', wrist:'手腕', abdomen:'腹部', achilles:'阿基里斯腱',
+};
+function nflInjury(name, status, position, bodyPart) {
+  const label = nflInjuryLabels[status] ?? (/injured reserve|\bIR\b/i.test(status ?? '') ? nflInjuryLabels.IR :
+    /\bdoubtful\b/i.test(status ?? '') ? nflInjuryLabels.Doubtful :
+    /\bquestionable\b/i.test(status ?? '') ? nflInjuryLabels.Questionable : /^out\b/i.test(status ?? '') ? nflInjuryLabels.Out : null);
+  return label && name ? { name, status:label, position, bodyPart:bodyParts[bodyPart?.toLowerCase()] } : null;
+}
+const byNflInjury = (a,b) => Number(b.position === 'QB') - Number(a.position === 'QB') || byInjuryName(a,b);
+
+export function cbsInjuries(html, sport = 'nba') {
   const rows = {};
   for (const [, block] of html.matchAll(/(<h4 class="TableBase-title[^"]*"[\s\S]*?<\/h4>[\s\S]*?<table\b[\s\S]*?<\/table>)/g)) {
-    const code = block.match(/\/nba\/teams\/([A-Z]+)\//)?.[1];
+    const code = (sport === 'nfl' ? block.match(/\/nfl\/teams\/([A-Z]+)\//i) : block.match(/\/nba\/teams\/([A-Z]+)\//))?.[1]?.toUpperCase();
     const entries = [...block.matchAll(/<tr class="TableBase-bodyTr[^"]*"[^>]*>([\s\S]*?)<\/tr>/g)].flatMap(([, row]) => {
-      const name = row.match(/CellPlayerName--long"><span[^>]*><a[^>]*>([^<]+)/)?.[1];
+      const name = row.match(/CellPlayerName--long"><span[^>]*><a[^>]*>([^<]+)/)?.[1] ??
+        (sport === 'nfl' ? row.match(/<a[^>]+href="[^"]*\/nfl\/players\/[^"]+"[^>]*>([^<]+)/)?.[1] : null);
       const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)];
-      return name ? [injury(plain(name), cells[4] ? plain(cells[4][1]) : null)] : [];
+      if (!name) return [];
+      if (sport === 'nba') return [injury(plain(name), cells[4] ? plain(cells[4][1]) : null)];
+      const values = cells.map(([,value]) => plain(value));
+      const status = values.find(value => Object.hasOwn(nflInjuryLabels,value) || /injured reserve|\b(?:questionable|doubtful|IR)\b|^out\b/i.test(value));
+      const item = nflInjury(plain(name),status,values[1],values.find(value => bodyParts[value.toLowerCase()]));
+      return item ? [item] : [];
     });
-    if (code && entries.length) rows[nbaTeam(code).key] = entries;
+    if (sport === 'nba' && code && entries.length) rows[nbaTeam(code).key] = entries;
+    if (sport === 'nfl' && nflTeamKey(code)) rows[nflTeamKey(code)] = entries.sort(byNflInjury);
   }
   if (!Object.keys(rows).length) throw new Error('找不到 CBS 傷兵列表');
   return rows;
+}
+
+const nflStats = new Set(['totalYards','netPassingYards','rushingYards','thirdDownEff','fourthDownEff','redZoneAttempts',
+  'possessionTime','turnovers','interceptions','totalPenaltiesYards']);
+
+const nflScoring = {
+  'field-goal':'射門得分', touchdown:'達陣', 'extra-point':'加分', 'two-point-conversion':'兩分轉換', safety:'安全分',
+};
+export function nflSummary(payload, game) {
+  const competition = live.summaryCompetition(payload,game.espnId);
+  const teams = [game.away,game.home];
+  const competitors = teams.map(team => competition.competitors?.find(row => String(row.team?.id) === team.id));
+  if (competitors.some(team => !team)) throw new Error('NFL 單場隊伍不符');
+  const injuries = teams.map(team => {
+    const group = payload.injuries?.find(row => String(row.team?.id) === team.id);
+    return Array.isArray(group?.injuries) ? group.injuries.map(row => nflInjury(row.athlete?.displayName,row.status,
+      row.athlete?.position?.abbreviation,row.details?.type ?? row.details?.location)).filter(Boolean).sort(byNflInjury) : null;
+  });
+  const recent = teams.map(team => {
+    const group = payload.lastFiveGames?.find(row => String(row.team?.id) === team.id);
+    return group?.events?.flatMap(row => {
+      const score = [number(row.awayTeamScore),number(row.homeTeamScore)];
+      const home = String(row.homeTeamId) === team.id;
+      if (!row.opponent || !finiteDate(row.gameDate) || Date.parse(row.gameDate) >= Date.parse(game.start) || score.some(value => value === null)) return [];
+      return [{ id:String(row.id), date:day(row.gameDate), home, score:home ? score.toReversed() : score,
+        opponent:nflTeam(row.opponent.abbreviation,row.opponent.id,row.opponent.displayName), overtime:/OT/i.test(row.score ?? '') ? true : undefined }];
+    }).sort((a,b) => b.date.localeCompare(a.date)).slice(0,5) ?? null;
+  });
+  const sameFinal = game.status === 'final' && live.nflStatus(competition.status?.type) === 'final' &&
+    competitors.every((row,i) => number(row.score) === game.score?.[i]);
+  const stats = sameFinal ? teams.map(team => {
+    const entries = payload.boxscore?.teams?.find(row => String(row.team?.id) === team.id)?.statistics;
+    return Object.fromEntries((entries ?? []).filter(stat => nflStats.has(stat.name)).map(stat => [stat.name,stat.displayValue]));
+  }) : null;
+  const scoring = sameFinal ? (payload.scoringPlays ?? []).flatMap(row => {
+    const side = teams.findIndex(team => team.id === String(row.team?.id));
+    const period = number(row.period?.number);
+    const score = [number(row.awayScore),number(row.homeScore)];
+    const label = nflScoring[row.scoringType?.name] ?? (row.scoringType?.name === 'pat' ? '加分' : '得分');
+    return side >= 0 && period > 0 && score.every(value => value !== null) ?
+      [{ side, period, clock:row.clock?.displayValue, label, score }] : [];
+  }) : null;
+  return { injuries, recent, stats:stats?.every(row => Object.keys(row).length) ? stats : null, scoring,
+    weather:nflWeather(payload.gameInfo?.venue,payload.gameInfo?.weather) };
+}
+
+export function nflTeamSchedule(payload, team) {
+  if (!Array.isArray(payload?.events) || String(payload.team?.id) !== team.id) throw new Error('NFL 球隊賽程不符');
+  return payload.events.filter(row => Number(row.season?.type ?? row.seasonType?.type) === 2 &&
+    finiteDate(row.date) && live.nflStatus(row.competitions?.[0]?.status?.type) === 'final')
+    .map(row => ({ id:String(row.id), start:row.date, overtime:Number(row.competitions?.[0]?.status?.period) > 4 }))
+    .sort((a,b) => b.start.localeCompare(a.start));
+}
+
+export function nflRest(start, schedule) {
+  const prior = schedule?.find(row => Date.parse(row.start) < Date.parse(start));
+  if (!prior) return null;
+  const days = (Date.parse(easternDay(start)) - Date.parse(easternDay(prior.start))) / 86400000;
+  return { days:Math.max(0,days - 1), shortWeek:days < 7 };
+}
+
+const scores365 = 'https://webws.365scores.com/web';
+export const nflStandings365Url = scores365 + '/standings/?competitions=352&langId=1';
+export const nflScores365Url = date => scores365 + '/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=' + date + '&endDate=' + date;
+export const nflGame365Url = id => scores365 + '/game/?langId=1&gameId=' + id;
+export function nflStandings365(payload) {
+  const table = payload?.standings?.find(row => row.competitionId === 352 && row.stageNum === 2);
+  if (!table?.rows?.length) throw new Error('找不到 NFL 戰績');
+  return [...new Map(table.rows.flatMap(row => {
+    if (!nflTeamKey(row.competitor?.symbolicName)) return [];
+    const team = nflTeam(row.competitor.symbolicName);
+    const wins = number(row.gamesWon), losses = number(row.gamesLost), ties = number(row.gamesEven) ?? 0;
+    if (wins === null || losses === null) return [];
+    return [[team.key, { team, wins, losses, ties, pointsFor:number(row.for), pointsAgainst:number(row.against) }]];
+  })).values()];
+}
+
+export function nflFinal365(payload, game) {
+  if (!Array.isArray(payload?.games)) throw new Error('找不到 NFL 比分列表');
+  const matches = payload.games.filter(row => row.sportId === 6 && row.competitionId === 352 && row.stageNum === 2 &&
+    row.statusGroup === 4 && /^Final/i.test(row.statusText ?? row.shortStatusText ?? '') &&
+    Math.abs(Date.parse(row.startTime) - Date.parse(game.start)) <= 15*60000 &&
+    [game.away,game.home].every((team,i) => nflTeamKey(row[i ? 'homeCompetitor' : 'awayCompetitor']?.symbolicName) === team.key));
+  if (matches.length !== 1 || !/^\d+$/.test(matches[0].id)) return null;
+  const row = matches[0];
+  return { id:String(row.id), score:[number(row.awayCompetitor.score),number(row.homeCompetitor.score)] };
+}
+
+export function keepsNflScoreVerification(game, previous) {
+  if (previous?.scoreCheck !== 'verified') return false;
+  const scores = row => [row.score,row.nflPeriods?.quarters,row.nflPeriods?.overtime ?? null];
+  return JSON.stringify(scores(game)) === JSON.stringify(scores(previous));
+}
+
+export function nflScoreCheck(game, final, detail365) {
+  if (!game.score || !final?.score.every(value => value !== null)) return 'pending';
+  const agrees = score => score.every((value,i) => value === game.score[i]);
+  if (!agrees(final.score)) return 'conflict';
+  const periods = [...(game.nflPeriods?.quarters ?? []), ...(game.nflPeriods?.overtime || game.nflPeriod > 4 ? [game.nflPeriods?.overtime] : [])];
+  const sum = rows => [0,1].map(i => rows.reduce((total,row) => total + row[i],0));
+  const complete = rows => rows.length >= 4 && rows.every(row => row?.every(value => value !== null));
+  if (!complete(periods)) return 'pending';
+  if (!agrees(sum(periods))) return 'conflict';
+  const second = detail365?.game;
+  if (String(second?.id) !== final.id || second.statusGroup !== 4) return 'pending';
+  const stages = (second.stages ?? []).filter(row => row.isEnded).map(row => ({
+    label:String(row.shortName ?? row.name ?? '').toUpperCase(),
+    score:[number(row.awayCompetitorScore),number(row.homeCompetitorScore)],
+  }));
+  const breakdown = ['Q1','Q2','Q3','Q4'].map(label => {
+    const rows = stages.filter(row => row.label === label);
+    return rows.length === 1 ? rows[0].score : null;
+  });
+  const overtime = stages.filter(row => /^(?:[1-9]\d*\s*)?OT(?:\s*\d+)?$|^OVERTIME$/.test(row.label)).map(row => row.score);
+  if (periods.length > 4 && !overtime.length || overtime.some(row => row.includes(null))) return 'pending';
+  if (overtime.length) breakdown.push(sum(overtime));
+  if (!complete(breakdown)) return 'pending';
+  const totals = [number(second.awayCompetitor?.score),number(second.homeCompetitor?.score)];
+  if (totals.some(value => value === null)) return 'pending';
+  return agrees(totals) && agrees(sum(breakdown)) && JSON.stringify(periods) === JSON.stringify(breakdown) ? 'verified' : 'conflict';
 }
 
 export const espnSite = 'https://site.api.espn.com/apis/site/v2/sports';

@@ -10,6 +10,14 @@ for (const [name, path, prefix] of [['根目錄首頁', '../../../index.html', '
     const html = await read(path);
     assert.equal(html.match(/data-nav="board"/g)?.length, 2, '主選單與手機選單各一個「我的看板」');
     assert.equal(html.match(/data-nav="standings"/g)?.length, 2);
+    assert.doesNotMatch(html, /\bNFL\b/);
+    for (const nav of ['main-nav', 'tabbar']) {
+      const menu = html.match(new RegExp(`<nav class="${nav}"[^>]*>(.*?)</nav>`, 's'))?.[1];
+      assert.ok(menu, nav);
+      assert.deepEqual([...menu.matchAll(/data-nav="([^"]+)"/g)].map(match => match[1]),
+        ['all','nba','football','nfl','board','standings']);
+      assert.match(menu, /<a href="#main" data-nav="nfl">美式足球<\/a>/);
+    }
     assert.match(html, /<aside class="peek" id="peek"[^>]*hidden>/);
     const cardPath = prefix.replace(/assets\/$/, '') + 'card/daily-card.html';
     assert.ok(html.includes('<p>運彩 101 免費整理公開的賽事數據</p>'));
