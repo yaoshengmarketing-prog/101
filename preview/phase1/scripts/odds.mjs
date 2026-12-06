@@ -174,8 +174,9 @@ export function parseOfficialFootball(payload) {
     const first = markets[0];
     if (!first) return [];
     const name = first.tournamentname?.trim();
-    // 歐霸待官方清單出現後才固定聯盟編號；名稱必須與運彩頁完全相同。
-    const league = officialLeagues[first.idfotournament] ?? (leagueNames['uefa.europa'].test(name) ? 'uefa.europa' : null);
+    // 未固定編號的聯賽用完整名稱辨認，避免混入青年聯賽或盃賽。
+    const league = officialLeagues[first.idfotournament] ?? Object.keys(leagueNames).find(id =>
+      id !== 'nba' && new RegExp('^(?:' + leagueNames[id].source + ')$').test(name));
     const code = first.listcode;
     const away = event.participantname_away?.trim(), home = event.participantname_home?.trim();
     if (!league || !leagueNames[league].test(name) || !/^\d+$/.test(code) || !away || !home ||
