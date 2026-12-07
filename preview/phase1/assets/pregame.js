@@ -22,6 +22,12 @@
   const split = ['全過','半過','走盤','半未過','未過'];
   const sidesInOrder = ['away','home'];
   const sideLabels = {away:'客',home:'主'};
+  const nbaLogoKeys = {
+    ATL:'atl',BOS:'bos',BKN:'bkn',CHA:'cha',CHI:'chi',CLE:'cle',DAL:'dal',DEN:'den',DET:'det',
+    GS:'gs',HOU:'hou',IND:'ind',LAC:'lac',LAL:'lal',MEM:'mem',MIA:'mia',MIL:'mil',MIN:'min',
+    NO:'no',NY:'ny',OKC:'okc',ORL:'orl',PHI:'phi',PHX:'phx',POR:'por',SAC:'sac',SA:'sa',
+    TOR:'tor',UTAH:'utah',WSH:'wsh',GSW:'gs',NOP:'no',NYK:'ny',SAS:'sa',UTA:'utah',WAS:'wsh',
+  };
   const sign = line => Number.isFinite(line) ? (line > 0 ? '+' : '')+line : '—';
   const pair = (scores,side = 0) => scores?.length === 2 ? (side ? scores.toReversed() : scores).join('：') : '—';
   function date(at,withClock = true) {
@@ -40,13 +46,25 @@
   const teamName = value => name(value?.replace(/^AC(?=米蘭)/,'ＡＣ'));
   const teamLabel = (label,side) => '<span class="pa-team" data-pa-side="'+side+'">'+label+
     '<span class="pa-side-badge">'+sideLabels[side]+'</span></span>';
+  function matchupTeam(team,label,side,nba) {
+    const id = nba ? nbaLogoKeys[String(team?.key ?? '').toUpperCase()] ??
+      nbaLogoKeys[String(team?.abbreviation ?? '').toUpperCase()] : team?.id;
+    const source = nba && id ? 'https://a.espncdn.com/i/teamlogos/nba/500/'+id+'.png' :
+      !nba && /^\d+$/.test(id ?? '') ? 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/'+id+'.png&amp;w=80&amp;h=80' : '';
+    const crest = source ? '<span class="pa-crest"'+(nba && id === 'no' ? ' data-pa-wide-crest' : '')+'><span aria-hidden="true">'+([...label].find(char => /\p{Script=Han}/u.test(char)) ?? sideLabels[side])+
+      '</span><img src="'+source+'" width="52" height="52" loading="lazy" alt="'+label+
+      '" onload="this.dataset.loaded=\'true\'" onerror="this.hidden=true"></span>' : '';
+    return '<span class="pa-matchup-team" data-pa-side="'+side+'">'+crest+teamLabel(label,side)+'</span>';
+  }
   const counter = n => '<span class="pa-count">'+(n ?? 0)+' 場</span>';
   const accumulating = n => '<span class="pa-muted">累積中'+(Number.isFinite(n) ? '（'+n+' 場）' : '')+'</span>';
+  const decimalText = text => String(text).replace(/^([+-]?\d+)(\.\d+)?(.*)$/,
+    '$1<span class="pa-fraction">$2<span class="pa-unit">$3</span></span>');
   const percent = (hits,n) => Math.round(100*hits/n)+'%（'+hits+'／'+n+' 場）';
   const count = (data,index,minimum = 5) => !data ? empty : data.n < minimum ? accumulating(data.n) :
     '<b>'+percent(data.counts[index],data.n)+'</b>';
   const value = (number,n,minimum = 5) => n == null ? empty : n < minimum ? accumulating(n) :
-    number == null ? empty : '<b>'+escape(number)+'</b><span class="pa-count">（'+n+' 場）</span>';
+    number == null ? empty : '<b>'+decimalText(escape(number))+'</b><span class="pa-count">（'+n+' 場）</span>';
   const counts = (values,n) => values?.length ? values.map(number => value(number,n)).join('｜') : empty;
   const note = text => '<p class="pa-note">'+text+'</p>';
   const caption = text => text ? '<span class="pa-caption">'+escape(text)+'</span>' : '';
@@ -60,10 +78,12 @@
     if (!rows.length) return note(empty);
     const rowHeader = type === 'pa-compare' ? 1 : 0;
     const sideAttr = i => sides[i] ? ' data-pa-side="'+sides[i]+'"' : '';
-    return '<table class="pa-table '+type+'"><thead><tr>'+headers.map((label,i) =>
+    const wide = headers.length >= 5;
+    return '<div class="pa-table-scroll"'+(wide ? ' tabindex="0" role="region" aria-label="可橫向捲動的表格"' : '')+
+      '><table class="pa-table '+type+(wide ? ' pa-table-wide' : '')+'"><thead><tr>'+headers.map((label,i) =>
       '<th scope="col"'+sideAttr(i)+'>'+label+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row => '<tr>'+row.map((cell,i) =>
       '<'+(i === rowHeader ? 'th scope="row"' : 'td')+sideAttr(i)+' data-pa-label="'+escape(headers[i].replace(/<[^>]+>/g,''))+'">'+
-      (cell ?? '—')+(i === rowHeader ? '</th>' : '</td>')).join('')+'</tr>').join('')+'</tbody></table>';
+      (cell ?? '—')+(i === rowHeader ? '</th>' : '</td>')).join('')+'</tr>').join('')+'</tbody></table></div>';
   }
   const comparison = (names,rows) => table([teamLabel(names[0],'away'),'項目',teamLabel(names[1],'home')],
     rows.map(([label,away,home]) => [away,label,home]),'pa-compare',['away',null,'home']);
@@ -140,28 +160,50 @@
     return Number.isFinite(row?.line) && row.status !== 'suspended';
   });
   const missingLine = '本場線尚未收錄';
-  function lineText(row,market,nba) {
-    if (!row) return missingLine;
-    const prices = market === 'total' ? [['over','大'],['under','小']] : [['away','客'],['draw','和'],['home','主']];
-    const values = prices.flatMap(([key,label]) => Number.isFinite(row.prices?.[key]) ?
-      [label+' '+row.prices[key].toFixed(2)] : []);
-    return [lineLabel(row,market,nba),values.join('／'),row.status === 'suspended' && '暫停'].filter(Boolean).join('・') || missingLine;
+  function lineParts(row,market,nba) {
+    const choices = market === 'total' ? [['over','大'],['under','小']] : [['away','客'],['draw','和'],['home','主']];
+    const prices = choices.flatMap(([key,label]) => Number.isFinite(row?.prices?.[key]) ?
+      [[label,row.prices[key].toFixed(2)]] : []);
+    return {line:lineLabel(row,market,nba),prices,status:row?.status === 'suspended' ? '暫停' : ''};
+  }
+
+  function lineText({line,prices,status}) {
+    return [line,prices.map(([label,price]) => label+' '+price).join('／'),status].filter(Boolean).join('・') || missingLine;
+  }
+
+  function lineCells(parts) {
+    const {line,prices,status} = parts;
+    if (!line && !prices.length && !status) return missingLine;
+    const [threshold,format] = line.split('（');
+    const priceCells = prices.map(([label,price]) => '<span class="pa-price" data-pa-price="'+label+'"'+
+      (price.length > 4 ? ' data-pa-wide-price' : '')+'><span>'+
+      label+'</span> <b>'+decimalText(price)+'</b></span>').join('');
+    const thresholdText = threshold.replace(/^(.*?)(\d+(?:\.\d+)?)(.*)$/,(_,prefix,number,unit) =>
+      '<span>'+prefix+'</span><b>'+decimalText(number+unit)+'</b>');
+    return (line ? '<span class="pa-threshold"><span class="pa-threshold-value">'+thresholdText+'</span>'+
+      (format ? '<small>（'+format+'</small>' : '')+'</span>' : '')+
+      (priceCells ? '<span class="pa-prices">'+priceCells+'</span>' : '')+
+      (status ? '<span class="pa-market-status">'+status+'</span>' : '');
   }
 
   function compactLine(rows,market,nba,brief) {
     const first = rows[0], last = rows.at(-1);
-    const latest = lineText(last,market,nba);
-    if (brief || !last) return latest;
-    const earlier = lineText(first,market,nba);
+    const latest = lineParts(last,market,nba);
+    if (!last) return missingLine;
+    const cells = lineCells(latest);
+    if (brief) return cells === missingLine ? cells : '<span class="pa-snapshot">'+cells+'</span>';
+    const earlier = lineParts(first,market,nba);
     const compared = first !== last || first.phase !== 'open' && first.first && first.first !== first.last;
-    const display = compared ? earlier === latest ? latest+'（無變動）' : '較早 '+earlier+' → 最新 '+latest :
-      (last.phase === 'open' ? '較早 ' : '')+latest;
-    const at = stamp(last.last || last.first);
-    return display+(at ? ' '+at : '');
+    const unchanged = compared && lineText(earlier) === lineText(latest);
+    const snapshot = (parts,label,updated = '') => '<span class="pa-snapshot">'+lineCells(parts)+
+      (label || updated ? ' <span class="pa-odds-meta">'+[label,updated].filter(Boolean).join(' ')+'</span>' : '')+'</span>';
+    const updated = stamp(last.last || last.first);
+    return compared && !unchanged ? snapshot(earlier,'較早')+snapshot(latest,'最新',updated) :
+      snapshot(latest,unchanged ? '（無變動）' : last.phase === 'open' && !compared ? '較早' : '',updated);
   }
 
   function board(rows,market,nba) {
-    const rowText = (row,label) => [label,[lineText(row,market,nba),stamp(row.first),
+    const rowText = (row,label) => [label,[lineText(lineParts(row,market,nba)),stamp(row.first),
       row.last !== row.first && stamp(row.last)].filter(Boolean).join('・')];
     return table(['賽前盤口','線與賠率'],rows.map((row,i) => rowText(row,
       rows.length === 1 ? (row.phase === 'open' ? '較早' : '最新') : i === 0 ? '較早' : i === rows.length-1 ? '最新' : '第 '+(i+1)+' 筆')),'pa-records');
@@ -275,7 +317,8 @@
         detail('各隊主客場兩隊都進球','分主場和客場看雙方都有進球的場次，對應兩隊都進球。',comparison(names,['各自主場','各自客場'].map((label,j) =>
           [label,...[0,1].map(i => count(sides?.[i].bothByVenue[j],1))])),'football-both-venue')+
         missingMarket(['正確比分','兩隊都進球','讓對手沒進球'])],
-      ['corners','角球','看各隊拿到與被拿到的角球數，以及兩邊合計和角球差。',options.corners || note(empty)],
+      ['corners','角球','看各隊拿到與被拿到的角球數，以及兩邊合計和角球差。',options.corners?.replace(
+        /(>[^<>]*?)(累積中(?:（\d+ 場）| \d+ 場)?)(?=[^<>]*<)/g,'$1<span class="pa-muted">$2</span>') || note(empty)],
       ['tab-recent','交鋒與近況','看過去對戰、近期比分和出賽狀態，補充全場玩法的背景。',commonHistory(data,names,false)+footballBackground(data,names,options)],
     ];
   }
@@ -521,8 +564,15 @@
   };
   const average = (number,n,unit,minimum = 5) => n == null ? null : {number,n,unit,minimum};
   const hasStat = stat => stat && stat.n >= stat.minimum && Number.isFinite(stat.number);
-  const statText = (stat,fallback = empty) => !stat ? fallback : !hasStat(stat) ? accumulating(stat.n) :
-    stat.hits === undefined ? stat.number+(stat.unit ? ' '+stat.unit : '')+'（'+stat.n+' 場）' : percent(stat.hits,stat.n);
+  function statText(stat,fallback = empty) {
+    if (!stat) return fallback === '累積中' ? accumulating() : fallback;
+    if (!hasStat(stat)) return accumulating(stat.n);
+    const value = stat.hits === undefined ? stat.number+(stat.unit ? ' '+stat.unit : '') :
+      Math.round(100*stat.hits/stat.n)+'%';
+    const sample = (stat.hits === undefined ? '' : stat.hits+'／')+stat.n+' 場';
+    return '<strong class="pa-stat-number">'+(stat.hits === undefined ? decimalText(value) : value)+'</strong>'+
+      '<span class="pa-stat-sample">（'+sample+'）</span>';
+  }
 
   const footballMetric = (label,groups,baseline,read) => ({
     label,stats:groups.map(read),benchmarks:(baseline ?? [null,null]).map(read),league:'聯賽同場地平均',
@@ -563,34 +613,64 @@
     return near ? '接近平均' : difference > 0 ? '高於平均' : '低於平均';
   }
 
+  const comparisonLabel = relative => relative ? '<small class="pa-relative" data-pa-direction="'+
+    ({高於平均:'up',低於平均:'down'}[relative] ?? 'near')+'">'+relative+'</small>' : '';
+
   function metricSentence(names,metric,brief = false) {
-    const allMissing = metric.stats.every(stat => !stat);
-    const teams = allMissing ? '兩隊資料'+(metric.nba ? '累積中' : empty) :
-      names.map((label,i) => {
-        const relative = brief && compared(metric.stats[i],metric.benchmarks[i]);
-        return label+' '+statText(metric.stats[i],metric.nba ? '累積中' : empty)+(relative ? '、'+relative : '');
-      }).join('，');
-    const benchmarks = benchmarkRows(metric);
-    const baseline = metric.benchmarkLabels ? benchmarks.map(([label,stat]) => label+' '+statText(stat)).join('，') :
-      benchmarks.length === 1 ? benchmarks[0][0]+'：'+statText(benchmarks[0][1],missingAverage(metric)) :
-      metric.league+'：'+benchmarks.map(([,stat],i) => venueLabel[i]+' '+statText(stat,missingAverage(metric))).join('／');
-    const hasComparisons = metric.stats.some((stat,i) => compared(stat,metric.benchmarks[i]));
+    const withStat = (label,stat,fallback) => '<span class="pa-stat-group">'+label+statText(stat,fallback)+'</span>';
+    const row = (className,content) => brief ? '<span class="'+className+'">'+content+'</span>' : content;
     const label = brief ? metric.briefLabel ?? metric.label : metric.label;
-    if (brief && hasComparisons) return label+'，'+teams+'（對照'+leagueName(metric)+'）。';
-    return [label,teams,baseline].filter(Boolean).join('，')+'。';
+    const hasComparisons = brief && metric.stats.some((stat,i) => compared(stat,metric.benchmarks[i]));
+    const allMissing = metric.stats.every(stat => !stat);
+    const teams = allMissing ? row('pa-highlight-team','兩隊資料'+(metric.nba ? accumulating() : empty)) :
+      names.map((team,i) => {
+        const relative = brief && compared(metric.stats[i],metric.benchmarks[i]);
+        const teamLabel = brief ? '<span class="pa-highlight-name" data-pa-side="'+sidesInOrder[i]+'">'+team+'</span>' : team;
+        return withStat(teamLabel+' ',metric.stats[i],missingAverage(metric))+(relative ? '、'+comparisonLabel(relative) : '');
+      }).map((team,i) => row('pa-highlight-team',team+(i === 0 ? '，' : ''))).join('');
+    const benchmarks = benchmarkRows(metric);
+    const baseline = metric.benchmarkLabels ? benchmarks.map(([label,stat]) => withStat(label+' ',stat)).join('，') :
+      benchmarks.length === 1 ? withStat(benchmarks[0][0]+'：',benchmarks[0][1],missingAverage(metric)) :
+      metric.league+'：'+benchmarks.map(([,stat],i) => withStat(venueLabel[i]+' ',stat,missingAverage(metric))).join('／');
+    return row('pa-highlight-context',label+'，')+teams+
+      row('pa-highlight-baseline',hasComparisons ? '（對照'+leagueName(metric)+'）。' : (baseline ? '，'+baseline : '')+'。');
+  }
+
+  function dotTicks(values,benchmark,dotStat) {
+    const reference = benchmark ?? values[0] ?? 0;
+    const baseStep = dotStat.unit === '分' ? (reference >= 100 ? 10 : 5) : 1;
+    const center = Math.round(reference/baseStep)*baseStep;
+    const distance = Math.max(0,...values.map(value => Math.abs(value-center)));
+    // Pad the observations before clamping nonnegative scales to zero.
+    const step = baseStep*Math.max(1,Math.ceil((distance+baseStep/2)/(2*baseStep)));
+    const start = values.every(value => value >= 0) ? Math.max(0,center-2*step) : center-2*step;
+    return Array.from({length:5},(_,i) => start+i*step);
   }
 
   function insight(names,metric) {
     const rows = benchmarkRows(metric);
-    const values = [...metric.stats,...metric.benchmarks].filter(hasStat);
-    const isRate = values.some(row => row.hits !== undefined);
-    const limit = isRate ? 100 : Math.max(1,...values.map(row => row.number));
-    const bar = stat => '<span class="pa-track" aria-hidden="true">'+(hasStat(stat) ?
-      '<span style="width:'+Math.max(0,100*stat.number/limit)+'%"></span>' : '')+'</span>';
-    const row = (label,stat,attributes,relative = '',fallback) => '<div class="pa-bar-row" '+attributes+'>'+
-      '<span class="pa-bar-label">'+label+'</span>'+bar(stat)+'<span class="pa-bar-value">'+statText(stat,fallback)+'</span>'+
-      (relative ? '<small>'+relative+'</small>' : '')+'</div>';
-    return '<div class="pa-comparison"><h3>'+metric.label+'</h3>'+
+    const stats = [...metric.stats,...metric.benchmarks];
+    const values = stats.filter(hasStat).map(stat => stat.number);
+    const dot = stats.find(stat => stat && stat.hits === undefined);
+    const benchmark = rows.length === 1 && hasStat(rows[0][1]) ? rows[0][1].number : null;
+    const ticks = dot && values.length ? dotTicks(values,benchmark,dot) : null;
+    const minimum = ticks?.[0] ?? 0;
+    const limit = ticks?.at(-1) ?? 100;
+    const position = number => 100*(number-minimum)/(limit-minimum);
+    const marker = dot && benchmark !== null ? '<i style="--pa-position:'+position(benchmark)+'%"></i>' : '';
+    const bar = stat => '<span class="pa-track" aria-hidden="true"><span class="pa-scale">'+marker+
+      '<span class="pa-mark"'+(!dot && stat.number === 0 ? ' data-pa-zero' : '')+
+      ' style="--pa-position:'+position(stat.number)+'%"></span></span></span>';
+    const row = (label,stat,attributes,relative = '',fallback) => {
+      const value = statText(stat,fallback);
+      return '<div class="pa-bar-row" '+attributes+'><span class="pa-bar-label">'+label+'</span>'+
+        (hasStat(stat) ? bar(stat) : '<span class="pa-track pa-track-pending" aria-hidden="true"></span>')+
+        '<span class="pa-bar-value"><span class="pa-stat-group">'+value+'</span>'+comparisonLabel(relative)+'</span></div>';
+    };
+    return '<div class="pa-comparison"'+(dot ? ' data-pa-dot' : '')+'><h3>'+metric.label+'</h3>'+
+      (ticks ? '<p class="pa-chart-key">'+(marker ? '灰線為平均位置・' : '')+'刻度（'+dot.unit+'）</p>'+
+        '<div class="pa-chart-axis" aria-hidden="true"><span class="pa-ticks">'+
+        ticks.map(tick => '<span>'+tick+'</span>').join('')+'</span></div>' : '')+
       names.map((label,i) => row(teamLabel(label,sidesInOrder[i]),metric.stats[i],
         'data-pa-side="'+sidesInOrder[i]+'"',compared(metric.stats[i],metric.benchmarks[i]),metric.nba ? '累積中' : empty)).join('')+
       rows.map(([label,stat]) => row(label+(metric.nba && !metric.benchmarkLabels && hasStat(stat) ? '（'+stat.n+' 場）' : ''),stat,
@@ -660,9 +740,16 @@
     };
   }
 
-  function bookLines(render,brief = false) {
-    return '<div class="pa-lines">'+books.map(([key,label]) => '<div class="pa-line">'+
-      '<b class="pa-book" data-pa-book="'+key+'">'+label+'</b><span>'+render(key,brief)+'</span></div>').join('')+'</div>';
+  function bookLines(render,market,brief = false) {
+    const lines = books.map(([key,label]) => [
+      '<span class="pa-book" data-pa-book="'+key+'">'+label+'</span>',render(key,brief),
+    ]);
+    const row = (labels,content) => '<div class="pa-line'+(content === missingLine ? ' pa-line-missing' : '')+
+      '"><span class="pa-book-labels">'+labels+'</span><div class="pa-line-content">'+
+      (content === missingLine ? '<span class="pa-muted">'+content+'</span>' : content)+'</div></div>';
+    const noLines = !brief && lines.every(([,content]) => content === missingLine);
+    return '<div class="pa-lines'+(noLines ? ' pa-lines-missing' : '')+'" data-pa-market="'+market+'">'+(noLines ?
+      row(lines.map(([label]) => label).join(' '),missingLine) : lines.map(([label,content]) => row(label,content)).join(''))+'</div>';
   }
 
   function coverage(data,market) {
@@ -670,7 +757,7 @@
     return '<p class="pa-coverage">各場當時的線：'+books.map(([book,label]) => {
       const recorded = new Set(data?.sides.flatMap(side => side.markets[market][book].details
         .flatMap(([i,,kind]) => kind ? [side.games[i].id] : []))).size;
-      return label+'已收錄 '+recorded+'／'+games.size+' 場'+(recorded < 10 ? '・累積中' : '');
+      return label+'已收錄 '+recorded+'／'+games.size+' 場'+(recorded < 10 ? '・'+accumulating() : '');
     }).join('；')+'</p>';
   }
 
@@ -688,8 +775,8 @@
     const primary = markets.some(([key]) => key === id);
     const summary = metrics[0];
     const lines = bookLines((book,brief) => primary ? compactLine(marketRows(data,id,book),id,nba,brief) :
-      id === 'corners' ? cornerLines(options.cornerModel,book) : missingLine);
-    return lines+'<p class="pa-summary"><strong>'+metricSentence(names,summary)+'</strong></p>'+
+      id === 'corners' ? cornerLines(options.cornerModel,book) : missingLine,id);
+    return lines+'<p class="pa-summary">'+metricSentence(names,summary)+'</p>'+
       metrics.map(metric => insight(names,metric)).join('')+
       (primary ? coverage(data,id) : '')+
       (id === 'corners' ? note('角球次數以紀錄為準，少數場次可能與官方略有出入。') : '');
@@ -704,13 +791,13 @@
       const side = data?.sides[i];
       if (!nba) {
         const row = side?.standings;
-        if (!row) return '';
+        if (!row) return [];
         const rank = rankText(row,row.teams ?? league.standings?.value?.length);
         const europe = league.id.startsWith('uefa.');
-        if (europe && !rank) return '';
+        if (europe && !rank) return [];
         const place = europe && game.stage !== 'league-phase' ? '聯賽階段 '+rank : rank;
         return [place,Number.isFinite(row.points) && '積分 '+row.points+' 分',Number.isInteger(row.n) && '已賽 '+row.n+' 場']
-          .filter(Boolean).join('・');
+          .filter(Boolean);
       }
       const result = side?.scopes.season.periods.final.result;
       const rest = side?.rest;
@@ -720,18 +807,19 @@
         '休息 '+(rest ? rest.days+' 天' : empty),
         '連續'+venueLabel[i]+' '+(rest?.streak ? '第 '+rest.streak+' 場' : empty),
         '缺陣／待定 '+(injuries ? injuries.absent+'／'+injuries.uncertain+' 人' : empty),
-      ].join('・');
+      ];
     };
     const values = sidesInOrder.map((_,i) => team(i));
-    return values.some(Boolean) ? '<div class="pa-teams">'+values.map((text,i) =>
-      '<div class="pa-team-fact" data-pa-side="'+sidesInOrder[i]+'">'+text+'</div>').join('')+'</div>' : '';
+    return values.some(facts => facts.length) ? '<div class="pa-teams">'+values.map((facts,i) =>
+      '<div class="pa-team-fact" data-pa-side="'+sidesInOrder[i]+'">'+facts.map(fact =>
+        '<span>'+fact+'</span>').join('<span class="pa-fact-divider">・</span>')+'</div>').join('')+'</div>' : '';
   }
 
   function howToRead(nba,updatedAt) {
     const updated = stamp(updatedAt);
     return detail('？這一頁怎麼看','', '<ul>'+
       '<li><b>運彩盤／國際盤</b>分開列出。較早與最新是收錄的盤口時間順序。</li>'+
-      '<li><b>橫條</b>比較兩隊的比例或場均，比例後的括號列出符合場數與可計算場數。<b>灰色列</b>是聯賽或聯盟平均，比例差在 3 個百分點內標為接近平均。</li>'+
+      '<li><b>橫條</b>比較兩隊的比例，<b>點位</b>比較場均。比例後的括號列出符合場數與可計算場數。<b>灰色列</b>是聯賽或聯盟平均，比例差在 3 個百分點內標為接近平均。</li>'+
       '<li><b>場地</b>依區塊標示。'+(nba ? '本季全部場地合計；展開可查客隊客場與主隊主場。' :
         '足球多數比較取客隊客場、主隊主場，聯賽同場地平均也按此比較。')+'</li>'+
       (nba ? '<li><b>聯盟主客隊</b>分開計算勝率與讓分調整後比分較高的比例。同分只計入總場數。</li>' : '')+
@@ -759,33 +847,38 @@
     const period = nba ? (options.period === 'reg' ? 'reg' : 'final') : 'full';
     const sections = nba ? basketballSections(data,names,options,period) : footballSections(data,names,options);
     const shortcutLabels = {moneyline:'不讓分',spread:nba ? '讓分' : '讓球',total:'大小',scores:'比分與進球','tab-recent':'交鋒近況'};
-    const menu = '<nav class="pa-nav" aria-label="玩法目錄" tabindex="0">'+sections.map(([id,title]) =>
+    const menu = '<div class="pa-nav-wrap"><nav class="pa-nav" aria-label="玩法目錄" tabindex="0">'+sections.map(([id,title]) =>
       '<a href="#'+escape(id)+'">'+(shortcutLabels[id] ?? title)+'</a>').join('')+
-      '<a href="?view=standings&amp;league='+encodeURIComponent(league.id)+'">積分榜</a></nav>';
-    const meta = [leagueNames[league.id],stages[game.stage],statuses[game.status],
-      game.timeValid === false ? '時間待確認' : date(game.start)+' 開賽',
-      /^\d+$/.test(game.odds?.taiwan?.code ?? '') ? '運彩編號 '+escape(game.odds.taiwan.code) : '',
-      escape(options.venue)].filter(Boolean).join('・');
+      '<a href="?view=standings&amp;league='+encodeURIComponent(league.id)+'">積分榜</a></nav></div>';
+    const kickoff = game.timeValid !== false && date(game.start);
+    const [kickoffDate,kickoffTime] = kickoff ? kickoff.split(' ') : [];
+    const clock = kickoff ? '<time datetime="'+escape(game.start)+'"><span>'+kickoffDate+'</span> '+kickoffTime+'</time> <span>開賽</span>' :
+      '<span>時間待確認</span>';
+    const matchDetails = [/^\d+$/.test(game.odds?.taiwan?.code ?? '') && '運彩編號 '+escape(game.odds.taiwan.code),
+      escape(options.venue),game.neutralSite && '<span class="pa-neutral">中立場</span>'].filter(Boolean).join('・');
+    const meta = [leagueNames[league.id],stages[game.stage],statuses[game.status]].filter(Boolean).join('・');
     const title = options.compact ? 'h2' : 'h1';
     const primary = Object.fromEntries(markets.map(([market]) => [market,primaryMetrics(data,nba,period,market)]));
     const labels = [nba ? '勝負（不讓分）' : '勝和負（不讓分）',nba ? '讓分' : '讓球','大小'];
     const highlights = '<section class="pa-highlights" aria-label="本場重點"><h2>本場重點</h2><ol>'+markets.map(([id],i) =>
       '<li data-pa-highlight="'+id+'"><a href="#'+id+'">'+labels[i]+'</a>'+
-      bookLines(book => compactLine(marketRows(data,id,book),id,nba,true))+
-      '<p>'+metricSentence(names,primary[id],true)+'</p></li>').join('')+'</ol></section>';
+      bookLines(book => compactLine(marketRows(data,id,book),id,nba,true),id,true)+
+      '<p class="pa-highlight-comparison">'+metricSentence(names,primary[id],true)+'</p></li>').join('')+'</ol></section>';
     const metrics = {...extraMetrics(data,nba,period,options),...Object.fromEntries(markets.map(([id]) => [id,[primary[id]]]))};
     if (nba && activeMarket(data,'total')) metrics.total.push(nbaAverage(data,period,'total'));
     const result = !options.compact && (options.result || ['live','final'].includes(game.status)) ?
       section('tab-live','比賽紀錄',nba ? '看本場各節和終場的實際比分。' : '看本場實際比分和進球紀錄。',
         options.result || note(empty),options.result ? ' gd' : '') : '';
-    return '<div class="pa-layout" data-pa-period="'+period+'"><header class="pa-header" data-pregame-section="header">'+
-      '<p>'+meta+(game.neutralSite ? '・<span class="pa-neutral">中立場</span>' : '')+'</p>'+
-      '<'+title+' aria-label="'+names.join(' 對 ')+'">'+teamLabel(names[0],'away')+' <span class="pa-vs">對</span> '+
-      teamLabel(names[1],'home')+'</'+title+'>'+headerTeams(game,league,data,nba)+
+    return '<div class="pa-layout" data-pa-sport="'+(nba ? 'nba' : 'football')+'" data-pa-period="'+period+'"><header class="pa-header" data-pregame-section="header">'+
+      '<p class="pa-match-meta">'+meta+'</p>'+
+      '<'+title+' class="pa-matchup" aria-label="'+names.join(' 對 ')+'">'+matchupTeam(game.away,names[0],'away',nba)+
+      ' <span class="pa-kickoff">'+clock+
+      (matchDetails ? ' <span class="pa-kickoff-meta">'+matchDetails+'</span>' : '')+'</span> '+
+      matchupTeam(game.home,names[1],'home',nba)+'</'+title+'>'+headerTeams(game,league,data,nba)+
       '<div class="pa-controls">'+howToRead(nba,data?.updatedAt)+(nba ? periodSwitch(period) : '')+'</div></header>'+
-      highlights+menu+sections.map(([id,label,description,body]) => section(id,label,description,
+      menu+highlights+sections.map(([id,label,description,body]) => section(id,label,description,
         (metrics[id] ? playBlock(data,names,nba,id,period,options,metrics[id]) : '')+
-        detail('展開','',body,id+'-more'))).join('')+result+'</div>';
+        detail('展開','',body,id+'-more'),metrics[id] ? '' : ' pa-section-compact')).join('')+result+'</div>';
   }
 
   globalThis.Phase1Pregame = {render,caption};
