@@ -113,7 +113,7 @@ export function parseCornerSummary(payload, key, archived, season, observedAt) {
     ...(european && archived.stage && archived.stage !== 'league-phase' ? {stage:archived.stage} : {}),
     ...(extended ? {extended:true,wonCorners:cornerPair(official) ? official : null,commentaryFull:events.all} :
       (european || league === 'aus.1') && !half && events.all ? {commentaryFull:events.all} : {})};
-  return {match,awardBeforeWhistle:events.awardBeforeWhistle};
+  return {match,awardBeforeWhistle:events.awardBeforeWhistle,commentaryAll:events.all};
 }
 
 export async function readCornerJson(dataDir, ...parts) {

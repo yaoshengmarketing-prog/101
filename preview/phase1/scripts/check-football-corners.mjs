@@ -80,6 +80,7 @@ export async function checkFootballCorners({dataDir = cornerDataDir, now = new D
       let match = sameCornerGame(row,archive.matches[key]) ? archive.matches[key] : null;
       let [ours,theirs] = division ? [match?.full,csv] : weakEvidence(match);
       let awards = [];
+      let commentary = null;
       let reason;
       const before = known.get(key);
       const cachedKnown = before && same(ours,before.ours) && same(theirs,before.theirs);
@@ -93,6 +94,7 @@ export async function checkFootballCorners({dataDir = cornerDataDir, now = new D
           if (storeCornerMatch(archive,key,match)) changed = true;
           [ours,theirs] = division ? [match.full,csv] : weakEvidence(match);
           awards = result.awardBeforeWhistle;
+          commentary = result.commentaryAll ?? null;
         } else {
           reason = result.reason;
           complete = false;
@@ -112,7 +114,7 @@ export async function checkFootballCorners({dataDir = cornerDataDir, now = new D
       }
       tick('mismatched');
       const difference = cachedKnown && (reason || !repair) ? 'known-award-vs-taken' :
-        reason ? 'pending-recheck' : classifyCornerDifference(ours,theirs,awards,division ? match?.commentaryFull : null);
+        reason ? 'pending-recheck' : classifyCornerDifference(ours,theirs,awards,division ? commentary : null);
       const details = {key,teams:row.teams,sides:['home','away'].filter((_,i) => ours[i] !== theirs[i]),
         ours,theirs,checkedAt,strength:division ? 'strong' : 'weak',reason:difference};
       if (difference === 'pending-recheck') {
