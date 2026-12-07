@@ -8,10 +8,9 @@ import {footballSeason} from './football-pregame.mjs';
 import {footballCompetitions, footballScoreboard, recentFootballStart,
   repairFootballResults} from './football-scoreboard-history.mjs';
 import {standingsStage} from './football-standings-history.mjs';
-import {compareResults, resultFields, writeIntegrityStatus, writeJsonAtomic} from './match-integrity.mjs';
+import {compareResults, integrityDue, pendingResultTeams, resultFields, writeIntegrityStatus, writeJsonAtomic} from './match-integrity.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
-const hour = 3600000;
 const source = 'ESPN 積分榜';
 const domesticTeams = {'eng.1':20,'esp.1':20,'ita.1':20,'ger.1':18,'fra.1':18};
 const labels = {played:'已賽',wins:'勝',draws:'和',losses:'負',pointsFor:'進球',pointsAgainst:'失球'};
@@ -19,28 +18,13 @@ const natural = value => Number.isInteger(value) && value >= 0;
 const teamId = id => /^\d+$/.test(id ?? '') && Number(id) > 0;
 const annotation = text => String(text).replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');
 
-export function integrityDue(checkedAt, now) {
-  // 台北固定 UTC+8，14:00 台北 = 06:00 UTC。與已對帳的台北日期比較。
-  return new Date(+now + 8 * hour).getUTCHours() >= 14 &&
-    (!Number.isFinite(Date.parse(checkedAt)) || day(checkedAt) !== day(now));
-}
+export {integrityDue};
 
 function settledRows(archive, league) {
   return Object.entries(archive).filter(([key,row]) => key.startsWith(league.id + '/') &&
     row?.teams?.length === 2 && row.teams.every(teamId) && String(row.teams[0]) !== String(row.teams[1]) &&
     row.score?.length === 2 && row.score.every(natural) && standingsStage(league,row.stage))
     .map(([,row]) => ({teams:row.teams.map(String),score:row.score}));
-}
-
-function pendingTeams(games, now) {
-  return new Set(games.filter(game => {
-    if (game.status === 'live') return true;
-    const start = Date.parse(game.start);
-    const end = Date.parse(game.endedAt);
-    // 沒有實際終場時間時，以開球後兩小時估計。已到開球時間但比分延遲也在此緩衝內。
-    return ['final','scheduled'].includes(game.status) && start <= now &&
-      now - (Number.isFinite(end) ? end : start + 2 * hour) < 3 * hour;
-  }).flatMap(game => [game.home.id,game.away.id]));
 }
 
 export async function auditFootballCompetition({archive, league, now, year, request, log = console.log}) {
@@ -67,7 +51,8 @@ export async function auditFootballCompetition({archive, league, now, year, requ
   const recent = await footballScoreboard(league,from,now,request,log);
   const applies = game => game.season === year && footballSeason(game.start) === year &&
     teamIds.has(game.home.id) && teamIds.has(game.away.id);
-  const excluded = pendingTeams(recent.games.filter(applies),now);
+  const excluded = pendingResultTeams(recent.games.filter(applies).map(game =>
+    ({...game,teams:[game.home.id,game.away.id]})),now);
   const compare = () => compareResults(settledRows(archive,league),table,excluded);
   const initial = compare();
   const older = initial.mismatches.length && seasonStart < from ?

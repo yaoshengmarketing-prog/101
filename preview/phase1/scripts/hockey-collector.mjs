@@ -1,12 +1,13 @@
 import { day, espnSite, espnStats, nflScoreboardDates, shift } from './sports.mjs';
 import { boxGoalies, compareScores, espnHockey, gameKey, hockeyInjuries, hockeyRest, hockeyTeamStats,
-  internationalHockey, leagueHockey, nhlLineupArticle, nhlProjectedLineup, projectedGoalies, projectedGoalieStats,
+  internationalHockey, nhlLineupArticle, nhlProjectedLineup, projectedGoalies, projectedGoalieStats,
   same, scoreBackup, scoreDetails, teamKey, teamName, teamRecords } from './hockey.mjs';
 import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
 import { backfillRegulationGoals, collectSeasonHistory, hockeyForm, hockeyMarketPregame, regulationGoals } from './hockey-history.mjs';
+import {loadNhlSchedule, nhlApi} from './league-scoreboard-history.mjs';
 
 const sports = espnSite + '/hockey/nhl/';
-const nhl = 'https://api-web.nhle.com/v1/';
+const nhl = nhlApi;
 const scores = 'https://webws.365scores.com/web/';
 const pin = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/';
 const index = rows => new Map(rows.map(row => [gameKey(row),row]));
@@ -16,11 +17,6 @@ const shape = (key,parse) => payload => {
   if (payload[key].length && !rows.length) throw new Error('冰球賽事無法對照隊伍或日期');
   return rows;
 };
-const checkSchedule = payload => ({
-  games:shape('gameWeek',leagueHockey)(payload),
-  dates:payload.gameWeek.map(row => row.date),
-  seasonStart:payload.regularSeasonStartDate
-});
 const keyed = (payload,id,key) => payload?.[key] && Number(payload.id) === id ? payload : null;
 const list = value => {
   if (!Array.isArray(value)) throw new Error('冰球盤口格式無效');
@@ -58,7 +54,7 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
     espnSchedule('schedule',easternDates,2),
     request('hockey.scores','365Scores',scores + 'games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=' + scoresDate(date) + '&endDate=' + scoresDate(tomorrow),
       JSON.parse,shape('games',scoreBackup)),
-    request('hockey.check.schedule','NHL',nhl + 'schedule/' + firstEastern,JSON.parse,checkSchedule),
+    loadNhlSchedule(firstEastern,request,2,'hockey.check.schedule'),
     request('hockey.standings','ESPN',espnStats + '/hockey/nhl/standings',JSON.parse,shape('children',value => value.children)),
     request('hockey.check.standings','NHL',nhl + 'standings/now',JSON.parse,shape('standings',value => value.standings)),
     loadHockeyLottery(dataDir,dates,Date.parse(stamp),captureFile),
@@ -66,7 +62,7 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
   const primaryGames = primary.flatMap(row => row.data ?? []);
   if (primary.some(row => row.data === null) && backup.data === null) return null;
   const primaryIndex = index(primaryGames), backupIndex = index(backup.data ?? []);
-  const officialGames = official.data?.games ?? [];
+  const officialGames = official?.games ?? [];
   const officialIndex = index(officialGames);
   const primaryDates = new Set(primaryGames.map(game => dateKey(game.start,game.teams)));
   const backupOnly = [...backupIndex].filter(([,game]) =>
@@ -101,13 +97,12 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
   const table = [...records.values()].flatMap(({table}) => table ? [table] : []);
   const leagueStandings = table.length ? {value:table,updatedAt:stamp} :
     espnRecords.data && nhlRecords.data ? null : previous?.standings ?? null;
-  const seasonStart = official.data?.seasonStart;
+  const seasonStart = official?.seasonStart;
   const season = /^\d{4}-\d\d-\d\d$/.test(seasonStart ?? '') && seasonStart <= firstEastern &&
     seasonStart >= shift(firstEastern,-365) ? collectSeasonHistory({
       seasonStart,firstEastern,previous:history,primaryGames,officialGames,
       loadEspn:dates => espnSchedule('history',dates,1),
-      loadOfficial:date => request('hockey.check.history.' + date,'NHL',nhl + 'schedule/' + date,
-        JSON.parse,checkSchedule,undefined,1)
+      loadOfficial:async date => ({data:await loadNhlSchedule(date,request,1,'hockey.check.history.' + date)})
     }) : Promise.resolve(history);
   const previousById = new Map(previousGames.map(game => [game.id,game]));
   const oldByTeams = Map.groupBy(previousGames,game => dateKey(game.start,[game.away.key,game.home.key]));

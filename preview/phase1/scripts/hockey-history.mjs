@@ -1,5 +1,7 @@
 import { easternDay, pregameLocked, shift } from './sports.mjs';
 import { gameKey, same, teamKey, teamName } from './hockey.mjs';
+import {repairResults} from './match-integrity.mjs';
+import {nhlScheduleForDates} from './league-scoreboard-history.mjs';
 
 const sum = pairs => pairs.reduce(([a,b],[x,y]) => [a+x,b+y],[0,0]);
 const tally = (values,labels,group) => values.reduce((counts,value) => {
@@ -33,22 +35,61 @@ export function verifiedHistoryGame(espn, official) {
 }
 
 function storeHistoryGame(archive,row) {
-  const old = archive.get(row.id);
-  const sameFinal = same(old?.teams,row.teams) && same(old?.score,row.score) && old.finish === row.finish;
+  const old = archive[row.id];
   const next = {...old,...row};
-  if (sameFinal && !row.periods && old.periods) next.regulation = old.regulation;
-  if (!sameFinal && !row.periods) delete next.periods;
-  if (!sameFinal || row.periods && !same(old?.periods,row.periods)) delete next.goals60;
-  archive.set(row.id,next);
+  const minimum = Math.min(...row.score);
+  const regulation = row.finish === 'regulation' ? row.score : [minimum,minimum];
+  const sameRegulation = same(old?.teams,row.teams) && same(old?.regulation,regulation);
+  if (sameRegulation && !row.periods && old.periods) next.regulation = old.regulation;
+  if (!sameRegulation && !row.periods) delete next.periods;
+  if (!sameRegulation || row.periods && !same(old?.periods,row.periods)) delete next.goals60;
+  archive[row.id] = next;
+  return true;
+}
+
+const orderedGames = archive => Object.values(archive).sort((a,b) => a.start.localeCompare(b.start) || a.id-b.id);
+const indexedGames = history => Object.fromEntries((history?.games ?? []).map(row => [row.id,row]));
+
+export function repairHockeyHistory(history, primary, official, seasonStart) {
+  if (!seasonStart) return {history,backfilled:[],corrected:[]};
+  const checks = new Map(official.filter(row => row.status === 'final').map(row => [gameKey(row),row]));
+  const verified = primary.flatMap(game => {
+    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
+    return row && easternDay(row.start) >= seasonStart ? [row] : [];
+  });
+  const prior = history?.seasonStart === seasonStart ? history : null;
+  if (!prior && !verified.length) return {history,backfilled:[],corrected:[]};
+  const archive = indexedGames(prior);
+  const changes = repairResults(archive,verified,{keyFor:row => String(row.id),store:storeHistoryGame});
+  return {history:{schema:1,checked:[],...prior,seasonStart,games:orderedGames(archive)},...changes};
+}
+
+export async function sweepHockeyHistory(history,games,request,log = console.log,{season,rescanFrom = -Infinity} = {}) {
+  const finals = games.filter(game => game.status === 'final' && (season === undefined || game.season === season));
+  const latest = finals.reduce((year,game) => Math.max(year,game.season),0);
+  const primary = finals.filter(game => game.season === latest);
+  const saved = history?.seasonStart?.startsWith(String(latest)) ? history : null;
+  const savedByFixture = new Map((saved?.games ?? []).map(game => [gameKey(game),game]));
+  const needsCheck = primary.filter(game => {
+    if (Date.parse(game.start) >= rescanFrom) return true;
+    const prior = savedByFixture.get(gameKey(game));
+    return !same(prior?.score,game.score) || prior.finish !== game.finish;
+  });
+  const official = await nhlScheduleForDates(needsCheck.map(game => easternDay(game.start)),request);
+  if (!official.complete) log('::warning::NHL 部分官方賽程未取得或達到掃描上限，沿用已核對的比分');
+  const seasonStart = official.seasonStart?.startsWith(String(latest)) ?
+    official.seasonStart : saved?.seasonStart;
+  const result = repairHockeyHistory(history,needsCheck,official.games,seasonStart);
+  return {...result,complete:official.complete};
 }
 
 export async function collectSeasonHistory({seasonStart,firstEastern,previous,primaryGames,officialGames,loadEspn,loadOfficial}) {
   const prior = previous?.seasonStart === seasonStart ? previous : null;
   const checked = new Set(prior?.checked ?? []);
-  const archive = new Map((prior?.games ?? []).map(game => [game.id,game]));
+  const archive = indexedGames(prior);
   const needed = [];
   for (let date = seasonStart; date < firstEastern; date = shift(date,1)) {
-    if (!checked.has(date)) needed.push(date);
+    if (!checked.has(date) && needed.length < 14) needed.push(date);
   }
   const weeks = [];
   for (const date of needed) {
@@ -85,9 +126,8 @@ export async function collectSeasonHistory({seasonStart,firstEastern,previous,pr
     const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
     if (row) storeHistoryGame(archive,row);
   }
-  return {schema:1,seasonStart,checked:[...checked].sort(),
-    ...(Number.isInteger(prior?.goalDetailsCursor) ? {goalDetailsCursor:prior.goalDetailsCursor} : {}),
-    games:[...archive.values()].sort((a,b) => a.start.localeCompare(b.start) || a.id-b.id)};
+  return {schema:1,...prior,seasonStart,checked:[...checked].sort(),
+    games:orderedGames(archive)};
 }
 
 // 快取欄位依進球順序排列，每筆為節次、進球方（客 0／主 1）、該節已過秒數。

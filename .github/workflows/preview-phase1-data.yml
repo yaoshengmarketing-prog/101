@@ -2,7 +2,7 @@ name: preview-phase1-data
 
 on:
   schedule:
-    # 台北固定 UTC+8。足球對帳門檻為 14:00 台北（06:00 UTC），平時首輪為 06:23 UTC。
+    # 台北固定 UTC+8。四項運動對帳門檻為 14:00 台北（06:00 UTC），平時首輪為 06:23 UTC。
     - cron: '23 * * * *'
     - cron: '40,55 12 * * *'
     - cron: '35,50 13 * * *'
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       integrity:
-        description: 強制執行足球對帳
+        description: 強制執行足球、NBA、NFL、NHL 對帳
         type: boolean
         default: false
 
@@ -55,6 +55,13 @@ jobs:
         env:
           INTEGRITY_FORCE: ${{ inputs.integrity }}
         run: node preview/phase1/scripts/check-football-integrity.mjs --scheduled
+      - name: NBA、NFL、NHL 逐場比分對帳及補漏
+        id: league_integrity
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          INTEGRITY_FORCE: ${{ inputs.integrity }}
+        run: node preview/phase1/scripts/check-league-integrity.mjs --scheduled
       - name: 判斷是否提交
         id: plan
         shell: bash
@@ -111,13 +118,24 @@ jobs:
           done
           exit 1
       - name: 對帳結果
-        if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure' || steps.league_integrity.outcome == 'success' || steps.league_integrity.outcome == 'failure') }}
         env:
           INTEGRITY_RESULT: ${{ steps.integrity.outputs.result }}
+          NBA_RESULT: ${{ steps.league_integrity.outputs.nba }}
+          NFL_RESULT: ${{ steps.league_integrity.outputs.nfl }}
+          NHL_RESULT: ${{ steps.league_integrity.outputs.nhl }}
         run: |
-          case "$INTEGRITY_RESULT" in
-            false) echo '::error::足球補漏後仍與積分榜不符，請查看上方逐隊差異'; exit 1 ;;
-            null) echo '::warning::部分或全部足球賽事本次無法對帳' ;;
-            true|skipped) exit 0 ;;
-            *) echo '::error::足球對帳程式未產生結果'; exit 1 ;;
-          esac
+          failed=0
+          check_result() {
+            case "$2" in
+              false) echo "::error::$1 補漏後仍與積分榜不符，請查看上方逐隊差異"; failed=1 ;;
+              null) echo "::warning::$1 本次無法完成對帳" ;;
+              true|skipped) ;;
+              *) echo "::error::$1 對帳程式未產生結果"; failed=1 ;;
+            esac
+          }
+          check_result 足球 "$INTEGRITY_RESULT"
+          check_result NBA "$NBA_RESULT"
+          check_result NFL "$NFL_RESULT"
+          check_result NHL "$NHL_RESULT"
+          exit "$failed"
