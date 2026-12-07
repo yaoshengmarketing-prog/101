@@ -188,10 +188,10 @@
       "item": "esp.1.periodScores.401882778",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2680,13 +2680,13 @@
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 450,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
         }
       ]
     },
@@ -2694,13 +2694,13 @@
       "item": "hockey.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 264,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
         }
       ]
     },
@@ -3151,13 +3151,16 @@
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 607,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3165,13 +3168,16 @@
       "item": "nba.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 179,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3417,13 +3423,27 @@
       "item": "nfl.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 918,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        }
+      ]
+    },
+    {
+      "item": "nfl.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/markets/straight",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3431,13 +3451,27 @@
       "item": "nfl.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 113,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        }
+      ]
+    },
+    {
+      "item": "nfl.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/matchups",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -4026,13 +4060,16 @@
       "item": "uefa.champions.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2627/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 1941,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -4040,13 +4077,16 @@
       "item": "uefa.champions.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2627/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 819,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
