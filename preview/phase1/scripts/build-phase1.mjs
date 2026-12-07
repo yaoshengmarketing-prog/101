@@ -37,6 +37,7 @@ import { tipoffCandidates, repairNbaTipoff, verifyTipoff } from './nba-tipoff.mj
 import { captureNbaMargins } from './nba-margins.mjs';
 import { loadOddsSnapshots, LOTTERY, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
 import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
+import {pregameDirectory, verifyPregameData, writePregameData} from './pregame-data.mjs';
 
 const directory = fileURLToPath(new URL('../data/',import.meta.url));
 const hkjc = 'https://info.cld.hkjc.com/graphql/base/';
@@ -959,6 +960,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   await atomic(files.status,JSON.stringify(status) + '\n');
   await writeFootballCornerPreviews({dataDir,now}).catch(error =>
     console.warn('::warning::足球賽前角球更新失敗：' + error.message));
+  await writePregameData(dataDir,new Date(stamp)).catch(error =>
+    console.warn('::warning::單場賽前資料更新失敗：' + error.message));
   return { today,report,changed,nbaTipoff };
 }
 
@@ -975,7 +978,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',...cornerDirectories]) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',pregameDirectory,...cornerDirectories]) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
@@ -1110,6 +1113,7 @@ export async function verify(dataDir = directory) {
   for (const season of new Set(lineFiles.flatMap(file => file.match(/^(\d{4})(?:-totals)?\.json$/)?.[1] ?? []))) {
     await verifyStoredLineObservations(dataDir,Number(season));
   }
+  await verifyPregameData(dataDir,today);
   return today;
 }
 
@@ -1127,8 +1131,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     // NBA 先發預設只開 ESPN（站上比分、傷兵本來就用同一個公開來源，開賽前 90 分鐘內才查）。
     // NBA 官方先發資料的再發布條款未確認，維持關閉；需要時用 PHASE1_NBA_LINEUP_SOURCES 指定（空字串為全關）。
     const nbaLineupSources = new Set((process.env.PHASE1_NBA_LINEUP_SOURCES ?? 'espn').split(',').map(source => source.trim()));
-    const { today,report,changed,nbaTipoff } = await build({dataDir,nbaLineupSources,now:override === undefined ? undefined : new Date(override)});
+    const now = override === undefined ? new Date() : new Date(override);
+    if (process.argv.includes('--pregame-only')) {
+      console.log('單場賽前資料更新 '+await writePregameData(dataDir,now)+' 份');
+    } else {
+    const { today,report,changed,nbaTipoff } = await build({dataDir,nbaLineupSources,now});
     if (nbaTipoff.requested) console.log(`NBA 開局摘要 ${nbaTipoff.requested} 場 · 新增 ${nbaTipoff.added} 場 · 待補 ${nbaTipoff.failed.length} 場`);
     console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
+    }
   }
 }

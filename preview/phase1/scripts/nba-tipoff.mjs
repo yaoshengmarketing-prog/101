@@ -156,8 +156,9 @@ export function parseNbaTipoff(summary, event) {
   const parity = [(totals[0][0] + totals[1][0]) % 2,(totals[0][1] + totals[1][1]) % 2,
     totals[0][0] % 2,totals[1][0] % 2];
   const quarterTotals = periods[0].slice(0,4).map((score,i) => score + periods[1][i]);
+  const endedAt = competition.endDate ?? event.endedAt;
   const game = {start:event.start, day:day(event.start), teams:event.teams, periods, totals, quarterTotals, parity,
-    ...opening, firstScore, firstGoal, race:race.map(side => side ?? null), lastScore, firstShot, teamShots, lead};
+    ...(Date.parse(endedAt) > Date.parse(event.start) ? {endedAt} : {}), ...opening, firstScore, firstGoal, race:race.map(side => side ?? null), lastScore, firstShot, teamShots, lead};
   const relevant = [...(game.tip?.slice(1) ?? []),game.firstScore?.[1],game.firstGoal?.[1]].filter(Boolean);
   const market = parseNbaBox(summary.boxscore,ids);
   if ([...market.box.players,...market.box.teams].some(Boolean)) game.box = market.box;
@@ -177,6 +178,7 @@ export function verifyTipoff(archive, season) {
     const validPeriods = pair(g.periods, scores => Array.isArray(scores) && scores.length >= 4 && scores.every(natural)) &&
       g.periods[0].length === g.periods[1].length;
     if (!athleteId(id) || !Number.isFinite(Date.parse(g.start)) || day(g.start) !== g.day ||
+        (g.endedAt !== undefined && !(Date.parse(g.endedAt) > Date.parse(g.start))) ||
         Number(g.day.slice(0,4)) - Number(g.day.slice(5,7) < '07') !== season ||
         !pair(g.teams,validTeam) || g.teams[0] === g.teams[1] || !validPeriods ||
         !pair(g.totals, totals => Array.isArray(totals) && totals.length === 3 && totals.every(natural)) ||

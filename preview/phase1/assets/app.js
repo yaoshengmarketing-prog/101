@@ -62,6 +62,20 @@
   let standingRequest;
   let standingYear;
   const detailApi = globalThis.Phase1Detail;
+  const pregamePage = globalThis.Phase1Pregame;
+  const pregameFiles = new Map();
+  const pregameCornerFiles = new Map();
+  let archivedGame;
+  let appliedPregameHash;
+
+  async function loadPregameFile(id, reload = false) {
+    if (!pregamePage || !/^(?:fotmob-)?\d+$/.test(id ?? '') || feed.protocol === 'file:') return null;
+    if (!pregameFiles.has(id) || reload) {
+      const result = await loadFeedFile('pregame-analysis/' + id + '.json');
+      pregameFiles.set(id,result?.schema === 1 && result.id === id ? result : null);
+    }
+    return pregameFiles.get(id);
+  }
   let cornerPreview;
   let cornerRequest;
   let cornerRequestDate;
@@ -171,6 +185,10 @@
         }
         return result;
       } catch { /* Try the adjacent script. */ }
+      if (snapshotDate && pageGameId && pregamePage) {
+        const daily = await loadFeedFile('daily/' + snapshotDate + '.json');
+        if (daily?.schema === 1 && daily.date === snapshotDate) return daily;
+      }
     }
     if (snapshotDate) throw new Error('指定日期資料尚未取得');
     return new Promise((resolve,reject) => {
@@ -357,6 +375,8 @@
     for (const [id,{game,league}] of picks) if (game && !seen.has(id)) yield { game, league };
   }
 
+  const scoreGamesHasId = id => data.leagues.some(league => league.games.some(game => game.id === id));
+
   function findGame(id) {
     for (const {game,league} of scoreGames()) if (game.id === id) {
       const cached = picks.get(id)?.game;
@@ -364,7 +384,7 @@
         (game.status === 'scheduled' || cached.status === 'final' && game.status === 'live') ? cached : game;
       return { game:effective(current), league };
     }
-    return null;
+    return archivedGame?.game.id === id ? archivedGame : null;
   }
   const byStart = (a,b) => Date.parse(a.game.start) - Date.parse(b.game.start) || Number(a.game.id) - Number(b.game.id);
   const pickedGames = () => [...picks.keys()].map(findGame).filter(Boolean).sort(byStart);
@@ -575,6 +595,12 @@
       });
       if (stats.length) parts.push(`<p class="stats">${stats.join('')}</p>`);
     }
+    if (league.sport === 'football' && pregamePage && get('peek')) {
+      const path = '?game=' + encodeURIComponent(game.id) + (snapshotDate ? '&amp;date=' + esc(snapshotDate) : '');
+      return '<a class="nba-detail-link" href="' + path + '">查看單場資料</a>' +
+        '<details class="football-pregame pa-peek" ' + disclosure('pregame/' + key) + '><summary>賽前分析</summary>' +
+        newPregame(game,league,true) + '</details>';
+    }
     if (league.sport !== 'nba') return parts.join('') + footballPregame(game,league.id,key);
     return nbaInjuriesHtml(game,key) + nbaPregameRates(game,key);
   }
@@ -637,7 +663,7 @@
   const recentlyChanged = row => Date.now() - Date.parse(row.at) < nbaRecentMs;
   const nbaChangeBadge = game => changesFor(game).some(recentlyChanged) ? '<span class="nba-changed-badge">陣容剛更新</span>' : '';
   const injuryStatus = (value, empty) => ({'缺陣':'確定缺陣','出賽待定':'出賽存疑'})[value] ?? value ?? empty;
-  function nbaChangesHtml(game,playerLabel = name => name) {
+  function nbaChangesHtml(game,playerLabel = name => name, pregame = false) {
     const changes = changesFor(game);
     if (!changes.length) return '';
     const rows = changes.toReversed().map(row => {
@@ -645,7 +671,7 @@
       const change = row.kind === 'lineup' ? `先發 ${esc(row.from.map(playerLabel).join('、'))} → ${esc(row.to.map(playerLabel).join('、'))}` :
         `${esc(playerLabel(row.player))}：${esc(injuryStatus(row.from,'未列名'))} → ${esc(injuryStatus(row.to,'移出傷兵名單'))}`;
       return `<li><span><b>${shownName(team)}</b>・${change}</span><span class="nba-detected">
-        <time datetime="${esc(row.at)}">${hm(row.at)} 偵測</time>${recentlyChanged(row) ? '<span class="nba-changed-badge">剛更新</span>' : ''}</span></li>`;
+        <time datetime="${esc(row.at)}">${pregame ? monthDay(localDay(row.at)) + ' ' + hm(row.at) + ' 更新' : hm(row.at) + ' 偵測'}</time>${recentlyChanged(row) ? '<span class="nba-changed-badge">剛更新</span>' : ''}</span></li>`;
     }).join('');
     return `<section class="nba-section nba-changes"><h2>賽前陣容更新</h2><ul>${rows}</ul></section>`;
   }
@@ -856,6 +882,100 @@
       ${section(euro ? '預期進球' : '預期進球（xG）',byTeam(expectedGoals))}
       ${history}
     </details>`;
+  }
+
+  function localizePregameContext(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const walker = document.createTreeWalker(template.content,NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      node.nodeValue = node.nodeValue.replace(/AC(?=米蘭)/g,'ＡＣ')
+        .replace(/\bOT\b/g,'延長').replace(/[A-Za-zÀ-ž][A-Za-zÀ-ž.'’ -]*/g,'名稱尚未收錄')
+        .replace(/台灣運彩/g,'運彩盤').replace(/必勝|優勢|獲利|推薦下注|值博|穩膽|走地|滾球|贏|穩|賺/g,'');
+    }
+    return template.innerHTML;
+  }
+
+  function savedPregameCorners(game,league) {
+    const key = league.id + '/' + game.id;
+    const saved = data?.corners?.[key] ?? archivedGame?.corners?.[key] ??
+      pregameCornerFiles.get(pregameFiles.get(game.id)?.cornerDate)?.corners?.[key] ??
+      (data?.date === cornerPreview?.date ? cornerPreview?.corners?.[key] : null);
+    return Date.parse(saved?.start) === Date.parse(game.start) &&
+      saved?.teams?.[0] === String(game.home.id) && saved?.teams?.[1] === String(game.away.id) ? saved : null;
+  }
+
+  function newPregame(game,league,compact = false) {
+    const saved = pregameFiles.get(game.id);
+    const nba = league.id === 'nba';
+    const teams = [game.home,game.away].map(team => String(nba ? team.key ?? '' : team.id ?? ''));
+    const metrics = saved?.league === league.id && Date.parse(saved.kickoff) === Date.parse(game.start) &&
+      saved.teams?.every((team,i) => String(team ?? '') === teams[i]) ? saved : null;
+    const names = [game.away,game.home].map(team => displayName(team).replace(/^AC(?=米蘭)/,'ＡＣ'));
+    const corners = !nba && detailApi.footballCorners(savedPregameCorners(game,league),{
+      id:'corners-' + game.id,names:names.toReversed(),disclosure,heading:false,
+    });
+    const started = ['live','final'].includes(game.status);
+    const cutoff = Date.parse(game.start);
+    const tableAt = snapshotDate ? update?.footballPreviews?.[snapshotDate]?.updatedAt ?? data?.snapshotAt :
+      archivedGame?.game.id === game.id ? archivedGame.stamp : update?.standings?.[league.id]?.updatedAt;
+    const hasPregameStandings = Date.parse(tableAt) < cutoff;
+    const context = europe(league.id) ? localizePregameContext(europeMatchPanels(
+      {...game,europe:{...game.europe,tie:undefined}},
+      {...league,europe:{...league.europe,records:undefined,situation:hasPregameStandings ? league.europe?.situation : undefined}},
+      {hideRecords:true})) : '';
+    const model = started ? cardModel(game,league) : null;
+    const playerLabel = nbaSeasonData?.playerLabel ?? (() => '姓名尚未收錄');
+    const content = !compact && model && detailApi.parts(model,{
+      awayHtml:esc(names[0]),homeHtml:esc(names[1]),localized:true,
+      playName:model.play?.athleteId ? nbaSeasonData?.players?.[model.play.athleteId] : null,
+      disclosure:disclosure('stats/' + gameKey(game,league)),eventsDisclosure:disclosure('events/' + gameKey(game,league)),
+      hideMissingPeriods:extraLeague(league.id),
+    });
+    const result = content ? '<section id="tab-live" class="pa-section gd" data-pregame-section="tab-live"><h2>比賽紀錄</h2>'+
+      localizePregameContext(content.lead+content.board+content.play+content.table+content.stats+content.events+
+        (game.europe?.tie ? europeTie(game.europe.tie) : content.tie))+'</section>' : '';
+    return pregamePage.render(game,league,metrics,{
+      compact,corners,context,result,names:names.toReversed(),
+      venue:[game.europe?.venue?.name,game.venue?.name].find(value => /\p{Script=Han}/u.test(value ?? '') && !/[A-Za-z]/.test(value)),
+      changes:nba ? localizePregameContext(nbaChangesHtml(game,playerLabel,true)) : ''});
+  }
+
+  function openPregameHash(force = false) {
+    const hash = location.hash;
+    if (!hash || !force && hash === appliedPregameHash) return;
+    const target = get(hash.slice(1));
+    if (!target?.closest('.pa-layout')) return;
+    for (let node = target.parentElement; node; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    if (target.id === 'tab-players') {
+      const playerList = target.querySelector('details');
+      if (playerList) playerList.open = true;
+    }
+    target.scrollIntoView({block:'start'});
+    appliedPregameHash = hash;
+  }
+
+  async function loadPregameCorners(analysis,reload = false) {
+    const date = analysis?.cornerDate;
+    if (!date || !/^\d{4}-\d\d-\d\d$/.test(date) || date === snapshotDate && data?.corners) return;
+    if (date === data?.date && !snapshotDate) return loadCornerPreview(reload);
+    if (!pregameCornerFiles.has(date) || reload) {
+      pregameCornerFiles.set(date,await loadFeedFile('football-preview/' + date + '.json'));
+    }
+  }
+
+  async function loadArchivedGame(id,analysis) {
+    if (!analysis?.fixtureDate) return null;
+    const source = await loadFeedFile(analysis.fixtureSource + '/' + analysis.fixtureDate + '.json');
+    const league = source?.leagues?.find(row => row.id === analysis.league);
+    const game = league?.games.find(row => row.id === id && Date.parse(row.start) === Date.parse(analysis.kickoff));
+    if (!game) return null;
+    const cornerArchive = analysis.cornerDate === analysis.fixtureDate && analysis.fixtureSource === 'football-preview' ? source :
+      analysis.cornerDate ? await loadFeedFile('football-preview/' + analysis.cornerDate + '.json') : null;
+    return {game,league,corners:cornerArchive?.corners,stamp:source.snapshotAt};
   }
 
   function extras(game) {
@@ -1180,7 +1300,7 @@
       ${nba ? nbaChangesHtml(game) : ''}${p.lead}${p.board}${scorePendingHtml(game.id)}${game.europe?.tie ? '' : p.tie}${p.play}${nba ? lineHtml(game) : ''}${body ? p.table : ''}
       ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}
       ${nba ? nbaLineupHtml(game) : ''}${full ? nbaRestHtml(game) : nba && !hasPendingTeam(game) ? `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}">${game.rest ? '查看休息與賽程' : '查看單場資料'}</a>` : ''}
-      ${europe(league.id) ? (full ? europeMatchPanels(game,league) :
+      ${europe(league.id) && !pregamePage ? (full ? europeMatchPanels(game,league) :
         `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}${snapshotDate ? '&amp;date=' + esc(snapshotDate) : ''}">查看單場資料</a>` + europeMatchPanels(game,league)) : ''}
       ${p.stats}${p.events}${gameDetails(game,league)}
     </div>`;
@@ -1201,6 +1321,19 @@
     const root = get('main');
     const found = findGame(pageGameId);
     const back = `<a class="nba-detail-link" href="./index.html${snapshotDate ? '?date=' + esc(snapshotDate) : ''}">返回賽程比分</a>`;
+    if (pregamePage && ['football','nba'].includes(found?.league.sport)) {
+      const {game,league} = found;
+      const opened = new Map([...root.querySelectorAll('[data-pa-detail]')].map(node => [node.dataset.paDetail,node.open]));
+      const navScroll = root.querySelector('.pa-nav')?.scrollLeft ?? 0;
+      root.innerHTML = '<article class="pa-page">'+back+newPregame(game,league)+'</article>';
+      for (const node of root.querySelectorAll('[data-pa-detail]')) {
+        if (opened.has(node.dataset.paDetail)) node.open = opened.get(node.dataset.paDetail);
+      }
+      const nav = root.querySelector('.pa-nav');
+      if (nav) nav.scrollLeft = navScroll;
+      openPregameHash();
+      return;
+    }
     if (found?.league.sport === 'football') {
       const {game,league} = found;
       const nameFor = europe(league.id) ? europeName : shownName;
@@ -1278,7 +1411,7 @@
       <p><b>兩回合總比分 ${europePair(tie.aggregate) || '累積中'}</b></p><p>已無客場進球優先規則</p>`);
   }
 
-  function europeMatchPanels(game,league) {
+  function europeMatchPanels(game,league,{hideRecords = false} = {}) {
     const info = game.europe ?? {};
     const teams = [game.away,game.home];
     const byTeam = render => `<div class="eu-grid">${teams.map((team,i) => render(team,i)).join('')}</div>`;
@@ -1311,7 +1444,7 @@
       : update?.standings?.[league.id]?.updatedAt;
     return `<div class="eu-panels">${europeStamp(stamp)}${info.simultaneous ?
       '<p class="eu-round" data-europe="round">末輪・同時開球</p>' : ''}${situation || ''}
-      ${info.tie ? europeTie(info.tie) : ''}${records}${rotation}${place || ''}
+      ${info.tie ? europeTie(info.tie) : ''}${hideRecords ? '' : records}${rotation}${place || ''}
       ${europaGaps.length ? `<p class="muted" data-europe="gaps">${europaGaps.join('｜')}</p>` : ''}</div>`;
   }
 
@@ -1651,7 +1784,8 @@
     document.body.classList.add('peek-open');
     refreshPeek();
     if (found.league.sport === 'football') {
-      loadCornerPreview().then(() => { if (peekId === id) refreshPeek(); });
+      const ready = pregamePage ? loadPregameFile(id).then(analysis => loadPregameCorners(analysis)) : loadCornerPreview();
+      ready.then(() => { if (peekId === id) refreshPeek(); });
     }
     get('peek').querySelector('.pk-close')?.focus({preventScroll:true});
     ensureBoard(found.game).then(() => {
@@ -1702,12 +1836,13 @@
         window.scrollTo({top:0});
         return;
       }
+      if (pregamePage) openPregameHash(true);
       if (pageGameId) globalThis.Phase1NbaTabs?.select(get('main'),location.hash);
     });
     document.addEventListener('toggle', event => {
       const node = event.target;
       if (node?.dataset?.disclosure) detailPreferences.set(node.dataset.disclosure,node.open);
-      if (node?.open && node.matches?.(':is(#peek,.nba-game-page) .gd-stats:not(.gd-timeline)')) loadVisibleDetails({force:true});
+      if (node?.open && node.matches?.(':is(#peek,.nba-game-page,.pa-page) .gd-stats:not(.gd-timeline)')) loadVisibleDetails({force:true});
     },true);
     document.addEventListener('submit', event => {
       if (event.target.id !== 'find') return;
@@ -1744,7 +1879,7 @@
           pageGameId = null;
           const url = new URL(location.href);
           url.searchParams.delete('game');
-          if (/^#tab-/.test(url.hash) || hockeyLocation()) url.hash = '';
+          if (pregamePage || /^#tab-/.test(url.hash) || hockeyLocation()) url.hash = '';
           history.replaceState(null,'',url);
         }
         document.querySelector('details.settings')?.removeAttribute('open');
@@ -2047,7 +2182,7 @@
 
   // 目前看得到、且展開了「數據」的那一場。
   function loadVisibleDetails(options) {
-    if (pageGameId && document.querySelector('.nba-game-page .gd-stats[open]:not([hidden] .gd-stats)')) { loadDetail(pageGameId,options); return; }
+    if (pageGameId && document.querySelector(':is(.nba-game-page,.pa-page) .gd-stats[open]:not([hidden] .gd-stats)')) { loadDetail(pageGameId,options); return; }
     if (peekId === null || get('peek')?.hidden) return;
     if (get('peek')?.querySelector('.gd-stats:not(.gd-timeline)[open]')) loadDetail(peekId,options);
   }
@@ -2062,7 +2197,8 @@
   }
 
   // 看板模式只查釘選與監看的比賽；其他頁面查全部。
-  const watchedGames = () => state.view === 'board' ? [...pickedGames(),...monitorGames()].map(item => item.game)
+  const watchedGames = () => pregamePage && pageGameId ?
+    [findGame(pageGameId)?.game].filter(Boolean) : state.view === 'board' ? [...pickedGames(),...monitorGames()].map(item => item.game)
     : data.leagues.flatMap(league => league.games.map(effective));
 
   function updateScoreWarning(games, now = Date.now()) {
@@ -2091,7 +2227,8 @@
       ? { ...game, status:'live' } : game);
     const polling = live.targets(pollingGames,Date.now()).filter(url => !boardRequests.has(url));
     // 開頁時將補查與第一次輪詢併在一起，同一聯賽日期只查一次。
-    const snapshotGames = initial ? [...data.leagues.flatMap(league => league.games.map(effective)),...pickedGames().map(({game}) => game)] : [];
+    const snapshotGames = initial && !(pregamePage && pageGameId) ?
+      [...data.leagues.flatMap(league => league.games.map(effective)),...pickedGames().map(({game}) => game)] : [];
     const snapshots = snapshotUrls(snapshotGames);
     const urls = [...new Set([...polling,...snapshots])];
     const active = pollingGames.filter(game => live.due(game,Date.now()));
@@ -2186,10 +2323,23 @@
       data = snapshot;
     }
     if (get('daily-card') === null && picks.size) prunePicks();
+    if (pageGameId && pregamePage) {
+      const analysis = await loadPregameFile(pageGameId,true);
+      archivedGame = scoreGamesHasId(pageGameId) ? null : await loadArchivedGame(pageGameId,analysis);
+    }
     const selected = pageGameId && findGame(pageGameId);
-    if (selected?.league.sport === 'nba' && !get('daily-card')) await loadNbaTabs(selected.game);
+    if (selected?.league.sport === 'nba' && !get('daily-card')) {
+      if (pregamePage) {
+        await loadGameTabs();
+        const players = await loadFeedFile('nba-tipoff/player-names.json');
+        nbaSeasonData = {players,playerLabel:globalThis.Phase1NbaTabs?.localizePlayer(null,players)};
+      } else await loadNbaTabs(selected.game);
+    }
     if (selected?.league.sport === 'hockey') await loadGameTabs();
-    if (selected?.league.sport === 'football') await loadCornerPreview(true);
+    if (selected?.league.sport === 'football' && !archivedGame) {
+      if (pregamePage) await loadPregameCorners(pregameFiles.get(pageGameId),true);
+      else await loadCornerPreview(true);
+    }
     if (status?.date === data.date || snapshotDate && status?.footballPreviews?.[snapshotDate]) update = status;
     else if (update?.date !== data.date) update = null;
     if (get('daily-card')) renderExport(root);

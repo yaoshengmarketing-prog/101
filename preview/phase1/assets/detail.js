@@ -601,8 +601,8 @@
   const cornerShare = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
     `<b>${(100 * score[index + 1] / score[0]).toFixed(1)}%</b><small>本季已賽場次比例（${score[0]} 場）</small>`;
 
-  function footballCorners(model, {id, names, disclosure = () => ''}) {
-    const wrap = html => `<div class="football-corners" id="${esc(id)}" tabindex="-1"><h3>角球</h3>${html}</div>`;
+  function footballCorners(model, {id, names, disclosure = () => '', heading = true}) {
+    const wrap = html => `<div class="football-corners" id="${esc(id)}" tabindex="-1">${heading ? '<h3>角球</h3>' : ''}${html}</div>`;
     if (!model) return wrap('<p>角球資料累積中</p>');
     const [home,away] = names.map(cornerName);
     const sides = model.sides;

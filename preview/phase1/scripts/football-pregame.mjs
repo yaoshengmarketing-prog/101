@@ -226,6 +226,20 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
   const csv = year => division ? once('csv/' + year, () => get('csv.' + year,'football-data',
     `https://www.football-data.co.uk/mmz4281/${seasonCode(year)}/${division}.csv`,
     text => text, text => footballCsv(text,division),1)) : null;
+  function rememberInternationalLines(rows, history) {
+    for (const row of rows ?? []) {
+      if (!Number.isFinite(row.spread)) continue;
+      const ordered = [row.homeId,row.awayId];
+      const matches = Object.entries(history).filter(([key,result]) => key.startsWith(league.id + '/') &&
+        result.teams[0] === ordered[0] && result.teams[1] === ordered[1] &&
+        result.score[0] === row.homeGoals && result.score[1] === row.awayGoals &&
+        Math.abs(Date.parse(result.start)-Date.parse(row.start)) < 2*3600000);
+      if (matches.length !== 1) continue;
+      const [,result] = matches[0];
+      result.internationalLine = {start:result.start,homeId:row.homeId,awayId:row.awayId,
+        homeGoals:row.homeGoals,awayGoals:row.awayGoals,spread:row.spread};
+    }
+  }
   const schedule = (id,year) => id ? once('schedule/' + year + '/' + id, async () => {
     const rows = await get('schedule.' + id,'ESPN',`${root}/teams/${id}/schedule?season=${year}`,JSON.parse,
       payload => footballSchedule(payload,league.id,year,id),1);
@@ -296,6 +310,7 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
     ]);
     await historyReady;
     const history = historyFor(year);
+    await once('historical-lines/' + year,() => rememberInternationalLines(current,history));
     const withHistory = schedules.map(matches => matches?.map(row => {
       const entry = history[historyKey(league.id,row)];
       const saved = sameHistoryScore(entry,row) ? entry : null;
