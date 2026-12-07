@@ -32,7 +32,7 @@ export async function writeFootballCornerPreviews({dataDir = cornerDataDir, now 
     const existing = previews.get(dateKey);
     const days = [dateKey,shift(dateKey,1)];
     const snapshot = existing ?? {schema:1,date:dateKey,tomorrow:days[1],timeZone:'Asia/Taipei',snapshotAt:asOf,
-      lottery:[],leagues:current.filter(row => row.games.length)};
+      cornersOnly:true,leagues:[]};
     const corners = {};
     for (const league of [...snapshot.leagues,...current]) {
       if (!cornerLeagues.has(league.id)) continue;

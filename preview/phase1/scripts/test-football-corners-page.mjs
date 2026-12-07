@@ -73,6 +73,8 @@ test('賽前快照寫入既有日期目錄，檔內容不變時提交計畫為 n
   assert.equal(await writeFootballCornerPreviews({dataDir,now}),1);
   await writeFootballCornerPreviews({dataDir:baselineDir,now});
   const saved = await readCornerJson(dataDir,'football-preview','2026-12-07.json');
+  assert.equal(saved.cornersOnly,true);
+  assert.deepEqual(saved.leagues,[]);
   assert.equal(saved.corners['eng.1/100'].sides[0].totals[0],5);
   assert.equal(await writeFootballCornerPreviews({dataDir,now}),0);
   assert.equal(await commitPlan({dataDir,baselineDir,now}),'none');

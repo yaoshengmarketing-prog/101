@@ -164,6 +164,11 @@
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const result = await response.json();
         if (result.schema !== 1) throw new Error('資料版本無效');
+        if (snapshotDate && result.cornersOnly) {
+          const daily = await loadFeedFile('daily/' + snapshotDate + '.json');
+          if (daily?.date !== snapshotDate) throw new Error('指定日期資料尚未取得');
+          return {...daily,snapshotAt:result.snapshotAt,corners:result.corners};
+        }
         return result;
       } catch { /* Try the adjacent script. */ }
     }
