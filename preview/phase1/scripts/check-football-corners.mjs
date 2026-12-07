@@ -24,9 +24,11 @@ export function csvCornerIndex(text, division) {
   return Object.fromEntries([...grouped].flatMap(([key,matches]) => matches.length === 1 ? [[key,matches[0].corners]] : []));
 }
 
-export function classifyCornerDifference(ours, theirs, awards = []) {
+export function classifyCornerDifference(ours, theirs, awards = [], commentary = null) {
   const differences = cornerPair(ours) && cornerPair(theirs) ? ours.map((value,i) => value - theirs[i]) : [];
   const side = differences.indexOf(1);
+  // 逐球事件數與賽果表一致、只有摘要統計多算的，視為已知口徑差。
+  if (side >= 0 && differences[1 - side] === 0 && same(commentary,theirs)) return 'known-award-vs-taken';
   return side >= 0 && differences[1 - side] === 0 && awards.includes(side) ? 'known-award-vs-taken' : 'unexplained';
 }
 
@@ -110,7 +112,7 @@ export async function checkFootballCorners({dataDir = cornerDataDir, now = new D
       }
       tick('mismatched');
       const difference = cachedKnown && (reason || !repair) ? 'known-award-vs-taken' :
-        reason ? 'pending-recheck' : classifyCornerDifference(ours,theirs,awards);
+        reason ? 'pending-recheck' : classifyCornerDifference(ours,theirs,awards,division ? match?.commentaryFull : null);
       const details = {key,teams:row.teams,sides:['home','away'].filter((_,i) => ours[i] !== theirs[i]),
         ours,theirs,checkedAt,strength:division ? 'strong' : 'weak',reason:difference};
       if (difference === 'pending-recheck') {

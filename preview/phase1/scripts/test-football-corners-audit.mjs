@@ -35,6 +35,8 @@ test('每日對帳先補漏，當天強制重跑沿用已讀的五份 CSV', asyn
 test('判給後緊接哨音且僅同側多 1 球才標記口徑差', () => {
   assert.equal(classifyCornerDifference([2,1],[1,1],[0]),'known-award-vs-taken');
   assert.equal(classifyCornerDifference([2,1],[1,1],[1]),'unexplained');
+  assert.equal(classifyCornerDifference([1,1],[0,1],[],[0,1]),'known-award-vs-taken');
+  assert.equal(classifyCornerDifference([1,1],[0,1],[],[1,1]),'unexplained');
   assert.equal(classifyCornerDifference([1,1],[2,1],[0]),'unexplained');
   assert.equal(classifyCornerDifference([2,2],[1,1],[0,1]),'unexplained');
 });
