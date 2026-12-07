@@ -171,20 +171,6 @@
       ]
     },
     {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -315,24 +301,10 @@
       "item": "esp.1.lineup.401882778",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882778",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/sevilla-vs-malaga/2q8yt1",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -346,7 +318,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1185,
+      "count": 1186,
       "attempts": [
         {
           "httpStatus": 200
@@ -1536,7 +1508,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1564,7 +1536,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1592,7 +1564,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1620,7 +1592,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1732,7 +1704,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1760,7 +1732,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -2642,7 +2614,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2852,7 +2824,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 459,
+      "count": 457,
       "attempts": [
         {
           "httpStatus": 200
@@ -2944,20 +2916,6 @@
       ]
     },
     {
-      "item": "ita.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -2969,7 +2927,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "ita.1.football.xg.2026"
     },
     {
       "item": "ita.1.football.injuries",
@@ -3067,8 +3026,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "ita.1.football.xg.2026"
+      ]
     },
     {
       "item": "ita.1.history-scoreboard.2026-12",
@@ -3088,24 +3046,10 @@
       "item": "ita.1.lineup.401875107",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875107",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.lineup.401875107",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/cagliari-vs-fiorentina/2eov63",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3119,7 +3063,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1303,
+      "count": 1261,
       "attempts": [
         {
           "httpStatus": 200
@@ -3133,7 +3077,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 489,
+      "count": 485,
       "attempts": [
         {
           "httpStatus": 200
@@ -3204,6 +3148,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.stats.401875011",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875011",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
