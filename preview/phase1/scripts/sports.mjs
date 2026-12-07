@@ -148,6 +148,9 @@ export function espnGames(json, league) {
       espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
       ...(football.tie ? {tie:football.tie} : {}),
       ...(league.europe ? europeanMatch(event,competition,football) : {}),
+      ...(league.id === 'aus.1' && /final|play.?off|knockout/i.test([
+        event.season?.slug, competition.altGameNote, ...(competition.notes ?? []).map(note => note.headline)
+      ].join(' ')) ? {stage:'finals'} : {}),
       ...(football.extended ? {extended:true, regulationScore:football.regulationScore} : {}),
       ...(nba && event.season?.type === 1 ? {exhibition:true} : {}),
       ...(nba && competition?.neutralSite ? {neutralSite:true} : {}), ...(cupFinal ? {cupFinal:true} : {}),

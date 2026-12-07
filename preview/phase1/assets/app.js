@@ -6,6 +6,7 @@
   const base = preview ? location.search.slice(1).replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/') : location.href;
   const feed = new URL(document.currentScript?.dataset.feed ?? document.querySelector('meta[name="phase1-feed"]')?.content ?? './data/today.json', base);
   const appSource = document.currentScript?.src;
+  const defaultTitle = document.title;
   const params = new URLSearchParams(location.search);
   // raw.githack 的原始檔網址只能用頁內片段帶冰球場次，查詢參數會交給預覽服務本身。
   function hockeyLocation() {
@@ -54,6 +55,12 @@
   const requestedView = params.get('view');
   if (['nba','football','nfl',...footballIds].includes(requestedLeague)) state.sport = requestedLeague;
   if (['board','standings'].includes(requestedView)) state.view = requestedView;
+  const footballStandings = globalThis.Phase1FootballStandings;
+  const standingScopes = new Map();
+  const standingModels = new Map();
+  let standingArchive;
+  let standingRequest;
+  let standingYear;
   const detailApi = globalThis.Phase1Detail;
   const hockey = globalThis.Phase1Hockey;
   const hockeyLabel = '冰球';
@@ -852,13 +859,13 @@
     return lines.length ? `<div class="gt-line">${lines.map(line => `<span>${esc(line)}</span>`).join('')}</div>` : '';
   };
 
-  function leagueBadge(league) {
+  function leagueBadge(league,label = leagueLabel(league)) {
     if (sportOf(league) === 'nfl') return nflBadge();
     if (sportOf(league) === 'hockey') return `<span class="league-badge">${hockeyLabel}</span>`;
     const seams = sportOf(league) === 'nba'
       ? '<path d="M2 12h20M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>'
       : '<path d="m12 7 4.5 3.3-1.7 5.2H9.2L7.5 10.3zM12 2v5M2.5 9.5l5 .8m14-.8-5 .8M6 21l3.2-5.5m8.8 5.5-3.2-5.5"/>';
-    return `<span class="league-badge"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/>${seams}</svg>${esc(leagueLabel(league))}</span>`;
+    return `<span class="league-badge"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/>${seams}</svg>${esc(label)}</span>`;
   }
 
   function injuryReport(game, football) {
@@ -1297,74 +1304,44 @@
           <p>非種子・${row.unseeded.map(europeName).join('、') || '待確認'}</p>`}</div>`).join('')}</div>`);
   }
 
-  function europeStandings(league) {
-    const standings = league.standings;
-    if (!standings?.value?.length) return '<p class="muted">積分榜累積中</p>';
-    const fields = [['played','已賽'],['wins','勝'],['draws','和'],['losses','負'],['goalsFor','進球'],
-      ['goalsAgainst','失球'],['difference','淨勝球'],['points','積分']];
-    const zones = [
-      {key:'direct',first:1,last:8,label:'直接晉級16強'},
-      {key:'playoff',first:9,last:24,label:'附加賽'},
-      {key:'out',first:25,last:36,label:'淘汰'},
-    ];
-    const rows = standings.value.map((row,index) => ({row,index}))
-      .sort((a,b) => (a.row.rank - b.row.rank) || (a.index - b.index)).map(({row}) => row);
-    // 並列：同名次的球隊跨過第 8／9 位或第 24／25 位分界時，不硬分到不同區，集中成一個「並列」區塊。
-    const boundaryNames = {8:'直接晉級16強與附加賽的交界',24:'附加賽與淘汰的交界'};
-    const ties = new Map();
-    for (const boundary of [8,24]) {
-      const before = rows[boundary-1], after = rows[boundary];
-      if (before && after && before.rank === after.rank) {
-        const entry = ties.get(before.rank) ?? {rank:before.rank,names:[]};
-        entry.names.push(boundaryNames[boundary]);
-        ties.set(before.rank,entry);
-      }
-    }
-    // 聯賽階段尚未全部踢完（有球隊少於 8 場）時，晉級區的名次只是暫列。
-    const finished = rows.length >= 36 && rows.every(row => row.played >= 8);
-    const sections = [];
-    rows.forEach((row,index) => {
-      const tie = ties.get(row.rank);
-      const zone = zones.find(({first,last}) => index + 1 >= first && index + 1 <= last) ?? zones.at(-1);
-      const key = tie ? 'tie' : zone.key;
-      const id = tie ? 'tie-' + row.rank : zone.key;
-      let section = sections.at(-1);
-      if (!section || section.id !== id) {
-        section = {id,key,label:tie ? '並列' : zone.label,tie,rows:[]};
-        sections.push(section);
-      }
-      section.rows.push({row,provisional:!finished && (tie || zone.key !== 'out')});
+  function standingsYear() {
+    const [year,month] = (data?.snapshotAt ? localDay(data.snapshotAt) : data?.date ?? snapshotDate ?? '').split('-').map(Number);
+    return month < 7 ? year - 1 : year;
+  }
+
+  function loadStandingArchive(refresh = false) {
+    const year = standingsYear();
+    if (!footballStandings || !Number.isInteger(year) || feed.protocol === 'file:' ||
+        standingRequest === year || !refresh && standingYear === year) return;
+    standingRequest = year;
+    loadFeedFile('football-history/' + year + '.json',globalThis.AbortSignal?.timeout(5000)).then(archive => {
+      if (standingRequest !== year) return;
+      standingRequest = null;
+      const first = standingYear !== year;
+      standingYear = year;
+      if (archive || first) standingArchive = archive;
+      if ((archive || first) && state.view === 'standings' && standingsYear() === year) renderView();
     });
-    const legend = [...zones,...(ties.size ? [{key:'tie',label:'並列'}] : [])]
-      .map(({key,label}) => `<li class="stand-zone-${key}">${label}</li>`).join('');
-    const bodies = sections.map(({key,label,tie,rows:group}) => {
-      const first = group[0].row.rank, last = group.at(-1).row.rank;
-      const head = tie ? `第 ${first} 名並列・${ties.get(first).names.join('、')}` : `第 ${first}–${last} 名・${label}`;
-      return `<tbody class="stand-zone-${key}">
-        <tr class="stand-zone-heading"><th scope="rowgroup" colspan="10"><span>${head}</span></th></tr>
-        ${group.map(({row,provisional}) => {
-          const accumulating = !(row.played >= 1) || fields.some(([field]) => !Number.isInteger(row[field]));
-          const notes = [tie || row.tied ? '並列' : '',provisional ? '暫列' : '',accumulating ? '累積中' : '']
-            .filter(Boolean).map(text => `<small>${text}</small>`).join('');
-          return `<tr><td>${esc(row.rank)}</td><th scope="row">${europeName(row.team)}${notes}</th>
-            ${fields.map(([field]) => `<td>${Number.isInteger(row[field]) ? row[field] : '—'}</td>`).join('')}</tr>`;
-        }).join('')}</tbody>`;
-    }).join('');
-    const updatedAt = snapshotDate ? data?.standingsUpdatedAt?.[league.id] ?? data?.snapshotAt :
-      update?.standings?.[league.id]?.updatedAt ?? update?.sources?.[standings.provenance?.url];
-    const stamp = Number.isFinite(Date.parse(updatedAt)) ?
-      `<time datetime="${esc(updatedAt)}">${monthDay(localDay(updatedAt))} ${hm(updatedAt)} 更新</time>` : '';
-    return `${league.europe?.simultaneous ? `<p class="eu-round" data-europe="round">末輪・同時開球・
-      ${monthDay(localDay(league.europe.simultaneous.start))} ${hm(league.europe.simultaneous.start)}</p>` : ''}
-      ${europeLeagueSituation(league.europe)}<div class="stand-info"><ul aria-label="晉級區間">${legend}</ul>${stamp}</div>
-      <div class="table-wrap" role="region" aria-label="${esc(league.name)}聯賽階段積分榜" tabindex="0">
-        <table class="tbl"><thead><tr><th scope="col">排名</th><th scope="col">球隊</th>
-        ${fields.map(([,label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead>${bodies}</table></div>
-      ${europeDraw(league.europe?.draw)}`;
+  }
+
+  function footballStandingsHtml(league) {
+    if (!footballStandings) return '<p class="muted">積分榜累積中</p>';
+    const id = league.id;
+    const updatedAt = snapshotDate ? data?.standingsUpdatedAt?.[id] ?? data?.snapshotAt :
+      update?.standings?.[id]?.updatedAt ?? update?.sources?.[league.standings?.provenance?.url];
+    const model = footballStandings.summarize(id,league.standings?.value,standingArchive,updatedAt ?? data?.snapshotAt,!!snapshotDate);
+    const options = {season:standingsYear(),scope:standingScopes.get(id) ?? 'all',
+      title:footballStandings.leagueName(league),name:team => displayName(team).replace(/[\p{Script=Latin}]+[. ]*/gu,'').trim() || '隊名尚未對照',updatedAt};
+    standingModels.set(id,{model,options});
+    const info = league.europe;
+    return footballStandings.render(league,model,options) + (europe(id) ? `
+      ${info?.simultaneous ? `<p class="eu-round" data-europe="round">末輪・同時開球・
+        ${monthDay(localDay(info.simultaneous.start))} ${hm(info.simultaneous.start)}</p>` : ''}
+      ${europeLeagueSituation(info)}${europeDraw(info?.draw)}` : '');
   }
 
   function standingsTable(league) {
-    if (europe(league.id)) return europeStandings(league);
+    if (league.sport === 'football') return footballStandingsHtml(league);
     const table = league.standings?.value;
     if (!table) return `<p class="muted">${league.sport === 'nba' ? '戰績' : '積分榜'} ${missing}</p>`;
     const cutoffs = {6:'以上直接進入季後賽',10:'以上進入附加賽區（第 7–10）'};
@@ -1393,9 +1370,7 @@
       }).join('');
     }
     if (league.sport === 'nfl') return grid(table,[['wins','勝'],['losses','負'],['ties','和'],['pointsFor','得分'],['pointsAgainst','失分']]);
-    const rows = table.toSorted((a,b) => (a.rank ?? Infinity)-(b.rank ?? Infinity));
-    return grid(rows,[['played','賽'],['wins','勝'],['draws','和'],['losses','負'],['goalsFor','進'],
-      ['goalsAgainst','失'],['difference','差'],['points','分']]);
+    return '';
   }
 
   function leagueOf(sport, league) {
@@ -1480,10 +1455,18 @@
   }
 
   function standingsPage() {
-    const selected = europe(state.sport) ? state.sport : null;
-    const sections = data.leagues.filter(league => selected ? league.id === selected : europe(league.id) || league.standings?.value)
-      .map(league => `<section class="card${europe(league.id) ? ' stand-europe' : ''}"><h2>${leagueBadge(league)} ${
-        league.id === 'nba' ? '戰績排行' : europe(league.id) ? '聯賽階段積分榜' : league.sport === 'hockey' ? '國家冰球聯盟積分榜' : '積分榜'}</h2>${standingsTable(league)}</section>`);
+    const selected = footballIds.includes(state.sport) ? state.sport : null;
+    standingModels.clear();
+    const sections = data.leagues.filter(league => selected ? league.id === selected : league.sport === 'football' || league.standings?.value)
+      .map(league => {
+        if (league.sport === 'football' && footballStandings) {
+          const label = footballStandings.leagueName(league);
+          return `<section class="card fs-card${europe(league.id) ? ' stand-europe' : ''}" data-football-standings="${esc(league.id)}">
+            <h2>${esc(label)} ${europe(league.id) ? '聯賽階段積分榜' : '積分榜'}</h2>${standingsTable(league)}</section>`;
+        }
+        return `<section class="card"><h2>${leagueBadge(league,league.id === 'nba' ? '美國職籃' : undefined)} ${league.id === 'nba' ? '戰績排行' :
+          league.sport === 'hockey' ? '國家冰球聯盟積分榜' : '積分榜'}</h2>${standingsTable(league)}</section>`;
+      });
     return `<div class="stand-grid${selected ? ' stand-single' : ''}">${sections.join('') || `<p class="empty">積分榜${missing}</p>`}</div>`;
   }
 
@@ -1495,10 +1478,12 @@
     const date = state.day === 'today' ? data.date : data.tomorrow;
     view.innerHTML = state.view === 'board' ? boardHtml() : state.view === 'standings' ? standingsPage() : listHtml(date,leagueDays(date));
     refreshPeek();
+    if (state.view === 'standings') loadStandingArchive();
   }
 
   function renderHome() {
-    const localized = pageGameId || state.sport === 'hockey' || europe(state.sport) && state.view === 'standings';
+    const localized = pageGameId || state.sport === 'hockey' || state.view === 'standings';
+    if (defaultTitle) document.title = state.view === 'standings' ? '運彩 101｜積分榜' : defaultTitle;
     const basketball = localized ? '美國職籃' : 'NBA';
     for (const node of document.querySelectorAll('.main-nav [data-nav="nba"],.tabbar [data-nav="nba"]')) {
       if (node.textContent !== basketball) node.textContent = basketball;
@@ -1522,7 +1507,16 @@
     if (state.view === 'board') {
       head = `<div class="head head-board"><div class="bd-bar"><h1>我的看板</h1>${pickerHtml()}</div></div>`;
     } else if (state.view === 'standings') {
-      head = `<div class="head"><h1>積分榜</h1></div>`;
+      const leagueLinks = footballStandings ? data.leagues.filter(league => league.sport === 'football').map(league => {
+        const query = new URLSearchParams({league:league.id,view:'standings'});
+        if (snapshotDate) query.set('date',snapshotDate);
+        return `<a class="f" href="?${esc(query.toString())}"${state.sport === league.id ? ' aria-current="page"' : ''}>${esc(footballStandings.leagueName(league))}</a>`;
+      }).join('') : '';
+      const leaguePage = data.leagues.find(league => league.id === state.sport && league.sport === 'football');
+      const scheduleQuery = new URLSearchParams({league:state.sport});
+      if (snapshotDate) scheduleQuery.set('date',snapshotDate);
+      head = `<div class="head"><h1>積分榜</h1>${leagueLinks ? `<nav class="fs-leagues" aria-label="足球聯賽">${leagueLinks}</nav>` : ''}
+        ${leaguePage ? `<a class="fs-schedule" href="?${esc(scheduleQuery.toString())}">回賽程比分</a>` : ''}</div>`;
     } else {
       const standingsParams = new URLSearchParams(params);
       standingsParams.set('league',state.sport);
@@ -1541,13 +1535,13 @@
       </div>
       ${footballActive ? `<div class="sub" role="group" aria-label="足球聯賽">${[['football','全部足球'],...footballIds.map(id => [id,data.leagues.find(league => league.id === id)?.name ?? live.footballLabels[id]])].map(([key,label]) =>
         `<button type="button" class="f" data-sport="${key}" aria-pressed="${state.sport === key}">${esc(label)}<small>${count(key)}</small></button>`).join('')}${
-          europe(state.sport) ? `<a class="f stand-link" href="?${esc(standingsParams.toString())}">聯賽階段積分榜</a>` : ''}</div>` : ''}
+          footballIds.includes(state.sport) ? `<a class="f stand-link" href="?${esc(standingsParams.toString())}">${europe(state.sport) ? '聯賽階段積分榜' : '積分榜與聯賽摘要'}</a>` : ''}</div>` : ''}
       ${snapshotDate ? '' : `<a class="daily-card-entry" href="${esc(get('daily-card-link')?.getAttribute('href') || 'card/daily-card.html')}">
         <strong>每日圖卡</strong><span>${basketball} 今晨結果</span>
       </a>`}
       </div>`;
     }
-    get('main').innerHTML = `${state.view === 'list' ? '' : stamp + notices}${head}<div id="view" class="view view-${state.view}"></div>`;
+    get('main').innerHTML = `${state.view === 'list' || state.view === 'standings' && footballIds.includes(state.sport) ? '' : stamp + notices}${head}<div id="view" class="view view-${state.view}"></div>`;
     document.querySelectorAll('[data-nav]').forEach(link => {
       const nav = link.dataset.nav;
       const current = state.view === 'board' ? nav === 'board' : state.view === 'standings' ? nav === 'standings'
@@ -1723,7 +1717,7 @@
         state.liveOnly = false;
         if (target === 'board' || target === 'standings') {
           state.view = target;
-          if (target === 'standings' && europe(state.sport)) state.sport = 'football';
+          if (target === 'standings' && params.get('view') === 'standings') state.sport = 'all';
         }
         else { state.view = 'list'; state.sport = target; }
         closePeek(); renderHome(); window.scrollTo({top:0});
@@ -1734,7 +1728,17 @@
       if (peek) { showPeek(peek.dataset.peek,peek); return; }
       const button = event.target.closest('button');
       if (!button) return;
-      if (button.hasAttribute('data-monitor-expand')) {
+      if (button.hasAttribute('data-stand-scope')) {
+        const section = button.closest('[data-football-standings]');
+        const id = section.dataset.footballStandings;
+        const item = standingModels.get(id);
+        const scope = button.dataset.standScope;
+        if (!item || !Object.hasOwn(item.model.tables,scope)) return;
+        standingScopes.set(id,scope);
+        section.querySelectorAll('[data-stand-scope]').forEach(control =>
+          control.setAttribute('aria-pressed',String(control === button)));
+        section.querySelector('[data-football-table]').innerHTML = footballStandings.table(id,item.model,{...item.options,scope});
+      } else if (button.hasAttribute('data-monitor-expand')) {
         holdMonitor();
         monitorState.collapsed = false;
         button.closest('.bd-monitor').dataset.collapsed = 'false';
@@ -2149,7 +2153,10 @@
     if (get('daily-card')) renderExport(root);
     else {
       if (initial) setupHome();
-      else renderHome();
+      else {
+        renderHome();
+        if (state.view === 'standings') loadStandingArchive(true);
+      }
       for (const [id,change] of corrections) showChange(id,change);
       scheduleNbaNoticeExpiry();
       startLive();

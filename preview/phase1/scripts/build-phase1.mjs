@@ -14,6 +14,7 @@ import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanRe
   californiaResults, reconcile } from './lottery.mjs';
 import { datePreviews, enrichEurope, europeSeasonSchedule } from './europe-preview.mjs';
 import { archiveFootballLine, footballCollector, footballSeason } from './football-pregame.mjs';
+import { rememberStandingGame } from './football-standings-history.mjs';
 import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
@@ -797,6 +798,22 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     sports[index] = result.league;
     return {...result,complete:inventory.complete};
   }));
+  // 沿用逐日比分及歐戰聯賽階段賽程，供總主客榜與近況共用。
+  for (const config of leagues.filter(league => league.sport === 'football')) {
+    const collected = sports.find(league => league.id === config.id);
+    const inventory = inventories.find(([id]) => id === config.id)?.[1];
+    const priorGames = previousDay?.leagues.find(row => row.id === config.id)?.games ?? [];
+    for (const game of priorGames) {
+      const archive = footballHistory.get(footballSeason(game.start))?.matches;
+      if (archive) rememberStandingGame(archive,config,game,{
+        datesOnly:Object.hasOwn(archive,config.id + '/' + (game.espnId ?? game.id)),
+      });
+    }
+    for (const game of [...inventory?.games ?? [],...collected.games]) {
+      const archive = footballHistory.get(footballSeason(game.start))?.matches;
+      if (archive) rememberStandingGame(archive,config,game);
+    }
+  }
   const nbaTipoff = await updateNbaTipoff({dataDir, stamp,
     candidates:sports.find(league => league.id === 'nba').tipoffEvents,
     fetchGame:async event => (await request('nba.tipoff.' + event.id,'ESPN',nbaSummaryUrl(event.id),json,
