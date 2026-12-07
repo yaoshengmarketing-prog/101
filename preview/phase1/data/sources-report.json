@@ -171,119 +171,6 @@
       ]
     },
     {
-      "item": "esp.1.football.csv.2026",
-      "source": "football-data",
-      "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 141,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.injuries",
-      "source": "sportsgambler",
-      "url": "https://www.sportsgambler.com/injuries/football/spain-la-liga/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.243",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/243/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.99",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/99/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.summary.401882778",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.xg.expected_goals_conceded_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/87/season/38843/expected_goals_conceded_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.xg.expected_goals_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/87/season/38843/expected_goals_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.xg.overview.2026",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
-    },
-    {
       "item": "esp.1.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=202612&limit=200",
@@ -298,41 +185,13 @@
       ]
     },
     {
-      "item": "esp.1.lineup.401882778",
+      "item": "esp.1.periodScores.401882778",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
-      "status": "ok",
+      "status": "unavailable",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 1186,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 423,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1508,7 +1367,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1592,7 +1451,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1648,7 +1507,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1704,7 +1563,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1732,7 +1591,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -2614,7 +2473,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2670,7 +2529,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2726,7 +2585,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2824,7 +2683,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 454,
+      "count": 450,
       "attempts": [
         {
           "httpStatus": 200
@@ -2838,7 +2697,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 263,
+      "count": 264,
       "attempts": [
         {
           "httpStatus": 200
@@ -2933,6 +2792,20 @@
       "item": "ita.1.periodScores.401875011",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875011",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401875107",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875107",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3547,7 +3420,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 919,
+      "count": 918,
       "attempts": [
         {
           "httpStatus": 200
@@ -3561,7 +3434,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 111,
+      "count": 113,
       "attempts": [
         {
           "httpStatus": 200
@@ -4156,7 +4029,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1738,
+      "count": 1941,
       "attempts": [
         {
           "httpStatus": 200
@@ -4170,7 +4043,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 805,
+      "count": 819,
       "attempts": [
         {
           "httpStatus": 200
