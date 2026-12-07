@@ -12,7 +12,11 @@ on:
   workflow_dispatch:
     inputs:
       integrity:
-        description: 強制執行足球、NBA、NFL、NHL 對帳
+        description: 強制執行足球比分、角球、NBA、NFL、NHL 對帳
+        type: boolean
+        default: false
+      corners_backfill:
+        description: 分批補回本季完賽角球
         type: boolean
         default: false
 
@@ -62,6 +66,34 @@ jobs:
         env:
           INTEGRITY_FORCE: ${{ inputs.integrity }}
         run: node preview/phase1/scripts/check-league-integrity.mjs --scheduled
+      - name: 足球角球更新
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          CORNERS_BACKFILL: ${{ inputs.corners_backfill }}
+        run: |
+          args=()
+          if [ "$CORNERS_BACKFILL" = true ]; then args+=(--backfill); fi
+          if ! timeout 125s node preview/phase1/scripts/update-football-corners.mjs "${args[@]}"; then
+            echo '::warning::完賽角球更新失敗，沿用已保存的資料'
+          fi
+          if ! timeout 45s node preview/phase1/scripts/football-corner-lines.mjs; then
+            echo '::warning::國際盤角球線更新失敗，沿用已保存的資料'
+          fi
+      - name: 足球角球每日對帳
+        id: corner_integrity
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          INTEGRITY_FORCE: ${{ inputs.integrity }}
+        run: node preview/phase1/scripts/check-football-corners.mjs --scheduled
+      - name: 寫入賽前角球資料
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          if ! node preview/phase1/scripts/football-corner-preview.mjs; then
+            echo '::warning::賽前角球資料未更新，沿用已保存的資料'
+          fi
       - name: 判斷是否提交
         id: plan
         shell: bash
@@ -118,9 +150,10 @@ jobs:
           done
           exit 1
       - name: 對帳結果
-        if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure' || steps.league_integrity.outcome == 'success' || steps.league_integrity.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure' || steps.league_integrity.outcome == 'success' || steps.league_integrity.outcome == 'failure' || steps.corner_integrity.outcome == 'success' || steps.corner_integrity.outcome == 'failure') }}
         env:
           INTEGRITY_RESULT: ${{ steps.integrity.outputs.result }}
+          CORNERS_RESULT: ${{ steps.corner_integrity.outputs.result }}
           NBA_RESULT: ${{ steps.league_integrity.outputs.nba }}
           NFL_RESULT: ${{ steps.league_integrity.outputs.nfl }}
           NHL_RESULT: ${{ steps.league_integrity.outputs.nhl }}
@@ -135,6 +168,11 @@ jobs:
             esac
           }
           check_result 足球 "$INTEGRITY_RESULT"
+          case "$CORNERS_RESULT" in
+            false) echo "::error::足球角球補漏後仍有未解差異，請查看上方逐場結果"; failed=1 ;;
+            true|skipped) ;;
+            *) echo "::warning::足球角球本次未完成對帳" ;;
+          esac
           check_result NBA "$NBA_RESULT"
           check_result NFL "$NFL_RESULT"
           check_result NHL "$NHL_RESULT"

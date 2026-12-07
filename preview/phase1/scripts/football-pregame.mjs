@@ -1,3 +1,6 @@
+import { cornerLeagues, cornerPair, cornerTeams, sameCornerGame } from './football-corners.mjs';
+import { standingsStage } from './football-standings-history.mjs';
+import { resultTotals } from './match-integrity.mjs';
 import { day, espnSite, footballTeam } from './sports.mjs';
 import { footballSources, footballCsv, footballSchedule, footballHistoryHalf, footballHistoryMatch, footballSummary, fplInjuries, sportsgamblerInjuries } from './football-pregame-sources.mjs';
 import { localizedInjuries } from './football-player-names.mjs';
@@ -342,4 +345,109 @@ export function archiveFootballLine(rows, game, league) {
   const previous = rows.findIndex(existing => existing.league === league && sameGame(existing,row));
   if (previous < 0) rows.push(row);
   else rows[previous] = row;
+}
+
+export const cornerThresholds = [8.5,9.5,10.5,11.5];
+const cornerTime = Date.parse;
+const sumCorners = pair => pair[0] + pair[1];
+const cornerAverage = (values,n) => n ? Number((values / n).toFixed(2)) : null;
+
+function cornerMeans(rows, team, field = 'full') {
+  let forTeam = 0, against = 0;
+  for (const row of rows) {
+    const side = team ? row.teams.indexOf(team) : 0;
+    forTeam += row[field][side];
+    against += row[field][1 - side];
+  }
+  const n = rows.length;
+  return [n,...[forTeam,against,forTeam + against].map(value => cornerAverage(value,n))];
+}
+
+function cornerPercentages(values, classify, bands) {
+  const counts = Array(bands).fill(0);
+  for (const value of values) counts[classify(value)]++;
+  return [values.length,...counts];
+}
+
+function verifiedCornerRanks(league, table, fixtures) {
+  if (!table?.length || table.length < 2 || new Set(table.map(row => row.team?.id)).size !== table.length ||
+      new Set(table.map(row => row.rank)).size !== table.length ||
+      table.some(row => !Number.isInteger(row.rank) || row.rank < 1 || row.rank > table.length)) return null;
+  const totals = resultTotals(fixtures.filter(row => standingsStage(cornerLeagues.get(league),row.stage)),table);
+  const agrees = table.every(row => {
+    const stat = totals.get(row.team.id);
+    return stat.played === row.played && 3 * stat.wins + stat.draws === row.points &&
+      stat.pointsFor === row.goalsFor && stat.pointsAgainst === row.goalsAgainst;
+  });
+  return agrees ? new Map(table.map(row => [row.team.id,row.rank])) : null;
+}
+
+export function footballCornerAnalysis(game, league, {archive, lines, history = {}, standings, asOf} = {}) {
+  const cut = cornerTime(game.start), observed = cornerTime(asOf);
+  const eventId = String(game.espnId ?? game.id), teams = cornerTeams(game);
+  const ownKey = league + '/' + eventId;
+  const usable = (key,row) => key !== ownKey && key.startsWith(league + '/') && cornerTime(row.start) < cut;
+  const finished = (row,at) => {
+    const end = cornerTime(row.endedAt);
+    const completion = Number.isFinite(end) ? end : Math.min(observed,cornerTime(at) || Infinity);
+    return cornerTime(row.start) < completion && completion < cut;
+  };
+  const priorFixtures = Object.entries(history).filter(([key,row]) => {
+    if (!usable(key,row) || !cornerPair(row.score)) return false;
+    const corners = archive?.matches[key];
+    const joined = sameCornerGame(row,corners);
+    return finished({...row,endedAt:row.endedAt ?? (joined ? corners.endedAt : null)},joined ? corners.observedAt : null);
+  }).sort(([,a],[,b]) => cornerTime(b.start) - cornerTime(a.start));
+  const eligible = new Map(priorFixtures);
+  const rows = Object.entries(archive?.matches ?? {}).filter(([key,row]) => usable(key,row) && cornerPair(row.full) &&
+    (sameCornerGame(row,eligible.get(key)) || cornerLeagues.get(league)?.europe &&
+      (row.stage || row.extended) && !history[key] && finished(row,row.observedAt)))
+    .map(([,row]) => row).sort((a,b) => cornerTime(b.start) - cornerTime(a.start) || a.eventId.localeCompare(b.eventId));
+  const storedLine = lines?.matches[eventId];
+  const line = storedLine?.league === league && sameCornerGame(storedLine,{start:game.start,teams}) &&
+    cornerTime(storedLine.observedAt) < cut ? {full:storedLine.full,half:storedLine.half} : null;
+  const samples = teams.map(team => rows.filter(row => row.teams.includes(team)));
+  if (!line && samples.every(sample => !sample.length)) return null;
+  const ranks = cornerTime(standings?.at) < cut ?
+    verifiedCornerRanks(league,standings.rows,priorFixtures.map(([,row]) => row)) : null;
+  const latest = [storedLine && line ? storedLine.observedAt : null,...samples.flat().map(row => row.observedAt)]
+    .filter(value => Number.isFinite(cornerTime(value))).sort((a,b) => cornerTime(b) - cornerTime(a))[0] ?? null;
+  const sides = samples.map((sample,i) => {
+    const team = teams[i];
+    const home = sample.filter(row => row.teams[0] === team), away = sample.filter(row => row.teams[1] === team);
+    const venue = i ? away : home;
+    const half = sample.filter(row => cornerPair(row.half));
+    const halfVenue = venue.filter(row => cornerPair(row.half));
+    const margin = row => row[0] - row[1];
+    const recent = priorFixtures.filter(([,row]) => row.teams.includes(team)).map(([key]) => key);
+    const recentForm = n => {
+      const ids = new Set(recent.slice(0,n));
+      return cornerMeans(sample.filter(row => ids.has(league + '/' + row.eventId)),team);
+    };
+    const totals = sample.map(row => sumCorners(row.full));
+    const atLine = (values,point) => Number.isFinite(point) ?
+      cornerPercentages(values,value => 1 - Math.sign(value - point),3) : null;
+    const rankGroup = (top) => cornerMeans(sample.filter(row => {
+      const rank = ranks.get(row.teams.find(id => id !== team));
+      return rank != null && (rank <= Math.floor(ranks.size / 2)) === top;
+    }),team);
+    return {
+      venue:cornerMeans(venue,team),
+      totals:[totals.length,...cornerThresholds.map(point => totals.filter(value => value > point).length)],
+      fullTotal:atLine(totals,line?.full?.total), halfTotal:atLine(half.map(row => sumCorners(row.half)),line?.half?.total),
+      forms:[cornerMeans(sample,team),cornerMeans(home,team),cornerMeans(away,team),recentForm(5),recentForm(10)],
+      margin:cornerPercentages(venue.map(row => margin(row.full)),value => 2 - Math.max(-2,Math.min(2,value)),5),
+      fullSpread:atLine(venue.map(row => margin(row.full)),-line?.full?.spread),
+      halfSpread:atLine(halfVenue.map(row => margin(row.half)),-line?.half?.spread),
+      ranks:ranks ? [rankGroup(true),rankGroup(false)] : null,
+      half:cornerMeans(half,team,'half'),
+      games:sample.map(row => {
+        const side = row.teams.indexOf(team), other = 1 - side;
+        const opponent = footballTeam(row.teams[other],'').name.split('（')[0] || '隊名待確認';
+        return [day(row.start).slice(5).replace('-','/'),opponent,side,row.full[side],row.full[other],
+          row.half?.[side] ?? null,row.half?.[other] ?? null];
+      }),
+    };
+  });
+  return {start:game.start,teams,asOf:latest,line,sides,baseline:cornerMeans(rows)};
 }

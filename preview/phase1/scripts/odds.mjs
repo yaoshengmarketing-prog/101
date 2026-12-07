@@ -4,8 +4,8 @@ import { footballOddsAliases as aliases, footballTeams } from './football-catalo
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
 import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 
-const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
-const leagueIds = { nba:487, 'eng.1':1980, 'esp.1':2196, 'ita.1':2436, 'ger.1':1842, 'fra.1':2036,
+export const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
+export const leagueIds = { nba:487, 'eng.1':1980, 'esp.1':2196, 'ita.1':2436, 'ger.1':1842, 'fra.1':2036,
   'uefa.champions':2627, 'uefa.europa':2630, 'jpn.1':2157, 'aus.1':1766 };
 const leagueNames = {
   nba:/美國職籃/, 'eng.1':/英格蘭超級聯賽/, 'esp.1':/西班牙甲級聯賽/,
