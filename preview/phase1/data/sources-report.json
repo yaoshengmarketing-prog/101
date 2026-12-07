@@ -2711,7 +2711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 479,
+      "count": 913,
       "attempts": [
         {
           "httpStatus": 200
@@ -3061,10 +3061,10 @@
       "item": "lottery.daily539",
       "source": "星彩網",
       "url": "https://star539.com/games/daily539",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3120,16 +3120,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3137,16 +3134,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3507,7 +3501,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 114,
+      "count": 113,
       "attempts": [
         {
           "httpStatus": 200
@@ -4102,7 +4096,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1946,
+      "count": 1947,
       "attempts": [
         {
           "httpStatus": 200
@@ -4116,7 +4110,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 824,
+      "count": 825,
       "attempts": [
         {
           "httpStatus": 200
