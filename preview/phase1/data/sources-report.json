@@ -2894,7 +2894,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 43,
+      "count": 42,
       "attempts": [
         {
           "httpStatus": 200
@@ -3503,13 +3503,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3906,41 +3909,13 @@
       ]
     },
     {
-      "item": "nfl.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 834,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/matchups",
-      "status": "failed",
-      "httpStatus": 401,
-      "error": "HTTP 401",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 401
-        }
-      ]
-    },
-    {
-      "item": "nfl.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/matchups",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 100,
+      "count": 94,
       "attempts": [
         {
           "httpStatus": 200
