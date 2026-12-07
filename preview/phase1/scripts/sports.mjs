@@ -132,7 +132,9 @@ export function espnGames(json, league) {
     if (!event.id || !finiteDate(event.date) || !type || sides.some((side,i) => !side?.team?.id && !pending[i])) {
       throw new Error('ESPN 賽事欄位不完整');
     }
-    const status = nfl ? live.nflStatus(type) : live.statusOf(type);
+    let status = nfl ? live.nflStatus(type) : live.statusOf(type);
+    if (league.sport === 'football' && status === 'final' &&
+        (type.completed === false || /ABANDON|FORFEIT|SUSPEND|DELAY/i.test(type.name ?? ''))) status = 'unknown';
     const teams = sides.map(({team},i) => {
       if (pending[i]) return { key:'TBD', name:'待定', pending:true };
       const name = team.displayName || team.name;

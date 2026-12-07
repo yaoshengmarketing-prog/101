@@ -15,6 +15,8 @@ import { lotteries, officialTaiwan, officialCalifornia, sourcesLottery, taiwanRe
 import { datePreviews, enrichEurope, europeSeasonSchedule } from './europe-preview.mjs';
 import { archiveFootballLine, footballCollector, footballSeason } from './football-pregame.mjs';
 import { rememberStandingGame } from './football-standings-history.mjs';
+import { footballCompetitions, footballScoreboard, recentFootballStart, repairFootballResults,
+  standingKey } from './football-scoreboard-history.mjs';
 import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
   freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
@@ -710,8 +712,9 @@ export async function updateHockey({dataDir, file = join(dataDir,'hockey.json'),
 
 export async function build({ dataDir = directory, ledgerDir = join(dirname(resolve(dataDir)),'ledger'),
   fetcher = fetch, now = new Date(), date = day(now), interval = 300, pdfToText, nbaLineupSources = new Set(),
-  footballOddsFile } = {}) {
+  footballOddsFile, footballHistoryDays } = {}) {
   const stamp = now.toISOString();
+  const footballHistoryFrom = recentFootballStart(now,footballHistoryDays);
   const files = { today:join(dataDir,'today.json'), daily:join(dataDir,'daily',date + '.json'),
     report:join(dataDir,'sources-report.json'), js:join(dataDir,'today.js'), status:join(dataDir,'status.json'),
     nbaChanges:join(dataDir,'nba-changes.json') };
@@ -748,12 +751,15 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     const prior = await read(file);
     return [season,{ file, prior, games:[...(prior?.games ?? [])] }];
   })));
-  const footballMatches = async subdir => new Map(await Promise.all([...seasons].map(async season => {
+  const footballMatches = async (subdir,years = seasons) => new Map(await Promise.all([...years].map(async season => {
     const file = join(dataDir,subdir,season + '.json');
     const prior = await read(file);
     return [season,{ file, prior, matches:{ ...prior } }];
   })));
-  const [footballXg,footballHistory] = await Promise.all(['football-xg','football-history'].map(footballMatches));
+  const [footballXg,footballHistory] = await Promise.all([
+    footballMatches('football-xg'),
+    footballMatches('football-history',new Set([...seasons,footballSeason(footballHistoryFrom)])),
+  ]);
   const missingPlayerNames = new Map();
   const requests = [], request = phase1Requester(fetcher,stamp,requests,interval,pdfToText);
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
@@ -775,7 +781,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
       const snapshot = await read(join(dataDir,'daily',file));
       return snapshot?.leagues.find(league => league.id === 'nba')?.games.filter(game => game.status === 'final') ?? [];
     })).then(rows => rows.flat());
-  const [sports, lottery, inventories] = await Promise.all([
+  const [sports, lottery, inventories, recentResults] = await Promise.all([
     Promise.all(leagues.map(league => league.id === 'nfl' ?
       collectNfl(league,date,stamp,request,saved.nfl ?? [],prior?.leagues.find(row => row.id === 'nfl'),
         priorDaily?.leagues.find(row => row.id === 'nfl')?.games,oddsData,dataDir) :
@@ -786,6 +792,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     Promise.all(Object.keys(lotteries).map(id => collectLottery(id,date,stamp,request,previousLottery.find(row => row.id === id)))),
     Promise.all(leagues.filter(league => league.europe && date >= league.openingDay)
       .map(async league => [league.id,await europeSeasonSchedule(league,date,request)])),
+    Promise.all(footballCompetitions.map(league => footballScoreboard(league,footballHistoryFrom,now,request))),
     updateHockey({date,stamp,request,dataDir}).catch(error => {
       console.warn('冰球資料更新失敗，沿用上次快照：' + error.message);
     }),
@@ -798,20 +805,25 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     sports[index] = result.league;
     return {...result,complete:inventory.complete};
   }));
-  // 沿用逐日比分及歐戰聯賽階段賽程，供總主客榜與近況共用。
-  for (const config of leagues.filter(league => league.sport === 'football')) {
+  for (const [index,config] of footballCompetitions.entries()) {
     const collected = sports.find(league => league.id === config.id);
     const inventory = inventories.find(([id]) => id === config.id)?.[1];
     const priorGames = previousDay?.leagues.find(row => row.id === config.id)?.games ?? [];
-    for (const game of priorGames) {
-      const archive = footballHistory.get(footballSeason(game.start))?.matches;
-      if (archive) rememberStandingGame(archive,config,game,{
-        datesOnly:Object.hasOwn(archive,config.id + '/' + (game.espnId ?? game.id)),
-      });
+    const recent = recentResults[index].games;
+    const observed = new Map(recent.map(game => [standingKey(config,game),game]));
+    for (const [season,games] of Map.groupBy(recent,game => footballSeason(game.start))) {
+      repairFootballResults(footballHistory.get(season).matches,config,games);
     }
-    for (const game of [...inventory?.games ?? [],...collected.games]) {
+    // 保存超出回掃區間的歐戰比分。逐日或舊快照仍可補缺，有分歧時以回掃比分為準。
+    for (const game of [...collected.games,...inventory?.games ?? [],...priorGames]) {
+      const key = standingKey(config,game);
       const archive = footballHistory.get(footballSeason(game.start))?.matches;
-      if (archive) rememberStandingGame(archive,config,game);
+      if (!archive) continue;
+      const previous = archive[key];
+      const current = observed.get(key);
+      if (current && (current.status !== 'final' || !previous)) continue;
+      if (previous?.start && Date.parse(previous.start) !== Date.parse(game.start)) continue;
+      rememberStandingGame(archive,config,game,{datesOnly:!!previous});
     }
   }
   const nbaTipoff = await updateNbaTipoff({dataDir, stamp,
@@ -909,7 +921,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const status = { date, attemptedAt:stamp, complete, lastSuccessAt:complete ?
     report.requests.reduce((latest,row) => row.status === 'ok' && !row.item.startsWith('nfl.') && row.updatedAt > latest ? row.updatedAt : latest,stamp) :
     priorStatus ? priorStatus.lastSuccessAt : prior?.generatedAt ?? null,
-    schedule, standings, ...(Object.keys(footballPreviews).length ? {footballPreviews} : {}), sources:times, published:publishedTimes, lineupFailures,
+    schedule, standings, ...(Object.keys(footballPreviews).length ? {footballPreviews} : {}),
+    ...(priorStatus?.integrity ? {integrity:priorStatus.integrity} : {}), sources:times, published:publishedTimes, lineupFailures,
     outcomes:report.requests.map(({item,source,status,updatedAt}) => [item,source,status,updatedAt]),
     firstSeen: Object.fromEntries(lottery.filter(draw => draw.localDate).map(draw => {
       const key = draw.id + '/' + draw.localDate;
@@ -960,6 +973,7 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
     }
   }
   const [before,after] = await Promise.all([baselineDir,dataDir].map(dir => read(join(dir,'status.json'))));
+  if (!isDeepStrictEqual(before?.integrity,after?.integrity)) return reportChanged ? 'full' : 'heartbeat';
   const last = Date.parse(before?.lastSuccessAt);
   const latest = Date.parse(after?.lastSuccessAt);
   const standingsDue = Object.entries(after?.standings ?? {}).some(([id,{updatedAt}]) => {

@@ -232,7 +232,7 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
     const history = historyFor(year);
     for (const row of rows ?? []) {
       const existing = history[historyKey(league.id,row)];
-      if (sameHistoryScore(existing,row)) existing.start = row.start;
+      if (sameHistoryScore(existing,row) && !existing.start) existing.start = row.start;
     }
     return rows;
   }) : null;
@@ -264,6 +264,7 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         if (!row.id || footballSeason(row.start) !== year || !row.homeGoals && !row.awayGoals) return [];
         const key = historyKey(league.id,row);
         const entry = history[key];
+        if (entry && !sameHistoryScore(entry,row)) return [];
         const saved = sameHistoryScore(entry,row) ? entry : {};
         const needFirst = row.homeGoals && row.awayGoals && !saved.firstGoal;
         const needHalf = !saved.half && !lines?.some(line => sameGame(row,line) && line.half);
@@ -277,8 +278,8 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         JSON.parse,payload => footballHistoryMatch(payload,row),1);
       const half = detail?.half ?? saved.half;
       const firstGoal = detail?.firstGoal ?? saved.firstGoal;
-      history[key] = {teams:[row.homeId,row.awayId],score:[row.homeGoals,row.awayGoals],start:row.start,
-        ...(saved.stage ? {stage:saved.stage} : {}), ...(saved.endedAt ? {endedAt:saved.endedAt} : {}),
+      const {retryAfter,...previous} = saved;
+      history[key] = {...previous,teams:[row.homeId,row.awayId],score:[row.homeGoals,row.awayGoals],start:saved.start ?? row.start,
         ...(half ? {half} : {}), ...(firstGoal ? {firstGoal} : {}),
         ...((needHalf && !half || needFirst && !firstGoal) ? {retryAfter:asOf + footballHistoryRetry} : {})};
     }));
