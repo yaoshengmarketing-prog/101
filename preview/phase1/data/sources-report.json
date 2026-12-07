@@ -304,7 +304,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1186,
+      "count": 1185,
       "attempts": [
         {
           "httpStatus": 200
@@ -2810,7 +2810,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 479,
+      "count": 474,
       "attempts": [
         {
           "httpStatus": 200
@@ -2824,7 +2824,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 263,
+      "count": 264,
       "attempts": [
         {
           "httpStatus": 200
@@ -2895,6 +2895,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -3029,13 +3043,41 @@
       ]
     },
     {
+      "item": "ita.1.lineup.401875107",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875107",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875107",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/cagliari-vs-fiorentina/2eov63",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1377,
+      "count": 1311,
       "attempts": [
         {
           "httpStatus": 200
@@ -3290,13 +3332,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
