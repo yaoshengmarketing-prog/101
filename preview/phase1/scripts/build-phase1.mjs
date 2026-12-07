@@ -960,7 +960,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   await atomic(files.status,JSON.stringify(status) + '\n');
   await writeFootballCornerPreviews({dataDir,now}).catch(error =>
     console.warn('::warning::足球賽前角球更新失敗：' + error.message));
-  await writePregameData(dataDir,new Date(stamp));
+  await writePregameData(dataDir,new Date(stamp)).catch(error =>
+    console.warn('::warning::單場賽前資料更新失敗：' + error.message));
   return { today,report,changed,nbaTipoff };
 }
 

@@ -510,5 +510,6 @@ export async function verifyPregameData(dataDir,today) {
     }
     current.delete(data.id);
   }
-  if (current.size) throw new Error('單場賽前資料缺少 '+[...current.keys()].join('、'));
+  // 缺檔只警告，不擋整批資料更新；頁面會顯示尚未收錄。
+  if (current.size) console.warn('::warning::單場賽前資料缺少 '+[...current.keys()].join('、'));
 }

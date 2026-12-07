@@ -83,7 +83,10 @@ test('建置對全部類型寫入單場檔，已完賽排除本場、未完賽�
   await verifyPregameData(root,today);
   assert.equal(await commitPlan({dataDir:root,baselineDir:join(root,'baseline'),now}),'full');
   await rm(join(root,'pregame-analysis','100.json'));
-  await assert.rejects(verifyPregameData(root,today),/缺少 100/);
+  const warnings = [], warn = console.warn;
+  console.warn = message => warnings.push(String(message));
+  try { await verifyPregameData(root,today); } finally { console.warn = warn; }
+  assert.ok(warnings.some(message => /缺少 100/.test(message)),'缺檔應警告而不擋更新');
 });
 
 test('四分之一線拆成相鄰半球，第一次觀測超過開賽的紀錄不採用',() => {
