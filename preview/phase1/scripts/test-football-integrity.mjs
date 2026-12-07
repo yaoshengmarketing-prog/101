@@ -237,14 +237,20 @@ test('工作流程維持每小時排程，先抓取及對帳、再提交及發�
   assert.match(workflow,/14:00 台北（06:00 UTC）/);
   assert.match(workflow,/workflow_dispatch:\s+inputs:\s+integrity:[\s\S]*?type: boolean/);
   assert.match(workflow,/id: integrity\s+continue-on-error: true/);
+  assert.match(workflow,/id: league_integrity\s+continue-on-error: true\s+timeout-minutes: 2\s+env:\s+INTEGRITY_FORCE: \$\{\{ inputs.integrity \}\}/);
   assert.match(workflow,/check-football-integrity\.mjs --scheduled/);
-  const steps = ['抓取公開資料','足球逐場比分對帳及補漏','判斷是否提交','驗證輸出',
+  assert.match(workflow,/check-league-integrity\.mjs --scheduled/);
+  assert.match(workflow,/timeout-minutes: 12/);
+  const steps = ['抓取公開資料','足球逐場比分對帳及補漏','NBA、NFL、NHL 逐場比分對帳及補漏','判斷是否提交','驗證輸出',
     '保存資料或更新狀態並重新發布','對帳結果'];
   const positions = steps.map(step => workflow.indexOf('- name: ' + step));
   assert.ok(positions[0] >= 0 && positions.every((at,i) => !i || at > positions[i-1]));
   const script = workflow.slice(positions.at(-1)).split('run: |\n')[1];
-  const run = res => execFileSync('bash',['-e','-c',script],{env:{INTEGRITY_RESULT:res},encoding:'utf8'});
-  assert.throws(() => run('false'),{status:1,stdout:/::error::/});
+  const run = (res,leagues) => execFileSync('bash',['-e','-c',script],
+    {env:{INTEGRITY_RESULT:res,NBA_RESULT:'skipped',NFL_RESULT:'true',NHL_RESULT:'true',...leagues},encoding:'utf8'});
+  assert.throws(() => run('false'),{status:1,stdout:/::error::足球/});
   assert.match(run('null'),/::warning::/);
   assert.equal(run('skipped'),'');
+  assert.throws(() => run('true',{NBA_RESULT:'false',NFL_RESULT:'null',NHL_RESULT:'false'}),
+    {status:1,stdout:/::error::NBA[^\n]*\n::warning::NFL[^\n]*\n::error::NHL/});
 });

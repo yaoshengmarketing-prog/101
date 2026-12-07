@@ -1,18 +1,15 @@
 import live from '../assets/live.js';
-import {day, easternDay, espnGames, espnSite, leagues, shift} from './sports.mjs';
+import {easternDay, espnGames, espnSite, leagues, shift} from './sports.mjs';
 import {rememberStandingGame, standingsStage} from './football-standings-history.mjs';
-import {repairResults} from './match-integrity.mjs';
+import {recentResultStart, repairResults} from './match-integrity.mjs';
 
 export const footballCompetitions = leagues.filter(league => league.sport === 'football');
 const pageLimit = 200;
 const scoreboardKey = date => date.replaceAll('-','');
 export const standingKey = (league,game) => league.id + '/' + (game.espnId ?? game.id);
 
-export function recentFootballStart(now, value = process.env.PHASE1_FOOTBALL_HISTORY_DAYS ?? 7) {
-  const days = Number(value);
-  return Date.parse(shift(day(now),1 - (Number.isInteger(days) && days >= 1 && days <= 31 ? days : 7)) +
-    'T00:00:00+08:00');
-}
+export const recentFootballStart = (now, value = process.env.PHASE1_FOOTBALL_HISTORY_DAYS) =>
+  recentResultStart(now,value);
 
 export async function footballScoreboard(league, from, through, request, warn = console.warn) {
   // ESPN 足球日期以美東切日。範圍字串實測回 400，月查詢回 200，跨月才多查一頁。

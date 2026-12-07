@@ -24,10 +24,13 @@ import { verifyNflHistory } from './nfl-odds.mjs';
 import { nflMarketForm, nflMarketWeek, nflMarketWeekUrl, nflTouchdownCandidates, nflTouchdownForm,
   nflTouchdownSummary, updateNflTouchdowns, verifyNflTouchdownCache } from './nfl-market-form.mjs';
 import { collectHockey, verifyHockey } from './hockey-collector.mjs';
+import {sweepHockeyHistory} from './hockey-history.mjs';
+import {leagueScoreboard, resultLeagues, saveNflResults, verifyNflResults} from './league-scoreboard-history.mjs';
+import {recentResultStart} from './match-integrity.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNbaStarters, espnNbaStarters,
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
-import { nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, updateNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
+import { tipoffCandidates, repairNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
 import { captureNbaMargins } from './nba-margins.mjs';
 import { loadOddsSnapshots, LOTTERY, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
 import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
@@ -699,14 +702,15 @@ async function storeLottery(dataDir, lottery) {
   }
 }
 
-export async function updateHockey({dataDir, file = join(dataDir,'hockey.json'), ...options}) {
+export async function updateHockey({dataDir, file = join(dataDir,'hockey.json'), recent, ...options}) {
   const historyFile = join(dataDir,'hockey-history.json');
   const [previous,history] = await Promise.all([read(file),read(historyFile)]);
-  const result = await collectHockey({dataDir,previous,history,...options});
-  if (result) {
-    if (result.history) await writeChanged(historyFile,result.history,history);
-    await writeChanged(file,result.snapshot,previous);
-  }
+  const repaired = recent ? await sweepHockeyHistory(history,(await recent).games,options.request) : null;
+  const latest = repaired?.history ?? history;
+  if (latest && repaired) await writeChanged(historyFile,latest,history);
+  const result = await collectHockey({dataDir,previous,history:latest,...options});
+  if (result?.history) await writeChanged(historyFile,result.history,latest);
+  if (result) await writeChanged(file,result.snapshot,previous);
   return result;
 }
 
@@ -762,6 +766,17 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   ]);
   const missingPlayerNames = new Map();
   const requests = [], request = phase1Requester(fetcher,stamp,requests,interval,pdfToText);
+  const leagueHistoryFrom = recentResultStart(now);
+  const scoreboards = Object.fromEntries(Object.entries(resultLeagues).map(([id,league]) =>
+    [id,leagueScoreboard(league,leagueHistoryFrom,now,request)]));
+  const nflHistoryUpdate = scoreboards.nfl.then(async ({games}) => {
+    for (const [season,rows] of Map.groupBy(games.filter(game => game.status === 'final'),game => game.season)) {
+      await saveNflResults(dataDir,season,rows);
+    }
+  }).catch(error => console.warn('NFL 逐場比分更新失敗，沿用上次資料：' + error.message));
+  const hockeyUpdate = updateHockey({date,stamp,request,dataDir,recent:scoreboards.nhl}).catch(error => {
+    console.warn('冰球資料更新失敗，沿用上次快照：' + error.message);
+  });
   const saved = { ...previousDay?.pregame, ...prior?.pregame, ...priorDaily?.pregame };
   const previewLeagues = new Map();
   for (const config of leagues.filter(league => league.europe)) {
@@ -781,7 +796,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
       const snapshot = await read(join(dataDir,'daily',file));
       return snapshot?.leagues.find(league => league.id === 'nba')?.games.filter(game => game.status === 'final') ?? [];
     })).then(rows => rows.flat());
-  const [sports, lottery, inventories, recentResults] = await Promise.all([
+  const [sports, lottery, inventories, recentResults, nbaRecent] = await Promise.all([
     Promise.all(leagues.map(league => league.id === 'nfl' ?
       collectNfl(league,date,stamp,request,saved.nfl ?? [],prior?.leagues.find(row => row.id === 'nfl'),
         priorDaily?.leagues.find(row => row.id === 'nfl')?.games,oddsData,dataDir) :
@@ -793,9 +808,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     Promise.all(leagues.filter(league => league.europe && date >= league.openingDay)
       .map(async league => [league.id,await europeSeasonSchedule(league,date,request)])),
     Promise.all(footballCompetitions.map(league => footballScoreboard(league,footballHistoryFrom,now,request))),
-    updateHockey({date,stamp,request,dataDir}).catch(error => {
-      console.warn('冰球資料更新失敗，沿用上次快照：' + error.message);
-    }),
+    scoreboards.nba,nflHistoryUpdate,hockeyUpdate,
   ]);
   const domestic = new Map(sports.filter(league => league.sport === 'football' && !previewLeagues.has(league.id) && league.standings)
     .map(league => [league.id,league.standings.value]));
@@ -826,10 +839,9 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
       rememberStandingGame(archive,config,game,{datesOnly:!!previous});
     }
   }
-  const nbaTipoff = await updateNbaTipoff({dataDir, stamp,
+  const nbaTipoff = await repairNbaTipoff({dataDir,stamp,request,games:nbaRecent.games,limit:24,
     candidates:sports.find(league => league.id === 'nba').tipoffEvents,
-    fetchGame:async event => (await request('nba.tipoff.' + event.id,'ESPN',nbaSummaryUrl(event.id),json,
-      payload => parseNbaTipoff(payload,event),undefined,1)).data});
+  });
   const nbaGames = sports.find(league => league.id === 'nba').games;
   await captureNbaMargins(nbaGames.filter(game => !hasPendingTeam(game)),stamp,footballSeason,async season => {
     try {
@@ -957,7 +969,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history']) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
@@ -994,6 +1006,9 @@ export async function verify(dataDir = directory) {
   if (hockey) verifyHockey(hockey);
   const nflTouchdowns = await read(join(dataDir,'nfl-touchdowns.json'));
   if (nflTouchdowns !== null) verifyNflTouchdownCache(nflTouchdowns);
+  for (const file of (await listFiles(join(dataDir,'nfl-history'))).filter(name => name.endsWith('.json'))) {
+    await verifyNflResults(join(dataDir,'nfl-history',file),file);
+  }
   const today = await read(join(dataDir,'today.json'));
   const report = await read(join(dataDir,'sources-report.json'));
   validate(today,report,false);

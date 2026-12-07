@@ -130,11 +130,12 @@ test('首頁標題區保留更新時間，中午超過兩小時時顯示更新�
   }
 });
 
-test('足球對帳失敗只保留在狀態檔，首頁及積分榜的畫面與更新警示不受影響', () => {
+test('四項運動的對帳失敗只保留在狀態檔，首頁及積分榜的畫面與更新警示不受影響', () => {
   const fresh = {lastSuccessAt:new Date(now).toISOString()};
-  const flagged = {...fresh,integrity:{football:{ok:false,competitions:{'eng.1':{
-    mismatches:[{team:'測試專用對帳差異',field:'played',ours:12,theirs:13}]
-  }}}}};
+  const integrity = Object.fromEntries(['football','nba','nfl','nhl'].map(id => [id,{ok:false,competitions:{
+    [id]:{mismatches:[{team:id + ' 測試專用對帳差異',field:'played',ours:12,theirs:13}]}
+  }}]));
+  const flagged = {...fresh,integrity};
   for (const render of ['renderHome();',"state.view = 'standings'; renderHome();"]) {
     const markup = status => renderMarkup(390,`update = ${JSON.stringify(status)}; ${render}`);
     assert.equal(markup(flagged),markup(fresh));

@@ -9,7 +9,7 @@ import { europeanMatch } from './europe.mjs';
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
 const eastTeams = new Set('ATL BOS BKN CHA CHI CLE DET IND MIA MIL NY ORL PHI TOR WSH'.split(' '));
-const nbaAliases = { BK:'BKN', BRK:'BKN', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', UTH:'UTAH', WAS:'WSH' };
+const nbaAliases = { BK:'BKN', BRK:'BKN', CHO:'CHA', GSW:'GS', NOP:'NO', NYK:'NY', PHO:'PHX', SAS:'SA', UTA:'UTAH', UTH:'UTAH', WAS:'WSH' };
 export const nbaTeamKey = code => Object.hasOwn(nbaAliases,code) ? nbaAliases[code] : code;
 export const isKnownNbaTeam = key => Object.hasOwn(nba,key);
 const pendingLabel = /^(?:TBD|TBA|TO BE (?:DETERMINED|ANNOUNCED|DECIDED)|待定)$/i;
@@ -19,6 +19,8 @@ export function isNbaPlaceholder(team, competitorId) {
       .some(name => pendingLabel.test(String(name ?? '').trim()));
 }
 export const hasPendingTeam = game => !!(game.away?.pending || game.home?.pending);
+export const isNbaCupFinal = competition => competition?.notes?.some(note =>
+  /(?:NBA Cup|In-Season Tournament).*Championship/i.test(note.headline));
 export function nbaConference(code) {
   const key = nbaTeamKey(code);
   return isKnownNbaTeam(key) ? eastTeams.has(key) ? 'east' : 'west' : null;
@@ -145,7 +147,7 @@ export function espnGames(json, league) {
       status === 'scheduled' && pendingLabel.test(String(type.shortDetail ?? event.status?.type?.shortDetail ?? '').trim()));
     const endedAt = competition?.endDate ?? event.endDate;
     const football = league.sport === 'football' ? live.footballResult(competition) : {};
-    const cupFinal = nba && competition?.notes?.some(note => /NBA Cup.*Championship/i.test(note.headline));
+    const cupFinal = nba && isNbaCupFinal(competition);
     return makeGame(event.id, event.date, status, ...teams, football.score ?? sides.map(side => number(side.score)), {
       espnId:String(event.id), ...(timePending ? {timeValid:false} : {}),
       ...(football.tie ? {tie:football.tie} : {}),

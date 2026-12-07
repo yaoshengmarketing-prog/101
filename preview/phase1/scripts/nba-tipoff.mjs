@@ -4,7 +4,8 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseNbaBox, validNbaBox } from './nba-box.mjs';
-import { day, easternDay, espnSite, isKnownNbaTeam, nbaTeamKey, shift } from './sports.mjs';
+import { day, easternDay, espnSite, isKnownNbaTeam, isNbaCupFinal, nbaTeamKey, shift } from './sports.mjs';
+import {isDeepStrictEqual} from 'node:util';
 
 export const nbaSummaryUrl = id => `${espnSite}/basketball/nba/summary?event=${id}`;
 export const raceTargets = [10,15,20];
@@ -15,10 +16,10 @@ const athleteId = value => typeof value === 'string' && /^\d+$/.test(value);
 const sideIndex = value => value === 0 || value === 1;
 const pair = (value, check) => Array.isArray(value) && value.length === 2 && value.every(check);
 const validTeam = key => typeof key === 'string' && isKnownNbaTeam(key);
-const regular = event => event.season?.type === 2 &&
-  !event.competitions?.[0]?.notes?.some(note => /NBA Cup.*Championship/i.test(note.headline));
+export const tipoffScore = game => game?.totals?.map(([total]) => total);
+const regular = event => event.season?.type === 2 && !isNbaCupFinal(event.competitions?.[0]);
 const final = status => status?.type?.completed === true && status.type.state === 'post' &&
-  !/POSTPONED|CANCEL/i.test(status.type.name ?? '');
+  !/ABANDON|FORFEIT|SUSPEND|DELAY|POSTPONED|CANCEL/i.test(status.type.name ?? '');
 
 export function tipoffCandidates(board) {
   if (!Array.isArray(board?.events)) throw new Error('找不到 NBA 賽程');
@@ -211,8 +212,9 @@ async function saveArchive(file, archive) {
   await rename(temporary,file);
 }
 
-// 同批賽程可能跨日或跨月重複。球季檔已有該編號時完全跳過，包括逐球欄位個別缺值的場次。
-export async function updateNbaTipoff({dataDir, candidates, fetchGame, stamp, workers = 6}) {
+// 比分或開球時間更正時重讀完整摘要，使比分、節次和逐球欄位一起更新。
+export async function updateNbaTipoff({dataDir, candidates, fetchGame, stamp, workers = 6,
+  limit = Infinity, dryRun = false, onArchive}) {
   const bySeason = Map.groupBy(new Map(candidates.map(event => [event.id,event])).values(),event => event.season);
   const result = {requested:0,added:0,failed:[]};
   for (const [season,events] of bySeason) {
@@ -220,32 +222,52 @@ export async function updateNbaTipoff({dataDir, candidates, fetchGame, stamp, wo
     const prior = await readArchive(file);
     if (prior) verifyTipoff(prior,season);
     const archive = prior ?? {schema:1,season,players:{},games:{}};
-    const missing = events.filter(event => !Object.hasOwn(archive.games,event.id));
-    result.requested += missing.length;
+    const needed = events.filter(event => {
+      const previous = archive.games[event.id];
+      return !previous || event.score &&
+        (!isDeepStrictEqual(tipoffScore(previous),event.score) || !isDeepStrictEqual(previous.teams,event.teams) ||
+          Date.parse(previous.start) !== Date.parse(event.start));
+    }).sort((a,b) => Date.parse(b.start) - Date.parse(a.start)).slice(0,Math.max(0,limit - result.requested));
+    result.requested += needed.length;
     let next = 0;
     const rows = [];
-    await Promise.all(Array.from({length:Math.min(workers,missing.length)},async () => {
-      while (next < missing.length) {
-        const event = missing[next++];
+    await Promise.all(Array.from({length:Math.min(workers,needed.length)},async () => {
+      while (next < needed.length) {
+        const event = needed[next++];
         try {
           const row = await fetchGame(event);
           if (!row) throw new Error('未取得可核對的完賽摘要');
+          if (event.score && !isDeepStrictEqual(tipoffScore(row.game),event.score)) {
+            throw new Error('完賽摘要與比分板不符');
+          }
           rows.push([event.id,row]);
         } catch (error) { result.failed.push([event.id,error.message]); }
       }
     }));
+    const backfilled = [], corrected = [];
     for (const [id,{game,players}] of rows.sort(([a],[b]) => a.localeCompare(b))) {
-      archive.games[id] = game;
+      const previous = archive.games[id], before = tipoffScore(previous), after = tipoffScore(game);
+      if (!previous) backfilled.push(id);
+      else if (!isDeepStrictEqual(before,after)) corrected.push({key:id,before,after});
+      archive.games[id] = {...(isDeepStrictEqual(previous?.teams,game.teams) ? previous : {}),...game};
       Object.assign(archive.players,players);
     }
     if (rows.length) {
       archive.updatedAt = stamp;
       verifyTipoff(archive,season);
-      await saveArchive(file,archive);
-      result.added += rows.length;
+      if (!dryRun) await saveArchive(file,archive);
+      result.added += backfilled.length;
     }
+    onArchive?.(archive,{backfilled,corrected});
   }
   return result;
+}
+
+export function repairNbaTipoff({games, request, ...options}) {
+  return updateNbaTipoff({...options,candidates:[...(options.candidates ?? []),
+    ...games.filter(game => game.status === 'final')],fetchGame:async event =>
+    (await request('nba.tipoff.' + event.id,'ESPN',nbaSummaryUrl(event.id),JSON.parse,
+      payload => parseNbaTipoff(payload,event),undefined,1)).data});
 }
 
 // 單次補舊資料只讀已存在的檔案，日常增量永遠不回抓已存場次。
