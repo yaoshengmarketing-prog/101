@@ -1336,6 +1336,17 @@
       const navScroll = layout?.querySelector('.pa-nav')?.scrollLeft ?? 0;
       const period = pregamePeriod ?? layout?.dataset.paPeriod;
       root.innerHTML = '<article class="pa-page">'+back+newPregame(game,league,false,period)+'</article>';
+      for (const table of root.querySelectorAll('.pa-layout table:not(.pa-table)')) {
+        const scroll = document.createElement('div');
+        scroll.className = 'pa-table-scroll';
+        if (table.tHead?.rows[0]?.cells.length >= 5) {
+          scroll.tabIndex = 0;
+          scroll.setAttribute('role','region');
+          scroll.setAttribute('aria-label','可橫向捲動的表格');
+        }
+        table.before(scroll);
+        scroll.append(table);
+      }
       for (const node of root.querySelectorAll('[data-pa-detail]')) {
         if (opened.has(node.dataset.paDetail)) node.open = opened.get(node.dataset.paDetail);
       }

@@ -147,10 +147,12 @@ test('建置保留賽前積分榜，球隊與聯盟統計排除開賽後完賽�
   const nbaHtml = render({...hoops,neutralSite:true},nbaTeam,nba);
   assert.match(footballHtml,/aria-label="乙隊 對 甲隊"/);
   assert.match(nbaHtml,/aria-label="紐約 對 波士頓"/);
+  assert.match(footballHtml,/soccer\/500\/23\.png[^"]*" width="52" height="52" loading="lazy" alt="乙隊"/);
+  assert.match(nbaHtml,/nba\/500\/ny\.png" width="52" height="52" loading="lazy" alt="紐約"/);
   assert.match(nbaHtml,/class="pa-neutral">中立場/);
   assert.match(nbaHtml,/<th scope="col" data-pa-side="away">.*紐約.*客.*項目.*<th scope="col" data-pa-side="home">.*波士頓.*主/);
   assert.match(footballHtml,/Football Rookie/);
-  assert.match(footballHtml,/第 2 名（共 2 隊）・積分 0 分・已賽 1 場/);
+  assert.match(words(footballHtml),/第 2 名（共 2 隊）・積分 0 分・已賽 1 場/);
   const euro = render({...football,stage:'quarterfinal'},{id:'uefa.europa'},actual);
   assert.match(euro,/聯賽階段 第 2 名（共 2 隊）/);
   assert.match(footballHtml,/<summary>用本場線看過去比分/);
@@ -220,7 +222,7 @@ test('頁面有舊分頁錨點、玩法順序、繁中文案與缺資料格式',
   assert.doesNotMatch(words(soccer+nba),forbiddenPage);
 });
 
-test('Chrome 390 玩法捷徑完整換行，錨點標題可見，主客隊比較隨全場模式更新',
+test('Chrome 390 玩法捷徑單列橫滑，錨點標題可見，主客隊比較隨全場模式更新',
   {skip:!browserAvailable()},async t => {
     const root = await writeInputs(t);
     await writePregameData(root,now);
@@ -277,7 +279,21 @@ test('Chrome 390 玩法捷徑完整換行，錨點標題可見，主客隊比較
     const half = await graphs('tab-periods'), highest = await graphs('highest'), opening = await graphs('tab-open');
     const full = await Promise.all(['moneyline','spread','total','team-score','parity','margin'].map(graphs));
     const lines = await page.locator('#total > .pa-lines').textContent();
-    assert.match(lines,/205\.5 分・大 1\.75／小 1\.85（無變動）.*較早 204\.5 分 → 最新 206\.5 分/);
+    assert.deepEqual(await page.locator('#total > .pa-lines .pa-snapshot').allTextContents(),[
+      '205.5 分大 1.75小 1.85 （無變動）','204.5 分 較早','206.5 分大 1.88小 1.90 最新',
+    ]);
+    const totalPrices = await page.locator('[data-pa-highlight="total"] .pa-price, #total > .pa-lines .pa-price').evaluateAll(prices =>
+      prices.map(price => [price.dataset.paPrice,price.querySelector('.pa-fraction').getBoundingClientRect().left]));
+    for (const label of ['大','小']) {
+      const decimals = totalPrices.filter(([key]) => key === label).map(([,left]) => left);
+      assert.ok(decimals.length > 1 && decimals.every(left => left === decimals[0]));
+    }
+    const [over,under] = totalPrices.map(([,left]) => left);
+    assert.equal(under - over,60);
+    assert.equal(await page.locator('[data-pa-highlight="moneyline"] .pa-highlight-team').count(),2);
+    assert.equal(await page.locator('.preview-bar').evaluate(node => node.getBoundingClientRect().height),20);
+    assert.ok(await page.locator('.pa-nav').evaluate(node =>
+      node.compareDocumentPosition(document.querySelector('.pa-highlights')) & Node.DOCUMENT_POSITION_FOLLOWING));
     await mode('只算四節').click();
     assert.equal(await mode('只算四節').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('#tab-players details[open]').count(),1);
@@ -302,18 +318,15 @@ test('Chrome 390 玩法捷徑完整換行，錨點標題可見，主客隊比較
       const shortcut = nav.getByRole('link',{name:label,exact:true});
       assert.equal(await shortcut.getAttribute('href'),hash);
       const layout = await nav.evaluate(menu => {
-        const bounds = menu.getBoundingClientRect();
         const links = [...menu.querySelectorAll('a')];
         return {
           viewport:[document.documentElement.clientWidth,document.documentElement.scrollWidth],
           rows:new Set(links.map(link => link.offsetTop)).size,
-          fullyVisible:links.every(link => {
-            const {left,right} = link.getBoundingClientRect();
-            return left >= bounds.left && right <= bounds.right && link.scrollWidth === link.clientWidth;
-          }),
+          scrollable:menu.scrollWidth > menu.clientWidth,
+          labelsFit:links.every(link => link.scrollWidth === link.clientWidth),
         };
       });
-      assert.deepEqual(layout,{viewport:[390,390],rows:2,fullyVisible:true});
+      assert.deepEqual(layout,{viewport:[390,390],rows:1,scrollable:true,labelsFit:true});
       await shortcut.tap();
       await page.waitForFunction(hash => {
         const heading = document.querySelector(hash+' > h2');
@@ -331,6 +344,10 @@ test('Chrome 390 玩法捷徑完整換行，錨點標題可見，主客隊比較
     await page.locator('#moneyline .pa-summary').filter({hasText:'71%（5／7 場）'}).waitFor();
     await assertMobileMenu('#periods','上半場與半全場');
     assert.match(await page.locator('#moneyline .pa-bar-row[data-pa-side="away"]').textContent(),/71%（5／7 場）接近平均/);
+    const tracks = await page.locator('#moneyline .pa-track').evaluateAll(nodes =>
+      nodes.map(node => { const {left,right} = node.getBoundingClientRect(); return [left,right]; }));
+    assert.ok(tracks.every(track => track[0] === tracks[0][0] && track[1] === tracks[0][1]));
+    assert.ok(tracks.every(([left,right]) => right - left >= 200));
     assert.equal(await page.locator('.pa-highlights li').count(),3);
     assert.equal(await page.locator('#corners > h2 + .pa-caption').isVisible(),true);
     assert.equal(await page.locator('#corners .football-corners').count(),1);
