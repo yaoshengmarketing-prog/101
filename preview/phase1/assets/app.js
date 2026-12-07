@@ -50,12 +50,14 @@
   const footballIds = live?.footballIds ?? [];
   const extraLeague = id => !!live?.extraFootball && Object.hasOwn(live.extraFootball,id);
   const europe = id => id === 'uefa.champions' || id === 'uefa.europa';
-  if (footballIds.includes(params.get('league'))) state.sport = params.get('league');
-  if (europe(state.sport) && params.get('view') === 'standings') state.view = 'standings';
+  const requestedLeague = params.get('league');
+  const requestedView = params.get('view');
+  if (['nba','football','nfl',...footballIds].includes(requestedLeague)) state.sport = requestedLeague;
+  if (['board','standings'].includes(requestedView)) state.view = requestedView;
   const detailApi = globalThis.Phase1Detail;
   const hockey = globalThis.Phase1Hockey;
   const hockeyLabel = '冰球';
-  if (hockey && (hockeyLocation() || params.get('league') === 'hockey')) {
+  if (hockey && (hockeyLocation() || requestedLeague === 'hockey')) {
     state.sport = 'hockey';
     if ((hockeyLocation()?.day ?? params.get('day')) === 'tomorrow') state.day = 'tomorrow';
   }

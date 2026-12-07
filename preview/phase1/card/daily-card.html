@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>運彩 101｜每日賽事圖卡</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:,">
@@ -12,7 +12,24 @@
   <script defer src="../assets/app.js" data-feed="../data/today.json"></script>
 </head>
 <body class="export-page">
-  <main class="export-card" id="daily-card" aria-busy="true"></main>
-  <noscript>請啟用 JavaScript 查看每日賽事圖卡。</noscript>
+  <header class="card-page-header">
+    <div class="card-page-header-row">
+      <a class="card-page-brand" href="../index.html">運彩 <b>101</b></a>
+      <nav class="card-page-nav" aria-label="主選單">
+        <a href="../index.html">賽程比分</a>
+        <a href="../index.html?league=nba">NBA</a>
+        <a href="../index.html?league=football">足球</a>
+        <a href="../index.html?league=nfl">美式足球</a>
+        <a href="../index.html?league=hockey">冰球</a>
+        <a href="../index.html?view=board">我的看板</a>
+        <a href="../index.html?view=standings">積分榜</a>
+      </nav>
+    </div>
+  </header>
+  <div class="card-page-content">
+    <a class="card-page-back" href="../index.html">← 回賽程比分</a>
+    <main class="export-card" id="daily-card" aria-busy="true"></main>
+    <noscript>請啟用 JavaScript 查看每日賽事圖卡。</noscript>
+  </div>
 </body>
 </html>

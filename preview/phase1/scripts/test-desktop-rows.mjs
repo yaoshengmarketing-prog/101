@@ -44,9 +44,14 @@ const snapshot = {schema:1,date,tomorrow:'2026-12-05',leagues:[
   {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},standings:{value:nbaStandings},games:[live,upcoming,postponed]},
   {id:'eng.1',sport:'football',name:'英超',schedule:{status:'ok'},standings:{value:footballStandings},games:[football,shootout,nextFootball]}
 ]};
-const files = ['index.html',...['home.css','live.js','detail.js','format.js','app.js'].map(file => `assets/${file}`)];
+const files = ['index.html','card/daily-card.html',...['home.css','site.css','live.js','detail.js','format.js','hockey.js','app.js'].map(file => `assets/${file}`)];
 const assets = new Map(await Promise.all(files.map(async file => [file,await readFile(new URL(`../${file}`,import.meta.url),'utf8')])));
 const scripts = ['live.js','detail.js','format.js','app.js'];
+const cardTabs = [
+  ['賽程比分','all',''], ['NBA','nba','?league=nba'], ['足球','football','?league=football'],
+  ['美式足球','nfl','?league=nfl'], ['冰球','hockey','?league=hockey'],
+  ['我的看板','board','?view=board'], ['積分榜','standings','?view=standings']
+];
 
 function renderMarkup(width, render = 'renderView();', clock = now) {
   const main = {};
@@ -68,6 +73,24 @@ function renderMarkup(width, render = 'renderView();', clock = now) {
 
 const rowIn = (html, id) => html.match(new RegExp(`data-game="${id}"[^>]*>([\\s\\S]*?)</article>`))[1];
 const marketHeaders = /<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/;
+
+test('圖卡標誌、返回連結及七個分頁均指向預覽首頁', () => {
+  const html = assets.get('card/daily-card.html');
+  assert.match(html, /<a class="card-page-brand" href="\.\.\/index\.html">運彩 <b>101<\/b><\/a>/);
+  assert.match(html, /<a class="card-page-back" href="\.\.\/index\.html">← 回賽程比分<\/a>/);
+  const nav = html.match(/<nav class="card-page-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map(([,href,label]) => [label,href]),
+    cardTabs.map(([label,,query]) => [label,`../index.html${query}`]));
+});
+
+test('預覽首頁的賽程列與頁尾籌碼在同一分頁開啟圖卡 HTML', () => {
+  const entry = renderMarkup(1280,'renderHome();').match(/<a class="daily-card-entry"[^>]*>/)?.[0];
+  const chip = assets.get('index.html').match(/<a class="daily-card-chip"[^>]*>/)?.[0];
+  for (const link of [entry,chip]) {
+    assert.match(link, /\bhref="card\/daily-card\.html"/);
+    assert.doesNotMatch(link, /\btarget\s*=/i);
+  }
+});
 
 test('390px、599px、1023px 方格有兩盤與對齊的讓分、大小欄，保留傷兵和足球節表隊名', () => {
   for (const width of [390,599,1023]) {
@@ -218,6 +241,47 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
   }
   t.after(() => browser.close());
   const {page} = await openPage(browser,1280);
+
+  await t.test('桌面與手機的圖卡選單可回到各分頁，瀏覽器返回可回到首頁', async t => {
+    const {page:cardPage} = await openPage(browser,1280);
+    t.after(() => cardPage.close());
+    const card = 'https://phase1.test/card/daily-card.html';
+    const home = 'https://phase1.test/index.html';
+    await cardPage.goto(home);
+    const entry = cardPage.locator('.daily-card-entry');
+    const historyLength = await cardPage.evaluate(() => history.length);
+    await entry.click();
+    await cardPage.waitForURL(card);
+    assert.equal(cardPage.context().pages().length,1);
+    assert.equal(await cardPage.evaluate(() => history.length),historyLength + 1);
+    await cardPage.goBack();
+    await cardPage.waitForURL(home);
+    await entry.waitFor();
+    await cardPage.locator('#daily-card-link').click();
+    await cardPage.waitForURL(card);
+    assert.equal(cardPage.context().pages().length,1);
+
+    for (const width of [1280,390]) {
+      await cardPage.setViewportSize({width,height:844});
+      for (const selector of ['.card-page-brand','.card-page-back']) {
+        await cardPage.locator(selector).click();
+        await cardPage.waitForURL(home);
+        await cardPage.locator('.view-list').waitFor();
+        await cardPage.goto(card);
+      }
+      const menu = cardPage.locator('.card-page-nav');
+      const [navBounds,cardBounds] = await Promise.all([menu.boundingBox(),cardPage.locator('#daily-card').boundingBox()]);
+      assert.ok(width === 390 ? navBounds.y >= cardBounds.y + cardBounds.height : navBounds.y < cardBounds.y);
+      assert.ok(await menu.evaluate(node => node.scrollWidth <= node.clientWidth));
+      for (const [label,tab,query] of cardTabs) {
+        await menu.getByRole('link',{name:label,exact:true}).click();
+        await cardPage.waitForURL(home + query);
+        const homeMenu = width === 390 ? '.tabbar' : '.main-nav';
+        await cardPage.locator(`${homeMenu} [data-nav="${tab}"][aria-current=page]`).waitFor();
+        await cardPage.goto(card);
+      }
+    }
+  });
 
   await t.test('桌面與手機選單可篩選美式足球，360px、390px 的七個分頁完整顯示', async t => {
     const nfl = game('301','scheduled','21:00','四九人','巨人',{sport:'nfl',season:2026});
