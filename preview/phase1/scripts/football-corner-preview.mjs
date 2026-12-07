@@ -1,11 +1,23 @@
-import {resolve} from 'node:path';
+import {dirname,join,resolve} from 'node:path';
+import {mkdir,rename,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {footballCornerAnalysis} from './football-pregame.mjs';
 import {day, shift} from './sports.mjs';
 import {cornerDataDir, cornerSeason, cornerLeagues, readCornerArchive, completedCornerGames,
-  readCornerJson, writeCornerJson} from './football-corners.mjs';
+  readCornerJson} from './football-corners.mjs';
 import {cornerFixtureSnapshots} from './football-corner-lines.mjs';
+
+// 日期快照的既有欄位照原格式，角球聚合獨立用一行保存。
+export async function writeFootballPreviewSnapshot(file,snapshot) {
+  const {corners,...base} = snapshot;
+  const formatted = JSON.stringify(base,null,2);
+  const text = corners ? formatted.slice(0,-2) + ',\n  "corners": ' + JSON.stringify(corners) + '\n}' : formatted;
+  const temporary = file + '.' + process.pid + '.tmp';
+  await mkdir(dirname(file),{recursive:true});
+  await writeFile(temporary,text + '\n');
+  await rename(temporary,file);
+}
 
 export async function writeFootballCornerPreviews({dataDir = cornerDataDir, now = new Date()} = {}) {
   const [{today,previews},status] = await Promise.all([cornerFixtureSnapshots(dataDir,now),readCornerJson(dataDir,'status.json')]);
@@ -51,7 +63,7 @@ export async function writeFootballCornerPreviews({dataDir = cornerDataDir, now 
     }
     if (!isDeepStrictEqual(corners,existing?.corners ?? {})) {
       const {corners:previous,...rest} = snapshot;
-      await writeCornerJson(dataDir,['football-preview',dateKey + '.json'],{
+      await writeFootballPreviewSnapshot(join(dataDir,'football-preview',dateKey + '.json'),{
         ...rest,...(Object.keys(corners).length ? {corners} : {}),
       });
       changed++;

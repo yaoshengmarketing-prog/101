@@ -64,11 +64,13 @@
   const detailApi = globalThis.Phase1Detail;
   let cornerPreview;
   let cornerRequest;
+  let cornerRequestDate;
 
   function loadCornerPreview(reload = false) {
     if (snapshotDate || feed.protocol === 'file:' || !data?.date) return Promise.resolve();
-    if (cornerRequest && !reload) return cornerRequest;
     const date = data.date;
+    if (cornerRequest && !reload && date === cornerRequestDate) return cornerRequest;
+    cornerRequestDate = date;
     cornerRequest = loadFeedFile('football-preview/' + date + '.json').then(snapshot => {
       if (snapshot?.date === data.date) cornerPreview = snapshot;
       else if (cornerPreview?.date !== data.date) cornerPreview = null;
@@ -813,10 +815,11 @@
         }).join('');
     };
     const cornerId = 'corners-' + game.id;
-    const savedCorners = (data.corners ?? cornerPreview?.corners)?.[leagueId + '/' + game.id];
+    const previewCorners = cornerPreview?.date === data?.date ? cornerPreview?.corners : null;
+    const savedCorners = (data?.corners ?? previewCorners)?.[leagueId + '/' + game.id];
     const cornerData = savedCorners && Date.parse(savedCorners.start) === Date.parse(game.start) &&
-      savedCorners.teams[0] === String(game.home.id) && savedCorners.teams[1] === String(game.away.id) ? savedCorners : null;
-    const corners = detailApi?.footballCorners(cornerData,{
+      savedCorners.teams?.[0] === String(game.home.id) && savedCorners.teams?.[1] === String(game.away.id) ? savedCorners : null;
+    const corners = detailApi?.footballCorners?.(cornerData,{
       id:cornerId,names:[displayName(game.home),displayName(game.away)],disclosure,
     }) ?? '';
     const history = meetings?.length ? `<details class="fp-history" ${disclosure('meetings/' + key)}>

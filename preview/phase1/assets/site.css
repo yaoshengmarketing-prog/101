@@ -332,32 +332,3 @@ dialog::backdrop { background:#06130dd0 }
 .score-changed { animation:score-flash .8s ease-out }
 @keyframes score-flash { 0% { background:var(--live-bg); box-shadow:0 0 0 4px var(--live-bg) } 100% { background:transparent; box-shadow:0 0 0 4px transparent } }
 @media (prefers-reduced-motion:reduce) { .score-changed { animation:none } }
-
-.football-market-tabs a {
-  display:inline-block; padding:4px 12px; margin-bottom:var(--s1); border:1px solid var(--line);
-  border-radius:999px; background:var(--accent-soft); color:var(--accent); text-decoration:none; font-weight:700
-}
-.football-corners { display:grid; gap:var(--s1); min-width:0; margin-block:var(--s2); scroll-margin-top:var(--s4) }
-.football-corners > h3 { border-inline-start:3px solid var(--brand); padding-inline-start:var(--s2); font-size:1.125rem }
-.football-corners p,.football-corners small { font-size:var(--small); color:var(--muted) }
-.football-corners .corner-stamp { margin-block:0 var(--s1) }
-.corner-grid { display:grid; gap:var(--s1); grid-template-columns:repeat(2,minmax(0,1fr)) }
-.corner-box,.football-corners details { min-width:0; border:1px solid var(--line); border-radius:8px; padding:var(--s1) var(--s2) }
-.corner-box h4 { margin:0 0 var(--s1); font-size:.875rem }
-.football-corners details > summary { padding:2px 0; color:var(--accent); font-size:var(--small) }
-.football-corners details[open] > summary { margin-bottom:var(--s1) }
-.football-corners .corner-table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:var(--small) }
-.football-corners .corner-table :is(th,td) { padding:3px 5px; border-bottom:1px solid var(--line); text-align:left; overflow-wrap:anywhere }
-.corner-table thead { background:var(--soft); color:var(--muted) }
-.football-corners .corner-table tr:last-child :is(th,td) { border-bottom:0 }
-.football-corners .corner-compare :is(th,td) { text-align:center }
-.corner-compare :is(th,td):first-child { background:var(--confirmed-bg); color:var(--confirmed) }
-.corner-compare :is(th,td):last-child { background:var(--scheduled-bg); color:var(--scheduled) }
-.corner-compare small { display:block }
-.football-corners .corner-games :is(th,td) { padding-inline:2px; text-align:center }
-.football-corners .corner-games :is(th,td):nth-child(2) { width:23% }
-@media (max-width:680px) {
-  .corner-grid { grid-template-columns:minmax(0,1fr) }
-  .football-corners .corner-table :is(th,td) { padding-inline:2px }
-  .football-corners .corner-table small,.football-corners .corner-games { font-size:.6875rem }
-}

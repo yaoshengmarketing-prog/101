@@ -1,6 +1,6 @@
 import { cornerDirectories, cornerPair, cornerLeagues } from './football-corners.mjs';
 import { validCornerLine } from './football-corner-lines.mjs';
-import { writeFootballCornerPreviews } from './football-corner-preview.mjs';
+import { writeFootballCornerPreviews, writeFootballPreviewSnapshot } from './football-corner-preview.mjs';
 import { readFileSync } from 'node:fs';
 import { readFile, writeFile, rename, mkdir, readdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -924,7 +924,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   for (const [key,snapshot] of previewUpdates) {
     const previous = priorPreviews.get(key);
     const changed = !same(previewContent(snapshot),previewContent(previous));
-    if (changed) await atomic(join(previewDir,key + '.json'),jsonText(withoutTimes(snapshot)));
+    if (changed) await writeFootballPreviewSnapshot(join(previewDir,key + '.json'),withoutTimes(snapshot));
     footballPreviews[key] = {updatedAt:stamp, snapshotAt:changed ? stamp : previous.snapshotAt};
   }
   const lineups = report.requests.filter(row => row.item.includes('.lineup.'));
@@ -997,7 +997,6 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
     return row && [row.expected,row.stored,row.halfAvailable,row.lines?.perLeague,
       Object.entries(row.sourceStatus ?? {}).map(([source,state]) => [source,state.stopped ?? null,state.lastError ?? null])];
   };
-  if (auditChanged || !isDeepStrictEqual(cornerState(before),cornerState(after))) return 'heartbeat';
   if (!isDeepStrictEqual(before?.integrity,after?.integrity)) return reportChanged ? 'full' : 'heartbeat';
   const last = Date.parse(before?.lastSuccessAt);
   const latest = Date.parse(after?.lastSuccessAt);
@@ -1011,6 +1010,7 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
   });
   if (standingsDue || previewsDue || Number.isFinite(latest) &&
       (!Number.isFinite(last) || (latest > last && now - last >= 55*60000))) return reportChanged ? 'full' : 'heartbeat';
+  if (auditChanged || !isDeepStrictEqual(cornerState(before),cornerState(after))) return 'heartbeat';
   return 'none';
 }
 

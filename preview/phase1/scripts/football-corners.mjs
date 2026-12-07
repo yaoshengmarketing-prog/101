@@ -62,7 +62,7 @@ function commentary(payload, ids, names, extended) {
     all[side]++;
     if (half <= 2) counts[half - 1][side]++;
     const next = ordered.slice(index + 1).find(other => other.play?.id !== play.id &&
-      (other.play || endText.some(pattern => pattern.test(other.text)) || other.text));
+      (other.play || other.text));
     if (half <= 2 && next && (kind(next.play) === endOfHalf[half - 1] || endText[half - 1].test(next.text))) {
       awardBeforeWhistle.push(side);
     }
@@ -106,7 +106,7 @@ export function parseCornerSummary(payload, key, archived, season, observedAt) {
   if (!extended && !cornerPair(official)) return {reason:'missing-won-corners'};
   const full = extended ? verified || equalPair(events.full,official) ? events.full : null : official;
   const half = full && equalPair(events.full,full) ? events.half : null;
-  const endedAt = [archived.endedAt,game.endDate,events.endedAt]
+  const endedAt = [archived.endedAt,game.endDate,extended ? null : events.endedAt]
     .find(value => time(value) > time(archived.start) && time(value) <= time(observedAt)) ?? null;
   const match = {eventId,league,start:archived.start,endedAt,teams:ids,full,half,observedAt,
     ...(!full ? {reason:'unverified-regulation'} : {}),

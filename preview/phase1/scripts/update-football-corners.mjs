@@ -19,13 +19,13 @@ export async function updateFootballCorners({dataDir = cornerDataDir, now = new 
   const previousFailures = prior?.collection?.failures ?? {};
   const failures = Object.fromEntries(Object.entries(previousFailures).filter(([key]) => history[key]));
   const recentStart = cornerWindow(now);
-  const rows = Object.entries(history).filter(([key,row]) => (!league || key.startsWith(league + '/')) &&
-    (backfill || Date.parse(row.start) >= recentStart))
+  const rows = Object.entries(history).filter(([key]) => !league || key.startsWith(league + '/'))
     .sort(([a,first],[b,second]) => Date.parse(second.start) - Date.parse(first.start) || a.localeCompare(b));
   const [missing, saved] = [[],[]];
   for (const [key,row] of rows) {
     const match = archive.matches[key];
-    (sameCornerGame(row,match) && cornerPair(match.full) ? saved : missing).push(key);
+    if (!sameCornerGame(row,match) || !cornerPair(match.full)) missing.push(key);
+    else if (Date.parse(row.start) >= recentStart) saved.push(key);
   }
   // 讓尚未嘗試的缺漏優先，無法確認的場次可在下一批繼續核對。
   missing.sort((a,b) => (Date.parse(failures[a]?.at) || 0) - (Date.parse(failures[b]?.at) || 0));

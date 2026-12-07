@@ -1,4 +1,4 @@
-import { cornerLeagues, cornerPair, cornerTeams, sameCornerGame } from './football-corners.mjs';
+import { cornerSeason as footballSeason, cornerLeagues, cornerPair, cornerTeams, sameCornerGame } from './football-corners.mjs';
 import { standingsStage } from './football-standings-history.mjs';
 import { resultTotals } from './match-integrity.mjs';
 import { day, espnSite, footballTeam } from './sports.mjs';
@@ -26,10 +26,7 @@ const percent = (count,samples) => samples ? Math.round(100 * count / samples) :
 const rate = (rows, test) => percent(rows.filter(test).length, rows.length);
 const average = new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2,roundingMode:'halfEven'});
 
-export function footballSeason(start) {
-  const [year, month] = day(start).split('-').map(Number);
-  return month < 7 ? year - 1 : year;
-}
+export {footballSeason};
 const seasonCode = year => String(year).slice(-2) + String(year + 1).slice(-2);
 
 function teamScore(row,id) {

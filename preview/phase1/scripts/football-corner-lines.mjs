@@ -86,7 +86,7 @@ export async function updateFootballCornerLines({dataDir = cornerDataDir, now = 
     for (const game of league.games ?? []) games?.set(String(game.espnId ?? game.id),game);
   }
   const old = status?.footballCorners;
-  const source = cornerRequester({...network,prior:old?.sourceStatus?.pinnacle});
+  const source = cornerRequester({budget:40000,...network,prior:old?.sourceStatus?.pinnacle});
   const archives = new Map(), dirty = new Set();
   const coverage = {};
   const requireArray = body => {

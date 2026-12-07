@@ -38,6 +38,7 @@ test('角球只計到正規時間哨，延長賽與點球各有固定案例', ()
     assert.deepEqual(match.half,[1,0]);
     assert.deepEqual(match.wonCorners,[2,1]);
     assert.equal(match.extended,true);
+    assert.equal(match.endedAt,null);
     data.keyEvents.pop();
     data.commentary.splice(3,1);
     const unresolved = parse(data,'uefa.europa/123').match;
