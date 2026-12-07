@@ -29,10 +29,12 @@ const names = playerNameIndex(catalog.football);
 
 export function localizedInjuries(rows, team, missing) {
   return rows?.map(row => {
+    if (/\p{Script=Han}/u.test(row.name ?? '') && !/\p{Script=Latin}/u.test(row.name)) return row;
+    if (!row.name?.trim()) return row;
     const key = playerNameKey(row.name);
     const translation = names.get(String(team.id))?.get(key);
     if (translation) return { ...row, name:translation };
-    missing?.set(team.id + '/' + key, team.name + '・' + row.name);
+    missing?.set(team.id + '/' + key, team.name + '・' + row.name + (row.id ? '（編號 ' + row.id + '）' : ''));
     return row;
   }) ?? null;
 }

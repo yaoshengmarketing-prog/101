@@ -990,8 +990,8 @@ dialog::backdrop{background:#0008}
 .corner-table thead { background:var(--soft); color:var(--muted) }
 .football-corners .corner-table tr:last-child :is(th,td) { border-bottom:0 }
 .football-corners .corner-compare :is(th,td) { text-align:center }
-.corner-compare :is(th,td):first-child { background:var(--brand-soft); color:var(--brand) }
-.corner-compare :is(th,td):last-child { background:var(--bg); color:var(--ink) }
+.corner-compare [data-pa-side=home] { background:var(--brand-soft); color:var(--brand) }
+.corner-compare [data-pa-side=away] { background:var(--bg); color:var(--ink) }
 .corner-compare small { display:block }
 .football-corners .corner-games :is(th,td) { padding-inline:2px; text-align:center }
 .football-corners .corner-games :is(th,td):nth-child(2) { width:23% }

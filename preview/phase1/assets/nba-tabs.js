@@ -295,13 +295,18 @@
     return [...new Set([...starters,...ranked])].filter(id => !unavailable.has(id)).slice(0,5);
   }
 
-  const chineseName = name => /^[\p{Script=Han}\s・．·－-]+$/u.test(name ?? '');
+  const chineseName = name => /\p{Script=Han}/u.test(name ?? '') && /^[\p{Script=Han}\s・．·－-]+$/u.test(name);
   function localizePlayer(archive,playerNames) {
-    const labels = new Map(Object.entries(archive?.players ?? {}).map(([id,name]) => [playerKey(name),id]));
-    return name => {
-      if (chineseName(name)) return name;
-      const id = labels.get(playerKey(name)), label = playerNames?.[id];
-      return chineseName(label) ? label : id ? `球員編號 ${id}` : '姓名未對照';
+    const players = archive?.players ?? {};
+    const ids = new Map(Object.entries(players).map(([id,name]) => [playerKey(name),id]));
+    return (name,{id = ids.get(playerKey(name)),onMissing} = {}) => {
+      const original = name?.trim();
+      if (chineseName(original) && !/^姓名(?:未對照|尚未收錄|尚未提供)$/.test(original)) return original;
+      const label = playerNames?.[id];
+      if (chineseName(label)) return label;
+      const english = /\p{Script=Latin}/u.test(original ?? '') ? original : players[id];
+      onMissing?.(english,id);
+      return english || '姓名尚未提供';
     };
   }
 
