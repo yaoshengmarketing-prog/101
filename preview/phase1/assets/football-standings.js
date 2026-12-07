@@ -14,8 +14,8 @@
   };
   const scopes = {all:'總榜',home:'主場',away:'客場'};
   const modes = {ranking:'排名',market:'盤路'};
-  const fields = [['played','已賽'],['wins','勝'],['draws','和'],['losses','負'],['goalsFor','進球'],
-    ['goalsAgainst','失球'],['difference','淨勝球'],['points','積分']];
+  const fields = [['played','已賽','賽'],['wins','勝'],['draws','和'],['losses','負'],['points','積分','分'],
+    ['goalsFor','進球','得'],['goalsAgainst','失球','失'],['difference','淨勝球','淨']];
   const marketFields = [['over','大於 2.5 球'],['both','兩隊都進球'],['clean','零封'],['blank','未進球'],
     ['halfGoals','半場有進球'],['goalsFor','平均得球'],['goalsAgainst','平均失球'],['odd','總進球單雙']];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -162,7 +162,7 @@
     let complete = reliableTable;
     for (const row of overall) {
       const [record,home,away] = index.get(String(row.team.id));
-      const same = fields.slice(0,6).every(([key]) => row[key] === record[key]);
+      const same = ['played','wins','draws','losses','goalsFor','goalsAgainst'].every(key => row[key] === record[key]);
       record.incomplete = !same;
       home.incomplete = away.incomplete = !same;
       complete &&= same;
@@ -243,7 +243,7 @@
       const value = market[field];
       let content = sampleMark;
       if (count >= minMarketGames) {
-        if (field === 'odd') content = `單 ${percentage(value,count)}<br>雙 ${percentage(count - value,count)}`;
+        if (field === 'odd') content = `單 ${percentage(value,count)}／雙 ${percentage(count - value,count)}`;
         else if (field === 'goalsFor' || field === 'goalsAgainst') content = mean(value,count);
         else content = percentage(value,count);
       }
@@ -272,25 +272,29 @@
     const europe = eu(id);
     const open = europe && model.remaining !== 0;
     const marketMode = mode === 'market';
-    const columns = (marketMode ? marketFields : fields).map(([,label]) => `<th scope="col">${label}</th>`).join('');
+    const columns = (marketMode ? marketFields : fields).map(([,label,short]) => short
+      ? `<th scope="col" aria-label="${label}"><span class="fs-label-full">${label}</span><abbr class="fs-label-short" title="${label}">${short}</abbr></th>`
+      : `<th scope="col">${label}</th>`).join('');
+    const notes = rows.map(row => [
+      row.tied && !crossings.has(row.rank) ? '並列' : '',
+      open && scope === 'all' ? '暫列' : '',
+      !integer(row.played) || row.played < minTeamGames || row.incomplete ? '累積中' : '',
+    ].filter(Boolean).join('・'));
+    const showNotes = notes.some(Boolean);
     return `${zones.length ? `<ul class="fs-legend" aria-label="排名區間">${[...zones,...(crossings.size ? [['tie',null,null,'分界並列']] : [])].map(([key,first,last,label]) =>
         `<li class="stand-zone-${key}">${first === null ? '' : '第 ' + first + (last === first ? '' : '–' + last) + ' 名 '}${label}</li>`).join('')}</ul>` : ''}
       <p class="fs-swipe">橫向滑動查看各欄</p>
       <div class="table-wrap fs-table-wrap" data-stand-mode="${mode}" role="region" aria-label="${esc(title)}${scopes[scope]}${marketMode ? '盤路' : '積分榜'}" tabindex="0">
       <table class="tbl fs-table"><thead><tr><th scope="col">排名</th><th scope="col">球隊</th>${columns}${marketMode ? '' :
-        `<th scope="col">和局比例</th><th scope="col">近 ${formLength} 場<br><small>最新在左</small></th>`}</tr></thead>
+        `<th scope="col">和局比例</th><th scope="col" class="fs-recent-heading">近 ${formLength} 場 <small>最新在左</small></th>`}${showNotes ? '<th scope="col">備註</th>' : ''}</tr></thead>
       <tbody>${rows.map((row,i) => {
         const zone = zones.find(([,first,last]) => i + 1 >= first && i + 1 <= last);
         const tied = crossings.has(row.rank);
         const key = tied ? 'tie' : zone?.[0];
         const place = tied ? crossings.get(row.rank) : zone?.[3];
-        const accumulating = row.played < minTeamGames || !integer(row.played) || row.incomplete;
-        const notes = [row.tied && !tied ? '並列' : '', open && scope === 'all' ? '暫列' : '',
-          accumulating ? '累積中' : ''].filter(Boolean);
         return `<tr class="${i % 2 ? 'stand-alt ' : ''}${key ? 'stand-zone-' + key : ''}">
-          <td>${esc(row.rank ?? '—')}</td><th scope="row">${esc(name(row.team))}${place ? `<small class="fs-position">${place}</small>` : ''}
-          ${notes.length ? `<small>${notes.join('・')}</small>` : ''}</th>
-          ${marketMode ? marketCells(row) : rankingCells(row,scope)}</tr>`;
+          <td>${esc(row.rank ?? '—')}</td><th scope="row"><span class="fs-team">${esc(name(row.team))}</span>${place ? `<span class="fs-position">（${place}）</span>` : ''}</th>
+          ${marketMode ? marketCells(row) : rankingCells(row,scope)}${showNotes ? `<td><small>${notes[i] || '—'}</small></td>` : ''}</tr>`;
       }).join('')}</tbody></table></div>
       <div class="fs-table-note">
         ${scope !== 'all' ? '<p>依積分、淨勝球、進球排序。同值並列。積分按勝 3、和 1、負 0 計。</p>' : ''}

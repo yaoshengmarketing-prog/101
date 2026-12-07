@@ -853,7 +853,7 @@ dialog::backdrop{background:#0008}
 .fs-page-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fs-leagues .f[aria-current=page]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .fs-schedule{color:var(--brand);font-size:14px;font-weight:700}
-.stand-grid .fs-card{grid-column:1/-1}
+.stand-grid .fs-card{grid-column:1/-1;padding-inline:12px}
 .fs-updated{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:13px}
 .fs-jump{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:650}
 .fs-rankings,.fs-summary{scroll-margin-top:72px}
@@ -886,7 +886,7 @@ dialog::backdrop{background:#0008}
 .fs-metric[class*=fs-tone-]{border-top:3px solid var(--fs-tone-ink);background:var(--fs-tone-bg);color:var(--fs-tone-ink)}
 .fs-metric[class*=fs-tone-] dt{color:inherit}
 .fs-note,.fs-table-note p{font-size:13px;color:var(--muted);margin:8px 0}
-.fs-sample{display:inline-block;padding:1px 6px;background:var(--warn-soft);color:var(--warn);font-weight:600;font-size:12px;border-radius:4px;white-space:nowrap}
+.fs-sample{display:inline-block;padding:1px 6px;background:var(--warn-soft);color:var(--warn);font-weight:600;font-size:13px;border-radius:4px;white-space:nowrap}
 .fs-extremes,.fs-extra{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .fs-extremes .table-wrap{max-height:none}
 .fs-extremes table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:13px}
@@ -915,26 +915,26 @@ dialog::backdrop{background:#0008}
 [data-theme=dark] .fs-card:not(.stand-europe) .stand-zone-out{--stand-zone:#ffa1a9}
 .fs-swipe{display:none}
 .stand-grid .fs-card .fs-table-wrap{max-height:none;border:1px solid var(--line);border-radius:8px}
-.stand-grid .fs-card .fs-table{width:100%;min-width:870px;--stand-rank-width:48px}
+.stand-grid .fs-card .fs-table{--stand-rank-width:48px;--fs-row-height:44px}
 .fs-table :is(th,td),.fs-table thead th{font-size:16px}
-.fs-table :is(th,td){padding:9px 8px}
-.fs-table thead th:first-child{width:var(--stand-rank-width)}
-.fs-table th:nth-child(2){width:18%;text-align:start}
-.fs-table-wrap[data-stand-mode=ranking] th:last-child{width:184px;text-align:center}
-.fs-table-wrap[data-stand-mode=ranking] th:nth-last-child(2){width:92px}
+.fs-table :is(th,td){height:var(--fs-row-height);padding:0 8px;line-height:1.3}
+.fs-table :is(th,td):first-child{width:var(--stand-rank-width);padding-inline-start:9px}
+/* The automatic table layout expands this column to its widest unwrapped team name. */
+.fs-table th:nth-child(2){width:1px;padding-inline:5px}
+.fs-recent-heading{text-align:center}
+.fs-label-short{display:none}
 .fs-table tbody tr[class*=stand-zone-] td:first-child{box-shadow:inset var(--fs-zone-bar) 0 var(--stand-zone)}
 .stand-grid .fs-card .fs-table tbody tr[class*=stand-zone-]{--stand-row-bg:color-mix(in srgb,var(--stand-zone) var(--fs-zone-tint),var(--surface))}
 .stand-grid .fs-card .fs-table tbody td.fs-points{background:var(--brand-soft);color:var(--brand);font-weight:800}
 .stand-grid .fs-card .fs-table tbody tr[class*=stand-zone-] td.fs-points{background:var(--stand-row-bg);color:var(--ink)}
-.fs-table small{display:block;color:var(--muted);font-weight:500;font-size:13px}
-.fs-table .fs-position{color:var(--ink);font-weight:650}
-.fs-table .fs-sample{font-size:13px}
-.fs-table-wrap[data-stand-mode=market] .fs-table{min-width:930px}
+.fs-table small{color:var(--muted);font-weight:500;font-size:13px}
+.fs-table .fs-position{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;font-size:13px}
+.fs-card h4 small{font-size:13px}
 .fs-table-wrap[data-stand-mode=market] th:not(:nth-child(-n+2)),.fs-market-value{text-align:center}
-.fs-market-value{font-variant-numeric:tabular-nums;line-height:1.35;font-weight:650}
-.fs-market-value small{margin-top:3px}
-.fs-form{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
-.fs-form>span[role=img]{display:grid;place-items:center;width:26px;height:26px;border-radius:4px;
+.fs-market-value{font-variant-numeric:tabular-nums;font-weight:650}
+.fs-market-value small{margin-inline-start:4px}
+.fs-form{display:flex;align-items:center;gap:4px;justify-content:center}
+.fs-form>span[role=img]{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:4px;
   color:#fff;font-size:15px;font-weight:750}
 .fs-form-wins{background:#176239}
 .fs-form-draws{background:#505963}
@@ -946,21 +946,26 @@ dialog::backdrop{background:#0008}
   .fs-overview,.fs-extra-grid{grid-template-columns:minmax(0,1fr);gap:10px}
 }
 @media(max-width:599px){
-  .stand-grid .fs-card{padding:12px}
+  .wrap:has(.view-standings .fs-card){padding-inline:8px}
+  .stand-grid .fs-card{padding:8px}
+  .stand-grid .fs-card .fs-table-wrap{margin-inline:-8px;max-width:none}
   .fs-controls{gap:6px 10px}
   .fs-choices+.fs-choices{padding-inline-start:10px}
-  .fs-rankings .fs-heading{gap:0}
+  .fs-rankings .fs-heading{gap:0;margin-bottom:6px}
   .fs-swipe{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}
   .fs-summary{padding:10px}
   .fs-extremes thead th:first-child{width:65px}
   .fs-extremes :is(th,td){padding:5px 4px}
   .fs-metric{padding:6px}
-  .fs-extremes .fs-sample,.fs-extra dd small{font-size:13px}
-  .stand-grid .fs-card .fs-table{table-layout:fixed}
+  .stand-grid .fs-card .fs-table{--stand-rank-width:38px;--fs-row-height:40px}
   .fs-table :is(th,td),.fs-table thead th{font-size:14px}
+  .fs-table :is(th,td){padding-inline:4px}
+  .fs-table :is(th,td):first-child{padding-inline-end:1px}
   .stand-grid .fs-card .fs-table thead tr > th:nth-child(-n+2){z-index:4}
-  .stand-grid .fs-card .fs-table th:nth-child(2){width:127px;min-width:127px;max-width:127px;white-space:normal;overflow-wrap:anywhere}
-  .fs-table-wrap[data-stand-mode=ranking] th:last-child{width:174px}
+  .fs-table-wrap[data-stand-mode=market] .fs-table :is(th,td):nth-child(n+3){padding-inline:3px}
+  .fs-market-value small{margin-inline-start:2px}
+  .fs-label-full{display:none}
+  .fs-label-short{display:inline;text-decoration:none}
 }
 @media(min-width:900px){
   .fs-extra-grid{grid-template-columns:1.25fr 1fr 1fr}

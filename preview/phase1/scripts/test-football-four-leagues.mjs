@@ -163,8 +163,8 @@ test('歐冠與歐霸保持單一榜表、中文欄位、三個區間與台北�
   for (const id of ids.slice(0,2)) {
     const html = renderEurope(id,sequence,5);
     const table = tableMarkup(html);
-    assert.deepEqual([...table.matchAll(/scope="col">([^<]+)/g)].map(([,label]) => label),
-      ['排名','球隊','已賽','勝','和','負','進球','失球','淨勝球','積分','和局比例','近 5 場']);
+    assert.deepEqual([...table.matchAll(/<th scope="col"[^>]*>(?:<span class="fs-label-full">)?([^<]+)</g)].map(([,label]) => label.trim()),
+      ['排名','球隊','已賽','勝','和','負','積分','進球','失球','淨勝球','和局比例','近 5 場','備註']);
     assert.equal((table.match(/<tbody>/g) ?? []).length,1);
     assert.deepEqual(positions(html),{direct:8,playoff:16,out:12});
     assert.match(html,/第 1–8 名 直接晉級十六強/);

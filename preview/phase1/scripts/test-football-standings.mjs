@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import standings from '../assets/football-standings.js';
 import {rememberStandingGame} from './football-standings-history.mjs';
+import {browserAvailable} from './nba-post-card-html.mjs';
 
 const id = 'eng.1';
 const teams = Array.from({length:20},(_,i) => ({id:String(i + 1),name:['甲隊','乙隊'][i] ?? '球隊' + (i + 1)}));
@@ -29,6 +31,7 @@ function fixture(goalShift = 0) {
 const report = fixture => standings.summarize(id,fixture.records,fixture.archive);
 const league = {id,name:'英超'};
 const options = {title:'英超',name:team => team.name,scope:'all',season:2026};
+const css = readFileSync(new URL('../assets/home.css',import.meta.url),'utf8');
 
 test('已賽、未賽、賽果、場均、大小、單雙、零封和半場分布按逐場比分重算', () => {
   const summary = report(fixture());
@@ -69,16 +72,16 @@ test('總榜保留名次與積分，主客榜用各自的賽果；攻防使用�
 
 function marketFor(model, scope) {
   const html = standings.table(id,model,{...options,mode:'market',scope});
-  const row = html.split('<th scope="row">甲隊')[1].split('</tr>')[0];
+  const row = html.split('<span class="fs-team">甲隊</span>')[1].split('</tr>')[0];
   return [...row.matchAll(/<td class="fs-market-value">(.+?)<small>(\d+) 場<\/small><\/td>/g)].map(
-    ([,value,count]) => [value.replace(/<br>/g,'／').replace(/<[^>]*>/g,''),Number(count)]);
+    ([,value,count]) => [value.replace(/<[^>]*>/g,''),Number(count)]);
 }
 
 test('盤路各欄按球隊的主場、客場與總場次計，半場使用自己的分母', () => {
   const model = report(fixture());
   const html = standings.table(id,model,{...options,mode:'market'});
   assert.deepEqual([...html.matchAll(/scope="col">([^<]+)/g)].map(([,label]) => label),
-    ['排名','球隊','大於 2.5 球','兩隊都進球','零封','未進球','半場有進球','平均得球','平均失球','總進球單雙']);
+    ['排名','球隊','大於 2.5 球','兩隊都進球','零封','未進球','半場有進球','平均得球','平均失球','總進球單雙','備註']);
   assert.deepEqual(marketFor(model,'all'),[
     ['16.7%',6],['33.3%',6],['33.3%',6],['50.0%',6],['60.0%',5],['1.00',6],['1.00',6],['單 33.3%／雙 66.7%',6],
   ]);
@@ -108,7 +111,7 @@ test('盤路最低三場且只計可核實的比分，官方場次較多時不�
   ]);
   assert.deepEqual(marketFor(model,'home'),Array.from({length:8},() => ['累積中',2]));
   const html = standings.table(id,model,{...options,mode:'market'});
-  const empty = html.split('<th scope="row">球隊3')[1].split('</tr>')[0];
+  const empty = html.split('<span class="fs-team">球隊3</span>')[1].split('</tr>')[0];
   assert.equal([...empty.matchAll(/累積中<\/span><small>0 場<\/small>/g)].length,8);
   assert.match(html,/每項未滿 3 場顯示累積中/);
 });
@@ -208,8 +211,7 @@ test('排名與盤路的可見文字、標題與無障礙名稱均使用中文�
   assert.match(standings.render(league,model,options),/和局比例/);
 });
 
-test('近況使用實色大方塊，區間以六像素粗條、整列底色、圖例與列內文字標示', () => {
-  const css = readFileSync(new URL('../assets/home.css',import.meta.url),'utf8');
+test('近況使用實色大方塊，區間保留六像素粗條、整列底色、圖例與螢幕閱讀器標籤', () => {
   assert.match(css,/\.fs-card\{--fs-zone-tint:16%;--fs-zone-bar:6px/);
   assert.match(css,/\.fs-legend li\{[^}]+border-inline-start:var\(--fs-zone-bar\) solid var\(--stand-zone\)/);
   assert.match(css,/\.fs-table tbody tr\[class\*=stand-zone-\]\{--stand-row-bg:color-mix/);
@@ -221,7 +223,100 @@ test('近況使用實色大方塊，區間以六像素粗條、整列底色、�
     assert.match(html,new RegExp(`class="fs-form-${key}"[^>]+>${label}<`));
   }
   assert.match(html,/<li class="stand-zone-champions">第 1–4 名 歐冠區/);
-  assert.match(html,/<small class="fs-position">歐冠區<\/small>/);
+  assert.match(html,/<span class="fs-position">（歐冠區）<\/span>/);
+});
+
+const require = createRequire(import.meta.url);
+const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome-stable','/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);
+
+test('足球榜表在 390px 可直接看見排名至失球，手機列高 40px、桌機 44px', {skip:!browserAvailable()}, async t => {
+  const {chromium} = require('playwright-core');
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath:chrome});
+  } catch (error) {
+    if (/crashpad[^\n]*Operation not permitted|sandbox_host_linux[^\n]*Operation not permitted/.test(error.message)) {
+      t.skip('執行環境的沙箱阻止 Chrome 啟動');
+      return;
+    }
+    throw error;
+  }
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const english = report(fixture());
+  const europeId = 'uefa.champions';
+  const europeRows = Array.from({length:36},(_,i) => baseRow({
+    id:String(i + 1), name:i === 0 ? '聖彼得堡國際體育俱樂部' : '歐洲隊',
+  },i));
+  const europe = standings.summarize(europeId,europeRows,{});
+  const visibleRanking = ['排名','球隊','賽','勝','和','負','分','得','失'];
+  async function measure(id, model, mode) {
+    await page.setContent(`<!doctype html><html lang="zh-Hant-TW"><head><style>${css}</style></head>
+      <body><main class="wrap"><div class="view-standings stand-grid"><section class="card fs-card">
+        ${standings.table(id,model,{...options,mode})}
+      </section></div></main></body></html>`);
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator('.fs-table-wrap').evaluate(wrap => {
+      const table = wrap.querySelector('table');
+      const width = wrap.getBoundingClientRect();
+      const team = table.querySelector('tbody th');
+      return {
+        pageWidth:document.documentElement.scrollWidth,
+        margins:[width.left,innerWidth - width.right],
+        rowHeights:[...table.rows].map(row => row.getBoundingClientRect().height),
+        visible:[...table.tHead.rows[0].cells]
+          .filter(cell => cell.getBoundingClientRect().right <= width.right - 1)
+          .map(cell => cell.innerText.trim()),
+        teamWidth:team.getBoundingClientRect().width,
+        longestTeam:Math.max(...[...table.querySelectorAll('.fs-team')].map(name => {
+          const text = document.createRange();
+          text.selectNodeContents(name);
+          if (text.getClientRects().length !== 1) throw new Error('隊名折行');
+          return text.getBoundingClientRect().width;
+        })),
+        mainSize:parseFloat(getComputedStyle(team).fontSize),
+        smallSizes:[...table.querySelectorAll('small, .fs-sample')].map(el => parseFloat(getComputedStyle(el).fontSize)),
+        position:[...table.querySelectorAll('.fs-position')].map(el => ({
+          width:el.offsetWidth,height:el.offsetHeight,clip:getComputedStyle(el).clipPath,
+        })),
+        form:[...table.querySelectorAll('.fs-form > [role=img]')].map(el => [el.offsetWidth,el.offsetHeight]),
+      };
+    });
+  }
+  for (const width of [390,1280]) {
+    await page.setViewportSize({width,height:844});
+    for (const mode of ['ranking','market']) {
+      const standard = await measure(id,english,mode);
+      assert.ok(standard.position.length);
+      assert.ok(standard.position.every(({width,height,clip}) => width === 1 && height === 1 && clip === 'inset(50%)'));
+      const zoneLabel = /乙隊\s*（歐冠區）/;
+      const zoneRow = page.getByRole('rowheader',{name:zoneLabel});
+      assert.equal(await zoneRow.count(),1);
+      assert.match(await zoneRow.ariaSnapshot(),zoneLabel);
+      assert.ok(standard.form.every(([w,h]) => w === 26 && h === 26));
+      const longNames = await measure(europeId,europe,mode);
+      assert.ok(longNames.teamWidth > standard.teamWidth + 40);
+      for (const layout of [standard,longNames]) {
+        assert.ok(layout.teamWidth - layout.longestTeam >= 9 && layout.teamWidth - layout.longestTeam <= 11,
+          `球隊欄寬 ${layout.teamWidth}、最寬隊名 ${layout.longestTeam}`);
+        assert.equal(layout.pageWidth,width);
+        assert.ok(layout.rowHeights.every(height => Math.abs(height - (width === 390 ? 40 : 44)) <= 2));
+        assert.equal(layout.mainSize,width === 390 ? 14 : 16);
+        assert.ok(layout.smallSizes.every(size => size >= 13));
+      }
+      if (width === 390) {
+        const columns = mode === 'ranking' ? visibleRanking : ['排名','球隊','大於 2.5 球','兩隊都進球'];
+        for (const layout of [standard,longNames]) {
+          assert.deepEqual(layout.margins,[9,9]);
+          assert.deepEqual(layout.visible.slice(0,columns.length),columns);
+        }
+        if (mode === 'ranking') {
+          assert.deepEqual(await page.locator('abbr[title]').evaluateAll(labels => labels.map(el => [el.innerText,el.title])),
+            [['賽','已賽'],['分','積分'],['得','進球'],['失','失球'],['淨','淨勝球']]);
+        }
+      }
+    }
+  }
 });
 
 test('資料產生器保存比分方向、半場與日期，只補已有比分的日期時不寫入不同結果', () => {
