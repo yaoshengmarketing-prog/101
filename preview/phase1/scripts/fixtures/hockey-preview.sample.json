@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "date": "2026-12-06",
+  "tomorrow": "2026-12-07",
+  "updatedAt": "2026-12-06T14:00:00.000Z",
+  "games": [
+    {
+      "id": "nhl-2026020470",
+      "sport": "hockey",
+      "status": "final",
+      "start": "2026-12-06T00:00:00.000Z",
+      "away": {"key": "COL", "name": "科羅拉多雪崩"},
+      "home": {"key": "NYR", "name": "紐約遊騎兵"},
+      "score": [4, 3],
+      "hockey": {
+        "score": {"finish": "overtime", "regulation": [3, 3], "periods": [[1, 0], [1, 3], [1, 0]], "overtime": [1, 0]},
+        "goalie": [
+          {"name": "客隊門將", "confirmed": true, "saves": 15, "shots": 18},
+          {"name": "主隊門將", "confirmed": true, "saves": 35, "shots": 39}
+        ]
+      }
+    },
+    {
+      "id": "nhl-2026020476",
+      "sport": "hockey",
+      "status": "scheduled",
+      "start": "2026-12-06T20:00:00.000Z",
+      "away": {"key": "SJS", "name": "聖荷西鯊魚"},
+      "home": {"key": "PIT", "name": "匹茲堡企鵝"},
+      "score": null,
+      "hockey": {
+        "standings": [{"overall": [12, 9, 2]}, {"overall": [15, 7, 3]}],
+        "taiwan": {"code": "4414", "availability": "open", "markets": {"total": {"line": 6.5}}},
+        "international": {"includingExtra": {"markets": {"total": {"line": 6.5}}}}
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import live from '../assets/live.js';
 import format from '../assets/format.js';
 import names from '../data/team-names.json' with { type:'json' };
-import taiwanHistory from '../data/odds-history/nfl-2026.json' with { type:'json' };
+import taiwanHistory from './fixtures/nfl/taiwan-history-20261207.json' with { type:'json' };
 import { build, verify } from './build-phase1.mjs';
 import { buildNfl, nflRatesFromGames } from './build-cover-rates.mjs';
 import { ledgerExcludedFixtures, loadLedgerExclusions } from './cover-ledger.mjs';
@@ -197,7 +197,7 @@ async function workspace(t) {
   const dir = await mkdtemp(join(tmpdir(),'nfl-launch-'));
   t.after(() => rm(dir,{recursive:true,force:true}));
   await mkdir(join(dir,'odds-history'));
-  await copyFile(new URL('../data/odds-history/nfl-2026.json',import.meta.url),join(dir,'odds-history','nfl-2026.json'));
+  await copyFile(new URL('./fixtures/nfl/taiwan-history-20261207.json',import.meta.url),join(dir,'odds-history','nfl-2026.json'));
   return dir;
 }
 

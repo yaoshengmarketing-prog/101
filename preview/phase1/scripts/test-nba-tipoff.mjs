@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, verifyTipoff} from './nba-tipoff.mjs';
 import {build, commitPlan, verify} from './build-phase1.mjs';
 import '../assets/nba-tabs.js';
+import historicalArchive from './fixtures/nba-tipoff-audit-20261206.json' with {type:'json'};
 
 const ui = globalThis.Phase1NbaTabs;
 const start = '2026-12-01T01:00Z';
@@ -226,7 +227,7 @@ test('可能出賽或可出賽且沒有確認先發時不提醒，測試覆寫�
   assert.ok(alerts.every(alert => alert.includes('出賽成疑') && !alert.includes('沒有先發')));
 });
 
-test('整季存檔能重算舊 328 場與補登兩場，跳球的 324 場可逐一對帳', async () => {
+test('預覽開局存檔符合格式，已對帳的跳球與首分球員有中文姓名', async () => {
   const archive = await data('nba-tipoff/2026.json');
   const names = await data('nba-tipoff/player-names.json');
   verifyTipoff(archive,2026);
@@ -234,11 +235,16 @@ test('整季存檔能重算舊 328 場與補登兩場，跳球的 324 場可逐�
   const games = Object.entries(archive.games).filter(([,game]) => Date.parse(game.start) <= Date.parse('2026-12-06T03:00Z'));
   const knownPlayers = new Set(games.flatMap(([,g]) => [...(g.tip?.slice(1) ?? []),g.firstScore?.[1],g.firstGoal?.[1]]).filter(Boolean));
   assert.ok([...knownPlayers].every(id => names[id]));
+});
+
+test('固定存檔能重算舊 328 場與補登兩場，跳球的 324 場可逐一對帳', () => {
+  verifyTipoff(historicalArchive,2026);
+  const games = Object.entries(historicalArchive.games);
   const original = games.filter(([id]) => id !== '401909453');
   assert.equal(original.length,328);
   const delayed = ['401909941','401910021'];
   assert.equal(original.filter(([id,g]) => g.tip && !delayed.includes(id)).length,322);
-  assert.ok(delayed.every(id => archive.games[id].tip));
+  assert.ok(delayed.every(id => historicalArchive.games[id].tip));
   assert.equal(original.filter(([,g]) => g.tip).length,324);
   assert.deepEqual(games.filter(([,g]) => !g.tip).map(([id,g]) => [id,g.tipMissing]),[
     ['401909892','participants'],['401909934','participants'],['401910045','event'],['401910062','event'],
@@ -252,14 +258,14 @@ test('整季存檔能重算舊 328 場與補登兩場，跳球的 324 場可逐�
   ]);
   assert.equal(games.filter(([,g]) => g.lead === null).length,1);
   assert.throws(() => {
-    const invalid = structuredClone(archive);
+    const invalid = structuredClone(historicalArchive);
     invalid.games['401909453'].parity[0] = 7;
     verifyTipoff(invalid,2026);
   },/401909453/);
 });
 
 test('分頁有內容才出現，支援直連，顯示中文、逐欄場次、近況單雙與小樣本規則', async () => {
-  const archive = await data('nba-tipoff/2026.json');
+  const archive = historicalArchive;
   const catalog = (await data('team-names.json')).nba;
   const names = await data('nba-tipoff/player-names.json');
   const game = {away:{key:'LAL'},home:{key:'OKC'}};

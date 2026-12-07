@@ -5,10 +5,12 @@ import { compareScores, espnHockey, hockeyRest, internationalHockey, leagueHocke
 import preview from '../data/hockey.json' with {type:'json'};
 import { day } from './sports.mjs';
 import { hockeyLotteryIndex, hockeyLotteryMarket } from './hockey-lottery.mjs';
+import { verifyHockey } from './hockey-collector.mjs';
 import capture from './fixtures/hockey-lottery-capture.sample.json' with {type:'json'};
 import raw from './fixtures/hockey-lottery-raw.sample.json' with {type:'json'};
 import captureDetails from './fixtures/hockey-lottery-detail-v3.sample.json' with {type:'json'};
 import goalieFixture from './fixtures/hockey-goalies.sample.json' with {type:'json'};
+import hockeyPreview from './fixtures/hockey-preview.sample.json' with {type:'json'};
 
 const final = {status:'final',score:[4,3],hockey:{score:{regulation:[3,3],periods:[[1,0],[1,3],[1,0]]}}};
 const regular = {scope:'regulation'};
@@ -205,9 +207,12 @@ test('交付快照只有台北兩日，兩隊中文且未開賽比分留空', ()
     assert.match(game.home.name,/^[\p{Script=Han}]+$/u);
     if (game.status === 'scheduled') assert.equal(game.score,null);
   }
-  const sample = preview.games.find(game => game.id === 'nhl-2026020470');
-  if (preview.date !== '2026-12-06') return;
-  assert.deepEqual(sample.score,[4,3]);
-  assert.deepEqual(sample.hockey.score.regulation,[3,3]);
+});
+
+test('固定完賽樣本的正規與加時比分分開，保留雙方門將撲救紀錄', () => {
+  verifyHockey(hockeyPreview);
+  const [sample] = hockeyPreview.games;
+  assert.deepEqual(scopeScore(sample,'includingExtra'),[4,3]);
+  assert.deepEqual(scopeScore(sample,'regulation'),[3,3]);
   assert.deepEqual(sample.hockey.goalie.map(({saves,shots}) => [saves,shots]),[[15,18],[35,39]]);
 });
