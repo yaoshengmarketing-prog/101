@@ -1336,7 +1336,7 @@
       const navScroll = layout?.querySelector('.pa-nav')?.scrollLeft ?? 0;
       const period = pregamePeriod ?? layout?.dataset.paPeriod;
       root.innerHTML = '<article class="pa-page">'+back+newPregame(game,league,false,period)+'</article>';
-      for (const table of root.querySelectorAll('.pa-layout table:not(.pa-table)')) {
+      for (const table of root.querySelectorAll('.pa-layout table:not(.pa-table,.pa-highlight-comparison,.pa-odds-table)')) {
         const scroll = document.createElement('div');
         scroll.className = 'pa-table-scroll';
         if (table.tHead?.rows[0]?.cells.length >= 5) {
@@ -1351,6 +1351,7 @@
         if (opened.has(node.dataset.paDetail)) node.open = opened.get(node.dataset.paDetail);
       }
       const nav = root.querySelector('.pa-nav');
+      pregamePage.watchShortcuts(nav);
       if (nav) nav.scrollLeft = navScroll;
       if (pregamePeriod) root.querySelector('[data-pa-mode][aria-pressed="true"]')?.focus({preventScroll:true});
       openPregameHash();
