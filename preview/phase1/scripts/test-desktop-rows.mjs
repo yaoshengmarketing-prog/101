@@ -38,15 +38,15 @@ const nbaStandings = ['east','west'].flatMap(conference => Array.from({length:12
   conference,rank:i+1,team:{name:'塞爾提克'},wins:20-i,losses:i,home:'10-2',away:'10-3',lastTen:'6-4'
 })));
 const footballStandings = Array.from({length:12},(_,i) => ({
-  rank:i+1,team:{key:'BMG',name:'門興格拉德巴赫'},played:12,wins:8,draws:2,losses:2,goalsFor:21,goalsAgainst:17,difference:4,points:26
+  rank:i+1,team:{id:String(i+10),key:'BMG',name:'門興格拉德巴赫'},played:12,wins:8,draws:2,losses:2,goalsFor:21,goalsAgainst:17,difference:4,points:26
 }));
 const snapshot = {schema:1,date,tomorrow:'2026-12-05',leagues:[
   {id:'nba',sport:'nba',name:'NBA',schedule:{status:'ok'},standings:{value:nbaStandings},games:[live,upcoming,postponed]},
   {id:'eng.1',sport:'football',name:'英超',schedule:{status:'ok'},standings:{value:footballStandings},games:[football,shootout,nextFootball]}
 ]};
-const files = ['index.html','card/daily-card.html',...['home.css','site.css','live.js','detail.js','format.js','hockey.js','app.js'].map(file => `assets/${file}`)];
+const files = ['index.html','card/daily-card.html',...['home.css','site.css','live.js','detail.js','format.js','football-standings.js','hockey.js','app.js'].map(file => `assets/${file}`)];
 const assets = new Map(await Promise.all(files.map(async file => [file,await readFile(new URL(`../${file}`,import.meta.url),'utf8')])));
-const scripts = ['live.js','detail.js','format.js','app.js'];
+const scripts = ['live.js','detail.js','format.js','football-standings.js','app.js'];
 const cardTabs = [
   ['賽程比分','all',''], ['NBA','nba','?league=nba'], ['足球','football','?league=football'],
   ['美式足球','nfl','?league=nfl'], ['冰球','hockey','?league=hockey'],
@@ -132,9 +132,10 @@ test('首頁標題區保留更新時間，中午超過兩小時時顯示更新�
 test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄位齊全', () => {
   const html = renderMarkup(390,"state.view = 'standings'; renderView();");
   const [nba, football] = html.split('</section>');
-  assert.match(nba,/<h2><span class="league-badge"><svg[^\n]+NBA<\/span> 戰績排行/);
-  assert.match(football,/<h2><span class="league-badge"><svg[^\n]+英超<\/span> 積分榜/);
-  assert.doesNotMatch(nba, /NBA [東西]區/);
+  const tableMarkup = html.split('<table class="tbl fs-table">')[1];
+  assert.match(nba,/<h2><span class="league-badge"><svg[^\n]+美國職籃<\/span> 戰績排行/);
+  assert.match(football,/<h2>英超 積分榜/);
+  assert.doesNotMatch(nba,/NBA/);
   for (const conference of ['東區','西區']) {
     const table = nba.split(`<h4>${conference}</h4>`)[1].split('</table>')[0];
     assert.match(table, /<td>6<\/td>.*<\/tr>\s*<tr class="stand-cutoff"><td colspan="7"><span>以上直接進入季後賽/);
@@ -143,9 +144,9 @@ test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄�
     assert.deepEqual([...table.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
       ['名次','隊伍','勝','負','主場','客場','近 10 場']);
   }
-  assert.deepEqual([...football.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
-    ['名次','隊伍','賽','勝','和','負','進','失','差','分']);
-  assert.doesNotMatch(football,/stand-cutoff/);
+  assert.deepEqual([...tableMarkup.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
+    ['排名','球隊','已賽','勝','和','負','進球','失球','淨勝球','積分','和局比例','近 5 場']);
+  assert.doesNotMatch(tableMarkup,/stand-cutoff/);
 });
 
 test('看板在桌面與手機都顯示盤口表，有其他進行中場次才畫監看區', () => {

@@ -226,8 +226,16 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
   const csv = year => division ? once('csv/' + year, () => get('csv.' + year,'football-data',
     `https://www.football-data.co.uk/mmz4281/${seasonCode(year)}/${division}.csv`,
     text => text, text => footballCsv(text,division),1)) : null;
-  const schedule = (id,year) => id ? once('schedule/' + year + '/' + id, () => get('schedule.' + id,'ESPN',
-    `${root}/teams/${id}/schedule?season=${year}`,JSON.parse,payload => footballSchedule(payload,league.id,year,id),1)) : null;
+  const schedule = (id,year) => id ? once('schedule/' + year + '/' + id, async () => {
+    const rows = await get('schedule.' + id,'ESPN',`${root}/teams/${id}/schedule?season=${year}`,JSON.parse,
+      payload => footballSchedule(payload,league.id,year,id),1);
+    const history = historyFor(year);
+    for (const row of rows ?? []) {
+      const existing = history[historyKey(league.id,row)];
+      if (sameHistoryScore(existing,row)) existing.start = row.start;
+    }
+    return rows;
+  }) : null;
   const backupInjuries = () => once('injuries', () => get('injuries','sportsgambler',
     `https://www.sportsgambler.com/injuries/football/${slug}/`,text => text,text => sportsgamblerInjuries(text,division)));
   async function injuries(ids,date) {
@@ -269,7 +277,8 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         JSON.parse,payload => footballHistoryMatch(payload,row),1);
       const half = detail?.half ?? saved.half;
       const firstGoal = detail?.firstGoal ?? saved.firstGoal;
-      history[key] = {teams:[row.homeId,row.awayId],score:[row.homeGoals,row.awayGoals],
+      history[key] = {teams:[row.homeId,row.awayId],score:[row.homeGoals,row.awayGoals],start:row.start,
+        ...(saved.stage ? {stage:saved.stage} : {}), ...(saved.endedAt ? {endedAt:saved.endedAt} : {}),
         ...(half ? {half} : {}), ...(firstGoal ? {firstGoal} : {}),
         ...((needHalf && !half || needFirst && !firstGoal) ? {retryAfter:asOf + footballHistoryRetry} : {})};
     }));

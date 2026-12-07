@@ -10,7 +10,7 @@ import {archiveFootballLine, marketRates} from './football-pregame.mjs';
 import {parseScoreboard} from './cover-ledger-sources.mjs';
 
 const ids = ['uefa.champions','uefa.europa','jpn.1','aus.1'];
-const assets = await Promise.all(['live','detail','format','app'].map(name =>
+const assets = await Promise.all(['live','detail','format','football-standings','app'].map(name =>
   readFile(new URL('../assets/' + name + '.js',import.meta.url),'utf8')));
 const styles = await readFile(new URL('../assets/home.css',import.meta.url),'utf8');
 const teams = [footballTeam('107'), footballTeam('104')];
@@ -24,8 +24,8 @@ function render(code, width = 390) {
     URL, URLSearchParams, location:{href:'https://example.test/'}, matchMedia:() => ({matches:width >= 1024}),
     localStorage:{getItem:() => null}, document:{getElementById:id => roots[id],currentScript:null,querySelector:() => null,querySelectorAll:() => []},
   };
-  for (const source of assets.slice(0,3)) runInNewContext(source,context);
-  const app = assets[3];
+  for (const source of assets.slice(0,-1)) runInNewContext(source,context);
+  const app = assets.at(-1);
   runInNewContext(app.slice(0,app.lastIndexOf('\n  applyTheme();')) + '\n' + code + '\n})();',context);
   return roots.main.innerHTML ?? roots.view.innerHTML;
 }
@@ -146,86 +146,59 @@ test('台灣日期、票面編號、三主盤及暫停保留同一筆有效值',
   assert.deepEqual(parseOfficialFootball({errorType:'CONTENT_NOT_FOUND',data:['2026-12-11']}),[]);
 });
 
-test('歐冠與歐霸使用十個中文欄名、三個有文字與不同底色的分區及台北更新時間', () => {
+const tableMarkup = html => html.split('<table class="tbl fs-table">')[1].split('</table>')[0];
+const leagueRows = ranks => ranks.map((rank,i) => ({rank,id:String(i + 1)}));
+const renderEurope = (id, ranks, played) => render(`
+  data = {date:'2026-12-09'};
+  update = {standings:{'${id}':{updatedAt:'2026-12-09T21:23:00Z'}}};
+  get('view').innerHTML = standingsTable({id:'${id}',name:'歐戰',sport:'football',
+    standings:{provenance:{source:'ESPN',url:'https://www.fotmob.com'},value:${JSON.stringify(leagueRows(ranks))}.map(({rank,id}) =>
+      ({rank,team:{id,name:'測試隊' + id},played:${played},wins:2,draws:2,losses:1,points:8,
+        goalsFor:5,goalsAgainst:3,difference:2}))}});`);
+const positions = html => [...tableMarkup(html).matchAll(/<tr class="[^"]*stand-zone-([a-z]+)"/g)]
+  .reduce((counts,[,zone]) => ({...counts,[zone]:(counts[zone] ?? 0) + 1}),{});
+const sequence = Array.from({length:36},(_,i) => i + 1);
+
+test('歐冠與歐霸保持單一榜表、中文欄位、三個區間與台北時間', () => {
   for (const id of ids.slice(0,2)) {
-    const html = render(`
-      const id = '${id}';
-      const team = {name:'本菲卡'};
-      update = {standings:{[id]:{updatedAt:'2026-12-09T21:23:00Z'}}};
-      get('view').innerHTML = standingsTable({id,name:'歐戰',sport:'football',
-        standings:{provenance:{source:'ESPN',url:'https://www.fotmob.com'},value:Array.from({length:36},(_,i) =>
-          ({rank:36-i,team,played:i === 0 ? 0 : 5,wins:2,draws:2,losses:1,points:8,goalsFor:5,
-            goalsAgainst:i === 1 ? null : 3,difference:2}))}});`);
-    assert.deepEqual([...html.matchAll(/scope="col">([^<]+)/g)].map(([,label]) => label),
-      ['排名','球隊','已賽','勝','和','負','進球','失球','淨勝球','積分']);
-    assert.deepEqual([...html.matchAll(/<tbody class="stand-zone-(\w+)">([\s\S]+?)<\/tbody>/g)]
-      .map(([,zone,body]) => [zone,(body.match(/scope="row"/g) ?? []).length]),
-    [['direct',8],['playoff',16],['out',12]]);
-    assert.deepEqual([...html.matchAll(/<li class="stand-zone-\w+">([^<]+)/g)].map(([,label]) => label),
-      ['直接晉級16強','附加賽','淘汰']);
-    assert.match(html,/第 1–8 名・直接晉級16強/);
-    assert.match(html,/第 9–24 名・附加賽/);
-    assert.match(html,/第 25–36 名・淘汰/);
+    const html = renderEurope(id,sequence,5);
+    const table = tableMarkup(html);
+    assert.deepEqual([...table.matchAll(/scope="col">([^<]+)/g)].map(([,label]) => label),
+      ['排名','球隊','已賽','勝','和','負','進球','失球','淨勝球','積分','和局比例','近 5 場']);
+    assert.equal((table.match(/<tbody>/g) ?? []).length,1);
+    assert.deepEqual(positions(html),{direct:8,playoff:16,out:12});
+    assert.match(html,/第 1–8 名 直接晉級十六強/);
+    assert.match(html,/第 9–24 名 附加賽/);
+    assert.match(html,/第 25–36 名 淘汰區/);
     assert.match(html,/12\/10 05:23 更新/);
-    assert.equal((html.match(/累積中/g) ?? []).length,2);
-    assert.doesNotMatch(html,/ESPN|FotMob|來源|贏|利潤|優勢|推薦/i);
+    assert.doesNotMatch(html,/ESPN|FotMob|來源|贏|獲利|優勢|推薦/i);
+    assert.match(table,/累積中/);
   }
-  for (const selector of [/^\.stand-zone-\w+\{--stand-zone:(#[\da-f]+)\}/gm,
-    /^\[data-theme=dark\] \.stand-zone-\w+\{--stand-zone:(#[\da-f]+)\}/gm]) {
-    assert.equal(new Set([...styles.matchAll(selector)].map(([,color]) => color)).size,4);
-  }
-  assert.match(styles,/\.stand-europe .tbl tbody tr>:first-child\{box-shadow:inset 4px 0 var\(--stand-zone\)/);
+  assert.match(styles,/\.fs-table tbody tr\[class\*=stand-zone-\] td:first-child\{box-shadow:inset 4px 0 var\(--stand-zone\)/);
 });
 
-const tieTable = (ranks, played) => `
-  const id = 'uefa.champions';
-  const names = ['本菲卡','皇家馬德里','巴黎聖日耳曼'];
-  get('view').innerHTML = standingsTable({id,name:'歐冠',sport:'football',
-    standings:{provenance:{url:'x'},value:${JSON.stringify(ranks)}.map((rank,i) =>
-      ({rank,team:{name:names[i % 3] + i},played:${played},wins:2,draws:2,losses:1,points:8 - (i > 20 ? 1 : 0),
-        goalsFor:5,goalsAgainst:3,difference:2}))}});`;
-const sections = html => [...html.matchAll(/<tbody class="stand-zone-(\w+)">([\s\S]+?)<\/tbody>/g)]
-  .map(([,zone,body]) => [zone,(body.match(/scope="row"/g) ?? []).length,body.match(/<span>([^<]+)/)[1]]);
-
-test('第 8 名並列時仍顯示完整 36 隊，並列隊伍集中標示並列且不硬分區', () => {
-  const ranks = [...Array.from({length:7},(_,i) => i+1),8,8,...Array.from({length:27},(_,i) => i+10)];
-  assert.equal(ranks.length,36);
-  const html = render(tieTable(ranks,7));
-  assert.equal((html.match(/scope="row"/g) ?? []).length,36);
-  assert.deepEqual(sections(html),[['direct',7,'第 1–7 名・直接晉級16強'],
-    ['tie',2,'第 8 名並列・直接晉級16強與附加賽的交界'],['playoff',15,'第 10–24 名・附加賽'],['out',12,'第 25–36 名・淘汰']]);
-  assert.equal((html.match(/<small>並列/g) ?? []).length,2);
-  assert.equal((html.match(/<small>暫列<\/small>/g) ?? []).length,24);
-  assert.deepEqual([...html.matchAll(/<li class="stand-zone-\w+">([^<]+)/g)].map(([,label]) => label),
-    ['直接晉級16強','附加賽','淘汰','並列']);
-  assert.doesNotMatch(html,/積分榜累積中|<small>累積中/);
+test('第八名並列集中標示交界，仍顯示完整三十六隊', () => {
+  const ranks = sequence.map(rank => rank === 9 ? 8 : rank);
+  const html = renderEurope(ids[0],ranks,7);
+  assert.equal((tableMarkup(html).match(/scope="row"/g) ?? []).length,36);
+  assert.deepEqual(positions(html),{direct:7,tie:2,playoff:15,out:12});
+  assert.equal((tableMarkup(html).match(/直接晉級十六強與附加賽分界並列/g) ?? []).length,2);
+  assert.equal((tableMarkup(html).match(/暫列/g) ?? []).length,36);
 });
 
-test('第 24 名並列時仍顯示完整 36 隊；聯賽階段踢完後不再標暫列', () => {
-  const ranks = [...Array.from({length:23},(_,i) => i+1),24,24,...Array.from({length:11},(_,i) => i+26)];
-  assert.equal(ranks.length,36);
-  const open = render(tieTable(ranks,7));
-  assert.equal((open.match(/scope="row"/g) ?? []).length,36);
-  assert.deepEqual(sections(open),[['direct',8,'第 1–8 名・直接晉級16強'],['playoff',15,'第 9–23 名・附加賽'],
-    ['tie',2,'第 24 名並列・附加賽與淘汰的交界'],['out',11,'第 26–36 名・淘汰']]);
-  assert.equal((open.match(/<small>暫列<\/small>/g) ?? []).length,25);
-  const done = render(tieTable(ranks,8));
-  assert.equal((done.match(/scope="row"/g) ?? []).length,36);
-  assert.doesNotMatch(done,/暫列/);
-  assert.equal((done.match(/<small>並列<\/small>/g) ?? []).length,2);
+test('第二十四名並列沒有被硬分區，踢完後不再標暫列', () => {
+  const ranks = sequence.map(rank => rank === 25 ? 24 : rank);
+  const open = renderEurope(ids[0],ranks,7);
+  assert.deepEqual(positions(open),{direct:8,playoff:15,tie:2,out:11});
+  assert.equal((tableMarkup(open).match(/附加賽與淘汰區分界並列/g) ?? []).length,2);
+  const done = renderEurope(ids[0],ranks,8);
+  assert.doesNotMatch(tableMarkup(done),/暫列/);
+  assert.deepEqual(positions(done),positions(open));
 });
 
-test('兩個分界同時並列時各自成區，一般榜維持三區並標暫列', () => {
-  const ranks = [...Array.from({length:7},(_,i) => i+1),8,8,...Array.from({length:14},(_,i) => i+10),24,24,...Array.from({length:11},(_,i) => i+26)];
-  assert.equal(ranks.length,36);
-  const html = render(tieTable(ranks,6));
-  assert.equal((html.match(/scope="row"/g) ?? []).length,36);
-  assert.deepEqual(sections(html).map(([zone,count]) => [zone,count]),
-    [['direct',7],['tie',2],['playoff',14],['tie',2],['out',11]]);
-  const plain = render(tieTable(Array.from({length:36},(_,i) => i+1),6));
-  assert.deepEqual(sections(plain).map(([zone,count]) => [zone,count]),[['direct',8],['playoff',16],['out',12]]);
-  assert.equal((plain.match(/<small>暫列<\/small>/g) ?? []).length,24);
-  assert.doesNotMatch(plain,/並列/);
+test('兩個分界同時並列各自保留標籤', () => {
+  const ranks = sequence.map(rank => rank === 9 || rank === 25 ? rank - 1 : rank);
+  assert.deepEqual(positions(renderEurope(ids[0],ranks,6)),{direct:7,tie:4,playoff:14,out:11});
 });
 
 test('資料端接受同名次並列的 36 隊榜單', () => {
@@ -246,7 +219,7 @@ test('歐戰榜沒有資料時仍顯示在累積中，聯賽頁提供個別入�
       {id:'uefa.europa',name:'歐霸',sport:'football',games:[],standings:null}],lottery:[]};
     state.sport = 'uefa.europa'; state.view = 'standings'; renderView();`);
   assert.match(html,/歐霸/);
-  assert.doesNotMatch(html,/歐冠|<table/);
+  assert.doesNotMatch(html,/歐冠|class="tbl fs-table"/);
   assert.match(html,/積分榜累積中/);
   const leaguePage = render(`
     data = {date:'2026-12-09',tomorrow:'2026-12-10',leagues:[],lottery:[]};
