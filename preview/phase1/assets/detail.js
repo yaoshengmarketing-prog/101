@@ -584,7 +584,83 @@
       (plays ? `<section><h3>得分過程</h3><ol class="nfl-scoring">${plays}</ol></section>` : '');
   }
 
+  const cornerMissing = '本場角球線尚未收錄';
+  const cornerName = value => {
+    const name = String(value ?? '').replace(/[A-Za-z]+[. ]*/g,'').trim();
+    return /\p{Script=Han}/u.test(name) ? esc(name) : '隊名待確認';
+  };
+  const cornerSigned = value => value < 0 ? '−' + Math.abs(value) : value > 0 ? '+' + value : '0';
+  const cornerTable = (headers,rows,className = '') => `<table class="corner-table ${className}">
+    <thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => '<tr>' + row.map((value,i) => i === (className === 'corner-compare' ? 1 : 0) ?
+      `<th scope="row">${value}</th>` : `<td>${value}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
+  const cornerBox = (title,html) => `<div class="corner-box"><h4>${title}</h4>${html}</div>`;
+  const cornerShort = n => `累積中<small>${n} 場</small>`;
+  const cornerMean = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
+    `<b>${score[index + 1].toFixed(2)}</b> <small>・${score[0]} 場</small>`;
+  const cornerShare = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
+    `<b>${(100 * score[index + 1] / score[0]).toFixed(1)}%</b><small>本季已賽場次比例（${score[0]} 場）</small>`;
+
+  function footballCorners(model, {id, names, disclosure = () => ''}) {
+    const wrap = html => `<div class="football-corners" id="${esc(id)}" tabindex="-1"><h3>角球</h3>${html}</div>`;
+    if (!model) return wrap('<p>角球資料累積中</p>');
+    const [home,away] = names.map(cornerName);
+    const sides = model.sides;
+    const compareCorners = rows => cornerTable([home,'指標',away],rows,'corner-compare');
+    const columns = (labels,rows,cell) => compareCorners(labels.flatMap((label,i) =>
+      label ? [[cell(rows[0],i),label,cell(rows[1],i)]] : []));
+    const showMeans = rows => columns(['場均取得','場均被對手取得','場均總角球'],rows,cornerMean);
+    const showShare = (labels,key) => columns(labels,sides.map(side => side[key]),cornerShare);
+    const detail = (key,title,html) => `<details ${disclosure('corners/' + id + '/' + key)}><summary>${title}</summary>${html}</details>`;
+    const grid = (...html) => `<div class="corner-grid">${html.join('')}</div>`;
+    const line = model.line;
+    const markets = grid(cornerBox('運彩盤',`<p>${cornerMissing}</p>`),
+      cornerBox('國際盤',line ? cornerTable(['時段','角球大小','角球讓分'],[['全場',line.full],['上半場',line.half]]
+        .map(([label,row]) => [label,Number.isFinite(row?.total) ? `${row.total} 球` : '—',
+          Number.isFinite(row?.spread) ? `主隊 ${cornerSigned(row.spread)} 球` : '—'])) : `<p>${cornerMissing}</p>`));
+    const stamp = Number.isFinite(Date.parse(model.asOf)) ?
+      new Date(Date.parse(model.asOf) + 8 * 3600000).toISOString().slice(5,16).replace('-','/').replace('T',' ') : '';
+    const intro = `<p>本季・全場為正規時間含補時</p>${stamp ? `<p class="corner-stamp">${stamp} 更新</p>` : ''}${markets}`;
+    if (!sides.some(side => side.totals[0])) return wrap(intro + '<p>角球資料累積中</p>');
+    const direct = cornerBox('本場對照・主隊主場、客隊客場',cornerTable(['場均角球',home,away],[
+      ['主隊角球',`<small>取得</small><br>${cornerMean(sides[0].venue,0)}`,
+        `<small>被對手取得</small><br>${cornerMean(sides[1].venue,1)}`],
+      ['客隊角球',`<small>被對手取得</small><br>${cornerMean(sides[0].venue,1)}`,
+        `<small>取得</small><br>${cornerMean(sides[1].venue,0)}`],
+    ]));
+    const totalAtLine = (point,period,key) => Number.isFinite(point) ?
+      cornerBox(`國際盤・本場${period}大小 ${point} 球`,showShare([`高於 ${point} 球`,
+        Number.isInteger(point) ? `等於 ${point} 球` : '',`低於 ${point} 球`],key)) : '';
+    const halfTotal = totalAtLine(line?.half?.total,'上半場','halfTotal');
+    const spread = [['全場','full'],['上半場','half']].flatMap(([label,key]) => {
+      const point = line?.[key]?.spread;
+      return Number.isFinite(point) ? [cornerBox(`國際盤・${label}讓分 主隊 ${cornerSigned(point)} 球`,
+        showShare(['調整後主隊較多',Number.isInteger(point) ? '調整後兩隊相同' : '', '調整後客隊較多'],key + 'Spread'))] : [];
+    });
+    const form = detail('form','本季主客場與近況',grid(...['全部場地','兩隊各自主場','兩隊各自客場','近 5 場','近 10 場']
+      .map((label,i) => cornerBox(label,showMeans(sides.map(side => side.forms[i]))))));
+    const margin = detail('margin','全場角球差與聯賽基準',
+      '<p>取主隊主場、客隊客場。角球差為每場主隊角球減客隊角球。</p>' +
+      showShare(['主隊多 2 球以上','主隊多 1 球','兩隊相同','客隊多 1 球','客隊多 2 球以上'],'margin') +
+      cornerBox('本季聯賽基準',cornerTable(['主隊場均角球','客隊場均角球','場均總角球'],
+        [[0,1,2].map(i => cornerMean(model.baseline,i))])));
+    const ranks = detail('ranks','依本場賽前對手排名分組',sides[0].ranks ?
+      '<p>取本場開踢前的積分榜。</p>' + grid(...['對積分榜前半','對積分榜後半'].map((label,i) =>
+        cornerBox(label,showMeans(sides.map(side => side.ranks[i]))))) : '<p>賽前排名資料累積中</p>');
+    const games = detail('games','本季角球逐場明細',grid(...sides.map((side,i) => cornerBox(i ? away : home,
+      side.games.length ? cornerTable(['日期','對手','場地','本隊角球','對手角球','總角球','半場本隊','半場對手'],
+        side.games.map(([date,name,venue,earned,allowed,first,second]) =>
+          [esc(date),cornerName(name),venue ? '客場' : '主場',earned,allowed,earned + allowed,first ?? '—',second ?? '—']),
+        'corner-games') : '<p>累積中 0 場</p>'))));
+    return wrap(intro + direct + cornerBox('本季全場總角球',showShare([8.5,9.5,10.5,11.5].map(point => `高於 ${point} 球`),'totals')) +
+      (line ? '<p>線位回看依歷史角球紀錄。判給與實際開出的次數可能有差。</p>' : '') +
+      totalAtLine(line?.full?.total,'全場','fullTotal') +
+      (halfTotal ? detail('half-total','本場上半場大小回看',halfTotal) : '') + form + margin +
+      (spread.length ? detail('spread','本場讓分回看','<p>歷史主隊角球加上本場線位後，與客隊角球比較。</p>' + grid(...spread)) : '') +
+      ranks + detail('half','上半場角球','<p>含補時，依可核對的場次計算。</p>' + showMeans(sides.map(side => side.half))) + games);
+  }
+
   const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods, tieScore,
-    nflMiniOdds, nflOdds, nflPeriodTable, nflPostgame };
+    nflMiniOdds, nflOdds, nflPeriodTable, nflPostgame, footballCorners };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Detail = api;
 })();

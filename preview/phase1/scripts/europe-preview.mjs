@@ -124,7 +124,8 @@ export function datePreviews({date,stamp,leagues,prior}) {
     if (rows.some(row => !row)) continue;
     const other = existing?.leagues.filter(row => !rows.some(league => league.id === row.id)) ?? [];
     updates.set(key,{schema:1,date:key,tomorrow:days[1],timeZone:'Asia/Taipei',snapshotAt:stamp,
-      lottery:existing?.lottery ?? [],leagues:[...rows,...other],standingsUpdatedAt:sources});
+      lottery:existing?.lottery ?? [],leagues:[...rows,...other],standingsUpdatedAt:sources,
+      ...(existing?.corners ? {corners:existing.corners} : {})});
   }
   return updates;
 }

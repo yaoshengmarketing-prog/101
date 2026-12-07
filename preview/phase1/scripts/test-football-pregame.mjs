@@ -508,7 +508,8 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
     assert.ok(html);
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>|<summary>(對賽往績)<\/summary>/g)].map(match => match[1] ?? match[2]),
       ['盤口對照','全場大小・本場門檻 2.5 球','全場讓分','正確比分對照','上半場','下半場',...historyTitles,
-        '先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
+        '角球','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
+    assert.match(html,/<a href="#corners-\d+">角球<\/a>/);
     const scores = html.match(/<th scope="row">常見比分（進：失）<\/th><td>(.*?)<\/td><td>(.*?)<\/td>/);
     assert.ok(scores);
     for (const cell of scores.slice(1)) {

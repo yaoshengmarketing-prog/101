@@ -68,11 +68,12 @@ function csvKickoff(date, time) {
 
 const csvFields = line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
   .map(([, quoted, plain]) => quoted?.replaceAll('""','"') ?? plain);
-export function footballCsv(text, division, { closingOnly = false } = {}) {
+export function footballCsv(text, division, { closingOnly = false, includeCorners = false } = {}) {
   const [header, ...lines] = text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
   const columns = csvFields(header).map(value => value.trim());
   const required = ['Date','HomeTeam','AwayTeam','FTHG','FTAG'];
   if (closingOnly) required.push('AHCh');
+  if (includeCorners) required.push('HC','AC');
   if (!required.every(key => columns.includes(key))) return null;
   const ids = csvTeamIds[division];
   const totalColumns = columns.filter(key => (closingOnly ? /C[<>]2\.5$/ : /[<>]2\.5$/).test(key));
@@ -89,8 +90,10 @@ export function footballCsv(text, division, { closingOnly = false } = {}) {
       return [];
     }
     const half = [goals(get('HTHG')),goals(get('HTAG'))];
+    const corners = includeCorners ? [goals(get('HC')),goals(get('AC'))] : null;
     const homeXg = matchXg(get('HxG')), awayXg = matchXg(get('AxG'));
     return [{ start, homeId:String(homeId), awayId:String(awayId), homeGoals, awayGoals,
+      ...(corners ? {corners:corners.includes(null) ? null : corners} : {}),
       half:half.includes(null) ? null : half, spread:numeric(get('AHCh') || (closingOnly ? '' : get('AHh'))),
       ...(totalColumns.some(key => numeric(get(key)) > 1) ? {total:2.5} : {}),
       ...(homeXg !== null && awayXg !== null ? { homeXg, awayXg } : {}) }];

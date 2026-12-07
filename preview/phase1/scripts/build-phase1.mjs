@@ -1,3 +1,6 @@
+import { cornerDirectories, cornerPair, cornerLeagues } from './football-corners.mjs';
+import { validCornerLine } from './football-corner-lines.mjs';
+import { writeFootballCornerPreviews, writeFootballPreviewSnapshot } from './football-corner-preview.mjs';
 import { readFileSync } from 'node:fs';
 import { readFile, writeFile, rename, mkdir, readdir } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -921,7 +924,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   for (const [key,snapshot] of previewUpdates) {
     const previous = priorPreviews.get(key);
     const changed = !same(previewContent(snapshot),previewContent(previous));
-    if (changed) await atomic(join(previewDir,key + '.json'),jsonText(withoutTimes(snapshot)));
+    if (changed) await writeFootballPreviewSnapshot(join(previewDir,key + '.json'),withoutTimes(snapshot));
     footballPreviews[key] = {updatedAt:stamp, snapshotAt:changed ? stamp : previous.snapshotAt};
   }
   const lineups = report.requests.filter(row => row.item.includes('.lineup.'));
@@ -934,7 +937,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     report.requests.reduce((latest,row) => row.status === 'ok' && !row.item.startsWith('nfl.') && row.updatedAt > latest ? row.updatedAt : latest,stamp) :
     priorStatus ? priorStatus.lastSuccessAt : prior?.generatedAt ?? null,
     schedule, standings, ...(Object.keys(footballPreviews).length ? {footballPreviews} : {}),
-    ...(priorStatus?.integrity ? {integrity:priorStatus.integrity} : {}), sources:times, published:publishedTimes, lineupFailures,
+    ...(priorStatus?.integrity ? {integrity:priorStatus.integrity} : {}),
+    ...(priorStatus?.footballCorners ? {footballCorners:priorStatus.footballCorners} : {}), sources:times, published:publishedTimes, lineupFailures,
     outcomes:report.requests.map(({item,source,status,updatedAt}) => [item,source,status,updatedAt]),
     firstSeen: Object.fromEntries(lottery.filter(draw => draw.localDate).map(draw => {
       const key = draw.id + '/' + draw.localDate;
@@ -953,6 +957,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     await atomic(files.report,jsonText(reportContent(report)));
   }
   await atomic(files.status,JSON.stringify(status) + '\n');
+  await writeFootballCornerPreviews({dataDir,now}).catch(error =>
+    console.warn('::warning::足球賽前角球更新失敗：' + error.message));
   return { today,report,changed,nbaTipoff };
 }
 
@@ -969,7 +975,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history']) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',...cornerDirectories]) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
@@ -985,6 +991,12 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
     }
   }
   const [before,after] = await Promise.all([baselineDir,dataDir].map(dir => read(join(dir,'status.json'))));
+  const auditChanged = before?.footballCorners?.audit?.attemptedAt !== after?.footballCorners?.audit?.attemptedAt;
+  const cornerState = value => {
+    const row = value?.footballCorners;
+    return row && [row.expected,row.stored,row.halfAvailable,row.lines?.perLeague,
+      Object.entries(row.sourceStatus ?? {}).map(([source,state]) => [source,state.stopped ?? null,state.lastError ?? null])];
+  };
   if (!isDeepStrictEqual(before?.integrity,after?.integrity)) return reportChanged ? 'full' : 'heartbeat';
   const last = Date.parse(before?.lastSuccessAt);
   const latest = Date.parse(after?.lastSuccessAt);
@@ -998,10 +1010,38 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
   });
   if (standingsDue || previewsDue || Number.isFinite(latest) &&
       (!Number.isFinite(last) || (latest > last && now - last >= 55*60000))) return reportChanged ? 'full' : 'heartbeat';
+  if (auditChanged || !isDeepStrictEqual(cornerState(before),cornerState(after))) return 'heartbeat';
   return 'none';
 }
 
+async function verifyCornerArchives(dataDir) {
+  const validDate = at => Number.isFinite(Date.parse(at));
+  for (const dir of cornerDirectories) for (const file of (await listFiles(join(dataDir,dir))).filter(name => name.endsWith('.json'))) {
+    const archive = await read(join(dataDir,dir,file));
+    if (!archive || archive.season + '.json' !== file || !archive.matches || Array.isArray(archive.matches) ||
+        !validDate(archive.updatedAt)) throw new Error('足球角球年度檔無效：' + file);
+    for (const [key,row] of Object.entries(archive.matches)) {
+      const validGame = cornerLeagues.has(row?.league) && validDate(row.start) && validDate(row.observedAt) &&
+        Date.parse(row.observedAt) <= Date.parse(archive.updatedAt) && row.teams?.length === 2 &&
+        row.teams[0] !== row.teams[1] && row.teams.every(id => /^\d+$/.test(id) && Number(id) > 0);
+      const periods = line => ['full','half'].every(period => line?.[period] &&
+        Object.entries(line[period]).every(([kind,value]) => ['total','spread'].includes(kind) && validCornerLine(value,kind))) &&
+        Boolean(Object.keys(line.full).length || Object.keys(line.half).length);
+      const valid = validGame && (dir === 'football-corner-lines' ?
+        /^\d+$/.test(key) && Date.parse(row.firstSeenAt) <= Date.parse(row.observedAt) &&
+          Date.parse(row.observedAt) < Date.parse(row.start) && periods(row) && periods(row.first) :
+        /^\d+$/.test(row.eventId) && key === row.league + '/' + row.eventId &&
+          (cornerPair(row.full) || row.full === null && row.reason === 'unverified-regulation') &&
+          (row.half === null || cornerPair(row.half) && row.half.every((value,i) => value <= row.full?.[i])) &&
+          (row.endedAt == null || Date.parse(row.start) < Date.parse(row.endedAt) &&
+            Date.parse(row.endedAt) <= Date.parse(row.observedAt)));
+      if (!valid) throw new Error('足球角球賽事資料無效：' + key);
+    }
+  }
+}
+
 export async function verify(dataDir = directory) {
+  await verifyCornerArchives(dataDir);
   const hockey = await read(join(dataDir,'hockey.json'));
   if (hockey) verifyHockey(hockey);
   const nflTouchdowns = await read(join(dataDir,'nfl-touchdowns.json'));
