@@ -239,7 +239,7 @@ test('工作流程維持每小時排程，先抓取及對帳、再提交及發�
   assert.match(workflow,/id: integrity\s+continue-on-error: true/);
   assert.match(workflow,/check-football-integrity\.mjs --scheduled/);
   const steps = ['抓取公開資料','足球逐場比分對帳及補漏','判斷是否提交','驗證輸出',
-    '保存資料或更新狀態並重新發布','等待本次對帳資料發布','對帳結果'];
+    '保存資料或更新狀態並重新發布','對帳結果'];
   const positions = steps.map(step => workflow.indexOf('- name: ' + step));
   assert.ok(positions[0] >= 0 && positions.every((at,i) => !i || at > positions[i-1]));
   const script = workflow.slice(positions.at(-1)).split('run: |\n')[1];

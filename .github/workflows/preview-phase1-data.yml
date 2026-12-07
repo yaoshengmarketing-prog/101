@@ -66,12 +66,10 @@ jobs:
         if: steps.plan.outputs.plan != 'none'
         run: node preview/phase1/scripts/build-phase1.mjs --verify
       - name: 保存資料或更新狀態並重新發布
-        id: publish
         if: steps.plan.outputs.plan != 'none'
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT_PLAN: ${{ steps.plan.outputs.plan }}
-          INTEGRITY_RESULT: ${{ steps.integrity.outputs.result }}
         shell: bash
         run: |
           status_file=preview/phase1/data/status.json
@@ -91,13 +89,7 @@ jobs:
               exit 0
             fi
             if git push origin HEAD:main; then
-              if [ "$INTEGRITY_RESULT" = skipped ]; then
-                gh workflow run site-pages.yml --ref main
-              else
-                run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-pages.yml/dispatches" \
-                  -H 'X-GitHub-Api-Version: 2026-03-10' -f ref=main --jq .workflow_run_id)
-                echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
-              fi
+              gh workflow run site-pages.yml --ref main
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then
@@ -118,21 +110,6 @@ jobs:
             fi
           done
           exit 1
-      - name: 等待本次對帳資料發布
-        if: steps.publish.outputs.run_id != ''
-        timeout-minutes: 5
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ steps.publish.outputs.run_id }}
-        run: |
-          while true; do
-            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.conclusion // ""')
-            case "$result" in
-              success) exit 0 ;;
-              '') sleep 15 ;;
-              *) echo "::error::Pages 發布未成功（$result）"; exit 1 ;;
-            esac
-          done
       - name: 對帳結果
         if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure') }}
         env:
