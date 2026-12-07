@@ -112,17 +112,31 @@ test('同一批賽事按主客、大小及等於直接計數，盤種及固定�
   assert.equal(Object.values(result).flat().reduce((a,b)=>a+b,0),rows.length);
 });
 
-const loadPreviewData = () => Promise.all(['nba-tipoff/2026.json','team-names.json','nba-tipoff/player-names.json'].map(async path =>
-  JSON.parse(await readFile(new URL('../data/' + path,import.meta.url)))));
+// 每場都有兩隊的技術統計，場數刻意超過近 10 場與近 5 場的視窗。
+const archive = {
+  schema:1,season,updatedAt:'2026-12-07T16:05:00Z',players:{1:'Walker Kessler'},
+  games:Object.fromEntries(Array.from({length:14},(_,i) => [String(i+1),{
+    ...game(i+1,[27,24,26,29],[24,29,27,23],{
+      players:[{1:boxLine(10+i)},null],teams:[[88,20,11,15],[85,18,10,14]],
+    }),
+    tip:null,tipMissing:'event',firstScore:null,firstGoal:null,race:[null,null,null],lastScore:null,
+    firstShot:null,teamShots:[null,null],lead:null,
+  }])),
+};
+const catalog = {LAL:{taiwan:'湖人'},OKC:{taiwan:'雷霆'}};
+const names = {1:'沃克・凱斯勒'};
 
-test('實際分頁有中文更新時間，5、10、整季各用自己的視窗，隱藏缺資料分頁與裁判', async () => {
-  const [archive,catalog,names] = await loadPreviewData();
-  const panels = ui.content(lineupGame,archive,catalog.nba,names,['湖人','雷霆'],{disclosure:() => 'open'});
+test('實際分頁有中文更新時間，5、10、整季各用自己的視窗，隱藏缺資料分頁與裁判', () => {
+  const panels = ui.content(lineupGame,archive,catalog,names,['湖人','雷霆'],{disclosure:() => 'open'});
   assert.match(panels.players,/沃克・凱斯勒.*本季出賽/s);
   assert.match(panels.players,/參考門檻（分）.*高於（場）.*等於（場）.*低於（場）/s);
   assert.match(panels.recent,/每 48 分鐘回合/);
-  assert.match(panels.recent,/近 10 場<\/th><th[^>]*>近 5 場/);
-  assert.match(panels.recent,/樣本<\/th><td>22 場<\/td><td>10 場<\/td><td>5 場<\/td>/);
+  assert.match(panels.recent,/12\/08 00:05 更新/);
+  assert.match(panels.recent,/本季<\/th><th[^>]*>近 10 場<\/th><th[^>]*>近 5 場/);
+  const seasonGames = Object.keys(archive.games).length;
+  const samples = [...panels.recent.matchAll(/樣本<\/th><td>(\d+) 場<\/td><td>(\d+) 場<\/td><td>(\d+) 場<\/td>/g)]
+    .map(row => row.slice(1).map(Number));
+  assert.deepEqual(samples,[[seasonGames,10,5],[seasonGames,10,5]]);
   const html = ui.layout({...panels,lineup:'先發陣容'},'#tab-players');
   assert.match(html,/aria-controls="tab-players" aria-selected="true"/);
   assert.doesNotMatch(html.replace(/<[^>]+>/g,''),/[a-z]|裁判|來源|即將推出|贏|穩|賺|優勢|獲利|必勝/i);
@@ -130,24 +144,23 @@ test('實際分頁有中文更新時間，5、10、整季各用自己的視窗�
     const {box,...legacy} = g;
     return [id,legacy];
   }));
-  const prior = ui.content(lineupGame,{...archive,games:older},catalog.nba,names,['湖人','雷霆']);
+  const prior = ui.content(lineupGame,{...archive,games:older},catalog,names,['湖人','雷霆']);
   assert.equal(prior.players,'');
   assert.doesNotMatch(prior.recent,/節奏與攻防效率/);
   assert.doesNotMatch(ui.layout(prior,'#tab-players'),/id="tab-players"/);
   assert.doesNotMatch(ui.layout({players:panels.players},'#tab-players'),/role="tablist"/);
 });
 
-test('球員分頁的整季數據與說明採用白話標籤，未滿 10 場仍顯示累積中', async () => {
-  const [archive,catalog,names] = await loadPreviewData();
+test('球員分頁的整季數據與說明採用白話標籤，未滿 10 場仍顯示累積中', () => {
   const technicalLabels = /百分位|四分位|中位[數值]|分位[數點值]|\b(?:p[\s_-]*(?:25|50|75)|percentiles?|quartiles?|medians?)\b/i;
-  const panels = ui.content(lineupGame,archive,catalog.nba,names,['湖人','雷霆'],{disclosure:() => 'open'});
+  const panels = ui.content(lineupGame,archive,catalog,names,['湖人','雷霆'],{disclosure:() => 'open'});
   const html = ui.layout(panels,'#tab-players');
   assert.doesNotMatch(html,technicalLabels);
   assert.match(panels.players,/本季各項數據的中間水準　得分 [\d.]+・助攻 [\d.]+・籃板 [\d.]+・三分命中 [\d.]+/);
   assert.match(panels.players,/本季得分分布　較低的四分之一場次上限 [\d.]+・中間水準 [\d.]+・較高的四分之一場次下限 [\d.]+/);
   assert.match(panels.players,/本季出賽滿 10 次後，才顯示各項數據的中間水準與得分分布/);
-  const tiny = {...archive,games:Object.fromEntries(Object.entries(archive.games).filter(([,row]) => row.teams.includes('LAL')).slice(0,1))};
-  const small = ui.content(lineupGame,tiny,catalog.nba,names,['湖人','雷霆']);
+  const tiny = {...archive,games:{1:archive.games[1]}};
+  const small = ui.content(lineupGame,tiny,catalog,names,['湖人','雷霆']);
   assert.doesNotMatch(ui.layout(small,'#tab-players'),technicalLabels);
   assert.match(small.players,/最近 1 次出賽/);
   assert.match(small.players,/本季中間水準與得分分布　累積中（1 場）/);

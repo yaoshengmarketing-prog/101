@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import snapshot from '../data/hockey.json' with {type:'json'};
+import sample from './fixtures/hockey-preview.sample.json' with {type:'json'};
 
 const context = createContext({});
 for (const file of ['hockey.js','nba-tabs.js']) {
@@ -11,7 +12,6 @@ for (const file of ['hockey.js','nba-tabs.js']) {
 const hockey = context.Phase1Hockey;
 const tabs = context.Phase1NbaTabs;
 const describe = (game,standings) => hockey.panels(game,[game.away.name,game.home.name],standings);
-const gameAt = id => snapshot.games.find(game => game.id === 'nhl-'+id);
 
 test('低樣本顯示累積中，沒有數據就整塊隱藏', () => {
   assert.equal(hockey.record([2,1,1]),'累積中');
@@ -59,16 +59,16 @@ test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直�
   const legacy = {...missing,hockey:{taiwan:{code:'4414',availability:'recorded',markets:{total:{line:6.5}}}}};
   assert.match(hockey.marketDetail(legacy,true),/<b>運彩盤<\/b> –/);
   assert.equal(hockey.codeHtml(legacy),'');
-  if (snapshot.date !== '2026-12-06') return;
-  const upcoming = tabs.layout(describe(gameAt(2026020476)),'#tab-markets',hockey.tabs);
+  const [completed,scheduled] = sample.games;
+  const upcoming = tabs.layout(describe(scheduled),'#tab-markets',hockey.tabs);
   assert.match(upcoming,/role="tablist"/);
   assert.match(upcoming,/id="selector-markets"[^>]+aria-selected="true"/);
   assert.doesNotMatch(upcoming,/selector-score/);
   assert.match(upcoming,/運彩盤.*正規 60 分鐘/);
-  if (gameAt(2026020476).hockey.international?.includingExtra) assert.match(upcoming,/國際盤.*含延長及射門決勝/);
+  assert.match(upcoming,/國際盤.*含延長及射門決勝/);
   assert.doesNotMatch(upcoming,/先前記錄/);
   assert.doesNotMatch(upcoming,/即將推出/);
-  const ended = describe(gameAt(2026020470));
+  const ended = describe(completed);
   assert.match(ended.score,/4–3<span class="hockey-finish">加時<\/span>/);
   assert.match(ended.score,/60 分鐘 3 : 3/);
   assert.match(ended.score,/83.3%/);

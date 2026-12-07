@@ -209,7 +209,7 @@ test('預設拒絕超過 30 分鐘的擷取，允許調整上限，重複與亂�
 test('站主首份瀏覽器實錄離線匯入 72 場，六場足球配對且保留第二天被擋的資訊', async t => {
   const options = await setup(t);
   await mkdir(join(options.dataDir, 'daily'));
-  await copyFile(new URL('../data/daily/2026-12-06.json', import.meta.url),
+  await copyFile(new URL('./fixtures/capture.schedule-20261206.json', import.meta.url),
     join(options.dataDir, 'daily/2026-12-06.json'));
   const result = await importer(t, options, Date.parse(browserReal.capturedAt) + 60_000)(browserReal);
   assert.equal(result.via, 'relative');
