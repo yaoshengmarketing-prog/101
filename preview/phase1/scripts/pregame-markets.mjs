@@ -89,6 +89,25 @@ const category = (market,line,nba) => {
   return market === 'spread' && isThree(line) ? 'draw' : 'split';
 };
 
+export function footballSpreadBaseline(rows,line) {
+  if (!Number.isFinite(line?.line) || line.status === 'suspended') return null;
+  const kind = category('spread',line,false);
+  return [1,0].map(side => tally(rows.flatMap(row => {
+    const result = settle(row.scores.full,side,'spread',line,false,line.line*(side ? -1 : 1),0);
+    return result === null ? [] : [result];
+  }),kind === 'split' ? 5 : 3));
+}
+
+export function nbaLeagueResults(rows,period,lines) {
+  const scores = rows.flatMap(row => row.scores[period] ? [row.scores[period]] : []);
+  return {
+    result:tally(scores.map(score => comparison(score[0]-score[1])),3),
+    spread:Object.fromEntries(Object.entries(lines).flatMap(([book,market]) =>
+      Number.isFinite(market?.line) && market.status !== 'suspended' ? [[book,{line:market.line,
+        ...tally(scores.map(score => settle(score,0,'spread',market,true,market.line)),3)}]] : [])),
+  };
+}
+
 export function marketReplay(rows,key,fixtureSide,market,book,active,nba) {
   const periodKeys = nba ? ['reg','final'] : ['full'];
   const wanted = active && active.status !== 'suspended' ? active : null;

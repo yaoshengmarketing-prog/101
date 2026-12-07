@@ -3,8 +3,8 @@ import {join} from 'node:path';
 import {day, easternDay, hasPendingTeam, leagues, shift} from './sports.mjs';
 import {footballSeason} from './football-pregame.mjs';
 import {localizedInjuries, playerNameKey} from './football-player-names.mjs';
-import {comparison, footballScores, footballStats, highestNbaQuarters, mean, nbaScores, nbaStats, periodStats, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
-import {books, currentMarkets, marketReplay, markets, snapshotFor} from './pregame-markets.mjs';
+import {comparison, footballScores, footballStats, highestNbaQuarters, leagueTotals, mean, nbaPeriods, nbaScores, nbaStats, periodStats, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
+import {books, currentMarkets, footballSpreadBaseline, marketReplay, markets, nbaLeagueResults, snapshotFor} from './pregame-markets.mjs';
 import '../assets/nba-tabs.js';
 
 const nbaHelpers = globalThis.Phase1NbaTabs;
@@ -259,17 +259,14 @@ function savedInjuries(data,cut,localize) {
 }
 
 const goalPair = (row,key) => row.score[teamSide(row,key)];
-function footballContext(input,league,game,contextGame,contextCaptured,gameRows,keys,cut) {
-  const rankRows = league.standings?.value ?? [];
+function footballContext(input,game,contextGame,contextCaptured,gameRows,keys,cut,rankRows) {
   return keys.map((key,i) => {
     const rows = gameRows[i], points = sum(rows.map(row => {
       const own = goalPair(row,key), other = sum(row.score)-own;
       return own > other ? 3 : own === other ? 1 : 0;
     }));
-    const scored = sum(rows.map(row => goalPair(row,key)));
-    const allowed = sum(rows.map(row => sum(row.score)-goalPair(row,key)));
-    const rank = rankRows.find(row => String(row.team?.id) === key && row.played === rows.length &&
-      row.points === points && row.goalsFor === scored && row.goalsAgainst === allowed);
+    const rank = rankRows.find(row => String(row.team?.id) === key && Number.isInteger(row.rank) &&
+      Number.isInteger(row.played) && Number.isFinite(row.points));
     const xg = input.xg[footballSeason(game.start)];
     const getMean = list => {
       const values = list.flatMap(row => {
@@ -290,10 +287,9 @@ function footballContext(input,league,game,contextGame,contextCaptured,gameRows,
       }
     }
     const first = rows.filter(row => row.firstGoal === key).map(row => listRow(row,key,input,false,rows));
-    const standings = rows.length ? {rank:rank?.rank ?? null,points,perGame:mean(rows.map(row => {
-      const own = goalPair(row,key), other = sum(row.score)-own;
-      return own > other ? 3 : own === other ? 1 : 0;
-    })),n:rows.length} : null;
+    const standings = rank ? {rank:rank.rank,points:rank.points,n:rank.played,teams:rankRows.length,
+      perGame:rank.played ? mean([rank.points/rank.played]) : null} :
+      rows.length ? {rank:null,points,perGame:mean([points/rows.length]),n:rows.length} : null;
     const team = i ? game.away : game.home;
     const injuries = contextCaptured ? savedInjuries(rawSide?.injuries,cut,rows =>
       localizedInjuries(rows,team,input.missingFootballNames)) : null;
@@ -302,7 +298,7 @@ function footballContext(input,league,game,contextGame,contextCaptured,gameRows,
   });
 }
 
-export function buildPregameFixture({game,league,contextGame,contextCaptured,fixtureDate,fixtureSource,updatedAt},input,results,asOf) {
+export function buildPregameFixture({game,league,contextGame,contextCaptured,fixtureDate,fixtureSource,updatedAt,rankRows = []},input,results,asOf) {
   const nba = league.id === 'nba';
   const keys = fixtureTeams(game,nba);
   const kickoff = timestamp(game.start), cut = Math.min(kickoff,asOf);
@@ -322,6 +318,7 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   const current = currentMarkets({game,marketGame:contextGame,fixture,archive,
     snapshots:available && nba ? input.nbaMarkets[season]?.games : null,
     cut,canUseMarketGame:available && !!contextGame});
+  const latest = market => Object.fromEntries(books.map(book => [book,current[market][book].at(-1)]));
   const teamTotals = !nba ? Object.fromEntries(books.map(book => [book,keys.map((key,i) => {
     const archived = archive?.[book]?.close?.markets;
     const captured = contextGame?.odds?.[book]?.markets;
@@ -377,7 +374,7 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
     } : null,nba:nbaDetails(teamRows[i],competition,input,{start:game.start,key:keys[i],lineup:validLineup,
       injuries:injuries ? rawInjuries.value ?? rawInjuries : []})};
   }) : (() => {
-    const contexts = footballContext(input,league,game,contextGame,contextCaptured,teamRows,keys,cut);
+    const contexts = footballContext(input,game,contextGame,contextCaptured,teamRows,keys,cut,rankRows);
     return summaries.map((summary,i) => ({...summary,...contexts[i],lineup:lineup?.value?.[1-i] &&
       (contextCaptured || timestamp(lineup.firstAt ?? lineup.provenance?.updatedAt) < cut) ? {
       status:'先發',formation:lineup.formations?.[1-i],players:lineup.value[1-i].map(name => chinese(name,'姓名尚未收錄')),
@@ -397,7 +394,13 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
     teamTotals:teamTotals && Object.fromEntries(books.map(book => [book,teamTotals[book].toReversed()])),
     restDifference:sides.every(side => side.rest) ? sides[0].rest.days-sides[1].rest.days : null,
     ...(halfTable ? {halfTable:halfTable.map(([id,n,points]) => [nameTag(input,id,'football'),n,points])} : {}),
-    ...(nba ? {} : {
+    ...(nba ? {leagueAverages:Object.fromEntries(nbaPeriods.map(period => {
+      const full = period === 'reg' || period === 'final';
+      return [period,{...leagueTotals(competition,period,full ? latest('total') : {}),
+        ...(full ? nbaLeagueResults(competition,period,latest('spread')) : {})}];
+    }))} : {
+      lineBaseline:{total:leagueTotals(competition,'full',latest('total')).over,
+        spread:Object.fromEntries(books.map(book => [book,footballSpreadBaseline(competition,latest('spread')[book])]))},
       savedMeetings:(contextGame?.pregame?.football?.meetings ?? []).filter(row => row.date < day(cut) && !meetings.some(meeting =>
         day(meeting.start) === row.date && row.homeGoals === meeting.scores.full[0] && row.awayGoals === meeting.scores.full[1]))
         .map(row => [row.date,gameName(row.home),gameName(row.away),row.homeGoals,row.awayGoals]),
@@ -431,6 +434,7 @@ async function loadInputs(dataDir,stamp) {
       if (!configurations.has(league.id)) continue;
       for (const game of league.games ?? []) if (usableFixture(game)) {
         observations.push({game,league,fixtureDate:snapshot.date,fixtureSource,seen:Number.isFinite(seen) ? seen : stamp,
+          standingsAt:snapshot.standingsUpdatedAt?.[league.id] ?? (snapshot === today && status?.standings?.[league.id]?.updatedAt || updatedAt),
           updatedAt:finiteDate(updatedAt) ? updatedAt : null});
       }
     }
@@ -490,11 +494,19 @@ export async function writePregameData(dataDir,now = new Date(),missingFootballN
   input.schedule = [...fixtures.values()];
   input.published = new Set(fixtures.keys());
   const results = finishedRows(input,stamp);
+  const tables = Map.groupBy(input.observations.filter(({league,standingsAt}) => league.sport === 'football' &&
+    league.standings?.value?.length && finiteDate(standingsAt)),({league}) => league.id);
+  for (const list of tables.values()) list.sort((a,b) => timestamp(b.standingsAt)-timestamp(a.standingsAt));
   const target = join(dataDir,pregameDirectory);
   await mkdir(target,{recursive:true});
   let changed = 0;
   for (const [id,item] of fixtures) {
-    const value = buildPregameFixture({...item,contextGame:item.capture?.game,contextCaptured:item.capture?.proven},input,results,stamp);
+    const {game,league} = item;
+    const cut = Math.min(stamp,timestamp(game.start));
+    const rankRows = (tables.get(league.id) ?? []).find(({standingsAt}) =>
+      timestamp(standingsAt) < cut && footballSeason(standingsAt) === footballSeason(game.start))?.league.standings.value;
+    const value = buildPregameFixture({...item,rankRows,contextGame:item.capture?.game,
+      contextCaptured:item.capture?.proven},input,results,stamp);
     if (await writeFixture(target,id,value)) changed++;
   }
   for (const [label,missing] of [['足球傷停球員',missingFootballNames],['NBA 傷兵',input.missingNbaNames]]) {

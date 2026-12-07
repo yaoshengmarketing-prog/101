@@ -40,6 +40,15 @@ export function nbaScores(row) {
     [key,periods.map(side => sum(side.slice(start,end)))]))};
 }
 
+export function leagueTotals(rows,period,lines) {
+  const scores = rows.flatMap(row => row.scores[period] ? [sum(row.scores[period])] : []);
+  const over = Object.fromEntries(Object.entries(lines).flatMap(([book,market]) =>
+    Number.isFinite(market?.line) && market.status !== 'suspended' ? [[book,{line:market.line,
+      ...distribution(scores,3,total => comparison(total-market.line))}]] : []));
+  return {n:scores.length,total:mean(scores),team:mean(scores.map(total => total/2)),
+    parity:distribution(scores,2,total => total%2),over};
+}
+
 export function periodStats(rows,side,period,nba) {
   const samples = rows.flatMap(row => {
     const source = row.scores[period];

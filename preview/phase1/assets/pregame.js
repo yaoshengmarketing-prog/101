@@ -9,7 +9,7 @@
   const high = ['高於','等於','低於'];
   const books = [['taiwan','運彩盤'],['international','國際盤']];
   const markets = [['moneyline','不讓分'],['spread','讓分'],['total','大小']];
-  const timeNames = {full:'全場',reg:'第四節末',final:'含延長終場',half1:'上半場',half2:'下半場',
+  const timeNames = {full:'全場',reg:'只算四節',final:'含延長終場',half1:'上半場',half2:'下半場',
     q1:'首節',q2:'第二節',q3:'第三節',q4:'第四節'};
   const leagueNames = {'nba':'美國職籃','eng.1':'英超','esp.1':'西甲','ita.1':'義甲','ger.1':'德甲','fra.1':'法甲',
     'jpn.1':'日職Ｊ１','aus.1':'澳超','uefa.champions':'歐冠','uefa.europa':'歐霸'};
@@ -41,11 +41,12 @@
   const teamLabel = (label,side) => '<span class="pa-team" data-pa-side="'+side+'">'+label+
     '<span class="pa-side-badge">'+sideLabels[side]+'</span></span>';
   const counter = n => '<span class="pa-count">'+(n ?? 0)+' 場</span>';
-  const accumulating = n => '<span class="pa-muted">累積中</span> '+counter(n);
+  const accumulating = n => '<span class="pa-muted">累積中'+(Number.isFinite(n) ? '（'+n+' 場）' : '')+'</span>';
+  const percent = (hits,n) => Math.round(100*hits/n)+'%（'+hits+'／'+n+' 場）';
   const count = (data,index,minimum = 5) => !data ? empty : data.n < minimum ? accumulating(data.n) :
-    '<b>'+data.counts[index]+'／'+data.n+' 場</b>';
-  const value = (number,n,minimum = 5) => !Number.isFinite(number) && n == null ? empty :
-    n < minimum ? accumulating(n) : number == null ? empty : '<b>'+escape(number)+'</b> '+counter(n);
+    '<b>'+percent(data.counts[index],data.n)+'</b>';
+  const value = (number,n,minimum = 5) => n == null ? empty : n < minimum ? accumulating(n) :
+    number == null ? empty : '<b>'+escape(number)+'</b><span class="pa-count">（'+n+' 場）</span>';
   const counts = (values,n) => values?.length ? values.map(number => value(number,n)).join('｜') : empty;
   const note = text => '<p class="pa-note">'+text+'</p>';
   const caption = text => text ? '<span class="pa-caption">'+escape(text)+'</span>' : '';
@@ -64,20 +65,18 @@
       '<'+(i === rowHeader ? 'th scope="row"' : 'td')+sideAttr(i)+' data-pa-label="'+escape(headers[i].replace(/<[^>]+>/g,''))+'">'+
       (cell ?? '—')+(i === rowHeader ? '</th>' : '</td>')).join('')+'</tr>').join('')+'</tbody></table>';
   }
-  const comparison = (names,rows) => table([teamLabel(names[0],'away'),'指標',teamLabel(names[1],'home')],
+  const comparison = (names,rows) => table([teamLabel(names[0],'away'),'項目',teamLabel(names[1],'home')],
     rows.map(([label,away,home]) => [away,label,home]),'pa-compare',['away',null,'home']);
   const distributions = (names,labels,datasets,minimum = 5) =>
     comparison(names,labels.map((label,i) => [label,...datasets.map(data => count(data,i,minimum))]));
-  const ratioNote = note('本季已賽場次比例以「符合場數／有效場數」表示。');
   const historyUrl = row => '?game='+encodeURIComponent(row.id);
-  const fullKey = nba => nba ? 'final' : 'full';
   const resultCaptions = {
     moneyline:'看比分哪隊較高或是否同分，對應不讓分。',
     spread:'看兩隊比分差，對應讓分。',
     total:'看兩隊合計得分落在哪個範圍，對應大小。',
   };
 
-  function records(rows,nba,{keys = nba ? ['reg','final','half1'] : ['full','half1'],meeting = false,link = true} = {}) {
+  function records(rows,nba,{keys = nba ? ['final','half1'] : ['full','half1'],meeting = false,link = true} = {}) {
     const dateCell = row => link && row.link ? '<a href="'+historyUrl(row)+'">'+date(row.start,false)+'</a>' : date(row.start,false);
     const headers = ['日期','賽事',meeting ? '隊伍場地' : '場地',...(meeting ? [] : ['對手']),
       ...keys.map(key => timeNames[key]),...(meeting ? [] : ['休息'])];
@@ -101,23 +100,31 @@
   }
 
   function transitions(names,sideStats) {
-    return twoTeams(names,i => table(['半場／全場',...segmentResults],segmentResults.map((label,j) =>
+    return note('橫列＝上半場、直欄＝全場。')+twoTeams(names,i => table(['上半場／全場',...segmentResults],segmentResults.map((label,j) =>
       [label,...segmentResults.map((_,k) => count(sideStats[i],j*3+k))])));
   }
 
   function fixed(names,rows,baseline) {
     const lines = rows.find(Array.isArray);
     if (!lines?.length) return note(empty);
-    return comparison(names,lines.map(([line],j) => ['高於 '+line+' 球',
-      ...rows.map((group,i) => count(group?.[j]?.[1],0)+(baseline ? '<small>聯賽同側 '+count(baseline[i]?.[j]?.[1],0)+'</small>' : ''))]));
+    return comparison(names,lines.map(([line],j) => [goalThreshold(line),
+      ...rows.map((group,i) => count(group?.[j]?.[1],0)+(baseline ? '<small>聯賽同場地平均 '+count(baseline[i]?.[j]?.[1],0)+'</small>' : ''))]));
   }
 
   function periodGroups(data,period,scope = 'season') {
     return [0,1].map(i => data?.sides[i]?.scopes[scope]?.periods[period]);
   }
 
-  const lineLabel = (line,market,nba) => market === 'moneyline' ? (nba ? '兩項' : '主／和／客') :
-    Number.isFinite(line?.line) ? (market === 'spread' ? '主隊 '+sign(line.line) : line.line)+(nba ? ' 分' : ' 球') : '—';
+  const lineLabel = (row,market,nba) => {
+    if (market === 'moneyline') return '';
+    if (!Number.isFinite(row?.line)) return '';
+    const unit = nba ? ' 分' : ' 球';
+    if (market === 'total') return row.line+unit;
+    const handicap = row.line === 0 ? '平手'+(nba ? '盤' : '線') :
+      '主隊'+(row.line < 0 ? '讓 ' : '受讓 ')+Math.abs(row.line)+unit;
+    return nba ? handicap : handicap+(Number.isFinite(row.prices?.draw) ? '（三項）' : '（兩項）');
+  };
+  const goalThreshold = line => (Math.floor(line)+1)+' 球以上（超過 '+line+' 球）';
   const formLabel = kind => ({draw:'三項',split:'兩項',three:'比分對照'}[kind] ?? '—');
   function classifyLabels(market,kind) {
     if (kind === 'split') return split;
@@ -127,67 +134,80 @@
     return ['調整後本隊較多','調整後相同','調整後對手較多'];
   }
 
-  function board(rows,market,nba,book) {
-    const prices = market === 'total' ? [['over','大項賠率'],['under','小項賠率']] :
-      [['home','主隊賠率'],...(nba ? [] : [['draw','和局賠率']]),['away','客隊賠率']];
-    const cells = (row,label,at = row.last) => [label,lineLabel(row,market,nba),
-      ...prices.map(([key]) => row.prices?.[key] != null ? row.prices[key].toFixed(2) : '—'),
-      row.status === 'suspended' ? '暫停' : '已收錄',stamp(at) || '—'];
-    if (!rows?.length) return note(empty);
-    const headers = ['盤面紀錄','線位',...prices.map(([,label]) => label),'狀態','觀測時間'];
-    const first = rows[0], last = rows.at(-1);
-    const summary = [cells(first,first.phase === 'open' ? '開盤存檔' : first.phase ? '最近存檔' : '首次觀測',first.first)];
-    if (last !== first || first.first && last.last !== first.first) {
-      summary.push(cells(last,last.phase ? '最近存檔' : '最近觀測'));
-    }
-    return table(headers,summary,'pa-records')+(rows.length > 1 && !first.phase ? detail('盤面觀測明細',
-      '看這個玩法的線位、賠率和記錄時間。',
-      table(headers,rows.map(row => cells(row,stamp(row.first) || '觀測')), 'pa-records'),book+'-'+market+'-observed') : '');
+  const marketRows = (data,market,book) => data?.current?.[market]?.[book] ?? [];
+  const activeMarket = (data,market) => books.find(([book]) => {
+    const row = marketRows(data,market,book).at(-1);
+    return Number.isFinite(row?.line) && row.status !== 'suspended';
+  });
+  const missingLine = '本場線尚未收錄';
+  function lineText(row,market,nba) {
+    if (!row) return missingLine;
+    const prices = market === 'total' ? [['over','大'],['under','小']] : [['away','客'],['draw','和'],['home','主']];
+    const values = prices.flatMap(([key,label]) => Number.isFinite(row.prices?.[key]) ?
+      [label+' '+row.prices[key].toFixed(2)] : []);
+    return [lineLabel(row,market,nba),values.join('／'),row.status === 'suspended' && '暫停'].filter(Boolean).join('・') || missingLine;
   }
 
-  function marketBook(data,names,market,book,title,nba) {
-    const current = data?.current[market][book];
+  function compactLine(rows,market,nba,brief) {
+    const first = rows[0], last = rows.at(-1);
+    const latest = lineText(last,market,nba);
+    if (brief || !last) return latest;
+    const earlier = lineText(first,market,nba);
+    const compared = first !== last || first.phase !== 'open' && first.first && first.first !== first.last;
+    const display = compared ? earlier === latest ? latest+'（無變動）' : '較早 '+earlier+' → 最新 '+latest :
+      (last.phase === 'open' ? '較早 ' : '')+latest;
+    const at = stamp(last.last || last.first);
+    return display+(at ? ' '+at : '');
+  }
+
+  function board(rows,market,nba) {
+    const rowText = (row,label) => [label,[lineText(row,market,nba),stamp(row.first),
+      row.last !== row.first && stamp(row.last)].filter(Boolean).join('・')];
+    return table(['賽前盤口','線與賠率'],rows.map((row,i) => rowText(row,
+      rows.length === 1 ? (row.phase === 'open' ? '較早' : '最新') : i === 0 ? '較早' : i === rows.length-1 ? '最新' : '第 '+(i+1)+' 筆')),'pa-records');
+  }
+
+  function marketBook(data,names,market,book,title,period) {
+    const nba = period !== 'full';
+    const current = marketRows(data,market,book);
     const sides = data?.sides.map(side => side.markets[market][book]);
-    const scopes = nba ? nbaAll : ['full'];
+    const periodIndex = period === 'final' ? 1 : 0;
     const play = market === 'spread' && !nba ? '讓球' : markets.find(([key]) => key === market)[1];
     const measure = market === 'total' ? (nba ? '兩隊總分' : '兩隊總進球') : '歷史比分';
-    const distributionRows = scopes.map((period,i) => {
-      const sample = sides?.map(side => side.result[i]) ?? [null,null];
+    const distributionRows = (() => {
+      const sample = sides?.map(side => side.result[periodIndex]) ?? [null,null];
       const kinds = sample[0]?.kind;
       const original = ['three','draw','split'].flatMap(kind =>
         sample.some(row => row?.original.some(([format]) => format === kind)) ?
-          [heading('各場原線・'+formLabel(kind),'看各場用當時的盤面算出的結果，對應'+play+'。',distributions(names,classifyLabels(market,kind),
+          [heading('各場當時的線・'+formLabel(kind),'依每場的盤口與比分計算'+play+'結果。',distributions(names,classifyLabels(market,kind),
             sample.map(row => row?.original.find(([format]) => format === kind)?.[1] ?? {n:0,counts:[]}),10))] : []);
-      return heading(timeNames[period]+'・各場資料','看這個時段有多少場可以用原盤計算，對應'+play+'。',comparison(names,[
-        ['原線有效場數',...sample.map(row => row ? counter(row.valid) : empty)],
-        ['原線缺線場數',...sample.map(row => row ? counter(row.missing) : empty)],
+      return heading(timeNames[period]+'・各場資料','這些場數反映當時的線與比分收錄情況。',comparison(names,[
+        ['有線有比分',...sample.map(row => row ? counter(row.valid) : empty)],
+        ['未收錄當時的線',...sample.map(row => row ? counter(row.missing) : empty)],
         ...sample.some(row => row?.noScore) ? [['有線但缺比分',...sample.map(row => counter(row?.noScore))]] : [],
-      ])+detail('本場門檻回看與各場原線','用本場盤面回看比分，再看有原盤的各場結果，對應'+play+'。',
-        (current?.length && current.at(-1).status !== 'suspended' ?
-          heading('按本場門檻回看','看用本場盤面重算'+measure+'後的場次分布，對應'+play+'。',distributions(names,classifyLabels(market,kinds),sample.map(row => row?.replay)))+
-          (market === 'total' && !nba ? heading('單純比分高／同／低','直接比歷史總進球和本場球線，對應全場大小。',distributions(names,high,sample.map(row => row?.high))) : '')+
-          heading('各場同線樣本','只看原線與本場相同的已賽結果，對應'+play+'。',distributions(names,classifyLabels(market,kinds),sample.map(row => row?.sameLine),10)) :
-          note('本場可用線位'+empty))+original.join(''),book+'-'+market+'-'+period));
-    });
-    const rows = onlySame => sides ? twoTeams(names,i => table(['日期','對手','場地','比分','原線','盤型','原線結果','本場線回看','同線'],
+      ])+detail('用本場線看過去比分','依最新盤口與'+measure+'計算'+play+'結果。',
+        (current.length && current.at(-1).status !== 'suspended' ?
+          distributions(names,classifyLabels(market,kinds),sample.map(row => row?.replay))+
+          (market === 'total' && !nba ? heading('總進球高／同／低','直接比較歷史總進球和本場球線。',distributions(names,high,sample.map(row => row?.high))) : '')+
+          heading('與本場同線的場次','這些比賽當時的線和本場相同。',distributions(names,classifyLabels(market,kinds),sample.map(row => row?.sameLine),10)) :
+        note(missingLine)),book+'-'+market+'-past')+original.join(''));
+    })();
+    const rows = onlySame => sides ? twoTeams(names,i => table(['日期','對手','場地',timeNames[period]+'比分','當時的線','盤型','當時結果','按本場線','與本場同線'],
       sides[i].details.filter(row => !onlySame || row[5]).map(([index,line,kind,own,replay,same]) => {
         const game = data.sides[i].games[index];
-        const labels = classifyLabels(market,kind);
-        const values = scopes.map(period => pair(game.scores[period],game.side));
-        const replayText = replay.map((result,j) => result === null ? '—' :
-          classifyLabels(market,sides[i].result[j].kind)[result]);
-        return [date(game.start,false),teamName(game.opponent),game.side ? '客場' : '主場',values.join('｜'),
-          Number.isFinite(line) ? sign(line) : kind ? '已收錄' : '—',formLabel(kind),
-          own.map(result => labels[result] ?? '—').join('｜'),replayText.join('｜'),same ? '是' : '—'];
+        return [date(game.start,false),teamName(game.opponent),game.neutral ? '中立場' : game.side ? '客場' : '主場',
+          pair(game.scores[period],game.side),Number.isFinite(line) ? (market === 'spread' ? sign(line) : line)+(nba ? ' 分' : ' 球') : kind ? '不讓分' : '—',
+          formLabel(kind),classifyLabels(market,kind)[own[periodIndex]] ?? '—',
+          classifyLabels(market,sides[i].result[periodIndex].kind)[replay[periodIndex]] ?? '—',same ? '是' : '—'];
       }),'pa-records')) : note(empty);
     const hasSame = sides?.some(side => side.details.some(row => row[5]));
-    return heading(title,'',board(current,market,nba,book)+distributionRows.join('')+
-      detail('逐場盤面與比分','逐場看比分、當時的盤面和用本場盤面回算的結果，對應'+play+'。',rows(false),book+'-'+market+'-games')+
-      (hasSame && market !== 'moneyline' ? detail('同線逐場篩選','逐場看原線與本場相同的比分，對應'+play+'。',rows(true),book+'-'+market+'-same') : ''));
+    return heading(title,'',board(current,market,nba)+distributionRows+
+      detail('逐場盤口與比分','比分以所列球隊在前，讓球或讓分以當場主隊為準。',rows(false),book+'-'+market+'-games')+
+      (hasSame && market !== 'moneyline' ? detail('與本場同線的逐場比分','列出當時的線與本場相同的比賽。',rows(true),book+'-'+market+'-same') : ''));
   }
 
-  const marketBlock = (data,names,market,nba) => grid(...books.map(([book,title]) =>
-    marketBook(data,names,market,book,title,nba)));
+  const marketBlock = (data,names,market,period) => grid(...books.map(([book,title]) =>
+    marketBook(data,names,market,book,title,period)));
 
   function footballTeamTotals(data,names) {
     const rows = books.flatMap(([key,title]) => table(['盤別','隊伍','本場球線','高於','等於','低於'],
@@ -197,7 +217,7 @@
   }
 
   function missingMarket(types) {
-    return detail('本場分段與歷史原線','看下列玩法的本場盤面和各場原線收錄情形。',table(['玩法','運彩盤','國際盤'],
+    return detail('各玩法的賽前盤口','看下列玩法的盤口收錄情形。',table(['玩法','運彩盤','國際盤'],
       types.map(title => [title,empty,empty])));
   }
 
@@ -211,23 +231,23 @@
     const teamBenchmark = (index,key) => baseline?.[index].map(row => row[key]);
     const parity = groups => distributions(names,['雙數','單數'],groups.map(row => row?.parity));
     return [
-      ['moneyline','全場不讓分','看全場哪隊進球較多或是否和局，對應全場不讓分。',marketBlock(data,names,'moneyline',false)+ratioNote+
+      ['moneyline','全場不讓分','比較全場進球，結果分客勝、和局與主勝。',marketBlock(data,names,'moneyline','full')+
         grid(heading('客隊客場／主隊主場','看客隊在客場、主隊在主場的賽果與進失球，對應全場不讓分。',distributions(names,ball,full.map(row => row?.result))+stats(names,full,'football')),
           heading('本季賽事基準','看聯賽本季已賽場次的三種賽果各占多少，對應全場不讓分。',table(['賽果','本季已賽場次比例'],['主勝','和局','客勝'].map((label,i) =>
             [label,count(baseline?.[0][1].result,i)])))+
           heading('本季積分','看兩隊的排名和積分，補充全場不讓分的賽事背景。',comparison(names,['排名','積分','場均積分'].map((label,i) =>
             [label,...[0,1].map(side => {
               const row = sides?.[side].standings;
-              return value(row?.[['rank','points','perGame'][i]],row?.n);
+              return i === 0 ? rankText(row) || empty : i === 1 ? (row ? row.points+' 分（'+row.n+' 場）' : empty) : value(row?.perGame,row?.n);
             })]))))+
         detail('本季同場地逐場比分','逐場看客隊在客場、主隊在主場的比分，對應全場不讓分。',twoTeams(names,i => records(sides?.[i].games.filter(row => row.side === 1-i) ?? [],false)),'football-venue')],
-      ['spread','全場讓球','看比分加減讓球後哪隊較高或同分，對應全場讓球。',marketBlock(data,names,'spread',false)+
-        heading('原始淨球差','看各隊過去的進球減失球落在哪個範圍，對應全場讓球。',distributions(names,['負兩球以上','負一球','和局','勝一球','勝兩球以上'],full.map(row => row?.margin)))],
-      ['total','全場大小','看歷史總進球有幾場超過本場球線，對應全場大小。',marketBlock(data,names,'total',false)+
+      ['spread','全場讓球','依本場讓球調整比分，三項盤含同分選項，兩項盤分主客。',marketBlock(data,names,'spread','full')+
+        heading('比分球差','看各隊過去的進球減失球落在哪個範圍，對應全場讓球。',distributions(names,['負兩球以上','負一球','和局','勝一球','勝兩球以上'],full.map(row => row?.margin)))],
+      ['total','全場大小','把兩隊全場進球加起來，與本場球線比較。',marketBlock(data,names,'total','full')+
         grid(heading('固定總進球門檻','看兩隊合計進球有幾場超過各個固定球線，對應全場大小。',fixed(names,full.map(row => row?.thresholds),teamBenchmark(0,'thresholds'))),
           heading('固定隊伍進球門檻','看各隊自己的進球有幾場超過各個固定球線，對應隊伍大小。',fixed(names,full.map(row => row?.teamThresholds),teamBenchmark(0,'teamThresholds'))))+
         footballTeamTotals(data,names)],
-      ['periods','上半場與半全場','看半場比分和全場賽果，對應上半場與半全場玩法。',grid(
+      ['periods','上半場與半全場','看半場各進幾球，以及半場領先、平手或落後如何接到全場結果。',grid(
         heading('上半場比分','看半場比分、領先場數和球差，對應上半場不讓分與讓球。',stats(names,half,'football')+
           distributions(names,segmentResults,half.map(row => row?.result))+
           distributions(names,['負兩球以上','負一球','平手','領先一球','領先兩球以上'],half.map(row => row?.margin))),
@@ -241,27 +261,28 @@
         detail('半場積分與逐場比分','看半場賽果換算的積分和每場比分，對應上半場不讓分與半全場。',table(['隊伍','已賽','半場積分'],data?.halfTable.map(([team,n,points]) =>
           [teamName(team),counter(n),value(points,n)]) ?? [],'pa-records')+
           twoTeams(names,i => records(sides?.[i].games ?? [],false,{keys:['full','half1','half2']})),'football-halves')],
-      ['parity','單雙與總進球','看合計球數是幾球、是單或雙，對應總進球數與單雙。',grid(
+      ['parity','單雙與總進球','看兩隊共進幾球，以及合計是單數還是雙數。',grid(
         heading('全場單雙','看全場總進球是單數或雙數的場次，對應全場單雙。',parity(full)),
         heading('上半場單雙','看上半場總進球是單數或雙數的場次，對應上半場單雙。',parity(half)))+
         totals('全場總進球分布','看全場每個總進球數出現幾次，對應全場總進球數。',full,['零球','一球','兩球','三球','四球','五球以上'])+
         missingMarket(['全場單雙','上半場單雙','全場總進球數'])],
-      ['scores','比分／兩隊都進球／零封','看賽果與得失球，對應正確比分、兩隊都進球與零封。',grid(
-        heading('正確比分（主：客）','看常見比分各出現幾場，對應正確比分。',distributions(names,correct.slice(0,6),scope?.map(row => row.correct) ?? [])+
+      ['scores','比分／兩隊都進球／讓對手沒進球','看兩隊各進幾球，比分以當場主隊在前。',grid(
+        heading('正確比分','比分以當場主隊在前。',distributions(names,correct.slice(0,6),scope?.map(row => row.correct) ?? [])+
           detail('其餘比分場數','看其餘終場比分各出現幾場，對應正確比分。',comparison(names,correct.slice(6).map((label,i) =>
             [label,...[0,1].map(side => count(scope?.[side].correct,i+6))])),'football-correct')),
-        heading('兩隊得分情況','看兩隊都有進球、本隊沒失球或沒進球的場次，對應兩隊都進球與零封。',comparison(names,['兩隊都進球','本隊零封','本隊未進球'].map((label,i) =>
+        heading('兩隊進球情況','看兩隊各自有沒有進球。',comparison(names,['兩隊都進球','讓對手沒進球','本隊沒進球'].map((label,i) =>
         [label,...full.map(row => count(row?.[['both','clean','noScore'][i]],1))]))))+
         detail('各隊主客場兩隊都進球','分主場和客場看雙方都有進球的場次，對應兩隊都進球。',comparison(names,['各自主場','各自客場'].map((label,j) =>
           [label,...[0,1].map(i => count(sides?.[i].bothByVenue[j],1))])),'football-both-venue')+
-        missingMarket(['正確比分','兩隊都進球','零封'])],
-      ['corners','角球','看兩隊歷史角球的合計數與差距，對應角球大小與讓分。',options.corners || note(empty)],
+        missingMarket(['正確比分','兩隊都進球','讓對手沒進球'])],
+      ['corners','角球','看各隊拿到與被拿到的角球數，以及兩邊合計和角球差。',options.corners || note(empty)],
       ['tab-recent','交鋒與近況','看過去對戰、近期比分和出賽狀態，補充全場玩法的背景。',commonHistory(data,names,false)+footballBackground(data,names,options)],
     ];
   }
 
-  function commonHistory(data,names,nba) {
-    const keys = nba ? ['reg','final','half1','q1','q2','q3','q4'] : ['full','half1'];
+  function commonHistory(data,names,nba,fullPeriod) {
+    const keys = nba ? [fullPeriod,'half1','q1','q2','q3','q4'] : ['full','half1'];
+    const recentKeys = nba ? [fullPeriod,'half1'] : keys;
     const meetings = data?.meetings ?? [];
     const sameLeague = meetings.filter(row => row.league === data?.league);
     const archived = data?.savedMeetings ?? [];
@@ -273,8 +294,8 @@
         (archived.length ? heading('較早已收錄紀錄','看較早收錄的兩隊交鋒終場比分'+compare,table(['日期','主隊','客隊','全場比分'],archived.map(row =>
           [escape(row[0]),teamName(row[1]),teamName(row[2]),pair(row.slice(3))]),'pa-records')) : ''),'meetings-all')),
     heading('各隊近況','看兩隊近期各自的對手與比分'+compare,
-      detail('近 5 場','逐場看各隊最近五場的對手與比分'+compare,twoTeams(names,i => records(data?.sides[i].recent.slice(0,5) ?? [],nba)),'recent-5')+
-      detail('近 10 場','逐場看各隊最近十場的對手與比分'+compare,twoTeams(names,i => records(data?.sides[i].recent ?? [],nba)),'recent-10')))+
+      detail('近 5 場','逐場看各隊最近五場的對手與比分'+compare,twoTeams(names,i => records(data?.sides[i].recent.slice(0,5) ?? [],nba,{keys:recentKeys})),'recent-5')+
+      detail('近 10 場','逐場看各隊最近十場的對手與比分'+compare,twoTeams(names,i => records(data?.sides[i].recent ?? [],nba,{keys:recentKeys})),'recent-10')))+
       detail('已收錄後續賽程','看接下來的出賽時間、場地與對手，補充全場玩法的背景。',twoTeams(names,i => table(['開賽','賽事','場地','對手'],(data?.sides[i].next ?? []).map(row =>
         ['<a href="'+historyUrl(row)+'">'+date(row.start)+'</a>',leagueNames[row.league],row.side ? '客場' : '主場',teamName(row.opponent)]),
       'pa-records')),'next');
@@ -330,8 +351,7 @@
       detail('傷兵名單','看球員缺陣、待定或回歸時間，補充球員玩法的背景。',twoTeams(names,i => injuryList(data?.sides[i].injuries)),'nba-injuries');
   }
 
-  function fullScope(data,names,market,scope) {
-    return grid(...nbaAll.map(period => {
+  function fullScope(data,names,market,scope,period) {
       const rows = periodGroups(data,period,scope);
       if (market === 'moneyline') return heading(timeNames[period],resultCaptions.moneyline,
         distributions(names,['勝','同分','負'],rows.map(row => row?.result))+stats(names,rows));
@@ -343,14 +363,14 @@
       return heading(timeNames[period],resultCaptions.total,comparison(names,[['總分中位數',...rows.map(row => value(row?.median,row?.n,8))],
         ['場均總分',...rows.map(row => value(row?.total,row?.n,8))]])+
         distributions(names,['199 分以下','200–214 分','215–229 分','230–244 分','245 分以上'],rows.map(row => row?.totals),8));
-    }));
   }
 
-  function basketballPeriods(data,names) {
-    const transitionCaption = '看上半場與全場比分領先、平手或落後的搭配，對應半全場。';
+  function basketballPeriods(data,names,fullPeriod) {
     const render = period => {
       const rows = periodGroups(data,period);
-      return heading(timeNames[period],'看這個時段的得失分和領先場數，對應分段不讓分、讓分與大小。',stats(names,rows)+distributions(names,segmentResults,rows.map(row => row?.result))+
+      return heading(timeNames[period],'看這個時段的得失分和領先場數。',
+        (nbaPeriods.indexOf(period) >= 2 ? insight(names,nbaAverage(data,period,'total')) : '')+
+        stats(names,rows)+distributions(names,segmentResults,rows.map(row => row?.result))+
         detail('分差與總分分布','看這個時段的分差和合計得分各落在哪個範圍，對應分段讓分與大小。',distributions(names,['負十一分以上','負六至十分','負一至五分','平手',
           '領先一至五分','領先六至十分','領先十一分以上'],rows.map(row => row?.margin))+
           distributions(names,period.startsWith('half') ?
@@ -361,15 +381,16 @@
     const details = data?.sides.map(side => side.nba);
     return grid(render('half1'),render('q1'))+
       detail('下半場與第二至第四節','看較後時段的比分和得分分布，對應這些時段的不讓分、讓分與大小。',grid(...nbaPeriods.slice(2).map(render)),'nba-periods-more')+
-      detail('半場到第四節末／含延長終場',transitionCaption,grid(...nbaAll.map((period,i) =>
-        heading(timeNames[period],i === 0 ?
-          '看上半場到第四節結束時的領先、平手或落後，對應半全場。' :
-          '看上半場到含延長賽終場的領先、平手或落後，對應半全場。',transitions(names,details?.map((_,j) =>
-          data.sides[j].scopes.season.transition[i]) ?? [])))),'nba-halftime-transitions')+
+      detail('半場到全場','看上半場與全場比分領先、平手或落後的搭配。',heading(timeNames[fullPeriod],'',
+        transitions(names,data?.sides.map(side => side.scopes.season.transition[nbaAll.indexOf(fullPeriod)]) ?? [])),
+      'nba-halftime-transitions')+
       detail('首節占比與最大領先','看首節得分占全場多少，以及比賽中一度領先幾分，可對照首節大小與最大領先。',comparison(names,[
-        ['首節佔含延長終場總分的場均比例',...[0,1].map(i => {
-          const row = details?.[i].firstQuarter;
-          return row?.count >= 5 ? escape(row.values[0])+'・'+counter(row.count) : accumulating(row?.count);
+        ['首節佔'+timeNames[fullPeriod]+'總分的場均比例',...sidesInOrder.map((_,i) => {
+          const shares = (data?.sides[i].games ?? []).flatMap(({scores}) => {
+            const full = scores[fullPeriod]?.reduce((a,b) => a+b,0);
+            return full > 0 && scores.q1 ? [100*(scores.q1[0]+scores.q1[1])/full] : [];
+          });
+          return shares.length >= 5 ? value((shares.reduce((a,b) => a+b,0)/shares.length).toFixed(1)+'%',shares.length) : accumulating(shares.length);
         })],
         ['首節場均淨分',...([0,1].map(i => value(Number(details?.[i].firstQuarter.values[1]),details?.[i].firstQuarter.count)))],
       ])+['本季','近十場'].map((title,j) => heading(title,'看'+title+'有幾場一度領先到各個分數，對應最大領先。',comparison(names,[
@@ -385,8 +406,8 @@
         'nba-period-games');
   }
 
-  function teamScoreParity(data,names,parity) {
-    return [...nbaAll,...nbaPeriods].map((period,i) => {
+  function teamScoreParity(data,names,parity,fullPeriod) {
+    return [fullPeriod,...nbaPeriods].map((period,i) => {
       const rows = periodGroups(data,period);
       const bounds = nbaAll.includes(period) ? ['99 分以下','100–109 分','110–119 分','120–129 分','130 分以上'] :
         period.startsWith('half') ? ['44 分以下','45–49 分','50–54 分','55–59 分','60 分以上'] :
@@ -395,25 +416,24 @@
         rows.map(row => row && {n:row.n,counts:[...row.parity.counts,...row.teamParity.counts]})) :
         comparison(names,[
           ['本隊場均得分',...rows.map(row => value(row?.for,row?.n))],
-          ['本場對手同期場均失分',...rows.toReversed().map(row => value(row?.against,row?.n))],
         ])+distributions(names,bounds,rows.map(row => row?.teamScores));
-      const description = parity ? '看這個時段的兩隊總分和各隊得分是單數或雙數，對應單雙。' :
-        '看這個時段各隊的得分與對手的失分，對應隊伍大小。';
-      return i < 2 ? heading(timeNames[period],description,body) :
-        detail(timeNames[period],description,body,(parity ? 'parity-' : 'team-score-')+period);
+      const opponents = parity ? '' : note(rows.map((row,j) => '對手 '+names[j]+' 場均失分 '+value(row?.against,row?.n)).join('・'));
+      const description = parity ? '看這個時段的兩隊總分和各隊得分是單數或雙數。' :
+        '看這個時段各隊的得分與對手的失分。';
+      return i === 0 ? heading(timeNames[period],description,body+opponents) :
+        detail(timeNames[period],description,insight(names,parity ? nbaParity(data,period) : nbaAverage(data,period,'team'))+
+          body+opponents,(parity ? 'parity-' : 'team-score-')+period);
     }).join('');
   }
 
-  function marginBands(data,names) {
+  function marginBands(data,names,period) {
     const ranges = ['1–5 分','6–10 分','11–15 分','16–20 分','21–25 分','26 分以上'];
-    return grid(...nbaAll.map(period => {
-      const rows = periodGroups(data,period);
-      return heading(timeNames[period],'看這個時間點比分較高的一隊多了幾分，對應勝分差。',comparison(names,[
+    const rows = periodGroups(data,period);
+    return heading(timeNames[period],'看這個時間點比分較高的一隊多了幾分。',comparison(names,[
         ...ranges.map((label,i) => ['本隊勝 '+label,...rows.map(row => count(row?.winning,i))]),
         ['同分',...rows.map(row => count(row?.winning,6))],
         ...ranges.map((label,i) => ['對手勝 '+label,...rows.map(row => count(row?.winning,i+7))]),
       ]));
-    }));
   }
 
   function basketballOpening(data,names) {
@@ -455,21 +475,22 @@
           [date(at,false),teamName(opponent)]))) : '')+
         (player.medians ? table(['本季中位數','得分','助攻','籃板','三分命中'],[['數值',...player.medians]],'pa-records')+
           table(['本季得分分位','下四分位','中位數','上四分位'],[['分數',...player.quartiles]],'pa-records')+
-          table(['參考門檻','高於','等於','低於'],player.thresholds,'pa-records') :
+          table(['參考門檻','高於','等於','低於'],player.thresholds.map(([line,...counts]) =>
+            [line,...counts.map((_,i) => count({n:player.count,counts},i))]),'pa-records') :
           note('本季得分分布・'+accumulating(player.count))),player.name)).join('') || note(empty));
   }
 
-  function basketballSections(data,names,options) {
+  function basketballSections(data,names,options,period) {
     const fullCaptions = {
-      moneyline:'看全場哪隊得分較高，對應全場不讓分。',
-      spread:'看比分加減讓分後哪隊較高或同分，對應全場讓分。',
-      total:'看歷史總分有幾場超過本場分數線，對應全場大小。',
+      moneyline:'直接比較兩隊全場得分。',
+      spread:'按本場讓分加減全場比分，再比較兩隊。',
+      total:'把兩隊全場得分加起來，與本場分數線比較。',
     };
     const full = markets.map(([market,title]) => [market,'全場'+title,fullCaptions[market],
-      marketBlock(data,names,market,true)+note('延長賽口徑待確認。')+
-      heading('本季總計','看本季已賽的全場比分統計，對應全場'+title+'。',fullScope(data,names,market,'season'))+
-      detail('同主客場','看客隊在客場、主隊在主場的全場比分統計，對應全場'+title+'。',fullScope(data,names,market,'venue'),'nba-'+market+'-venue')+
-      detail('近 10 場','看兩隊最近十場的全場比分統計，對應全場'+title+'。',fullScope(data,names,market,'recent'),'nba-'+market+'-recent')+
+      marketBlock(data,names,market,period)+
+      heading('本季全部場地','',fullScope(data,names,market,'season',period))+
+      detail('客隊客場與主隊主場','看兩隊在各自對應場地的全場比分統計。',fullScope(data,names,market,'venue',period),'nba-'+market+'-venue')+
+      detail('近 10 場','看兩隊最近十場的全場比分統計。',fullScope(data,names,market,'recent',period),'nba-'+market+'-recent')+
       (market === 'total' ? detail('節奏與攻守技術統計','看兩隊的回合數和每百回合得失分，補充全場大小的背景。',comparison(names,[
         ...['每 48 分鐘估計回合','每百回合得分','每百回合失分'].map((label,k) => [label,...[0,1].map(i =>
           value(data?.sides[i].nba.efficiency.values[k]?.toFixed(1),data?.sides[i].nba.efficiency.count))]),
@@ -478,21 +499,252 @@
       ])+note('回合以投籃出手、失誤、部分罰球及進攻籃板估算。'),'nba-pace') : '')]);
     return [
       ['rest','休息與傷兵','看休息天數、密集賽程和缺陣名單，補充全場玩法背景。',basketballRest(data,names)],...full,
-      ['tab-periods','半場與各節','看分段比分，對應半場和各節的不讓分、讓分與大小。',basketballPeriods(data,names)],
-      ['team-score','隊伍得分','看各隊自己得了幾分和對手同期失了幾分，對應隊伍大小。',teamScoreParity(data,names,false)+missingMarket(['隊伍大小'])],
-      ['parity','單雙','看合計或單隊得分是單或雙，對應全場、隊伍與分段單雙。',teamScoreParity(data,names,true)+missingMarket(['全場單雙','隊伍單雙','分段單雙'])],
-      ['margin','勝分差','看比分較高的是哪隊、最後差幾分，對應勝分差。',marginBands(data,names)+missingMarket(['勝分差'])],
-      ['highest','最高分節','看正規四節哪一節的兩隊合計得分最高，對應最高分節。',distributions(names,['首節','第二節','第三節','第四節','最高並列'],
-        [0,1].map(i => data?.sides[i].scopes.season.highest),8)+note('只比正規四節的雙方合計分數。')+
+      ['tab-periods','半場與各節','看半場與各節的分數，每段只算正規時間。',basketballPeriods(data,names,period)],
+      ['team-score','隊伍得分','比較每隊的得分，以及本場對手過去的失分。',teamScoreParity(data,names,false,period)+missingMarket(['隊伍大小'])],
+      ['parity','單雙','看兩隊合計或單隊得分是單數還是雙數。',teamScoreParity(data,names,true,period)+missingMarket(['全場單雙','隊伍單雙','分段單雙'])],
+      ['margin','勝分差','看全場比分較高的一隊最後多了幾分。',marginBands(data,names,period)+missingMarket(['勝分差'])],
+      ['highest','最高分節','只比較第一至第四節的兩隊合計得分。',distributions(names,['首節','第二節','第三節','第四節','最高並列'],
+        [0,1].map(i => data?.sides[i].scopes.season.highest),8)+
         detail('最高分節逐場明細','逐場看哪一節合計得分最高，對應最高分節。',twoTeams(names,i => table(['日期','對手','最高節次'],
           (data?.sides[i].games ?? []).map(row => [date(row.start,false),teamName(row.opponent),
             row.highest?.map(index => timeNames['q'+(index+1)]).join('、') || empty]),'pa-records')),'highest-games')+
         missingMarket(['最高分節'])],
       ['tab-open','先得分','看過去哪隊拿到首分或先達指定分數，對應先得分。',basketballOpening(data,names)+missingMarket(['先得分'])],
-      ['tab-recent','交鋒與近況','看過去對戰和各隊近期比分，補充全場玩法的背景。',commonHistory(data,names,true)],
+      ['tab-recent','交鋒與近況','看過去對戰和各隊近期比分。',commonHistory(data,names,true,period)],
       ['tab-lineup','陣容','看本場先發、陣容異動和球員紀錄，補充球員玩法的背景。',lineups(data,names)+(options.changes ?? '')+
         '<div id="tab-players">'+detail('球員逐場與本季分布','看球員近期表現和本季數據分布，對應球員數據玩法。',playerRecords(data,names),'nba-players')+'</div>'],
     ];
+  }
+
+  const rate = (row,index,minimum = 5) => row && {
+    number:row.n ? 100*row.counts[index]/row.n : null, hits:row.counts[index],n:row.n,minimum,
+  };
+  const average = (number,n,unit,minimum = 5) => n == null ? null : {number,n,unit,minimum};
+  const hasStat = stat => stat && stat.n >= stat.minimum && Number.isFinite(stat.number);
+  const statText = (stat,fallback = empty) => !stat ? fallback : !hasStat(stat) ? accumulating(stat.n) :
+    stat.hits === undefined ? stat.number+(stat.unit ? ' '+stat.unit : '')+'（'+stat.n+' 場）' : percent(stat.hits,stat.n);
+
+  const footballMetric = (label,groups,baseline,read) => ({
+    label,stats:groups.map(read),benchmarks:(baseline ?? [null,null]).map(read),league:'聯賽同場地平均',
+  });
+  const nbaMetric = (label,stats,benchmark) => ({
+    label,stats,benchmarks:[benchmark,benchmark],league:'聯盟平均',nba:true,
+  });
+  const nbaVenueMetric = (label,stats,benchmark) => ({
+    label,stats,benchmarks:[rate(benchmark,2,1),rate(benchmark,0,1)],
+    benchmarkLabels:['聯盟客隊','聯盟主隊'],nba:true,
+  });
+  const nbaAverage = (data,period,key) => {
+    const groups = periodGroups(data,period);
+    const benchmark = data?.leagueAverages?.[period];
+    const team = key === 'team';
+    const label = timeNames[period]+(team ? '・單隊場均得分' : '・兩隊合計場均');
+    return nbaMetric(label,groups.map(row => average(row?.[team ? 'for' : 'total'],row?.n,'分')),
+      average(benchmark?.[key],benchmark?.n,'分'));
+  };
+  const nbaParity = (data,period) => nbaMetric(timeNames[period]+'・兩隊合計為雙數',
+    periodGroups(data,period).map(row => rate(row?.parity,0)),rate(data?.leagueAverages?.[period]?.parity,0));
+
+  const venueLabel = ['客場','主場'];
+  const leagueName = metric => metric.benchmarkLabels ? '聯盟主客隊' : metric.nba ? '聯盟平均' : '聯賽平均';
+  const missingAverage = metric => metric.nba ? '累積中' : empty;
+  function benchmarkRows(metric) {
+    if (metric.benchmarkLabels) return metric.benchmarks.flatMap((stat,i) =>
+      hasStat(stat) ? [[metric.benchmarkLabels[i],stat]] : []);
+    const [away,home] = metric.benchmarks;
+    if (away === home || away?.n === home?.n && away?.number === home?.number) return [[leagueName(metric),away]];
+    return metric.benchmarks.map((stat,i) => [metric.league+'・'+venueLabel[i],stat]);
+  }
+
+  function compared(stat,benchmark) {
+    if (!hasStat(stat) || !hasStat(benchmark)) return '';
+    const difference = stat.number-benchmark.number;
+    const near = stat.hits === undefined ? Math.abs(difference) < 0.005 : Math.abs(difference) <= 3+1e-9;
+    return near ? '接近平均' : difference > 0 ? '高於平均' : '低於平均';
+  }
+
+  function metricSentence(names,metric,brief = false) {
+    const allMissing = metric.stats.every(stat => !stat);
+    const teams = allMissing ? '兩隊資料'+(metric.nba ? '累積中' : empty) :
+      names.map((label,i) => {
+        const relative = brief && compared(metric.stats[i],metric.benchmarks[i]);
+        return label+' '+statText(metric.stats[i],metric.nba ? '累積中' : empty)+(relative ? '、'+relative : '');
+      }).join('，');
+    const benchmarks = benchmarkRows(metric);
+    const baseline = metric.benchmarkLabels ? benchmarks.map(([label,stat]) => label+' '+statText(stat)).join('，') :
+      benchmarks.length === 1 ? benchmarks[0][0]+'：'+statText(benchmarks[0][1],missingAverage(metric)) :
+      metric.league+'：'+benchmarks.map(([,stat],i) => venueLabel[i]+' '+statText(stat,missingAverage(metric))).join('／');
+    const hasComparisons = metric.stats.some((stat,i) => compared(stat,metric.benchmarks[i]));
+    const label = brief ? metric.briefLabel ?? metric.label : metric.label;
+    if (brief && hasComparisons) return label+'，'+teams+'（對照'+leagueName(metric)+'）。';
+    return [label,teams,baseline].filter(Boolean).join('，')+'。';
+  }
+
+  function insight(names,metric) {
+    const rows = benchmarkRows(metric);
+    const values = [...metric.stats,...metric.benchmarks].filter(hasStat);
+    const isRate = values.some(row => row.hits !== undefined);
+    const limit = isRate ? 100 : Math.max(1,...values.map(row => row.number));
+    const bar = stat => '<span class="pa-track" aria-hidden="true">'+(hasStat(stat) ?
+      '<span style="width:'+Math.max(0,100*stat.number/limit)+'%"></span>' : '')+'</span>';
+    const row = (label,stat,attributes,relative = '',fallback) => '<div class="pa-bar-row" '+attributes+'>'+
+      '<span class="pa-bar-label">'+label+'</span>'+bar(stat)+'<span class="pa-bar-value">'+statText(stat,fallback)+'</span>'+
+      (relative ? '<small>'+relative+'</small>' : '')+'</div>';
+    return '<div class="pa-comparison"><h3>'+metric.label+'</h3>'+
+      names.map((label,i) => row(teamLabel(label,sidesInOrder[i]),metric.stats[i],
+        'data-pa-side="'+sidesInOrder[i]+'"',compared(metric.stats[i],metric.benchmarks[i]),metric.nba ? '累積中' : empty)).join('')+
+      rows.map(([label,stat]) => row(label+(metric.nba && !metric.benchmarkLabels && hasStat(stat) ? '（'+stat.n+' 場）' : ''),stat,
+        'data-pa-average','',missingAverage(metric))).join('')+'</div>';
+  }
+
+  function primaryMetrics(data,nba,period,market) {
+    const groups = periodGroups(data,period,nba ? 'season' : 'venue');
+    const baseline = data?.baseline?.[0];
+    const source = activeMarket(data,market);
+    const book = source?.[0], line = book && marketRows(data,market,book).at(-1);
+    const nbaBaseline = data?.leagueAverages?.[period];
+    if (market === 'moneyline') return nba ?
+      nbaVenueMetric(timeNames[period]+'・本季全部場地勝率',groups.map(row => rate(row?.result,0)),nbaBaseline?.result) :
+      footballMetric('客場／主場勝率',groups,baseline,row => rate(row?.result,0));
+
+    const replay = book && data?.sides.map(side => side.markets[market][book].result.find(row => row.period === period));
+    if (market === 'spread') {
+      if (!line) return nba ? nbaVenueMetric(timeNames[period]+'・分差在 5 分內',
+        groups.map(row => rate(row?.close,0))) : footballMetric('客場／主場多進至少 2 球',groups,baseline,row => rate(row?.margin,4));
+      const stats = replay.map((row,i) => rate(row?.replay,row?.kind === 'draw' && i === 0 ? 2 : 0));
+      const resultLabel = replay.some(row => row?.kind === 'split') ? '全過' : '調整後比分較高';
+      const briefLabel = source[1]+'・'+resultLabel;
+      const label = source[1]+' '+lineLabel(line,market,nba)+'・'+resultLabel;
+      const spreadBaseline = nbaBaseline?.spread?.[book];
+      return nba ? {...nbaVenueMetric(timeNames[period]+'・'+label,stats,
+        spreadBaseline?.line === line.line ? spreadBaseline : null),briefLabel} : {
+        label,briefLabel,stats,league:'聯賽同場地平均',benchmarks:stats.map((_,i) =>
+          rate(data?.lineBaseline?.spread?.[book]?.[i],0)),
+      };
+    }
+
+    if (!line) return nba ? nbaAverage(data,period,'total') :
+      footballMetric('客場／主場合計場均進球',groups,baseline,row => average(row?.total,row?.n,'球'));
+    const stats = replay.map(row => rate(row?.high,0));
+    if (nba) return nbaMetric(timeNames[period]+'・'+source[1]+'合計超過 '+line.line+' 分',stats,
+      rate(data?.leagueAverages?.[period]?.over?.[book],0));
+    const benchmark = data?.lineBaseline?.total?.[book] ??
+      baseline?.[0]?.thresholds?.find(([point]) => Math.floor(point) === Math.floor(line.line))?.[1];
+    return {label:source[1]+'・'+goalThreshold(line.line),stats,benchmarks:[rate(benchmark,0),rate(benchmark,0)],league:'聯賽同場地平均'};
+  }
+
+  function extraMetrics(data,nba,period,options) {
+    const groups = periodGroups(data,period,nba ? 'season' : 'venue');
+    if (nba) return {
+      'tab-periods': ['half1','q1'].map(key => nbaAverage(data,key,'total')),
+      'team-score': [nbaAverage(data,period,'team')],
+      parity: [nbaParity(data,period)],
+      margin: [nbaMetric(timeNames[period]+'・本隊多 1–5 分',groups.map(row => rate(row?.winning,0)))],
+      highest: [nbaMetric('首節單獨最高',sidesInOrder.map((_,i) => rate(data?.sides[i].scopes.season.highest,0,8)))],
+      'tab-open': [nbaMetric('先達 20 分',sidesInOrder.map((_,i) => {
+        const row = data?.sides[i].nba?.opening?.races?.[2];
+        return rate(row && {n:row.y,counts:[row.x]},0);
+      }))],
+    };
+    const half = periodGroups(data,'half1','venue');
+    const corners = options.cornerModel;
+    const cornerAverage = score => average(score?.[3],score?.[0],'個');
+    const cornerBenchmark = cornerAverage(corners?.baseline);
+    return {
+      periods: [footballMetric('上半場至少 1 球',half,data?.baseline?.[1],row => rate(row?.thresholds?.[0]?.[1],0))],
+      parity: [footballMetric('全場合計為雙數',groups,data?.baseline?.[0],row => rate(row?.parity,0))],
+      scores: [footballMetric('兩隊都進球',groups,data?.baseline?.[0],row => rate(row?.both,1))],
+      corners: [{label:'角球合計場均（客場／主場）',
+        stats:[1,0].map(i => cornerAverage(corners?.sides[i]?.venue)),
+        benchmarks:[cornerBenchmark,cornerBenchmark],league:'聯賽平均'}],
+    };
+  }
+
+  function bookLines(render,brief = false) {
+    return '<div class="pa-lines">'+books.map(([key,label]) => '<div class="pa-line">'+
+      '<b class="pa-book" data-pa-book="'+key+'">'+label+'</b><span>'+render(key,brief)+'</span></div>').join('')+'</div>';
+  }
+
+  function coverage(data,market) {
+    const games = new Set(data?.sides.flatMap(side => side.games.map(row => row.id)));
+    return '<p class="pa-coverage">各場當時的線：'+books.map(([book,label]) => {
+      const recorded = new Set(data?.sides.flatMap(side => side.markets[market][book].details
+        .flatMap(([i,,kind]) => kind ? [side.games[i].id] : []))).size;
+      return label+'已收錄 '+recorded+'／'+games.size+' 場'+(recorded < 10 ? '・累積中' : '');
+    }).join('；')+'</p>';
+  }
+
+  function cornerLines(model,book) {
+    if (book === 'taiwan') return missingLine;
+    const line = model?.line;
+    return [['全場',line?.full],['上半場',line?.half]].flatMap(([label,value]) => {
+      const choices = [Number.isFinite(value?.total) && '大小 '+value.total+' 個',
+        Number.isFinite(value?.spread) && globalThis.Phase1Detail.cornerHandicap(value.spread)].filter(Boolean);
+      return choices.length ? [label+' '+choices.join('／')] : [];
+    }).join('・') || missingLine;
+  }
+
+  function playBlock(data,names,nba,id,period,options,metrics) {
+    const primary = markets.some(([key]) => key === id);
+    const summary = metrics[0];
+    const lines = bookLines((book,brief) => primary ? compactLine(marketRows(data,id,book),id,nba,brief) :
+      id === 'corners' ? cornerLines(options.cornerModel,book) : missingLine);
+    return lines+'<p class="pa-summary"><strong>'+metricSentence(names,summary)+'</strong></p>'+
+      metrics.map(metric => insight(names,metric)).join('')+
+      (primary ? coverage(data,id) : '')+
+      (id === 'corners' ? note('角球次數以紀錄為準，少數場次可能與官方略有出入。') : '');
+  }
+
+  function rankText(row,teams = row?.teams) {
+    return Number.isInteger(row?.rank) ? '第 '+row.rank+' 名'+(Number.isInteger(teams) && teams >= row.rank ? '（共 '+teams+' 隊）' : '') : '';
+  }
+
+  function headerTeams(game,league,data,nba) {
+    const team = i => {
+      const side = data?.sides[i];
+      if (!nba) {
+        const row = side?.standings;
+        if (!row) return '';
+        const rank = rankText(row,row.teams ?? league.standings?.value?.length);
+        const europe = league.id.startsWith('uefa.');
+        if (europe && !rank) return '';
+        const place = europe && game.stage !== 'league-phase' ? '聯賽階段 '+rank : rank;
+        return [place,Number.isFinite(row.points) && '積分 '+row.points+' 分',Number.isInteger(row.n) && '已賽 '+row.n+' 場']
+          .filter(Boolean).join('・');
+      }
+      const result = side?.scopes.season.periods.final.result;
+      const rest = side?.rest;
+      const injuries = side?.injuries;
+      return [
+        '戰績 '+(result?.n ? result.counts[0]+' 勝 '+result.counts[2]+' 負' : empty),
+        '休息 '+(rest ? rest.days+' 天' : empty),
+        '連續'+venueLabel[i]+' '+(rest?.streak ? '第 '+rest.streak+' 場' : empty),
+        '缺陣／待定 '+(injuries ? injuries.absent+'／'+injuries.uncertain+' 人' : empty),
+      ].join('・');
+    };
+    const values = sidesInOrder.map((_,i) => team(i));
+    return values.some(Boolean) ? '<div class="pa-teams">'+values.map((text,i) =>
+      '<div class="pa-team-fact" data-pa-side="'+sidesInOrder[i]+'">'+text+'</div>').join('')+'</div>' : '';
+  }
+
+  function howToRead(nba,updatedAt) {
+    const updated = stamp(updatedAt);
+    return detail('？這一頁怎麼看','', '<ul>'+
+      '<li><b>運彩盤／國際盤</b>分開列出。較早與最新是收錄的盤口時間順序。</li>'+
+      '<li><b>橫條</b>比較兩隊的比例或場均，比例後的括號列出符合場數與可計算場數。<b>灰色列</b>是聯賽或聯盟平均，比例差在 3 個百分點內標為接近平均。</li>'+
+      '<li><b>場地</b>依區塊標示。'+(nba ? '本季全部場地合計；展開可查客隊客場與主隊主場。' :
+        '足球多數比較取客隊客場、主隊主場，聯賽同場地平均也按此比較。')+'</li>'+
+      (nba ? '<li><b>聯盟主客隊</b>分開計算勝率與讓分調整後比分較高的比例。同分只計入總場數。</li>' : '')+
+      '<li><b>累積中</b>表示場數較少或待收錄。一般統計滿 5 場、部分分布滿 8 場、各場當時的線滿 10 場後顯示比例。兩隊交手的比賽在盤口收錄場數只算一次。</li>'+
+      '<li><b>時間</b>歷史統計以本場開賽前完賽紀錄為準。'+(nba ?
+        '運彩全場玩法含延長賽；半場、單節不含。切換只更改全場統計，盤口依原玩法列出。' :
+        '足球全場為 90 分鐘含補時。')+'</li>'+(updated ? '<li><b>賽前分析資料</b> '+updated+'</li>' : '')+'</ul>','how-to-read');
+  }
+
+  function periodSwitch(period) {
+    return '<div class="pa-mode"><span id="pa-mode-label">全場統計</span><div class="seg" role="group" aria-labelledby="pa-mode-label">'+
+      ['final','reg'].map(key => '<button type="button" data-pa-mode="'+key+'" aria-pressed="'+(key === period)+'">'+timeNames[key]+'</button>').join('')+
+      '</div></div>';
   }
 
   function render(game,league,data,options = {}) {
@@ -504,32 +756,36 @@
         teamTotals:data.teamTotals && Object.fromEntries(books.map(([book]) => [book,data.teamTotals[book].toReversed()]))};
     }
     const names = sidesInOrder.map((side,i) => teamName(options.names?.[i] ?? data?.names[i] ?? game[side]?.name));
-    const sections = nba ? basketballSections(data,names,options) : footballSections(data,names,options);
+    const period = nba ? (options.period === 'reg' ? 'reg' : 'final') : 'full';
+    const sections = nba ? basketballSections(data,names,options,period) : footballSections(data,names,options);
+    const shortcutLabels = {moneyline:'不讓分',spread:nba ? '讓分' : '讓球',total:'大小',scores:'比分與進球','tab-recent':'交鋒近況'};
     const menu = '<nav class="pa-nav" aria-label="玩法目錄" tabindex="0">'+sections.map(([id,title]) =>
-      '<a href="#'+escape(id)+'">'+title+'</a>').join('')+
+      '<a href="#'+escape(id)+'">'+(shortcutLabels[id] ?? title)+'</a>').join('')+
       '<a href="?view=standings&amp;league='+encodeURIComponent(league.id)+'">積分榜</a></nav>';
     const meta = [leagueNames[league.id],stages[game.stage],statuses[game.status],
       game.timeValid === false ? '時間待確認' : date(game.start)+' 開賽',
       /^\d+$/.test(game.odds?.taiwan?.code ?? '') ? '運彩編號 '+escape(game.odds.taiwan.code) : '',
-      options.venue].filter(Boolean).join('・');
+      escape(options.venue)].filter(Boolean).join('・');
     const title = options.compact ? 'h2' : 'h1';
-    const summary = nba ? comparison(names,[['本季勝／負',...([0,1].map(i => {
-      const result = data?.sides[i].scopes.season.periods.final.result;
-      return result ? result.n < 5 ? accumulating(result.n) : result.counts[0]+' 勝・'+result.counts[2]+' 負' : empty;
-    }))]]) : '';
-    return '<div class="pa-layout"><header class="pa-header" data-pregame-section="header">'+
+    const primary = Object.fromEntries(markets.map(([market]) => [market,primaryMetrics(data,nba,period,market)]));
+    const labels = [nba ? '勝負（不讓分）' : '勝和負（不讓分）',nba ? '讓分' : '讓球','大小'];
+    const highlights = '<section class="pa-highlights" aria-label="本場重點"><h2>本場重點</h2><ol>'+markets.map(([id],i) =>
+      '<li data-pa-highlight="'+id+'"><a href="#'+id+'">'+labels[i]+'</a>'+
+      bookLines(book => compactLine(marketRows(data,id,book),id,nba,true))+
+      '<p>'+metricSentence(names,primary[id],true)+'</p></li>').join('')+'</ol></section>';
+    const metrics = {...extraMetrics(data,nba,period,options),...Object.fromEntries(markets.map(([id]) => [id,[primary[id]]]))};
+    if (nba && activeMarket(data,'total')) metrics.total.push(nbaAverage(data,period,'total'));
+    const result = !options.compact && (options.result || ['live','final'].includes(game.status)) ?
+      section('tab-live','比賽紀錄',nba ? '看本場各節和終場的實際比分。' : '看本場實際比分和進球紀錄。',
+        options.result || note(empty),options.result ? ' gd' : '') : '';
+    return '<div class="pa-layout" data-pa-period="'+period+'"><header class="pa-header" data-pregame-section="header">'+
       '<p>'+meta+(game.neutralSite ? '・<span class="pa-neutral">中立場</span>' : '')+'</p>'+
       '<'+title+' aria-label="'+names.join(' 對 ')+'">'+teamLabel(names[0],'away')+' <span class="pa-vs">對</span> '+
-      teamLabel(names[1],'home')+'</'+title+'>'+caption('這是本場賽前分析，下方依運彩玩法排列。')+
-      '<p>'+(!nba ? '足球全場為 90 分鐘含補時。' : '全場並列第四節末、含延長終場。')+
-      ' 歷史統計以本場開賽前完賽紀錄為準。</p>'+stamp(data?.updatedAt)+summary+menu+'</header>'+
-      sections.map(args => section(...args)).join('')+
-      (nba ? detail('計算與樣本','看各個玩法至少要有幾場已賽紀錄才會顯示比例。',ratioNote+
-        note('一般項目滿五場、總分分布與最高分節滿八場、各場原線滿十場後顯示比例。'),'nba-samples') : '')+
-      (options.compact ? '' : section('tab-live','比賽紀錄',nba ?
-        '看本場各節和終場的實際比分，可對照全場與分段玩法。' :
-        '看本場實際比分和進球紀錄，可對照全場與上半場玩法。',
-        options.result || note(empty),options.result ? ' gd' : ''))+'</div>';
+      teamLabel(names[1],'home')+'</'+title+'>'+headerTeams(game,league,data,nba)+
+      '<div class="pa-controls">'+howToRead(nba,data?.updatedAt)+(nba ? periodSwitch(period) : '')+'</div></header>'+
+      highlights+menu+sections.map(([id,label,description,body]) => section(id,label,description,
+        (metrics[id] ? playBlock(data,names,nba,id,period,options,metrics[id]) : '')+
+        detail('展開','',body,id+'-more'))).join('')+result+'</div>';
   }
 
   globalThis.Phase1Pregame = {render,caption};

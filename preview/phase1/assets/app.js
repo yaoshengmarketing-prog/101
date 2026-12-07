@@ -893,7 +893,8 @@
       const node = walker.currentNode;
       node.nodeValue = node.nodeValue.replace(/AC(?=米蘭)/g,'ＡＣ')
         .replace(/\bOT\b/g,'延長').replace(/[A-Za-zÀ-ž][A-Za-zÀ-ž.'’ -]*/g,'名稱尚未收錄')
-        .replace(/台灣運彩/g,'運彩盤').replace(/必勝|優勢|獲利|推薦下注|值博|穩膽|走地|滾球|贏|穩|賺/g,'');
+        .replace(/台灣運彩/g,'運彩盤').replace(/盤面紀錄/g,'賽前盤口').replace(/指標/g,'項目')
+        .replace(/優勢|獲利|推薦|建議|看好|值得|熱門|冷門|值博|走地|滾球|贏錢|贏|穩|必勝|賺/g,'');
     }
     return template.innerHTML;
   }
@@ -907,7 +908,7 @@
       saved?.teams?.[0] === String(game.home.id) && saved?.teams?.[1] === String(game.away.id) ? saved : null;
   }
 
-  function newPregame(game,league,compact = false) {
+  function newPregame(game,league,compact = false,period) {
     const saved = pregameFiles.get(game.id);
     const nba = league.id === 'nba';
     const matchup = [game.away,game.home];
@@ -917,7 +918,8 @@
       [1,2].includes(saved.schema) && saved.teams?.length === teams.length &&
       saved.teams.every((team,i) => String(team ?? '') === teams[i]) ? saved : null;
     const names = matchup.map(team => displayName(team).replace(/^AC(?=米蘭)/,'ＡＣ'));
-    const corners = !nba && detailApi.footballCorners(savedPregameCorners(game,league),{
+    const cornerModel = !nba && savedPregameCorners(game,league);
+    const corners = !nba && detailApi.footballCorners(cornerModel,{
       id:'corners-' + game.id,names,awayFirst:true,disclosure,heading:false,caption:compact ? undefined : pregamePage.caption,
     });
     const started = ['live','final'].includes(game.status);
@@ -943,7 +945,7 @@
     const result = content ? localizePregameContext(content.lead+content.board+content.play+content.table+content.stats+content.events+
       (game.europe?.tie ? europeTie(game.europe.tie,pregamePage.caption) : content.tie)) : '';
     return pregamePage.render(game,league,metrics,{
-      compact,corners,context,result,names,
+      compact,cornerModel,corners,context,result,names,period,
       venue:[game.europe?.venue?.name,game.venue?.name].find(value => /\p{Script=Han}/u.test(value ?? '') && !/[A-Za-z]/.test(value)),
       changes:nba ? nbaChangesHtml(game,playerLabel,true) : ''});
   }
@@ -1323,20 +1325,23 @@
       ${gameBody(game,league)}`;
   }
 
-  function renderGamePage() {
+  function renderGamePage(pregamePeriod) {
     const root = get('main');
     const found = findGame(pageGameId);
     const back = `<a class="nba-detail-link" href="./index.html${snapshotDate ? '?date=' + esc(snapshotDate) : ''}">返回賽程比分</a>`;
     if (pregamePage && ['football','nba'].includes(found?.league.sport)) {
       const {game,league} = found;
       const opened = new Map([...root.querySelectorAll('[data-pa-detail]')].map(node => [node.dataset.paDetail,node.open]));
-      const navScroll = root.querySelector('.pa-nav')?.scrollLeft ?? 0;
-      root.innerHTML = '<article class="pa-page">'+back+newPregame(game,league)+'</article>';
+      const layout = root.querySelector('.pa-layout');
+      const navScroll = layout?.querySelector('.pa-nav')?.scrollLeft ?? 0;
+      const period = pregamePeriod ?? layout?.dataset.paPeriod;
+      root.innerHTML = '<article class="pa-page">'+back+newPregame(game,league,false,period)+'</article>';
       for (const node of root.querySelectorAll('[data-pa-detail]')) {
         if (opened.has(node.dataset.paDetail)) node.open = opened.get(node.dataset.paDetail);
       }
       const nav = root.querySelector('.pa-nav');
       if (nav) nav.scrollLeft = navScroll;
+      if (pregamePeriod) root.querySelector('[data-pa-mode][aria-pressed="true"]')?.focus({preventScroll:true});
       openPregameHash();
       return;
     }
@@ -1878,6 +1883,11 @@
       }
     }, { passive:true });
     document.addEventListener('click', event => {
+      const period = event.target.closest('.pa-page [data-pa-mode]');
+      if (period) {
+        if (period.getAttribute('aria-pressed') !== 'true') renderGamePage(period.dataset.paMode);
+        return;
+      }
       const picker = document.querySelector('details.picker[open]');
       if (picker && !picker.contains(event.target)) { picker.removeAttribute('open'); detailPreferences.set('picker',false); }
       const nav = event.target.closest('[data-nav]');

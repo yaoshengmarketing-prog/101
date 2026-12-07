@@ -45,17 +45,18 @@ test('角球區只顯示中文、兩種盤別、比例分母、整數等於線�
   const html = render(analyse());
   const words = visible(html);
   assert.match(words,/運彩盤 本場角球線尚未收錄/);
-  assert.match(words,/國際盤 時段 角球大小 角球讓分 全場 9 球 主隊 −1 球 上半場 4.5 球 主隊 \+0.5 球/);
-  assert.match(words,/等於 9 球/);
-  assert.doesNotMatch(words,/等於 4\.5 球/);
-  assert.match(words,/80\.0% 本季已賽場次比例（5 場）/);
-  assert.match(words,/累積中 4 場/);
+  assert.match(words,/國際盤 時段 角球大小 角球讓分 全場 9 個 主隊讓 1 個 上半場 4\.5 個 主隊受讓 0\.5 個/);
+  assert.match(words,/等於 9 個/);
+  assert.doesNotMatch(words,/等於 4\.5 個/);
+  assert.match(words,/80%（4／5 場）/);
+  assert.match(words,/累積中（4 場）/);
+  assert.match(words,/角球次數以紀錄為準，少數場次可能與官方略有出入/);
   assert.doesNotMatch(words,/[A-Za-z]|贏|穩|賺|必勝|優勢|獲利|推薦下注|值博|穩膽|資料來源/);
-  assert.match(html,/<th scope="col" data-pa-side="home">阿森納<\/th><th scope="col">指標<\/th><th scope="col" data-pa-side="away">富勒姆<\/th>/);
+  assert.match(html,/<th scope="col" data-pa-side="home">阿森納<\/th><th scope="col">項目<\/th><th scope="col" data-pa-side="away">富勒姆<\/th>/);
   const awayFirst = globalThis.Phase1Detail.footballCorners(analyse(),
     {id:'corners-100',names:['富勒姆','阿森納'],awayFirst:true});
-  assert.match(visible(awayFirst),/富勒姆（客） 場均角球 阿森納（主） 被對手取得 累積中 4 場 主隊角球 取得 4\.80/);
-  assert.match(visible(awayFirst),/富勒姆（客） 指標 阿森納（主）/);
+  assert.match(visible(awayFirst),/隊伍 樣本範圍 自己拿到 被對手拿到 兩邊合計 富勒姆（客） 客隊客場 4 場 .*阿森納（主） 主隊主場 5 場 4\.80 個 （5 場）/);
+  assert.match(visible(awayFirst),/富勒姆（客） 項目 阿森納（主）/);
   assert.equal((html.match(/<details /g) ?? []).length,7);
 });
 

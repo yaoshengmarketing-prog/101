@@ -590,7 +590,7 @@
     const name = String(value ?? '').replace(/[A-Za-z]+[. ]*/g,'').trim();
     return /\p{Script=Han}/u.test(name) ? esc(name) : '隊名待確認';
   };
-  const cornerSigned = value => value < 0 ? '−' + Math.abs(value) : value > 0 ? '+' + value : '0';
+  const cornerHandicap = value => value === 0 ? '平手線' : `主隊${value < 0 ? '讓' : '受讓'} ${Math.abs(value)} 個`;
   function cornerTable(headers,rows,className = '',rowHeader = 0,sides = []) {
     const sideAttr = i => sides[i] ? ` data-pa-side="${sides[i]}"` : '';
     return `<table class="corner-table ${className}">
@@ -599,60 +599,54 @@
       `<th scope="row">${value}</th>` : `<td${sideAttr(i)}>${value}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
   }
   const cornerBox = (title,html,caption = '') => `<div class="corner-box"><h4>${title}</h4>${caption}${html}</div>`;
-  const cornerShort = n => `累積中<small>${n} 場</small>`;
+  const cornerShort = n => `累積中（${n} 場）`;
   const cornerMean = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
-    `<b>${score[index + 1].toFixed(2)}</b> <small>・${score[0]} 場</small>`;
+    `<b>${score[index + 1].toFixed(2)} 個</b>（${score[0]} 場）`;
   const cornerShare = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
-    `<b>${(100 * score[index + 1] / score[0]).toFixed(1)}%</b><small>本季已賽場次比例（${score[0]} 場）</small>`;
+    `<b>${Math.round(100 * score[index + 1] / score[0])}%（${score[index + 1]}／${score[0]} 場）</b>`;
 
   function footballCorners(model, {id, names, disclosure = () => '', heading = true, awayFirst = false, caption = () => ''}) {
     const wrap = html => `<div class="football-corners" id="${esc(id)}" tabindex="-1">${heading ? '<h3>角球</h3>' : ''}${html}</div>`;
-    if (!model) return wrap('<p>角球資料累積中</p>');
+    const caveat = heading ? '<p>角球次數以紀錄為準，少數場次可能與官方略有出入。</p>' : '';
+    if (!model) return wrap('<p>角球資料累積中</p>'+caveat);
     const labels = names.map(cornerName).map((name,i) => awayFirst ? name+(i ? '（主）' : '（客）') : name);
     const order = awayFirst ? [1,0] : [0,1];
     const sides = model.sides;
-    const compareCorners = (rows,label = '指標') => cornerTable([labels[0],label,labels[1]],rows,'corner-compare',1,
+    const compareCorners = (rows,label = '項目') => cornerTable([labels[0],label,labels[1]],rows,'corner-compare',1,
       awayFirst ? ['away',null,'home'] : ['home',null,'away']);
     const columns = (labels,rows,cell) => compareCorners(labels.flatMap((label,i) =>
       label ? [[cell(rows[order[0]],i),label,cell(rows[order[1]],i)]] : []));
-    const showMeans = rows => columns(['場均取得','場均被對手取得','場均總角球'],rows,cornerMean);
+    const showMeans = (rows,sample) => cornerTable(['隊伍','樣本範圍','自己拿到','被對手拿到','兩邊合計'],order.map((place,i) => {
+      const row = rows[place];
+      return [labels[i],`${sample(place)} ${row[0]} 場`,...[0,1,2].map(index => cornerMean(row,index))];
+    }),'corner-team-means');
     const showShare = (labels,key) => columns(labels,sides.map(side => side[key]),cornerShare);
     const detail = (key,title,description,html) => `<details ${disclosure('corners/' + id + '/' + key)}><summary>${title}${caption(description)}</summary>${html}</details>`;
     const grid = (...html) => `<div class="corner-grid">${html.join('')}</div>`;
     const line = model.line;
     const markets = grid(cornerBox('運彩盤',`<p>${cornerMissing}</p>`),
       cornerBox('國際盤',line ? cornerTable(['時段','角球大小','角球讓分'],[['全場',line.full],['上半場',line.half]]
-        .map(([label,row]) => [label,Number.isFinite(row?.total) ? `${row.total} 球` : '—',
-          Number.isFinite(row?.spread) ? `主隊 ${cornerSigned(row.spread)} 球` : '—'])) : `<p>${cornerMissing}</p>`));
+        .map(([label,row]) => [label,Number.isFinite(row?.total) ? `${row.total} 個` : '—',
+          Number.isFinite(row?.spread) ? cornerHandicap(row.spread) : '—'])) : `<p>${cornerMissing}</p>`));
     const stamp = Number.isFinite(Date.parse(model.asOf)) ?
       new Date(Date.parse(model.asOf) + 8 * 3600000).toISOString().slice(5,16).replace('-','/').replace('T',' ') : '';
-    const intro = `<p>本季・全場為正規時間含補時</p>${stamp ? `<p class="corner-stamp">${stamp} 更新</p>` : ''}${markets}`;
+    const intro = `<p>本季・全場為正規時間含補時</p>${stamp ? `<p class="corner-stamp">${stamp} 更新</p>` : ''}${markets}${caveat}`;
     if (!sides.some(side => side.totals[0])) return wrap(intro + '<p>角球資料累積中</p>');
-    const directRows = [
-      ['主隊角球',`<small>取得</small><br>${cornerMean(sides[0].venue,0)}`,
-        `<small>被對手取得</small><br>${cornerMean(sides[1].venue,1)}`],
-      ['客隊角球',`<small>被對手取得</small><br>${cornerMean(sides[0].venue,1)}`,
-        `<small>取得</small><br>${cornerMean(sides[1].venue,0)}`],
-    ];
-    const direct = cornerBox(awayFirst ? '本場對照・客隊客場、主隊主場' : '本場對照・主隊主場、客隊客場',
-      awayFirst ? compareCorners(directRows.map(([label,home,away]) => [away,label,home]),'場均角球') :
-        cornerTable(['場均角球',...labels],directRows),caption('看客隊在客場、主隊在主場平均取得和被對手取得的角球，對應角球大小與讓分。'));
+    const direct = cornerBox('本季同場地的場均角球',showMeans(sides.map(side => side.venue),place => place ? '客隊客場' : '主隊主場'));
     const totalAtLine = (point,period,key) => Number.isFinite(point) ?
-      cornerBox(`國際盤・本場${period}大小 ${point} 球`,showShare([`高於 ${point} 球`,
-        Number.isInteger(point) ? `等於 ${point} 球` : '',`低於 ${point} 球`],key),
-      key === 'fullTotal' ? caption('看已賽的全場角球有多少場高於、等於或低於本場線，對應全場角球大小。') : '') : '';
+      cornerBox(`國際盤・本場${period}大小 ${point} 個`,showShare([`高於 ${point} 個`,
+        Number.isInteger(point) ? `等於 ${point} 個` : '',`低於 ${point} 個`],key),
+      caption('取本季全部場地，比較'+period+'角球合計與本場線。')) : '';
     const halfTotal = totalAtLine(line?.half?.total,'上半場','halfTotal');
     const spread = [['全場','full'],['上半場','half']].flatMap(([label,key]) => {
       const point = line?.[key]?.spread;
-      return Number.isFinite(point) ? [cornerBox(`國際盤・${label}讓分 主隊 ${cornerSigned(point)} 球`,
+      return Number.isFinite(point) ? [cornerBox(`國際盤・${label}角球讓分 ${cornerHandicap(point)}`,
         showShare(['調整後主隊較多',Number.isInteger(point) ? '調整後兩隊相同' : '', '調整後客隊較多'],key + 'Spread'),
         caption('看依本場線調整後哪隊角球較多或是否相同，對應'+label+'角球讓分。'))] : [];
     });
-    const formGroups = [['全部場地','本季不分場地'],['兩隊各自主場','各隊本季主場'],['兩隊各自客場','各隊本季客場'],
-      ['近 5 場','各隊最近五場'],['近 10 場','各隊最近十場']];
+    const formGroups = ['本季全部場地','各隊本季主場','各隊本季客場','近 5 場內','近 10 場內'];
     const form = detail('form','本季主客場與近況','分主客場和近期場次看平均角球數，對應角球大小與讓分。',
-      grid(...formGroups.map(([label,sample],i) => cornerBox(label,showMeans(sides.map(side => side.forms[i])),
-        caption('看'+sample+'的平均角球數，對應角球大小與讓分。')))));
+      grid(...formGroups.map((label,i) => cornerBox(label,showMeans(sides.map(side => side.forms[i]),() => label)))));
     const baselineColumns = ['主隊場均角球','客隊場均角球','場均總角球'];
     const baselineOrder = awayFirst ? [1,2,0] : [0,1,2];
     const baseline = cornerTable(baselineOrder.map(i => baselineColumns[i]),
@@ -660,11 +654,11 @@
       awayFirst ? -1 : 0,awayFirst ? ['away',null,'home'] : []);
     const margin = detail('margin','全場角球差與聯賽基準','看兩隊的角球差和聯賽平均角球數，對應角球讓分與大小。',
       '<p>取主隊主場、客隊客場。角球差為每場主隊角球減客隊角球。</p>' +
-      showShare(['主隊多 2 球以上','主隊多 1 球','兩隊相同','客隊多 1 球','客隊多 2 球以上'],'margin') +
+      showShare(['主隊多 2 個以上','主隊多 1 個','兩隊相同','客隊多 1 個','客隊多 2 個以上'],'margin') +
       cornerBox('本季聯賽基準',baseline,caption('看聯賽本季主客隊與全場的平均角球數，對應角球大小。')));
     const ranks = detail('ranks','依本場賽前對手排名分組','按對手排名前半或後半比較平均角球數，對應角球大小與讓分。',sides[0].ranks ?
       '<p>取本場開踢前的積分榜。</p>' + grid(...['對積分榜前半','對積分榜後半'].map((label,i) =>
-        cornerBox(label,showMeans(sides.map(side => side.ranks[i])),
+        cornerBox(label,showMeans(sides.map(side => side.ranks[i]),() => label),
           caption('看面'+label+'球隊時的平均角球數，對應角球大小與讓分。')))) : '<p>賽前排名資料累積中</p>');
     const games = detail('games','本季角球逐場明細','逐場看上半場和全場的兩隊角球數，對應角球大小與讓分。',grid(...order.map((place,i) => {
       const side = sides[place];
@@ -673,16 +667,16 @@
           [esc(date),cornerName(name),venue ? '客場' : '主場',earned,allowed,earned + allowed,first ?? '—',second ?? '—']),
         'corner-games') : '<p>累積中 0 場</p>');
     })));
-    return wrap(intro + direct + cornerBox('本季全場總角球',showShare([8.5,9.5,10.5,11.5].map(point => `高於 ${point} 球`),'totals'),
-      caption('看本季總角球超過固定球線的已賽場次比例，對應全場角球大小。')) +
-      (line ? '<p>線位回看依歷史角球紀錄。判給與實際開出的次數可能有差。</p>' : '') +
+    return wrap(intro + direct + cornerBox('本季全部場地・全場總角球',showShare([8.5,9.5,10.5,11.5].map(point => `高於 ${point} 個`),'totals'),
+      caption('看本季總角球超過固定角球線的場次比例。')) +
       totalAtLine(line?.full?.total,'全場','fullTotal') +
       (halfTotal ? detail('half-total','本場上半場大小回看','看已賽的上半場角球有多少場高於、等於或低於本場線，對應上半場角球大小。',halfTotal) : '') + form + margin +
       (spread.length ? detail('spread','本場讓分回看','用本場角球讓分線重算歷史角球差，對應全場與上半場角球讓分。','<p>歷史主隊角球加上本場線位後，與客隊角球比較。</p>' + grid(...spread)) : '') +
-      ranks + detail('half','上半場角球','看上半場平均取得、被取得和合計的角球數，對應上半場角球大小與讓分。','<p>含補時，依可核對的場次計算。</p>' + showMeans(sides.map(side => side.half))) + games);
+      ranks + detail('half','上半場角球','看上半場平均取得、被取得和合計的角球數，對應上半場角球大小與讓分。',
+        '<p>含補時，依可核對的場次計算。</p>' + showMeans(sides.map(side => side.half),() => '本季全部場地')) + games);
   }
 
   const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods, tieScore,
-    nflMiniOdds, nflOdds, nflPeriodTable, nflPostgame, footballCorners };
+    nflMiniOdds, nflOdds, nflPeriodTable, nflPostgame, footballCorners, cornerHandicap };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Detail = api;
 })();
