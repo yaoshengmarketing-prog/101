@@ -2874,13 +2874,27 @@
       ]
     },
     {
+      "item": "hockey.lineups",
+      "source": "NHL",
+      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 260,
+      "count": 478,
       "attempts": [
         {
           "httpStatus": 200
@@ -2894,7 +2908,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 40,
+      "count": 260,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020482",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020482/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020482",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892877",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -3618,7 +3660,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 462,
+      "count": 541,
       "attempts": [
         {
           "httpStatus": 200
@@ -3632,7 +3674,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 98,
+      "count": 177,
       "attempts": [
         {
           "httpStatus": 200
@@ -3898,7 +3940,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 904,
+      "count": 914,
       "attempts": [
         {
           "httpStatus": 200
@@ -3912,7 +3954,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 97,
+      "count": 96,
       "attempts": [
         {
           "httpStatus": 200
