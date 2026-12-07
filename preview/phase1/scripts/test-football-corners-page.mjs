@@ -51,7 +51,11 @@ test('角球區只顯示中文、兩種盤別、比例分母、整數等於線�
   assert.match(words,/80\.0% 本季已賽場次比例（5 場）/);
   assert.match(words,/累積中 4 場/);
   assert.doesNotMatch(words,/[A-Za-z]|贏|穩|賺|必勝|優勢|獲利|推薦下注|值博|穩膽|資料來源/);
-  assert.match(html,/<th scope="col">阿森納<\/th><th scope="col">指標<\/th><th scope="col">富勒姆<\/th>/);
+  assert.match(html,/<th scope="col" data-pa-side="home">阿森納<\/th><th scope="col">指標<\/th><th scope="col" data-pa-side="away">富勒姆<\/th>/);
+  const awayFirst = globalThis.Phase1Detail.footballCorners(analyse(),
+    {id:'corners-100',names:['富勒姆','阿森納'],awayFirst:true});
+  assert.match(visible(awayFirst),/富勒姆（客） 場均角球 阿森納（主） 被對手取得 累積中 4 場 主隊角球 取得 4\.80/);
+  assert.match(visible(awayFirst),/富勒姆（客） 指標 阿森納（主）/);
   assert.equal((html.match(/<details /g) ?? []).length,7);
 });
 

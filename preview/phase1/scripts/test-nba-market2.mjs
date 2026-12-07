@@ -68,7 +68,7 @@ test('主力取本場先發與最新可用名單的近五場時間，缺陣和�
   assert.deepEqual(ui.mainPlayers(fixtures,{players:['丁']},archive,names),['4','2','1','3']);
   assert.deepEqual(ui.mainPlayers(fixtures,null,archive,names,[{name:'Second',status:'缺陣'}]),['1','3']);
   assert.equal(ui.localizePlayer(archive,names)('SECOND'),'乙');
-  assert.equal(ui.localizePlayer(archive,names)('Unknown Player'),'姓名未對照');
+  assert.equal(ui.localizePlayer(archive,names)('Unknown Player'),'Unknown Player');
 });
 
 test('分差保持主減客的正負號，四區間含邊界，延長賽分開核對總分與雙隊的單雙', () => {

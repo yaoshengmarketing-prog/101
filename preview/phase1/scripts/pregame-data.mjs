@@ -2,6 +2,7 @@ import {mkdir, readFile, readdir, rename, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {day, easternDay, hasPendingTeam, leagues, shift} from './sports.mjs';
 import {footballSeason} from './football-pregame.mjs';
+import {localizedInjuries, playerNameKey} from './football-player-names.mjs';
 import {comparison, footballScores, footballStats, highestNbaQuarters, mean, nbaScores, nbaStats, periodStats, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
 import {books, currentMarkets, marketReplay, markets, snapshotFor} from './pregame-markets.mjs';
 import '../assets/nba-tabs.js';
@@ -194,11 +195,12 @@ function listRow(row,key,input,nba,rows) {
 function nbaDetails(rows,allRows,input,game) {
   const archive = input.nba[footballSeason(game.start)] ?? {players:{}};
   const playerNames = input.playerNames;
-  const player = id => chinese(playerNames[id],id ? '球員編號 '+id : '姓名尚未收錄');
+  const localize = nbaHelpers.localizePlayer(archive,playerNames);
+  const player = id => localize(archive.players[id],{id});
   const knownRows = rows.flatMap(row => row.detail ? [{game:row.detail,side:1-teamSide(row,game.key)}] : []);
   const openRows = rows.map(row => ({game:row.detail ?? {race:[],teamShots:[]},side:1-teamSide(row,game.key)}));
   const opening = nbaHelpers.openStats(openRows,archive,game.lineup,game.injuries,player);
-  const labelPerson = row => row && {name:playerNames[row.id] ? player(row.id) : chinese(row.name,player(row.id)),
+  const labelPerson = row => row && {name:localize(row.name ?? archive.players[row.id],{id:row.id}),
     label:row.label,rate:row.rate};
   const {jumper,primary,backup,otherCenter,...rest} = opening;
   const efficiency = nbaHelpers.efficiency(knownRows);
@@ -242,19 +244,18 @@ function teamsRest(rows,game,league,nba) {
   };
 }
 
-function savedInjuries(data,input,cut,label = () => null) {
+function savedInjuries(data,cut,localize) {
   const value = data?.value ?? data;
   const at = data?.provenance?.publishedAt ?? data?.provenance?.updatedAt;
   if (!Array.isArray(value) || at && !(timestamp(at) < cut)) return null;
-  const labels = input.playerNames;
   return {at:finiteDate(at) ? at : null,
     absent:value.filter(row => /缺陣|停賽|禁賽/.test(row.status ?? '')).length,
     uncertain:value.filter(row => /出賽待定|出賽未定|出賽存疑|出賽機率低/.test(row.status ?? '')).length,
-    rows:value.map(row => ({
-    name:chinese(row.name,chinese(labels[row.id],label(row.name) ?? '姓名尚未收錄')),
-    status:chinese(row.status),chance:Number.isFinite(row.chance) ? row.chance : null,
-    returnDate:/^\d{4}-\d\d-\d\d$/.test(row.returnDate ?? '') ? row.returnDate : null,
-  }))};
+    rows:localize(value).map(row => ({
+      name:row.name || '姓名尚未提供',
+      status:chinese(row.status),chance:Number.isFinite(row.chance) ? row.chance : null,
+      returnDate:/^\d{4}-\d\d-\d\d$/.test(row.returnDate ?? '') ? row.returnDate : null,
+    }))};
 }
 
 const goalPair = (row,key) => row.score[teamSide(row,key)];
@@ -293,7 +294,10 @@ function footballContext(input,league,game,contextGame,contextCaptured,gameRows,
       const own = goalPair(row,key), other = sum(row.score)-own;
       return own > other ? 3 : own === other ? 1 : 0;
     })),n:rows.length} : null;
-    return {standings,expected,first,injuries:contextCaptured ? savedInjuries(rawSide?.injuries,input,cut) : null};
+    const team = i ? game.away : game.home;
+    const injuries = contextCaptured ? savedInjuries(rawSide?.injuries,cut,rows =>
+      localizedInjuries(rows,team,input.missingFootballNames)) : null;
+    return {standings,expected,first,injuries};
 
   });
 }
@@ -356,14 +360,22 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   const lineup = contextGame?.pregame?.lineup;
   const playerName = nbaHelpers.localizePlayer(input.nba[season],input.playerNames);
   const sides = nba ? summaries.map((summary,i) => {
-    const injuries = contextGame?.pregame?.sides?.[1-i]?.injuries;
+    const team = i ? game.away : game.home;
+    const rawInjuries = contextGame?.pregame?.sides?.[1-i]?.injuries;
+    const onMissing = (english,id) => {
+      const name = english || '姓名尚未提供';
+      input.missingNbaNames?.set(team.key+'/'+(id || playerNameKey(name)),
+        team.name+'・'+name+(id ? '（編號 '+id+'）' : ''));
+    };
+    const injuries = savedInjuries(rawInjuries,cut,rows => rows.map(row =>
+      ({...row,name:playerName(row.name,{id:row.id,onMissing})})));
     const starter = lineup?.teams?.[1-i];
     const validLineup = starter && (!starter.capturedAt || timestamp(starter.capturedAt) < cut) ? starter : null;
-    return {...summary,injuries:savedInjuries(injuries,input,cut,playerName),lineup:validLineup ? {
+    return {...summary,injuries,lineup:validLineup ? {
       status:validLineup.confirmed ? '確認' : '預計',at:validLineup.capturedAt,
-      players:validLineup.players.map(playerName),
+      players:validLineup.players.map(name => playerName(name)),
     } : null,nba:nbaDetails(teamRows[i],competition,input,{start:game.start,key:keys[i],lineup:validLineup,
-      injuries:savedInjuries(injuries,input,cut) ? injuries.value : []})};
+      injuries:injuries ? rawInjuries.value ?? rawInjuries : []})};
   }) : (() => {
     const contexts = footballContext(input,league,game,contextGame,contextCaptured,teamRows,keys,cut);
     return summaries.map((summary,i) => ({...summary,...contexts[i],lineup:lineup?.value?.[1-i] &&
@@ -378,9 +390,11 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
       [id,rows.length,sum(rows.map(([,delta]) => delta > 0 ? 3 : delta === 0 ? 1 : 0))])
       .sort((a,b) => b[2]-a[2]);
   return {
-    schema:1,id:game.id,kickoff:game.start,league:league.id,season,fixtureDate,fixtureSource,cornerDate:input.cornerDates.get(league.id+'/'+game.id),
-    teams:keys, names:[gameName(game.home),gameName(game.away)], updatedAt,
-    current, sides, baseline, meetings, teamTotals,
+    schema:2,id:game.id,kickoff:game.start,league:league.id,season,fixtureDate,fixtureSource,cornerDate:input.cornerDates.get(league.id+'/'+game.id),
+    // The calculation inputs use historical home/away indices. Export fixture comparisons in card order.
+    teams:keys.toReversed(),names:[gameName(game.away),gameName(game.home)],updatedAt,
+    current,sides:sides.toReversed(),baseline:baseline?.map(pair => pair.toReversed()) ?? null,meetings,
+    teamTotals:teamTotals && Object.fromEntries(books.map(book => [book,teamTotals[book].toReversed()])),
     restDifference:sides.every(side => side.rest) ? sides[0].rest.days-sides[1].rest.days : null,
     ...(halfTable ? {halfTable:halfTable.map(([id,n,points]) => [nameTag(input,id,'football'),n,points])} : {}),
     ...(nba ? {} : {
@@ -392,12 +406,12 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
 }
 
 async function loadInputs(dataDir,stamp) {
-  const [today,status,daily,previews,football,xg,nba,nbaMarkets,footballLines,nbaLines,cover,names,players,playerNames,oddsFiles] =
+  const [today,status,daily,previews,football,xg,nba,nbaMarkets,footballLines,nbaLines,cover,names,playerNames,oddsFiles] =
     await Promise.all([read(dataDir,'today.json'),read(dataDir,'status.json'),datedSnapshots(dataDir,'daily'),
       datedSnapshots(dataDir,'football-preview'),seasons(dataDir,'football-history'),seasons(dataDir,'football-xg'),
       seasons(dataDir,'nba-tipoff'),seasons(dataDir,'nba-line-snapshots'),seasons(dataDir,'football-lines'),
       seasons(dataDir,'nba-lines'),read(dataDir,'cover-rates','nba-games.json'),read(dataDir,'team-names.json'),
-      read(dataDir,'player-names.json'),read(dataDir,'nba-tipoff','player-names.json'),
+      read(dataDir,'nba-tipoff','player-names.json'),
       files(dataDir,'odds-history',/^[a-z0-9.]+-\d{4}\.json$/)]);
   const odds = new Map(await Promise.all(oddsFiles.map(async file =>
     [file.slice(0,-5),byId((await read(dataDir,'odds-history',file))?.games)])));
@@ -423,7 +437,7 @@ async function loadInputs(dataDir,stamp) {
   }
   const lookup = (entries,key) => Object.fromEntries(Object.entries(entries).map(([season,row]) =>
     [season,new Map(Object.values(row.games ?? row).map(value => [key(value),value]))]));
-  return {today,observations,cornerDates,football,nba,nbaMarkets,cover,odds,names:names ?? {},playerNames:{...players,...playerNames},
+  return {today,observations,cornerDates,football,nba,nbaMarkets,cover,odds,names:names ?? {},playerNames:playerNames ?? {},
     footballLines:lookup(footballLines,row => row.league+'/'+row.id),nbaLines:lookup(nbaLines,row => row.id),
     xg:lookup(xg,row => [row.homeId,row.awayId,timestamp(row.start)].join('/'))};
 }
@@ -466,10 +480,12 @@ async function writeFixture(dir,id,value) {
   return true;
 }
 
-export async function writePregameData(dataDir,now = new Date()) {
+export async function writePregameData(dataDir,now = new Date(),missingFootballNames = new Map()) {
   const stamp = +now;
   const input = await loadInputs(dataDir,stamp);
   if (!input.today) return 0;
+  input.missingFootballNames = missingFootballNames;
+  input.missingNbaNames = new Map();
   const fixtures = selectFixtures(input.observations);
   input.schedule = [...fixtures.values()];
   input.published = new Set(fixtures.keys());
@@ -481,6 +497,10 @@ export async function writePregameData(dataDir,now = new Date()) {
     const value = buildPregameFixture({...item,contextGame:item.capture?.game,contextCaptured:item.capture?.proven},input,results,stamp);
     if (await writeFixture(target,id,value)) changed++;
   }
+  for (const [label,missing] of [['足球傷停球員',missingFootballNames],['NBA 傷兵',input.missingNbaNames]]) {
+    const names = [...missing.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
+    console.log(`${label}缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
+  }
   return changed;
 }
 
@@ -490,13 +510,14 @@ export async function verifyPregameData(dataDir,today) {
   for (const file of await files(dataDir,pregameDirectory,gameFile)) {
     const data = await read(dataDir,pregameDirectory,file);
     const game = current.get(data.id);
-    if (data.schema !== 1 || file !== data.id+'.json' || !configurations.has(data.league) ||
+    if (![1,2].includes(data.schema) || file !== data.id+'.json' || !configurations.has(data.league) ||
         !['daily','football-preview'].includes(data.fixtureSource) ||
         data.cornerDate && !dateFiles.test(data.cornerDate+'.json') ||
         !finiteDate(data.kickoff) || !dateFiles.test(data.fixtureDate+'.json') ||
         !Array.isArray(data.teams) || data.teams.length !== 2 || data.sides?.length !== 2 ||
         game && (timestamp(game.game.start) !== timestamp(data.kickoff) ||
-          game.league.id !== data.league || !samePair(fixtureTeams(game.game,data.league === 'nba'),data.teams))) {
+          game.league.id !== data.league || !samePair(fixtureTeams(game.game,data.league === 'nba'),
+            data.schema === 2 ? data.teams.toReversed() : data.teams))) {
       throw new Error('單場賽前資料格式無效：'+file);
     }
     const past = [...data.meetings,...data.sides.flatMap(side => [...side.games,...side.recent])];

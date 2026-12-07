@@ -875,10 +875,6 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   const today = withoutTimes({ schema:1, date, tomorrow:shift(date,1), timeZone:'Asia/Taipei',
     leagues:sports.map(({schedule,tipoffEvents,freshStandings,...league}) => league), lottery, pregame, ...(changes.length ? {nbaChanges:changes} : {}) });
   validate(today,report);
-  if (sports.some(league => league.sport === 'football' && league.games.some(game => !game.pregame.locked))) {
-    const names = [...missingPlayerNames.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
-    console.log(`足球傷停球員缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
-  }
   for (const [season,{file,prior,games}] of [...footballLines,...oddsData.nba]) {
     if (games.length) await writeChanged(file,{ season, games:games.toSorted((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)) },prior);
   }
@@ -960,7 +956,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   await atomic(files.status,JSON.stringify(status) + '\n');
   await writeFootballCornerPreviews({dataDir,now}).catch(error =>
     console.warn('::warning::足球賽前角球更新失敗：' + error.message));
-  await writePregameData(dataDir,new Date(stamp)).catch(error =>
+  await writePregameData(dataDir,new Date(stamp),missingPlayerNames).catch(error =>
     console.warn('::warning::單場賽前資料更新失敗：' + error.message));
   return { today,report,changed,nbaTipoff };
 }
