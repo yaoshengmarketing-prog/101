@@ -145,8 +145,8 @@ test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄�
     assert.deepEqual([...table.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
       ['名次','隊伍','勝','負','主場','客場','近 10 場']);
   }
-  assert.deepEqual([...tableMarkup.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
-    ['排名','球隊','已賽','勝','和','負','進球','失球','淨勝球','積分','和局比例','近 5 場']);
+  assert.deepEqual([...tableMarkup.matchAll(/<th scope="col"[^>]*>(?:<span class="fs-label-full">)?([^<]+)</g)].map(match => match[1].trim()),
+    ['排名','球隊','已賽','勝','和','負','積分','進球','失球','淨勝球','和局比例','近 5 場']);
   assert.doesNotMatch(tableMarkup,/stand-cutoff/);
 });
 
@@ -542,6 +542,26 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.deepEqual(positions.after.slice(0,2),positions.before.slice(0,2));
     assert.ok(positions.after[2] < positions.before[2]);
     assert.ok(positions.headerVisible);
+  });
+
+  await t.test('桌機及手機從積分榜返回後，首頁卡片內容和尺寸相同', async t => {
+    for (const width of [390,1280]) {
+      const {page:home} = await openPage(browser,width);
+      t.after(() => home.close());
+      const nav = width === 390 ? '.tabbar' : '.main-nav';
+      const cards = home.locator('.view-list article[data-game]');
+      const readCards = () => cards.evaluateAll(cards => cards.map(card => {
+        const {width,height} = card.getBoundingClientRect();
+        return {html:card.outerHTML,width,height};
+      }));
+      const before = await readCards();
+      assert.ok(before.length);
+      await home.locator(`${nav} [data-nav="standings"]`).click();
+      await home.locator('.fs-table').waitFor();
+      await home.locator(`${nav} [data-nav="all"]`).click();
+      await cards.first().waitFor();
+      assert.deepEqual(await readCards(),before);
+    }
   });
 
   await t.test('NBA 盃待定場次在桌面、手機及抽屜顯示中文隊名與時間', async () => {
