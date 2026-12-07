@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import standings from '../assets/football-standings.js';
 import {rememberStandingGame} from './football-standings-history.mjs';
 
@@ -64,6 +65,52 @@ test('總榜保留名次與積分，主客榜用各自的賽果；攻防使用�
     [['1.67',['甲隊']],['1.00',['乙隊']],['1.00',['甲隊','乙隊']],['1.00',['甲隊','乙隊']]]);
   assert.equal(shifted.extrema.away.values[3].value,'1.67');
   assert.equal(shifted.extrema.all.eligible,2);
+});
+
+function marketFor(model, scope) {
+  const html = standings.table(id,model,{...options,mode:'market',scope});
+  const row = html.split('<th scope="row">甲隊')[1].split('</tr>')[0];
+  return [...row.matchAll(/<td class="fs-market-value">(.+?)<small>(\d+) 場<\/small><\/td>/g)].map(
+    ([,value,count]) => [value.replace(/<br>/g,'／').replace(/<[^>]*>/g,''),Number(count)]);
+}
+
+test('盤路各欄按球隊的主場、客場與總場次計，半場使用自己的分母', () => {
+  const model = report(fixture());
+  const html = standings.table(id,model,{...options,mode:'market'});
+  assert.deepEqual([...html.matchAll(/scope="col">([^<]+)/g)].map(([,label]) => label),
+    ['排名','球隊','大於 2.5 球','兩隊都進球','零封','未進球','半場有進球','平均得球','平均失球','總進球單雙']);
+  assert.deepEqual(marketFor(model,'all'),[
+    ['16.7%',6],['33.3%',6],['33.3%',6],['50.0%',6],['60.0%',5],['1.00',6],['1.00',6],['單 33.3%／雙 66.7%',6],
+  ]);
+  assert.deepEqual(marketFor(model,'home'),[
+    ['0.0%',3],['33.3%',3],['33.3%',3],['33.3%',3],['66.7%',3],['1.00',3],['1.00',3],['單 0.0%／雙 100.0%',3],
+  ]);
+  assert.deepEqual(marketFor(model,'away'),[
+    ['33.3%',3],['33.3%',3],['33.3%',3],['66.7%',3],['累積中',2],['1.00',3],['1.00',3],['單 66.7%／雙 33.3%',3],
+  ]);
+  const shifted = fixture(2);
+  shifted.archive[id + '/4'].half = [1,0];
+  const updated = report(shifted);
+  assert.deepEqual(marketFor(updated,'all'),[
+    ['33.3%',6],['33.3%',6],['33.3%',6],['50.0%',6],['66.7%',6],['1.33',6],['1.00',6],['單 33.3%／雙 66.7%',6],
+  ]);
+  assert.equal(marketFor(updated,'home')[0][0],'33.3%');
+  assert.deepEqual(marketFor(updated,'away')[4],['66.7%',3]);
+});
+
+test('盤路最低三場且只計可核實的比分，官方場次較多時不補入分母', () => {
+  const data = fixture();
+  delete data.archive[id + '/1'];
+  const model = report(data);
+  assert.equal(model.tables.all[1].played,6);
+  assert.deepEqual(marketFor(model,'all'),[
+    ['20.0%',5],['40.0%',5],['20.0%',5],['60.0%',5],['50.0%',4],['0.80',5],['1.20',5],['單 40.0%／雙 60.0%',5],
+  ]);
+  assert.deepEqual(marketFor(model,'home'),Array.from({length:8},() => ['累積中',2]));
+  const html = standings.table(id,model,{...options,mode:'market'});
+  const empty = html.split('<th scope="row">球隊3')[1].split('</tr>')[0];
+  assert.equal([...empty.matchAll(/累積中<\/span><small>0 場<\/small>/g)].length,8);
+  assert.match(html,/每項未滿 3 場顯示累積中/);
 });
 
 test('近況依開球時間由新至舊，每個範圍只取五場，不以編號推斷日期', () => {
@@ -143,13 +190,38 @@ test('賽制區間按當季各聯賽規則，主客場或未核對球季不著�
   }
 });
 
-test('畫面文字、標題及無障礙名稱使用中文，不顯示資料品牌或承諾詞', () => {
-  const html = standings.render(league,report(fixture(2)),{...options,updatedAt:'2026-08-31T21:23Z'});
-  const labels = [...html.matchAll(/(?:aria-label|title)="([^"]+)"/g)].map(([,label]) => label);
-  assert.doesNotMatch([html.replace(/<[^>]*>/g,''),...labels].join(' '),/[A-Za-z]|贏|穩|賺|優勢|獲利|必勝|推薦下注|資料來源/);
-  assert.match(html,/09\/01 05:23 更新/);
-  assert.match(html,/和局比例/);
-  assert.match(html,/aria-pressed="true">總榜/);
+test('排名與盤路的可見文字、標題與無障礙名稱均使用中文，保留更新時間', () => {
+  const model = report(fixture(2));
+  for (const mode of ['ranking','market']) {
+    const html = standings.render(league,model,{...options,mode,updatedAt:'2026-08-31T21:23Z'});
+    const labels = [...html.matchAll(/(?:aria-label|title)="([^"]+)"/g)].map(([,label]) => label);
+    assert.doesNotMatch([html.replace(/<[^>]*>/g,''),...labels].join(' '),/[A-Za-z]|贏|穩|賺|優勢|獲利|必勝|推薦下注|來源|勝率/);
+    assert.match(html,/09\/01 05:23 更新/);
+    assert.match(html,/data-stand-scope="all" aria-pressed="true">總</);
+    assert.ok(html.indexOf('<table class="tbl fs-table">') < html.indexOf('<h3>聯賽摘要</h3>'));
+    const anchor = html.match(/class="fs-jump" href="#([^"]+)">看聯賽摘要/)[1];
+    assert.ok(html.includes(`class="fs-summary" id="${anchor}"`));
+  }
+  const home = standings.render(league,model,{...options,mode:'market',scope:'home'});
+  assert.match(home,/data-stand-view="market" aria-pressed="true">盤路</);
+  assert.match(home,/data-stand-scope="home" aria-pressed="true">主場</);
+  assert.match(standings.render(league,model,options),/和局比例/);
+});
+
+test('近況使用實色大方塊，區間以六像素粗條、整列底色、圖例與列內文字標示', () => {
+  const css = readFileSync(new URL('../assets/home.css',import.meta.url),'utf8');
+  assert.match(css,/\.fs-card\{--fs-zone-tint:16%;--fs-zone-bar:6px/);
+  assert.match(css,/\.fs-legend li\{[^}]+border-inline-start:var\(--fs-zone-bar\) solid var\(--stand-zone\)/);
+  assert.match(css,/\.fs-table tbody tr\[class\*=stand-zone-\]\{--stand-row-bg:color-mix/);
+  assert.match(css,/\.stand-grid \.tbl :is\(th,td\)\{background:var\(--stand-row-bg\)/);
+  assert.match(css,/\.fs-form>span\[role=img\]\{[^}]+width:26px;height:26px;[^}]+color:#fff/);
+  const html = standings.render(league,report(fixture()),options);
+  for (const [key,label] of [['wins','勝'],['draws','和'],['losses','負']]) {
+    assert.match(css,new RegExp(`\\.fs-form-${key}\\{background:#[0-9a-f]{6}\\}`));
+    assert.match(html,new RegExp(`class="fs-form-${key}"[^>]+>${label}<`));
+  }
+  assert.match(html,/<li class="stand-zone-champions">第 1–4 名 歐冠區/);
+  assert.match(html,/<small class="fs-position">歐冠區<\/small>/);
 });
 
 test('資料產生器保存比分方向、半場與日期，只補已有比分的日期時不寫入不同結果', () => {
