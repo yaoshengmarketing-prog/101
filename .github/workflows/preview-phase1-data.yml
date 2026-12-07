@@ -2,7 +2,7 @@ name: preview-phase1-data
 
 on:
   schedule:
-    # GitHub Actions uses UTC. Taipei is UTC+8 throughout the year.
+    # 台北固定 UTC+8。足球對帳門檻為 14:00 台北（06:00 UTC），平時首輪為 06:23 UTC。
     - cron: '23 * * * *'
     - cron: '40,55 12 * * *'
     - cron: '35,50 13 * * *'
@@ -10,6 +10,11 @@ on:
     - cron: '35 2 * * *'
     - cron: '5,35 3 * * *'
   workflow_dispatch:
+    inputs:
+      integrity:
+        description: 強制執行足球對帳
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -35,8 +40,7 @@ jobs:
         run: command -v pdftotext >/dev/null || (sudo apt-get install -y -qq --no-install-recommends poppler-utils || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils))
       - name: 離線測試
         run: node --test preview/phase1/scripts/test-*.mjs
-      - name: 抓取公開資料並判斷是否提交
-        id: plan
+      - name: 抓取公開資料
         shell: bash
         run: |
           export PHASE1_BASELINE_DIR="$RUNNER_TEMP/phase1-baseline"
@@ -45,16 +49,29 @@ jobs:
           if ! timeout 120s node preview/phase1/scripts/build-cover-rates.mjs; then
             echo '::warning::部分過盤率未能重算，沿用已保存的資料'
           fi
+      - name: 足球逐場比分對帳及補漏
+        id: integrity
+        continue-on-error: true
+        env:
+          INTEGRITY_FORCE: ${{ inputs.integrity }}
+        run: node preview/phase1/scripts/check-football-integrity.mjs --scheduled
+      - name: 判斷是否提交
+        id: plan
+        shell: bash
+        run: |
+          export PHASE1_BASELINE_DIR="$RUNNER_TEMP/phase1-baseline"
           plan=$(node preview/phase1/scripts/build-phase1.mjs --commit-plan)
           echo "plan=$plan" >> "$GITHUB_OUTPUT"
       - name: 驗證輸出
         if: steps.plan.outputs.plan != 'none'
         run: node preview/phase1/scripts/build-phase1.mjs --verify
       - name: 保存資料或更新狀態並重新發布
+        id: publish
         if: steps.plan.outputs.plan != 'none'
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT_PLAN: ${{ steps.plan.outputs.plan }}
+          INTEGRITY_RESULT: ${{ steps.integrity.outputs.result }}
         shell: bash
         run: |
           status_file=preview/phase1/data/status.json
@@ -74,7 +91,13 @@ jobs:
               exit 0
             fi
             if git push origin HEAD:main; then
-              gh workflow run site-pages.yml --ref main
+              if [ "$INTEGRITY_RESULT" = skipped ]; then
+                gh workflow run site-pages.yml --ref main
+              else
+                run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-pages.yml/dispatches" \
+                  -H 'X-GitHub-Api-Version: 2026-03-10' -f ref=main --jq .workflow_run_id)
+                echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+              fi
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then
@@ -95,3 +118,29 @@ jobs:
             fi
           done
           exit 1
+      - name: 等待本次對帳資料發布
+        if: steps.publish.outputs.run_id != ''
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.publish.outputs.run_id }}
+        run: |
+          while true; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq '.conclusion // ""')
+            case "$result" in
+              success) exit 0 ;;
+              '') sleep 15 ;;
+              *) echo "::error::Pages 發布未成功（$result）"; exit 1 ;;
+            esac
+          done
+      - name: 對帳結果
+        if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure') }}
+        env:
+          INTEGRITY_RESULT: ${{ steps.integrity.outputs.result }}
+        run: |
+          case "$INTEGRITY_RESULT" in
+            false) echo '::error::足球補漏後仍與積分榜不符，請查看上方逐隊差異'; exit 1 ;;
+            null) echo '::warning::部分或全部足球賽事本次無法對帳' ;;
+            true|skipped) exit 0 ;;
+            *) echo '::error::足球對帳程式未產生結果'; exit 1 ;;
+          esac

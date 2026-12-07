@@ -1,0 +1,245 @@
+{
+  "observedFinalSnapshot": "421135d7a",
+  "historyBefore": "5f537cdf1",
+  "historyAfter": "2a5ae91c7",
+  "scoreboards": {
+    "esp.1": {
+      "events": [
+        {
+          "id": "401882782",
+          "date": "2026-12-06T17:30Z",
+          "season": {
+            "year": 2026,
+            "type": 14357,
+            "slug": "2026-27-laliga"
+          },
+          "competitions": [
+            {
+              "status": {
+                "type": {
+                  "id": "28",
+                  "name": "STATUS_FULL_TIME",
+                  "state": "post",
+                  "completed": true,
+                  "description": "Full Time",
+                  "detail": "FT",
+                  "shortDetail": "FT"
+                },
+                "period": 2
+              },
+              "competitors": [
+                {
+                  "homeAway": "home",
+                  "score": "0",
+                  "team": {
+                    "id": "2922",
+                    "displayName": "Getafe",
+                    "abbreviation": "GET"
+                  }
+                },
+                {
+                  "homeAway": "away",
+                  "score": "3",
+                  "team": {
+                    "id": "94",
+                    "displayName": "Valencia",
+                    "abbreviation": "VAL"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "401882784",
+          "date": "2026-12-06T20:00Z",
+          "season": {
+            "year": 2026,
+            "type": 14357,
+            "slug": "2026-27-laliga"
+          },
+          "competitions": [
+            {
+              "status": {
+                "type": {
+                  "id": "28",
+                  "name": "STATUS_FULL_TIME",
+                  "state": "post",
+                  "completed": true,
+                  "description": "Full Time",
+                  "detail": "FT",
+                  "shortDetail": "FT"
+                },
+                "period": 2
+              },
+              "competitors": [
+                {
+                  "homeAway": "home",
+                  "score": "5",
+                  "team": {
+                    "id": "1068",
+                    "displayName": "Atlético Madrid",
+                    "abbreviation": "ATM"
+                  }
+                },
+                {
+                  "homeAway": "away",
+                  "score": "6",
+                  "team": {
+                    "id": "244",
+                    "displayName": "Real Betis",
+                    "abbreviation": "BET"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fra.1": {
+      "events": [
+        {
+          "id": "401876383",
+          "date": "2026-12-06T19:45Z",
+          "season": {
+            "year": 2026,
+            "type": 14252,
+            "slug": "2026-27-ligue-1"
+          },
+          "competitions": [
+            {
+              "status": {
+                "type": {
+                  "id": "28",
+                  "name": "STATUS_FULL_TIME",
+                  "state": "post",
+                  "completed": true,
+                  "description": "Full Time",
+                  "detail": "FT",
+                  "shortDetail": "FT"
+                },
+                "period": 2
+              },
+              "competitors": [
+                {
+                  "homeAway": "home",
+                  "score": "1",
+                  "team": {
+                    "id": "176",
+                    "displayName": "Marseille",
+                    "abbreviation": "OLM"
+                  }
+                },
+                {
+                  "homeAway": "away",
+                  "score": "0",
+                  "team": {
+                    "id": "2502",
+                    "displayName": "Nice",
+                    "abbreviation": "NICE"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ita.1": {
+      "events": [
+        {
+          "id": "401874995",
+          "date": "2026-12-06T19:45Z",
+          "season": {
+            "year": 2026,
+            "type": 14240,
+            "slug": "2026-27-italian-serie-a"
+          },
+          "competitions": [
+            {
+              "status": {
+                "type": {
+                  "id": "28",
+                  "name": "STATUS_FULL_TIME",
+                  "state": "post",
+                  "completed": true,
+                  "description": "Full Time",
+                  "detail": "FT",
+                  "shortDetail": "FT"
+                },
+                "period": 2
+              },
+              "competitors": [
+                {
+                  "homeAway": "home",
+                  "score": "1",
+                  "team": {
+                    "id": "103",
+                    "displayName": "AC Milan",
+                    "abbreviation": "MIL"
+                  }
+                },
+                {
+                  "homeAway": "away",
+                  "score": "0",
+                  "team": {
+                    "id": "115",
+                    "displayName": "Parma",
+                    "abbreviation": "PAR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expected": {
+    "esp.1/401882782": {
+      "teams": [
+        "2922",
+        "94"
+      ],
+      "score": [
+        0,
+        3
+      ],
+      "start": "2026-12-06T17:30Z"
+    },
+    "esp.1/401882784": {
+      "teams": [
+        "1068",
+        "244"
+      ],
+      "score": [
+        5,
+        6
+      ],
+      "start": "2026-12-06T20:00Z"
+    },
+    "fra.1/401876383": {
+      "teams": [
+        "176",
+        "2502"
+      ],
+      "score": [
+        1,
+        0
+      ],
+      "start": "2026-12-06T19:45Z"
+    },
+    "ita.1/401874995": {
+      "teams": [
+        "103",
+        "115"
+      ],
+      "score": [
+        1,
+        0
+      ],
+      "start": "2026-12-06T19:45Z"
+    }
+  }
+}

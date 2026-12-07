@@ -130,6 +130,18 @@ test('首頁標題區保留更新時間，中午超過兩小時時顯示更新�
   }
 });
 
+test('足球對帳失敗只保留在狀態檔，首頁及積分榜的畫面與更新警示不受影響', () => {
+  const fresh = {lastSuccessAt:new Date(now).toISOString()};
+  const flagged = {...fresh,integrity:{football:{ok:false,competitions:{'eng.1':{
+    mismatches:[{team:'測試專用對帳差異',field:'played',ours:12,theirs:13}]
+  }}}}};
+  for (const render of ['renderHome();',"state.view = 'standings'; renderHome();"]) {
+    const markup = status => renderMarkup(390,`update = ${JSON.stringify(status)}; ${render}`);
+    assert.equal(markup(flagged),markup(fresh));
+    assert.doesNotMatch(markup(flagged),/測試專用對帳差異|class="stale" role="status"/);
+  }
+});
+
 test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄位齊全', () => {
   const html = renderMarkup(390,"state.view = 'standings'; renderView();");
   const [nba, football] = html.split('</section>');
