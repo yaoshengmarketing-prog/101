@@ -255,6 +255,20 @@
       ]
     },
     {
+      "item": "esp.1.stats.401882778",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "europe.team-schedule.1010",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/1010/schedule?season=2026",
@@ -2697,7 +2711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 352,
+      "count": 479,
       "attempts": [
         {
           "httpStatus": 200
@@ -2711,7 +2725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 189,
+      "count": 246,
       "attempts": [
         {
           "httpStatus": 200
@@ -3123,13 +3137,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -4085,7 +4102,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1942,
+      "count": 1946,
       "attempts": [
         {
           "httpStatus": 200
@@ -4099,7 +4116,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 820,
+      "count": 824,
       "attempts": [
         {
           "httpStatus": 200
