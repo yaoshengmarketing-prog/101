@@ -68,7 +68,8 @@ function renderMarkup(width, render = 'renderView();', clock = now) {
   assert.ok(bootstrap > 0);
   context.snapshot = structuredClone(snapshot);
   vm.runInContext(app.slice(0,bootstrap) + `\n data = snapshot; ${render} })();`,context);
-  return main.innerHTML ?? view.innerHTML;
+  return main.innerHTML?.replace(/(<div id="view"[^>]*>)<\/div>$/, (_,start) =>
+    start + (view.innerHTML ?? '') + '</div>') ?? view.innerHTML;
 }
 
 const rowIn = (html, id) => html.match(new RegExp(`data-game="${id}"[^>]*>([\\s\\S]*?)</article>`))[1];
@@ -132,7 +133,7 @@ test('首頁標題區保留更新時間，中午超過兩小時時顯示更新�
 test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄位齊全', () => {
   const html = renderMarkup(390,"state.view = 'standings'; renderView();");
   const [nba, football] = html.split('</section>');
-  const tableMarkup = html.split('<table class="tbl fs-table">')[1];
+  const tableMarkup = html.split('<table class="tbl fs-table">')[1].split('</table>')[0];
   assert.match(nba,/<h2><span class="league-badge"><svg[^\n]+美國職籃<\/span> 戰績排行/);
   assert.match(football,/<h2>英超 積分榜/);
   assert.doesNotMatch(nba,/NBA/);
@@ -147,6 +148,11 @@ test('積分榜的 NBA 東西區在第 6 和第 10 名後加提示，足球欄�
   assert.deepEqual([...tableMarkup.matchAll(/scope="col">([^<]+)/g)].map(match => match[1]),
     ['排名','球隊','已賽','勝','和','負','進球','失球','淨勝球','積分','和局比例','近 5 場']);
   assert.doesNotMatch(tableMarkup,/stand-cutoff/);
+});
+
+test('足球頁在聯賽分頁後先顯示積分榜，聯賽摘要接在榜表之後', () => {
+  const html = renderMarkup(390,"state.view = 'standings'; state.sport = 'eng.1'; renderHome();");
+  assert.match(html,/<nav class="fs-leagues"[^>]*>[\s\S]*?<\/nav>\s*<\/div>[\s\S]*?<table class="tbl fs-table">[\s\S]*?<\/table>[\s\S]*?<h3>聯賽摘要<\/h3>/);
 });
 
 test('看板在桌面與手機都顯示盤口表，有其他進行中場次才畫監看區', () => {
@@ -519,17 +525,23 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
   await t.test('手機橫捲積分榜時名次和隊伍欄仍維持原位', async () => {
     await page.keyboard.press('Escape');
     await page.locator('.tabbar [data-nav="standings"]').click();
-    const positions = await page.locator('.stand-grid .table-wrap').last().evaluate(wrapper => {
+    const positions = await page.locator('.fs-table-wrap').last().evaluate(wrapper => {
       wrapper.style.maxWidth = '240px';
       const cells = [...wrapper.querySelectorAll('tbody tr:first-child > *')];
       const left = () => cells.slice(0,3).map(cell => cell.getBoundingClientRect().left);
+      const headers = [...wrapper.querySelectorAll('thead th')].slice(0,2);
+      wrapper.scrollIntoView({block:'center'});
       const before = left();
       wrapper.scrollLeft = wrapper.scrollWidth;
-      return {before,after:left(),scroll:wrapper.scrollLeft};
+      return {before,after:left(),scroll:wrapper.scrollLeft,headerVisible:headers.every(header => {
+        const {x,y,width,height} = header.getBoundingClientRect();
+        return header.contains(document.elementFromPoint(x + width / 2,y + height / 2));
+      })};
     });
     assert.ok(positions.scroll > 0);
     assert.deepEqual(positions.after.slice(0,2),positions.before.slice(0,2));
     assert.ok(positions.after[2] < positions.before[2]);
+    assert.ok(positions.headerVisible);
   });
 
   await t.test('NBA 盃待定場次在桌面、手機及抽屜顯示中文隊名與時間', async () => {

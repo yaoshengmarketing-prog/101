@@ -6,14 +6,18 @@
   'use strict';
 
   const minTeamGames = 3;
+  const minMarketGames = 3;
   const formLength = 5;
   const sizes = {
     'eng.1':[20,38], 'esp.1':[20,38], 'ita.1':[20,38], 'ger.1':[18,34], 'fra.1':[18,34],
     'jpn.1':[20,38], 'aus.1':[12,26], 'uefa.champions':[36,8], 'uefa.europa':[36,8],
   };
   const scopes = {all:'總榜',home:'主場',away:'客場'};
+  const modes = {ranking:'排名',market:'盤路'};
   const fields = [['played','已賽'],['wins','勝'],['draws','和'],['losses','負'],['goalsFor','進球'],
     ['goalsAgainst','失球'],['difference','淨勝球'],['points','積分']];
+  const marketFields = [['over','大於 2.5 球'],['both','兩隊都進球'],['clean','零封'],['blank','未進球'],
+    ['halfGoals','半場有進球'],['goalsFor','平均得球'],['goalsAgainst','平均失球'],['odd','總進球單雙']];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const hour = new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const date = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit'});
@@ -72,6 +76,7 @@
 
   function teamBlank(team) {
     return {team,played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,difference:0,points:0,
+      market:{over:0,both:0,clean:0,blank:0,halfPlayed:0,halfGoals:0,odd:0},
       form:[],undated:0};
   }
   function resultFor(row, scored, allowed, match) {
@@ -82,6 +87,16 @@
     row.goalsAgainst += allowed;
     row.difference += scored - allowed;
     row.points += result === 'wins' ? 3 : result === 'draws' ? 1 : 0;
+    const market = row.market;
+    market.over += Number(scored + allowed > 2);
+    market.both += Number(scored > 0 && allowed > 0);
+    market.clean += Number(allowed === 0);
+    market.blank += Number(scored === 0);
+    market.odd += (scored + allowed) % 2;
+    if (match.half) {
+      market.halfPlayed++;
+      market.halfGoals += Number(match.half[0] + match.half[1] > 0);
+    }
     if (Number.isFinite(match.at)) row.form.push({result,at:match.at,key:match.key,scored,allowed});
     else row.undated++;
   }
@@ -152,17 +167,16 @@
       home.incomplete = away.incomplete = !same;
       complete &&= same;
     }
-    function form(row) {
-      return row.form.toSorted((a,b) => b.at - a.at || a.key.localeCompare(b.key)).slice(0,formLength);
+    function withHistory(row, record) {
+      const {market,played,goalsFor,goalsAgainst,form,incomplete,undated} = record;
+      return {...row,market:{...market,played,goalsFor,goalsAgainst},formIncomplete:incomplete || !!undated,
+        form:form.toSorted((a,b) => b.at - a.at || a.key.localeCompare(b.key)).slice(0,formLength)};
     }
-    const all = overall.map(row => {
-      const record = index.get(String(row.team.id))[0];
-      return {...row,form:form(record),formIncomplete:record.incomplete || !!record.undated};
-    });
+    const all = overall.map(row => withHistory(row,index.get(String(row.team.id))[0]));
     const tables = {all};
     for (const [key,slot] of [['home',1],['away',2]]) {
       tables[key] = splitRank([...index.values()].map(records => records[slot]))
-        .map(row => ({...row,form:form(row),formIncomplete:row.incomplete || !!row.undated}));
+        .map(row => withHistory(row,row));
     }
     return {tables, played, remaining, samples:games.length, goals, outcomes, extras, goalBands, halves, complete,
       threshold:Number.isInteger(teams) ? Math.ceil(teams * minTeamGames / 2) : minTeamGames,
@@ -174,14 +188,14 @@
   const number = value => integer(value) ? value : '—';
   const sampleMark = '<span class="fs-sample">累積中</span>';
 
-  function summary(model, name) {
+  function summary(model, name, summaryId) {
     const {played,remaining,samples,goals,outcomes,extras,goalBands,halves,complete,threshold} = model;
     const displayName = team => esc(name(team));
     const record = (label,value,tone) => metric(label,samples ? value + ' 場' : '—',percentage(value,samples),tone);
     const goalLine = (label,value,tone) => metric(label,samples ? value + ' 球' : '—',`場均 ${mean(value,samples)}`,tone);
     const listRates = (entries,total) => entries.map(([label,count]) =>
       `<div><dt>${label}</dt><dd>${percentage(count,total)}${total ? ` <small>${count}／${total} 場</small>` : ''}</dd></div>`).join('');
-    return `<section class="fs-summary" aria-label="聯賽摘要">
+    return `<section class="fs-summary" id="${summaryId}" aria-label="聯賽摘要">
       <header class="fs-heading"><h3>聯賽摘要</h3>${samples < threshold || !complete ? sampleMark : ''}</header>
       <dl class="fs-metrics fs-progress">${metric('已賽',played === null ? '—' : played + ' 場')}${metric('未賽',remaining === null ? '—' : remaining + ' 場')}</dl>
       <div class="fs-overview">
@@ -214,16 +228,36 @@
     </section>`;
   }
 
-  const formStyles = {wins:['勝','home'],draws:['和','draw'],losses:['負','away']};
+  const formStyles = {wins:'勝',draws:'和',losses:'負'};
   function recent(row) {
     return `<div class="fs-form">${row.form.map(({result,at,scored,allowed}) => {
-      const [label,tone] = formStyles[result];
+      const label = formStyles[result];
       const description = `${monthDay(at)} ${label} ${scored} 比 ${allowed}`;
-      return `<span class="fs-tone-${tone}" role="img" title="${description}" aria-label="${description}">${label}</span>`;
+      return `<span class="fs-form-${result}" role="img" title="${description}" aria-label="${description}">${label}</span>`;
     }).join('') || '—'}${row.form.length < formLength || row.formIncomplete ? sampleMark : ''}</div>`;
   }
 
-  function table(id, model, {scope = 'all', name, season, title}) {
+  function marketCells({market}) {
+    return marketFields.map(([field]) => {
+      const count = field === 'halfGoals' ? market.halfPlayed : market.played;
+      const value = market[field];
+      let content = sampleMark;
+      if (count >= minMarketGames) {
+        if (field === 'odd') content = `單 ${percentage(value,count)}<br>雙 ${percentage(count - value,count)}`;
+        else if (field === 'goalsFor' || field === 'goalsAgainst') content = mean(value,count);
+        else content = percentage(value,count);
+      }
+      return `<td class="fs-market-value">${content}<small>${count} 場</small></td>`;
+    }).join('');
+  }
+
+  function rankingCells(row, scope) {
+    const drawShare = integer(row.draws) && integer(row.played) ? percentage(row.draws,row.played) : '—';
+    return fields.map(([field]) => `<td${field === 'points' ? ' class="fs-points"' : ''}>${Number.isInteger(row[field]) &&
+      (scope === 'all' || row.played) ? row[field] : '—'}</td>`).join('') + `<td>${drawShare}</td><td>${recent(row)}</td>`;
+  }
+
+  function table(id, model, {scope = 'all', mode = 'ranking', name, season, title}) {
     const rows = model.tables[scope];
     if (!rows.length) return '<p class="muted">積分榜累積中</p>';
     const zones = zonesFor(id,season,rows.length,scope);
@@ -237,18 +271,14 @@
     }
     const europe = eu(id);
     const open = europe && model.remaining !== 0;
-    return `<div class="fs-table-note">${scope === 'all'
-      ? (zones.length ? `<ul class="fs-legend" aria-label="排名區間">${[...zones,...(crossings.size ? [['tie',null,null,'分界並列']] : [])].map(([key,first,last,label]) =>
-        `<li class="stand-zone-${key}">${first === null ? '' : '第 ' + first + (last === first ? '' : '–' + last) + ' 名 '}${label}</li>`).join('')}</ul>` : '')
-      : '<p>依積分、淨勝球、進球排序。同值並列。積分按勝 3、和 1、負 0 計。</p>'}
-      ${scope === 'all' && id === 'jpn.1' && zones.length ? '<p>升降級名額仍須視次級聯賽球隊的參賽資格。</p>' : ''}
-      ${scope === 'all' && id === 'ita.1' && zones.length ? '<p>第 17、18 名同積分時，依保級附加賽決定。</p>' : ''}
-      ${scope === 'all' && zones.some(([key]) => key === 'champions') ? '<p>歐戰區為基本名額，實際席次會受盃賽及年度額外席次影響。</p>' : ''}
-      ${scope !== 'all' && !model.complete ? '<p>主客比分仍在核對，榜表按已取得的場次計算。</p>' : ''}
-      <p>近 ${formLength} 場從左到右由新到舊。和局比例按該榜已賽場次計算。手機可橫向滑動查看各欄。</p></div>
-      <div class="table-wrap fs-table-wrap" role="region" aria-label="${esc(title)}${scopes[scope]}積分榜" tabindex="0">
-      <table class="tbl fs-table"><thead><tr><th scope="col">排名</th><th scope="col">球隊</th>${fields.map(([,label]) =>
-        `<th scope="col">${label}</th>`).join('')}<th scope="col">和局比例</th><th scope="col">近 ${formLength} 場<br><small>最新在左</small></th></tr></thead>
+    const marketMode = mode === 'market';
+    const columns = (marketMode ? marketFields : fields).map(([,label]) => `<th scope="col">${label}</th>`).join('');
+    return `${zones.length ? `<ul class="fs-legend" aria-label="排名區間">${[...zones,...(crossings.size ? [['tie',null,null,'分界並列']] : [])].map(([key,first,last,label]) =>
+        `<li class="stand-zone-${key}">${first === null ? '' : '第 ' + first + (last === first ? '' : '–' + last) + ' 名 '}${label}</li>`).join('')}</ul>` : ''}
+      <p class="fs-swipe">橫向滑動查看各欄</p>
+      <div class="table-wrap fs-table-wrap" data-stand-mode="${mode}" role="region" aria-label="${esc(title)}${scopes[scope]}${marketMode ? '盤路' : '積分榜'}" tabindex="0">
+      <table class="tbl fs-table"><thead><tr><th scope="col">排名</th><th scope="col">球隊</th>${columns}${marketMode ? '' :
+        `<th scope="col">和局比例</th><th scope="col">近 ${formLength} 場<br><small>最新在左</small></th>`}</tr></thead>
       <tbody>${rows.map((row,i) => {
         const zone = zones.find(([,first,last]) => i + 1 >= first && i + 1 <= last);
         const tied = crossings.has(row.rank);
@@ -257,24 +287,39 @@
         const accumulating = row.played < minTeamGames || !integer(row.played) || row.incomplete;
         const notes = [row.tied && !tied ? '並列' : '', open && scope === 'all' ? '暫列' : '',
           accumulating ? '累積中' : ''].filter(Boolean);
-        const drawShare = integer(row.draws) && integer(row.played) ? percentage(row.draws,row.played) : '—';
         return `<tr class="${i % 2 ? 'stand-alt ' : ''}${key ? 'stand-zone-' + key : ''}">
           <td>${esc(row.rank ?? '—')}</td><th scope="row">${esc(name(row.team))}${place ? `<small class="fs-position">${place}</small>` : ''}
           ${notes.length ? `<small>${notes.join('・')}</small>` : ''}</th>
-          ${fields.map(([field]) => `<td${field === 'points' ? ' class="fs-points"' : ''}>${Number.isInteger(row[field]) &&
-            (scope === 'all' || row.played) ? row[field] : '—'}</td>`).join('')}<td>${drawShare}</td><td>${recent(row)}</td></tr>`;
-      }).join('')}</tbody></table></div>`;
+          ${marketMode ? marketCells(row) : rankingCells(row,scope)}</tr>`;
+      }).join('')}</tbody></table></div>
+      <div class="fs-table-note">
+        ${scope !== 'all' ? '<p>依積分、淨勝球、進球排序。同值並列。積分按勝 3、和 1、負 0 計。</p>' : ''}
+        ${scope === 'all' && id === 'jpn.1' && zones.length ? '<p>升降級名額仍須視次級聯賽球隊的參賽資格。</p>' : ''}
+        ${scope === 'all' && id === 'ita.1' && zones.length ? '<p>第 17、18 名同積分時，依保級附加賽決定。</p>' : ''}
+        ${scope === 'all' && zones.some(([key]) => key === 'champions') ? '<p>歐戰區為基本名額，實際席次會受盃賽及年度額外席次影響。</p>' : ''}
+        ${scope !== 'all' && !model.complete ? '<p>主客比分仍在核對，榜表按已取得的場次計算。</p>' : ''}
+        ${marketMode
+          ? `<p>百分比按所選範圍內本季已賽且有比分的場次計算。半場只計有半場比分的場次。每項未滿 ${minMarketGames} 場顯示累積中。</p>
+             <p>零封指本隊未失球。半場有進球指上半場兩隊合計至少 1 球。</p>`
+          : `<p>近 ${formLength} 場從左到右由新到舊。和局比例按該榜已賽場次計算。</p>`}
+      </div>`;
   }
 
   function render(league, model, options) {
     const rankId = esc('足球排名-' + league.id);
-    return `<div class="fs-updated">${stamp(options.updatedAt)}
-        ${model.tables.all.length ? `<a class="fs-jump" href="#${rankId}">跳至排名與近況</a>` : ''}</div>${summary(model,options.name)}
-      <section class="fs-rankings" id="${rankId}" aria-label="排名與近況"><header class="fs-heading"><h3>排名與近況</h3>
-        <div class="fs-scopes" role="group" aria-label="積分榜範圍">${Object.entries(scopes).map(([key,label]) =>
-          `<button type="button" class="f" data-stand-scope="${key}" aria-pressed="${key === options.scope}">${label}</button>`).join('')}</div></header>
+    const summaryId = esc('聯賽摘要-' + league.id);
+    const buttons = (labels,attribute,active) => Object.entries(labels).map(([key,label]) =>
+      `<button type="button" class="f" data-stand-${attribute}="${key}" aria-pressed="${key === active}">${label}</button>`).join('');
+    return `<section class="fs-rankings" id="${rankId}" aria-label="積分榜表格">
+      <header class="fs-heading">
+        <div class="fs-controls">
+          <div class="fs-choices" role="group" aria-label="積分榜視圖">${buttons(modes,'view',options.mode ?? 'ranking')}</div>
+          <div class="fs-choices" role="group" aria-label="積分榜範圍">${buttons({...scopes,all:'總'},'scope',options.scope ?? 'all')}</div>
+        </div>
+        <div class="fs-updated">${stamp(options.updatedAt)}<a class="fs-jump" href="#${summaryId}">看聯賽摘要</a></div>
+      </header>
         <div data-football-table>${table(league.id,model,options)}</div>
-      </section>`;
+      </section>${summary(model,options.name,summaryId)}`;
   }
 
   return {leagueName, summarize, zonesFor, table, render};

@@ -847,22 +847,26 @@ dialog::backdrop{background:#0008}
 }
 
 /* 足球積分榜與聯賽摘要 */
-.fs-leagues,.fs-scopes{display:flex;flex-wrap:wrap;gap:6px}
-.fs-leagues{margin-block:12px}
-.fs-leagues .f,.fs-scopes .f,.fs-schedule{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.fs-leagues,.fs-choices{display:flex;flex-wrap:wrap;gap:4px}
+.fs-leagues{margin-block-start:8px}
+.fs-leagues .f,.fs-choices .f,.fs-schedule{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.fs-page-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fs-leagues .f[aria-current=page]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .fs-schedule{color:var(--brand);font-size:14px;font-weight:700}
 .stand-grid .fs-card{grid-column:1/-1}
-.fs-updated{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:20px;color:var(--muted);font-size:13px;margin:0 0 8px}
-.fs-updated:not(:has(*)){display:none}
-.fs-jump{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:650;margin-inline-start:auto}
+.fs-updated{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:13px}
+.fs-jump{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:650}
+.fs-rankings,.fs-summary{scroll-margin-top:72px}
+.fs-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.fs-choices .f{min-width:50px}
+.fs-choices+.fs-choices{border-inline-start:1px solid var(--line);padding-inline-start:16px}
 .fs-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .fs-card :is(h3,h4,h5){color:var(--ink);margin:0}
 .fs-card h3{font-size:19px}
 .fs-card h4{font-size:15px;margin-bottom:8px}
 .fs-card h5{font-size:14px;margin-bottom:4px}
 .fs-card h4 small{color:var(--muted);font-weight:500;margin-inline-start:4px}
-.fs-summary{padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.fs-summary{margin-top:24px;padding:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
 .fs-overview,.fs-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .fs-card dl{margin:0}
 .fs-card dd{margin:0}
@@ -896,48 +900,67 @@ dialog::backdrop{background:#0008}
 .fs-extra dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:5px 0;border-top:1px solid var(--line-soft);font-size:13px}
 .fs-extra dd{font-weight:700}
 .fs-extra dd small{color:var(--muted);font-weight:400;white-space:nowrap}
-.fs-rankings{margin-top:24px;scroll-margin-top:72px}
-.fs-scopes .f{min-width:70px}
-.fs-legend{display:flex;flex-wrap:wrap;gap:5px 8px;list-style:none;margin:0;padding:0}
-.fs-legend li{background:color-mix(in srgb,var(--stand-zone) 12%,var(--surface));border-inline-start:4px solid var(--stand-zone);border-radius:4px;padding:3px 8px;font-size:13px}
+.fs-card{--fs-zone-tint:16%;--fs-zone-bar:6px}
+.fs-legend{display:flex;flex-wrap:wrap;gap:5px 8px;list-style:none;margin:0 0 8px;padding:0}
+.fs-legend li{background:color-mix(in srgb,var(--stand-zone) var(--fs-zone-tint),var(--surface));border-inline-start:var(--fs-zone-bar) solid var(--stand-zone);border-radius:4px;padding:3px 8px;font-size:13px}
 .fs-card .stand-zone-champions{--stand-zone:#006b65}
 .fs-card .stand-zone-europa{--stand-zone:#2b6197}
 .fs-card .stand-zone-conference{--stand-zone:#626a77}
 .fs-card .stand-zone-qualifying{--stand-zone:#438080}
+.fs-card:not(.stand-europe) .stand-zone-out{--stand-zone:#a52b3a}
 [data-theme=dark] .fs-card .stand-zone-champions{--stand-zone:#66d9cc}
 [data-theme=dark] .fs-card .stand-zone-europa{--stand-zone:#93baf0}
 [data-theme=dark] .fs-card .stand-zone-conference{--stand-zone:#b0bacb}
 [data-theme=dark] .fs-card .stand-zone-qualifying{--stand-zone:#91bdbd}
+[data-theme=dark] .fs-card:not(.stand-europe) .stand-zone-out{--stand-zone:#ffa1a9}
+.fs-swipe{display:none}
 .stand-grid .fs-card .fs-table-wrap{max-height:none;border:1px solid var(--line);border-radius:8px}
-.stand-grid .fs-card .fs-table{width:100%;min-width:800px;--stand-rank-width:48px}
-.fs-table th,.fs-table td{font-size:14px}
-.fs-table tbody :is(th,td){padding:7px 8px}
+.stand-grid .fs-card .fs-table{width:100%;min-width:870px;--stand-rank-width:48px}
+.fs-table :is(th,td),.fs-table thead th{font-size:16px}
+.fs-table :is(th,td){padding:9px 8px}
 .fs-table thead th:first-child{width:var(--stand-rank-width)}
-.fs-table th:nth-child(2){width:21%;text-align:start}
-.fs-table th:last-child{width:208px}
-.fs-table th:only-child{width:auto}
-.fs-table tbody tr[class*=stand-zone-] td:first-child{box-shadow:inset 4px 0 var(--stand-zone)}
-.stand-grid .fs-card .fs-table tbody tr{--stand-row-bg:var(--surface)}
-.stand-grid .fs-card .fs-table tbody .stand-alt{--stand-row-bg:color-mix(in srgb,var(--line) 22%,var(--surface))}
-.stand-grid .fs-card .fs-table tbody tr[class*=stand-zone-] th{background:color-mix(in srgb,var(--stand-zone) 10%,var(--stand-row-bg))}
+.fs-table th:nth-child(2){width:18%;text-align:start}
+.fs-table-wrap[data-stand-mode=ranking] th:last-child{width:184px;text-align:center}
+.fs-table-wrap[data-stand-mode=ranking] th:nth-last-child(2){width:92px}
+.fs-table tbody tr[class*=stand-zone-] td:first-child{box-shadow:inset var(--fs-zone-bar) 0 var(--stand-zone)}
+.stand-grid .fs-card .fs-table tbody tr[class*=stand-zone-]{--stand-row-bg:color-mix(in srgb,var(--stand-zone) var(--fs-zone-tint),var(--surface))}
 .stand-grid .fs-card .fs-table tbody td.fs-points{background:var(--brand-soft);color:var(--brand);font-weight:800}
-.fs-table th small{display:block;color:var(--muted);font-weight:500;font-size:12px}
-.fs-table .fs-position{color:var(--stand-zone);font-weight:650}
-.fs-form{display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
-.fs-form>span:not(.fs-sample){display:grid;place-items:center;min-width:23px;min-height:23px;padding:1px 3px;border-radius:4px;
-  background:var(--fs-tone-bg);color:var(--fs-tone-ink);font-size:13px;font-weight:750}
-.fs-form>span:first-child:not(.fs-sample){outline:1px solid currentColor;outline-offset:-1px}
+.stand-grid .fs-card .fs-table tbody tr[class*=stand-zone-] td.fs-points{background:var(--stand-row-bg);color:var(--ink)}
+.fs-table small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+.fs-table .fs-position{color:var(--ink);font-weight:650}
+.fs-table .fs-sample{font-size:13px}
+.fs-table-wrap[data-stand-mode=market] .fs-table{min-width:930px}
+.fs-table-wrap[data-stand-mode=market] th:not(:nth-child(-n+2)),.fs-market-value{text-align:center}
+.fs-market-value{font-variant-numeric:tabular-nums;line-height:1.35;font-weight:650}
+.fs-market-value small{margin-top:3px}
+.fs-form{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.fs-form>span[role=img]{display:grid;place-items:center;width:26px;height:26px;border-radius:4px;
+  color:#fff;font-size:15px;font-weight:750}
+.fs-form-wins{background:#176239}
+.fs-form-draws{background:#505963}
+.fs-form-losses{background:#ad2934}
+.fs-form>span[role=img]:first-child{outline:1px solid #fff;outline-offset:-3px}
+.fs-table-note{margin-block:12px 0}
 .fs-card .eu-box,.fs-card .eu-round{margin-top:16px}
 @media(max-width:699px){
   .fs-overview,.fs-extra-grid{grid-template-columns:minmax(0,1fr);gap:10px}
 }
 @media(max-width:599px){
   .stand-grid .fs-card{padding:12px}
+  .fs-controls{gap:6px 10px}
+  .fs-choices+.fs-choices{padding-inline-start:10px}
+  .fs-rankings .fs-heading{gap:0}
+  .fs-swipe{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}
   .fs-summary{padding:10px}
   .fs-extremes thead th:first-child{width:65px}
   .fs-extremes :is(th,td){padding:5px 4px}
   .fs-metric{padding:6px}
+  .fs-extremes .fs-sample,.fs-extra dd small{font-size:13px}
+  .stand-grid .fs-card .fs-table{table-layout:fixed}
+  .fs-table :is(th,td),.fs-table thead th{font-size:14px}
+  .stand-grid .fs-card .fs-table thead tr > th:nth-child(-n+2){z-index:4}
   .stand-grid .fs-card .fs-table th:nth-child(2){width:127px;min-width:127px;max-width:127px;white-space:normal;overflow-wrap:anywhere}
+  .fs-table-wrap[data-stand-mode=ranking] th:last-child{width:174px}
 }
 @media(min-width:900px){
   .fs-extra-grid{grid-template-columns:1.25fr 1fr 1fr}

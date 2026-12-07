@@ -174,7 +174,7 @@ test('歐冠與歐霸保持單一榜表、中文欄位、三個區間與台北�
     assert.doesNotMatch(html,/ESPN|FotMob|來源|贏|獲利|優勢|推薦/i);
     assert.match(table,/累積中/);
   }
-  assert.match(styles,/\.fs-table tbody tr\[class\*=stand-zone-\] td:first-child\{box-shadow:inset 4px 0 var\(--stand-zone\)/);
+  assert.match(styles,/\.fs-table tbody tr\[class\*=stand-zone-\] td:first-child\{box-shadow:inset var\(--fs-zone-bar\) 0 var\(--stand-zone\)/);
 });
 
 test('第八名並列集中標示交界，仍顯示完整三十六隊', () => {

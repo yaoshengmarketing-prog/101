@@ -56,7 +56,7 @@
   if (['nba','football','nfl',...footballIds].includes(requestedLeague)) state.sport = requestedLeague;
   if (['board','standings'].includes(requestedView)) state.view = requestedView;
   const footballStandings = globalThis.Phase1FootballStandings;
-  const standingScopes = new Map();
+  const standingOptions = new Map();
   const standingModels = new Map();
   let standingArchive;
   let standingRequest;
@@ -1330,7 +1330,7 @@
     const updatedAt = snapshotDate ? data?.standingsUpdatedAt?.[id] ?? data?.snapshotAt :
       update?.standings?.[id]?.updatedAt ?? update?.sources?.[league.standings?.provenance?.url];
     const model = footballStandings.summarize(id,league.standings?.value,standingArchive,updatedAt ?? data?.snapshotAt,!!snapshotDate);
-    const options = {season:standingsYear(),scope:standingScopes.get(id) ?? 'all',
+    const options = {season:standingsYear(),scope:'all',mode:'ranking',...standingOptions.get(id),
       title:footballStandings.leagueName(league),name:team => displayName(team).replace(/[\p{Script=Latin}]+[. ]*/gu,'').trim() || '隊名尚未對照',updatedAt};
     standingModels.set(id,{model,options});
     const info = league.europe;
@@ -1515,8 +1515,9 @@
       const leaguePage = data.leagues.find(league => league.id === state.sport && league.sport === 'football');
       const scheduleQuery = new URLSearchParams({league:state.sport});
       if (snapshotDate) scheduleQuery.set('date',snapshotDate);
-      head = `<div class="head"><h1>積分榜</h1>${leagueLinks ? `<nav class="fs-leagues" aria-label="足球聯賽">${leagueLinks}</nav>` : ''}
-        ${leaguePage ? `<a class="fs-schedule" href="?${esc(scheduleQuery.toString())}">回賽程比分</a>` : ''}</div>`;
+      head = `<div class="head"><div class="fs-page-heading"><h1>積分榜</h1>
+        ${leaguePage ? `<a class="fs-schedule" href="?${esc(scheduleQuery.toString())}">回賽程比分</a>` : ''}</div>
+        ${leagueLinks ? `<nav class="fs-leagues" aria-label="足球聯賽">${leagueLinks}</nav>` : ''}</div>`;
     } else {
       const standingsParams = new URLSearchParams(params);
       standingsParams.set('league',state.sport);
@@ -1728,16 +1729,22 @@
       if (peek) { showPeek(peek.dataset.peek,peek); return; }
       const button = event.target.closest('button');
       if (!button) return;
-      if (button.hasAttribute('data-stand-scope')) {
+      if (button.matches('[data-stand-scope], [data-stand-view]')) {
         const section = button.closest('[data-football-standings]');
         const id = section.dataset.footballStandings;
         const item = standingModels.get(id);
-        const scope = button.dataset.standScope;
-        if (!item || !Object.hasOwn(item.model.tables,scope)) return;
-        standingScopes.set(id,scope);
-        section.querySelectorAll('[data-stand-scope]').forEach(control =>
+        if (!item || button.getAttribute('aria-pressed') === 'true') return;
+        const byScope = button.hasAttribute('data-stand-scope');
+        const {standScope = item.options.scope, standView = item.options.mode} = button.dataset;
+        const selection = {scope:standScope,mode:standView};
+        standingOptions.set(id,selection);
+        Object.assign(item.options,selection);
+        section.querySelectorAll(byScope ? '[data-stand-scope]' : '[data-stand-view]').forEach(control =>
           control.setAttribute('aria-pressed',String(control === button)));
-        section.querySelector('[data-football-table]').innerHTML = footballStandings.table(id,item.model,{...item.options,scope});
+        const container = section.querySelector('[data-football-table]');
+        const offset = byScope ? container.querySelector('.fs-table-wrap')?.scrollLeft ?? 0 : 0;
+        container.innerHTML = footballStandings.table(id,item.model,item.options);
+        if (offset) container.querySelector('.fs-table-wrap').scrollLeft = offset;
       } else if (button.hasAttribute('data-monitor-expand')) {
         holdMonitor();
         monitorState.collapsed = false;
