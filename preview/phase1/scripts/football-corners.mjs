@@ -193,7 +193,9 @@ export async function writeCornerStatus(dataDir, patch, source, sourceState) {
   const prior = status.footballCorners ?? {};
   const sourceStatus = {...prior.sourceStatus};
   if (source && sourceState) sourceStatus[source] = sourceState;
-  status.footballCorners = {...prior,...patch,sourceStatus:{...sourceStatus,...patch.sourceStatus}};
+  status.footballCorners = {...prior,...patch,
+    ...(Object.hasOwn(patch,'updatedAt') ? {updatedAt:patch.updatedAt ?? prior.updatedAt ?? null} : {}),
+    sourceStatus:{...sourceStatus,...patch.sourceStatus}};
   await writeCornerJson(dataDir,['status.json'],status);
 }
 

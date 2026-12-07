@@ -55,7 +55,7 @@ export async function checkFootballCorners({dataDir = cornerDataDir, now = new D
     .map(row => [row.key,row]));
   for (const [league,config] of cornerLeagues) {
     const division = footballSources[league]?.[0];
-    const count = {checked:0,matched:0,mismatched:0,weak:0,unverifiable:0,known:0,unexplained:0,
+    const count = {strength:division ? 'strong' : 'weak',checked:0,matched:0,mismatched:0,weak:0,unverifiable:0,known:0,unexplained:0,
       recent:{checked:0,matched:0,mismatched:0,unverifiable:0}};
     perLeague[league] = count;
     if (division && !Object.hasOwn(cache.files,division) && !cache.stopped && !csvSource.state.stopped) {

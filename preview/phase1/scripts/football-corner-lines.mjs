@@ -54,7 +54,8 @@ export function storeCornerLines(archive, league, game, lines, observedAt) {
   const old = archive.matches[eventId];
   // 曾在舊開踢時間前觀測到的資料，到點封存。改期時也不覆蓋已封存的線。
   if (old && (at >= time(old.start) || at < time(old.observedAt))) return false;
-  const sample = {full:lines.full,half:lines.half};
+  const sample = Object.fromEntries(['full','half'].map(period => [period,Object.fromEntries(
+    ['total','spread'].filter(kind => validCornerLine(lines[period]?.[kind],kind)).map(kind => [kind,lines[period][kind]]))]));
   const identity = {league,start:game.start,teams};
   const prior = old?.league === league && sameCornerGame(old,identity) ? old : null;
   if (prior && isDeepStrictEqual(sample,{full:prior.full,half:prior.half})) return false;

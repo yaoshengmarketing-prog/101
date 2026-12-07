@@ -1,0 +1,121 @@
+{
+  "observedAt": "2026-12-07T11:43:38+00:00",
+  "matchups": [
+    {
+      "id": 1640969477,
+      "parentId": null,
+      "type": "matchup",
+      "units": "Regular",
+      "isLive": false,
+      "status": "pending",
+      "startTime": "2026-12-07T17:30:00Z",
+      "participants": [
+        {
+          "alignment": "home",
+          "name": "Venezia"
+        },
+        {
+          "alignment": "away",
+          "name": "Sassuolo"
+        }
+      ]
+    },
+    {
+      "id": 1641430270,
+      "parentId": 1640969477,
+      "type": "matchup",
+      "units": "Corners",
+      "isLive": false,
+      "status": "pending",
+      "startTime": "2026-12-07T17:30:00Z",
+      "participants": [
+        {
+          "alignment": "home",
+          "name": "Venezia (Corners)"
+        },
+        {
+          "alignment": "away",
+          "name": "Sassuolo (Corners)"
+        }
+      ]
+    }
+  ],
+  "markets": [
+    {
+      "matchupId": 1641430270,
+      "period": 0,
+      "type": "spread",
+      "status": "open",
+      "isAlternate": false,
+      "prices": [
+        {
+          "designation": "home",
+          "points": -1,
+          "price": -110
+        },
+        {
+          "designation": "away",
+          "points": 1,
+          "price": -110
+        }
+      ]
+    },
+    {
+      "matchupId": 1641430270,
+      "period": 0,
+      "type": "total",
+      "status": "open",
+      "isAlternate": false,
+      "prices": [
+        {
+          "designation": "over",
+          "points": 9,
+          "price": -110
+        },
+        {
+          "designation": "under",
+          "points": 9,
+          "price": -110
+        }
+      ]
+    },
+    {
+      "matchupId": 1641430270,
+      "period": 1,
+      "type": "spread",
+      "status": "open",
+      "isAlternate": false,
+      "prices": [
+        {
+          "designation": "home",
+          "points": -0.5,
+          "price": -110
+        },
+        {
+          "designation": "away",
+          "points": 0.5,
+          "price": -110
+        }
+      ]
+    },
+    {
+      "matchupId": 1641430270,
+      "period": 1,
+      "type": "total",
+      "status": "open",
+      "isAlternate": false,
+      "prices": [
+        {
+          "designation": "over",
+          "points": 4.5,
+          "price": -110
+        },
+        {
+          "designation": "under",
+          "points": 4.5,
+          "price": -110
+        }
+      ]
+    }
+  ]
+}
