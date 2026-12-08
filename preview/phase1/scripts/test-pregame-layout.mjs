@@ -371,6 +371,48 @@ test('迷你表的共有場數只在表頭，樣本不足跨列，兩邊皆不�
   assert.doesNotMatch(html,/rowspan|[23]\s*場/);
 });
 
+test('罰牌表每列保留累積中，歐戰近況只顯示有樣本的罰牌事實', () => {
+  const side = {cards:{yellow:{n:2},red:{n:2},fouls:{n:2},total:{n:2},
+    recent:{yellow:{n:8,values:[2,3]},total:{n:8,value:5}}}};
+  const other = {cards:{...side.cards,recent:{yellow:{n:4},total:{n:4}}}};
+  const data = {sides:[side,other],cards:{international:{unit:'Bookings',total:{line:3,prices:{over:1.74,under:2.12}}}}};
+  let html = section(render(football,{id:'uefa.champions'},data),'cards');
+  assert.match(words(html),/罰牌大小（國際盤黃牌 1 點、紅牌 2 點）.*3 點/);
+  assert.match(words(html),/累積中每場兩隊合計累積中/);
+  assert.match(words(html),/累積中每場犯規累積中/);
+  assert.match(html,/<span class="pa-nowrap">2\.0 張<\/span><small class="pa-nowrap">對手 3\.0 張<\/small><small>近 8 場<\/small>/);
+  assert.match(words(html),/所有賽事近10場2\.0 張對手 3\.0 張近 8 場每場吃黃牌累積中/);
+  assert.doesNotMatch(words(html),/戰績|進失球|近 4 場|（對手）/);
+  assert.doesNotMatch(html,/rowspan|<td[^>]*>\s*<\/td>/);
+  side.cards.red = {n:6,values:[0,0.2]};
+  side.cards.fouls = {n:6,values:[13.2,11]};
+  html = section(render(football,{id:'uefa.champions'},data),'cards');
+  assert.match(html,/<span class="pa-nowrap">0\.0 張<\/span><small class="pa-nowrap">對手 0\.2 張<\/small>/);
+  assert.match(html,/<span class="pa-nowrap">13\.2 次<\/span><small class="pa-nowrap">對手 11\.0 次<\/small>/);
+  other.cards.fouls = {n:0};
+  html = section(render(football,{id:'uefa.champions'},data),'cards');
+  assert.doesNotMatch(words(html),/每場犯規/);
+});
+
+test('主裁平均用四欄表，累積中合併後三欄，明細保留主客方向', () => {
+  const referee = {name:'巴洛特',international:{n:4,yellow:9,red:8},domestic:{n:34,yellow:3.5,red:0.1},
+    sides:{n:38,international:true,domestic:true,values:[1.5,2.1]}};
+  const data = {sides:[{},{}],cards:{referee}};
+  const html = render(football,footballLeague,data);
+  const averages = summary(html,'cards');
+  assert.match(averages,/<caption>本場主裁 <strong>巴洛特<\/strong><\/caption>/);
+  assert.match(words(averages),/範圍執法場數每場黃牌每場紅牌國際賽事（本季＋上季）累積中國內聯賽（本季＋上季）34 場3\.5 張0\.1 張/);
+  assert.match(averages,/<td[^>]*colspan="3"><span class="pa-muted">累積中<\/span><\/td>/);
+  assert.doesNotMatch(words(averages),/\b4 場|9\.0 張|8\.0 張/);
+  assert.match(words(section(html,'cards')),/巴洛特 國內聯賽與國際賽事（本季＋上季）執法 38 場客隊每場吃牌主隊每場吃牌2\.1 張1\.5 張/);
+  for (const [assignment,label] of [[null,'裁判尚未公布'],[{pendingTranslation:true},'本場主裁資料整理中']]) {
+    data.cards.referee = assignment;
+    const unassigned = summary(render(football,footballLeague,data),'cards');
+    assert.ok(words(unassigned).includes(label));
+    assert.doesNotMatch(unassigned,/pa-card-referee/);
+  }
+});
+
 test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   const root = await writeInputs(t);
   const foot = {};

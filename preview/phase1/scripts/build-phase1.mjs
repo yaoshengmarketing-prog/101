@@ -1,3 +1,5 @@
+import {cardFixtureDirectory} from './football-card-fixtures.mjs';
+import {cardDirectories} from './football-cards.mjs';
 import { cornerDirectories, cornerPair, cornerLeagues } from './football-corners.mjs';
 import { validCornerLine } from './football-corner-lines.mjs';
 import { writeFootballCornerPreviews, writeFootballPreviewSnapshot } from './football-corner-preview.mjs';
@@ -940,7 +942,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     priorStatus ? priorStatus.lastSuccessAt : prior?.generatedAt ?? null,
     schedule, standings, ...(Object.keys(footballPreviews).length ? {footballPreviews} : {}),
     ...(priorStatus?.integrity ? {integrity:priorStatus.integrity} : {}),
-    ...(priorStatus?.footballCorners ? {footballCorners:priorStatus.footballCorners} : {}), sources:times, published:publishedTimes, lineupFailures,
+    ...(priorStatus?.footballCorners ? {footballCorners:priorStatus.footballCorners} : {}),
+    ...(priorStatus?.footballCards ? {footballCards:priorStatus.footballCards} : {}), sources:times, published:publishedTimes, lineupFailures,
     outcomes:report.requests.map(({item,source,status,updatedAt}) => [item,source,status,updatedAt]),
     firstSeen: Object.fromEntries(lottery.filter(draw => draw.localDate).map(draw => {
       const key = draw.id + '/' + draw.localDate;
@@ -979,7 +982,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json'];
-  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','odds-backfill','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',pregameDirectory,...cornerDirectories]) {
+  for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','odds-backfill','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',pregameDirectory,...cornerDirectories,...cardDirectories,cardFixtureDirectory]) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
@@ -1014,7 +1017,8 @@ export async function commitPlan({dataDir = directory, baselineDir, now = new Da
   });
   if (standingsDue || previewsDue || Number.isFinite(latest) &&
       (!Number.isFinite(last) || (latest > last && now - last >= 55*60000))) return reportChanged ? 'full' : 'heartbeat';
-  if (auditChanged || !isDeepStrictEqual(cornerState(before),cornerState(after))) return 'heartbeat';
+  if (auditChanged || !isDeepStrictEqual(cornerState(before),cornerState(after)) ||
+      !isDeepStrictEqual(before?.footballCards,after?.footballCards)) return 'heartbeat';
   return 'none';
 }
 

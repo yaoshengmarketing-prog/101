@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       integrity:
-        description: 強制執行足球比分、角球、NBA、NFL、NHL 對帳
+        description: 強制執行足球比分、角球、罰牌、NBA、NFL、NHL 對帳
         type: boolean
         default: false
       corners_backfill:
@@ -107,8 +107,29 @@ jobs:
             echo '::warning::完賽角球更新失敗，沿用已保存的資料'
           fi
           if ! timeout 45s node preview/phase1/scripts/football-corner-lines.mjs; then
-            echo '::warning::國際盤角球線更新失敗，沿用已保存的資料'
+            echo '::warning::國際盤角球與罰牌線更新失敗，沿用已保存的資料'
           fi
+      - name: 足球罰牌國際賽程更新
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          INTEGRITY_FORCE: ${{ inputs.integrity }}
+        run: node preview/phase1/scripts/refresh-football-card-fixtures.mjs
+      - name: 足球完賽罰牌與主裁更新
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node preview/phase1/scripts/update-football-cards.mjs
+      - name: 足球罰牌每日對帳
+        id: cards_integrity
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          INTEGRITY_FORCE: ${{ inputs.integrity }}
+        run: node preview/phase1/scripts/check-football-cards.mjs --scheduled
+      - name: 寫入賽前罰牌資料
+        continue-on-error: true
+        timeout-minutes: 1
+        run: node preview/phase1/scripts/build-phase1.mjs --pregame-only
       - name: 足球角球每日對帳
         id: corner_integrity
         continue-on-error: true

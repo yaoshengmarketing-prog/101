@@ -43,7 +43,7 @@
       '</summary><div class="pa-detail-content" id="'+contentId+'">'+body+'</div></details>';
   }
 
-  function table(headers,rows,{type = '',sideCols = [],rowHeader = 0,following} = {}) {
+  function table(headers,rows,{type = '',sideCols = [],rowHeader = 0,following,caption} = {}) {
     if (!rows.length) return '';
     const sideAttr = i => sideCols[i] ? ' data-pa-side="'+sideCols[i]+'"' : '';
     const head = headers.map((label,i) => '<th scope="col"'+sideAttr(i)+'>'+label+'</th>').join('');
@@ -54,20 +54,22 @@
         const tag = isHeader ? 'th' : 'td';
         return '<'+tag+(isHeader ? ' scope="row"' : '')+sideAttr(i)+
           ' data-pa-label="'+escape(plainText(headers[i]))+'"'+
-          (cell?.span ? ' rowspan="'+cell.span+'"' : '')+'>'+(cell?.text ?? cell ?? missing)+'</'+tag+'>';
+          (cell?.span ? ' rowspan="'+cell.span+'"' : '')+(cell?.colspan ? ' colspan="'+cell.colspan+'"' : '')+
+          '>'+(cell?.text ?? cell ?? missing)+'</'+tag+'>';
       }).join('')+'</tr>';
     const extra = following ? '<tbody><tr><th class="pa-compare-heading" scope="rowgroup" colspan="'+headers.length+'">'+
       following.heading+'</th></tr>'+following.rows.map(renderRow).join('')+'</tbody>' : '';
-    return '<table class="pa-table '+type+'"><thead><tr>'+head+'</tr></thead><tbody>'+
+    return '<table class="pa-table '+type+'">'+(caption ? '<caption>'+caption+'</caption>' : '')+
+      '<thead><tr>'+head+'</tr></thead><tbody>'+
       rows.map(renderRow).join('')+'</tbody>'+extra+'</table>';
   }
 
-  function comparison(names,rows,{counts = [],collapseLabel,following} = {}) {
+  function comparison(names,rows,{counts = [],collapseLabel,following,keepLabels = false} = {}) {
     let present = rows.filter(([,away,home]) => away != null || home != null);
     if (!present.length) return '';
-    const pending = sides.map((_,i) => present.some(row => row[i+1] === accumulate) &&
+    const pending = sides.map((_,i) => !keepLabels && present.some(row => row[i+1] === accumulate) &&
       present.every(row => row[i+1] == null || row[i+1] === accumulate));
-    if (present.length > 1 && pending.every(Boolean)) present = [[collapseLabel ?? present[0][0],accumulate,accumulate]];
+    if (!keepLabels && present.length > 1 && pending.every(Boolean)) present = [[collapseLabel ?? present[0][0],accumulate,accumulate]];
     const headers = names.map((name,i) => teamTitle(name,i,counts[i]));
     const cell = (value,i,row) => pending[i] && present.length > 1 ?
       row === 0 ? {text:accumulate,span:present.length} : false : value;
@@ -214,6 +216,80 @@
     return pair?.length === 2 && (side === 0 || side === 1) ? pair[side]+'：'+pair[1-side] : null;
   }
 
+  function cardSection(names,data) {
+    const samples = sides.map((_,i) => data?.sides?.[i]?.cards);
+    const unit = value => value.toFixed(1)+' 張';
+    const paired = (sample,format = unit) => sample?.n >= 5 ?
+      nowrap(format(sample.values[0]))+'<small class="pa-nowrap">對手 '+format(sample.values[1])+'</small>' : accumulate;
+    const total = sample => sample?.n >= 5 ? nowrap(unit(sample.value)) : accumulate;
+    const recent = samples.map(row => row?.recent);
+    const recentCell = (sample,format) => sample?.n >= 5 ? format(sample)+
+      (sample.n < 10 ? '<small>近 '+sample.n+' 場</small>' : '') : accumulate;
+    const recentRow = (label,field,format) => recent.map(row => recentCell(row?.[field],format)).toSpliced(1,0,label);
+    const yellowLabel = nowrap('每場吃黃牌'), totalLabel = nowrap('每場')+nowrap('兩隊合計');
+    const following = recent.some(row => row?.yellow) && samples.some(row => (row?.total?.n ?? 0) < 5) ? {
+      heading:'所有賽事近10場',rows:[recentRow(yellowLabel,'yellow',paired),recentRow(totalLabel,'total',total)],
+    } : undefined;
+    const market = (kind,labels) => {
+      const internationalPoints = data?.cards?.international?.unit === 'Bookings' && data.cards.international[kind];
+      const rows = books.flatMap(([key,label]) => {
+        const row = data?.cards?.[key]?.[kind];
+        if (!row) return [];
+        const points = key === 'international' && internationalPoints ? '點' : '';
+        return [[label,kind === 'total' ? row.line+(points ? ' '+points : '') : handicap(row.line,points).trim(),
+          ...labels.map(([,side]) => price(row.prices?.[side]))]];
+      });
+      if (!rows.length) return '';
+      return '<h3 class="pa-market-name">罰牌'+(kind === 'total' ? '大小' : '讓分')+
+        (internationalPoints && (kind === 'total' || !data.cards.international.total) ?
+          '（國際盤黃牌 1 點、紅牌 2 點）' : '')+'</h3>'+
+        table(['盤別','盤口',...labels.map(([label]) => label)],rows,{type:'pa-market-table'});
+    };
+    const totalsMarket = market('total',[['大','over'],['小','under']]);
+    const spreadsMarket = market('spread',[['客','away'],['主','home']]);
+    const ref = data?.cards?.referee;
+    const name = typeof ref?.name === 'string' && /\p{Script=Han}/u.test(ref.name) &&
+      !/\p{Script=Latin}/u.test(ref.name) ? escape(ref.name) : '';
+    const seasons = '（本季＋上季）';
+    const average = (scope,sample) => [nowrap(scope)+'<small class="pa-nowrap">'+seasons+'</small>',
+      ...(sample?.n >= 5 ? [sample.n+' 場',unit(sample.yellow),unit(sample.red)].map(nowrap) : [{text:accumulate,colspan:3}])];
+    const referee = name ? table(['範圍','執法場數','每場黃牌','每場紅牌'],[
+      average('國際賽事',ref.international),average('國內聯賽',ref.domestic),
+    ],{type:'pa-card-referee pa-card-referee-averages',caption:'本場主裁 <strong>'+name+'</strong>'}) :
+      '<p>'+(ref ? '本場主裁資料整理中' : '裁判尚未公布')+'</p>';
+    const refereeSides = ref?.sides;
+    const refereeDetails = name && refereeSides?.n >= 5 ? table(['客隊每場吃牌','主隊每場吃牌'],[
+      refereeSides.values.toReversed().map(value => nowrap(unit(value))),
+    ],{type:'pa-card-referee pa-compare',sideCols:sides,rowHeader:-1,
+      caption:nowrap(name)+' '+[refereeSides.domestic && '國內聯賽',refereeSides.international && '國際賽事']
+        .filter(Boolean).map(nowrap).join('與')+nowrap(seasons)+'<small>執法 '+refereeSides.n+' 場</small>',
+    }) : '';
+    const overview = comparison(names,[
+      [yellowLabel,...samples.map(row => paired(row?.yellow))],
+      [totalLabel,...samples.map(row => total(row?.total))],
+    ],{following,keepLabels:true});
+    const facts = comparison(names,[
+      [nowrap('每場吃紅牌'),...samples.map(row => paired(row?.red))],
+      [nowrap('每場犯規'),...samples.map(row => samples.every(other => other?.fouls?.n) ?
+        paired(row?.fouls,value => value.toFixed(1)+' 次') : null)],
+    ],{keepLabels:true});
+    const labels = ['0–2 張','3 張','4 張','5 張','6 張以上'];
+    const distributionRows = labels.map((label,j) => [label,...samples.map(row => row?.distribution?.n >= 5 ?
+      row.distribution.counts[j]+' 場' : accumulate)]);
+    const breakdown = samples.some(row => row?.distribution?.n >= 5) ?
+      '<h3>兩隊合計牌數分布</h3>'+comparison(names,distributionRows,{keepLabels:true}) :
+      comparison(names,[[nowrap('兩隊合計')+nowrap('牌數分布'),accumulate,accumulate]]);
+    const over = samples.map(row => row?.over);
+    const settled = over.some(Boolean) ? '<h3>國際盤罰牌大小過盤</h3>'+
+      comparison(names,[
+        ['開大',...over.map(row => row ? settledHits(row)+'／'+row.n+' 場' : missing)],
+        ['走盤',...over.map(row => row ? row.counts[2]+' 場' : missing)],
+        ...[[1,'半開大'],[3,'半走']].flatMap(([index,label]) => over.some(row => row?.counts[index]) ?
+          [[label,...over.map(row => row ? row.counts[index]+' 場' : missing)]] : []),
+      ],{keepLabels:true}) : '';
+    return {summary:totalsMarket+overview+referee,details:spreadsMarket+facts+breakdown+refereeDetails+settled};
+  }
+
   function records(names,data,nba,summary) {
     return names.map((name,i) => {
       const history = data?.sides?.[i]?.games?.filter(row => cleanName(row.opponent)) ?? [];
@@ -228,7 +304,7 @@
       const columns = summary ? [start,opponent,place,full] : (nba ? [start,opponent,place,full,rest] : [
         start,['賽事',row => escape(leagueNames[row.league] ?? row.league)],place,opponent,full,
         ['上半場',row => scores(row.half ?? row.scores?.half1,row.side)],
-        ['角球',row => scores(row.corners,row.side)],['黃牌',row => scores(row.yellow,row.side)],
+        ['角球',row => scores(row.corners,row.side)],['黃牌（本隊／對手）',row => scores(row.yellow,row.side)],
         ['國際盤讓球',row => row.spread == null ? null : signed(row.side ? -row.spread : row.spread)],
         ['國際盤大小',row => row.total],rest,
       ]).filter(([,read]) => rows.some(row => read(row) != null));
@@ -451,11 +527,10 @@
           corners.map(row => row?.margin && {...row.margin,counts:row.margin.counts.toReversed()}))+
         comparison(names,[['總角球雙數',...corners.map(row => hits(row?.parity,0))]])+
         means(names,['上半場場均總角球'],corners.map(row => row?.half),['total'],'個'));
-      const cards = n.map(side => side.cards);
-      add('cards','罰牌大小・讓分・不讓分・隊伍罰牌大小',
-        means(names,['場均黃牌（本隊）','場均黃牌（對手）'],cards,['for','against'],' 張'),
-        distribution(names,'合計黃牌分布',['黃牌0–2張','黃牌3張','黃牌4張','黃牌5張','黃牌6張以上'],cards.map(row => row?.totals))+
-        comparison(names,[['出現紅牌',...cards.map(row => hits(row?.red,1))]]));
+      if (data?.cards) {
+        const cards = cardSection(names,data);
+        add('cards','罰牌',cards.summary,cards.details);
+      }
     }
     const roster = teamNotes(data,names,nba);
     add(nba ? 'tab-players' : 'tab-lineup',

@@ -9,6 +9,11 @@ import {sameBackfillFixture} from './odds-backfill-data.mjs';
 import {currentMarkets, fixtureQuotes, venueMarkets} from './pregame-markets.mjs';
 import {loadOddsSnapshots} from '../../../football/scripts/official-odds.mjs';
 import {capturedFootballMarket, latestTaiwanMarket} from './odds.mjs';
+import {cardKey} from './football-cards.mjs';
+import {cardLine,indexRefereeCards,recentTeamCardStats,refereeCardStats,teamCardStats} from './football-card-metrics.mjs';
+import {cardFixtureDirectory} from './football-card-fixtures.mjs';
+import {validCardQuote} from './football-card-lines.mjs';
+import {sameCornerGame} from './football-corners.mjs';
 import '../assets/nba-tabs.js';
 
 const nbaHelpers = globalThis.Phase1NbaTabs;
@@ -114,7 +119,9 @@ function finishedRows(input,asOf) {
     const corner = input.corners[season]?.matches?.[league+'/'+id];
     const matchedCorner = samePair(corner?.teams,row.teams) && timestamp(corner.start) === timestamp(row.start) ? corner : null;
     row.neutral = !!(raw.neutral || observation?.game.neutralSite);
-    row.finished = chooseKnownCompletion({...row,endedAt:raw.endedAt ?? matchedCorner?.endedAt},observation);
+    const cards = input.cards?.[season]?.matches?.[cardKey(league,id)];
+    const matchedCards = sameCornerGame(row,cards) ? cards : null;
+    row.finished = chooseKnownCompletion({...row,endedAt:raw.endedAt ?? matchedCards?.endedAt ?? matchedCorner?.endedAt},observation);
     if (archived && !archiveScores.has(identity)) {
       const {season,teams,score,start,neutral,finished} = row;
       archiveScores.set(identity,{id,league,season,teams,score,start,neutral,finished});
@@ -131,7 +138,10 @@ function finishedRows(input,asOf) {
     }
     seenFootballFixtures.add(identity);
     row.corners = matchedCorner;
-    if (scorePair(raw.yellowCards) && scorePair(raw.redCards)) row.cards = {yellow:raw.yellowCards,red:raw.redCards};
+    row.cards = matchedCards;
+    if (!row.cards?.yellow && scorePair(raw.yellowCards) && scorePair(raw.redCards)) {
+      row.cards = {...row.cards,yellow:raw.yellowCards,red:raw.redCards};
+    }
     row.scores = footballScores(row);
     if (!raw.firstGoal && row.score.filter(Boolean).length === 1) row.firstGoal = row.teams[row.score[0] ? 0 : 1];
     const keys = row.teams.map((key,i) => [input.names.football?.[key]?.sourceName,
@@ -319,20 +329,6 @@ function cornerLines(input,fixture,league,season,cut) {
   return null;
 }
 
-function cardStats(rows,key) {
-  const cards = rows.filter(row => row.cards);
-  if (!cards.length) return null;
-  const totals = cards.map(row => row.cards.yellow[0]+row.cards.yellow[1]);
-  const n = cards.length;
-  return {
-    n,for:mean(cards.map(row => row.cards.yellow[teamSide(row,key)])),
-    against:mean(cards.map(row => row.cards.yellow[1-teamSide(row,key)])),
-    totals:{n,counts:[totals.filter(n => n <= 2).length,...[3,4,5].map(n => totals.filter(value => value === n).length),
-      totals.filter(n => n >= 6).length]},
-    red:{n,counts:[0,cards.filter(row => row.cards.red.some(Boolean)).length]},
-  };
-}
-
 export function buildPregameFixture({game,league,contextGame,contextCaptured,fixtureDate,fixtureSource,updatedAt,rankRows = []},input,results,asOf) {
   const nba = league.id === 'nba';
   const keys = fixtureTeams(game,nba);
@@ -358,6 +354,19 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
     snapshots:available && nba ? input.nbaMarkets[season]?.games : null,
     cut,canUseMarketGame:available && contextCaptured});
   const corners = available && !nba ? cornerLines(input,fixture,league.id,season,cut) : null;
+  let cards;
+  if (!nba && available) {
+    const assignment = input.cards?.[season]?.assignments?.[cardKey(league.id,fixture.id)];
+    const assigned = sameCornerGame(fixture,assignment) && timestamp(assignment.observedAt) < cut ? assignment.referee : null;
+    const international = cardLine(input.cardMarkets?.[season],league.id,fixture,cut);
+    const taiwan = contextCaptured && contextGame?.odds?.taiwan?.cards?.total;
+    const taiwanAvailable = validCardQuote(taiwan,'total');
+    if (input.cards?.[season] || competition.some(row => row.cards?.yellow) || international || taiwanAvailable) {
+      cards = {referee:refereeCardStats(assigned,input.refereeCards,season,cut),
+        ...(international ? {international:{unit:international.unit,total:international.total,spread:international.spread}} : {}),
+        ...(taiwanAvailable ? {taiwan:{total:taiwan}} : {})};
+    }
+  }
   const sides = keys.map((key,i) => {
     const rows = competition.filter(row => row.teams.includes(key));
     const venue = rows.filter(row => !row.neutral && teamSide(row,key) === i);
@@ -374,8 +383,14 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
       venueMarkets:venueMarkets(venue,i,nba ? 'final' : 'full'),
       scoreMargin:available ? scoreMargin(archivedVenue.filter(row => row.teams[i] === key),i,nba) : undefined,
     };
-    if (!nba) return {...summary,...footballContext(input,game,contextGame,contextCaptured,key,i,venue,cut,rankRows),
-      cards:cardStats(venue,key)};
+    if (!nba) {
+      const teamCards = teamCardStats(venue,key,input.cardMarkets);
+      if (european(league.id)) {
+        const supplemental = (input.conferenceCards ?? []).filter(row => row.teams.includes(key) && beforeKickoff(row));
+        teamCards.recent = recentTeamCardStats([...history,...supplemental].sort(startOrder),key);
+      }
+      return {...summary,...footballContext(input,game,contextGame,contextCaptured,key,i,venue,cut,rankRows),cards:teamCards};
+    }
 
     const diff = daysBetween(fixture,history[0],true);
     const team = i ? game.away : game.home;
@@ -405,7 +420,7 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
     teams:keys.toReversed(),names:names.toReversed(),updatedAt,
     marketsAt:at,code:taiwan?.code ?? contextGame?.odds?.taiwan?.code ?? archive?.taiwan?.code ?? game.odds?.taiwan?.code,
     venue:contextGame?.europe?.venue?.name ?? contextGame?.venue?.name ?? game.europe?.venue?.name ?? game.venue?.name,
-    current,cornerLines:corners,sides:sides.toReversed(),baseline:leagueStats(competition,nba ? 'final' : 'full'),
+    current,cornerLines:corners,cards,sides:sides.toReversed(),baseline:leagueStats(competition,nba ? 'final' : 'full'),
   };
 }
 
@@ -416,13 +431,14 @@ async function oddsArchives(dataDir, directory) {
 }
 
 async function loadInputs(dataDir,stamp,footballOddsFile) {
-  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill,corners,cornerMarkets,footballOfficial] =
+  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill,corners,cornerMarkets,footballOfficial,cards,cardMarkets,cardFixtures] =
     await Promise.all([read(dataDir,'today.json'),read(dataDir,'status.json'),datedSnapshots(dataDir,'daily'),
       datedSnapshots(dataDir,'football-preview'),seasons(dataDir,'football-history'),seasons(dataDir,'football-xg'),
       seasons(dataDir,'nba-tipoff'),seasons(dataDir,'nba-line-snapshots'),read(dataDir,'cover-rates','nba-games.json'),read(dataDir,'team-names.json'),
       read(dataDir,'nba-tipoff','player-names.json'),
       oddsArchives(dataDir,'odds-history'),oddsArchives(dataDir,'odds-backfill'),seasons(dataDir,'football-corners'),
-      seasons(dataDir,'football-corner-lines'),loadOddsSnapshots(footballOddsFile)]);
+      seasons(dataDir,'football-corner-lines'),loadOddsSnapshots(footballOddsFile),seasons(dataDir,'football-cards'),seasons(dataDir,'football-card-lines'),
+      seasons(dataDir,cardFixtureDirectory)]);
   const observations = [];
   const observedNames = {football:new Map(),nba:new Map()};
   const snapshots = [
@@ -450,7 +466,14 @@ async function loadInputs(dataDir,stamp,footballOddsFile) {
   }
   const lookup = (entries,key) => Object.fromEntries(Object.entries(entries).map(([season,row]) =>
     [season,new Map(Object.values(row.games ?? row).map(value => [key(value),value]))]));
-  return {today,observations,observedNames,football,nba,nbaMarkets,cover,odds,backfill,corners,cornerMarkets,footballOfficial,names:names ?? {},playerNames:playerNames ?? {},
+  const conferenceCards = Object.entries(cardFixtures).flatMap(([season,fixtures]) => Object.entries(fixtures)
+    .filter(([key]) => key.startsWith('uefa.europa.conf/')).map(([key,fixture]) => {
+      const archive = cards[season]?.matches?.[key];
+      const match = sameCornerGame(archive,fixture) ? archive : null;
+      return {...fixture,league:'uefa.europa.conf',id:key.split('/')[1],cards:match,finished:chooseKnownCompletion({
+        ...fixture,endedAt:fixture.endedAt ?? match?.endedAt})};
+    }));
+  return {today,observations,observedNames,football,nba,nbaMarkets,cover,odds,backfill,corners,cornerMarkets,footballOfficial,cards,cardMarkets,conferenceCards,refereeCards:indexRefereeCards(cards),names:names ?? {},playerNames:playerNames ?? {},
     xg:lookup(xg,row => [row.homeId,row.awayId,timestamp(row.start)].join('/'))};
 }
 

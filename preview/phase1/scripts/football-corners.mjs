@@ -231,7 +231,8 @@ export function cornerRequester({fetcher = fetch, clock = Date.now, wait = delay
       if ([403,429].includes(response.status)) return stop('HTTP ' + response.status);
       if (response.headers.get('cf-mitigated') === 'challenge') return stop('verification');
       const body = await response.text();
-      if (/^\s*</.test(body) && challenge.test(body)) return stop('verification');
+      if (/^\s*</.test(body) && (/cf-chl/i.test(body) ||
+          challenge.test(body.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')))) return stop('verification');
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = decode(body);
       if (challenge.test(String(data?.errorType ?? ''))) return stop('verification');
