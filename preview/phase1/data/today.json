@@ -26,8 +26,8 @@
             "sourceName": "Indiana Pacers"
           },
           "score": [
-            62,
-            63
+            70,
+            74
           ],
           "espnId": "401937103",
           "provenance": {
@@ -362,8 +362,8 @@
             "sourceName": "Toronto Raptors"
           },
           "score": [
-            18,
-            12
+            26,
+            29
           ],
           "espnId": "401937104",
           "provenance": {
@@ -689,7 +689,7 @@
         {
           "id": "401937105",
           "start": "2026-12-08T01:00Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "BKN",
             "abbreviation": "BKN",
@@ -702,7 +702,10 @@
             "name": "公牛",
             "sourceName": "Chicago Bulls"
           },
-          "score": null,
+          "score": [
+            8,
+            9
+          ],
           "espnId": "401937105",
           "provenance": {
             "source": "ESPN",
@@ -1031,7 +1034,7 @@
         {
           "id": "401937106",
           "start": "2026-12-08T01:00Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "GS",
             "abbreviation": "GS",
@@ -1044,7 +1047,10 @@
             "name": "鵜鶘",
             "sourceName": "New Orleans Pelicans"
           },
-          "score": null,
+          "score": [
+            6,
+            7
+          ],
           "espnId": "401937106",
           "provenance": {
             "source": "ESPN",
@@ -1516,8 +1522,8 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                    "publishedAt": "2026-12-08T01:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                    "publishedAt": "2026-12-08T01:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -1558,8 +1564,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                    "publishedAt": "2026-12-08T01:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                    "publishedAt": "2026-12-08T01:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -1848,8 +1854,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                    "publishedAt": "2026-12-08T01:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                    "publishedAt": "2026-12-08T01:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -1898,8 +1904,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                    "publishedAt": "2026-12-08T01:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                    "publishedAt": "2026-12-08T01:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -20234,7 +20240,7 @@
         {
           "id": "401873108",
           "start": "2026-12-08T01:15Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "key": "DAL",
             "id": "6",
@@ -20249,31 +20255,40 @@
             "name": "西雅圖海鷹",
             "short": "海鷹"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401873108",
           "sport": "nfl",
           "season": 2026,
           "week": 13,
           "competitionId": "401873108",
-          "nflPeriod": 0,
+          "nflPeriod": 1,
           "nflPeriods": {
             "quarters": [
-              null,
+              [
+                0,
+                0
+              ],
               null,
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "",
-          "nflSituation": null,
+          "liveDetail": "第1節 剩 15:00",
+          "nflSituation": {
+            "possession": null,
+            "down": null,
+            "redZone": false
+          },
           "records": [
             "5-7",
             "6-5"
           ],
           "weather": {
-            "celsius": 10,
-            "condition": "陣雨"
+            "celsius": 10
           },
           "neutralSite": false,
           "provenance": {
@@ -20289,8 +20304,8 @@
                 "away": 2.55
               },
               "spreadPrice": {
-                "home": 1.66,
-                "away": 1.76
+                "home": 1.68,
+                "away": 1.75
               },
               "totalPrice": {
                 "over": 1.75,
@@ -20313,7 +20328,7 @@
                   "under": 1.73
                 }
               },
-              "capturedAt": "2026-12-08T00:55:09.252Z",
+              "capturedAt": "2026-12-08T01:00:19.231Z",
               "markets": [
                 {
                   "code": "60",
@@ -20364,12 +20379,12 @@
                     {
                       "side": "over",
                       "name": "大 24.5",
-                      "price": 1.72
+                      "price": 1.7
                     },
                     {
                       "side": "under",
                       "name": "小 24.5",
-                      "price": 1.72
+                      "price": 1.73
                     }
                   ]
                 },
@@ -20515,7 +20530,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": [
               {
@@ -22752,8 +22767,8 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                  "publishedAt": "2026-12-08T01:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                  "publishedAt": "2026-12-08T01:15:00.000Z"
                 },
                 "complete": true
               }
@@ -22794,8 +22809,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                  "publishedAt": "2026-12-08T01:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                  "publishedAt": "2026-12-08T01:15:00.000Z"
                 },
                 "complete": true
               }
@@ -22966,8 +22981,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                  "publishedAt": "2026-12-08T01:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                  "publishedAt": "2026-12-08T01:15:00.000Z"
                 },
                 "complete": true
               }
@@ -23016,8 +23031,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_00PM.pdf",
-                  "publishedAt": "2026-12-08T01:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-07_08_15PM.pdf",
+                  "publishedAt": "2026-12-08T01:15:00.000Z"
                 },
                 "complete": true
               }
@@ -37277,7 +37292,7 @@
         "start": "2026-12-08T01:15Z",
         "teams": "DAL|SEA",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": [
             {
