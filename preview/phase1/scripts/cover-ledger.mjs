@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import format from '../assets/format.js';
 import { day, footballTeam, leagues } from './sports.mjs';
+import { historicalMarket, sameBackfillFixture } from './odds-backfill-data.mjs';
 import { finalScore, findOddsHistory, matchOdds, taiwanTeamsMapped } from './odds.mjs';
 
 export const COVER_MIN_SAMPLES = format.coverMinimum;
@@ -149,23 +150,29 @@ export function taiwanOffer(game, list) {
   return 'offer_unverified';
 }
 
-export function internationalRecord(game, cache, secondary, history) {
-  if (game.league === 'nba') {
-    const row = matchLedgerFixture(cache,game);
-    const sources = { spread:row?.spread?.source, total:row?.total?.source };
-    const source = sources.spread ?? sources.total;
-    return { score:score(row?.score), markets:markets(
-      Number.isFinite(row?.spread?.away) ? row.spread.home : null,row?.total?.line),
-      ...(source ? {source} : {}),
-      ...(sources.spread && sources.total && sources.spread !== sources.total ? {marketSources:sources} : {}) };
-  }
+export function internationalRecord(game, cache, _secondary, history, backfill = []) {
   if (game.league === 'nfl') return { markets:markets(), notTracked:true };
-  if (ledgerLeagues.find(league => league.id === game.league)?.teams) {
-    const saved = findOddsHistory(history ?? [],marketGame(game));
-    return { score:score(saved?.score), markets:markets(saved?.international?.close?.spread,saved?.international?.close?.total) };
+  const candidate = backfill.find(row => sameBackfillFixture(row,game));
+  const match = findOddsHistory(history ?? [],marketGame(game));
+  const result = score(match?.score);
+  const saved = result?.every((value,i) => value === game.score[i]) ? match : null;
+  const spread = historicalMarket(saved,candidate,'spread');
+  const total = historicalMarket(saved,candidate,'total');
+  if (game.league !== 'nba') {
+    return { score:saved ? result : score(candidate?.score),
+      markets:markets(spread?.line,total?.line) };
   }
-  return { score:score(secondary?.score),
-    markets:markets(secondary?.spread,secondary?.total), source:'football-data' };
+  const row = matchLedgerFixture(cache,game);
+  const sources = {
+    spread:spread ? spread.source ?? 'pinnacle' : row?.spread?.source,
+    total:total ? total.source ?? 'pinnacle' : row?.total?.source,
+  };
+  const source = sources.spread ?? sources.total;
+  return { score:score((saved ?? candidate ?? row)?.score), markets:markets(
+    spread?.line ?? (Number.isFinite(row?.spread?.away) ? row.spread.home : null),
+    total?.line ?? row?.total?.line),
+    ...(source ? {source} : {}),
+    ...(sources.spread && sources.total && sources.spread !== sources.total ? {marketSources:sources} : {}) };
 }
 
 function marketStatus(market, hasScore, pending, unverifiedReason, conflicts = false) {

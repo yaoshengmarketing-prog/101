@@ -370,7 +370,10 @@ test('CLI 離線寫入各聯賽、摘要與排除清單，回傳 0／1／2 並�
   assert.equal(initial.split('\n').filter(line => line.startsWith('{"id"')).length,1);
   assert.doesNotMatch(initial,/auditedAt/);
   const summary = join(out,'summary.json');
-  assert.equal((await readJson(summary)).leagues['eng.1'].internationalMissing,0);
+  assert.equal((await readJson(summary)).leagues['eng.1'].internationalMissing,1);
+  const [football] = (await readJson(join(out,'eng.1-2026.json'))).games;
+  assert.equal(football.scoreCheck,'match');
+  assert.equal(football.international.status,'missing_odds');
   assert.ok(messages.some(line => /NBA.*完賽 1.*運彩已記錄 1/.test(line)));
   assert.ok(calls.filter(url => url.includes('/soccer/')).every(url => /dates=\d{8}$/.test(url)));
 

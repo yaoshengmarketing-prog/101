@@ -5,6 +5,7 @@ import { day, easternDay, espnGames, espnSite, isKnownNbaTeam, isNbaPlaceholder,
   nflFinal365, nflGame365Url, nflScoreCheck, nflScores365Url, keepsNflScoreVerification } from './sports.mjs';
 import { footballCsv, footballSources } from './football-pregame-sources.mjs';
 import { excludedGame, finalScore, findOddsHistory, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
+import {historicalMarket, sameBackfillFixture} from './odds-backfill-data.mjs';
 import { COVER_MIN_SAMPLES, ledgerExcludedFixtures, loadLedgerExclusions, readLedgerFiles } from './cover-ledger.mjs';
 
 const directory = fileURLToPath(new URL('../data/', import.meta.url));
@@ -201,13 +202,15 @@ async function eachBatch(items, visit) {
 
 async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledgers }) {
   const cacheFile = join(target,'nba-games.json');
-  const [prior,archive] = await Promise.all([
+  const [prior,archive,backfill] = await Promise.all([
     readJson(cacheFile), readJson(join(dataDir,'odds-history','nba-2026.json')),
+    readJson(join(dataDir,'odds-backfill','nba-2026.json')),
   ]);
   if (prior && (prior.schema !== 1 || prior.season !== season || !/^\d{4}-\d{2}-\d{2}$/.test(prior.through) ||
       !Array.isArray(prior.games) || !prior.games.length)) throw new Error('NBA 快取格式有誤');
   const cached = new Map((prior?.games ?? []).filter(game => hasNbaTeams(game,names.nba)).map(game => [game.id,game]));
   const history = archive?.games ?? [];
+  const fallback = new Map((backfill?.games ?? []).map(game => [game.id,game]));
   const stored = new Map(history.map(game => [String(game.id),game]));
   const today = day(now);
   const recent = shift(today,-1);
@@ -225,15 +228,27 @@ async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledg
   const ordered = [...games.values()].sort((a,b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
   await eachBatch(ordered,async game => {
     const match = stored.get(game.id) ?? findOddsHistory(history,{...game,away:{key:game.away},home:{key:game.home}});
-    const market = match?.international;
-    // 舊版盤口歷史未記來源，依已核對的歷史盤口沿用。新盤口只採明確記為 Pinnacle 的終盤。
-    const saved = !market?.source || market.source === 'pinnacle' ? market?.close : null;
+    // 舊版盤口歷史沒有記來源。保留舊紀錄，新版只優先使用已保存的平博盤口。
+    const live = !match?.international?.source || match.international.source === 'pinnacle' ? match : null;
+    const candidate = fallback.get(game.id);
+    const repaired = sameBackfillFixture(candidate,{...game,league:'nba'}) ? candidate : null;
+    const quotes = Object.fromEntries(['spread','total'].map(market =>
+      [market,historicalMarket(live,repaired,market)]));
     const previous = cached.get(game.id);
-    const required = kind => number(saved?.[kind]) === null && previous?.[kind]?.source !== 'pinnacle' &&
+    const required = kind => !quotes[kind] && previous?.[kind]?.source !== 'pinnacle' &&
       (!previous?.[kind] || game.date >= recent);
     const espn = required('spread') || required('total') ?
       draftKingsClose(await fetchPublic(oddsUrl(game),fetcher,'json')) : null;
-    Object.assign(game,closingMarkets(saved,espn,previous));
+    const lines = closingMarkets(null,espn,previous);
+    if (quotes.spread) {
+      const {line,source = 'pinnacle'} = quotes.spread;
+      lines.spread = {home:line,away:0-line,source};
+    }
+    if (quotes.total) {
+      const {line,source = 'pinnacle'} = quotes.total;
+      lines.total = {line,source};
+    }
+    Object.assign(game,lines);
   });
   const result = nbaRatesFromGames(ordered,names.nba,exclusions.get('nba'),ledgerExcludedFixtures(ledgers,'nba'));
   if (!ordered.some(game => game.spread) || !ordered.some(game => game.total)) throw new Error('NBA 無可結算的終盤');

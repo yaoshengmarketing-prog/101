@@ -528,3 +528,43 @@ test('Chrome 原生摺疊在無 JavaScript 時可用鍵盤切換，按鈕在明�
     await page.locator('#rest > details > summary').press('Space');
     assert.equal(await page.locator('#rest > details[open]').count(),0);
   });
+
+test('已回補的比分和盤口通過核對才提高收錄率，預覽資料和畫面不帶來源',async t => {
+  const root = await writeInputs(t);
+  const {render} = globalThis.Phase1Pregame;
+  const league = 'ita.1';
+  const rows = Object.fromEntries(Array.from({length:6},(_,index) => {
+    const id = String(300+index);
+    return [league+'/'+id,{teams:['12','23'],score:[2,1],start:'2026-11-'+(20+index)+'T16:00Z'}];
+  }));
+  await writeFile(join(root,'football-history','2026.json'),JSON.stringify(rows));
+  await writePregameData(root,now);
+  const baseline = await load(root,'100');
+  assert.equal(baseline.sides[1].venueMarkets.spread.n,0);
+  const make = ([key,row],index) => ({
+    id:key.split('/')[1],league,start:row.start,away:'23',home:'12',
+    score:index === 5 ? [2,1] : [1,2],
+    lineKind:'main',source:'private-fixture-provider',
+    international:{close:{spread:-0.75,...(index < 4 ? {total:2.75} : {})}},
+  });
+  const games = Object.entries(rows).map(make);
+  await mkdir(join(root,'odds-backfill'));
+  const path = join(root,'odds-backfill',league+'-2026.json');
+  await writeFile(path,JSON.stringify({games}));
+  await writePregameData(root,now);
+  const actual = await load(root,'100');
+  assert.equal(actual.sides[1].venueMarkets.spread.n,5);
+  assert.equal(actual.sides[1].venueMarkets.total.n,4);
+  let html = render(football,footballLeague,actual);
+  assert.match(html,/讓球時 過 2\.5／共 5 場/);
+  assert.doesNotMatch(html,/開大 4／/);
+  assert.doesNotMatch(JSON.stringify(actual)+html,/private-fixture-provider|lineKind|marketSources/);
+  games[4].international.close.total = 2.75;
+  await writeFile(path,JSON.stringify({games}));
+  await writePregameData(root,now);
+  const updated = await load(root,'100');
+  html = render(football,footballLeague,updated);
+  assert.match(html,/開大 2\.5／5 場/);
+  assert.deepEqual(updated.current,baseline.current);
+  assert.doesNotMatch(JSON.stringify(updated)+html,/private-fixture-provider|lineKind|marketSources/);
+});
