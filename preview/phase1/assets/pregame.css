@@ -399,6 +399,13 @@ body:has(.pa-page) .tabbar a[aria-current] { box-shadow:inset 0 3px 0 var(--pa-a
 }
 
 .pa-section>p,.pa-detail-content p { margin:0 0 8px; }
+.pa-league-benchmark { container-type:inline-size; text-align:start; }
+.pa-league-heading { display:block; }
+.pa-league-benchmark>.pa-nowrap { display:inline-block; }
+@container (max-width:30em) {
+  .pa-league-benchmark>.pa-nowrap { display:block; }
+  .pa-league-benchmark .pa-league-separator { display:none; }
+}
 .pa-section .pa-market-time { color:var(--pa-muted); font-size:var(--pa-size-small); }
 .pa-kickoff-meta { overflow-wrap:anywhere; }
 .pa-facts {
@@ -453,6 +460,9 @@ body:has(.pa-page) .tabbar a[aria-current] { box-shadow:inset 0 3px 0 var(--pa-a
 .pa-compare th[scope=col]:not([data-pa-side]) { width:34%; }
 .pa-compare thead th { text-align:center; }
 .pa-compare .pa-team { display:grid; justify-items:center; }
+.pa-score-margin > h3 { margin-bottom:4px; }
+.pa-score-margin .pa-table :is(th,td) { padding-block:4px; }
+.pa-score-margin td[colspan] { text-align:center; }
 .pa-price { font-size:18px; }
 .pa-market-table .pa-price { color:var(--pa-side,var(--pa-ink)); }
 .pa-market-table:has(th:nth-child(4)) th:first-child { width:31%; }

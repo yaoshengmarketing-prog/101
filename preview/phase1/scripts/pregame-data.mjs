@@ -4,7 +4,7 @@ import {easternDay, footballKey, hasPendingTeam, leagues, shift} from './sports.
 import {footballSeason} from './football-pregame.mjs';
 import {footballTeams} from './football-catalog.mjs';
 import {localizedInjuries, playerNameKey} from './football-player-names.mjs';
-import {cornerStats, footballScores, footballStats, leagueStats, mean, nbaScores, nbaStats, periodStats, scorePair, sum, teamSide} from './pregame-metrics.mjs';
+import {cornerStats, footballScores, footballStats, leagueStats, mean, nbaScores, nbaStats, periodStats, scoreMargin, scorePair, sum, teamSide} from './pregame-metrics.mjs';
 import {sameBackfillFixture} from './odds-backfill-data.mjs';
 import {currentMarkets, fixtureQuotes, venueMarkets} from './pregame-markets.mjs';
 import '../assets/nba-tabs.js';
@@ -80,8 +80,15 @@ function chooseKnownCompletion(row,observation) {
   return start+dayMs;
 }
 
+function matchingFinal(row,observation) {
+  return samePair(observation?.teams,row.teams) && samePair(observation?.score,row.score) &&
+    timestamp(observation.start) === timestamp(row.start) ? observation : null;
+}
+
 function finishedRows(input,asOf) {
   const football = [], nba = [];
+  // Score margins use the result archives, even when other analyses have fallback results.
+  const archiveScores = new Map();
   const finalFixtures = new Map();
   for (const {game,league,seen} of input.observations ?? []) {
     if (game.status !== 'final' || !safeFixture(game) || game.exhibition || game.cupFinal) continue;
@@ -95,17 +102,21 @@ function finishedRows(input,asOf) {
   }
   const seenFootball = new Set();
   const seenFootballFixtures = new Set();
-  const addFootball = (league,id,raw,season) => {
+  const addFootball = (league,id,raw,season,archived = false) => {
     if (!configurations.has(league) || league === 'nba' || !validTeams(raw.teams) || !scorePair(raw.score) ||
         !(timestamp(raw.start) < asOf) || raw.stage === 'qualifying') return;
     const identity = [league,raw.teams.join('/'),timestamp(raw.start)].join('/');
     if (seenFootballFixtures.has(identity)) return;
     const row = {...raw,league,id,season:Number(season)};
-    const known = finalFixtures.get(league+'/'+id);
-    const observation = samePair(known?.teams,row.teams) && samePair(known?.score,row.score) &&
-      timestamp(known.start) === timestamp(row.start) ? known : null;
+    const observation = matchingFinal(row,finalFixtures.get(league+'/'+id));
     const corner = input.corners[season]?.matches?.[league+'/'+id];
     const matchedCorner = samePair(corner?.teams,row.teams) && timestamp(corner.start) === timestamp(row.start) ? corner : null;
+    row.neutral = !!(raw.neutral || observation?.game.neutralSite);
+    row.finished = chooseKnownCompletion({...row,endedAt:raw.endedAt ?? matchedCorner?.endedAt},observation);
+    if (archived && !archiveScores.has(identity)) {
+      const {season,teams,score,start,neutral,finished} = row;
+      archiveScores.set(identity,{id,league,season,teams,score,start,neutral,finished});
+    }
     row.names = row.teams.map((key,i) => teamName(input,'football',key,
       raw.names?.[i],raw.teamNames?.[key] ?? raw.teamNames?.[i],raw[i ? 'away' : 'home']?.name,
       matchedCorner?.names?.[i],matchedCorner?.teamNames?.[key] ?? matchedCorner?.teamNames?.[i],
@@ -117,8 +128,6 @@ function finishedRows(input,asOf) {
       return;
     }
     seenFootballFixtures.add(identity);
-    row.neutral = !!(raw.neutral || observation?.game.neutralSite);
-    row.finished = chooseKnownCompletion({...row,endedAt:raw.endedAt ?? matchedCorner?.endedAt},observation);
     row.corners = matchedCorner;
     if (scorePair(raw.yellowCards) && scorePair(raw.redCards)) row.cards = {yellow:raw.yellowCards,red:raw.redCards};
     row.scores = footballScores(row);
@@ -139,7 +148,7 @@ function finishedRows(input,asOf) {
   for (const [season,archive] of Object.entries(input.football)) {
     for (const [key,row] of Object.entries(archive)) {
       const [league,id] = key.split('/');
-      addFootball(league,id,row,season);
+      addFootball(league,id,row,season,true);
     }
   }
   for (const [key,observation] of finalFixtures) {
@@ -150,11 +159,11 @@ function finishedRows(input,asOf) {
   }
   const cover = byId(input.cover?.games);
   const seenNba = new Set();
+  const validNba = ({teams,score,start}) => validTeams(teams) && scorePair(score) &&
+    score[0] !== score[1] && timestamp(start) < asOf;
   const addNba = (id,raw,season) => {
-    if (!validTeams(raw.teams) || !scorePair(raw.score) || raw.score[0] === raw.score[1] || !(timestamp(raw.start) < asOf)) return;
-    const known = finalFixtures.get('nba/'+id);
-    const observation = samePair(known?.teams,raw.teams) && samePair(known?.score,raw.score) &&
-      timestamp(known.start) === timestamp(raw.start) ? known : null;
+    if (!validNba(raw)) return;
+    const observation = matchingFinal(raw,finalFixtures.get('nba/'+id));
     const archive = input.nba[season]?.games?.[id];
     const usable = samePair(archive?.teams?.toReversed(),raw.teams) &&
       timestamp(archive.start) === timestamp(raw.start) &&
@@ -180,16 +189,21 @@ function finishedRows(input,asOf) {
     endedAt:game.endedAt,cover:game},footballSeason(game.start));
   for (const [season,archive] of Object.entries(input.nba)) {
     for (const [id,game] of Object.entries(archive.games)) {
-      if (seenNba.has(id)) continue;
-      addNba(id,{teams:game.teams?.toReversed(),start:game.start,
-        score:game.totals?.map(side => side[0]).reverse(),endedAt:game.endedAt},season);
+      const raw = {teams:game.teams?.toReversed(),start:game.start,
+        score:game.totals?.map(side => side[0]).reverse(),endedAt:game.endedAt};
+      if (validNba(raw)) {
+        const observation = matchingFinal(raw,finalFixtures.get('nba/'+id));
+        archiveScores.set('nba/'+id,{...raw,id,league:'nba',season:Number(season),
+          neutral:!!(game.neutral || observation?.game.neutralSite),finished:chooseKnownCompletion(raw,observation)});
+      }
+      if (!seenNba.has(id)) addNba(id,raw,season);
     }
   }
   for (const [key,observation] of finalFixtures) {
     if (!key.startsWith('nba/') || seenNba.has(idOf(observation.game))) continue;
     addNba(idOf(observation.game),observation,footballSeason(observation.start));
   }
-  return {football:football.sort(startOrder),nba:nba.sort(startOrder)};
+  return {football:football.sort(startOrder),nba:nba.sort(startOrder),archiveScores:Map.groupBy(archiveScores.values(),row => row.league)};
 }
 
 const displayName = value => typeof value === 'string' && value.trim() &&
@@ -322,12 +336,14 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   const keys = fixtureTeams(game,nba);
   const names = [game.home,game.away].map((team,i) => teamName(input,nba ? 'nba' : 'football',keys[i],team.name,team.sourceName));
   const kickoff = timestamp(game.start), cut = Math.min(kickoff,asOf);
-  const historical = (nba ? results.nba : results.football).filter(row =>
-    (row.league !== league.id || row.id !== idOf(game) && row.id !== game.id) &&
-    timestamp(row.start) < cut && row.finished < cut);
+  const beforeKickoff = row => (row.league !== league.id || row.id !== idOf(game) && row.id !== game.id) &&
+    timestamp(row.start) < cut && row.finished < cut;
+  const historical = (nba ? results.nba : results.football).filter(beforeKickoff);
   const season = footballSeason(game.start);
   const available = safeFixture(game) && validTeams(keys) && names.every(Boolean);
   const competition = available ? historical.filter(row => row.league === league.id && row.season === season) : [];
+  const archivedVenue = available ? (results.archiveScores?.get(league.id) ?? []).filter(row =>
+    row.season === season && !row.neutral && beforeKickoff(row)) : [];
   const fixture = {id:idOf(game),start:game.start,teams:keys};
   const archive = available ? matchingOdds(input.odds.get(league.id+'-'+season),fixture,
     [game.home,game.away].map(team => [aliases(team.key)].filter(Boolean)),false) : null;
@@ -349,6 +365,7 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
       venue:nba ? nbaStats(venue,key) : footballStats(venue,key),games,
       recent:form && {...form.result,for:form.for,against:form.against,total:form.total},
       venueMarkets:venueMarkets(venue,i,nba ? 'final' : 'full'),
+      scoreMargin:available ? scoreMargin(archivedVenue.filter(row => row.teams[i] === key),i,nba) : undefined,
     };
     if (!nba) return {...summary,...footballContext(input,game,contextGame,contextCaptured,key,i,venue,cut,rankRows),
       cards:cardStats(venue,key)};
@@ -535,6 +552,12 @@ export async function verifyPregameData(dataDir,today) {
     if (data.schema === 4 && (past.some(row => !displayName(row.opponent)) ||
         data.marketsAt && !(timestamp(data.marketsAt) < timestamp(data.kickoff)))) {
       throw new Error('單場賽前資料包含缺少隊名的紀錄或開賽後盤口時間：'+file);
+    }
+    for (const {scoreMargin} of data.sides) {
+      if (scoreMargin && (!Array.isArray(scoreMargin.counts) ||
+          scoreMargin.counts.length !== (data.league === 'nba' ? 8 : 7) ||
+          scoreMargin.counts.some(count => !Number.isSafeInteger(count) || count < 0) ||
+          scoreMargin.n !== sum(scoreMargin.counts))) throw new Error('單場淨勝分布場數不符：'+file);
     }
     if (data.schema >= 3) for (const side of data.sides) {
       for (const venue of [side.venueMarkets,side.oppositeVenueMarkets].filter(Boolean)) {
