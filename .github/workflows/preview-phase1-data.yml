@@ -50,9 +50,6 @@ jobs:
           export PHASE1_BASELINE_DIR="$RUNNER_TEMP/phase1-baseline"
           cp -a preview/phase1/data "$PHASE1_BASELINE_DIR"
           node preview/phase1/scripts/build-phase1.mjs
-          if ! timeout 120s node preview/phase1/scripts/build-cover-rates.mjs; then
-            echo '::warning::部分過盤率未能重算，沿用已保存的資料'
-          fi
       - name: 足球逐場比分對帳及補漏
         id: integrity
         continue-on-error: true
@@ -66,6 +63,29 @@ jobs:
         env:
           INTEGRITY_FORCE: ${{ inputs.integrity }}
         run: node preview/phase1/scripts/check-league-integrity.mjs --scheduled
+      - name: 讀取盤口回補快取
+        if: github.event_name == 'schedule' && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/phase1-odds-backfill
+          key: phase1-odds-backfill-v1-${{ github.run_id }}
+          restore-keys: phase1-odds-backfill-v1-
+      - name: 每日回補近期完賽國際盤
+        if: github.event_name == 'schedule' && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          since=$(TZ=Asia/Taipei date -d '7 days ago' +%F)
+          if ! timeout 85s node preview/phase1/scripts/odds-backfill.mjs --since "$since" --cache-dir "$RUNNER_TEMP/phase1-odds-backfill"; then
+            echo '::warning::完賽國際盤回補未跑完，沿用已保存的資料'
+          fi
+          node preview/phase1/scripts/build-phase1.mjs --pregame-only
+      - name: 重算過盤率
+        run: |
+          if ! timeout 120s node preview/phase1/scripts/build-cover-rates.mjs; then
+            echo '::warning::部分過盤率未能重算，沿用已保存的資料'
+          fi
       - name: 足球角球更新
         continue-on-error: true
         timeout-minutes: 3

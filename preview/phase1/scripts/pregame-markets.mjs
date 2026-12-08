@@ -1,3 +1,4 @@
+import {historicalMarket, historicalQuote} from './odds-backfill-data.mjs';
 import {comparison, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
 
 export const books = ['taiwan','international'];
@@ -51,13 +52,7 @@ export function currentMarkets({game, marketGame, fixture, archive, snapshots, c
 
 // Use each fixture's archived international close, or its pregame open if that market is missing.
 export function historicalLine(record,market) {
-  for (const phase of ['close','open']) {
-    const row = record?.international?.[phase];
-    const line = row?.[market];
-    if (Number.isFinite(line) && Number.isInteger(line*4) &&
-        (market !== 'total' || line >= 0) && !row.suspended?.includes(market)) return line;
-  }
-  return null;
+  return historicalQuote(record,market)?.line ?? null;
 }
 
 // Quarter lines split into the adjacent half-goal lines, each worth half a game.
@@ -74,8 +69,8 @@ export function venueMarkets(rows,side,period) {
     const score = row.scores[period];
     if (!scorePair(score)) continue;
     const odds = row.venueOdds ?? row.odds;
-    const spreadLine = historicalLine(odds,'spread');
-    const totalLine = historicalLine(odds,'total');
+    const spreadLine = historicalMarket(odds,row.backfill,'spread')?.line ?? null;
+    const totalLine = historicalMarket(odds,row.backfill,'total')?.line ?? null;
     if (spreadLine !== null) {
       const handicap = side ? -spreadLine : spreadLine;
       const bucket = spread[handicap < 0 ? 'favorite' : handicap > 0 ? 'underdog' : 'level'];

@@ -5,6 +5,7 @@ import {footballSeason} from './football-pregame.mjs';
 import {footballTeams} from './football-catalog.mjs';
 import {localizedInjuries, playerNameKey} from './football-player-names.mjs';
 import {comparison, footballScores, footballStats, highestNbaQuarters, leagueTotals, mean, nbaPeriods, nbaScores, nbaStats, periodStats, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
+import {sameBackfillFixture} from './odds-backfill-data.mjs';
 import {currentMarkets, internationalMoneyline, snapshotFor, venueMarkets} from './pregame-markets.mjs';
 import '../assets/nba-tabs.js';
 
@@ -62,6 +63,12 @@ function matchingOdds(archive,row,keys,checkScore,normalize = aliases) {
   return candidate;
 }
 
+function matchingBackfill(input,row) {
+  const candidate = input.backfill?.get(row.league + '-' + row.season)?.get(row.id);
+  const [home,away] = row.teams;
+  return sameBackfillFixture(candidate,{...row,home,away,score:row.score.toReversed()}) ? candidate : null;
+}
+
 function chooseKnownCompletion(row,observation) {
   const start = timestamp(row.start);
   if (timestamp(row.endedAt) >= start) return timestamp(row.endedAt);
@@ -111,6 +118,7 @@ function finishedRows(input,asOf) {
       footballTeams[key]?.sourceName,footballTeams[key]?.english,observation?.game[i ? 'away' : 'home'].key,
     ].map(footballKey).filter(Boolean));
     row.venueOdds = matchingOdds(archive,row,venueKeys,true,footballKey);
+    row.backfill = matchingBackfill(input,row);
     football.push(row);
     seenFootball.add(league+'/'+id);
   };
@@ -143,6 +151,7 @@ function finishedRows(input,asOf) {
     row.scores = nbaScores(row);
     row.snapshot = snapshotFor(input.nbaMarkets[season]?.games,row);
     row.odds = matchingOdds(input.odds.get('nba-'+season),row,row.teams.map(key => [aliases(key)]),true);
+    row.backfill = matchingBackfill(input,row);
     nba.push(row);
     seenNba.add(id);
   };
@@ -394,15 +403,19 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   };
 }
 
+async function oddsArchives(dataDir, directory) {
+  const names = await files(dataDir,directory,/^[a-z0-9.]+-\d{4}\.json$/);
+  return new Map(await Promise.all(names.map(async file =>
+    [file.slice(0,-5),byId((await read(dataDir,directory,file))?.games)])));
+}
+
 async function loadInputs(dataDir,stamp) {
-  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,oddsFiles] =
+  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill] =
     await Promise.all([read(dataDir,'today.json'),read(dataDir,'status.json'),datedSnapshots(dataDir,'daily'),
       datedSnapshots(dataDir,'football-preview'),seasons(dataDir,'football-history'),seasons(dataDir,'football-xg'),
       seasons(dataDir,'nba-tipoff'),seasons(dataDir,'nba-line-snapshots'),read(dataDir,'cover-rates','nba-games.json'),read(dataDir,'team-names.json'),
       read(dataDir,'nba-tipoff','player-names.json'),
-      files(dataDir,'odds-history',/^[a-z0-9.]+-\d{4}\.json$/)]);
-  const odds = new Map(await Promise.all(oddsFiles.map(async file =>
-    [file.slice(0,-5),byId((await read(dataDir,'odds-history',file))?.games)])));
+      oddsArchives(dataDir,'odds-history'),oddsArchives(dataDir,'odds-backfill')]);
   const observations = [];
   const cornerDates = new Map(previews.flatMap(snapshot => Object.keys(snapshot.corners ?? {}).map(id => [id,snapshot.date])));
   const snapshots = [
@@ -426,7 +439,7 @@ async function loadInputs(dataDir,stamp) {
   }
   const lookup = (entries,key) => Object.fromEntries(Object.entries(entries).map(([season,row]) =>
     [season,new Map(Object.values(row.games ?? row).map(value => [key(value),value]))]));
-  return {today,observations,cornerDates,football,nba,nbaMarkets,cover,odds,names:names ?? {},playerNames:playerNames ?? {},
+  return {today,observations,cornerDates,football,nba,nbaMarkets,cover,odds,backfill,names:names ?? {},playerNames:playerNames ?? {},
     xg:lookup(xg,row => [row.homeId,row.awayId,timestamp(row.start)].join('/'))};
 }
 
@@ -451,19 +464,26 @@ function selectFixtures(observations) {
   return out;
 }
 
+function withoutVenueMarkets({sides,...body}) {
+  return {...body,sides:sides?.map(({venueMarkets,oppositeVenueMarkets,...side}) => side)};
+}
+
 async function writeFixture(dir,id,value) {
   const file = join(dir,id+'.json');
-  const text = JSON.stringify(value)+'\n';
   try {
     const prior = JSON.parse(await readFile(file,'utf8'));
     const {updatedAt,...body} = prior;
     const {updatedAt:nextAt,...next} = value;
     if (JSON.stringify(body) === JSON.stringify(next)) return false;
+    // The timestamp is for this fixture's source snapshot. Old-game market repairs do not refresh it.
+    if (JSON.stringify(withoutVenueMarkets(body)) === JSON.stringify(withoutVenueMarkets(next))) {
+      value = {...value,updatedAt};
+    }
   } catch (error) {
     if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
   }
   const temporary = file+'.'+process.pid+'.tmp';
-  await writeFile(temporary,text);
+  await writeFile(temporary,JSON.stringify(value)+'\n');
   await rename(temporary,file);
   return true;
 }

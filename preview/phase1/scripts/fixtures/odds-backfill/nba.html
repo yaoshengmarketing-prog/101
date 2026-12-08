@@ -1,0 +1,33 @@
+<!doctype html>
+<h1>Closing Lines</h1>
+<input type="date" value="2026-12-07">
+<div x-data="{ open: false, period: 'full' }">
+  <button>
+    <span>NBA</span>
+    <span><img src="/static/img/team_logos/nba/gsw.thumb.png" alt="Golden State">Golden State</span>
+    <span>111</span>
+    <span>@</span>
+    <span><img src="/static/img/team_logos/nba/nop.thumb.png" alt="New Orleans">New Orleans</span>
+    <span>112</span>
+  </button>
+  <div x-show="period === 'full'">
+    <table>
+      <thead><tr><th>Line</th><th>DraftKings</th><th>Pinnacle</th></tr></thead>
+      <tbody>
+        <tr><td>Golden State Spread</td><td>-3.5</td><td>-2.5</td></tr>
+        <tr><td>New Orleans Spread</td><td>+3.5</td><td>+2.5</td></tr>
+        <tr><td>Golden State Sprd Odds</td><td>-105</td><td>+100</td></tr>
+        <tr><td>New Orleans Sprd Odds</td><td>-115</td><td>-125</td></tr>
+        <tr><td>Total</td><td>234.5</td><td>235</td></tr>
+        <tr><td>Over Odds</td><td>-110</td><td>-100</td></tr>
+        <tr><td>Under Odds</td><td>-110</td><td>-120</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div x-show="period === '1h'">
+    <table>
+      <thead><tr><th>Line</th><th>Pinnacle</th></tr></thead>
+      <tbody><tr><td>Total</td><td>120.5</td></tr></tbody>
+    </table>
+  </div>
+</div>

@@ -53,7 +53,7 @@ export const goals = value => {
 };
 
 const londonOffset = new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/London', timeZoneName:'longOffset' });
-function csvKickoff(date, time) {
+export function csvKickoff(date, time) {
   const fields = /^(\d{2})\/(\d{2})\/(\d{2}|\d{4})$/.exec(date);
   if (!fields) return null;
   const [, d, m, y] = fields;
@@ -66,7 +66,7 @@ function csvKickoff(date, time) {
   return new Date(wall - hours * 3600000).toISOString();
 }
 
-const csvFields = line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
+export const csvFields = line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
   .map(([, quoted, plain]) => quoted?.replaceAll('""','"') ?? plain);
 export function footballCsv(text, division, { closingOnly = false, includeCorners = false } = {}) {
   const [header, ...lines] = text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
