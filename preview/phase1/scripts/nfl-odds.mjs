@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual, parseArgs, promisify } from 'node:util';
 import { day, shift } from './sports.mjs';
 import { diskFiles, freshness } from './lottery-file-store.mjs';
+import { lotteryLeague } from './lottery-leagues.mjs';
+import { lotterySide } from './lottery-markets.mjs';
 
 const origin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const endpoint = `${origin}/services/content/get`;
@@ -18,14 +20,13 @@ const retryDelays = [2000, 4000, 6000, 8000];
 const retryJitterMs = 500;
 const budgetIssue = '已達本次抓取時間上限';
 const dayList = 'eventListBySportTypeDay';
-const nflTournament = '國家美式足球聯盟';
 const sampleNote = '2026-12-07：資料介面 12 場；頁面標題 11 場，810 無全場不讓分';
 const emptyMainOdds = { spread: null, total: null, moneyline: null, spreadPrice: null, totalPrice: null };
 
 const marketTypes = new Map([
-  ['219', { name: '不讓分', kind: 'winner', main: 'moneyline' }],
-  ['223', { name: '[總分]讓分', kind: 'hcp', main: 'spread' }],
-  ['225', { name: '[總分]大小', kind: 'total', main: 'total' }],
+  ['219', { name: '不讓分', kind: 'winner', main: 'moneyline', english: 'Winner' }],
+  ['223', { name: '[總分]讓分', kind: 'hcp', main: 'spread', english: 'Handicap' }],
+  ['225', { name: '[總分]大小', kind: 'total', main: 'total', english: 'Total' }],
   ['227', { team: 'home', kind: 'total' }],
   ['228', { team: 'away', kind: 'total' }],
   ['229', { name: '[總分]單雙', kind: 'parity' }],
@@ -65,10 +66,12 @@ function parseMarket(row, game, code, params, compact) {
   const attributes = new URLSearchParams(params?.replaceAll('|', '&'));
   const line = hasLine ? numeric(attributes.get(kind)) : null;
   const name = label(row.name);
-  const titleWithLine = hasLine && lineSuffix.exec(name);
-  const title = titleWithLine ? titleWithLine[1] : draw ? name.replace(/\s*[（(]含和局[）)]$/, '') : name;
+  const withoutOvertime = type.english && / \(Incl\. Overtime\)$/.test(name)
+    ? name.slice(0, -' (Incl. Overtime)'.length) : null;
+  const titleWithLine = hasLine && lineSuffix.exec(withoutOvertime ?? name);
+  const title = titleWithLine ? titleWithLine[1] : draw ? name.replace(/\s*[（(]含和局[）)]$/, '') : withoutOvertime ?? name;
   const expected = type.team ? `${label(game[type.team])} 大小` : type.name;
-  if (title !== expected) {
+  if (title !== expected && !(withoutOvertime && title === type.english)) {
     throw new Error(`玩法代碼與名稱不一致，預期 ${expected}`);
   }
   if (Boolean(quarter) !== attributes.has('quarternr') || quarter && attributes.get('quarternr') !== '1') {
@@ -84,13 +87,11 @@ function parseMarket(row, game, code, params, compact) {
   for (const selection of row.selections ?? []) {
     const name = label(selection.name);
     const withLine = hasLine && lineSuffix.exec(name);
-    const side = kind === 'total' ? ({ 大: 'over', 小: 'under' })[withLine?.[1]] :
-      kind === 'parity' ? (!trim(selection.hadvalue) && ({ 單: 'odd', 雙: 'even' })[name]) :
-        compact ? compactSide(withLine?.[1] ?? name, game) :
-          ({ H: 'home', A: 'away', D: 'draw' })[trim(selection.hadvalue)];
+    const side = kind === 'parity' ? (!trim(selection.hadvalue) && ({ 單: 'odd', 雙: 'even' })[name]) :
+      lotterySide(selection, code, kind === 'total', game);
     if (!sides.includes(side) || options.has(side)) throw new Error('選項無法對應或重複');
     const price = compact ? numeric(selection.price) : decimalPrice(selection);
-    if (compact && (!(price >= 1) || selection.istradable === false)) throw new Error('選項賠率無效或已停開');
+    if (!(price >= 1) || selection.istradable === false || selection.idfoselectionsuspensiontype) throw new Error('選項賠率無效或已停開');
     const option = { side, name, price };
     if (hasLine) {
       const selectionLine = numeric(withLine?.[2]);
@@ -105,13 +106,6 @@ function parseMarket(row, game, code, params, compact) {
   }
   if (options.size !== sides.length) throw new Error('選項不完整');
   return { code, name, line, options: sides.map(side => options.get(side)) };
-}
-
-// Schema 1 的選項沒有 hadvalue，隊名與和局是可核對的主客標記。
-function compactSide(name, game) {
-  if (name === label(game.home)) return 'home';
-  if (name === label(game.away)) return 'away';
-  if (name === '和局') return 'draw';
 }
 
 function parseOdds(rows, game, issues, compact = false) {
@@ -152,7 +146,7 @@ function parseOdds(rows, game, issues, compact = false) {
 }
 
 const isNflMatch = row => row?.idfosporttype === 'UFB' && row.idfoeventtype === 'MATCH' &&
-  trim(row.tournamentname) === nflTournament;
+  lotteryLeague(row.tournamentname) === 'nfl';
 
 function readGame(row) {
   const { tsstart } = row;

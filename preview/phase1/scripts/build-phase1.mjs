@@ -22,7 +22,7 @@ import { footballCompetitions, footballScoreboard, recentFootballStart, repairFo
   standingKey } from './football-scoreboard-history.mjs';
 import { collectFootballXg, fotmobBrowser, gameXg } from './football-xg.mjs';
 import { archiveNbaLine, archiveOdds, archivedOdds, collectOdds, espnMarket, findOddsHistory,
-  freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
+  capturedFootballMarket, latestTaiwanMarket, freezeOdds, nbaRates, collectNflInternational, nflInternationalHistory, nflTaiwanOdds } from './odds.mjs';
 import { verifyNflHistory } from './nfl-odds.mjs';
 import { nflMarketForm, nflMarketWeek, nflMarketWeekUrl, nflTouchdownCandidates, nflTouchdownForm,
   nflTouchdownSummary, updateNflTouchdowns, verifyNflTouchdownCache } from './nfl-market-form.mjs';
@@ -35,7 +35,7 @@ import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNba
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { tipoffCandidates, repairNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
 import { captureNbaMargins } from './nba-margins.mjs';
-import { loadOddsSnapshots, LOTTERY, previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
+import { loadOddsSnapshots } from '../../../football/scripts/official-odds.mjs';
 import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 import {pregameDirectory, verifyPregameData, writePregameData} from './pregame-data.mjs';
 
@@ -469,26 +469,26 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     oddsData.nbaObservations.push(...observedMarkets(game,market,kind,channel,observedAt,status));
   } : undefined;
   const nbaArchiveFor = game => oddsData.nbaOfficial.get(footballSeason(game.start));
-  const officialFor = game => nba ? capturedNbaMarket(nbaArchiveFor(game),game,asOf) :
-    oddsData.footballOfficial[game.espnId]?.source === LOTTERY ?
-      previewFootballOdds(game,oddsData.footballOfficial,asOf) : undefined;
-  const official = new Map(eligible.flatMap(game => {
-    const market = officialFor(game);
-    return market ? [[game.id,market]] : [];
-  }));
-  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe,official);
+  const oddsById = await collectOdds(league.id,eligible,date,asOf,request,oddsData.missing,oddsData.lists,observe);
   const oddsFor = game => {
     const prior = priorOdds(game);
     const collected = oddsById.get(game.id);
     const nbaArchive = nba && nbaArchiveFor(game);
     const scoreboard = nba && capturedNbaMarket(nbaArchive,game,asOf,'taiwan-scoreboard');
     const {code,open} = prior.taiwan ?? {};
-    const captured = nba ? capturedNbaMarket(nbaArchive,game,asOf) ??
-      (scoreboard && {...(code ? {code} : {}),...scoreboard,...(open ? {open} : {})}) :
-      previewFootballOdds(game,oddsData.footballOfficial,asOf);
-    const incoming = captured && !collected?.taiwan ? {...collected,taiwan:captured} :
-      !nba && captured?.markets && captured.code === collected?.taiwan?.code
-        ? {...collected,taiwan:{...collected.taiwan,markets:captured.markets}} : collected;
+    const captured = nba ? capturedNbaMarket(nbaArchive,game,asOf) :
+      capturedFootballMarket(game,oddsData.footballOfficial,asOf);
+    const savedScoreboard = scoreboard && {...(code ? {code} : {}),...scoreboard,...(open ? {open} : {})};
+    const liveTaiwan = collected?.taiwan;
+    const pregameTaiwan = captured && Date.parse(liveTaiwan?.capturedAt) >= Date.parse(game.start) ? undefined : liveTaiwan;
+    const latest = latestTaiwanMarket(captured,pregameTaiwan,savedScoreboard,prior.taiwan);
+    const selected = !nba && captured?.markets && latest?.code === captured.code ?
+      {...latest,markets:captured.markets} : latest;
+    const {capturedAt:previousAt,...previousQuote} = prior.taiwan ?? {};
+    const {capturedAt:observedAt,...quote} = selected ?? {};
+    const unchangedScoreboard = latest === liveTaiwan && previousAt && observedAt && same(previousQuote,quote);
+    const taiwan = unchangedScoreboard ? prior.taiwan : selected;
+    const incoming = {...collected,taiwan};
     // 第一次看到剛完賽的場次，才可用封存的運彩盤初始化。
     if (game.status === 'final' && incoming?.taiwan && !prior.taiwan) prior.taiwan = incoming.taiwan;
     return freezeOdds(prior,incoming,!canUpdateOdds(game));
@@ -919,6 +919,12 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   };
   for (const [key,snapshot] of previewUpdates) {
     const previous = priorPreviews.get(key);
+    for (const league of snapshot.leagues) league.games = league.games.map(game => {
+      if (game.status !== 'scheduled' || game.pregame?.locked || Date.parse(game.start) <= now.getTime()) return game;
+      const captured = capturedFootballMarket(game,oddsData.footballOfficial,now.getTime());
+      if (!captured || latestTaiwanMarket(captured,game.odds?.taiwan) !== captured) return game;
+      return {...game,odds:{...game.odds,taiwan:captured}};
+    });
     const changed = !same(previewContent(snapshot),previewContent(previous));
     if (changed) await writeFootballPreviewSnapshot(join(previewDir,key + '.json'),withoutTimes(snapshot));
     footballPreviews[key] = {updatedAt:stamp, snapshotAt:changed ? stamp : previous.snapshotAt};
@@ -955,7 +961,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   await atomic(files.status,JSON.stringify(status) + '\n');
   await writeFootballCornerPreviews({dataDir,now}).catch(error =>
     console.warn('::warning::足球賽前角球更新失敗：' + error.message));
-  await writePregameData(dataDir,new Date(stamp),missingPlayerNames).catch(error =>
+  await writePregameData(dataDir,new Date(stamp),missingPlayerNames,footballOddsFile).catch(error =>
     console.warn('::warning::單場賽前資料更新失敗：' + error.message));
   return { today,report,changed,nbaTipoff };
 }
@@ -1128,9 +1134,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const nbaLineupSources = new Set((process.env.PHASE1_NBA_LINEUP_SOURCES ?? 'espn').split(',').map(source => source.trim()));
     const now = override === undefined ? new Date() : new Date(override);
     if (process.argv.includes('--pregame-only')) {
-      console.log('單場賽前資料更新 '+await writePregameData(dataDir,now)+' 份');
+      console.log('單場賽前資料更新 '+await writePregameData(dataDir,now,undefined,process.env.PHASE1_FOOTBALL_ODDS_FILE)+' 份');
     } else {
-    const { today,report,changed,nbaTipoff } = await build({dataDir,nbaLineupSources,now});
+    const { today,report,changed,nbaTipoff } = await build({dataDir,nbaLineupSources,now,footballOddsFile:process.env.PHASE1_FOOTBALL_ODDS_FILE});
     if (nbaTipoff.requested) console.log(`NBA 開局摘要 ${nbaTipoff.requested} 場 · 新增 ${nbaTipoff.added} 場 · 待補 ${nbaTipoff.failed.length} 場`);
     console.log(`${today.date} 台灣時間 · ${today.leagues.flatMap(row => row.games).length} 場（今日、明日） · ${report.requests.length} 筆來源紀錄 · ${changed ? '資料已更新' : '內容未變'}`);
     }

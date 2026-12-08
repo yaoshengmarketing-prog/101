@@ -140,9 +140,12 @@ export function capturedNbaMarket(archive,game,asOf,channel='taiwan-official') {
   if (!saved || saved.away !== game.away.key || saved.home !== game.home.key) return undefined;
   const market = {};
   const suspended = [];
+  let latest = -Infinity;
   for (const key of Object.keys(selections)) {
     const row = saved.markets['taiwan/' + channel + '/' + key]?.findLast(row => Date.parse(row.firstObservedAt) <= asOf);
     if (!row) continue;
+    const last = Date.parse(row.lastObservedAt);
+    latest = Math.max(latest,last <= asOf ? last : Date.parse(row.firstObservedAt));
     if (row.status === 'suspended') {
       suspended.push(key);
       continue;
@@ -151,7 +154,7 @@ export function capturedNbaMarket(archive,game,asOf,channel='taiwan-official') {
     if (Object.keys(row.prices).length) market[key === 'moneyline' ? key : key + 'Price'] = row.prices;
   }
   if (suspended.length) market.suspended = suspended;
-  return Object.keys(market).length ? market : undefined;
+  return Object.keys(market).length ? {...market,capturedAt:new Date(latest).toISOString()} : undefined;
 }
 
 export async function storeLineObservations(dataDir,season,rows,io = diskFiles,onArchive) {

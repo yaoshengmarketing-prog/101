@@ -7,6 +7,8 @@ import {localizedInjuries, playerNameKey} from './football-player-names.mjs';
 import {cornerStats, footballScores, footballStats, leagueStats, mean, nbaScores, nbaStats, periodStats, scoreMargin, scorePair, sum, teamSide} from './pregame-metrics.mjs';
 import {sameBackfillFixture} from './odds-backfill-data.mjs';
 import {currentMarkets, fixtureQuotes, venueMarkets} from './pregame-markets.mjs';
+import {loadOddsSnapshots} from '../../../football/scripts/official-odds.mjs';
+import {capturedFootballMarket, latestTaiwanMarket} from './odds.mjs';
 import '../assets/nba-tabs.js';
 
 const nbaHelpers = globalThis.Phase1NbaTabs;
@@ -347,7 +349,12 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   const fixture = {id:idOf(game),start:game.start,teams:keys};
   const archive = available ? matchingOdds(input.odds.get(league.id+'-'+season),fixture,
     [game.home,game.away].map(team => [aliases(team.key)].filter(Boolean)),false) : null;
-  const current = currentMarkets({game,marketGame:contextGame,fixture,archive,
+  const captured = available && !nba && capturedFootballMarket(game,input.footballOfficial ?? {},cut-1);
+  const savedTaiwan = contextCaptured ? (contextGame ?? game).odds?.taiwan : null;
+  const archivedTaiwan = archive?.taiwan?.close;
+  const taiwan = available && !nba && latestTaiwanMarket(...[captured,savedTaiwan,archivedTaiwan].filter(market =>
+    market && (!finiteDate(market.capturedAt) || timestamp(market.capturedAt) < kickoff)));
+  const current = currentMarkets({game,marketGame:contextGame,fixture,archive,taiwan,
     snapshots:available && nba ? input.nbaMarkets[season]?.games : null,
     cut,canUseMarketGame:available && contextCaptured});
   const corners = available && !nba ? cornerLines(input,fixture,league.id,season,cut) : null;
@@ -396,7 +403,7 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   return {
     schema:4,id:game.id,kickoff:game.start,league:league.id,season,fixtureDate,fixtureSource,
     teams:keys.toReversed(),names:names.toReversed(),updatedAt,
-    marketsAt:at,code:contextGame?.odds?.taiwan?.code ?? archive?.taiwan?.code ?? game.odds?.taiwan?.code,
+    marketsAt:at,code:taiwan?.code ?? contextGame?.odds?.taiwan?.code ?? archive?.taiwan?.code ?? game.odds?.taiwan?.code,
     venue:contextGame?.europe?.venue?.name ?? contextGame?.venue?.name ?? game.europe?.venue?.name ?? game.venue?.name,
     current,cornerLines:corners,sides:sides.toReversed(),baseline:leagueStats(competition,nba ? 'final' : 'full'),
   };
@@ -408,14 +415,14 @@ async function oddsArchives(dataDir, directory) {
     [file.slice(0,-5),byId((await read(dataDir,directory,file))?.games)])));
 }
 
-async function loadInputs(dataDir,stamp) {
-  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill,corners,cornerMarkets] =
+async function loadInputs(dataDir,stamp,footballOddsFile) {
+  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill,corners,cornerMarkets,footballOfficial] =
     await Promise.all([read(dataDir,'today.json'),read(dataDir,'status.json'),datedSnapshots(dataDir,'daily'),
       datedSnapshots(dataDir,'football-preview'),seasons(dataDir,'football-history'),seasons(dataDir,'football-xg'),
       seasons(dataDir,'nba-tipoff'),seasons(dataDir,'nba-line-snapshots'),read(dataDir,'cover-rates','nba-games.json'),read(dataDir,'team-names.json'),
       read(dataDir,'nba-tipoff','player-names.json'),
       oddsArchives(dataDir,'odds-history'),oddsArchives(dataDir,'odds-backfill'),seasons(dataDir,'football-corners'),
-      seasons(dataDir,'football-corner-lines')]);
+      seasons(dataDir,'football-corner-lines'),loadOddsSnapshots(footballOddsFile)]);
   const observations = [];
   const observedNames = {football:new Map(),nba:new Map()};
   const snapshots = [
@@ -443,7 +450,7 @@ async function loadInputs(dataDir,stamp) {
   }
   const lookup = (entries,key) => Object.fromEntries(Object.entries(entries).map(([season,row]) =>
     [season,new Map(Object.values(row.games ?? row).map(value => [key(value),value]))]));
-  return {today,observations,observedNames,football,nba,nbaMarkets,cover,odds,backfill,corners,cornerMarkets,names:names ?? {},playerNames:playerNames ?? {},
+  return {today,observations,observedNames,football,nba,nbaMarkets,cover,odds,backfill,corners,cornerMarkets,footballOfficial,names:names ?? {},playerNames:playerNames ?? {},
     xg:lookup(xg,row => [row.homeId,row.awayId,timestamp(row.start)].join('/'))};
 }
 
@@ -493,9 +500,9 @@ async function writeFixture(dir,id,value) {
   return true;
 }
 
-export async function writePregameData(dataDir,now = new Date(),missingFootballNames = new Map()) {
+export async function writePregameData(dataDir,now = new Date(),missingFootballNames = new Map(),footballOddsFile) {
   const stamp = +now;
-  const input = await loadInputs(dataDir,stamp);
+  const input = await loadInputs(dataDir,stamp,footballOddsFile);
   if (!input.today) return 0;
   input.missingFootballNames = missingFootballNames;
   input.missingNbaNames = new Map();

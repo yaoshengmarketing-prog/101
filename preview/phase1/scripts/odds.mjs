@@ -1,17 +1,15 @@
+import lotteryEnglishAliases from './lottery-football-teams.json' with { type:'json' };
 import catalog from '../data/team-names.json' with { type:'json' };
 import format from '../assets/format.js';
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
-import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
+import { lotteryLeague } from './lottery-leagues.mjs';
+import { lotteryPrice, lotterySide } from './lottery-markets.mjs';
+import { previewFootballOdds, SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 
 export const pinnacle = 'https://guest.api.arcadia.pinnacle.com/0.1/leagues/';
 export const leagueIds = { nba:487, 'eng.1':1980, 'esp.1':2196, 'ita.1':2436, 'ger.1':1842, 'fra.1':2036,
   'uefa.champions':2627, 'uefa.europa':2630, 'jpn.1':2157, 'aus.1':1766 };
-const leagueNames = {
-  nba:/美國職籃/, 'eng.1':/英格蘭超級聯賽/, 'esp.1':/西班牙甲級聯賽/,
-  'ita.1':/義大利甲級聯賽/, 'ger.1':/德國甲級聯賽/, 'fra.1':/法國甲級聯賽/,
-  'uefa.champions':/歐洲冠軍聯賽/, 'uefa.europa':/^(?:歐足聯|歐足總)?歐洲聯賽$/, 'jpn.1':/日本甲級聯賽/, 'aus.1':/澳洲A聯賽/
-};
 const officialLeagues = { '26032':'uefa.champions', '26552':'jpn.1', '25835':'aus.1' };
 const clean = entries => Object.fromEntries(entries.filter(([,value]) => value != null));
 const present = value => Object.keys(value).length ? value : undefined;
@@ -100,7 +98,15 @@ export function pinnacleMarkets(matchups, markets, nfl = false) {
 
 export function nflTaiwanOdds(rows, game) {
   const matches = rows.filter(row => day(row.start) === day(game.start) &&
-    row.away?.trim() === game.away.name && row.home?.trim() === game.home.name);
+    Math.abs(Date.parse(row.start) - Date.parse(game.start)) <= 15*60_000 &&
+    ['away','home'].every(side => {
+      const keys = teamKeys(row[side], 'nfl', 'taiwan');
+      const team = game[side];
+      if (keys.length > 1) return false;
+      if (team.key && keys.length) return keys[0] === team.key;
+      return row[side]?.trim() === team.name || keys.length === 1 &&
+        teamKeys(team.name, 'nfl', 'taiwan')[0] === keys[0];
+    }));
   if (matches.length !== 1 || !matches[0].taiwan) return undefined;
   const { capturedAt, taiwan:{ code, open, close, markets } } = matches[0];
   return { ...close, code, open, ...(Number.isFinite(Date.parse(capturedAt)) ? { capturedAt } : {}),
@@ -144,8 +150,9 @@ export function parseTaiwanList(html, {allLeagues = false} = {}) {
     const away = team('away'), home = team('home');
     if (!path || !away || !home || !Number.isFinite(Date.parse(start))) return [];
     const [url,sport,date,code] = path.slice(1);
-    const league = Object.keys(leagueNames).find(id => (id === 'nba' ? sport === 'basketball' : sport === 'football') &&
-      leagueNames[id].test(tournament ?? meta));
+    const name = tournament ?? meta.replace(/\s*(?:未開賽|已結束)$/, '');
+    const league = sport === 'football' ? officialFootballLeague({tournamentname:name}) :
+      sport === 'basketball' && lotteryLeague(name) === 'nba' ? 'nba' : undefined;
     if (allLeagues) return [{path:url,sport,date,code,start,league,tournament,status,away,home}];
     if (!league || !['basketball','football'].includes(sport) || !['未開賽','已結束'].includes(status)) return [];
     return [{path:url,date,code,start,league,away,home,final:status === '已結束'}];
@@ -177,11 +184,9 @@ export function parseTaiwanMarket(html, code) {
 }
 
 export function officialFootballLeague({ idfotournament, tournamentname } = {}) {
-  const name = typeof tournamentname === 'string' ? tournamentname.trim() : '';
-  // 未固定編號的聯賽用完整名稱辨認，避免混入青年聯賽或盃賽。
-  const league = Object.hasOwn(officialLeagues,idfotournament) ? officialLeagues[idfotournament] :
-    Object.keys(leagueNames).find(id => id !== 'nba' && new RegExp('^(?:' + leagueNames[id].source + ')$').test(name));
-  return league && leagueNames[league].test(name) ? league : undefined;
+  const league = lotteryLeague(tournamentname);
+  const known = Object.hasOwn(officialLeagues,idfotournament) ? officialLeagues[idfotournament] : undefined;
+  return league && league !== 'nba' && Object.hasOwn(leagueIds,league) && (!known || known === league) ? league : undefined;
 }
 
 export function parseOfficialFootball(payload) {
@@ -190,26 +195,30 @@ export function parseOfficialFootball(payload) {
     const markets = (event.markets ?? []).filter(row => row.ismainline === true && !row.is4inrunning);
     const first = markets[0];
     if (!first) return [];
-    const league = officialFootballLeague(first);
-    const code = first.listcode;
+    const tournament = {idfotournament:event.idfotournament ?? first.idfotournament,
+      tournamentname:event.tournamentname ?? first.tournamentname};
+    const league = officialFootballLeague(tournament);
+    const code = event.listcode ?? first.listcode;
     const away = event.participantname_away?.trim(), home = event.participantname_home?.trim();
     if (!league || !/^\d+$/.test(code) || !away || !home ||
         !Number.isFinite(Date.parse(event.tsstart))) return [];
     const odds = {code};
     const suspended = [];
     for (const row of markets) {
-      if (row.listcode !== code || row.idfotournament !== first.idfotournament) continue;
+      if ((row.listcode ?? code) !== code ||
+          (row.idfotournament ?? tournament.idfotournament) !== tournament.idfotournament) continue;
       const handicap = /^14\/hcp=(\d+):(\d+)$/.exec(row.externalreference);
       const total = /^18\/total=(\d+(?:\.\d+)?)$/.exec(row.externalreference);
-      const kind = handicap ? 'spread' : total ? 'total' : row.name === '不讓分' ? 'moneyline' : null;
+      const kind = handicap ? 'spread' : total ? 'total' :
+        row.name?.trim() === '不讓分' || row.name?.trim() === '1x2' && row.externalreference === '1' ? 'moneyline' : null;
       if (!kind) continue;
       if (!row.istradable || row.idfobolifestate !== 'O') { suspended.push(kind); continue; }
       const prices = {};
       for (const selection of row.selections ?? []) {
-        const side = kind === 'total' ? ({'12':'over','13':'under'})[selection.externalreference]
-          : ({A:'away',D:'draw',H:'home'})[selection.hadvalue];
-        const numerator = number(selection.currentpriceup), denominator = number(selection.currentpricedown);
-        if (side && numerator > 0 && denominator > 0) prices[side] = Math.round((1 + numerator/denominator)*100)/100;
+        const side = lotterySide(selection, kind === 'spread' ? '14' : '1', kind === 'total', {away,home});
+        const price = lotteryPrice(selection);
+        if (side && price && selection.istradable !== false && !selection.idfoselectionsuspensiontype)
+          prices[side] = Math.round(price*100)/100;
       }
       if (Object.keys(prices).length !== (kind === 'total' ? 2 : 3)) continue;
       if (handicap) odds.spread = Number(handicap[1]) - Number(handicap[2]);
@@ -224,15 +233,24 @@ export function parseOfficialFootball(payload) {
 
 const englishAliases = new Map(Object.entries(aliases.english).map(([key,value]) => [footballKey(key),footballKey(value)]));
 const english = name => englishAliases.get(footballKey(name)) ?? footballKey(name);
+const lotteryFootballAliases = Map.groupBy(Object.entries(lotteryEnglishAliases),([name]) => footballKey(name));
 function teamKeys(name, league, kind) {
   const rows = Object.entries(league === 'nba' || league === 'nfl' ? catalog[league] : footballTeams);
+  name = name?.trim();
+  if (!name) return [];
   if (kind === 'taiwan') {
-    const keys = rows.filter(([,row]) => league === 'nba' ? name.endsWith(row.taiwan) :
+    const keys = rows.filter(([,row]) => league === 'nba' ? row.taiwan && name.endsWith(row.taiwan) :
       [row.taiwan,row.hongKong].includes(name)).map(([key]) => key);
-    return keys.length ? keys : [aliases.taiwan[name]].filter(Boolean);
+    if (keys.length) return keys;
+    if (league !== 'nba' && league !== 'nfl' && aliases.taiwan[name]) return [aliases.taiwan[name]];
   }
-  return rows.filter(([,row]) => [row.english,row.sourceName].some(value => value && english(value) === english(name)))
+  const normalized = english(name);
+  if (!normalized) return [];
+  const keys = rows.filter(([,row]) => [row.english,row.sourceName].some(value => value && english(value) === normalized))
     .map(([key]) => key);
+  const alternate = kind === 'taiwan' && league !== 'nba' && league !== 'nfl' &&
+    lotteryFootballAliases.get(footballKey(name));
+  return alternate ? [...new Set([...keys,...alternate.map(([,id]) => id)])] : keys;
 }
 
 export const taiwanTeamsMapped = row => ['away','home'].every(side => teamKeys(row[side],row.league,'taiwan').length === 1);
@@ -310,7 +328,10 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
     const match = matchOdds(game,taiwan.filter(row => row.final === (game.status === 'final')),league,'taiwan');
     const response = match && await request(league + '.odds.taiwan.' + game.id,'運彩戰情室',SCOREBOARD + match.row.path,
       value => value,html => parseTaiwanMarket(html,match.row.code));
-    const local = response?.data && (match.reversed ? reverseMarket(response.data) : response.data);
+    const local = response?.data && {
+      ...(match.reversed ? reverseMarket(response.data) : response.data),
+      ...(response.provenance?.updatedAt ? {capturedAt:response.provenance.updatedAt} : {})
+    };
     if (observe && game.status === 'scheduled') {
       if (local) observe(game,local,'taiwan','taiwan-scoreboard',response.provenance?.updatedAt);
       if (pinRow) observe(game,pin,'international','pinnacle',markets.provenance?.updatedAt,pinRow.marketStatus);
@@ -319,6 +340,16 @@ export async function collectOdds(league, games, date, asOf, request, missing, l
     return [game.id,clean([['taiwan',local ?? undefined],
       ['international',game.status === 'scheduled' ? internationalMarket : undefined]])];
   })));
+}
+
+export function capturedFootballMarket(game, snapshots, asOf) {
+  const market = previewFootballOdds(game, snapshots, asOf);
+  return market && {...market,capturedAt:snapshots[game.espnId].capturedAt};
+}
+
+export function latestTaiwanMarket(...markets) {
+  const time = market => Number.isFinite(Date.parse(market.capturedAt)) ? Date.parse(market.capturedAt) : -Infinity;
+  return markets.filter(Boolean).sort((a,b) => time(b)-time(a))[0];
 }
 
 export function freezeOdds(prior, incoming, locked) {

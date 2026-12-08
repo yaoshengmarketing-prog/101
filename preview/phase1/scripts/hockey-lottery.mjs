@@ -2,17 +2,10 @@ import { join } from 'node:path';
 import { day } from './sports.mjs';
 import { diskFiles } from './lottery-file-store.mjs';
 
-const leagues = new Map([
-  ['國家冰球聯盟','nhl'], ['國家冰上曲棍球聯盟','nhl'], ['NHL','nhl'],
-  ['大陸冰球聯盟','khl'], ['大陸冰上曲棍球聯盟','khl'], ['KHL','khl']
-]);
+import { lotteryLeague } from './lottery-leagues.mjs';
+import { lotteryNumber as number, lotteryPrice, lotterySide } from './lottery-markets.mjs';
+
 const trim = value => String(value ?? '').trim();
-const number = value => /^[+-]?\d+(?:\.\d+)?$/.test(trim(value)) ? Number(value) : null;
-const selections = {
-  moneyline:{'1':'home','2':'draw','3':'away'},
-  spread:{1711:'home',1712:'draw',1713:'away'},
-  total:{12:'over',13:'under'}
-};
 
 function extraTotal(name) {
   const label = trim(name).replace(/[\s\[\]［］]/g,'');
@@ -22,7 +15,7 @@ function extraTotal(name) {
   return {kind,line:number(match[2])};
 }
 
-function regulationMarkets(rows) {
+function regulationMarkets(rows, teams) {
   const markets = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     if (row?.ismainline !== true) continue;
@@ -39,11 +32,10 @@ function regulationMarkets(rows) {
     if (kind !== 'moneyline' && !Number.isFinite(line)) continue;
     const prices = {};
     if (row.istradable !== false) for (const selection of Array.isArray(row.selections) ? row.selections : []) {
-      const side = selections[kind]?.[trim(selection?.externalreference)];
+      const side = lotterySide(selection, code, kind === 'total' || Boolean(extra), teams);
       if (!side || selection.istradable === false || selection.idfoselectionsuspensiontype) continue;
-      const up = number(selection.currentpriceup), down = number(selection.currentpricedown);
-      const price = number(selection.price) ?? (up !== null && up >= 0 && down > 0 ? 1 + up/down : null);
-      if (Number.isFinite(price) && price > 1) prices[side] = Number(price.toFixed(4));
+      const price = lotteryPrice(selection);
+      if (price) prices[side] = Number(price.toFixed(4));
     }
     if (line === null && !Object.keys(prices).length) continue;
     markets.set(kind, markets.has(kind) ? null : {line,prices});
@@ -84,10 +76,10 @@ function captureRows(capture, dates, now) {
 export function hockeyLotteryIndex({capture,raw = [],dates,now}) {
   const index = new Map();
   const append = (row,date) => {
-    const league = leagues.get(trim(row?.tournamentname));
+    const league = lotteryLeague(row?.tournamentname);
     const code = trim(row?.listcode), start = Date.parse(row?.tsstart), stamp = Date.parse(row?.lastObservedAt);
     const away = trim(row?.participantname_away), home = trim(row?.participantname_home);
-    if (row?.idfosporttype !== 'HKY' || !league || !/^\d{4}$/.test(code) || !Number.isFinite(start) ||
+    if (row?.idfosporttype !== 'HKY' || !['nhl','khl'].includes(league) || !/^\d{4}$/.test(code) || !Number.isFinite(start) ||
         day(start) !== date || !away || !home || !Number.isFinite(stamp) || stamp > now ||
         typeof row.istradable !== 'boolean') return;
     const key = date + '/' + code;
@@ -116,9 +108,9 @@ export function hockeyLotteryMarket(index, game, league, teamKey) {
       Math.abs(entry.start - Date.parse(game.start)) <= 15*60_000 ? [entry] : [];
   });
   if (matches.length !== 1) return null;
-  const [{code,stamp,row}] = matches;
+  const [{code,stamp,row,away,home}] = matches;
   return {code, availability:row.istradable && game.status === 'scheduled' ? 'open' : 'closed',
-    updatedAt:new Date(stamp).toISOString(), markets:regulationMarkets(row.markets)};
+    updatedAt:new Date(stamp).toISOString(), markets:regulationMarkets(row.markets,{away,home})};
 }
 
 export async function loadHockeyLottery(dataDir, dates, now, captureFile, io = diskFiles) {

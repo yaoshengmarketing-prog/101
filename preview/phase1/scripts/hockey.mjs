@@ -5,9 +5,13 @@ import { day, easternDay } from './sports.mjs';
 
 const sides = ['away','home'];
 const nameKey = value => String(value ?? '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-const aliases = new Map(Object.entries(names.nhl).flatMap(([key,team]) =>
-  [key,team.espn,team.english,team.taiwan,...team.aliases ?? []].filter(Boolean).map(name => [nameKey(name),key])));
-export const teamKey = value => aliases.get(nameKey(value));
+const aliases = Map.groupBy(Object.entries(names.nhl).flatMap(([key,team]) =>
+  [key,team.espn,team.english,team.taiwan,...team.aliases ?? []].filter(Boolean).map(name => [nameKey(name),key])),
+  ([name]) => name);
+export const teamKey = value => {
+  const keys = new Set(aliases.get(nameKey(value))?.map(([,key]) => key));
+  return keys.size === 1 ? keys.values().next().value : undefined;
+};
 export const teamName = key => ({key,name:names.nhl[key]?.taiwan});
 const pair = (away,home) => [away,home];
 const same = (a,b) => !!a && !!b && JSON.stringify(a) === JSON.stringify(b);

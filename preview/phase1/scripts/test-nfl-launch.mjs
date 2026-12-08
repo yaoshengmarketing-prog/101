@@ -358,7 +358,8 @@ test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝�
   assert.deepEqual(early.international.spread,{home:1.5,away:-1.5,source:'espn-draftkings'});
   assert.equal(early.international.total.line,43.5);
   assert.equal(rate.teams.KC.international.draftKings,true);
-  assert.equal(late.scoreCheck,'verified');
+  assert.equal(late.scoreCheck,'pending');
+  assert.equal(rate.games,1);
   assert.equal(late.international.spread,null);
   assert.equal(late.taiwan.spread.source,'taiwan');
   assert.equal(rate.teams.DET.taiwan,undefined);

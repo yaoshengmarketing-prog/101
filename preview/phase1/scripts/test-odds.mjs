@@ -159,10 +159,14 @@ test('建置透過統一請求取得盤口，失敗回退，完賽跨日保存�
   try {
     const first = await run('2026-12-02T15:00:00Z');
     const firstNba = game(first.today,'nba').odds;
-    assert.deepEqual(firstNba.taiwan,await local('309'));
+    const {capturedAt:nbaAt,...nbaMarket} = firstNba.taiwan;
+    assert.ok(Date.parse(nbaAt) >= Date.parse('2026-12-02T15:00:00Z'));
+    assert.deepEqual(nbaMarket,await local('309'));
     assert.equal(firstNba.international.total,216.5);
     assert.equal(firstNba.international.source,'pinnacle');
-    assert.deepEqual(game(first.today,'esp.1').odds.taiwan,await local('1014'));
+    const {capturedAt:footballAt,...footballMarket} = game(first.today,'esp.1').odds.taiwan;
+    assert.ok(Date.parse(footballAt) >= Date.parse('2026-12-02T15:00:00Z'));
+    assert.deepEqual(footballMarket,await local('1014'));
     assert.equal(game(first.today,'esp.1').odds.international.total,3.5);
     assert.ok(first.report.requests.some(row => row.item === 'nba.odds.markets' && row.status === 'ok'));
     assert.deepEqual(first.report.missingOddsTeams,['nba 運彩 測試未收錄隊伍']);

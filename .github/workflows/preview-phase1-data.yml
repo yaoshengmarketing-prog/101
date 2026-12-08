@@ -19,6 +19,14 @@ on:
         description: 分批補回本季完賽角球
         type: boolean
         default: false
+      retry_count:
+        description: 自動重跑次數（由工作流傳入）
+        type: number
+        default: 0
+      retry_scheduled:
+        description: 沿用定時執行的回補步驟（由工作流傳入）
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,6 +35,7 @@ permissions:
 concurrency:
   group: preview-phase1-data
   cancel-in-progress: false
+  queue: max
 
 jobs:
   update:
@@ -64,7 +73,7 @@ jobs:
           INTEGRITY_FORCE: ${{ inputs.integrity }}
         run: node preview/phase1/scripts/check-league-integrity.mjs --scheduled
       - name: 讀取盤口回補快取
-        if: github.event_name == 'schedule' && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
+        if: (github.event_name == 'schedule' || inputs.retry_scheduled) && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
         uses: actions/cache@v4
         continue-on-error: true
         with:
@@ -72,7 +81,7 @@ jobs:
           key: phase1-odds-backfill-v1-${{ github.run_id }}
           restore-keys: phase1-odds-backfill-v1-
       - name: 每日回補近期完賽國際盤
-        if: github.event_name == 'schedule' && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
+        if: (github.event_name == 'schedule' || inputs.retry_scheduled) && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
         continue-on-error: true
         timeout-minutes: 2
         run: |
@@ -129,46 +138,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT_PLAN: ${{ steps.plan.outputs.plan }}
-        shell: bash
-        run: |
-          status_file=preview/phase1/data/status.json
-          case "$COMMIT_PLAN" in
-            full) git add -- preview/phase1/data ;;
-            heartbeat) git add -- "$status_file" ;;
-            *) exit 1 ;;
-          esac
-          if git diff --cached --quiet; then
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update Phase 1 preview data"
-          for attempt in 1 2 3 4; do
-            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
-              exit 0
-            fi
-            if git push origin HEAD:main; then
-              gh workflow run site-pages.yml --ref main
-              exit 0
-            fi
-            if [ "$attempt" -lt 4 ]; then
-              sleep "$((attempt * 2))"
-              if ! git pull --rebase origin main; then
-                conflicts=$(git diff --name-only --diff-filter=U)
-                if [ "$conflicts" != "$status_file" ]; then
-                  exit 1
-                fi
-                # During rebase, REBASE_HEAD is this run's commit.
-                git restore --source=REBASE_HEAD --staged --worktree -- "$status_file"
-                if git diff --cached --quiet; then
-                  git rebase --skip
-                else
-                  GIT_EDITOR=true git rebase --continue
-                fi
-              fi
-            fi
-          done
-          exit 1
+          RETRY_COUNT: ${{ inputs.retry_count || 0 }}
+          RETRY_SCHEDULED: ${{ github.event_name == 'schedule' || inputs.retry_scheduled || false }}
+          INTEGRITY_FORCE: ${{ inputs.integrity || false }}
+          CORNERS_BACKFILL: ${{ inputs.corners_backfill || false }}
+        run: bash preview/phase1/scripts/publish-phase1-data.sh
       - name: 對帳結果
         if: ${{ !cancelled() && (steps.integrity.outcome == 'success' || steps.integrity.outcome == 'failure' || steps.league_integrity.outcome == 'success' || steps.league_integrity.outcome == 'failure' || steps.corner_integrity.outcome == 'success' || steps.corner_integrity.outcome == 'failure') }}
         env:

@@ -15,6 +15,7 @@ import { teamKey as hockeyTeamKey } from './hockey.mjs';
 import { freshness, planLotteryFiles } from './lottery-file-store.mjs';
 import { findOddsHistory, matchOdds, nflTaiwanOdds, officialFootballLeague, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
 import { taiwanObservations } from './snapshot-nba-taiwan.mjs';
+import { lotteryLeague } from './lottery-leagues.mjs';
 import { day, shift } from './sports.mjs';
 
 const repo = fileURLToPath(new URL('../../..',import.meta.url));
@@ -148,10 +149,11 @@ async function fixtures(dataDir,date,season) {
   const readJson = async file => JSON.parse(await read(join(dataDir,file)) ?? 'null');
   const snapshots = await Promise.all([
     readJson('today.json'),readJson('daily/' + shift(date,-1) + '.json'),
-    readJson('daily/' + date + '.json'),readJson('nba-tipoff/' + season + '.json')
+    readJson('daily/' + date + '.json'),readJson('football-preview/' + date + '.json'),
+    readJson('nba-tipoff/' + season + '.json')
   ]);
   const games = new Map();
-  for (const source of snapshots.slice(0,3)) {
+  for (const source of snapshots.slice(0,-1)) {
     for (const {id:league,games:rows} of source?.leagues ?? []) {
       for (const game of rows) {
         if (!/^\d+$/.test(game.espnId) || !Number.isFinite(Date.parse(game.start)) || day(game.start) !== date) continue;
@@ -160,7 +162,7 @@ async function fixtures(dataDir,date,season) {
       }
     }
   }
-  for (const [espnId,{start,teams}] of Object.entries(snapshots[3]?.games ?? {})) {
+  for (const [espnId,{start,teams}] of Object.entries(snapshots.at(-1)?.games ?? {})) {
     if (!Array.isArray(teams) || teams.length !== 2 || !Number.isFinite(Date.parse(start)) ||
         day(start) !== date || games.has('nba/' + espnId)) continue;
     const [away,home] = teams.map(key => ({key}));
@@ -206,9 +208,8 @@ async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions
       const prior = footballOdds[id];
       const priorTime = Date.parse(prior?.capturedAt);
       const rowTime = Date.parse(row.capturedAt);
-      const preserve = prior?.source === LOTTERY && row.source === SCOREBOARD ||
-        prior?.source === SCOREBOARD && row.source === LOTTERY && !(rowTime > priorTime) ||
-        prior?.source === row.source && priorTime > rowTime;
+      const preserve = priorTime > rowTime ||
+        prior?.source && prior.source !== row.source && !(rowTime > priorTime);
       if (!preserve && prior?.source === row.source && prior.capturedAt === row.capturedAt && !isDeepStrictEqual(prior,row))
         throw new Error('同一擷取時間的足球盤口互相衝突：' + id);
       const action = preserve || isDeepStrictEqual(prior,row) ? 'preserved' : prior ? 'updated' : 'added';
@@ -320,7 +321,7 @@ async function matchRawPages({dataDir,dates,raw,sports,io,getSchedule,nflUpdates
       reportMatch(report,event,{league:'nhl',gameId:candidates[0].gameId,pageMarket:candidates[0].market});
       report.rawOnlyCount--;
     } else if (sport === 'UFB') {
-      if (event.tournamentname?.trim() !== '國家美式足球聯盟' || event.idfoeventtype !== 'MATCH' ||
+      if (lotteryLeague(event.tournamentname) !== 'nfl' || event.idfoeventtype !== 'MATCH' ||
           !Number.isFinite(Date.parse(event.tsstart))) continue;
       const season = footballSeason(event.tsstart);
       const {before,after} = nflHistory.get(season) ?? {before:[],after:[]};
@@ -330,15 +331,15 @@ async function matchRawPages({dataDir,dates,raw,sports,io,getSchedule,nflUpdates
       const current = after.filter(isEvent);
       const local = schedule.flatMap(game => {
         const market = nflTaiwanOdds(after,game);
-        return market && current.some(row => row.taiwan.code === market.code &&
-          row.away === game.away.name && row.home === game.home.name) ? [{game,market}] : [];
+        return market && current.some(row => row.taiwan.code === market.code) ? [{game,market}] : [];
       });
       if (local.length > 1 || !local.length && fromHistory.length !== 1) continue;
       const decision = nflUpdates.find(row => row.idfoevent === idfoevent && row.date === date);
       const game = local[0]?.game;
-      const prior = fromHistory[0];
+      const fixture = current[0];
+      if (!fixture) continue;
       const pageMarket = local[0]?.market ?? nflTaiwanOdds(after,{
-        start:prior.start,away:{name:prior.away},home:{name:prior.home}
+        start:fixture.start,away:{name:fixture.away},home:{name:fixture.home}
       });
       if (!pageMarket) continue;
       reportMatch(report,event,{league:'nfl',...(game && {espnId:String(game.espnId)}),
@@ -369,9 +370,9 @@ async function importBrowserCapture({date,capturedAt,games,via,incomplete,diagno
     report.captured++;
     dateReport(report.byDate,event.date).captured++;
     const capturedAt = event.observedAt;
-    const nba = sport === 'BKB' && event.tournamentname?.trim() === '美國職籃' && event.idfoeventtype === 'MATCH';
-    const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event) ??
-      officialFootballLeague(event.markets.find(market => market.ismainline === true)) : null;
+    const nba = sport === 'BKB' && lotteryLeague(event.tournamentname) === 'nba' && event.idfoeventtype === 'MATCH';
+    const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event.tournamentname ? event :
+      event.markets.find(market => market.ismainline === true)) : null;
     if (!league) {
       keepRaw(event,report);
       continue;
