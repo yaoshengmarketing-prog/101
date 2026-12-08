@@ -149,6 +149,18 @@ NFL 賽程的查詢日期使用美東時間，網站按台北開賽日分組，�
 - `data/sources-report.json` 保留詳細的 HTTP 與解析診斷。只有時間改變時，這份報告與大檔的位元組保持原樣。
 - `scripts/` 包含取數、解析、驗證與離線測試。`.github/workflows/preview-phase1-data.yml` 是專用排程。
 
+## 國際盤歷史回補
+
+賽前分析以比賽日期、兩隊及終場比分核對歷史盤口。讓分與大小各自先取既有賽前紀錄的收盤或開盤，再讀 `data/odds-backfill/<league>-2026.json`的回補主線。足球大小用各場實際的總球線。回補檔不參與本場盤口顯示。
+
+```sh
+node preview/phase1/scripts/odds-backfill.mjs --league nba --since 2026-12-01 --dry-run
+node preview/phase1/scripts/odds-backfill.mjs --league eng.1 --since 2026-12-01
+node preview/phase1/scripts/build-phase1.mjs --pregame-only
+```
+
+省略 `--league` 可處理所有已接入的賽事，省略 `--since` 可補整季。指定 `--cache-dir` 可沿用下載快取。`--dry-run` 會更新快取和列出結果，回補資料檔不寫入。排程和每日完整性檢查一起跑，只補最近七天已完賽且缺線的玩法。
+
 ## 已知限制
 
 - 賽前戰績、傷兵與確認先發會在來源狀態離開賽前後凍結。若首次取得該場時已開打或結束，缺少的賽前欄位會隱藏。NBA 傷兵取自球隊傷兵表，球員出賽狀態以來源公告為準。

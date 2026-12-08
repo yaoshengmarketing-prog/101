@@ -22,7 +22,8 @@ const credits = {
   'isportsbetting-pinnacle':'https://www.isportsbetting.com/closing-lines/',
 };
 const backfillLeagues = [...footballArchives.keys(),'nba'];
-const strictTotals = new Set(['esp.1','ita.1']);
+// 這三個賽事的大小主線在來源交叉核對時同線率偏低。
+const strictTotals = new Set(['esp.1','ita.1','uefa.champions']);
 const comparisonKey = (start,away,home) => [easternDay(start),away,home].join('/');
 const sampleName = new Map(Object.entries(catalog.nba).map(([id,row]) => [row.english,id]));
 sampleName.set('Los Angeles Clippers','LAC');
