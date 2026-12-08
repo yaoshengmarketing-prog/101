@@ -551,8 +551,11 @@ test('已回補的比分和盤口通過核對才提高收錄率，預覽資料�
   await mkdir(join(root,'odds-backfill'));
   const path = join(root,'odds-backfill',league+'-2026.json');
   await writeFile(path,JSON.stringify({games}));
-  await writePregameData(root,now);
+  const next = new Date(+now+10*60000);
+  await writeFile(join(root,'status.json'),JSON.stringify({date:today.date,attemptedAt:next.toISOString()}));
+  await writePregameData(root,next);
   const actual = await load(root,'100');
+  assert.equal(actual.updatedAt,baseline.updatedAt);
   assert.equal(actual.sides[1].venueMarkets.spread.n,5);
   assert.equal(actual.sides[1].venueMarkets.total.n,4);
   let html = render(football,footballLeague,actual);
@@ -561,7 +564,7 @@ test('已回補的比分和盤口通過核對才提高收錄率，預覽資料�
   assert.doesNotMatch(JSON.stringify(actual)+html,/private-fixture-provider|lineKind|marketSources/);
   games[4].international.close.total = 2.75;
   await writeFile(path,JSON.stringify({games}));
-  await writePregameData(root,now);
+  await writePregameData(root,next);
   const updated = await load(root,'100');
   html = render(football,footballLeague,updated);
   assert.match(html,/開大 2\.5／5 場/);

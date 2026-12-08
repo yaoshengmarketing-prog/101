@@ -464,19 +464,26 @@ function selectFixtures(observations) {
   return out;
 }
 
+function withoutVenueMarkets({sides,...body}) {
+  return {...body,sides:sides?.map(({venueMarkets,oppositeVenueMarkets,...side}) => side)};
+}
+
 async function writeFixture(dir,id,value) {
   const file = join(dir,id+'.json');
-  const text = JSON.stringify(value)+'\n';
   try {
     const prior = JSON.parse(await readFile(file,'utf8'));
     const {updatedAt,...body} = prior;
     const {updatedAt:nextAt,...next} = value;
     if (JSON.stringify(body) === JSON.stringify(next)) return false;
+    // The timestamp is for this fixture's source snapshot. Old-game market repairs do not refresh it.
+    if (JSON.stringify(withoutVenueMarkets(body)) === JSON.stringify(withoutVenueMarkets(next))) {
+      value = {...value,updatedAt};
+    }
   } catch (error) {
     if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error;
   }
   const temporary = file+'.'+process.pid+'.tmp';
-  await writeFile(temporary,text);
+  await writeFile(temporary,JSON.stringify(value)+'\n');
   await rename(temporary,file);
   return true;
 }
