@@ -416,10 +416,9 @@ body:has(.pa-page) .tabbar a[aria-current] { box-shadow:inset 0 3px 0 var(--pa-a
   list-style:none;
 }
 .pa-facts+.pa-table,.pa-table+.pa-facts,.pa-injuries+.pa-table { margin-top:8px; }
-.pa-facts strong,.pa-line-usage span { color:var(--pa-side); }
+.pa-facts strong { color:var(--pa-side); }
 .pa-facts small,.pa-table small { color:var(--pa-muted); font-size:var(--pa-size-small); }
 .pa-facts small { margin-inline-start:4px; }
-.pa-line-usage { display:flex; flex-wrap:wrap; gap:4px 16px; }
 .pa-muted { display:inline-block; font-weight:500; }
 
 .pa-layout :is(h3,h4) { margin:0; font-size:inherit; font-weight:600; }
