@@ -74,12 +74,13 @@ const raw = {
   'team-names.json':{football:{'12':{taiwan:'甲隊'},'23':{taiwan:'乙隊'}},nba:{BOS:{taiwan:'波士頓'},NYK:{taiwan:'紐約'},LAL:{taiwan:'湖人'},LAC:{taiwan:'快艇'}}},
 };
 const load = async (root,id) => JSON.parse(await readFile(join(root,'pregame-analysis',id+'.json'),'utf8'));
-const forbiddenPage = /尚未收錄|進行中|未開|贏|獲利|必勝|推薦|建議|走地|滾球|波膽|正確比分|場均積分|半場積分榜|本場重點|收錄進度|高於平均|低於平均|淨球差|終場分差|閱讀說明|(?:ESPN|FotMob|Flashscore|Pinnacle|DraftKings|Betby|Steamwatch|SUPER)\b/i;
+const forbiddenPage = /尚未收錄|進行中|未開|(?<!主隊|客隊)贏(?![12]球|3球以上|(?:1–5|6–9|10–14)分|15分以上)|(?<=主隊|客隊)贏(?! \d+ 場（\d+%）)|獲利|必勝|推薦|建議|走地|滾球|波膽|正確比分|場均積分|半場積分榜|本場重點|收錄進度|高於平均|低於平均|淨球差|終場分差|閱讀說明|(?:ESPN|FotMob|Flashscore|Pinnacle|DraftKings|Betby|Steamwatch|SUPER)\b/i;
 const words = html => html.replace(/<[^>]+>/g,'');
 const section = (html,id) => html.match(new RegExp('<section[^>]*data-pregame-section="'+id+'"[^>]*>[\\s\\S]*?</section>'))?.[0] ?? '';
 const summary = (html,id) => section(html,id).split('<details')[0];
 const sectionIds = html => [...html.matchAll(/data-pregame-section="([^"]+)"/g)].map(([,id]) => id);
 const render = (...args) => globalThis.Phase1Pregame.render(...args);
+const marginTable = html => html.match(/<div class="pa-score-margin">.*?<\/div>/)?.[0] ?? '';
 
 async function writeInputs(t) {
   const root = await mkdtemp(join(tmpdir(),'phase1-pregame-layout-'));
@@ -113,6 +114,7 @@ test('足球與 NBA 使用已完賽、同季同場地的賽事和賽前積分榜
   assert.match(html,/soccer\/500\/23\.png/);
   assert.match(words(html),/第2名／2隊積分 0・已賽 1 場/);
   assert.deepEqual(soccer.baseline.result,{n:3,counts:[2,1,0]});
+  assert.match(section(html,'moneyline'),/<p>義甲 本季 <span class="pa-muted">累積中<\/span><\/p>/);
   assert.deepEqual(soccer.sides[1].venue.transition,{n:2,counts:[0,0,0,1,1,0,0,0,0]});
   assert.deepEqual(soccer.sides[1].venue.periods.full.both,{n:2,counts:[1,1]});
   assert.equal(soccer.sides[1].venueMarkets.games,2);
@@ -376,6 +378,12 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   const nba = await load(root,'200');
   const html = render(football,footballLeague,soccer);
   assert.deepEqual(sectionIds(html),['header','moneyline','spread','total','team-score','parity','periods','first-goal','corners','tab-lineup','tab-recent']);
+  const benchmark = section(html,'moneyline').match(/<p class="pa-league-benchmark"><span class="pa-league-heading">([^<]+)<\/span>(.*?)<\/p>/);
+  assert.ok(benchmark);
+  assert.equal(benchmark[1],'義甲 本季全部 10 場：');
+  const outcomes = [...benchmark[2].matchAll(/<span class="pa-nowrap">([^<]+)(?:<span class="pa-league-separator">(、)<\/span>)?<\/span>/g)];
+  assert.deepEqual(outcomes.map(part => part[1]+(part[2] ?? '')),['主隊贏 7 場（70%）、','和局 3 場（30%）、','客隊贏 0 場（0%）']);
+  assert.doesNotMatch(words(html),/(?:主勝|和局|客勝) \d+%（/);
   assert.deepEqual(soccer.sides[1].venue.periods.full.totals,{n:10,counts:[1,0,1,1,1,1,1,4]});
   assert.deepEqual(soccer.sides[1].corners.totals,{n:10,counts:[1,1,1,1,1,1,1,3]});
   assert.match(html,/總進球7球以上/);
@@ -391,6 +399,8 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   const nbaHtml = render(hoops,nbaTeam,nba);
   assert.deepEqual(sectionIds(nbaHtml),
     ['header','moneyline','spread','total','team-score','tab-periods','parity','tab-open','tab-players','tab-recent']);
+  assert.match(words(section(nbaHtml,'moneyline')),/美國職籃 本季 主場勝 \d+%（\d+／\d+場）$/);
+  assert.doesNotMatch(nbaHtml,/本季全部|主隊贏|客隊贏/);
   const opening = section(nbaHtml,'tab-open');
   for (const label of ['跳球取得球權','先得分（含罰球）','首個投籃進球','首次投籃命中','最後得分（含延長）','先達10分']) {
     assert.ok(words(opening).includes(label),label);
@@ -412,7 +422,7 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
     assert.match(other,/看更多明細/);
     for (const id of sectionIds(rendered).slice(1)) assert.match(summary(rendered,id),/<\/h2><(?:p|ul|table|div|h3)\b/);
   }
-  assert.doesNotMatch(nbaHtml,/分差區間|pa-margin|波膽/);
+  assert.doesNotMatch(nbaHtml,/分差區間|波膽/);
   assert.doesNotMatch(words(html+nbaHtml),forbiddenPage);
   assert.match(section(nbaHtml,'total'),/運彩盤/);
   assert.match(section(nbaHtml,'total'),/國際盤/);
@@ -439,7 +449,7 @@ test('運彩三項讓球單獨列示，改本場與歷史運彩盤不會改比�
   assert.match(html,/國際盤 亞洲讓球/);
   assert.match(html,/主隊讓 1 球/);
   assert.match(html,/<span class="pa-nowrap">主隊讓 0\.25 球<small class="pa-quarter-line">（四分之一球）<\/small><\/span>/);
-  assert.equal([...html.matchAll(/<table /g)].length,2);
+  assert.equal([...summary(html,'spread').matchAll(/<table /g)].length,2);
   await writeMarkets(-3);
   await writePregameData(root,now);
   const changed = await load(root,'100');
@@ -448,6 +458,117 @@ test('運彩三項讓球單獨列示，改本場與歷史運彩盤不會改比�
   assert.notDeepEqual(changed.current.spread.taiwan,original.current.spread.taiwan);
   assert.deepEqual(changed.current.spread.international,original.current.spread.international);
   assert.match(section(render(football,footballLeague,changed),'spread'),/主隊讓 3 球/);
+});
+
+test('讓球與讓分明細按本季同場地原始比分分組，換本場與歷史盤口後仍相同',async t => {
+  const root = await writeInputs(t);
+  const footballRows = Object.fromEntries([4,3,2,1,0,-1,-2,-3,2].map((margin,i) => ['ita.1/'+(300+i),{
+    teams:['12','23'],score:[4+margin,4],start:'2026-11-'+(10+i)+'T16:00Z',
+  }]));
+  const otherFootball = {start:'2026-11-01T16:00Z',teams:['12','23'],score:[0,7]};
+  await writeFile(join(root,'football-history','2026.json'),JSON.stringify({...footballRows,
+    'eng.1/310':otherFootball,
+    'ita.1/311':{...otherFootball,teams:['23','12']},
+    'ita.1/312':{...otherFootball,neutral:true},
+    'ita.1/313':{...otherFootball,start:'2026-12-04T14:00Z',endedAt:'2026-12-04T16:10Z'},
+    'ita.1/314':{...otherFootball,start:kickoff},
+  }));
+  await writeFile(join(root,'football-history','2025.json'),JSON.stringify({
+    'ita.1/315':{...otherFootball,start:'2025-11-01T16:00Z'},
+  }));
+  await writeFile(join(root,'team-names.json'),JSON.stringify({...raw['team-names.json'],football:{
+    '12':{taiwan:'甲隊',sourceName:'host'},'23':{taiwan:'乙隊',sourceName:'visitor'},
+  }}));
+
+  const margins = [15,17,14,10,9,6,5,1,-1,-5,-6,-9,-10,-14,-15];
+  const nbaRows = Object.fromEntries(margins.map((margin,i) => [String(600+i),{
+    ...tipRows['198'],
+    teams:['NYK','BOS'],start:'2026-11-'+(10+i)+'T16:00Z',
+    totals:[[100+margin,50,50],[100,50,50]],
+    periods:i === 6 ? [[25,25,25,25,5],[25,25,25,25,0]] : [[25,25,25,25+margin],[25,25,25,25]],
+  }]));
+  await writeFile(join(root,'nba-tipoff','2026.json'),JSON.stringify({players:{},games:{...nbaRows,
+    '620':{...nbaRows['600'],start:'2026-12-04T14:00Z',endedAt:'2026-12-04T16:10Z'},
+    '621':{...nbaRows['600'],start:'2026-12-05T16:00Z'},
+    '622':{...nbaRows['600'],start:'2026-11-05T16:00Z',totals:[[100,50,50],[100,50,50]]},
+  }}));
+  await writeFile(join(root,'cover-rates','nba-games.json'),JSON.stringify({games:[
+    {id:'600',start:nbaRows['600'].start,away:'NYK',home:'BOS',score:[99,100]},
+    {id:'699',start:'2026-11-08T16:00Z',away:'NYK',home:'BOS',score:[120,100]},
+  ]}));
+
+  const writeOdds = async line => {
+    for (const [league,game,history] of [
+      [footballLeague,football,{id:'300',start:footballRows['ita.1/300'].start,score:[4,8]}],
+      [nbaTeam,hoops,{id:'601',start:nbaRows['601'].start,score:[117,100]}],
+    ]) {
+      const market = {home:game.home.key,away:game.away.key,
+        taiwan:{close:{spread:line}},international:{close:{spread:-line}}};
+      await writeFile(join(root,'odds-history',league.id+'-2026.json'),JSON.stringify({games:[
+        {...market,id:game.id,start:game.start},{...market,...history},
+      ]}));
+    }
+  };
+  await writeOdds(1);
+  await writePregameData(root,now);
+  const fixtures = [
+    [football,footballLeague,'淨勝球分布',['贏3球以上','贏2球','贏1球','和','輸1球','輸2球','輸3球以上'],
+      [[1,1,1,1,1,2,2],[2,2,1,1,1,1,1]],9],
+    [hoops,nbaTeam,'淨勝分分布（含延長）',['贏15分以上','贏10–14分','贏6–9分','贏1–5分','輸1–5分','輸6–9分','輸10–14分','輸15分以上'],
+      [[2,2,2,2,2,2,2,1],[1,2,2,2,2,2,2,2]],15],
+  ];
+  const originalTables = [];
+  const originalMarkets = [];
+  for (const [game,league,title,labels,expected,n] of fixtures) {
+    const data = await load(root,game.id);
+    const html = render(game,league,data);
+    const detail = section(html,'spread').split('<details')[1];
+    assert.ok(detail.includes('看更多明細'));
+    assert.ok(!summary(html,'spread').includes(title));
+    const table = marginTable(detail);
+    assert.equal(table,marginTable(html));
+    assert.ok(table.includes('<h3>'+title+'</h3>'));
+    assert.match(words(table),new RegExp(data.names[0]+' 客場・'+n+'場項目'+data.names[1]+' 主場・'+n+'場'));
+    const body = table.split('<tbody>')[1];
+    const rows = [...body.matchAll(/<tr>(.*?)<\/tr>/g)].map(([,row]) => words(row));
+    assert.deepEqual(rows,labels.map((label,i) => expected[0][i]+' 場'+label+expected[1][i]+' 場'));
+    for (const [i,side] of data.sides.entries()) {
+      assert.deepEqual(side.scoreMargin,{n,counts:expected[i]});
+      assert.equal(side.scoreMargin.counts.reduce((total,count) => total+count,0),side.scoreMargin.n);
+    }
+    originalTables.push(table);
+    originalMarkets.push(data.sides.map(side => side.venueMarkets.spread));
+  }
+  await writeOdds(-9);
+  await writePregameData(root,now);
+  for (const [i,[game,league]] of fixtures.entries()) {
+    const data = await load(root,game.id);
+    assert.equal(data.current.spread.international.at(-1).line,9);
+    assert.equal(data.current.spread.taiwan.at(-1).line,-9);
+    assert.notDeepEqual(data.sides.map(side => side.venueMarkets.spread),originalMarkets[i]);
+    assert.equal(marginTable(render(game,league,data)),originalTables[i]);
+  }
+});
+
+test('淨勝分布樣本不足時跨列或合併，沒有盤口仍在展開明細',() => {
+  for (const [game,league,size] of [[football,{...footballLeague,id:'uefa.champions'},7],[hoops,nbaTeam,8]]) {
+    const sample = n => ({scoreMargin:{n,counts:[n,...Array(size-1).fill(0)]}});
+    const data = {sides:[sample(4),sample(5)]};
+    const collapsed = section(render(game,league,data),'spread');
+    assert.match(collapsed,/<\/h2><details/);
+    assert.doesNotMatch(collapsed.split('<details')[0],/淨勝/);
+    const mixed = marginTable(collapsed);
+    assert.match(mixed,new RegExp('data-pa-side="away"[^>]*rowspan="'+size+'"><span class="pa-muted">累積中<\\/span>'));
+    assert.match(words(mixed),/客場項目.*主場・5場/);
+    assert.doesNotMatch(words(mixed),/4\s*場|%|所有賽事/);
+    assert.equal([...mixed.matchAll(/累積中/g)].length,1);
+    assert.equal([...mixed.split('<tbody>')[1].matchAll(/<tr>/g)].length,size);
+    data.sides = [sample(0),sample(4)];
+    const pending = marginTable(render(game,league,data));
+    assert.match(words(pending),/分布(?:（含延長）)?兩隊 累積中$/);
+    assert.equal([...pending.matchAll(/<tr>/g)].length,1);
+    assert.doesNotMatch(pending,/<thead>|rowspan|\d+\s*場|%|所有賽事/);
+  }
 });
 
 test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
@@ -482,6 +603,18 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     });
     await page.goto('https://phase1-pregame.test/?game=100');
     await page.getByRole('heading',{name:'乙隊 對 甲隊',exact:true}).waitFor();
+    await page.locator('#moneyline summary').tap();
+    const benchmark = page.locator('#moneyline .pa-league-benchmark');
+    assert.match(await benchmark.innerText(),/^義甲 本季全部 \d+ 場：\n主隊贏 \d+ 場（\d+%）\n和局 \d+ 場（\d+%）\n客隊贏 \d+ 場（\d+%）$/);
+    const positions = await benchmark.evaluate(row => {
+      const {left,right} = row.getBoundingClientRect();
+      return [...row.querySelectorAll('.pa-nowrap')].map(part => {
+        const box = part.getBoundingClientRect();
+        return {top:box.top,fits:box.left === left && box.right <= right && part.scrollWidth <= part.clientWidth};
+      });
+    });
+    assert.deepEqual(positions.map(part => part.fits),[true,true,true]);
+    assert.equal(new Set(positions.map(part => part.top)).size,3);
     assert.deepEqual(await page.locator('#tab-recent .pa-history-summary').evaluateAll(tables =>
       tables.map(table => table.tBodies[0].rows.length)),[3,3]);
     assert.deepEqual(await page.locator('.pa-matchup-team').evaluateAll(teams => teams.map(team => {
@@ -509,6 +642,11 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     });
     assert.doesNotMatch(await page.locator('.pa-page').innerText(),forbiddenPage);
     assert.deepEqual(errors,[]);
+    await page.setViewportSize({width:844,height:844});
+    assert.match(await benchmark.innerText(),/^義甲 本季全部 \d+ 場：\n主隊贏 \d+ 場（\d+%）、和局 \d+ 場（\d+%）、客隊贏 \d+ 場（\d+%）$/);
+    const widePositions = await benchmark.locator('.pa-nowrap').evaluateAll(parts =>
+      parts.map(part => part.getBoundingClientRect().top));
+    assert.equal(new Set(widePositions).size,1);
   });
 
 test('已回補的比分和盤口通過核對才提高收錄率，預覽資料和畫面不帶來源',async t => {

@@ -87,6 +87,18 @@
 
   const distribution = (names,title,labels,samples,min = 5) =>
     group(names,labels,samples,(row,i) => nowrap(row.counts[i]+' 場'),{min,title});
+
+  function scoreMarginTable(names,samples,nba) {
+    if (!samples.some(Boolean)) return '';
+    const title = nba ? '淨勝分分布（含延長）' : '淨勝球分布';
+    const labels = nba ?
+      ['贏15分以上','贏10–14分','贏6–9分','贏1–5分','輸1–5分','輸6–9分','輸10–14分','輸15分以上'] :
+      ['贏3球以上','贏2球','贏1球','和','輸1球','輸2球','輸3球以上'];
+    const body = samples.some(row => row?.n >= 5) ? distribution(names,title,labels,samples) :
+      '<table class="pa-table"><tbody><tr><td colspan="3">兩隊 '+accumulate+'</td></tr></tbody></table>';
+    return '<div class="pa-score-margin"><h3>'+title+'</h3>'+body+'</div>';
+  }
+
   const means = (names,labels,samples,keys,unit,{nba = false,title} = {}) =>
     group(names,labels,samples,(row,i) => nowrap(decimals(row[keys[i]],nba)+' '+unit),{title});
 
@@ -179,9 +191,16 @@
   function benchmark(league,row,nba) {
     if (!row?.n) return '';
     if (row.n < 5) return '<p>'+escape(league)+' 本季 '+accumulate+'</p>';
-    const labels = nba ? ['主場勝'] : ['主勝','和局','客勝'];
-    return '<p>'+escape(league)+' 本季 '+labels.map((label,i) =>
-      nowrap(label+' '+Math.round(100*row.counts[i]/row.n)+'%（'+row.counts[i]+'／'+row.n+'場）')).join('・')+'</p>';
+    const percent = count => Math.round(100*count/row.n)+'%';
+    if (nba) return '<p>'+escape(league)+' 本季 '+
+      nowrap('主場勝 '+percent(row.counts[0])+'（'+row.counts[0]+'／'+row.n+'場）')+'</p>';
+    const outcomes = ['主隊贏','和局','客隊贏'].map((label,i,labels) => {
+      const count = row.counts[i];
+      const separator = i < labels.length-1 ? '<span class="pa-league-separator">、</span>' : '';
+      return nowrap(label+' '+count+' 場（'+percent(count)+'）'+separator);
+    }).join('');
+    return '<p class="pa-league-benchmark"><span class="pa-league-heading">'+
+      escape(league)+' 本季全部 '+row.n+' 場：</span>'+outcomes+'</p>';
   }
 
   function cornerOdds(lines) {
@@ -337,8 +356,12 @@
     add('moneyline',nba ? '不讓分（含延長）' : '不讓分・雙勝・平局退款',odds(data,'moneyline',nba)+fullRecords,
       benchmark(leagueName,leagueResult,nba));
     const spreads = marketSamples(n,'spread');
-    add('spread',nba ? '讓分（含延長）' : '讓球',odds(data,'spread',nba)+
-      spreadRows(names,spreads,nba),(nba ? '' : quarterResults(names,spreads,'spread'))+lineUsage(data,names,'spread'));
+    const spreadSummary = odds(data,'spread',nba)+spreadRows(names,spreads,nba);
+    const spreadDetail = (nba ? '' : quarterResults(names,spreads,'spread'))+lineUsage(data,names,'spread')+
+      scoreMarginTable(names,n.map(side => side.scoreMargin),nba);
+    if (spreadSummary || spreadDetail) {
+      play.push({id:'spread',title:nba ? '讓分（含延長）' : '讓球',summary:spreadSummary,detail:spreadDetail});
+    }
 
     const totalSamples = marketSamples(n,'total');
     const totalLabel = nba ? '場均總得分' : '場均總進球';

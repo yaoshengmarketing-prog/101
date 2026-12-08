@@ -66,6 +66,11 @@ export function leagueStats(rows,period) {
     result:distribution(scores,3,([home,away]) => comparison(home-away))};
 }
 
+export function scoreMargin(rows,side,nba) {
+  const ends = nba ? [-15,-10,-6,-1,5,9,14] : [-3,-2,-1,0,1,2];
+  return tally(rows.map(({score}) => ends.length-band(score[side]-score[1-side],ends)),ends.length+1);
+}
+
 const transition = (rows,side,to) => distribution(rows,9,row => {
   const {half1,[to]:full} = row.scores;
   const i = side(row), sign = i ? -1 : 1;
