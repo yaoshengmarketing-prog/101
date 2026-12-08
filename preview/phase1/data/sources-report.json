@@ -570,13 +570,16 @@
       "item": "esp.1.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 491,
+      "status": "failed",
+      "httpStatus": 401,
+      "error": "HTTP 401",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 401
+        },
+        {
+          "httpStatus": 401
         }
       ]
     },
@@ -2253,7 +2256,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
+      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -2337,7 +2340,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 23,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -2589,7 +2592,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 17,
+      "count": 18,
       "attempts": [
         {
           "httpStatus": 200
@@ -2841,7 +2844,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2855,7 +2858,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2869,7 +2872,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2883,7 +2886,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2981,7 +2984,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -3079,7 +3082,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1094,
+      "count": 1210,
       "attempts": [
         {
           "httpStatus": 200
@@ -3093,7 +3096,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 664,
+      "count": 668,
       "attempts": [
         {
           "httpStatus": 200
@@ -3586,13 +3589,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -4394,7 +4400,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 976,
+      "count": 975,
       "attempts": [
         {
           "httpStatus": 200
