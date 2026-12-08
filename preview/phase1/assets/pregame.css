@@ -546,3 +546,9 @@ body:has(.pa-page) .tabbar a[aria-current] { box-shadow:inset 0 3px 0 var(--pa-a
     font-weight:400;
   }
 }
+
+.pa-card-referee { margin-block:8px; }
+.pa-card-referee caption { padding-bottom:4px; text-align:start; font-weight:600; }
+.pa-card-referee-averages th:first-child { width:40%; }
+.pa-card-referee-averages th[scope=col]:not(:first-child) { white-space:nowrap; }
+.pa-card-referee-averages :is(th,td):not(:first-child) { text-align:center; vertical-align:middle; padding-inline:4px; }

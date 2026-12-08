@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {leagueIds, matchOdds, pinnacle} from './odds.mjs';
 import {day} from './sports.mjs';
+import {saveCardLines} from './football-card-lines.mjs';
 import {cornerDataDir, cornerLeagues, cornerSeason, cornerTeams, sameCornerGame, readCornerJson, readCornerArchive,
   cornerRequester, writeCornerJson, writeCornerStatus} from './football-corners.mjs';
 
@@ -86,7 +87,12 @@ export async function updateFootballCornerLines({dataDir = cornerDataDir, now = 
     for (const game of league.games ?? []) games?.set(String(game.espnId ?? game.id),game);
   }
   const old = status?.footballCorners;
-  const source = cornerRequester({budget:40000,...network,prior:old?.sourceStatus?.pinnacle});
+  const prior = old?.sourceStatus?.pinnacle;
+  if (['HTTP 403','verification'].includes(prior?.stopped)) {
+    log(`::warning::國際盤角球與罰牌線來源已停用（${prior.stopped}）`);
+    return {complete:false,requests:0,stopped:prior.stopped};
+  }
+  const source = cornerRequester({budget:40000,...network,prior});
   const archives = new Map(), dirty = new Set();
   const coverage = {};
   const requireArray = body => {
@@ -105,6 +111,12 @@ export async function updateFootballCornerLines({dataDir = cornerDataDir, now = 
       const markets = matchups.data && await source.request(root + '/markets/straight',requireArray);
       if (markets?.data) {
         checked = true;
+        try {
+          const cards = await saveCardLines(dataDir,league,pending,matchups.data,markets.data,markets.observedAt);
+          if (cards) log(`${cornerLeagues.get(league).name} 更新國際盤罰牌線 ${cards} 場`);
+        } catch (error) {
+          log('::warning::國際盤罰牌線未保存：'+error.message);
+        }
         const candidates = parseCornerLines(matchups.data,markets.data,markets.observedAt);
         for (const game of pending) {
           const season = cornerSeason(game.start);
