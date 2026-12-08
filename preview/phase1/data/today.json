@@ -120,8 +120,8 @@
               },
               "total": 218,
               "totalPrice": {
-                "over": 2.01,
-                "under": 1.88
+                "over": 2.03,
+                "under": 1.86
               },
               "source": "pinnacle"
             }
@@ -145,8 +145,8 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                    "publishedAt": "2026-12-08T19:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                    "publishedAt": "2026-12-08T19:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -187,8 +187,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                    "publishedAt": "2026-12-08T19:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                    "publishedAt": "2026-12-08T19:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -476,8 +476,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                    "publishedAt": "2026-12-08T19:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                    "publishedAt": "2026-12-08T19:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -526,8 +526,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                    "publishedAt": "2026-12-08T19:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                    "publishedAt": "2026-12-08T19:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -3806,7 +3806,7 @@
         {
           "id": "401915290",
           "start": "2026-12-08T17:45Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "142",
             "key": "feyenoord rotterdam",
@@ -4481,7 +4481,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 21,
+                "onTarget": 6,
+                "possession": 57.7
+              },
+              {
+                "shots": 22,
+                "onTarget": 8,
+                "possession": 42.3
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               1,
@@ -4535,7 +4552,7 @@
         {
           "id": "401915372",
           "start": "2026-12-08T17:45Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "21922",
             "key": "sabah fk",
@@ -4550,7 +4567,7 @@
           },
           "score": [
             2,
-            3
+            4
           ],
           "espnId": "401915372",
           "stage": "league-phase",
@@ -5245,7 +5262,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 14,
+                "onTarget": 6,
+                "possession": 39.7
+              },
+              {
+                "shots": 25,
+                "onTarget": 10,
+                "possession": 60.3
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               1,
@@ -5253,7 +5287,7 @@
             ],
             "secondHalf": [
               1,
-              1
+              2
             ],
             "extraTime": null,
             "shootout": null
@@ -5345,19 +5379,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.59,
-                "away": 2.83,
-                "draw": 3.51
+                "home": 2.55,
+                "away": 2.82,
+                "draw": 3.6
               },
               "spread": 0,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.05
+                "home": 1.87,
+                "away": 2.06
               },
               "total": 2.75,
               "totalPrice": {
-                "over": 1.94,
-                "under": 1.96
+                "over": 1.86,
+                "under": 2.05
               }
             }
           },
@@ -6059,19 +6093,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.49,
-                "away": 6.25,
-                "draw": 5
+                "home": 1.45,
+                "away": 6.7,
+                "draw": 5.15
               },
               "spread": -1.25,
               "spreadPrice": {
-                "home": 2.05,
-                "away": 1.88
+                "home": 1.98,
+                "away": 1.94
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 1.91,
-                "under": 2
+                "over": 1.84,
+                "under": 2.08
               }
             }
           },
@@ -6833,14 +6867,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.83,
+                "home": 3.82,
                 "away": 1.98,
                 "draw": 3.86
               },
               "spread": 0.5,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.98
+                "home": 1.93,
+                "away": 1.99
               },
               "total": 3.25,
               "totalPrice": {
@@ -7633,19 +7667,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.06,
-                "away": 3.35,
-                "draw": 4.15
+                "home": 2.03,
+                "away": 3.4,
+                "draw": 4.19
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.06,
-                "away": 1.87
+                "home": 2.03,
+                "away": 1.89
               },
               "total": 3.5,
               "totalPrice": {
-                "over": 1.81,
-                "under": 2.11
+                "over": 1.79,
+                "under": 2.15
               }
             }
           },
@@ -8467,19 +8501,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.17,
-                "away": 16.5,
-                "draw": 9
+                "home": 1.16,
+                "away": 16.75,
+                "draw": 9.15
               },
-              "spread": -2.25,
+              "spread": -2.5,
               "spreadPrice": {
-                "home": 1.83,
-                "away": 2.1
+                "home": 2,
+                "away": 1.91
               },
               "total": 4,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.96
+                "over": 1.89,
+                "under": 1.99
               }
             }
           },
@@ -9189,14 +9223,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.06,
-                "away": 3.33,
-                "draw": 4.15
+                "home": 2.08,
+                "away": 3.28,
+                "draw": 4.17
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.07,
-                "away": 1.86
+                "home": 2.08,
+                "away": 1.85
               },
               "total": 3.75,
               "totalPrice": {
@@ -9972,19 +10006,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.76,
-                "away": 4.18,
-                "draw": 4.39
+                "home": 1.74,
+                "away": 4.28,
+                "draw": 4.37
               },
               "spread": -0.75,
               "spreadPrice": {
-                "home": 1.95,
-                "away": 1.97
+                "home": 1.94,
+                "away": 1.98
               },
               "total": 3.75,
               "totalPrice": {
-                "over": 2,
-                "under": 1.91
+                "over": 2.06,
+                "under": 1.85
               }
             }
           },
@@ -17489,6 +17523,24 @@
           },
           {
             "team": {
+              "id": "102",
+              "key": "villarreal",
+              "abbreviation": "VIL",
+              "name": "比亞雷亞爾（維拉利爾）"
+            },
+            "wins": 3,
+            "losses": 3,
+            "rank": 15,
+            "played": 6,
+            "draws": 0,
+            "goalsFor": 13,
+            "goalsAgainst": 16,
+            "difference": -3,
+            "points": 9,
+            "tied": false
+          },
+          {
+            "team": {
               "id": "132",
               "key": "bayern munich",
               "abbreviation": "MUN",
@@ -17496,7 +17548,7 @@
             },
             "wins": 2,
             "losses": 1,
-            "rank": 15,
+            "rank": 16,
             "played": 5,
             "draws": 2,
             "goalsFor": 13,
@@ -17514,7 +17566,7 @@
             },
             "wins": 2,
             "losses": 1,
-            "rank": 16,
+            "rank": 17,
             "played": 5,
             "draws": 2,
             "goalsFor": 7,
@@ -17532,7 +17584,7 @@
             },
             "wins": 2,
             "losses": 2,
-            "rank": 17,
+            "rank": 18,
             "played": 5,
             "draws": 1,
             "goalsFor": 7,
@@ -17550,7 +17602,7 @@
             },
             "wins": 2,
             "losses": 2,
-            "rank": 18,
+            "rank": 19,
             "played": 5,
             "draws": 1,
             "goalsFor": 6,
@@ -17568,12 +17620,30 @@
             },
             "wins": 2,
             "losses": 2,
-            "rank": 19,
+            "rank": 20,
             "played": 5,
             "draws": 1,
             "goalsFor": 10,
             "goalsAgainst": 10,
             "difference": 0,
+            "points": 7,
+            "tied": false
+          },
+          {
+            "team": {
+              "id": "510",
+              "key": "viking fk",
+              "abbreviation": "VFK",
+              "name": "維京足球會"
+            },
+            "wins": 2,
+            "losses": 3,
+            "rank": 21,
+            "played": 6,
+            "draws": 1,
+            "goalsFor": 12,
+            "goalsAgainst": 14,
+            "difference": -2,
             "points": 7,
             "tied": false
           },
@@ -17586,7 +17656,7 @@
             },
             "wins": 2,
             "losses": 2,
-            "rank": 20,
+            "rank": 22,
             "played": 5,
             "draws": 1,
             "goalsFor": 5,
@@ -17604,7 +17674,7 @@
             },
             "wins": 2,
             "losses": 3,
-            "rank": 21,
+            "rank": 23,
             "played": 5,
             "draws": 0,
             "goalsFor": 10,
@@ -17622,7 +17692,7 @@
             },
             "wins": 2,
             "losses": 3,
-            "rank": 22,
+            "rank": 24,
             "played": 5,
             "draws": 0,
             "goalsFor": 7,
@@ -17640,30 +17710,12 @@
             },
             "wins": 2,
             "losses": 3,
-            "rank": 23,
+            "rank": 25,
             "played": 5,
             "draws": 0,
             "goalsFor": 8,
             "goalsAgainst": 12,
             "difference": -4,
-            "points": 6,
-            "tied": false
-          },
-          {
-            "team": {
-              "id": "102",
-              "key": "villarreal",
-              "abbreviation": "VIL",
-              "name": "比亞雷亞爾（維拉利爾）"
-            },
-            "wins": 2,
-            "losses": 3,
-            "rank": 24,
-            "played": 5,
-            "draws": 0,
-            "goalsFor": 9,
-            "goalsAgainst": 14,
-            "difference": -5,
             "points": 6,
             "tied": false
           },
@@ -17676,7 +17728,7 @@
             },
             "wins": 1,
             "losses": 2,
-            "rank": 25,
+            "rank": 26,
             "played": 5,
             "draws": 2,
             "goalsFor": 12,
@@ -17694,30 +17746,12 @@
             },
             "wins": 1,
             "losses": 3,
-            "rank": 26,
+            "rank": 27,
             "played": 5,
             "draws": 1,
             "goalsFor": 4,
             "goalsAgainst": 5,
             "difference": -1,
-            "points": 4,
-            "tied": false
-          },
-          {
-            "team": {
-              "id": "510",
-              "key": "viking fk",
-              "abbreviation": "VFK",
-              "name": "維京足球會"
-            },
-            "wins": 1,
-            "losses": 3,
-            "rank": 27,
-            "played": 5,
-            "draws": 1,
-            "goalsFor": 9,
-            "goalsAgainst": 12,
-            "difference": -3,
             "points": 4,
             "tied": false
           },
@@ -17801,13 +17835,13 @@
               "name": "飛燕諾"
             },
             "wins": 1,
-            "losses": 4,
+            "losses": 5,
             "rank": 32,
-            "played": 5,
+            "played": 6,
             "draws": 0,
-            "goalsFor": 4,
-            "goalsAgainst": 12,
-            "difference": -8,
+            "goalsFor": 6,
+            "goalsAgainst": 15,
+            "difference": -9,
             "points": 3,
             "tied": false
           },
@@ -17819,13 +17853,13 @@
               "name": "薩巴赫.馬薩齊爾"
             },
             "wins": 1,
-            "losses": 4,
+            "losses": 5,
             "rank": 33,
-            "played": 5,
+            "played": 6,
             "draws": 0,
-            "goalsFor": 5,
-            "goalsAgainst": 14,
-            "difference": -9,
+            "goalsFor": 7,
+            "goalsAgainst": 18,
+            "difference": -11,
             "points": 3,
             "tied": false
           },
@@ -17919,7 +17953,7 @@
                   "abbreviation": "LAS",
                   "name": "林茨競技"
                 },
-                "rank": 21,
+                "rank": 23,
                 "tied": false
               },
               {
@@ -17929,7 +17963,7 @@
                   "abbreviation": "SHK",
                   "name": "頓內茨克礦工"
                 },
-                "rank": 26,
+                "rank": 27,
                 "tied": false
               }
             ],
@@ -18093,7 +18127,7 @@
                   "abbreviation": "FCP",
                   "name": "波圖"
                 },
-                "rank": 22,
+                "rank": 24,
                 "tied": false
               },
               {
@@ -18159,7 +18193,7 @@
                   "abbreviation": "MUN",
                   "name": "拜仁慕尼黑"
                 },
-                "rank": 15,
+                "rank": 16,
                 "tied": false
               }
             ],
@@ -18277,7 +18311,7 @@
                   "abbreviation": "ROMA",
                   "name": "羅馬"
                 },
-                "rank": 25,
+                "rank": 26,
                 "tied": false
               },
               {
@@ -18471,7 +18505,7 @@
                   "abbreviation": "VFB",
                   "name": "斯圖加特（史特加）"
                 },
-                "rank": 17,
+                "rank": 18,
                 "tied": false
               },
               {
@@ -18481,7 +18515,7 @@
                   "abbreviation": "BODO",
                   "name": "博德閃耀"
                 },
-                "rank": 20,
+                "rank": 22,
                 "tied": false
               }
             ],
@@ -18537,12 +18571,48 @@
           },
           {
             "team": {
+              "id": "102",
+              "key": "villarreal",
+              "abbreviation": "VIL",
+              "name": "比亞雷亞爾（維拉利爾）"
+            },
+            "rank": 15,
+            "tied": false,
+            "remaining": 2,
+            "opponents": [
+              {
+                "team": {
+                  "id": "436",
+                  "key": "fenerbahce",
+                  "abbreviation": "FEN",
+                  "name": "費內巴切"
+                },
+                "rank": 17,
+                "tied": false
+              },
+              {
+                "team": {
+                  "id": "360",
+                  "key": "manchester united",
+                  "abbreviation": "MAN",
+                  "name": "曼聯"
+                },
+                "rank": 20,
+                "tied": false
+              }
+            ],
+            "topEight": -1,
+            "topTwentyFour": 3,
+            "status": "暫列"
+          },
+          {
+            "team": {
               "id": "132",
               "key": "bayern munich",
               "abbreviation": "MUN",
               "name": "拜仁慕尼黑"
             },
-            "rank": 15,
+            "rank": 16,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18563,7 +18633,7 @@
                   "abbreviation": "MAN",
                   "name": "曼聯"
                 },
-                "rank": 19,
+                "rank": 20,
                 "tied": false
               },
               {
@@ -18588,7 +18658,7 @@
               "abbreviation": "FEN",
               "name": "費內巴切"
             },
-            "rank": 16,
+            "rank": 17,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18599,7 +18669,7 @@
                   "abbreviation": "LAS",
                   "name": "林茨競技"
                 },
-                "rank": 21,
+                "rank": 23,
                 "tied": false
               },
               {
@@ -18609,7 +18679,7 @@
                   "abbreviation": "VIL",
                   "name": "比亞雷亞爾（維拉利爾）"
                 },
-                "rank": 24,
+                "rank": 15,
                 "tied": false
               },
               {
@@ -18619,7 +18689,7 @@
                   "abbreviation": "ATM",
                   "name": "馬德里競技（馬德里體育會）"
                 },
-                "rank": 18,
+                "rank": 19,
                 "tied": false
               }
             ],
@@ -18634,7 +18704,7 @@
               "abbreviation": "VFB",
               "name": "斯圖加特（史特加）"
             },
-            "rank": 17,
+            "rank": 18,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18680,7 +18750,7 @@
               "abbreviation": "ATM",
               "name": "馬德里競技（馬德里體育會）"
             },
-            "rank": 18,
+            "rank": 19,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18701,7 +18771,7 @@
                   "abbreviation": "BODO",
                   "name": "博德閃耀"
                 },
-                "rank": 20,
+                "rank": 22,
                 "tied": false
               },
               {
@@ -18711,7 +18781,7 @@
                   "abbreviation": "FEN",
                   "name": "費內巴切"
                 },
-                "rank": 16,
+                "rank": 17,
                 "tied": false
               }
             ],
@@ -18726,7 +18796,7 @@
               "abbreviation": "MAN",
               "name": "曼聯"
             },
-            "rank": 19,
+            "rank": 20,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18737,7 +18807,7 @@
                   "abbreviation": "RBL",
                   "name": "RB萊比錫"
                 },
-                "rank": 23,
+                "rank": 25,
                 "tied": false
               },
               {
@@ -18747,7 +18817,7 @@
                   "abbreviation": "MUN",
                   "name": "拜仁慕尼黑"
                 },
-                "rank": 15,
+                "rank": 16,
                 "tied": false
               },
               {
@@ -18757,7 +18827,43 @@
                   "abbreviation": "VIL",
                   "name": "比亞雷亞爾（維拉利爾）"
                 },
-                "rank": 24,
+                "rank": 15,
+                "tied": false
+              }
+            ],
+            "topEight": -3,
+            "topTwentyFour": 1,
+            "status": "暫列"
+          },
+          {
+            "team": {
+              "id": "510",
+              "key": "viking fk",
+              "abbreviation": "VFK",
+              "name": "維京足球會"
+            },
+            "rank": 21,
+            "tied": false,
+            "remaining": 2,
+            "opponents": [
+              {
+                "team": {
+                  "id": "148",
+                  "key": "psv eindhoven",
+                  "abbreviation": "PSV",
+                  "name": "PSV恩荷芬"
+                },
+                "rank": 30,
+                "tied": false
+              },
+              {
+                "team": {
+                  "id": "114",
+                  "key": "napoli",
+                  "abbreviation": "NAP",
+                  "name": "拿坡里（拿玻里）"
+                },
+                "rank": 28,
                 "tied": false
               }
             ],
@@ -18772,7 +18878,7 @@
               "abbreviation": "BODO",
               "name": "博德閃耀"
             },
-            "rank": 20,
+            "rank": 22,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18793,7 +18899,7 @@
                   "abbreviation": "ATM",
                   "name": "馬德里競技（馬德里體育會）"
                 },
-                "rank": 18,
+                "rank": 19,
                 "tied": false
               },
               {
@@ -18818,7 +18924,7 @@
               "abbreviation": "LAS",
               "name": "林茨競技"
             },
-            "rank": 21,
+            "rank": 23,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18829,7 +18935,7 @@
                   "abbreviation": "FEN",
                   "name": "費內巴切"
                 },
-                "rank": 16,
+                "rank": 17,
                 "tied": false
               },
               {
@@ -18849,7 +18955,7 @@
                   "abbreviation": "FCP",
                   "name": "波圖"
                 },
-                "rank": 22,
+                "rank": 24,
                 "tied": false
               }
             ],
@@ -18864,7 +18970,7 @@
               "abbreviation": "FCP",
               "name": "波圖"
             },
-            "rank": 22,
+            "rank": 24,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18895,7 +19001,7 @@
                   "abbreviation": "LAS",
                   "name": "林茨競技"
                 },
-                "rank": 21,
+                "rank": 23,
                 "tied": false
               }
             ],
@@ -18910,7 +19016,7 @@
               "abbreviation": "RBL",
               "name": "RB萊比錫"
             },
-            "rank": 23,
+            "rank": 25,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -18921,7 +19027,7 @@
                   "abbreviation": "MAN",
                   "name": "曼聯"
                 },
-                "rank": 19,
+                "rank": 20,
                 "tied": false
               },
               {
@@ -18931,7 +19037,7 @@
                   "abbreviation": "SHK",
                   "name": "頓內茨克礦工"
                 },
-                "rank": 26,
+                "rank": 27,
                 "tied": false
               },
               {
@@ -18951,58 +19057,12 @@
           },
           {
             "team": {
-              "id": "102",
-              "key": "villarreal",
-              "abbreviation": "VIL",
-              "name": "比亞雷亞爾（維拉利爾）"
-            },
-            "rank": 24,
-            "tied": false,
-            "remaining": 3,
-            "opponents": [
-              {
-                "team": {
-                  "id": "21922",
-                  "key": "sabah fk",
-                  "abbreviation": "SAB",
-                  "name": "薩巴赫.馬薩齊爾"
-                },
-                "rank": 33,
-                "tied": false
-              },
-              {
-                "team": {
-                  "id": "436",
-                  "key": "fenerbahce",
-                  "abbreviation": "FEN",
-                  "name": "費內巴切"
-                },
-                "rank": 16,
-                "tied": false
-              },
-              {
-                "team": {
-                  "id": "360",
-                  "key": "manchester united",
-                  "abbreviation": "MAN",
-                  "name": "曼聯"
-                },
-                "rank": 19,
-                "tied": false
-              }
-            ],
-            "topEight": -4,
-            "topTwentyFour": 0,
-            "status": "暫列"
-          },
-          {
-            "team": {
               "id": "104",
               "key": "as roma",
               "abbreviation": "ROMA",
               "name": "羅馬"
             },
-            "rank": 25,
+            "rank": 26,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -19048,7 +19108,7 @@
               "abbreviation": "SHK",
               "name": "頓內茨克礦工"
             },
-            "rank": 26,
+            "rank": 27,
             "tied": false,
             "remaining": 3,
             "opponents": [
@@ -19069,7 +19129,7 @@
                   "abbreviation": "RBL",
                   "name": "RB萊比錫"
                 },
-                "rank": 23,
+                "rank": 25,
                 "tied": false
               },
               {
@@ -19080,52 +19140,6 @@
                   "name": "皇家馬德里"
                 },
                 "rank": 1,
-                "tied": false
-              }
-            ],
-            "topEight": -6,
-            "topTwentyFour": -2,
-            "status": "暫列"
-          },
-          {
-            "team": {
-              "id": "510",
-              "key": "viking fk",
-              "abbreviation": "VFK",
-              "name": "維京足球會"
-            },
-            "rank": 27,
-            "tied": false,
-            "remaining": 3,
-            "opponents": [
-              {
-                "team": {
-                  "id": "142",
-                  "key": "feyenoord rotterdam",
-                  "abbreviation": "FEY",
-                  "name": "飛燕諾"
-                },
-                "rank": 32,
-                "tied": false
-              },
-              {
-                "team": {
-                  "id": "148",
-                  "key": "psv eindhoven",
-                  "abbreviation": "PSV",
-                  "name": "PSV恩荷芬"
-                },
-                "rank": 30,
-                "tied": false
-              },
-              {
-                "team": {
-                  "id": "114",
-                  "key": "napoli",
-                  "abbreviation": "NAP",
-                  "name": "拿坡里（拿玻里）"
-                },
-                "rank": 28,
                 "tied": false
               }
             ],
@@ -19171,7 +19185,7 @@
                   "abbreviation": "VFK",
                   "name": "維京足球會"
                 },
-                "rank": 27,
+                "rank": 21,
                 "tied": false
               }
             ],
@@ -19197,7 +19211,7 @@
                   "abbreviation": "VFB",
                   "name": "斯圖加特（史特加）"
                 },
-                "rank": 17,
+                "rank": 18,
                 "tied": false
               },
               {
@@ -19217,7 +19231,7 @@
                   "abbreviation": "ROMA",
                   "name": "羅馬"
                 },
-                "rank": 25,
+                "rank": 26,
                 "tied": false
               }
             ],
@@ -19243,7 +19257,7 @@
                   "abbreviation": "ATM",
                   "name": "馬德里競技（馬德里體育會）"
                 },
-                "rank": 18,
+                "rank": 19,
                 "tied": false
               },
               {
@@ -19253,7 +19267,7 @@
                   "abbreviation": "VFK",
                   "name": "維京足球會"
                 },
-                "rank": 27,
+                "rank": 21,
                 "tied": false
               },
               {
@@ -19263,7 +19277,7 @@
                   "abbreviation": "VFB",
                   "name": "斯圖加特（史特加）"
                 },
-                "rank": 17,
+                "rank": 18,
                 "tied": false
               }
             ],
@@ -19299,7 +19313,7 @@
                   "abbreviation": "ROMA",
                   "name": "羅馬"
                 },
-                "rank": 25,
+                "rank": 26,
                 "tied": false
               },
               {
@@ -19326,18 +19340,8 @@
             },
             "rank": 32,
             "tied": false,
-            "remaining": 3,
+            "remaining": 2,
             "opponents": [
-              {
-                "team": {
-                  "id": "510",
-                  "key": "viking fk",
-                  "abbreviation": "VFK",
-                  "name": "維京足球會"
-                },
-                "rank": 27,
-                "tied": false
-              },
               {
                 "team": {
                   "id": "432",
@@ -19355,7 +19359,7 @@
                   "abbreviation": "RBL",
                   "name": "RB萊比錫"
                 },
-                "rank": 23,
+                "rank": 25,
                 "tied": false
               }
             ],
@@ -19372,18 +19376,8 @@
             },
             "rank": 33,
             "tied": false,
-            "remaining": 3,
+            "remaining": 2,
             "opponents": [
-              {
-                "team": {
-                  "id": "102",
-                  "key": "villarreal",
-                  "abbreviation": "VIL",
-                  "name": "比亞雷亞爾（維拉利爾）"
-                },
-                "rank": 24,
-                "tied": false
-              },
               {
                 "team": {
                   "id": "114",
@@ -19427,7 +19421,7 @@
                   "abbreviation": "BODO",
                   "name": "博德閃耀"
                 },
-                "rank": 20,
+                "rank": 22,
                 "tied": false
               },
               {
@@ -19473,7 +19467,7 @@
                   "abbreviation": "MUN",
                   "name": "拜仁慕尼黑"
                 },
-                "rank": 15,
+                "rank": 16,
                 "tied": false
               },
               {
@@ -19483,7 +19477,7 @@
                   "abbreviation": "FCP",
                   "name": "波圖"
                 },
-                "rank": 22,
+                "rank": 24,
                 "tied": false
               },
               {
@@ -19519,7 +19513,7 @@
                   "abbreviation": "SHK",
                   "name": "頓內茨克礦工"
                 },
-                "rank": 26,
+                "rank": 27,
                 "tied": false
               },
               {
@@ -19587,12 +19581,12 @@
           ],
           "102": [
             {
-              "played": 2,
-              "wins": 1,
+              "played": 3,
+              "wins": 2,
               "draws": 0,
               "losses": 1,
-              "goalsFor": 3,
-              "goalsAgainst": 7
+              "goalsFor": 7,
+              "goalsAgainst": 9
             },
             {
               "played": 3,
@@ -19721,12 +19715,12 @@
               "goalsAgainst": 6
             },
             {
-              "played": 2,
+              "played": 3,
               "wins": 0,
               "draws": 0,
-              "losses": 2,
-              "goalsFor": 1,
-              "goalsAgainst": 6
+              "losses": 3,
+              "goalsFor": 3,
+              "goalsAgainst": 9
             }
           ],
           "148": [
@@ -20001,12 +19995,12 @@
           ],
           "510": [
             {
-              "played": 2,
-              "wins": 1,
+              "played": 3,
+              "wins": 2,
               "draws": 1,
               "losses": 0,
-              "goalsFor": 7,
-              "goalsAgainst": 4
+              "goalsFor": 10,
+              "goalsAgainst": 6
             },
             {
               "played": 3,
@@ -20189,12 +20183,12 @@
               "goalsAgainst": 6
             },
             {
-              "played": 2,
+              "played": 3,
               "wins": 0,
               "draws": 0,
-              "losses": 2,
-              "goalsFor": 1,
-              "goalsAgainst": 8
+              "losses": 3,
+              "goalsFor": 3,
+              "goalsAgainst": 12
             }
           ]
         },
@@ -20243,16 +20237,16 @@
               ],
               "unseeded": [
                 {
-                  "id": "11420",
-                  "key": "rb leipzig",
-                  "abbreviation": "RBL",
-                  "name": "RB萊比錫"
+                  "id": "4411",
+                  "key": "lask linz",
+                  "abbreviation": "LAS",
+                  "name": "林茨競技"
                 },
                 {
-                  "id": "102",
-                  "key": "villarreal",
-                  "abbreviation": "VIL",
-                  "name": "比亞雷亞爾（維拉利爾）"
+                  "id": "437",
+                  "key": "fc porto",
+                  "abbreviation": "FCP",
+                  "name": "波圖"
                 }
               ],
               "matches": []
@@ -20276,16 +20270,16 @@
               ],
               "unseeded": [
                 {
-                  "id": "4411",
-                  "key": "lask linz",
-                  "abbreviation": "LAS",
-                  "name": "林茨競技"
+                  "id": "510",
+                  "key": "viking fk",
+                  "abbreviation": "VFK",
+                  "name": "維京足球會"
                 },
                 {
-                  "id": "437",
-                  "key": "fc porto",
-                  "abbreviation": "FCP",
-                  "name": "波圖"
+                  "id": "2980",
+                  "key": "bodo glimt",
+                  "abbreviation": "BODO",
+                  "name": "博德閃耀"
                 }
               ],
               "matches": []
@@ -20309,16 +20303,16 @@
               ],
               "unseeded": [
                 {
+                  "id": "1068",
+                  "key": "atletico madrid",
+                  "abbreviation": "ATM",
+                  "name": "馬德里競技（馬德里體育會）"
+                },
+                {
                   "id": "360",
                   "key": "manchester united",
                   "abbreviation": "MAN",
                   "name": "曼聯"
-                },
-                {
-                  "id": "2980",
-                  "key": "bodo glimt",
-                  "abbreviation": "BODO",
-                  "name": "博德閃耀"
                 }
               ],
               "matches": []
@@ -20328,30 +20322,30 @@
               "other": 17,
               "seeded": [
                 {
+                  "id": "102",
+                  "key": "villarreal",
+                  "abbreviation": "VIL",
+                  "name": "比亞雷亞爾（維拉利爾）"
+                },
+                {
                   "id": "132",
                   "key": "bayern munich",
                   "abbreviation": "MUN",
                   "name": "拜仁慕尼黑"
-                },
+                }
+              ],
+              "unseeded": [
                 {
                   "id": "436",
                   "key": "fenerbahce",
                   "abbreviation": "FEN",
                   "name": "費內巴切"
-                }
-              ],
-              "unseeded": [
+                },
                 {
                   "id": "134",
                   "key": "vfb stuttgart",
                   "abbreviation": "VFB",
                   "name": "斯圖加特（史特加）"
-                },
-                {
-                  "id": "1068",
-                  "key": "atletico madrid",
-                  "abbreviation": "ATM",
-                  "name": "馬德里競技（馬德里體育會）"
                 }
               ],
               "matches": []
@@ -25079,8 +25073,8 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                  "publishedAt": "2026-12-08T19:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                  "publishedAt": "2026-12-08T19:45:00.000Z"
                 },
                 "complete": true
               }
@@ -25121,8 +25115,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                  "publishedAt": "2026-12-08T19:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                  "publishedAt": "2026-12-08T19:45:00.000Z"
                 },
                 "complete": true
               }
@@ -25297,8 +25291,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                  "publishedAt": "2026-12-08T19:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                  "publishedAt": "2026-12-08T19:45:00.000Z"
                 },
                 "complete": true
               }
@@ -25347,8 +25341,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_30PM.pdf",
-                  "publishedAt": "2026-12-08T19:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_02_45PM.pdf",
+                  "publishedAt": "2026-12-08T19:45:00.000Z"
                 },
                 "complete": true
               }
