@@ -41,6 +41,51 @@ test('運彩聯賽以去除空白後的完整名稱比對，已知聯賽 ID 仍�
     undefined);
 });
 
+test('足球聯賽名稱缺少時以已知 ID 備援',() => {
+  const ids = {'26032':'uefa.champions','26552':'jpn.1','25835':'aus.1','99999':undefined};
+  for (const [idfotournament,league] of Object.entries(ids)) {
+    for (const tournamentname of [undefined,'',' \t\r']) {
+      assert.equal(officialFootballLeague({idfotournament,tournamentname}),league);
+    }
+  }
+});
+
+test('足球離線匯入逐欄採用賽事與賽前主盤的聯賽資料',async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-football-league-fallback-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const oddsFile = join(dataDir,'official-odds-snapshots.json');
+  await writeFile(oddsFile,'{}');
+  await writeFile(join(dataDir,'today.json'),JSON.stringify({
+    date:'2026-12-08',tomorrow:taipeiDate,leagues:[{id:'uefa.champions',sport:'football',games:[fixtures.football]}]
+  }));
+  const name = 'UEFA Champions League - International Clubs';
+  const cases = [
+    ['僅賽事有已知 ID',undefined,'26032',undefined,undefined,true],
+    ['賽事有 ID，主盤有名稱','  ','26032',name,undefined,true],
+    ['賽事有名稱，主盤有 ID',name,undefined,undefined,'26032',true],
+    ['賽事有 ID，主盤名稱不在範圍',undefined,'26032','Premier League - Egypt',undefined,false],
+    ['賽事有不相符的名稱，主盤有已知 ID','UEFA Europa League - International Clubs',undefined,undefined,'26032',false],
+    ['賽事名稱不在範圍，主盤有相符名稱','Championship - England','26032',name,'26032',false]
+  ];
+  for (const [label,eventName,eventId,marketName,marketId,matched] of cases) {
+    const source = structuredClone(capture);
+    const list = source.days.find(day => day.date === taipeiDate && day.sport === 'FBL');
+    const [event] = list.payload.data;
+    event.tournamentname = eventName;
+    event.idfotournament = eventId;
+    for (const market of event.markets) {
+      market.tournamentname = marketName;
+      market.idfotournament = marketId;
+    }
+    source.days = [list];
+    const result = await captureLotteryLines({input:source,dataDir,oddsFile,lock:join(dataDir,'import.lock'),
+      dryRun:true,maxAgeMinutes:2_000_000,fetcher:() => assert.fail('匯入時應為離線')});
+    assert.deepEqual(result.sports.FBL.matched.map(row => [row.espnId,row.league]),
+      matched ? [[fixtures.football.id,'uefa.champions']] : [],label);
+    assert.equal(result.sports.FBL.rawOnlyCount,matched ? 0 : 1,label);
+  }
+});
+
 test('離線英文擷取依 ESPN 主客配對，保留原始線位與賠率並寫入賽前頁資料',async t => {
   const root = await mkdtemp(join(tmpdir(),'phase1-english-markets-'));
   t.after(() => rm(root,{recursive:true,force:true}));

@@ -656,6 +656,12 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     assert.equal(await summary.getAttribute('aria-controls'),await content.getAttribute('id'));
     assert.ok((await summary.boundingBox()).y >= (await content.boundingBox()).y+(await content.boundingBox()).height-1);
     assert.deepEqual(await page.evaluate(() => [document.documentElement.clientWidth,document.documentElement.scrollWidth]),[390,390]);
+    const navClearance = await summary.evaluate(button => {
+      button.scrollIntoView({block:'end'});
+      const tabbar = document.querySelector('.tabbar');
+      return tabbar.getBoundingClientRect().top - button.getBoundingClientRect().bottom;
+    });
+    assert.ok(navClearance >= 11);
     await summary.tap();
     await page.waitForFunction(() => {
       const title = document.querySelector('#tab-recent h2').getBoundingClientRect();

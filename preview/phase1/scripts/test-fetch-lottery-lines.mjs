@@ -259,6 +259,38 @@ test('戰情室 403、429 或驗證頁即留下分來源標記並停止',async t
   }
 });
 
+test('已保存的官網足球快照優先於較新的戰情室快照',async t => {
+  const options = await setup(t);
+  t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-06T13:00:00Z')});
+  const football = game('401879209','2026-12-06T16:30:00.000Z',
+    {id:'359',key:'arsenal'},{id:'367',key:'tottenham hotspur'});
+  await writeFile(join(options.dataDir,'today.json'),JSON.stringify({
+    date:boxDate,leagues:[{id:'eng.1',games:[football]}]
+  }));
+  const prior = {
+    eventId:football.espnId,kickoffUTC:football.start,lotteryEventId:'1015',
+    matchedHomeId:football.home.id,matchedAwayId:football.away.id,
+    officialTeams:{away:'兵工廠',home:'托特納姆熱刺'},capturedAt:'2026-12-06T12:00:00.000Z',
+    source:LOTTERY,sourcePage:LOTTERY,markets:[{play:'讓分',threshold:0.5,odds:[{choice:'主勝',price:1.8}]}]
+  };
+  await writeFile(options.oddsFile,JSON.stringify({[football.espnId]:prior}));
+  const entries = new Map([
+    ['/events?sport=football','football-list'],
+    ['/events/football/2026-12-07/jbot-ftb-2026-12-07-1015','football-event']
+  ]);
+  const capture = await captureLotteryLines({...options,date:boxDate,sports:['football'],source:'scoreboard',maxRequests:2,
+    fetcher:async url => {
+      const {origin,pathname,search} = new URL(url);
+      assert.equal(origin,SCOREBOARD);
+      const name = entries.get(pathname + search);
+      assert.ok(name,url);
+      return new Response(await boxFixture(name));
+    }
+  });
+  assert.equal(capture.games.football,1);
+  assert.deepEqual((await loadOddsSnapshots(options.oddsFile))[football.espnId],prior);
+});
+
 test('官網足球快照只在比既有戰情室更新時才覆寫', async t => {
   const options = await setup(t);
   const first = await captureLotteryLines({
@@ -299,4 +331,18 @@ test('官網足球快照只在比既有戰情室更新時才覆寫', async t => 
   assert.equal(replaced.source,LOTTERY);
   assert.equal(replaced.capturedAt,capturedAt);
   assert.deepEqual(replaced.officialTeams,official.officialTeams);
+});
+
+test('同來源的較舊足球快照保留已存盤口',async t => {
+  const options = await setup(t);
+  const importFootball = time => captureLotteryLines({
+    ...options,sports:['football'],input:{schema:1,football:{...input.football,capturedAt:time}},
+    fetcher:() => assert.fail('匯入時應為離線')
+  });
+  await importFootball(capturedAt);
+  const prior = (await loadOddsSnapshots(options.oddsFile))[soccer.espnId];
+  assert.equal(prior.capturedAt,capturedAt);
+
+  await importFootball('2025-12-02T12:00:00.000Z');
+  assert.deepEqual((await loadOddsSnapshots(options.oddsFile))[soccer.espnId],prior);
 });
