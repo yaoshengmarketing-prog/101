@@ -727,7 +727,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 24,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -839,7 +839,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 21,
+      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -867,7 +867,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 23,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -1035,7 +1035,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1049,7 +1049,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -1203,7 +1203,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 22,
+      "count": 23,
       "attempts": [
         {
           "httpStatus": 200
@@ -1511,7 +1511,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 19,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1791,7 +1791,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -1805,7 +1805,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -1931,7 +1931,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 24,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -2239,7 +2239,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 5,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
@@ -2323,7 +2323,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 20,
+      "count": 21,
       "attempts": [
         {
           "httpStatus": 200
@@ -2505,7 +2505,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -3079,7 +3079,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1212,
+      "count": 1213,
       "attempts": [
         {
           "httpStatus": 200
@@ -3093,7 +3093,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 667,
+      "count": 669,
       "attempts": [
         {
           "httpStatus": 200
@@ -3115,9 +3115,37 @@
       ]
     },
     {
+      "item": "hockey.pregame.goalies.nhl-2026020491",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020491/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.pregame.summary.nhl-2026020489",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892884",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020491",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892886",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4352,7 +4380,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1272,
+      "count": 1001,
       "attempts": [
         {
           "httpStatus": 200
@@ -4366,7 +4394,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 673,
+      "count": 587,
       "attempts": [
         {
           "httpStatus": 200
@@ -4710,9 +4738,93 @@
       ]
     },
     {
+      "item": "uefa.champions.stats.401915284",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915284",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915285",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915285",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915286",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915286",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915287",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915287",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915288",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915288",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "uefa.champions.stats.401915290",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915371",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915371",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
