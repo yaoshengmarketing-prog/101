@@ -741,7 +741,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -881,7 +881,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -1819,7 +1819,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -1945,7 +1945,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1987,7 +1987,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -2491,7 +2491,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 24,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -2575,7 +2575,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 18,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -3093,7 +3093,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 669,
+      "count": 667,
       "attempts": [
         {
           "httpStatus": 200
@@ -3586,13 +3586,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -4380,7 +4383,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1001,
+      "count": 976,
       "attempts": [
         {
           "httpStatus": 200
@@ -4394,7 +4397,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 587,
+      "count": 443,
       "attempts": [
         {
           "httpStatus": 200
@@ -4797,6 +4800,20 @@
       "item": "uefa.champions.stats.401915288",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915288",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915289",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915289",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
