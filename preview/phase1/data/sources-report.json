@@ -2841,7 +2841,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2939,7 +2939,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2995,7 +2995,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -3051,7 +3051,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 31,
+      "count": 30,
       "attempts": [
         {
           "httpStatus": 200
@@ -3065,7 +3065,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1203,
+      "count": 1204,
       "attempts": [
         {
           "httpStatus": 200
@@ -3079,7 +3079,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 659,
+      "count": 657,
       "attempts": [
         {
           "httpStatus": 200
@@ -3516,13 +3516,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3631,7 +3634,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 101,
+      "count": 94,
       "attempts": [
         {
           "httpStatus": 200
@@ -3865,6 +3868,20 @@
         },
         {
           "httpStatus": 403
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 144,
+      "attempts": [
+        {
+          "httpStatus": 200
         }
       ]
     },
@@ -4598,13 +4615,209 @@
       ]
     },
     {
+      "item": "uefa.champions.lineup.401915284",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915284",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915284",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/slavia-prague-vs-bayern-munchen/2kbsdy",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915285",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915285",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915285",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/manchester-city-vs-barcelona/2eydul",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915286",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915286",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915286",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/paris-saint-germain-vs-aston-villa/3c9nwd",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915287",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915287",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915287",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/club-brugge-vs-napoli/2qsupc",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915288",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915288",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915288",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/roma-vs-sporting-cp/2tdzqd",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915289",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915289",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915289",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/aek-athens-vs-galatasaray/2g2t3p",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915371",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915371",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915371",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/manchester-united-vs-rb-leipzig/86k1lsb",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "uefa.champions.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2627/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2015,
+      "count": 1934,
       "attempts": [
         {
           "httpStatus": 200
@@ -4618,7 +4831,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 830,
+      "count": 815,
       "attempts": [
         {
           "httpStatus": 200
