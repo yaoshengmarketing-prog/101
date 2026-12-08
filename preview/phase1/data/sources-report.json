@@ -525,34 +525,6 @@
       ]
     },
     {
-      "item": "esp.1.football.xg.match.5868152",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5868152",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.xg.match.5868158",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5868158",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/87/overview/laliga",
@@ -2849,20 +2821,6 @@
       ]
     },
     {
-      "item": "hockey.check.history.2026-12-07",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-07",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020486",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774831",
@@ -2967,7 +2925,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -3087,20 +3045,6 @@
       ]
     },
     {
-      "item": "hockey.history.2026-12-07",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -3121,7 +3065,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1198,
+      "count": 1203,
       "attempts": [
         {
           "httpStatus": 200
@@ -3135,7 +3079,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 654,
+      "count": 657,
       "attempts": [
         {
           "httpStatus": 200
@@ -3572,13 +3516,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3921,6 +3868,20 @@
         },
         {
           "httpStatus": 403
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 144,
+      "attempts": [
+        {
+          "httpStatus": 200
         }
       ]
     },
@@ -4709,328 +4670,6 @@
       ]
     },
     {
-      "item": "uefa.champions.football.xg.match.6106242",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106242",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106243",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106243",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106246",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106246",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106252",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106252",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106253",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106253",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106259",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106259",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106260",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106260",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106271",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106271",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106287",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106287",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106299",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106299",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106304",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106304",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106311",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106311",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106315",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106315",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106316",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106316",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106317",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106317",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106330",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106330",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106336",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106336",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106394",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106394",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106396",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106396",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106397",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106397",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106405",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106405",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106408",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106408",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.football.xg.match.6106416",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/6106416",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.champions.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
@@ -5053,6 +4692,62 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915290",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915290",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/viking-vs-feyenoord/2w94o3",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915372",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915372",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/villarreal-vs-sabah-fk/5wm5ptg0",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
