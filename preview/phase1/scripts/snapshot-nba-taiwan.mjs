@@ -4,39 +4,49 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { lotteryLeague } from './lottery-leagues.mjs';
+import { lotteryNumber, lotteryPrice, lotterySelectionLine, lotterySide } from './lottery-markets.mjs';
 
 const origin = 'https://www-talo-ssb-pr.sportslottery.com.tw';
 const endpoint = origin + '/services/content/get';
 const minimumInterval = 5000;
-const number = value => /^-?\d+(?:\.\d+)?$/.test(String(value ?? '')) ? Number(value) : null;
 const taipeiDate = time => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(time);
-const types = [['moneyline',/^不讓分$/],['spread',/^\[總分\]讓分\s+(-?[\d.]+)$/],['total',/^\[總分\]大小\s+([\d.]+)$/]];
-const totalSides = {大:'over',小:'under'};
-const participantSides = {'1':'home','2':'away'};
+const types = [
+  ['moneyline','219',/^不讓分$/, /^Winner \(Incl\. Overtime\)$/],
+  ['spread','223',/^\[總分\]讓分\s+([+-]?[\d.]+)$/, /^Handicap ([+-]?[\d.]+) \(Incl\. Overtime\)$/],
+  ['total','225',/^\[總分\]大小\s+([\d.]+)$/, /^Total ([\d.]+) \(Incl\. Overtime\)$/],
+];
 
 export function taiwanObservations(data,taipeiDay,stamp) {
   if (!Array.isArray(data)) throw new Error('運彩賽事清單格式不符');
   const result = [];
   for (const event of data) {
     const start = Date.parse(event.tsstart);
-    const fixtures = event.tournamentname?.trim() === '美國職籃' && event.idfoeventtype === 'MATCH';
+    const fixtures = lotteryLeague(event.tournamentname) === 'nba' && event.idfoeventtype === 'MATCH';
     if (!fixtures || !/^\d+\.\d+$/.test(event.idfoevent) || !Number.isFinite(start) ||
         taipeiDate(start) !== taipeiDay || Date.parse(stamp) >= start) continue;
     const away = event.participantname_away?.trim(), home = event.participantname_home?.trim();
     if (!away || !home) continue;
     const markets = Array.isArray(event.markets) ? event.markets : [];
-    for (const [market,pattern] of types) {
-      const matches = markets.filter(row => row.ismainline === true && row.is4inrunning === false && pattern.test(row.name));
+    for (const [market,code,chinese,english] of types) {
+      const matches = markets.filter(row => row.ismainline === true && row.is4inrunning === false &&
+        (chinese.test(row.name) || row.externalreference?.split('/')[0] === code && english.test(row.name)));
       if (matches.length !== 1) continue;
       const quote = matches[0];
-      const line = number(quote.name.match(pattern)[1]);
-      if (market !== 'moneyline' && line === null) continue;
+      const label = chinese.exec(quote.name) ?? english.exec(quote.name);
+      const line = lotteryNumber(label[1]);
+      const params = new URLSearchParams(quote.externalreference?.split('/')[1]?.replaceAll('|','&'));
+      const reference = params.get(market === 'spread' ? 'hcp' : market);
+      if (market !== 'moneyline' && (line === null || reference !== null && lotteryNumber(reference) !== line)) continue;
       const selected = Array.isArray(quote.selections) ? quote.selections : [];
       const prices = {};
       for (const selection of selected) {
-        const key = market === 'total' ? totalSides[selection.name?.trim()[0]] : participantSides[selection.competitornumber];
-        const up = number(selection.currentpriceup), down = number(selection.currentpricedown);
-        if (key && up > 0 && down > 0) prices[key] = Number((1 + up/down).toFixed(4));
+        const key = lotterySide(selection, code, market === 'total', {away,home});
+        const price = lotteryPrice(selection);
+        const points = lotterySelectionLine(selection.name);
+        if (points && market !== 'moneyline' && Number(points[1]) !== (market === 'spread' && key === 'away' ? -line : line)) continue;
+        if (key && key !== 'draw' && price && selection.istradable !== false && !selection.idfoselectionsuspensiontype)
+          prices[key] = Number(price.toFixed(4));
       }
       const status = quote.istradable === false || event.istradable === false || selected.some(row => row.idfoselectionsuspensiontype) ?
         'suspended' : quote.istradable === true && quote.idfobolifestate === 'O' ? 'available' : 'unreported';

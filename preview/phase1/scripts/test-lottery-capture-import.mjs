@@ -376,7 +376,7 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   await mkdir(dirname(join(cwd,script)), { recursive:true });
   await mkdir(join(cwd,'football/scripts'), { recursive:true });
   await copyFile(new URL('./fetch-lottery-lines.mjs',import.meta.url),join(cwd,script));
-  for (const leaf of ['football-pregame','nba-line-snapshots','lottery-capture-import','nfl-odds','odds','snapshot-nba-taiwan','sports','lottery-file-store','hockey-lottery','hockey']) {
+  for (const leaf of ['football-pregame','nba-line-snapshots','lottery-capture-import','nfl-odds','odds','snapshot-nba-taiwan','sports','lottery-file-store','hockey-lottery','hockey','lottery-leagues']) {
     await symlink(fileURLToPath(new URL('./' + leaf + '.mjs',import.meta.url)),join(cwd,dirname(script),leaf + '.mjs'));
   }
   await symlink(fileURLToPath(new URL('../../../football/scripts/official-odds.mjs',import.meta.url)),

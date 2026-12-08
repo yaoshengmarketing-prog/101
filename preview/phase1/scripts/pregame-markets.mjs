@@ -4,7 +4,7 @@ import {scorePair, sum, tally} from './pregame-metrics.mjs';
 export const books = ['taiwan','international'];
 export const markets = ['moneyline','spread','total'];
 const channels = {
-  taiwan:['taiwan-scoreboard','taiwan-official'],
+  taiwan:['taiwan-official','taiwan-scoreboard'],
   international:['pinnacle','espn-draftkings'],
 };
 const selections = {moneyline:['home','draw','away'],spread:['home','draw','away'],total:['over','under']};
@@ -22,15 +22,15 @@ function priceLine(raw,market,phase) {
 }
 
 export function observedLines(record,book,market,cut) {
-  for (const channel of channels[book]) {
-    const rows = (record?.markets?.[[book,channel,market].join('/')] ?? []).flatMap(row => {
+  const feeds = channels[book].map(channel => {
+    return (record?.markets?.[[book,channel,market].join('/')] ?? []).flatMap(row => {
       if (!(Date.parse(row.firstObservedAt) < cut)) return [];
       const last = Date.parse(row.lastObservedAt) < cut ? row.lastObservedAt : row.firstObservedAt;
       return [{line:row.line,prices:row.prices,first:row.firstObservedAt,last,status:row.status}];
     });
-    if (rows.length) return rows;
-  }
-  return [];
+  }).filter(rows => rows.length);
+  if (book === 'taiwan') feeds.sort((a,b) => Date.parse(b.at(-1).last) - Date.parse(a.at(-1).last));
+  return feeds[0] ?? [];
 }
 
 export function snapshotFor(snapshots,row) {
@@ -38,15 +38,18 @@ export function snapshotFor(snapshots,row) {
   return entry && entry.home === row.teams[0] && entry.away === row.teams[1] ? entry : null;
 }
 
-export function currentMarkets({game, marketGame, fixture, archive, snapshots, cut, canUseMarketGame}) {
+export function currentMarkets({game, marketGame, fixture, archive, snapshots, cut, canUseMarketGame, taiwan}) {
   return Object.fromEntries(markets.map(market => [market,Object.fromEntries(books.map(book => {
     const observed = observedLines(snapshotFor(snapshots,fixture),book,market,cut);
     if (observed.length) return [book,observed];
     const saved = canUseMarketGame ? (marketGame ?? game).odds?.[book] : null;
     const open = archive?.[book]?.open ?? (book === 'international' && canUseMarketGame ?
       (marketGame ?? game).internationalOpen : saved?.open);
-    const last = saved ?? archive?.[book]?.close;
-    return [book,[priceLine(open,market,'open'),priceLine(last,market,'last')].filter(Boolean)];
+    const override = book === 'taiwan' && taiwan;
+    const last = override || saved || archive?.[book]?.close;
+    const current = priceLine(last,market,'last');
+    if (current && override?.capturedAt) current.last = override.capturedAt;
+    return [book,[priceLine(open,market,'open'),current].filter(Boolean)];
   }))]));
 }
 

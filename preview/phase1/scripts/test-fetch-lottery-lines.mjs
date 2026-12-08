@@ -97,11 +97,11 @@ test('離線匯入的 NBA 與足球全場主盤進入實際建置與足球頁快
     .every(row => row.status === 503 || row.ok === false || row.error));
   const output = id => today.leagues.find(league => league.id === id).games[0].odds.taiwan;
   assert.deepEqual(output('nba'),{
-    moneyline:{home:1.8,away:1.8},spread:-3.5,spreadPrice:{home:1.8,away:1.8},
+    capturedAt,moneyline:{home:1.8,away:1.8},spread:-3.5,spreadPrice:{home:1.8,away:1.8},
     total:220.5,totalPrice:{over:1.8,under:1.8}
   });
   assert.deepEqual(output('esp.1'),{
-    code:'1189',moneyline:{home:1.8,draw:1.8,away:1.8},spread:-1,spreadPrice:{home:1.8,draw:1.8,away:1.8},
+    capturedAt,code:'1189',moneyline:{home:1.8,draw:1.8,away:1.8},spread:-1,spreadPrice:{home:1.8,draw:1.8,away:1.8},
     total:2.5,totalPrice:{over:1.8,under:1.8}
   });
 });

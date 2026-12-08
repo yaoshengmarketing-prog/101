@@ -345,7 +345,7 @@ export async function buildNfl({ dataDir, target, now, names, fetcher, exclusion
       game.scoreCheck = cachedGame.scoreCheck;
       return;
     }
-    const hasMarket = game.international.spread || game.international.total || game.taiwan.spread || game.taiwan.total;
+    const hasMarket = game.international.spread || game.international.total;
     if (!hasMarket && cachedGame?.scoreCheck !== 'verified') { game.scoreCheck = 'pending'; return; }
     if (!scoreboard365.has(kickoff)) scoreboard365.set(kickoff,optionalJson(nflScores365Url(kickoff)));
     const board = await scoreboard365.get(kickoff);
