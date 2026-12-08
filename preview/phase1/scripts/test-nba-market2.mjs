@@ -97,7 +97,7 @@ test('節奏共享回合，進攻籃板延續同回合，延長換算分鐘，�
   assert.deepEqual(ui.firstQuarter([first,second]),{count:2,values:[average+'%','3.0']});
 });
 
-test('同一批賽事按主客、大小及等於直接計數，盤種及固定參考門檻各組互斥', () => {
+test('同一批賽事按主客、大小及等於直接計數，各場國際盤及固定分數對照互斥，運彩盤不影響結果', () => {
   const a = n => [n,0,0,0];
   const inputs = [[110,120],[100,120],[120,110],[120,100],[110,115],[100,101],[110,120],[112,113],[111,113],[130,100]];
   const rows = inputs.map(([away,home],i) => record(i+1,a(away),a(home)));
@@ -106,9 +106,9 @@ test('同一批賽事按主客、大小及等於直接計數，盤種及固定�
     selection(5,{taiwan:200,international:211}),selection(6,{taiwan:230}),selection(7,{international:225}),selection(8,{international:225}),
   ]);
   const result = ui.resultTotals(rows,totals);
-  assert.deepEqual(result.reference,[1,1,2,1,1]);
-  assert.deepEqual(result.taiwan,[1,0,0,0,1]);
-  assert.deepEqual(result.international,[0,1,0,0,1]);
+  assert.deepEqual(result.reference,[2,1,2,1,1]);
+  assert.equal(result.taiwan,undefined);
+  assert.deepEqual(result.international,[0,2,0,0,1]);
   assert.equal(Object.values(result).flat().reduce((a,b)=>a+b,0),rows.length);
 });
 
@@ -239,8 +239,8 @@ test('大小、首節分差與最高分節只採開賽前分節，含延長的�
     updatedAt:'2026-12-07T16:05:00Z'};
   const page = ui.content({...lineupGame,odds:{taiwan:{total:188}}},archive,{},{},['客隊','主隊']).periods;
   const group = key => page.match(new RegExp('nba-market-score-' + key + '[^>]*>([\\s\\S]*?)</section>'))[1];
-  assert.match(group('full'),/本場門檻 188 分/);
-  assert.match(group('full'),/等於門檻（場）<\/th><td>8<\/td><td>8/);
+  assert.doesNotMatch(group('full'),/本場門檻|等於門檻/);
+  assert.match(group('full'),/平均（分）<\/th><td>188\.0<\/td><td>188\.0/);
   assert.match(group('half'),/平均（分）<\/th><td>94.0<\/td><td>94.0/);
   assert.match(group('first'),/平均（分）<\/th><td>46.0<\/td><td>46.0/);
   assert.match(group('margin'),/落後 1–2 分（場）<\/th><td>8<\/td><td>0/);

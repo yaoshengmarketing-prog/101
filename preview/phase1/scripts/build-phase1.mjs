@@ -559,8 +559,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const [lineup,stats,analysis,xg,periods,restContext,knockout] = await Promise.all([
       capture ? collectNbaLineup(game,old?.lineup) : lineupNeeded ? details(game,'lineup') : null,
       statsNeeded ? details(game,'stats') : null,
-      (collectAnalysis || league.teams && !old?.football) ? collectFootball(game,date,
-        footballLines.get(footballSeason(game.start)).games,archiveFor(game),
+      (collectAnalysis || league.teams && !old?.football) ? collectFootball(game,date,archiveFor(game),
         {historyReady:collectAnalysis ? historyReady : null,previous:old?.football,includeMarketHistory:collectAnalysis}) : null,
       collectAnalysis ? xgBySeason.then(teams => teams.get(footballSeason(game.start))) : null,
       periodsNeeded ? espn('periodScores.' + game.id,`${espnSite}/${league.api}/summary?event=${game.espnId}`,
@@ -603,7 +602,7 @@ async function collectLeague(league, date, now, request, saved, previous, footba
     const odds = oddsFor(game);
     const {espnOdds,backToBack,...fixture} = game;
     if (odds && game.status !== 'final') archiveOdds(archiveFor(game),{ ...game, odds },league.id);
-    if (nba) nbaDetails.lineRates = nbaRates(game,oddsData.nba.get(footballSeason(game.start)).games,archiveFor(game),excluded,fixtures);
+    if (nba) nbaDetails.lineRates = nbaRates(game,archiveFor(game),excluded,fixtures);
     const internationalOpen = !nba && findOddsHistory(archiveFor(game),game)?.international?.open;
     const pregame = freezePregame(game,old,{
       lineup:nba ? lineup : lineup ? { ...lineup, value:lineup.value.starters, formations:lineup.value.formations,

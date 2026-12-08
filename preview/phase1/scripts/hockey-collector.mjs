@@ -212,7 +212,7 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       return current ? hockeyRest(current,last) : saved?.hockey?.rest?.[i] ?? null;
     });
     Object.assign(row.hockey,hockeyForm(regularSeason,check),{formScope:'regularSeason'});
-    const marketForm = hockeyMarketPregame(seasonHistory,check,stamp,row.hockey.taiwan,saved?.hockey?.marketForm);
+    const marketForm = hockeyMarketPregame(seasonHistory,check,stamp,saved?.hockey?.marketForm);
     if (marketForm) row.hockey.marketForm = marketForm;
   }
   rows.sort((a,b) => a.row.start.localeCompare(b.row.start) || a.row.id.localeCompare(b.row.id));

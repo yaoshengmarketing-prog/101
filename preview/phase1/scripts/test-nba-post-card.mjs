@@ -244,19 +244,20 @@ test('ESPN outage logs a warning and retains local statuses for affected dates',
   assert.equal(reconcileGames([{ ...game, status: 'live' }], boards, date)[0].status, 'live');
 });
 
-test('HTML shows independent closing lines and summaries, including a missing Taiwan total', () => {
+test('HTML shows international results and Taiwan closing lines for reference', () => {
   const close = [{ ...history[0], taiwan: { close: { spread: -4 } } }];
   const html = cardHtml(buildCard([game], close, date), 0, now);
   assert.match(html, /12\/03 15:45 更新/);
   assert.match(html, /<p class="sub">12\/03 星期四 · 1 場全部完賽<\/p>/);
   assert.match(html, /<footer>運彩 101 免費整理公開的賽事數據<\/footer>/);
   assert.doesNotMatch(html, /\bred\b|#(?:f00|ff0000)\b|ESPN|Pinnacle|DraftKings|預覽版|QR/i);
-  assert.match(html, /<h2>運彩盤<\/h2>\s*<p>客隊過盤 1 · 主隊過盤 0 · 開大 0 · 開小 0 · 無大小 1/);
+  assert.doesNotMatch(html, /<h2>運彩盤<\/h2>/);
   assert.match(html, /<h2>國際盤<\/h2>\s*<p>客隊過盤 0 · 主隊過盤 1 · 開大 1 · 開小 0/);
   assert.match(html, /開賽.*客隊.*比分.*主隊/);
   assert.match(html, /讓分結果（含盤口）.*大小結果（含盤口）/);
   const [taiwan, international] = html.split('<article class="row">')[1].split('<div class="market-row">').slice(1);
-  assert.match(taiwan, /運彩[\s\S]*灰狼 <b>\+4<\/b> <span class="result">過盤[\s\S]*無盤/);
+  assert.match(taiwan, /運彩[\s\S]*快艇 <b>-4<\/b>[\s\S]*無盤/);
+  assert.doesNotMatch(taiwan, /過盤|開大|開小/);
   assert.match(international, /國際[\s\S]*快艇 <b>\+4<\/b> <span class="result">過盤[\s\S]*<b>221<\/b> <span class="result">開大/);
   assert.match(html, /<div class="score"><span class="winner">124<\/span><span>–<\/span><span>122<\/span>/);
 });

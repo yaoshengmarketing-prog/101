@@ -114,9 +114,8 @@ test('歷史只記一次開盤、更新收盤與比分，NBA 同一對手的後�
   archiveNbaLine(games,{...game,id:pistons.id});
   archiveNbaLine(games,{...game,id:'另一天',start:'2026-12-07T00:00:00Z'});
   assert.equal(games.length,2);
-  const stats = nbaRates({...game,start:'2026-12-08T00:00:00Z'},games,history);
-  assert.deepEqual(stats.taiwan[1].spread,{percent:100,samples:2});
-  assert.deepEqual(stats.taiwan[1].total,{percent:null,samples:0});
+  const stats = nbaRates({...game,start:'2026-12-08T00:00:00Z'},history);
+  assert.equal(stats.taiwan,undefined);
   assert.deepEqual(stats.international[1].total,{percent:100,samples:1});
 });
 
@@ -234,11 +233,11 @@ test('首頁、進行中篩選、積分榜、快速查看與圖卡省略來源�
     internationalOpen:{spread:1,total:3}};
   const views = context.render(snapshot,game,leagues.nba,football,leagues['esp.1']);
   for (const html of views) assert.doesNotMatch(html,/資料來源|ESPN|FotMob|football-data|平博|Pinnacle|運彩戰情室|DraftKings|更新於|資料時間|每 30 秒/);
-  assert.match(views[0],/<th scope="row">運彩<\/th><td><span class="market-value"><span class=\"market-team\">活塞<\/span> <b>-8\.5<\/b><\/span> <span class="market-result">目前過盤<\/span><\/td>/);
-  assert.match(views[3],/運彩 活塞 -8.5 目前過盤｜不讓分 主 1.26 客 2.60/);
+  assert.match(views[0],/<th scope="row">運彩<\/th><td><span class="market-value"><span class=\"market-team\">活塞<\/span> <b>-8\.5<\/b><\/span><\/td>/);
+  assert.match(views[3],/運彩 活塞 -8.5｜不讓分 主 1.26 客 2.60/);
   assert.match(views[1],/<th scope="row">國際<\/th><td><span class="market-value"><span class=\"market-team\">活塞<\/span> <b>-6\.5<\/b><\/span> <span class="market-result">目前過盤<\/span><\/td><td class="market-total"><span class="market-value"><b>216\.5<\/b><\/span> <span class="market-result">目前 230 分<\/span><\/td>/);
-  assert.match(views[3],/讓分過盤率／大分開出率（本季）[\s\S]*國際[\s\S]*17勝6負1走 74%[\s\S]*9勝14負 39%/);
-  assert.match(views[3],/運彩（參考）[\s\S]*累積中/);
+  assert.doesNotMatch(views[3],/讓分過盤率／大分開出率（本季）/);
+  assert.doesNotMatch(views[3],/運彩（參考）[\s\S]*累積中/);
   assert.match(views[0],/運彩編號 309/);
   assert.match(views[4],/<span class="status status-scheduled">未開賽<\/span>/);
   assert.match(views[5],/盤口對照[\s\S]*運彩 #1014 皇家社會 \+1｜大小 3.5｜不讓分 主 4.70 客 1.30（開盤 主 4.75 客 1.30）/);

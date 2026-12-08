@@ -249,7 +249,6 @@ function highestPeriod(periods) {
   return totals.indexOf(max) === totals.lastIndexOf(max) ? String(totals.indexOf(max)+1) : 'tied';
 }
 
-const totalLineKeys = ['awayTotal','homeTotal','firstPeriodTotal'];
 const goalSums = pairs => pairs.map(([away,home]) => away+home);
 function marketTeamForm(games,team,venue) {
   const playable = games.flatMap(game => {
@@ -262,7 +261,7 @@ function marketTeamForm(games,team,venue) {
   const firstTotals = goalSums(first);
   const goals = playable.filter(game => Array.isArray(game.goals60));
   return {
-    regulation:{count:scores.length,scored:scores.map(([scored]) => scored),odd:oddTotals(goalSums(scores)),top:topScores(scores)},
+    regulation:{count:scores.length,scored:scores.map(([scored]) => scored),allowed:scores.map(([,allowed]) => allowed),odd:oddTotals(goalSums(scores)),top:topScores(scores)},
     firstPeriod:{count:first.length,result:tally(first,['wins','draws','losses'],outcome),
       goalTotals:firstTotals,combined:average(firstTotals)},
     highestPeriod:{count:periods.length,results:tally(periods,['1','2','3','tied'],game => highestPeriod(game.periods))},
@@ -270,17 +269,12 @@ function marketTeamForm(games,team,venue) {
   };
 }
 
-export function hockeyMarketPregame(history,game,stamp,taiwan,previous) {
+export function hockeyMarketPregame(history,game,stamp,previous) {
   if (pregameLocked(game,previous,Date.parse(game.start) <= Date.parse(stamp))) {
     return {...previous,locked:true};
   }
   if (!history) return previous;
   const earlier = history.games.filter(row => row.stage === 2 && row.start < stamp && row.start < game.start);
-  const markets = taiwan?.availability === 'recorded' ? null : taiwan?.markets;
-  const lines = Object.fromEntries(totalLineKeys.flatMap(key => {
-    const line = markets?.[key]?.line;
-    return Number.isFinite(line) && line >= 0 ? [[key,line]] : [];
-  }));
-  return {locked:false,updatedAt:stamp,lines,
+  return {locked:false,updatedAt:stamp,
     teams:game.teams.map((team,i) => marketTeamForm(earlier,team,i))};
 }

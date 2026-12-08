@@ -246,7 +246,7 @@ async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledg
 }
 
 export function nflRatesFromGames(games, names, year, excluded, fixtures) {
-  const markets = Object.fromEntries(['taiwan','international'].map(kind => [kind,teamStats(Object.keys(names),true)]));
+  const markets = {international:teamStats(Object.keys(names),true)};
   const grade = value => value > 0 ? 'wins' : value < 0 ? 'losses' : 'pushes';
   let count = 0;
   for (const game of games) {

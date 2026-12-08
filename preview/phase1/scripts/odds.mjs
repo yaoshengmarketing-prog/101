@@ -397,29 +397,24 @@ export function archiveNbaLine(rows, game) {
   else rows[index] = row;
 }
 
-export function nbaRates(game, taiwan, international, excluded, fixtures) {
+export function nbaRates(game, international, excluded, fixtures) {
   if (![game.away.key,game.home.key].every(isKnownNbaTeam)) return undefined;
   const settled = margins => {
     const samples = margins.filter(margin => margin !== 0);
     return { samples:samples.length, percent:samples.length ?
       Math.round(100 * samples.filter(margin => margin > 0).length / samples.length) : null };
   };
-  const local = taiwan.map(row => ({
-    id:row.id, start:row.start, away:row.awayId, home:row.homeId, score:[row.awayGoals,row.homeGoals],
-    taiwan:{close:{spread:row.spread,total:row.total}}
-  }));
-  return Object.fromEntries([['taiwan',local],['international',international]].map(([kind,rows]) =>
-    [kind,[game.away.key,game.home.key].map(team => {
-      const samples = rows.filter(row => Date.parse(row.start) < Date.parse(game.start) &&
-        [row.away,row.home].includes(team) && [row.away,row.home].every(isKnownNbaTeam) &&
-        row.away !== row.home && finalScore(row.score) && !excludedGame(row,excluded,fixtures));
-      const margins = (field,margin) => samples.flatMap(row => {
-        const line = row[kind]?.close?.[field];
-        return Number.isFinite(line) ? [margin(row,line)] : [];
-      });
-      return {
-        spread:settled(margins('spread',(row,line) => (row.score[1] - row.score[0] + line) * (row.home === team ? 1 : -1))),
-        total:settled(margins('total',(row,line) => row.score[0] + row.score[1] - line))
-      };
-    })]));
+  return {international:[game.away.key,game.home.key].map(team => {
+    const samples = international.filter(row => Date.parse(row.start) < Date.parse(game.start) &&
+      [row.away,row.home].includes(team) && [row.away,row.home].every(isKnownNbaTeam) &&
+      row.away !== row.home && finalScore(row.score) && !excludedGame(row,excluded,fixtures));
+    const margins = (field,margin) => samples.flatMap(row => {
+      const line = row.international?.close?.[field] ?? row.international?.open?.[field];
+      return Number.isFinite(line) ? [margin(row,line)] : [];
+    });
+    return {
+      spread:settled(margins('spread',(row,line) => (row.score[1] - row.score[0] + line) * (row.home === team ? 1 : -1))),
+      total:settled(margins('total',(row,line) => row.score[0] + row.score[1] - line)),
+    };
+  })};
 }

@@ -93,11 +93,14 @@ function marketHistory(matches,id,season,previous) {
     halfFull:distribution(halves.map(([half,,full]) => 3 * resultIndex(half) + resultIndex(full)),9),
     firstGoal:distribution(first,3),
     teamGoals:{count:scores.length,values:scores.map(([scored]) => scored).sort((a,b) => a - b)},
+    againstGoals:{count:scores.length,values:scores.map(([,allowed]) => allowed).sort((a,b) => a - b)},
     totalGoals:distribution(scores.map(score => Math.min(4,pairTotal(score))),5),
     highHalf:highHalf(pairTotal),
     highTeamHalf:highHalf(([scored]) => scored),
+    highAgainstHalf:highHalf(([,allowed]) => allowed),
     oddEven:distribution(scores.map(score => 1 - pairTotal(score) % 2),2),
     teamOddEven:distribution(scores.map(([scored]) => 1 - scored % 2),2),
+    againstOddEven:distribution(scores.map(([,allowed]) => 1 - allowed % 2),2),
     halfOddEven:distribution(halves.map(([score]) => 1 - pairTotal(score) % 2),2),
   };
   if (previous?.season === season) {
@@ -175,7 +178,7 @@ function headToHead(primary, fallback, game) {
   return (meetings.length >= 5 ? meetings : before(unique(meetings,pair(fallback)),game.start)).slice(0,5);
 }
 
-export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, archived, internationalArchive,
+export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuries, internationalArchive,
   excluded, fixtures, crossLeagueRecent, includeMarketHistory = true, previous }) {
   const sides = [game.away,game.home].map((team,index) => {
     const id = team.id;
@@ -193,13 +196,12 @@ export function footballAnalysis(game, { schedules, csv, summary, oldCsv, injuri
       return opponent || crossLeagueRecent ? [{ date:day(row.start), home, opponent, scored, conceded,
         result:scored > conceded ? '勝' : scored < conceded ? '負' : '和' }] : [];
     });
-    const savedLines = before(archived,game.start).filter(row => involved(row,id));
     const marketRows = internationalArchive ? before(internationalArchive,game.start).filter(row => involved(row,id)) : matches;
     const international = marketRates(marketRows,id,internationalArchive ? format.coverMinimum : 0,excluded,fixtures);
     return { recent:recent.length ? recent : null, record:teamRecord(matches,id,index === 1), rest:restDays(recentAll,game.start),
       habits:habits(matches,id), markets:marketForm(matches,id,includeMarketHistory ? footballSeason(game.start) : undefined,
         previous?.sides?.[index]?.markets?.history), international:international.spread || international.over ? international : null,
-      taiwan:id ? marketRates(savedLines,id,format.coverMinimum,excluded,fixtures) : null, injuries:injuries?.[id] ?? null };
+      injuries:injuries?.[id] ?? null };
   });
   const meetings = headToHead(summary?.meetings,[...(csv ?? []), ...(oldCsv ?? [])],game)
     .map(row => ({ date:day(row.start), home:namedTeam(row.homeId), away:namedTeam(row.awayId),
@@ -298,7 +300,7 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         ...((needHalf && !half || needFirst && !firstGoal) ? {retryAfter:asOf + footballHistoryRetry} : {})};
     }));
   }
-  async function collect(game,date,archive,oddsHistory,{historyReady,previous,includeMarketHistory = true} = {}) {
+  async function collect(game,date,oddsHistory,{historyReady,previous,includeMarketHistory = true} = {}) {
     const year = footballSeason(game.start);
     const ids = [game.away.id,game.home.id];
     const [schedules, current, summary, injuryLists] = await Promise.all([
@@ -337,7 +339,7 @@ export function footballCollector(league, request, missingPlayerNames, excluded,
         awayGoals:row.score[0], homeGoals:row.score[1] }];
     });
     return footballAnalysis(game,{ schedules:withHalves, csv:current, summary, oldCsv, injuries:translated, crossLeagueRecent:!division,
-      archived:archive.filter(row => row.league === league.id), internationalArchive, excluded, fixtures, includeMarketHistory, previous });
+      internationalArchive, excluded, fixtures, includeMarketHistory, previous });
   }
   return Object.assign(collect,{ csv,prefetchHistory });
 }
@@ -429,7 +431,6 @@ export function footballCornerAnalysis(game, league, {archive, lines, history = 
     const home = sample.filter(row => row.teams[0] === team), away = sample.filter(row => row.teams[1] === team);
     const venue = i ? away : home;
     const half = sample.filter(row => cornerPair(row.half));
-    const halfVenue = venue.filter(row => cornerPair(row.half));
     const margin = row => row[0] - row[1];
     const recent = priorFixtures.filter(([,row]) => row.teams.includes(team)).map(([key]) => key);
     const recentForm = n => {
@@ -437,8 +438,6 @@ export function footballCornerAnalysis(game, league, {archive, lines, history = 
       return cornerMeans(sample.filter(row => ids.has(league + '/' + row.eventId)),team);
     };
     const totals = sample.map(row => sumCorners(row.full));
-    const atLine = (values,point) => Number.isFinite(point) ?
-      cornerPercentages(values,value => 1 - Math.sign(value - point),3) : null;
     const rankGroup = (top) => cornerMeans(sample.filter(row => {
       const rank = ranks.get(row.teams.find(id => id !== team));
       return rank != null && (rank <= Math.floor(ranks.size / 2)) === top;
@@ -446,11 +445,8 @@ export function footballCornerAnalysis(game, league, {archive, lines, history = 
     return {
       venue:cornerMeans(venue,team),
       totals:[totals.length,...cornerThresholds.map(point => totals.filter(value => value > point).length)],
-      fullTotal:atLine(totals,line?.full?.total), halfTotal:atLine(half.map(row => sumCorners(row.half)),line?.half?.total),
       forms:[cornerMeans(sample,team),cornerMeans(home,team),cornerMeans(away,team),recentForm(5),recentForm(10)],
       margin:cornerPercentages(venue.map(row => margin(row.full)),value => 2 - Math.max(-2,Math.min(2,value)),5),
-      fullSpread:atLine(venue.map(row => margin(row.full)),-line?.full?.spread),
-      halfSpread:atLine(halfVenue.map(row => margin(row.half)),-line?.half?.spread),
       ranks:ranks ? [rankGroup(true),rankGroup(false)] : null,
       half:cornerMeans(half,team,'half'),
       games:sample.map(row => {

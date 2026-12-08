@@ -3,7 +3,6 @@ import test from 'node:test';
 import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runInNewContext } from 'node:vm';
 import names from '../data/team-names.json' with {type:'json'};
 import nflArchive from './fixtures/cover-ledger/nfl-odds-history-20261205.json' with {type:'json'};
 import nflDaylist from './fixtures/nfl-daylist-20261207.json' with {type:'json'};
@@ -252,17 +251,17 @@ test('來源請求重試一次，Basketball Reference 連續請求間保留至�
   assert.equal(missing({...game,week:13}),undefined);
 });
 
-test('四條過盤率路徑均排除衝突、缺盤和缺比分，各玩法分母獨立', async () => {
+test('各國際盤過盤率路徑均排除衝突、缺盤和缺比分，各玩法分母獨立', async () => {
   const row = {id:'good',start:tip,awayId:'LAC',homeId:'PHX',awayGoals:100,homeGoals:110,spread:-2,total:215};
   const lines = [row,{...row,id:'conflict',homeGoals:90,total:170},{...row,id:'score',awayGoals:null},
     {...row,id:'spread',spread:null,total:200},{...row,id:'total',total:null,spread:-20}];
   const excluded = new Set(['conflict']);
   const match = {start:'2026-12-04',away:{key:'LAC'},home:{key:'PHX'}};
-  const nba = nbaRates(match,lines,[],excluded).taiwan[1];
-  assert.deepEqual(nba,{spread:{samples:2,percent:50},total:{samples:2,percent:50}});
   const arch = lines.map(row => ({ ...row,away:row.awayId,home:row.homeId,score:[row.awayGoals,row.homeGoals],
     international:{close:{spread:row.spread,total:row.total}} }));
-  assert.deepEqual(nbaRates(match,[],arch,excluded).international[1],nba);
+  const stats = nbaRates(match,arch,excluded);
+  assert.equal(stats.taiwan,undefined);
+  assert.deepEqual(stats.international[1],{spread:{samples:2,percent:50},total:{samples:2,percent:50}});
   const nbaGames = arch.map(row => ({...row,spread:{home:row.spread,away:row.spread === null ? null : -row.spread},total:{line:row.total}}));
   const counts = nbaRatesFromGames(nbaGames,names.nba,excluded).teams.PHX;
   assert.deepEqual(counts.spread.all,{wins:1,losses:1,pushes:0,percent:50});
@@ -286,7 +285,7 @@ test('四條過盤率路徑均排除衝突、缺盤和缺比分，各玩法分�
   assert.equal(missingTotal.sides[1].international.over,null);
 });
 
-test('足球與瀏覽器共用 10 場門檻，9 場累積中，走盤不計', async () => {
+test('舊國際盤彙整共用 10 場門檻，9 場累積中，走盤不計', () => {
   assert.equal(COVER_MIN_SAMPLES,format.coverMinimum);
   assert.equal(COVER_MIN_SAMPLES,10);
   const row = {homeId:'363',awayId:'384',homeGoals:2,awayGoals:1,spread:-0.5,total:2.5};
@@ -295,14 +294,7 @@ test('足球與瀏覽器共用 10 場門檻，9 場累積中，走盤不計', as
     {spread:{accumulating:true},over:{accumulating:true}});
   assert.deepEqual(marketRates([...nine,{...row,total:null}],'363',COVER_MIN_SAMPLES),
     {spread:{percent:100,wins:10,samples:10},over:{accumulating:true}});
-  const asset = file => readFile(new URL('../assets/' + file,import.meta.url),'utf8');
-  const app = await asset('app.js');
-  const context = { URL,URLSearchParams,location:{href:'https://example.test/'},matchMedia:() => ({}),
-    document:{currentScript:{dataset:{}},querySelector:() => null,getElementById:() => null} };
-  runInNewContext(await asset('format.js'),context);
-  runInNewContext(app.slice(0,app.lastIndexOf('\n  applyTheme();')) + '\n globalThis.rate = taiwanRate;\n})();',context);
-  assert.equal(context.rate({samples:9,percent:100}),'累積中');
-  assert.equal(context.rate({samples:10,percent:90}),'90%');
+
 });
 
 function event(game, status = {}) {

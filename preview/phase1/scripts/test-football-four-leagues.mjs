@@ -237,6 +237,6 @@ test('足球隊名及每項至少十場才顯示比率', () => {
   const analysis = render(`
     const team = {id:'1',name:'本菲卡'};
     get('view').innerHTML = footballPregame({home:team,away:team,pregame:{}},'uefa.europa','1');`);
-  assert.match(analysis,/讓分過盤率 累積中/);
+  assert.doesNotMatch(analysis,/讓分過盤率/);
   assert.doesNotMatch(analysis,/開始日期|0%/);
 });
