@@ -34,8 +34,7 @@ export function footballReferee(name) {
 
 export function localizedReferee(referee) {
   if (!referee || footballReferee(referee.name)?.key !== referee.key) return null;
-  if (/^\p{Script=Han}+(?: \p{Script=Han}+)*$/u.test(referee.name)) return referee.name;
-  return translations.get(referee.key) ?? null;
+  return translations.get(referee.key) ?? (japanese(referee.name) ? referee.name.replaceAll(' ','') : null);
 }
 
 export const refereeDomesticLeague = referee => domesticLeagues.get(referee.key);

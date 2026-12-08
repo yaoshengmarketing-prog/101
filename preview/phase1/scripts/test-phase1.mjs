@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -385,6 +385,71 @@ test('備援也失敗仍生成完整輸出，時間戳變更不改寫，跨日�
   } finally {
     await rm(dataDir,{recursive:true,force:true});
   }
+});
+
+test('每小時重抓既有未來日期的國內足球賽程與盤口', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'phase1-future-previews-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  const date = '2026-12-12', tomorrow = '2026-12-13';
+  const kickoff = '2026-12-11T17:30Z', lateKickoff = '2026-12-13T12:30Z';
+  const eng = leagues.find(league => league.id === 'eng.1');
+  const event = (id,start,odds) => {
+    const row = fixtureEvent(id,start);
+    const competition = row.competitions[0];
+    competition.competitors[0].team = {id:'363',displayName:'Chelsea'};
+    competition.competitors[1].team = {id:'359',displayName:'Arsenal'};
+    if (odds) competition.odds = [{provider:{name:'DraftKings'},overUnder:odds}];
+    return row;
+  };
+  const path = join(dataDir,'football-preview',date+'.json');
+  await mkdir(join(dataDir,'football-preview'));
+  await writeFile(path,JSON.stringify({schema:1,date,tomorrow,timeZone:'Asia/Taipei',snapshotAt:now,lottery:[],
+    leagues:[{id:eng.id,name:eng.name,sport:eng.sport,games:espnGames({events:[
+      event('101','2026-12-12T19:00Z'),event('103',lateKickoff),
+    ]},eng).map(game => ({...game,odds:{international:{total:9.5}}}))}]}));
+  let partial = false, noMarket = false, empty = false;
+  const requested = new Set();
+  const fetcher = async url => {
+    const match = url.match(/\/eng\.1\/scoreboard\?dates=(2026121[123])$/);
+    if (!match) return new Response(null,{status:503});
+    const [,feedDate] = match;
+    requested.add(feedDate);
+    if (partial && feedDate === '20261212') return new Response(null,{status:503});
+    const events = {
+      20261211:[event('101',kickoff,noMarket ? null : 2.5)],
+      20261212:[],
+      20261213:[event('102',lateKickoff,3.5)],
+    };
+    return Response.json({events:empty ? [] : events[feedDate]});
+  };
+  const run = stamp => build({dataDir,fetcher,interval:0,now:new Date(stamp)});
+  const refresh = '2026-12-01T06:00:00.000Z', retry = '2026-12-01T07:00:00.000Z',
+    unavailable = '2026-12-01T08:00:00.000Z', cleared = '2026-12-01T09:00:00.000Z';
+  const readJson = async file => JSON.parse(await readFile(file,'utf8'));
+  const readStatus = async () => (await readJson(join(dataDir,'status.json'))).footballPreviews[date];
+  await run(refresh);
+  const first = await readJson(path);
+  assert.deepEqual(requested,new Set(['20261211','20261212','20261213']));
+  assert.deepEqual(first.leagues[0].games.map(game => [game.id,game.start,game.odds?.international?.total]),
+    [['101',kickoff,2.5],['102',lateKickoff,3.5]]);
+  assert.deepEqual(await readStatus(),{updatedAt:refresh,snapshotAt:refresh});
+  await verify(dataDir);
+
+  partial = true;
+  await run(retry);
+  assert.deepEqual(await readJson(path),first);
+  assert.deepEqual(await readStatus(),{updatedAt:refresh,snapshotAt:refresh});
+
+  partial = false;
+  noMarket = true;
+  await run(unavailable);
+  assert.equal((await readJson(path)).leagues[0].games[0].odds,undefined);
+  assert.deepEqual(await readStatus(),{updatedAt:unavailable,snapshotAt:unavailable});
+
+  empty = true;
+  await run(cleared);
+  assert.deepEqual((await readJson(path)).leagues[0].games,[]);
+  await verify(dataDir);
 });
 
 test('足球進行中及完賽的 summary 各節寫入每日資料，來源失敗保留上次結果', async () => {
