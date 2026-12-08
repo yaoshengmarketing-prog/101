@@ -97,11 +97,12 @@ a{color:inherit}
   .main-nav a{font-size:14px;padding-inline:3px}
 }
 @media (max-width:599px){
-  body{
+  :root{
     --tabbar-height:50px;
     --tabbar-safe-area:env(safe-area-inset-bottom, 0px);
-    padding-bottom:calc(var(--tabbar-height) + var(--tabbar-safe-area) + 12px);
+    --tabbar-bottom-space:calc(var(--tabbar-height) + var(--tabbar-safe-area) + 12px);
   }
+  body{padding-bottom:var(--tabbar-bottom-space)}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(var(--tabbar-height) + var(--tabbar-safe-area));padding-bottom:var(--tabbar-safe-area);background:var(--surface);border-top:1px solid var(--line);z-index:30;overflow-x:auto;scrollbar-width:none}
   .tabbar a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-width:44px;padding-inline:2px;white-space:nowrap;font-size:13px;color:var(--muted);text-decoration:none}
   .tabbar a[aria-current]{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}

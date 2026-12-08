@@ -13,7 +13,7 @@ import { importNflRawOdds } from './nfl-odds.mjs';
 import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
 import { teamKey as hockeyTeamKey } from './hockey.mjs';
 import { freshness, planLotteryFiles } from './lottery-file-store.mjs';
-import { findOddsHistory, matchOdds, nflTaiwanOdds, officialFootballLeague, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
+import { findOddsHistory, matchOdds, nflTaiwanOdds, officialFootballLeague, officialFootballTournament, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
 import { taiwanObservations } from './snapshot-nba-taiwan.mjs';
 import { lotteryLeague } from './lottery-leagues.mjs';
 import { day, shift } from './sports.mjs';
@@ -208,8 +208,9 @@ async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions
       const prior = footballOdds[id];
       const priorTime = Date.parse(prior?.capturedAt);
       const rowTime = Date.parse(row.capturedAt);
-      const preserve = priorTime > rowTime ||
-        prior?.source && prior.source !== row.source && !(rowTime > priorTime);
+      const preserve = prior?.source === LOTTERY && row.source === SCOREBOARD ||
+        prior?.source === SCOREBOARD && row.source === LOTTERY && !(rowTime > priorTime) ||
+        prior?.source === row.source && priorTime > rowTime;
       if (!preserve && prior?.source === row.source && prior.capturedAt === row.capturedAt && !isDeepStrictEqual(prior,row))
         throw new Error('同一擷取時間的足球盤口互相衝突：' + id);
       const action = preserve || isDeepStrictEqual(prior,row) ? 'preserved' : prior ? 'updated' : 'added';
@@ -371,8 +372,7 @@ async function importBrowserCapture({date,capturedAt,games,via,incomplete,diagno
     dateReport(report.byDate,event.date).captured++;
     const capturedAt = event.observedAt;
     const nba = sport === 'BKB' && lotteryLeague(event.tournamentname) === 'nba' && event.idfoeventtype === 'MATCH';
-    const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(event.tournamentname ? event :
-      event.markets.find(market => market.ismainline === true)) : null;
+    const league = nba ? 'nba' : sport === 'FBL' ? officialFootballLeague(officialFootballTournament(event)) : null;
     if (!league) {
       keepRaw(event,report);
       continue;

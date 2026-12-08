@@ -183,20 +183,32 @@ export function parseTaiwanMarket(html, code) {
   return present(latest) || open ? { code,...latest,...(open ? {open} : {}) } : null;
 }
 
+const tournamentName = name => typeof name === 'string' ? name.trim() || undefined : name ?? undefined;
+const footballMainline = row => row.ismainline === true && !row.is4inrunning;
+
 export function officialFootballLeague({ idfotournament, tournamentname } = {}) {
-  const league = lotteryLeague(tournamentname);
   const known = Object.hasOwn(officialLeagues,idfotournament) ? officialLeagues[idfotournament] : undefined;
+  const name = tournamentName(tournamentname);
+  if (name === undefined) return known;
+  const league = lotteryLeague(name);
   return league && league !== 'nba' && Object.hasOwn(leagueIds,league) && (!known || known === league) ? league : undefined;
+}
+
+export function officialFootballTournament(event, markets = (event.markets ?? []).filter(footballMainline)) {
+  return {
+    idfotournament:event.idfotournament ?? markets.find(row => row.idfotournament != null)?.idfotournament,
+    tournamentname:tournamentName(event.tournamentname) ??
+      markets.find(row => tournamentName(row.tournamentname) !== undefined)?.tournamentname
+  };
 }
 
 export function parseOfficialFootball(payload) {
   if (payload.errorType === 'CONTENT_NOT_FOUND') return [];
   return array(payload.data).flatMap(event => {
-    const markets = (event.markets ?? []).filter(row => row.ismainline === true && !row.is4inrunning);
+    const markets = (event.markets ?? []).filter(footballMainline);
     const first = markets[0];
     if (!first) return [];
-    const tournament = {idfotournament:event.idfotournament ?? first.idfotournament,
-      tournamentname:event.tournamentname ?? first.tournamentname};
+    const tournament = officialFootballTournament(event,markets);
     const league = officialFootballLeague(tournament);
     const code = event.listcode ?? first.listcode;
     const away = event.participantname_away?.trim(), home = event.participantname_home?.trim();

@@ -377,6 +377,7 @@ body:has(.pa-page) .tabbar a[aria-current] { box-shadow:inset 0 3px 0 var(--pa-a
   }
 }
 @media(max-width:599px) {
+  html:has(.pa-page) { scroll-padding-bottom:var(--tabbar-bottom-space); }
   .preview-bar {
     padding-block:2px;
     font-size:12px;
