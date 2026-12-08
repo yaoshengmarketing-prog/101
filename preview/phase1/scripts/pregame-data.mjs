@@ -1,12 +1,12 @@
 import {mkdir, readFile, readdir, rename, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {day, easternDay, footballKey, hasPendingTeam, leagues, shift} from './sports.mjs';
+import {easternDay, footballKey, hasPendingTeam, leagues, shift} from './sports.mjs';
 import {footballSeason} from './football-pregame.mjs';
 import {footballTeams} from './football-catalog.mjs';
 import {localizedInjuries, playerNameKey} from './football-player-names.mjs';
-import {comparison, footballScores, footballStats, highestNbaQuarters, leagueTotals, mean, nbaPeriods, nbaScores, nbaStats, periodStats, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
+import {cornerStats, footballScores, footballStats, leagueStats, mean, nbaScores, nbaStats, periodStats, scorePair, sum, teamSide} from './pregame-metrics.mjs';
 import {sameBackfillFixture} from './odds-backfill-data.mjs';
-import {currentMarkets, internationalMoneyline, snapshotFor, venueMarkets} from './pregame-markets.mjs';
+import {currentMarkets, fixtureQuotes, venueMarkets} from './pregame-markets.mjs';
 import '../assets/nba-tabs.js';
 
 const nbaHelpers = globalThis.Phase1NbaTabs;
@@ -18,6 +18,7 @@ const gameId = /^(?:fotmob-)?\d+$/;
 const gameFile = /^(?:fotmob-)?\d+\.json$/;
 const timestamp = Date.parse;
 const dayMs = 86400000;
+const european = league => league.startsWith('uefa.');
 const finiteDate = value => Number.isFinite(timestamp(value));
 const samePair = (a,b) => a?.length === 2 && b?.length === 2 && a.every((value,i) => value === b[i]);
 const startOrder = (a,b) => timestamp(b.start)-timestamp(a.start) || a.id.localeCompare(b.id);
@@ -92,7 +93,6 @@ function finishedRows(input,asOf) {
     const old = finalFixtures.get(key);
     if (!old || seen < old.seen || !samePair(old.score,score)) finalFixtures.set(key,row);
   }
-  const domestic = league => !league.startsWith('uefa.');
   const seenFootball = new Set();
   const seenFootballFixtures = new Set();
   const addFootball = (league,id,raw,season) => {
@@ -100,13 +100,27 @@ function finishedRows(input,asOf) {
         !(timestamp(raw.start) < asOf) || raw.stage === 'qualifying') return;
     const identity = [league,raw.teams.join('/'),timestamp(raw.start)].join('/');
     if (seenFootballFixtures.has(identity)) return;
-    seenFootballFixtures.add(identity);
-    const row = {...raw,league,id,season:Number(season),stage:raw.stage ?? (domestic(league) ? 'regular-season' : null)};
+    const row = {...raw,league,id,season:Number(season)};
     const known = finalFixtures.get(league+'/'+id);
     const observation = samePair(known?.teams,row.teams) && samePair(known?.score,row.score) &&
       timestamp(known.start) === timestamp(row.start) ? known : null;
+    const corner = input.corners[season]?.matches?.[league+'/'+id];
+    const matchedCorner = samePair(corner?.teams,row.teams) && timestamp(corner.start) === timestamp(row.start) ? corner : null;
+    row.names = row.teams.map((key,i) => teamName(input,'football',key,
+      raw.names?.[i],raw.teamNames?.[key] ?? raw.teamNames?.[i],raw[i ? 'away' : 'home']?.name,
+      matchedCorner?.names?.[i],matchedCorner?.teamNames?.[key] ?? matchedCorner?.teamNames?.[i],
+      observation?.game[i ? 'away' : 'home']?.name,input.observedNames.football.get(key)));
+    if (row.names.some(name => !name)) {
+      row.teams.forEach((key,i) => {
+        if (!row.names[i]) input.missingTeams.add(league+'/'+id+' 隊伍代號 '+key);
+      });
+      return;
+    }
+    seenFootballFixtures.add(identity);
     row.neutral = !!(raw.neutral || observation?.game.neutralSite);
-    row.finished = chooseKnownCompletion(row,observation);
+    row.finished = chooseKnownCompletion({...row,endedAt:raw.endedAt ?? matchedCorner?.endedAt},observation);
+    row.corners = matchedCorner;
+    if (scorePair(raw.yellowCards) && scorePair(raw.redCards)) row.cards = {yellow:raw.yellowCards,red:raw.redCards};
     row.scores = footballScores(row);
     if (!raw.firstGoal && row.score.filter(Boolean).length === 1) row.firstGoal = row.teams[row.score[0] ? 0 : 1];
     const keys = row.teams.map((key,i) => [input.names.football?.[key]?.sourceName,
@@ -145,11 +159,18 @@ function finishedRows(input,asOf) {
     const usable = samePair(archive?.teams?.toReversed(),raw.teams) &&
       timestamp(archive.start) === timestamp(raw.start) &&
       samePair(archive.totals?.map(side => side[0]).reverse(),raw.score);
-    const row = {...raw,id,league:'nba',season:Number(season),neutral:!!observation?.game.neutralSite,
+    const names = raw.teams.map((key,i) => teamName(input,'nba',key,
+      raw.names?.[i],observation?.game[i ? 'away' : 'home']?.name,input.observedNames.nba.get(key)));
+    if (names.some(name => !name)) {
+      raw.teams.forEach((key,i) => {
+        if (!names[i]) input.missingTeams.add('nba/'+id+' 隊伍代號 '+key);
+      });
+      return;
+    }
+    const row = {...raw,id,names,league:'nba',season:Number(season),neutral:!!observation?.game.neutralSite,
       detail:usable ? archive : null,periods:usable ? archive.periods.toReversed() : null};
     row.finished = chooseKnownCompletion({...row,endedAt:raw.endedAt ?? (usable ? archive.endedAt : null)},observation);
     row.scores = nbaScores(row);
-    row.snapshot = snapshotFor(input.nbaMarkets[season]?.games,row);
     row.odds = matchingOdds(input.odds.get('nba-'+season),row,row.teams.map(key => [aliases(key)]),true);
     row.backfill = matchingBackfill(input,row);
     nba.push(row);
@@ -171,76 +192,67 @@ function finishedRows(input,asOf) {
   return {football:football.sort(startOrder),nba:nba.sort(startOrder)};
 }
 
-const chinese = (value,fallback = '尚未收錄') =>
-  typeof value === 'string' && !/[A-Za-z]/.test(value) && /\p{Script=Han}/u.test(value) ? value : fallback;
-const nameTag = (input,key,sport) => chinese(input.names[sport]?.[key]?.taiwan, '隊名尚未收錄');
-const gameName = team => chinese(team?.name?.replace(/^AC(?=米蘭)/,'ＡＣ'),'隊名尚未收錄');
+const displayName = value => typeof value === 'string' && value.trim() &&
+  !/尚未收錄|尚未對照|隊名待確認|^(?:TBD|TBA)$/i.test(value.trim()) ? value.trim() : null;
 
-function listRow(row,key,input,nba,rows) {
+function teamName(input,sport,key,...names) {
+  return [input.names[sport]?.[key]?.taiwan,sport === 'football' && footballTeams[key]?.taiwan,...names]
+    .map(displayName).find(Boolean) ?? null;
+}
+
+function listRow(row,key,input,nba,rest) {
   const side = teamSide(row,key);
-  const next = rows[rows.indexOf(row)+1];
-  const rest = next && dateIndex(row.start,nba,row.league)-dateIndex(next.start,nba,next.league)-1;
+  const quotes = nba ? null : fixtureQuotes(row);
   return {
     id:row.id,start:row.start,league:row.league,side,neutral:row.neutral,link:input.published?.has(row.id),
-    opponent:nameTag(input,row.teams[1-side],nba ? 'nba' : 'football'),scores:row.scores,
-    ...(Number.isSafeInteger(rest) && rest >= 0 ? {rest} : {}),
-    ...(nba ? {highest:highestNbaQuarters(row)} : {}),
-    ...(row.firstGoal ? {first:row.firstGoal === key ? '本隊' : '對手'} : {}),
-    ...(row.detail?.race ? {race:row.detail.race.map(value => [0,1].includes(value) ?
-      (value === 1-side ? '本隊' : '對手') : null)} : {}),
+    opponent:row.names[1-side],
+    score:row.scores[nba ? 'final' : 'full'],half:nba ? undefined : row.scores.half1,
+    corners:row.corners?.full,yellow:row.cards?.yellow,
+    spread:quotes?.spread?.line,total:quotes?.total?.line,rest,
   };
 }
 
-function nbaDetails(rows,allRows,input,game) {
+function daysBetween(row,next,nba) {
+  if (!next) return undefined;
+  const days = dateIndex(row.start,nba,row.league)-dateIndex(next.start,nba,next.league);
+  return days >= 0 ? days : undefined;
+}
+
+function nbaDetails(venue,teamRows,competition,input,game,injuries,lineup) {
   const archive = input.nba[footballSeason(game.start)] ?? {players:{}};
-  const playerNames = input.playerNames;
-  const localize = nbaHelpers.localizePlayer(archive,playerNames);
-  const player = id => localize(archive.players[id],{id});
-  const knownRows = rows.flatMap(row => row.detail ? [{game:row.detail,side:1-teamSide(row,game.key)}] : []);
-  const openRows = rows.map(row => ({game:row.detail ?? {race:[],teamShots:[]},side:1-teamSide(row,game.key)}));
-  const opening = nbaHelpers.openStats(openRows,archive,game.lineup,game.injuries,player);
-  const labelPerson = row => row && {name:localize(row.name ?? archive.players[row.id],{id:row.id}),
-    label:row.label,rate:row.rate};
-  const {jumper,primary,backup,otherCenter,...rest} = opening;
-  const efficiency = nbaHelpers.efficiency(knownRows);
-  const previous = knownRows.find(row => row.game.box?.players[row.side]);
-  const starters = Object.entries(previous?.game.box.players[previous.side] ?? {}).flatMap(([id,row]) =>
-    row?.[1] ? [player(id)] : []);
-  const players = nbaHelpers.mainPlayers(knownRows,game.lineup,archive,playerNames,game.injuries).flatMap(id => {
-    const {recent,absent,count,medians,quartiles,thresholds} = nbaHelpers.playerForm(allRows.flatMap(row => row.detail ? [row.detail] : []),id);
-    const details = ({game,side}) => [game.start,nameTag(input,game.teams[1-side],'nba')];
-    return count || absent.length ? [{name:player(id),count,medians,quartiles,thresholds,
-      recent:recent.map(row => [...details(row),...row.line]),absent:absent.map(details)}] : [];
+  const localize = nbaHelpers.localizePlayer(archive,input.playerNames);
+  const boxGames = competition.flatMap(row => row.detail ? [row.detail] : []);
+  const playerIds = new Map();
+  for (const [id,name] of Object.entries(archive.players)) {
+    for (const value of [name,input.playerNames?.[id]]) if (value) playerIds.set(playerNameKey(value),id);
+  }
+  const candidates = new Map();
+  for (const [i,name] of (lineup?.players ?? []).entries()) {
+    const id = lineup.ids?.[i] ?? playerIds.get(playerNameKey(name));
+    if (id) candidates.set(String(id),{name:localize(name,{id})});
+  }
+  for (const row of injuries ?? []) {
+    const id = row.id ?? playerIds.get(playerNameKey(row.name));
+    if (id) candidates.set(String(id),{name:localize(row.name,{id}),absent:/缺陣|停賽|禁賽/.test(row.status)});
+  }
+  const minutes = value => {
+    const [whole,seconds = 0] = String(value).split(':').map(Number);
+    return whole+seconds/60;
+  };
+  const players = [...candidates].flatMap(([id,row]) => {
+    const all = boxGames.flatMap(game => game.box?.players.flatMap(team => team?.[id] ? [team[id]] : []) ?? []);
+    const recent = nbaHelpers.playerForm(teamRows.flatMap(row => row.detail ? [row.detail] : []),id).recent.map(row => row.line);
+    const means = lines => [mean(lines.map(line => minutes(line[0]))),
+      ...[2,4,3,5,7].map(i => mean(lines.map(line => line[i])))];
+    return all.length || recent.length ? [{...row,
+      season:{n:all.length,values:means(all)},recent:{n:recent.length,values:means(recent)}}] : [];
   });
-  const leads = (list,side) => list.flatMap(row => row.detail?.lead ? [row.detail.lead[1-side(row)]] : []);
-  const getLead = list => {
-    const values = leads(list,row => teamSide(row,game.key));
-    return {n:values.length,mean:mean(values),
-      bins:[5,10,15,20,Infinity].map((end,i,ends) => values.filter(n => n <= end && (i === 0 || n > ends[i-1])).length),
-      thresholds:[10.5,12.5,15.5,17.5,20.5].map(line => [line,list.filter(row => row.detail?.lead &&
-        Math.max(...row.detail.lead) > line).length])};
-  };
-  const firstQuarter = nbaHelpers.firstQuarter(knownRows);
-  const box = knownRows.flatMap(({game,side}) => game.box?.teams?.[side] ? [game.box.teams[side]] : []);
-  return {opening:{...rest,jumper:labelPerson(jumper),primary:labelPerson(primary),backup:labelPerson(backup),
-    otherCenter:labelPerson(otherCenter),firstPlayers:{...rest.firstPlayers,rows:rest.firstPlayers.rows.map(([id,n]) => [player(id),n])},
-    goalPlayers:{...rest.goalPlayers,rows:rest.goalPlayers.rows.map(([id,n]) => [player(id),n])}},
-    efficiency,firstQuarter,box:{n:box.length,values:[0,1,2,3].map(i => mean(box.map(row => row[i])))},
-    lead:[getLead(rows),getLead(rows.slice(0,10))],players,starters:starters.length ? {at:previous.game.start,players:starters} : null};
-}
 
-function teamsRest(rows,game,league,nba) {
-  const dates = rows.map(row => dateIndex(row.start,nba,row.league));
-  const diff = dateIndex(game.start,nba,league)-dates[0];
-  if (!Number.isInteger(diff) || diff < 1) return null;
-  const key = game.key, side = game.home ? 0 : 1;
-  const venue = rows.findIndex(row => row.neutral || teamSide(row,key) !== side);
-  return {
-    days:diff-1,week:rows.filter(row => timestamp(game.start)-timestamp(row.start) <= 7*dayMs).length,
-    ...(nba ? {threeInFour:dateIndex(game.start,nba,league)-dates[1] <= 3,
-      fourInFive:dateIndex(game.start,nba,league)-dates[2] <= 4,
-      streak:game.neutral ? null : venue === -1 ? rows.length+1 : venue+1} : {}),
-  };
+  const known = venue.flatMap(row => row.detail ? [{game:row.detail,side:1-teamSide(row,game.key)}] : []);
+  const {tip,first,firstGoal,teamShot,races,last} = nbaHelpers.openStats(known,archive,null,[]);
+  const leads = known.flatMap(({game,side}) => Number.isFinite(game.lead?.[side]) ? [game.lead[side]] : []);
+  return {opening:{tip,first,firstGoal,teamShot,races,last,lead:{n:leads.length,value:mean(leads)}},
+    efficiency:nbaHelpers.efficiency(known),players};
 }
 
 function savedInjuries(data,cut,localize) {
@@ -252,154 +264,124 @@ function savedInjuries(data,cut,localize) {
     uncertain:value.filter(row => /出賽待定|出賽未定|出賽存疑|出賽機率低/.test(row.status ?? '')).length,
     rows:localize(value).map(row => ({
       name:row.name || '姓名尚未提供',
-      status:chinese(row.status),chance:Number.isFinite(row.chance) ? row.chance : null,
-      returnDate:/^\d{4}-\d\d-\d\d$/.test(row.returnDate ?? '') ? row.returnDate : null,
+      status:displayName(row.status),
     }))};
 }
 
-const goalPair = (row,key) => row.score[teamSide(row,key)];
-function footballContext(input,game,contextGame,contextCaptured,gameRows,keys,cut,rankRows) {
-  return keys.map((key,i) => {
-    const rows = gameRows[i], points = sum(rows.map(row => {
-      const own = goalPair(row,key), other = sum(row.score)-own;
-      return own > other ? 3 : own === other ? 1 : 0;
-    }));
-    const rank = rankRows.find(row => String(row.team?.id) === key && Number.isInteger(row.rank) &&
-      Number.isInteger(row.played) && Number.isFinite(row.points));
-    const xg = input.xg[footballSeason(game.start)];
-    const getMean = list => {
-      const values = list.flatMap(row => {
-        const value = xg?.get(row.teams.join('/') + '/' + timestamp(row.start));
-        const side = teamSide(row,key);
-        return value ? [side ? [value.awayXg,value.homeXg] : [value.homeXg,value.awayXg]] : [];
-      });
-      return {n:values.length,values:[mean(values.map(row => row[0])),mean(values.map(row => row[1]))]};
-    };
-    const rawSide = contextGame?.pregame?.football?.sides?.[1-i];
-    // Some older collectors only retained the aggregate xG. Use it solely from a pre-kickoff snapshot.
-    const old = rawSide && contextGame.pregame.football?.xg?.[1-i];
-    const expected = [getMean(rows),getMean(rows.filter(row => !row.neutral && teamSide(row,key) === i)),getMean(rows.slice(0,5))];
-    for (const [index,field] of ['season','venue','recent'].entries()) {
-      const value = old?.[field];
-      if (!expected[index].n && value?.played >= 0 && Number.isFinite(value.xg) && Number.isFinite(value.xga)) {
-        expected[index] = {n:value.played,values:[value.xg,value.xga]};
-      }
-    }
-    const first = rows.filter(row => row.firstGoal === key).map(row => listRow(row,key,input,false,rows));
-    const standings = rank ? {rank:rank.rank,points:rank.points,n:rank.played,teams:rankRows.length,
-      perGame:rank.played ? mean([rank.points/rank.played]) : null} :
-      rows.length ? {rank:null,points,perGame:mean([points/rows.length]),n:rows.length} : null;
-    const team = i ? game.away : game.home;
-    const injuries = contextCaptured ? savedInjuries(rawSide?.injuries,cut,rows =>
-      localizedInjuries(rows,team,input.missingFootballNames)) : null;
-    return {standings,expected,first,injuries};
-
+function footballContext(input,game,contextGame,contextCaptured,key,i,venue,cut,rankRows) {
+  const rank = rankRows.find(row => String(row.team?.id) === key && Number.isInteger(row.rank) &&
+    Number.isInteger(row.played) && Number.isFinite(row.points));
+  const standings = rank ? {rank:rank.rank,points:rank.points,n:rank.played,teams:rankRows.length} : null;
+  const xg = input.xg[footballSeason(game.start)];
+  const values = venue.flatMap(row => {
+    const entry = xg?.get(row.teams.join('/')+'/'+timestamp(row.start));
+    if (!Number.isFinite(entry?.homeXg) || !Number.isFinite(entry?.awayXg)) return [];
+    return [i ? [entry.awayXg,entry.homeXg] : [entry.homeXg,entry.awayXg]];
   });
+  const old = contextCaptured && contextGame.pregame?.football?.xg?.[1-i]?.venue;
+  const expected = values.length ? {n:values.length,values:[mean(values.map(row => row[0])),mean(values.map(row => row[1]))]} :
+    old?.played === venue.length && Number.isFinite(old.xg) && Number.isFinite(old.xga) ?
+      {n:old.played,values:[old.xg,old.xga]} : null;
+  const team = i ? game.away : game.home;
+  const rawSide = contextGame?.pregame?.football?.sides?.[1-i];
+  const injuries = contextCaptured || rawSide?.injuries?.provenance ?
+    savedInjuries(rawSide?.injuries,cut,rows => localizedInjuries(rows,team,input.missingFootballNames)) : null;
+  const lineup = contextGame?.pregame?.lineup;
+  const at = lineup?.provenance?.updatedAt ?? lineup?.firstAt;
+  const players = lineup?.value?.[1-i]?.map(displayName).filter(Boolean);
+  return {standings,expected,injuries,corners:cornerStats(venue,key),
+    lineup:players?.length && (at ? timestamp(at) < cut : contextCaptured) ? {
+      status:'先發',at,formation:lineup.formations?.[1-i],players,
+    } : null};
+}
+
+function cornerLines(input,fixture,league,season,cut) {
+  const row = input.cornerMarkets[season]?.matches?.[fixture.id];
+  if (row?.league !== league || !samePair(row.teams,fixture.teams) || timestamp(row.start) !== timestamp(fixture.start)) return null;
+  if (timestamp(row.observedAt) < cut) return {full:row.full,half:row.half,at:row.observedAt};
+  if (row.first && timestamp(row.firstSeenAt) < cut) return {full:row.first.full,half:row.first.half,at:row.firstSeenAt};
+  return null;
+}
+
+function cardStats(rows,key) {
+  const cards = rows.filter(row => row.cards);
+  if (!cards.length) return null;
+  const totals = cards.map(row => row.cards.yellow[0]+row.cards.yellow[1]);
+  const n = cards.length;
+  return {
+    n,for:mean(cards.map(row => row.cards.yellow[teamSide(row,key)])),
+    against:mean(cards.map(row => row.cards.yellow[1-teamSide(row,key)])),
+    totals:{n,counts:[totals.filter(n => n <= 2).length,...[3,4,5].map(n => totals.filter(value => value === n).length),
+      totals.filter(n => n >= 6).length]},
+    red:{n,counts:[0,cards.filter(row => row.cards.red.some(Boolean)).length]},
+  };
 }
 
 export function buildPregameFixture({game,league,contextGame,contextCaptured,fixtureDate,fixtureSource,updatedAt,rankRows = []},input,results,asOf) {
   const nba = league.id === 'nba';
   const keys = fixtureTeams(game,nba);
+  const names = [game.home,game.away].map((team,i) => teamName(input,nba ? 'nba' : 'football',keys[i],team.name,team.sourceName));
   const kickoff = timestamp(game.start), cut = Math.min(kickoff,asOf);
   const historical = (nba ? results.nba : results.football).filter(row =>
-    row.id !== idOf(game) && row.id !== game.id && timestamp(row.start) < cut && row.finished < cut);
-  const stage = game.stage ?? (league.id.startsWith('uefa.') ? 'league-phase' : 'regular-season');
+    (row.league !== league.id || row.id !== idOf(game) && row.id !== game.id) &&
+    timestamp(row.start) < cut && row.finished < cut);
   const season = footballSeason(game.start);
-  const available = safeFixture(game) && validTeams(keys);
-  const competition = available ? historical.filter(row => row.league === league.id && row.season === season &&
-    (nba || row.stage === stage && !row.neutral)) : [];
-  const teamRows = keys.map(key => competition.filter(row => teamSide(row,key) !== -1));
-  const recent = available ? keys.map(key => historical.filter(row => row.teams.includes(key))) : [[],[]];
+  const available = safeFixture(game) && validTeams(keys) && names.every(Boolean);
+  const competition = available ? historical.filter(row => row.league === league.id && row.season === season) : [];
   const fixture = {id:idOf(game),start:game.start,teams:keys};
-  // The frozen archive has no per-price timestamp for older fixtures. Match both teams and kickoff.
   const archive = available ? matchingOdds(input.odds.get(league.id+'-'+season),fixture,
     [game.home,game.away].map(team => [aliases(team.key)].filter(Boolean)),false) : null;
   const current = currentMarkets({game,marketGame:contextGame,fixture,archive,
     snapshots:available && nba ? input.nbaMarkets[season]?.games : null,
-    cut,canUseMarketGame:available && !!contextGame});
-  const summaries = teamRows.map((rows,i) => {
-    const key = keys[i];
+    cut,canUseMarketGame:available && contextCaptured});
+  const corners = available && !nba ? cornerLines(input,fixture,league.id,season,cut) : null;
+  const sides = keys.map((key,i) => {
+    const rows = competition.filter(row => row.teams.includes(key));
     const venue = rows.filter(row => !row.neutral && teamSide(row,key) === i);
-    const scopes = nba ? {venue,season:rows,recent:rows.slice(0,10)} : {venue,season:rows};
-    const oppositeVenue = rows.filter(row => !row.neutral && teamSide(row,key) === 1-i);
-    const marketPeriod = nba ? 'final' : 'full';
-    return {
-      scopes:Object.fromEntries(Object.entries(scopes).map(([code,list]) =>
-        [code,nba ? nbaStats(list,key,code === 'season') : footballStats(list,key)])),
-      games:rows.map(row => listRow(row,key,input,nba,rows)),
-      recent:recent[i].slice(0,10).map(row => listRow(row,key,input,nba,recent[i])),
-      next:(input.schedule ?? []).filter(row => row.game.status === 'scheduled' && safeFixture(row.game) &&
-        (row.league.id === 'nba') === nba && timestamp(row.game.start) > kickoff &&
-        fixtureTeams(row.game,nba).includes(key)).sort((a,b) => timestamp(a.game.start)-timestamp(b.game.start))
-        .slice(0,3).map(({game,league}) => {
-          const teams = fixtureTeams(game,nba), side = teams.indexOf(key);
-          return {id:game.id,start:game.start,league:league.id,side,opponent:gameName(side ? game.home : game.away)};
-        }),
-      internationalMoneyline:internationalMoneyline(rows,key,nba),
-      venueMarkets:venueMarkets(venue,i,marketPeriod),
-      oppositeVenueMarkets:venueMarkets(oppositeVenue,1-i,marketPeriod),
-      oppositeVenueScores:Object.fromEntries((nba ? ['reg','final'] : ['full']).map(period => {
-        const {n,for:scored,against,total} = periodStats(oppositeVenue,() => 1-i,period,nba);
-        return [period,{n,for:scored,against,total}];
-      })),
-      ...(!nba ? {bothByVenue:[0,1].map(place =>
-        periodStats(rows.filter(row => teamSide(row,key) === place),() => place,'full',false).both)} : {}),
-      rest:teamsRest(recent[i],{start:game.start,key,home:i === 0,neutral:game.neutralSite},league.id,nba),
+    const history = available ? historical.filter(row => row.teams.includes(key)) : [];
+    const recent = european(league.id) && venue.length < 5 ? history.slice(0,10) : [];
+    const selected = new Set([...venue,...history.slice(0,recent.length || 3)]);
+    const games = history.flatMap((row,index) => selected.has(row) ? [
+      listRow(row,key,input,nba,daysBetween(row,history[index+1],nba)),
+    ] : []);
+    const form = recent.length ? periodStats(recent,row => teamSide(row,key),'full',false) : null;
+    const summary = {
+      venue:nba ? nbaStats(venue,key) : footballStats(venue,key),games,
+      recent:form && {...form.result,for:form.for,against:form.against,total:form.total},
+      venueMarkets:venueMarkets(venue,i,nba ? 'final' : 'full'),
     };
-  });
-  const meetingRows = available ? historical.filter(row => keys.every(key => row.teams.includes(key))) : [];
-  const meetings = meetingRows.slice(0,12).map(row => listRow(row,keys[0],input,nba,meetingRows));
-  const lineup = contextGame?.pregame?.lineup;
-  const playerName = nbaHelpers.localizePlayer(input.nba[season],input.playerNames);
-  const sides = nba ? summaries.map((summary,i) => {
+    if (!nba) return {...summary,...footballContext(input,game,contextGame,contextCaptured,key,i,venue,cut,rankRows),
+      cards:cardStats(venue,key)};
+
+    const diff = daysBetween(fixture,history[0],true);
     const team = i ? game.away : game.home;
-    const rawInjuries = contextGame?.pregame?.sides?.[1-i]?.injuries;
+    const raw = contextGame?.pregame?.sides?.[1-i]?.injuries;
+    const playerName = nbaHelpers.localizePlayer(input.nba[season],input.playerNames);
     const onMissing = (english,id) => {
       const name = english || '姓名尚未提供';
       input.missingNbaNames?.set(team.key+'/'+(id || playerNameKey(name)),
         team.name+'・'+name+(id ? '（編號 '+id+'）' : ''));
     };
-    const injuries = savedInjuries(rawInjuries,cut,rows => rows.map(row =>
+    const injuries = savedInjuries(raw,cut,rows => rows.map(row =>
       ({...row,name:playerName(row.name,{id:row.id,onMissing})})));
-    const starter = lineup?.teams?.[1-i];
-    const validLineup = starter && (!starter.capturedAt || timestamp(starter.capturedAt) < cut) ? starter : null;
-    return {...summary,injuries,lineup:validLineup ? {
-      status:validLineup.confirmed ? '確認' : '預計',at:validLineup.capturedAt,
-      players:validLineup.players.map(name => playerName(name)),
-    } : null,nba:nbaDetails(teamRows[i],competition,input,{start:game.start,key:keys[i],lineup:validLineup,
-      injuries:injuries ? rawInjuries.value ?? rawInjuries : []})};
-  }) : (() => {
-    const contexts = footballContext(input,game,contextGame,contextCaptured,teamRows,keys,cut,rankRows);
-    return summaries.map((summary,i) => ({...summary,...contexts[i],lineup:lineup?.value?.[1-i] &&
-      (contextCaptured || timestamp(lineup.firstAt ?? lineup.provenance?.updatedAt) < cut) ? {
-      status:'先發',formation:lineup.formations?.[1-i],players:lineup.value[1-i].map(name => chinese(name,'姓名尚未收錄')),
-    } : null}));
-  })();
-  const baseline = !nba ? ['full','half1','half2'].map(period =>
-    keys.map((_,i) => periodStats(competition,() => i,period,false))) : null;
-    const halfTable = nba ? null : [...Map.groupBy(competition.flatMap(row => row.scores.half1 ? row.teams.map((id,j) =>
-      [id,row.scores.half1[j]-row.scores.half1[1-j]]) : []),([id]) => id)].map(([id,rows]) =>
-      [id,rows.length,sum(rows.map(([,delta]) => delta > 0 ? 3 : delta === 0 ? 1 : 0))])
-      .sort((a,b) => b[2]-a[2]);
+    const starter = contextGame?.pregame?.lineup?.teams?.[1-i];
+    const valid = starter && (starter.capturedAt ? timestamp(starter.capturedAt) < cut : contextCaptured) ? starter : null;
+    return {...summary,injuries,rest:diff == null ? null : Math.max(0,diff-1),
+      lineup:valid ? {status:valid.confirmed ? '確認先發' : '預計先發',at:valid.capturedAt,
+        players:valid.players.map(name => playerName(name))} : null,
+      nba:nbaDetails(venue,rows,competition,input,{start:game.start,key},injuries ? raw.value ?? raw : [],valid)};
+  });
+  const at = [...Object.values(current).flatMap(books => Object.values(books).map(lines => {
+    const last = lines.at(-1);
+    return last && (last.last ?? last.first ?? (contextCaptured ? updatedAt : null));
+  })),corners?.at].filter(value => finiteDate(value) && timestamp(value) < cut)
+    .sort((a,b) => timestamp(b)-timestamp(a))[0];
   return {
-    schema:3,id:game.id,kickoff:game.start,league:league.id,season,fixtureDate,fixtureSource,cornerDate:input.cornerDates.get(league.id+'/'+game.id),
-    // The calculation inputs use historical home/away indices. Export fixture comparisons in card order.
-    teams:keys.toReversed(),names:[gameName(game.away),gameName(game.home)],updatedAt,
-    current,sides:sides.toReversed(),baseline:baseline?.map(pair => pair.toReversed()) ?? null,meetings,
-    restDifference:sides.every(side => side.rest) ? sides[0].rest.days-sides[1].rest.days : null,
-    ...(halfTable ? {halfTable:halfTable.map(([id,n,points]) => [nameTag(input,id,'football'),n,points])} : {}),
-    ...(nba ? {leagueAverages:Object.fromEntries(nbaPeriods.map(period => {
-      const totals = leagueTotals(competition,period);
-      const result = period === 'reg' || period === 'final' ? {result:tally(competition.flatMap(row => {
-        const score = row.scores[period];
-        return score ? [comparison(score[0]-score[1])] : [];
-      }),3)} : {};
-      return [period,{...totals,...result}];
-    }))} : {
-      savedMeetings:(contextGame?.pregame?.football?.meetings ?? []).filter(row => row.date < day(cut) && !meetings.some(meeting =>
-        day(meeting.start) === row.date && row.homeGoals === meeting.scores.full[0] && row.awayGoals === meeting.scores.full[1]))
-        .map(row => [row.date,gameName(row.home),gameName(row.away),row.homeGoals,row.awayGoals]),
-    }),
+    schema:4,id:game.id,kickoff:game.start,league:league.id,season,fixtureDate,fixtureSource,
+    teams:keys.toReversed(),names:names.toReversed(),updatedAt,
+    marketsAt:at,code:contextGame?.odds?.taiwan?.code ?? archive?.taiwan?.code ?? game.odds?.taiwan?.code,
+    venue:contextGame?.europe?.venue?.name ?? contextGame?.venue?.name ?? game.europe?.venue?.name ?? game.venue?.name,
+    current,cornerLines:corners,sides:sides.toReversed(),baseline:leagueStats(competition,nba ? 'final' : 'full'),
   };
 }
 
@@ -410,14 +392,15 @@ async function oddsArchives(dataDir, directory) {
 }
 
 async function loadInputs(dataDir,stamp) {
-  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill] =
+  const [today,status,daily,previews,football,xg,nba,nbaMarkets,cover,names,playerNames,odds,backfill,corners,cornerMarkets] =
     await Promise.all([read(dataDir,'today.json'),read(dataDir,'status.json'),datedSnapshots(dataDir,'daily'),
       datedSnapshots(dataDir,'football-preview'),seasons(dataDir,'football-history'),seasons(dataDir,'football-xg'),
       seasons(dataDir,'nba-tipoff'),seasons(dataDir,'nba-line-snapshots'),read(dataDir,'cover-rates','nba-games.json'),read(dataDir,'team-names.json'),
       read(dataDir,'nba-tipoff','player-names.json'),
-      oddsArchives(dataDir,'odds-history'),oddsArchives(dataDir,'odds-backfill')]);
+      oddsArchives(dataDir,'odds-history'),oddsArchives(dataDir,'odds-backfill'),seasons(dataDir,'football-corners'),
+      seasons(dataDir,'football-corner-lines')]);
   const observations = [];
-  const cornerDates = new Map(previews.flatMap(snapshot => Object.keys(snapshot.corners ?? {}).map(id => [id,snapshot.date])));
+  const observedNames = {football:new Map(),nba:new Map()};
   const snapshots = [
     ...daily.filter(snapshot => snapshot.date !== today?.date).map(snapshot => ['daily',snapshot]),
     ...previews.map(snapshot => ['football-preview',snapshot]),
@@ -431,6 +414,10 @@ async function loadInputs(dataDir,stamp) {
     for (const league of snapshot.leagues ?? []) {
       if (!configurations.has(league.id)) continue;
       for (const game of league.games ?? []) if (usableFixture(game)) {
+        for (const team of [game.home,game.away]) {
+          const name = displayName(team.name) ?? displayName(team.sourceName);
+          if (name) observedNames[league.sport].set(league.id === 'nba' ? team.key : footballTeamId(team),name);
+        }
         observations.push({game,league,fixtureDate:snapshot.date,fixtureSource,seen:Number.isFinite(seen) ? seen : stamp,
           standingsAt:snapshot.standingsUpdatedAt?.[league.id] ?? (snapshot === today && status?.standings?.[league.id]?.updatedAt || updatedAt),
           updatedAt:finiteDate(updatedAt) ? updatedAt : null});
@@ -439,7 +426,7 @@ async function loadInputs(dataDir,stamp) {
   }
   const lookup = (entries,key) => Object.fromEntries(Object.entries(entries).map(([season,row]) =>
     [season,new Map(Object.values(row.games ?? row).map(value => [key(value),value]))]));
-  return {today,observations,cornerDates,football,nba,nbaMarkets,cover,odds,backfill,names:names ?? {},playerNames:playerNames ?? {},
+  return {today,observations,observedNames,football,nba,nbaMarkets,cover,odds,backfill,corners,cornerMarkets,names:names ?? {},playerNames:playerNames ?? {},
     xg:lookup(xg,row => [row.homeId,row.awayId,timestamp(row.start)].join('/'))};
 }
 
@@ -465,7 +452,8 @@ function selectFixtures(observations) {
 }
 
 function withoutVenueMarkets({sides,...body}) {
-  return {...body,sides:sides?.map(({venueMarkets,oppositeVenueMarkets,...side}) => side)};
+  return {...body,sides:sides?.map(({venueMarkets,games,...side}) =>
+    ({...side,games:games?.map(({spread,total,...row}) => row)}))};
 }
 
 async function writeFixture(dir,id,value) {
@@ -495,7 +483,7 @@ export async function writePregameData(dataDir,now = new Date(),missingFootballN
   input.missingFootballNames = missingFootballNames;
   input.missingNbaNames = new Map();
   const fixtures = selectFixtures(input.observations);
-  input.schedule = [...fixtures.values()];
+  input.missingTeams = new Set();
   input.published = new Set(fixtures.keys());
   const results = finishedRows(input,stamp);
   const tables = Map.groupBy(input.observations.filter(({league,standingsAt}) => league.sport === 'football' &&
@@ -509,7 +497,9 @@ export async function writePregameData(dataDir,now = new Date(),missingFootballN
     const cut = Math.min(stamp,timestamp(game.start));
     const rankRows = (tables.get(league.id) ?? []).find(({standingsAt}) =>
       timestamp(standingsAt) < cut && footballSeason(standingsAt) === footballSeason(game.start))?.league.standings.value;
-    const value = buildPregameFixture({...item,rankRows,contextGame:item.capture?.game,
+    const {updatedAt} = item;
+    const captureAt = item.capture?.proven ? new Date(item.capture.seen).toISOString() : null;
+    const value = buildPregameFixture({...item,rankRows,updatedAt:captureAt ?? updatedAt,contextGame:item.capture?.game,
       contextCaptured:item.capture?.proven},input,results,stamp);
     if (await writeFixture(target,id,value)) changed++;
   }
@@ -517,6 +507,7 @@ export async function writePregameData(dataDir,now = new Date(),missingFootballN
     const names = [...missing.values()].sort((a,b) => a.localeCompare(b,'zh-TW'));
     console.log(`${label}缺少中文名 ${names.length} 人${names.length ? '\n' + names.join('\n') : ''}`);
   }
+  for (const row of [...input.missingTeams].sort()) console.warn('::warning::歷史賽事缺少隊名 '+row);
   return changed;
 }
 
@@ -526,7 +517,7 @@ export async function verifyPregameData(dataDir,today) {
   for (const file of await files(dataDir,pregameDirectory,gameFile)) {
     const data = await read(dataDir,pregameDirectory,file);
     const game = current.get(data.id);
-    if (![1,2,3].includes(data.schema) || file !== data.id+'.json' || !configurations.has(data.league) ||
+    if (![1,2,3,4].includes(data.schema) || file !== data.id+'.json' || !configurations.has(data.league) ||
         !['daily','football-preview'].includes(data.fixtureSource) ||
         data.cornerDate && !dateFiles.test(data.cornerDate+'.json') ||
         !finiteDate(data.kickoff) || !dateFiles.test(data.fixtureDate+'.json') ||
@@ -536,21 +527,27 @@ export async function verifyPregameData(dataDir,today) {
             data.schema === 1 ? data.teams : data.teams.toReversed()))) {
       throw new Error('單場賽前資料格式無效：'+file);
     }
-    const past = [...data.meetings,...data.sides.flatMap(side => [...side.games,...side.recent])];
+    const past = data.schema === 4 ? data.sides.flatMap(side => side.games) :
+      [...data.meetings,...data.sides.flatMap(side => [...side.games,...side.recent])];
     if (past.some(row => row.id === data.id || !(timestamp(row.start) < timestamp(data.kickoff)))) {
       throw new Error('單場賽前資料包含開賽後紀錄：'+file);
     }
-    if (data.schema === 3) for (const side of data.sides) {
-      for (const venue of [side.venueMarkets,side.oppositeVenueMarkets]) {
+    if (data.schema === 4 && (past.some(row => !displayName(row.opponent)) ||
+        data.marketsAt && !(timestamp(data.marketsAt) < timestamp(data.kickoff)))) {
+      throw new Error('單場賽前資料包含缺少隊名的紀錄或開賽後盤口時間：'+file);
+    }
+    if (data.schema >= 3) for (const side of data.sides) {
+      for (const venue of [side.venueMarkets,side.oppositeVenueMarkets].filter(Boolean)) {
         const {games,spread,total} = venue;
         const groups = [spread.favorite,spread.underdog,spread.level,total];
         if (groups.some(group => group.n !== sum(group.counts)) ||
             spread.n !== sum(groups.slice(0,3).map(group => group.n)) ||
-            Math.max(spread.n,total.n) > games) throw new Error('單場國際盤場數不符：'+file);
+            Math.max(spread.n,total.n) > games ||
+            venue.phases && Object.entries(venue.phases).some(([market,{close,open}]) => close+open !== venue[market].n)) throw new Error('單場國際盤場數不符：'+file);
       }
     }
     current.delete(data.id);
   }
-  // 缺檔只警告，不擋整批資料更新；頁面會顯示尚未收錄。
+  // 缺檔只警告，不擋整批資料更新。
   if (current.size) console.warn('::warning::單場賽前資料缺少 '+[...current.keys()].join('、'));
 }

@@ -1,5 +1,5 @@
 import {historicalMarket, historicalQuote} from './odds-backfill-data.mjs';
-import {comparison, scorePair, sum, tally, teamSide} from './pregame-metrics.mjs';
+import {scorePair, sum, tally} from './pregame-metrics.mjs';
 
 export const books = ['taiwan','international'];
 export const markets = ['moneyline','spread','total'];
@@ -62,16 +62,23 @@ export function settleQuarter(delta,line) {
   return 2-sum(edges.map(Math.sign));
 }
 
+export function fixtureQuotes(row) {
+  return Object.fromEntries(['spread','total'].map(market =>
+    [market,historicalMarket(row.venueOdds ?? row.odds,row.backfill,market)]));
+}
+
 export function venueMarkets(rows,side,period) {
   const spread = {n:0,favorite:tally([],5),underdog:tally([],5),level:tally([],5)};
   const total = tally([],5);
+  const phases = {spread:{close:0,open:0},total:{close:0,open:0}};
   for (const row of rows) {
     const score = row.scores[period];
     if (!scorePair(score)) continue;
-    const odds = row.venueOdds ?? row.odds;
-    const spreadLine = historicalMarket(odds,row.backfill,'spread')?.line ?? null;
-    const totalLine = historicalMarket(odds,row.backfill,'total')?.line ?? null;
+    const quotes = fixtureQuotes(row);
+    const spreadLine = quotes.spread?.line ?? null;
+    const totalLine = quotes.total?.line ?? null;
     if (spreadLine !== null) {
+      phases.spread[quotes.spread.phase]++;
       const handicap = side ? -spreadLine : spreadLine;
       const bucket = spread[handicap < 0 ? 'favorite' : handicap > 0 ? 'underdog' : 'level'];
       bucket.counts[settleQuarter(score[side]-score[1-side]+handicap,spreadLine)]++;
@@ -79,25 +86,10 @@ export function venueMarkets(rows,side,period) {
       spread.n++;
     }
     if (totalLine !== null) {
+      phases.total[quotes.total.phase]++;
       total.counts[settleQuarter(sum(score)-totalLine,totalLine)]++;
       total.n++;
     }
   }
-  return {games:rows.length,spread,total};
-}
-
-export function internationalMoneyline(rows,key,nba) {
-  const periods = nba ? ['reg','final'] : ['full'];
-  const details = rows.flatMap((row,i) => {
-    const observed = observedLines(row.snapshot,'international','moneyline',Date.parse(row.start)).at(-1);
-    const archived = priceLine(row.odds?.international?.close,'moneyline','last');
-    if (![observed,archived].some(line => line && line.status !== 'suspended')) return [];
-    const side = teamSide(row,key);
-    return [[i,periods.map(period => {
-      const score = row.scores[period];
-      return score ? comparison(score[side]-score[1-side]) : null;
-    })]];
-  });
-  return {details,result:periods.map((_,i) => tally(details.flatMap(([,results]) =>
-    results[i] === null ? [] : [results[i]]),3))};
+  return {games:rows.length,spread,total,phases};
 }
