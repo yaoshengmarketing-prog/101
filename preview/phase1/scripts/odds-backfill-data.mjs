@@ -74,7 +74,7 @@ export function footballTeamLookup(games) {
 
 const csvMarkets = new Map([['AH',['spread','home','away']],['OU',['total','over','under']]]);
 const requiredColumns = ['match_url','date_uk','kickoff_uk','home','away','ft_home','ft_away','market',
-  'season','line','main_line_at_close','open_1','open_2','close_1','close_2','opening'];
+  'season','line','main_line_at_close','close_1','close_2'];
 
 export function parseFootballArchive(text, season) {
   const [header,...lines] = text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
@@ -106,12 +106,10 @@ export function parseFootballArchive(text, season) {
       game.invalid = true;
       continue;
     }
-    const prices = phase => Object.fromEntries([[first,number(get(phase+'_1'))],[second,number(get(phase+'_2'))]]
+    const close = Object.fromEntries([[first,number(get('close_1'))],[second,number(get('close_2'))]]
       .filter(([,price]) => price > 1));
-    const close = prices('close'), open = prices('open');
-    // The indicator identifies the closing main line only. The first seen price can be an alternate.
-    if (!Object.keys(close).length) continue;
-    game.quotes[kind] = {line:value,close,...(get('opening') === 'true' && Object.keys(open).length ? {open} : {})};
+    // The indicator only identifies the closing main line.
+    if (Object.keys(close).length) game.quotes[kind] = {line:value,close};
   }
   return [...games.values()];
 }

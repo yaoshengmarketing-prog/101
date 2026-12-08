@@ -76,18 +76,21 @@ async function footballQuotes(league,targets,finals,request,notes) {
   const next = String(season+1).slice(-2);
   let oddsHistory = new Map(), steam = new Map(), csvResponse, steamResponse;
   try {
-    csvResponse = await request(credits['oddshistory-pinnacle']+'/'+slug+'-'+season+'-'+next+'.csv','text/csv');
-    const rows = parseFootballArchive(csvResponse.body,season+'/'+next);
+    const response = await request(credits['oddshistory-pinnacle']+'/'+slug+'-'+season+'-'+next+'.csv','text/csv');
+    const rows = parseFootballArchive(response.body,season+'/'+next);
+    csvResponse = response;
     const {matched,conflicts} = matchFootballArchive(rows,finals,lookup);
     oddsHistory = matched;
     notes.push(...conflicts);
   } catch (error) { notes.push(error.message); }
   try {
-    steamResponse = await request(steamApi+'closing-lines/grouped?league='+steamLeagues.get(league)+'&limit=150','application/json');
-    steam = Map.groupBy(parseSteamClosing(JSON.parse(steamResponse.body)),row =>
+    const response = await request(steamApi+'closing-lines/grouped?league='+steamLeagues.get(league)+'&limit=150','application/json');
+    steam = Map.groupBy(parseSteamClosing(JSON.parse(response.body)),row =>
       footballFixtureKey(row.start,lookup(row.away),lookup(row.home)));
+    steamResponse = response;
   } catch (error) { notes.push(error.message); }
   const results = new Map();
+  if (!csvResponse || !steamResponse) return results;
   let summaryFailed = false;
   for (const game of targets) {
     const csv = oddsHistory.get(game.id)?.quotes;

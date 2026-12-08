@@ -137,3 +137,25 @@ test('同一 URL 先用本機快取，再送條件請求，來源擋下時停止
   await assert.rejects(get('https://example.test/other','text/csv'),/已停止/);
   assert.equal(headers.length,3);
 });
+
+test('足球工作單使用正確賽季，逐玩法核對兩份終盤，差異只略過該玩法',async t => {
+  const dir = await temp(t);
+  await mkdir(join(dir,'football-history'));
+  await writeFile(join(dir,'football-history','2026.json'),JSON.stringify({
+    ['eng.1/'+football.id]:{teams:[football.home,football.away],start:football.start,score:[1,0]},
+  }));
+  const csv = await fixture('football.csv');
+  const steam = {matches:[{match_id:'ab'.repeat(16),kickoff_time:'2026-08-22T17:30:00',
+    away_team:'Coventry City',home_team:'Arsenal',
+    asian_handicap:{close_line:-0.5,captured_at:'2026-08-22T17:28:00',close_home_price:1.9},
+    totals:{close_line:2.75,captured_at:'2026-08-22T17:28:00',close_over_price:1.9},
+  }]};
+  const request = async url => ({
+    body:url.endsWith('/premier-league-2026-27.csv') ? csv : JSON.stringify(steam),
+    fetchedAt:'2026-08-23T00:00Z',
+  });
+  await runOddsBackfill({dataDir:dir,league:'eng.1',dryRun:false,request,log:() => {},
+    now:new Date('2026-08-23T00:00Z')});
+  const {games} = JSON.parse(await readFile(join(dir,'odds-backfill','eng.1-2026.json'),'utf8'));
+  assert.deepEqual(games[0].international,{close:{total:2.75,totalPrice:{over:1.92,under:1.94}}});
+});
