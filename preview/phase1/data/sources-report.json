@@ -2529,7 +2529,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2585,7 +2585,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2655,7 +2655,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 666,
+      "count": 659,
       "attempts": [
         {
           "httpStatus": 200
@@ -2977,10 +2977,10 @@
       "item": "lottery.daily539",
       "source": "星彩網",
       "url": "https://star539.com/games/daily539",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3008,10 +3008,10 @@
       "item": "lottery.fantasy5",
       "source": "星彩網",
       "url": "https://star539.com/games/fantasy5",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3036,13 +3036,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3078,13 +3081,30 @@
       "item": "lottery.marksix",
       "source": "星彩網",
       "url": "https://star539.com/games/marksix",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "lottery.marksix",
+      "source": "樂透導航",
+      "url": "https://www.lottonavi.com/historical/marksix/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3330,10 +3350,24 @@
       "item": "nfl.score-check.401873108",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-08&endDate=2026-12-08",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873108",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4715076",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -3858,7 +3892,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1947,
+      "count": 1948,
       "attempts": [
         {
           "httpStatus": 200
@@ -3872,7 +3906,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 825,
+      "count": 826,
       "attempts": [
         {
           "httpStatus": 200
