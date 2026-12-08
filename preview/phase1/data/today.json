@@ -110,18 +110,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.63,
-                "away": 1.55
+                "home": 2.6,
+                "away": 1.56
               },
               "spread": 5,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.94
+                "home": 1.94,
+                "away": 1.96
               },
               "total": 218,
               "totalPrice": {
-                "over": 2,
-                "under": 1.89
+                "over": 1.93,
+                "under": 1.95
               },
               "source": "pinnacle"
             }
@@ -145,8 +145,8 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                    "publishedAt": "2026-12-08T16:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                    "publishedAt": "2026-12-08T16:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -187,8 +187,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                    "publishedAt": "2026-12-08T16:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                    "publishedAt": "2026-12-08T16:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -428,7 +428,7 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.81,
+                "home": 3.8,
                 "away": 1.3
               },
               "spread": 8.5,
@@ -436,10 +436,10 @@
                 "home": 1.96,
                 "away": 1.94
               },
-              "total": 219.5,
+              "total": 218.5,
               "totalPrice": {
-                "over": 2.01,
-                "under": 1.88
+                "over": 1.96,
+                "under": 1.93
               },
               "source": "pinnacle"
             }
@@ -472,8 +472,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                    "publishedAt": "2026-12-08T16:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                    "publishedAt": "2026-12-08T16:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -522,8 +522,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                    "publishedAt": "2026-12-08T16:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                    "publishedAt": "2026-12-08T16:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -3844,19 +3844,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.18,
-                "away": 3.11,
-                "draw": 4.08
+                "home": 2.22,
+                "away": 3.1,
+                "draw": 3.96
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.93,
-                "away": 2
+                "home": 1.95,
+                "away": 1.97
               },
               "total": 3.5,
               "totalPrice": {
-                "over": 1.87,
-                "under": 2.04
+                "over": 1.95,
+                "under": 1.95
               }
             }
           },
@@ -3879,7 +3879,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Florian Kastenmeier",
+                  "Javi López",
+                  "Thijs Kraaijeveld",
+                  "Mika Mármol",
+                  "Givairo Read",
+                  "Oussama Targhaline",
+                  "Charles Vanhoutte",
+                  "Luciano Valente",
+                  "Reiss Nelson",
+                  "Nacho Ferri",
+                  "Jerayno Schaken"
+                ],
+                [
+                  "Arild Østbø",
+                  "Kristoffer Haugen",
+                  "Jesper Daland",
+                  "Henrik Heggheim",
+                  "Gianni Stensness",
+                  "Kristoffer Askildsen",
+                  "Henrik Bjørdal",
+                  "Tobias Moi",
+                  "Zlatko Tripic",
+                  "Peter Christiansen",
+                  "Erik Botheim"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290"
+              },
+              "formations": [
+                "4-3-3",
+                "4-3-3"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -4521,19 +4558,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.19,
-                "away": 13.45,
-                "draw": 8.05
+                "home": 1.21,
+                "away": 13,
+                "draw": 8
               },
               "spread": -2.25,
               "spreadPrice": {
-                "home": 2.03,
-                "away": 1.88
+                "home": 2.13,
+                "away": 1.81
               },
               "total": 4,
               "totalPrice": {
-                "over": 2,
-                "under": 1.89
+                "over": 1.99,
+                "under": 1.9
               }
             }
           },
@@ -4556,7 +4593,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Stas Pokatilov",
+                  "Steve Solvet",
+                  "Júnior Almeida",
+                  "Akim Zedadka",
+                  "Tymoteusz Puchacz",
+                  "Christian Nwachukwu",
+                  "Veljko Simic",
+                  "Ivan Lepinjica",
+                  "Xander Severina",
+                  "Umarali Rakhmonaliev",
+                  "Joy-Lance Mickels"
+                ],
+                [
+                  "Luiz Júnior",
+                  "Sergi Cardona",
+                  "Logan Costa",
+                  "Pau Navarro",
+                  "Alex Freeman",
+                  "Tajon Buchanan",
+                  "Pape Gueye",
+                  "Ayoze Pérez",
+                  "Santi Comesaña",
+                  "Gerard Moreno",
+                  "Nicolas Pépé"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372"
+              },
+              "formations": [
+                "4-2-3-1",
+                "4-4-2"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -5231,14 +5305,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.5,
-                "away": 2.93,
+                "home": 2.53,
+                "away": 2.89,
                 "draw": 3.53
               },
               "spread": 0,
               "spreadPrice": {
-                "home": 1.82,
-                "away": 2.13
+                "home": 1.84,
+                "away": 2.1
               },
               "total": 2.75,
               "totalPrice": {
@@ -8313,19 +8387,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.18,
-                "away": 13.73,
-                "draw": 8.46
+                "home": 1.17,
+                "away": 14.5,
+                "draw": 8.74
               },
               "spread": -2.25,
               "spreadPrice": {
-                "home": 2,
-                "away": 1.91
+                "home": 1.95,
+                "away": 1.95
               },
               "total": 4,
               "totalPrice": {
-                "over": 2.01,
-                "under": 1.88
+                "over": 2,
+                "under": 1.89
               }
             }
           },
@@ -9026,13 +9100,13 @@
             "international": {
               "moneyline": {
                 "home": 2.05,
-                "away": 3.27,
-                "draw": 4.28
+                "away": 3.32,
+                "draw": 4.24
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.06,
-                "away": 1.87
+                "home": 2.05,
+                "away": 1.88
               },
               "total": 3.75,
               "totalPrice": {
@@ -12809,14 +12883,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.48,
-                "away": 2.71,
+                "home": 2.53,
+                "away": 2.65,
                 "draw": 3.88
               },
               "spread": 0,
               "spreadPrice": {
-                "home": 1.87,
-                "away": 2.05
+                "home": 1.91,
+                "away": 2
               },
               "total": 3.25,
               "totalPrice": {
@@ -16608,9 +16682,9 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.95,
+                "home": 1.94,
                 "away": 3.69,
-                "draw": 4.02
+                "draw": 4.04
               },
               "spread": -0.5,
               "spreadPrice": {
@@ -16619,8 +16693,8 @@
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 2.1,
-                "under": 1.81
+                "over": 2.08,
+                "under": 1.82
               }
             }
           },
@@ -25138,8 +25212,8 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                  "publishedAt": "2026-12-08T16:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                  "publishedAt": "2026-12-08T16:45:00.000Z"
                 },
                 "complete": true
               }
@@ -25180,8 +25254,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                  "publishedAt": "2026-12-08T16:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                  "publishedAt": "2026-12-08T16:45:00.000Z"
                 },
                 "complete": true
               }
@@ -25352,8 +25426,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                  "publishedAt": "2026-12-08T16:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                  "publishedAt": "2026-12-08T16:45:00.000Z"
                 },
                 "complete": true
               }
@@ -25402,8 +25476,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_30AM.pdf",
-                  "publishedAt": "2026-12-08T16:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-08_11_45AM.pdf",
+                  "publishedAt": "2026-12-08T16:45:00.000Z"
                 },
                 "complete": true
               }
@@ -26367,7 +26441,44 @@
         "teams": "feyenoord rotterdam|viking fk",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Florian Kastenmeier",
+                "Javi López",
+                "Thijs Kraaijeveld",
+                "Mika Mármol",
+                "Givairo Read",
+                "Oussama Targhaline",
+                "Charles Vanhoutte",
+                "Luciano Valente",
+                "Reiss Nelson",
+                "Nacho Ferri",
+                "Jerayno Schaken"
+              ],
+              [
+                "Arild Østbø",
+                "Kristoffer Haugen",
+                "Jesper Daland",
+                "Henrik Heggheim",
+                "Gianni Stensness",
+                "Kristoffer Askildsen",
+                "Henrik Bjørdal",
+                "Tobias Moi",
+                "Zlatko Tripic",
+                "Peter Christiansen",
+                "Erik Botheim"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290"
+            },
+            "formations": [
+              "4-3-3",
+              "4-3-3"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -26926,7 +27037,44 @@
         "teams": "sabah fk|villarreal",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Stas Pokatilov",
+                "Steve Solvet",
+                "Júnior Almeida",
+                "Akim Zedadka",
+                "Tymoteusz Puchacz",
+                "Christian Nwachukwu",
+                "Veljko Simic",
+                "Ivan Lepinjica",
+                "Xander Severina",
+                "Umarali Rakhmonaliev",
+                "Joy-Lance Mickels"
+              ],
+              [
+                "Luiz Júnior",
+                "Sergi Cardona",
+                "Logan Costa",
+                "Pau Navarro",
+                "Alex Freeman",
+                "Tajon Buchanan",
+                "Pape Gueye",
+                "Ayoze Pérez",
+                "Santi Comesaña",
+                "Gerard Moreno",
+                "Nicolas Pépé"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372"
+            },
+            "formations": [
+              "4-2-3-1",
+              "4-4-2"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
