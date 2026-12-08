@@ -853,7 +853,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -1217,7 +1217,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -1525,7 +1525,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -1833,7 +1833,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -2001,7 +2001,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 23,
+      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -2253,7 +2253,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 3,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2337,7 +2337,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 24,
+      "count": 23,
       "attempts": [
         {
           "httpStatus": 200
@@ -2589,7 +2589,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 18,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -3079,7 +3079,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1213,
+      "count": 1094,
       "attempts": [
         {
           "httpStatus": 200
@@ -3093,7 +3093,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 667,
+      "count": 664,
       "attempts": [
         {
           "httpStatus": 200
@@ -3586,16 +3586,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3677,6 +3674,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401937079",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937079",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -4397,7 +4408,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 443,
+      "count": 418,
       "attempts": [
         {
           "httpStatus": 200
