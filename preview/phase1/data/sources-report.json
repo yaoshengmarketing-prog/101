@@ -2995,7 +2995,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -3051,7 +3051,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 30,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -3065,7 +3065,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1205,
+      "count": 1202,
       "attempts": [
         {
           "httpStatus": 200
@@ -3079,7 +3079,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 655,
+      "count": 656,
       "attempts": [
         {
           "httpStatus": 200
@@ -3868,20 +3868,6 @@
         },
         {
           "httpStatus": 403
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 144,
-      "attempts": [
-        {
-          "httpStatus": 200
         }
       ]
     },
@@ -4701,24 +4687,10 @@
       "item": "uefa.champions.lineup.401915371",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915371",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915371",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/manchester-united-vs-rb-leipzig/86k1lsb",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -4732,7 +4704,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1886,
+      "count": 1814,
       "attempts": [
         {
           "httpStatus": 200
@@ -4746,8 +4718,11 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 785,
+      "count": 782,
       "attempts": [
+        {
+          "httpStatus": 401
+        },
         {
           "httpStatus": 200
         }
