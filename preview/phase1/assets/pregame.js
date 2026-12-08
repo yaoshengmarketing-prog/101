@@ -226,7 +226,7 @@
     const recentCell = (sample,format) => sample?.n >= 5 ? format(sample)+
       (sample.n < 10 ? '<small>近 '+sample.n+' 場</small>' : '') : accumulate;
     const recentRow = (label,field,format) => recent.map(row => recentCell(row?.[field],format)).toSpliced(1,0,label);
-    const yellowLabel = nowrap('每場吃黃牌'), totalLabel = nowrap('每場')+nowrap('兩隊合計');
+    const yellowLabel = nowrap('每場吃黃牌'), totalLabel = nowrap('每場兩隊')+'<wbr>'+nowrap('合計黃牌');
     const following = recent.some(row => row?.yellow) && samples.some(row => (row?.total?.n ?? 0) < 5) ? {
       heading:'所有賽事近10場',rows:[recentRow(yellowLabel,'yellow',paired),recentRow(totalLabel,'total',total)],
     } : undefined;
@@ -277,8 +277,8 @@
     const distributionRows = labels.map((label,j) => [label,...samples.map(row => row?.distribution?.n >= 5 ?
       row.distribution.counts[j]+' 場' : accumulate)]);
     const breakdown = samples.some(row => row?.distribution?.n >= 5) ?
-      '<h3>兩隊合計牌數分布</h3>'+comparison(names,distributionRows,{keepLabels:true}) :
-      comparison(names,[[nowrap('兩隊合計')+nowrap('牌數分布'),accumulate,accumulate]]);
+      '<h3>兩隊合計黃牌分布</h3>'+comparison(names,distributionRows,{keepLabels:true}) :
+      comparison(names,[[nowrap('兩隊合計')+'<wbr>'+nowrap('黃牌分布'),accumulate,accumulate]]);
     const over = samples.map(row => row?.over);
     const settled = over.some(Boolean) ? '<h3>國際盤罰牌大小過盤</h3>'+
       comparison(names,[

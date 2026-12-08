@@ -204,6 +204,49 @@ function combine(results) {
   return [...unique.values()].sort(byStart);
 }
 
+function scoreboardMarkets(payload,league) {
+  const games = espnGames(payload,league);
+  const markets = new Map(payload.events.map(event => [String(event.id),event.competitions?.[0]?.odds]));
+  return games.map(game => hasPendingTeam(game) ? game : {...game,espnOdds:espnMarket(markets.get(game.id))});
+}
+
+async function refreshDomesticPreviews(prior,request,oddsData,now) {
+  const configs = new Map(leagues.filter(league => league.sport === 'football' && !league.europe)
+    .map(league => [league.id,league]));
+  return new Map(await Promise.all([...prior].map(async ([date,snapshot]) => {
+    const tomorrow = shift(date,1);
+    const rows = await Promise.all((snapshot?.leagues ?? []).filter(row => configs.has(row.id)).map(async saved => {
+      const config = configs.get(saved.id);
+      // Both Taipei dates include games from three adjacent ESPN scoreboard dates.
+      const results = await Promise.all([shift(date,-1),date,tomorrow].map(value =>
+        request(config.id+'.preview-schedule.'+value,'ESPN',scoreboard(config,value),json,payload => {
+          const games = scoreboardMarkets(payload,config);
+          if (games.some(game => game.away.unmapped || game.home.unmapped)) throw new Error('預覽隊名未正確對照');
+          return games;
+        })));
+      if (results.some(row => row.data === null)) return null;
+      const games = combine(results).filter(game => [date,tomorrow].includes(day(game.start)));
+      const eligible = games.filter(game => game.status === 'scheduled' && Date.parse(game.start) > now);
+      const markets = await collectOdds(config.id,eligible,date,now,request,oddsData.missing,oddsData.lists);
+      const upcoming = new Set(eligible.map(game => game.id));
+      const next = !games.some(game => day(game.start) === date) && eligible[0];
+      return {...saved,...(Object.hasOwn(saved,'next') ? {next:next ? {
+        start:next.start,away:next.away,home:next.home,provenance:next.provenance,
+      } : null} : {}),games:games.map(({espnOdds,...game}) => {
+        const previous = saved.games.find(row => row.id === game.id && Date.parse(row.start) === Date.parse(game.start) &&
+          gamesKey(row) === gamesKey(game));
+        if (!upcoming.has(game.id)) return {...previous,...game};
+        const {odds:stale,...previousFixture} = previous ?? {};
+        const market = markets.get(game.id);
+        const taiwan = latestTaiwanMarket(capturedFootballMarket(game,oddsData.footballOfficial,now),market?.taiwan);
+        const odds = freezeOdds(null,{...market,taiwan},false);
+        return {...previousFixture,...game,...(odds ? {odds} : {})};
+      })};
+    }));
+    return [date,rows.filter(Boolean)];
+  })));
+}
+
 export function freezePregame(game, previous, incoming, pastKickoff = false) {
   if (pregameLocked(game,previous,pastKickoff)) return {
     ...(previous || { lineup:null, sides:null }), locked:true
@@ -368,10 +411,9 @@ async function collectLeague(league, date, now, request, saved, previous, footba
   const cbs = (item,parse) => request(league.id + '.' + item,'CBS Sports','https://www.cbssports.com/nba/' + item + '/',identity,parse);
   const schedules = Promise.all(dates.map(async value => {
     const primary = await espn('schedule.' + value,scoreboard(league,value),payload => {
-      const games = espnGames(payload,league);
+      const games = scoreboardMarkets(payload,league);
       if (nba) tipoffEvents.push(...tipoffCandidates(payload));
-      const markets = new Map(payload.events.map(event => [String(event.id),event.competitions?.[0]?.odds]));
-      return games.map(game => hasPendingTeam(game) ? game : { ...game, espnOdds:espnMarket(markets.get(game.id)) });
+      return games;
     });
     if (primary.data !== null) {
       if (nba) for (const game of primary.data) {
@@ -823,6 +865,7 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     sports[index] = result.league;
     return {...result,complete:inventory.complete};
   }));
+  const domesticPreviews = await refreshDomesticPreviews(priorPreviews,request,oddsData,+now);
   for (const [index,config] of footballCompetitions.entries()) {
     const collected = sports.find(league => league.id === config.id);
     const inventory = inventories.find(([id]) => id === config.id)?.[1];
@@ -914,6 +957,12 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     return updatedAt ? [[id,{updatedAt}]] : [];
   }));
   const previewUpdates = datePreviews({date,stamp,leagues:enriched,prior:priorPreviews});
+  for (const [key,rows] of domesticPreviews) {
+    if (!rows.length) continue;
+    const snapshot = previewUpdates.get(key) ?? priorPreviews.get(key);
+    previewUpdates.set(key,{...snapshot,snapshotAt:stamp,leagues:snapshot.leagues.map(league =>
+      rows.find(row => row.id === league.id) ?? league)});
+  }
   const footballPreviews = {...priorStatus?.footballPreviews};
   const previewContent = value => {
     const {snapshotAt,standingsUpdatedAt,...data} = value ?? {};
@@ -1067,8 +1116,9 @@ export async function verify(dataDir = directory) {
     const snapshot = await read(join(dataDir,'football-preview',date + '.json'));
     if (snapshot?.schema !== 1 || snapshot.date !== date || snapshot.tomorrow !== shift(date,1) ||
         snapshot.snapshotAt !== snapshotAt || !Number.isFinite(Date.parse(updatedAt)) ||
-        !snapshot.leagues.some(row => row.games?.length) ||
-        snapshot.leagues.some(row => row.games?.some(game => ![date,snapshot.tomorrow].includes(day(game.start))))) {
+        !snapshot.leagues?.length ||
+        snapshot.leagues.some(row => !Array.isArray(row.games) ||
+          row.games.some(game => ![date,snapshot.tomorrow].includes(day(game.start))))) {
       throw new Error('指定日期預覽無效：' + date);
     }
   }

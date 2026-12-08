@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os';
 import {parseCardSummary,scoreboardIncidentCards} from './football-cards.mjs';
 import {parseCardLines,storeCardLine} from './football-card-lines.mjs';
 import {indexRefereeCards,refereeCardStats,recentTeamCardStats,teamCardStats,cardOverResults} from './football-card-metrics.mjs';
-import {footballReferee} from './football-referee-names.mjs';
+import {footballReferee,localizedReferee} from './football-referee-names.mjs';
+import refereeNames from '../data/football-referee-names.json' with {type:'json'};
 import {matchReferee,parseObserverReferees,parseWikiReferees} from './football-referee-sources.mjs';
 import {checkCardArchive} from './check-football-cards.mjs';
 import {storeCardAssignment,storeCardResult,updateFootballCards} from './update-football-cards.mjs';
@@ -146,27 +147,43 @@ test('主裁兩季分國際賽事與所屬頂級聯賽，排除錯誤賽季、�
     unconfirmed:{...current['0'],refereeUnconfirmed:true},
     future:{...current['1'],start:'2026-10-02T20:00Z'}}}});
   const cut = Date.parse(start);
-  assert.deepEqual(refereeCardStats(official,history,2026,cut),{name:'米高奧利華',
+  assert.deepEqual(refereeCardStats(official,history,2026,cut),{name:'麥可・奧利佛',
     international:{n:5,yellow:3,red:1},domestic:{n:5,yellow:3,red:1},
     sides:{n:10,international:true,domestic:true,values:[2,2]}});
   assert.deepEqual(refereeCardStats(official,indexRefereeCards({2026:{matches:current}}),2026,cut),
-    {name:'米高奧利華',international:null,domestic:null,sides:null});
+    {name:'麥可・奧利佛',international:null,domestic:null,sides:null});
 });
 
-test('隊伍主客方向、黃紅合計及固定分組分開計算', () => {
+test('主裁全表使用中文格式，禁止已知港式譯名', () => {
+  const banned = /米高|奧利華|卡華拿治|安祖|史超活|泰萊|包臣|賀拿姆|高華斯/u;
+  const originalHan = new Set(['Chae Sang-hyeop','Choi Hyun-jai','Jansen Foo','Ma Ning',
+    'Ngô Duy Lân','Shen Yinhao','Tam Ping Wun','Zhang Lei']);
+  for (const [name,{zh}] of Object.entries(refereeNames)) {
+    assert.doesNotMatch(zh,banned,name);
+    assert.match(zh,/^\p{Script=Han}+(?:・\p{Script=Han}+)*$/u,name);
+    if (/\p{Script=Latin}/u.test(name) && !originalHan.has(name)) assert.ok(zh.includes('・'),name);
+    assert.equal(localizedReferee(footballReferee(name)),zh,name);
+  }
+  assert.equal(localizedReferee(footballReferee('M Oliver')),'麥可・奧利佛');
+  assert.equal(localizedReferee(referee),'木村博之');
+});
+
+test('隊伍主客方向、兩隊黃牌合計及固定分組分開計算', () => {
   const rows = Array.from({length:5},(_,i) => ({teams,league,season:2026,cards:{...record,yellow:[i,1]}}));
+  delete rows[0].cards.red;
   rows.push({teams,league,season:2026});
   const sample = teamCardStats(rows,teams[1]);
   assert.deepEqual(sample.yellow,{n:5,values:[1,2]});
   assert.deepEqual(sample.fouls,{n:5,values:[10,9]});
-  assert.deepEqual(sample.total,{n:5,value:4});
-  assert.deepEqual(sample.distribution.counts,[1,1,1,1,1]);
+  assert.deepEqual(sample.red,{n:4,values:[1,0]});
+  assert.deepEqual(sample.total,{n:5,value:3});
+  assert.deepEqual(sample.distribution.counts,[2,1,1,1,0]);
 });
 
 test('近十場先定範圍再找牌數，缺資料的場次不以較早比賽替補', () => {
   const rows = Array.from({length:11},(_,i) => ({teams,cards:i % 2 ? record : null}));
   rows[10].cards = record;
-  assert.deepEqual(recentTeamCardStats(rows,teams[1]),{yellow:{n:5,values:[1,2]},total:{n:5,value:4}});
+  assert.deepEqual(recentTeamCardStats(rows,teams[1]),{yellow:{n:5,values:[1,2]},total:{n:5,value:3}});
 });
 
 test('未譯名只輸出整理中狀態，對帳明列缺譯名與同場不符', () => {

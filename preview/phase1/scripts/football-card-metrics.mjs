@@ -35,8 +35,7 @@ function averages(rows,key) {
     });
     return {n:pairs.length,values:[0,1].map(i => mean(pairs.map(pair => pair[i])))};
   };
-  const counted = rows.filter(row => scorePair(row.cards?.yellow) && scorePair(row.cards?.red));
-  const totals = counted.map(row => sum(totalCards(row.cards)));
+  const totals = rows.filter(row => scorePair(row.cards?.yellow)).map(row => sum(row.cards.yellow));
   return {average,totals};
 }
 

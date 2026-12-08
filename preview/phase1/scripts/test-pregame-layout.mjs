@@ -378,7 +378,9 @@ test('罰牌表每列保留累積中，歐戰近況只顯示有樣本的罰牌�
   const data = {sides:[side,other],cards:{international:{unit:'Bookings',total:{line:3,prices:{over:1.74,under:2.12}}}}};
   let html = section(render(football,{id:'uefa.champions'},data),'cards');
   assert.match(words(html),/罰牌大小（國際盤黃牌 1 點、紅牌 2 點）.*3 點/);
-  assert.match(words(html),/累積中每場兩隊合計累積中/);
+  assert.match(words(html),/累積中每場兩隊合計黃牌累積中/);
+  assert.equal([...html.matchAll(/<span class="pa-nowrap">每場兩隊<\/span><wbr><span class="pa-nowrap">合計黃牌<\/span>/g)].length,2);
+  assert.match(words(html),/兩隊合計黃牌分布/);
   assert.match(words(html),/累積中每場犯規累積中/);
   assert.match(html,/<span class="pa-nowrap">2\.0 張<\/span><small class="pa-nowrap">對手 3\.0 張<\/small><small>近 8 場<\/small>/);
   assert.match(words(html),/所有賽事近10場2\.0 張對手 3\.0 張近 8 場每場吃黃牌累積中/);
@@ -386,7 +388,9 @@ test('罰牌表每列保留累積中，歐戰近況只顯示有樣本的罰牌�
   assert.doesNotMatch(html,/rowspan|<td[^>]*>\s*<\/td>/);
   side.cards.red = {n:6,values:[0,0.2]};
   side.cards.fouls = {n:6,values:[13.2,11]};
+  side.cards.distribution = {n:6,counts:[1,2,3,0,0]};
   html = section(render(football,{id:'uefa.champions'},data),'cards');
+  assert.match(html,/<h3>兩隊合計黃牌分布<\/h3>/);
   assert.match(html,/<span class="pa-nowrap">0\.0 張<\/span><small class="pa-nowrap">對手 0\.2 張<\/small>/);
   assert.match(html,/<span class="pa-nowrap">13\.2 次<\/span><small class="pa-nowrap">對手 11\.0 次<\/small>/);
   other.cards.fouls = {n:0};
@@ -405,11 +409,13 @@ test('主裁平均用四欄表，累積中合併後三欄，明細保留主客�
   assert.match(averages,/<td[^>]*colspan="3"><span class="pa-muted">累積中<\/span><\/td>/);
   assert.doesNotMatch(words(averages),/\b4 場|9\.0 張|8\.0 張/);
   assert.match(words(section(html,'cards')),/巴洛特 國內聯賽與國際賽事（本季＋上季）執法 38 場客隊每場吃牌主隊每場吃牌2\.1 張1\.5 張/);
-  for (const [assignment,label] of [[null,'裁判尚未公布'],[{pendingTranslation:true},'本場主裁資料整理中']]) {
+  for (const [assignment,label] of [[null,'裁判尚未公布'],[{pendingTranslation:true},'本場主裁資料整理中'],
+    [{name:'Michael Oliver'},'本場主裁資料整理中']]) {
     data.cards.referee = assignment;
     const unassigned = summary(render(football,footballLeague,data),'cards');
     assert.ok(words(unassigned).includes(label));
     assert.doesNotMatch(unassigned,/pa-card-referee/);
+    assert.doesNotMatch(unassigned,/Michael Oliver/);
   }
 });
 
@@ -643,6 +649,7 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     await writeFile(join(root,'football-history','2026.json'),JSON.stringify({...gameHistory,...recentGames}));
     await writePregameData(root,now);
     const analysis = await load(root,'100');
+    analysis.cards = {referee:null};
     const {chromium} = createRequire(import.meta.url)('playwright-core');
     const executablePath = process.env.CHROME_BIN || ['/usr/bin/google-chrome-stable','/usr/bin/google-chrome',
       '/usr/bin/chromium'].find(existsSync);
@@ -667,6 +674,14 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     });
     await page.goto('https://phase1-pregame.test/?game=100');
     await page.getByRole('heading',{name:'乙隊 對 甲隊',exact:true}).waitFor();
+    const yellowLabelFits = await page.locator('#cards tbody th').filter({hasText:'每場兩隊合計黃牌'}).evaluate(cell => {
+      const {left,right} = cell.getBoundingClientRect();
+      return [...cell.querySelectorAll('.pa-nowrap')].map(part => {
+        const [box] = part.getClientRects();
+        return part.getClientRects().length === 1 && box.left >= left && box.right <= right;
+      });
+    });
+    assert.deepEqual(yellowLabelFits,[true,true]);
     await page.locator('#moneyline summary').tap();
     const benchmark = page.locator('#moneyline .pa-league-benchmark');
     assert.match(await benchmark.innerText(),/^義甲 本季全部 \d+ 場：\n主隊贏 \d+ 場（\d+%）\n和局 \d+ 場（\d+%）\n客隊贏 \d+ 場（\d+%）$/);
