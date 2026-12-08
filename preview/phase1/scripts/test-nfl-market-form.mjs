@@ -11,15 +11,15 @@ const game = {
 const kickoff = '2026-12-07T01:00:00Z';
 
 test('美式足球盤口歷史按本隊方向取首節、上半場與終場，重複賽事只取一次', () => {
-  assert.deepEqual(nflMarketForm([game,game],'NYJ',kickoff),[{first:[3,0],half:[17,3],points:23}]);
-  assert.deepEqual(nflMarketForm([game],'MIA',kickoff),[{first:[0,3],half:[3,17],points:12}]);
+  assert.deepEqual(nflMarketForm([game,game],'NYJ',kickoff),[{first:[3,0],half:[17,3],points:23,allowed:12}]);
+  assert.deepEqual(nflMarketForm([game],'MIA',kickoff),[{first:[0,3],half:[3,17],points:12,allowed:23}]);
   assert.deepEqual(nflMarketForm([game],'MIA',game.endedAt),[]);
   assert.deepEqual(nflMarketForm([game],'DET',kickoff),[]);
 });
 
 test('終場必須與各節加總一致，延長分數只進終場得分', () => {
   const extra = {...game,score:[29,12],nflPeriod:5,nflPeriods:{...game.nflPeriods,overtime:[6,0]}};
-  assert.deepEqual(nflMarketForm([extra],'NYJ',kickoff),[{first:[3,0],half:[17,3],points:29}]);
+  assert.deepEqual(nflMarketForm([extra],'NYJ',kickoff),[{first:[3,0],half:[17,3],points:29,allowed:12}]);
   assert.deepEqual(nflMarketForm([{...extra,nflPeriods:game.nflPeriods}],'NYJ',kickoff),[]);
   assert.deepEqual(nflMarketForm([{...extra,score:[23,12]}],'NYJ',kickoff),[]);
   assert.deepEqual(nflMarketForm([{...game,nflPeriods:{quarters:[[null,0],...game.nflPeriods.quarters.slice(1)]}}],'NYJ',kickoff),[]);

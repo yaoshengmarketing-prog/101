@@ -249,20 +249,9 @@
   function lineCounts(values,line) {
     return [n => n > line,n => n === line,n => n < line].map(test => values.filter(test).length);
   }
-  function totalComparison(names,form,line,key,title,lineLabel = '本場門檻') {
-    if (!Number.isFinite(line)) return '';
-    const totals = names.map((_,i) => form?.[i]?.[key]?.goalTotals ?? []);
-    return dataTable(title,names,[
-      [lineLabel,names.map(() => `${line} 球`)],
-      ['樣本（場）',totals.map(values => values.length)],
-      ['高於／等於／低於（場）',totals.map(values => values.length >= marketSampleLimit ?
-        lineCounts(values,line).join('／') : '累積中')],
-    ]);
-  }
-
   function regulationMarkets(marketForm,names) {
     if (!marketForm?.teams) return '';
-    const {teams,lines,updatedAt} = marketForm;
+    const {teams,updatedAt} = marketForm;
     const samples = key => ['樣本（場）',teams.map(team => team[key].count)];
     const fill = (key,format) => teams.map(team => sample(team[key],marketSampleLimit,format));
     const orderLabels = {first:['本隊先進球','對手先進球'],last:['本隊進最後一球','對手進最後一球']};
@@ -280,26 +269,19 @@
       const [above,equal,below] = lineCounts(row[values],line);
       return {lines:[`高於 ${above} 場`,...(showEqual ? [`等於 ${equal} 場`] : []),`低於 ${below} 場`]};
     });
-    const teamLines = [lines.awayTotal,lines.homeTotal];
-    const teamTotal = (i,line) => compareLine(teams[i].regulation,'scored',line,true);
-    const teamTotals = dataTable('主隊大小／客隊大小',names,[
-      samples('regulation'),
-      ...(teamLines.some(Number.isFinite) ? [['本場門檻',teamLines.map((line,i) => Number.isFinite(line) ?
-        {lines:[`${line} 球`,...(teamTotal(i,line).lines ?? ['累積中'])]} : '')]] : []),
-      ...[2.5,3.5].map(line => [['參考門檻',`${line} 球`],teamLines.map((actual,i) => actual === line ? '' : teamTotal(i,line))]),
-    ],null,'各隊自己的進球數。客隊參考 2.5 球，主隊參考 3.5 球。');
+    const teamRows = key => [2.5,3.5].map(line => [['比較球數',`${line} 球`],teams.map(team =>
+      Array.isArray(team.regulation[key]) ? compareLine(team.regulation,key,line,true) : '累積中')]);
+    const teamTotals = dataTable('隊伍進球數',names,[samples('regulation'),...teamRows('scored')])+
+      dataTable('隊伍失球數',names,[samples('regulation'),...teamRows('allowed')]);
     const firstResult = dataTable('第1節不讓分',names,[
       samples('firstPeriod'),
       ...Object.entries({wins:'勝',draws:'和',losses:'負'}).map(([key,label]) => [label,fill('firstPeriod',row => row.result[key] + ' 場')]),
     ]);
-    const periodLine = lines.firstPeriodTotal;
     const firstTotal = (i,line) => compareLine(teams[i].firstPeriod,'goalTotals',line,Number.isInteger(line));
     const firstTotals = dataTable('第1節大小',names,[
       samples('firstPeriod'),
       ['雙方場均合計',fill('firstPeriod',row => row.combined.toFixed(2) + ' 球')],
-      ...(Number.isFinite(periodLine) ? [[['本場門檻',`${periodLine} 球`],teams.map((_,i) => firstTotal(i,periodLine))]] : []),
-      ...[0.5,1.5].filter(line => line !== periodLine)
-        .map(line => [['參考門檻',`${line} 球`],teams.map((_,i) => firstTotal(i,line))]),
+      ...[0.5,1.5].map(line => [['比較球數',`${line} 球`],teams.map((_,i) => firstTotal(i,line))]),
     ],null,'只計第1節兩隊合計進球。');
     const highest = dataTable('得分最高單節',names,[
       samples('highestPeriod'),
@@ -322,22 +304,11 @@
   }
 
   function marketComparison(game,names) {
-    const {form,taiwan,updatedAt,marketForm} = data(game);
+    const {form,updatedAt,marketForm} = data(game);
     const newMarkets = regulationMarkets(marketForm,names);
     if (!form?.some(team => team?.final?.goalTotals)) return newMarkets;
     const sampleLimit = marketSampleLimit;
-    const market = taiwan?.availability === 'recorded' ? null : taiwan?.markets;
     const byTeam = read => names.map((_,i) => read(form[i],i));
-    const signed = value => `${value > 0 ? '+' : ''}${value} 球`;
-    const readSamples = (values,render) => values?.length >= sampleLimit ? render(values) : '累積中';
-    const line = market?.spread?.line;
-    const spread = Number.isFinite(line) ? dataTable('正規 60 分鐘讓分',names,[
-      ['本場讓分',names.map((_,i) => signed(i ? line : -line))],
-      ['同場別樣本（場）',byTeam((team,i) => team?.regulation?.sides?.[i]?.goalMargins?.length ?? 0)],
-      ['調整後領先／持平／落後（場）',byTeam((team,i) =>
-        readSamples(team?.regulation?.sides?.[i]?.goalMargins,values => lineCounts(values,i ? -line : line).join('／')))],
-    ],null,'客隊用客場紀錄，主隊用主場紀錄。') : '';
-    const regulation = totalComparison(names,form,market?.total?.line,'regulation','正規 60 分鐘大小');
     const periods = dataTable('各節比分對照',names,periodsLabels.flatMap((title,i) => [
       [`${title}・雙方場均合計`,byTeam(team => sample(team?.periods?.[i],sampleLimit,row =>
         row.combined != null ? row.combined.toFixed(2) + ' 球' : '') || '累積中')],
@@ -345,7 +316,7 @@
         row.result ? [row.result.wins,row.result.draws,row.result.losses].join('／') : '') || '累積中')],
     ]).slice(marketForm?.teams ? 2 : 0),null,'每節單獨比較。');
     return `<div class="hockey-market-data">${newMarkets ? '' : `<p class="hockey-note">本季開球前例行賽，每隊各項滿 ${sampleLimit} 場顯示。</p>`}
-      ${stamp(updatedAt)}${spread}${regulation}${newMarkets}${periods}</div>`;
+      ${stamp(updatedAt)}${newMarkets}${periods}</div>`;
   }
 
   function rankingCells(game,leagueStandings,updatedAt) {
@@ -362,10 +333,7 @@
   }
 
   function panels(game,names,leagueStandings) {
-    const {goalie,standings,rest,injury,stats,updatedAt,form,formScope,marketForm,international} = data(game);
-    const extended = form?.some(team => team?.final?.goalTotals) ?
-      totalComparison(names,form,international?.includingExtra?.markets?.total?.line,'final',
-        '含延長及射門決勝大小<small>參考（運彩沒有對應盤口）</small>','參考門檻') : '';
+    const {goalie,standings,rest,injury,stats,updatedAt,form,formScope,marketForm} = data(game);
     const onIce = dataTable('本場數據',names,[['含加時射正',stats?.shots ?? []],['含加時受罰分鐘',stats?.penaltyMinutes ?? []],
       ['含加時多打少得球／機會',stats?.powerPlay ?? []],
       ['含加時爭球成功率',stats?.faceoffs?.map(value => value+'%') ?? []]]);
@@ -388,7 +356,7 @@
       ].map(([label,buckets]) => [label,names.map((_,i) => marginRate(form?.[i],buckets) || '累積中')]));
       formPanel = gameComparison(game,names) + (game.status === 'scheduled' ? pregameGoalkeepers(game,names) : '') +
         `<details class="hockey-section hockey-comparison-details"><summary>詳細資料</summary>
-          <div class="hockey-comparison hockey-detail-tables">${venues}${margins}${extended}</div>
+          <div class="hockey-comparison hockey-detail-tables">${venues}${margins}</div>
           ${recent ? `<div class="hockey-details-recent">${recent}</div>` : ''}</details>`;
     } else {
       const recordTable = dataTable('截至更新的戰績與賽程',names,[
@@ -400,8 +368,7 @@
         ['距上一場開賽',rest?.map(row => row ? row.hours+' 小時' : '') ?? []]
       ],updatedAt);
       formPanel = (game.status === 'scheduled' ? goalkeeper : '') + recordTable + recentGames(game,names) +
-        seasonStats(names,form,Boolean(marketForm?.teams)) +
-        (extended ? `<details class="hockey-section"><summary>詳細資料</summary>${extended}</details>` : '');
+        seasonStats(names,form,Boolean(marketForm?.teams));
     }
     return {
       score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,

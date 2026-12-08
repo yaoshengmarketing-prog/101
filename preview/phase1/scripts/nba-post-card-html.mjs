@@ -14,18 +14,17 @@ const escape = value => String(value).replace(/[&<>]/g, char => ({ '&': '&amp;',
 const font = new URL('./nba-post-fonts/BarlowCondensed-Bold.ttf', import.meta.url).href;
 const markets = ['運彩', '國際'];
 
-function marketSummary(rows, label, index) {
-  const counts = { away: 0, home: 0, over: 0, under: 0, noTotal: 0 };
+function marketSummary(rows) {
+  const counts = { away: 0, home: 0, over: 0, under: 0 };
   for (const row of rows) {
     if (!row.score) continue;
-    const { spread, total } = row.markets[index] ?? {};
+    const { spread, total } = row.markets[1] ?? {};
     if (spread?.result === '過盤') counts[spread.team === row.away ? 'away' : 'home']++;
     if (total?.result === '開大') counts.over++;
     if (total?.result === '開小') counts.under++;
-    if (!total) counts.noTotal++;
   }
-  return `<section class="summary"><h2>${label}盤</h2>
-    <p>客隊過盤 ${counts.away} · 主隊過盤 ${counts.home} · 開大 ${counts.over} · 開小 ${counts.under}${index === 0 ? ` · 無大小 ${counts.noTotal}` : ''}</p>
+  return `<section class="summary"><h2>國際盤</h2>
+    <p>客隊過盤 ${counts.away} · 主隊過盤 ${counts.home} · 開大 ${counts.over} · 開小 ${counts.under}</p>
   </section>`;
 }
 
@@ -156,7 +155,7 @@ export function cardHtml(card, index, generatedAt) {
   .updated { font-size: 24px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
   h1 { font-size: 60px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
   .sub { font-size: 24px; color: var(--muted); font-weight: 600; margin: 4px 0 12px; }
-  .summaries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .summaries { margin-bottom: 10px; }
   .summary { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; background: white; }
   .summary h2 { color: var(--muted); font-size: 17px; }
   .summary p { font-size: 19px; white-space: nowrap; }
@@ -217,7 +216,7 @@ export function cardHtml(card, index, generatedAt) {
   </header>
   <h1>${title}${pageLabel}</h1>
   <p class="sub">${complete ? '' : 'NBA · '}${shortDate(card.date)} ${week.format(new Date(card.date + 'T00:00:00+08:00'))} · ${summary}</p>
-  <div class="summaries">${markets.map((label, i) => marketSummary(allRows, label, i)).join('')}</div>
+  <div class="summaries">${marketSummary(allRows)}</div>
   <div class="columns">
     <span>開賽</span><div class="match"><span>客隊</span><span>比分</span><span>主隊</span></div>
     <div class="market-row"><span>盤別</span><span>讓分結果（含盤口）</span><span class="total">大小結果（含盤口）</span></div>

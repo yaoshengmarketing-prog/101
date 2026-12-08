@@ -104,7 +104,7 @@ test('390px、599px、1023px 方格有兩盤與對齊的讓分、大小欄，保
     assert.match(rowIn(html,live.id),/<p class="gt-inj">缺陣 客 2・主 1<\/p>/);
     assert.match(rowIn(html,nextFootball.id),/<p class="gt-inj">缺陣 客 1・主 0<\/p>/);
     assert.match(rowIn(html,football.id),/<th scope="row">富勒姆<\/th>/);
-    assert.match(rowIn(html,football.id),/<td class="market-total">.*<b>2\.5<\/b>.*class="market-result">開小<\/span><\/td>/);
+    assert.match(rowIn(html,football.id),/<td class="market-total"><span class="market-value"><b>2\.5<\/b><\/span><\/td>/);
     assert.doesNotMatch(html,/gt-desktop/);
   }
   const pinned = renderMarkup(390,`state.view = 'board'; picks.set('102',{day:data.date}); renderView();`);
@@ -177,7 +177,7 @@ test('看板在桌面與手機都顯示盤口表，有其他進行中場次才�
     const pinned = board('picks.set("201",{day:data.date});');
     assert.match(rowIn(pinned,football.id),marketHeaders);
     assert.match(rowIn(pinned,football.id),/league-badge.*<svg/);
-    assert.match(rowIn(pinned,football.id),/class="market-result">開小/);
+    assert.doesNotMatch(rowIn(pinned,football.id),/class="market-result">開小/);
     assert.match(pinned,/class="bd-monitor"[\s\S]*data-game="101"/);
     const noOthers = board('picks.set("101",{day:data.date});');
     assert.doesNotMatch(noOthers,/class="bd-monitor"/);

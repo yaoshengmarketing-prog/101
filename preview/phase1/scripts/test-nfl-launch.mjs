@@ -127,12 +127,13 @@ test('NFL 提示強弱、節次、時鐘、持球與得分修正', () => {
   assert.equal(live.effective(realScore(),live.overlay(complete,snapshot)).scoreCheck,'pending');
 });
 
-test('7-1 至 7-4 依各盤結算，正負、走盤、和局、延長及三選不讓分', () => {
+test('只用國際盤結算，正負、走盤、和局、延長及三選不讓分', () => {
   const gb = game('20261206',4);
-  const wager = score => ({ ...gb,status:'final',score,scoreCheck:'verified',odds:{taiwan:{spread:5.5}} });
-  assert.match(format.marketLines(wager([27,20]))[0],/綠灣包裝工 -5\.5 過盤/);
-  assert.match(format.marketLines(wager([24,21]))[0],/紐奧良聖徒 \+5\.5 過盤/);
-  assert.match(format.marketLines(realScore())[0],/堪薩斯酋長 -2\.5 過盤｜大小 42\.5｜開小/);
+  const wager = score => ({ ...gb,status:'final',score,scoreCheck:'verified',odds:{taiwan:{spread:1},international:{spread:5.5}} });
+  assert.match(format.marketLines(wager([27,20]))[1],/綠灣包裝工 -5\.5 過盤/);
+  assert.match(format.marketLines(wager([24,21]))[1],/紐奧良聖徒 \+5\.5 過盤/);
+  assert.match(format.marketLines(realScore())[0],/洛杉磯公羊 \+2\.5｜大小 42\.5/);
+  assert.doesNotMatch(format.marketLines(realScore())[0],/過盤|開小/);
   const ot = { ...overtime,scoreCheck:'verified',
     odds:{international:{spread:-3,total:49,markets:{awayTotal:{total:22.5},homeTotal:{total:24.5}}}} };
   const result = format.marketDetails(ot)[1];
@@ -140,26 +141,26 @@ test('7-1 至 7-4 依各盤結算，正負、走盤、和局、延長及三選�
   assert.equal(result.total.line,'49.0');
   assert.equal(result.total.result,'走');
   assert.deepEqual(format.nflExtraMarkets(ot).slice(2).map(group => group.rows[0].rows[1][0].outcome),['開大','開大']);
-  const even = { ...tie,scoreCheck:'verified',odds:{taiwan:{moneyline:{away:1.2,home:2.1}}} };
-  assert.equal(format.marketDetails(even)[0].moneylineResult,'和局');
+  const even = { ...tie,scoreCheck:'verified',odds:{international:{moneyline:{away:1.2,home:2.1}}} };
+  assert.equal(format.marketDetails(even)[1].moneylineResult,'和局');
 
   const extra = realScore();
   extra.odds.taiwan.markets = [{code:'235',options:[{side:'away',price:2},{side:'home',price:2},{side:'draw',price:4}]},
     {code:'68',line:16,options:[{side:'over',price:2},{side:'under',price:2}]}];
   extra.odds.international = { spread:8, total:25, markets:{half:{spread:3,total:17}} };
   const [half,first] = format.nflExtraMarkets(extra);
-  assert.equal(half.rows[1].rows[0][0].outcome,'走');
+  assert.equal(half.rows[1].rows[0][0].outcome,undefined);
   assert.equal(half.rows[1].rows[1][0].outcome,'開小');
-  assert.equal(first.rows[2].rows[0][0].outcome,'和局');
+  assert.equal(first.rows[2].rows[0][0].outcome,undefined);
   assert.equal(first.rows[2].rows[0][0].prices.draw,4);
   assert.equal(first.rows[2].rows[1].length,0);
-  assert.match(format.marketLines({ ...extra,status:'live' })[0],/目前過盤.*目前 27 分/);
+  assert.match(format.marketLines({ ...extra,status:'live' })[1],/目前過盤.*目前 27 分/);
   // 進行到第3節時，上半場與第1節已結算（進行中比分尚未核對也照樣結算），不寫「目前」；讓分結果以客隊／主隊標示誰過盤。
   const third = { ...extra,status:'live',scoreCheck:undefined,nflPeriod:3,nflPeriods:{quarters:[[0,0],[9,7],[0,3]],overtime:null},score:[9,10] };
   const [halfLive,firstLive,awayLive] = format.nflExtraMarkets(third);
   assert.equal(halfLive.rows[0].rows[1][0].outcome,'主隊過盤');
   assert.equal(halfLive.rows[1].rows[1][0].outcome,'開小');
-  assert.equal(firstLive.rows[2].rows[0][0].outcome,'和局');
+  assert.equal(firstLive.rows[2].rows[0][0].outcome,undefined);
   assert.doesNotMatch(JSON.stringify([halfLive,firstLive]),/目前/);
   assert.equal(format.nflExtraMarkets({ ...third,nflPeriod:2 })[0].rows[1].rows[1][0].outcome,'目前 16 分');
   for (const scoreCheck of ['pending','conflict',undefined]) {
@@ -360,7 +361,7 @@ test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝�
   assert.equal(late.scoreCheck,'verified');
   assert.equal(late.international.spread,null);
   assert.equal(late.taiwan.spread.source,'taiwan');
-  assert.deepEqual(rate.teams.DET.taiwan.spread.all,{wins:1,losses:0,pushes:0,percent:null});
+  assert.equal(rate.teams.DET.taiwan,undefined);
   const pinPath = join(dataDir,'odds-history',nflInternationalHistory(2026));
   await saveJson(pinPath,{games:[{id:complete.id,international:{source:'pinnacle',close:{spread:3,total:43}}}]});
   await buildNfl({dataDir,target,now:new Date('2026-12-07T14:00Z'),names,fetcher});
@@ -373,7 +374,7 @@ test('本季過盤率逐筆記來源，只有 12/07 前可補 DraftKings，勝�
   const excluded = await buildNfl({dataDir,target,now:new Date('2026-12-07T14:00Z'),names,fetcher,exclusions,ledgers});
   assert.equal(excluded.games,0);
   assert.deepEqual(excluded.teams.KC.international.spread.all,{wins:0,losses:0,pushes:0,percent:null});
-  assert.equal(excluded.teams.DET.taiwan.spread.all.wins,0);
+  assert.equal(excluded.teams.DET.international.spread.all.wins,0);
   assert.deepEqual(await readJson(join(target,'nfl.json')),excluded);
   assert.deepEqual((await readJson(join(target,'nfl-games.json'))).games.map(row => row.id),[early.id,late.id]);
 });
@@ -383,6 +384,9 @@ async function nflVerificationUpdates(t, ratesDate = '2026-12-10') {
   const target = join(dataDir,'cover-rates');
   await mkdir(target);
   const event = structuredClone(boards.get('20261206').events[0]);
+  await saveJson(join(dataDir,'odds-history',nflInternationalHistory(2026)),{games:[
+    {id:event.id,international:{source:'pinnacle',close:{spread:2.5,total:42.5}}},
+  ]});
   const competition = event.competitions[0];
   const second = structuredClone(inputs.s365_kc.games[0]);
   second.startTime = event.date;
@@ -428,7 +432,7 @@ async function nflVerificationUpdates(t, ratesDate = '2026-12-10') {
     await buildNfl({dataDir,target,names,fetcher,now:new Date(ratesDate + 'T16:' + minute + 'Z')});
     const cache = await readJson(join(target,'nfl-games.json'));
     const rates = await readJson(join(target,'nfl.json'));
-    const {wins,losses} = rates.teams.DET.taiwan.spread.all;
+    const {wins,losses} = rates.teams.DET.international.spread.all;
     const result = { today:snapshotStatus(snapshot), daily:snapshotStatus(daily), cache:cache.games[0].scoreCheck,
       games:rates.games, wins, losses, requests:requests.splice(0) };
     t.diagnostic(JSON.stringify(result));
@@ -509,7 +513,7 @@ const scheduled = {
   odds:{taiwan:{code:'802',spread:6.5,total:45.5,open:{spread:6.5,total:46.5}}},
 };
 
-test('達陣數大小顯示隊名、樣本和分布，達五場才列兩種場均與本場門檻對照', () => {
+test('達陣數大小顯示隊名、樣本和分布，達五場才列場均達陣與被達陣', () => {
   const touchdowns = [[1,2],[2,2],[3,2],[4,2],[7,0]];
   const market = {name:'[達陣數]大小 5',line:5};
   const game = {...scheduled,pregame:{sides:[{markets:[],touchdowns},{markets:[],touchdowns:touchdowns.slice(0,4)}]},
@@ -521,19 +525,15 @@ test('達陣數大小顯示隊名、樣本和分布，達五場才列兩種場�
   assert.deepEqual(columns(detail),['歷史紀錄',game.away.name,game.home.name]);
   assert.ok(detail.includes(row('樣本（場）',5,4)));
   assert.ok(detail.includes(row('兩隊合計場均達陣','5.0','累積中')));
-  assert.ok(detail.includes(row('本隊場均達陣','3.4','累積中')));
+  assert.ok(detail.includes(row('場均達陣／被達陣','3.4／1.6','累積中')));
   for (const label of ['3 次以下','4 次','5 次','6 次','7 次以上']) {
     assert.ok(detail.includes(row('總達陣數 ' + label + '（場）',1,'累積中')));
   }
-  assert.ok(detail.includes(row('本場門檻','5 次','5 次')));
-  assert.equal(detail.match(/本場門檻/g).length,1);
-  assert.ok(detail.includes(row('高於門檻（場）',2,'累積中')));
-  assert.ok(detail.includes(row('等於門檻（場）',1,'累積中')));
-  assert.ok(detail.includes(row('低於門檻（場）',2,'累積中')));
-  assert.match(detail,/歷史場次包含延長賽。運彩規則未明載延長賽是否計入。/);
+  assert.doesNotMatch(detail,/本場門檻|高於門檻|等於門檻|低於門檻/);
+  assert.match(detail,/歷史場次包含延長賽。/);
   assert.doesNotMatch(detail,/ESPN|365scores|NFLverse|Pinnacle|贏錢|獲利|優勢|穩賺|必勝/i);
   const unlisted = panel({...game,odds:{taiwan:{markets:[]},international:{markets:[market]}}});
-  assert.match(unlisted,/本場線位尚未取得，以下列出歷史分布/);
+  assert.equal(unlisted,detail);
   assert.doesNotMatch(unlisted,/本場門檻|高於門檻|等於門檻|低於門檻/);
   assert.equal(panel(scheduled),undefined);
 
@@ -563,7 +563,9 @@ test('美式足球過盤率排除帳本缺盤、缺分與比分衝突，滿 10 �
   const ten = nflRatesFromGames([...games,...rejected],names.nfl,2026,exclusions.get('nfl'),fixtures);
   assert.equal(nine.games,9);
   assert.equal(ten.games,10);
-  for (const kind of ['taiwan','international']) {
+  assert.equal(ten.teams.SF.taiwan,undefined);
+  {
+    const kind = 'international';
     assert.deepEqual(nine.teams.SF[kind].spread.all,{wins:9,losses:0,pushes:0,percent:null});
     assert.deepEqual(nine.teams.SF[kind].total.all,{wins:0,losses:9,pushes:0,percent:null});
     assert.deepEqual(ten.teams.SF[kind].spread.away,{wins:10,losses:0,pushes:0,percent:100});
@@ -571,10 +573,10 @@ test('美式足球過盤率排除帳本缺盤、缺分與比分衝突，滿 10 �
     assert.deepEqual(ten.teams.NYG[kind].spread.all,{wins:0,losses:10,pushes:0,percent:0});
     assert.deepEqual(ten.teams.SF[kind].total.all,{wins:0,losses:10,pushes:0,percent:0});
   }
-  const partial = {...games.at(-1),taiwan:{spread:{away:null,home:null},total:market.total}};
-  const split = nflRatesFromGames([...games.slice(3,-1),partial],names.nfl,2026).teams.SF.taiwan;
-  assert.deepEqual(split.spread.all,nine.teams.SF.taiwan.spread.all);
-  assert.deepEqual(split.total.all,ten.teams.SF.taiwan.total.all);
+  const partial = {...games.at(-1),international:{spread:{away:null,home:null},total:market.total}};
+  const split = nflRatesFromGames([...games.slice(3,-1),partial],names.nfl,2026).teams.SF.international;
+  assert.deepEqual(split.spread.all,nine.teams.SF.international.spread.all);
+  assert.deepEqual(split.total.all,ten.teams.SF.international.total.all);
 
   const rateHtml = nfl => markup(scheduled,390,layoutTime,undefined,'',{nfl}).detail.split('<h3>本季過盤率</h3>')[1];
   assert.match(rateHtml(nine),/<dt>全部<\/dt><dd>累積中<\/dd>/);
@@ -669,7 +671,7 @@ test('終場的比分核對、資料時間及賽後數據仍顯示，節次僅�
   assert.match(list,/12\/04 20:00 更新/);
   assert.match(detail,/12\/04 20:00 更新/);
   assert.doesNotMatch(list,/09:05 更新|資料可能過期/);
-  assert.match(fullOdds(desktop.detail),/堪薩斯酋長<\/span> <b>-2\.5<\/b><\/span><small class="nfl-market-result">過盤<\/small>/);
+  assert.match(fullOdds(desktop.detail),/洛杉磯公羊<\/span> <b>\+2\.5<\/b><\/span><\/td>/);
   for (const fixture of [overtime,tie,{...overtime,status:'live',nflPeriod:5,nflPeriods:{quarters:fourQuarters,overtime:null}}]) {
     const {list,detail} = markup(fixture,1280,layoutTime);
     assert.match(list,/>延長<\/th>/);
@@ -706,7 +708,7 @@ test('手機盤口與隊名使用短隊名，桌面及抽屜保留全名，缺�
   const fixtureGame = longNamesGame();
   const mobile = markup(fixtureGame,390,layoutTime);
   assert.deepEqual([...mobile.list.matchAll(/class="nfl-tile-name">([^<]+)/g)].map(match => match[1]),['孟加拉虎','美洲豹']);
-  assert.deepEqual([...mobile.list.matchAll(/class="nfl-market-team">([^<]+)/g)].map(match => match[1]),['孟加拉虎','美洲豹']);
+  assert.deepEqual([...mobile.list.matchAll(/class="nfl-market-team">([^<]+)/g)].map(match => match[1]),['美洲豹','美洲豹']);
 
   delete fixtureGame.odds.international;
   const {list,detail} = markup(fixtureGame,1440,layoutTime);
@@ -731,7 +733,7 @@ test('本站首次記錄緊接抽屜主表，只有與最新的讓分或大小�
 });
 
 test('進行中過盤結果是讓分下方的獨立小標籤，未完賽圖卡使用賽況快照', () => {
-  const inPlay = {...scheduled,status:'live',score:[17,14],nflPeriod:3,liveDetail:'第3節 剩 08:12'};
+  const inPlay = {...scheduled,odds:{...scheduled.odds,international:{spread:6.5}},status:'live',score:[17,14],nflPeriod:3,liveDetail:'第3節 剩 08:12'};
   const mobile = markup(inPlay,390,layoutTime);
   assert.match(mobile.list,/<span class="nfl-live-clock">第 3 節 08:12<\/span>/);
   assert.match(fullOdds(mobile.list),/巨人<\/span> <b>\+6\.5<\/b><\/span><small class="nfl-market-result">目前過盤<\/small><\/td>/);
@@ -830,7 +832,7 @@ test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操�
       await fits(mini.locator('td'),'迷你盤口表');
       if (width < 1024) {
         assert.deepEqual(await card.locator('.nfl-tile-name').allTextContents(),['孟加拉虎','美洲豹']);
-        assert.deepEqual(await card.locator('.nfl-market-team').allTextContents(),['孟加拉虎','美洲豹']);
+        assert.deepEqual(await card.locator('.nfl-market-team').allTextContents(),['美洲豹','美洲豹']);
         const cover = mini.getByText('目前過盤',{exact:true}).first();
         assert.ok(await cover.evaluate(node => {
           const style = getComputedStyle(node);

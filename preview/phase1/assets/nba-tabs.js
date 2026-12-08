@@ -110,6 +110,7 @@
       afterTip:count(tipped,({game,side}) => played(game.firstScore?.[0],side)),
       firstGoal:stats(game => game.firstGoal?.[0]),
       teamShot:count(rows,({game,side}) => game.teamShots[side]),
+      opponentShot:count(rows,({game,side}) => game.teamShots[1-side]),
       gameShot:count(rows,({game}) => game.firstShot),
       firstPlayers:leaders('firstScore'), goalPlayers:leaders('firstGoal'),
       races:[0,1,2].map(i => stats(game => game.race[i])), last:stats(game => game.lastScore),
@@ -459,21 +460,20 @@
 
   const referenceTotal = 225;
   function resultTotals(rows,totals) {
-    const groups = {taiwan:[0,0,0,0,0],international:[0,0,0,0,0],reference:[0,0,0,0,0]};
+    const groups = {international:[0,0,0,0,0],reference:[0,0,0,0,0]};
     for (const {game,id} of rows) {
       const [away,home] = game.totals.map(t => t[0]);
       if (away === home) continue;
       const lines = totals?.[id + '/' + new Date(game.start).toISOString()];
-      const key = Number.isFinite(lines?.taiwan) ? 'taiwan' :
-        Number.isFinite(lines?.international) ? 'international' : 'reference';
-      const line = lines?.[key] ?? referenceTotal;
+      const key = Number.isFinite(lines?.international) ? 'international' : 'reference';
+      const line = lines?.international ?? referenceTotal;
       const total = away+home;
       groups[key][total === line ? 4 : (home > away ? 0 : 2) + (total > line ? 0 : 1)]++;
     }
     return groups;
   }
   function resultTotalsHtml(teams,names,totals,archive) {
-    const groupLabels = {taiwan:'運彩盤最後觀測',international:'國際盤最後觀測',reference:`參考門檻 ${referenceTotal} 分`};
+    const groupLabels = {international:'國際盤最後觀測',reference:`參考門檻 ${referenceTotal} 分`};
     const columns = Object.keys(groupLabels).filter(key => key === 'reference' ||
       teams.some(rows => sum(resultTotals(rows,totals)[key])));
     const blocks = teamsByScope(teams,names,shortScopes,(rows,minimum) => {
@@ -486,7 +486,7 @@
             `<p>等於門檻 ${equal} 場</p>` : ''}</div>`;
       }).join('');
     });
-    return marketSection('勝負與總分',`<p>每場以當時的主客隊和含延長總分計算。優先用該場可用的運彩盤最後觀測線，其次用國際盤，缺線用固定參考門檻。三組各自計數。${dateUpdate(archive)}</p>${blocks}`,'totals');
+    return marketSection('勝負與總分',`<p>每場以當時的主客隊和含延長總分計算。各場用當時的國際盤。缺盤口的比賽另列固定分數對照。${dateUpdate(archive)}</p>${blocks}`,'totals');
   }
 
   const scoreMinimum = 8;
@@ -513,23 +513,17 @@
         <details class="nba-data-details"><summary>近 10 場勝分差</summary>${full('recent')}</details>`,'full-margin')}</div>`;
   }
 
-  function scoreMarkets(history,names,archive,line,marginHtml) {
+  function scoreMarkets(history,names,archive,marginHtml) {
     const quarterTotals = game => game.quarterTotals ?? game.periods[0].slice(0,4).map((score,i) => score + game.periods[1][i]);
     const totals = read => history.map(rows => rows.map(read));
     const counts = (label,values,test) => scoreRow(label,values,rows => rows.filter(test).length);
     const sampleRow = values => ['樣本（場）',...values.map(rows => rows.length)];
-    const totalSection = (title,description,key,values,threshold) => {
+    const totalSection = (title,description,key,values) => {
       const rows = [sampleRow(values),scoreRow('平均（分）',values,average),
-        scoreRow('中間水準（分）',values,rows => percentile(rows,.5))];
-      if (Number.isFinite(threshold)) {
-        rows.push(counts('高於門檻（場）',values,n => n > threshold),
-          counts('等於門檻（場）',values,n => n === threshold),counts('低於門檻（場）',values,n => n < threshold));
-      } else {
-        rows.push(scoreRow('中間半數（分）',values,rows => [percentile(rows,.25),percentile(rows,.75)]
-          .map(n => Number(n.toFixed(1))).join('–')));
-      }
-      return marketSection(title,`<p>${description}${Number.isFinite(threshold) ? ` 本場門檻 ${threshold} 分。` : ''}</p>
-        ${table(['歷史紀錄',...names],rows)}`,'score-' + key);
+        scoreRow('中間水準（分）',values,rows => percentile(rows,.5)),
+        scoreRow('中間半數（分）',values,rows => [percentile(rows,.25),percentile(rows,.75)]
+          .map(n => Number(n.toFixed(1))).join('–'))];
+      return marketSection(title,`<p>${description}</p>${table(['歷史紀錄',...names],rows)}`,'score-' + key);
     };
 
     const full = totals(({game}) => game.totals[0][0] + game.totals[1][0]);
@@ -545,7 +539,7 @@
     const highestRows = ['第1節','第2節','第3節','第4節','一樣多']
       .map((label,i) => counts(label,highest,n => n === i));
     return `<div class="nba-score-markets"><p>本季開賽前例行賽。大小、首節分差與最高分節皆為每隊滿 ${scoreMinimum} 場顯示。${dateUpdate(archive)}</p>
-      ${totalSection('全場大小','兩隊終場合計，含延長。','full',full,line)}
+      ${totalSection('全場大小','兩隊終場合計，含延長。','full',full)}
       ${totalSection('上半場大小','兩隊第 1、2 節得分合計。','half',half)}
       ${totalSection('第1節大小','兩隊第 1 節得分合計。','first',first)}
       ${marketSection('第1節讓分與勝分差',table(['本隊首節分差',...names],
@@ -568,7 +562,7 @@
       game.teams.includes(key) ? [{id,game,side:game.teams.indexOf(key)}] : []));
     const hasHistory = history.some(rows => rows.length);
     const priorHistory = history.map(rows => rows.filter(({game: row}) => Date.parse(row.start) < Date.parse(game.start)));
-    const marketScores = scoreMarkets(priorHistory,names,archive,game.odds?.taiwan?.total,marketMargins);
+    const marketScores = scoreMarkets(priorHistory,names,archive,marketMargins);
     const recent = hasHistory ? paceHtml(history,names,archive) +
       marketSection('第一節得分占比',
         `<p>每場第一節兩隊合計分數除以含延長的終場總分，再取平均。淨勝分以本隊減對手計算。${dateUpdate(archive)}</p>

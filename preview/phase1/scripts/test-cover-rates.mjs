@@ -112,12 +112,8 @@ test('NBA 盃樣本即使標記為完賽，待定或未對照隊伍均不計入�
   const archive = [knownGame,pendingGame,unknownGame].map(row => ({
     ...row,start:row.start ?? '2026-12-08T05:00Z',international:{close:{spread:-2,total:225}},
   }));
-  const taiwan = archive.map(row => ({
-    id:row.id,start:row.start,awayId:row.away,homeId:row.home,
-    awayGoals:row.score[0],homeGoals:row.score[1],spread:-2,total:225,
-  }));
-  const rates = nbaRates(game,taiwan,archive);
-  assert.deepEqual(rates,nbaRates(game,taiwan.slice(0,1),archive.slice(0,1)));
+  const rates = nbaRates(game,archive);
+  assert.deepEqual(rates,nbaRates(game,archive.slice(0,1)));
   assert.equal(rates.international[0].spread.samples,1);
 });
 

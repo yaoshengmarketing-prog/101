@@ -40,13 +40,10 @@ export function nbaScores(row) {
     [key,periods.map(side => sum(side.slice(start,end)))]))};
 }
 
-export function leagueTotals(rows,period,lines) {
+export function leagueTotals(rows,period) {
   const scores = rows.flatMap(row => row.scores[period] ? [sum(row.scores[period])] : []);
-  const over = Object.fromEntries(Object.entries(lines).flatMap(([book,market]) =>
-    Number.isFinite(market?.line) && market.status !== 'suspended' ? [[book,{line:market.line,
-      ...distribution(scores,3,total => comparison(total-market.line))}]] : []));
   return {n:scores.length,total:mean(scores),team:mean(scores.map(total => total/2)),
-    parity:distribution(scores,2,total => total%2),over};
+    parity:distribution(scores,2,total => total%2)};
 }
 
 export function periodStats(rows,side,period,nba) {
@@ -58,10 +55,11 @@ export function periodStats(rows,side,period,nba) {
   });
   const totals = samples.map(row => row.total);
   const points = samples.map(row => row.pair[0]);
+  const allowed = samples.map(row => row.pair[1]);
   const thresholds = (values,lines) => lines.map(line =>
     [line,distribution(values,3,value => comparison(value-line))]);
   return {
-    n:samples.length, for:mean(points), against:mean(samples.map(({pair}) => pair[1])),
+    n:samples.length, for:mean(points), against:mean(allowed),
     delta:mean(samples.map(row => row.delta)), total:mean(totals), median:median(totals),
     result:distribution(samples,3,({delta}) => comparison(delta)),
     margin:distribution(samples,nba ? 7 : 5,({delta}) => band(delta,nba ? [-11,-6,-1,0,5,10] : [-2,-1,0,1])),
@@ -70,15 +68,19 @@ export function periodStats(rows,side,period,nba) {
         period.startsWith('half') ? [99,109,119,129] : [49,54,59,64]) : Math.min(value,period === 'full' ? 5 : 3)),
     parity:distribution(totals,2,value => value%2),
     teamParity:distribution(points,2,value => value%2),
+    againstParity:distribution(allowed,2,value => value%2),
     ...(nba ? {
-      teamScores:distribution(points,5,value => band(value,period === 'reg' || period === 'final' ? [99,109,119,129] :
-        period.startsWith('half') ? [44,49,54,59] : [19,24,29,34])),
+      ...Object.fromEntries([['teamScores',points],['againstScores',allowed]].map(([key,values]) => [
+        key,distribution(values,5,value => band(value,period === 'reg' || period === 'final' ? [99,109,119,129] :
+          period.startsWith('half') ? [44,49,54,59] : [19,24,29,34])),
+      ])),
       winning:distribution(samples,13,({delta}) => delta === 0 ? 6 :
         delta > 0 ? Math.min(5,Math.floor((delta-1)/5)) : 7+Math.min(5,Math.floor((-delta-1)/5))),
       close:distribution(samples,3,({delta}) => band(Math.abs(delta),[5,10])),
     } : {
       thresholds:thresholds(totals,footballLines[period]),
       teamThresholds:thresholds(points,teamLines),
+      againstThresholds:thresholds(allowed,teamLines),
       both:distribution(samples,2,({pair}) => Number(pair.every(x => x > 0))),
       clean:distribution(samples,2,({pair}) => Number(pair[1] === 0)),
       noScore:distribution(samples,2,({pair}) => Number(pair[0] === 0)),
@@ -106,6 +108,8 @@ export function footballStats(rows,key) {
     }),
     moreGoals:distribution(rows,3,row => row.scores.half1 ? comparison(sum(row.scores.half1)-sum(row.scores.half2)) : null),
     firstGoal:distribution(rows,3,row => row.firstGoal === key ?
+      comparison(row.score[side(row)]-row.score[1-side(row)]) : null),
+    firstAllowed:distribution(rows,3,row => row.firstGoal === row.teams[1-side(row)] ?
       comparison(row.score[side(row)]-row.score[1-side(row)]) : null),
   };
 }

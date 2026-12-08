@@ -135,7 +135,7 @@ test('逐場補齊後重收終場鏡像，沿用相符的進球順序與缺漏�
   assert.equal(corrected.games[0].goals60,undefined);
 });
 
-test('所有新盤口依正規節次計算，排除季後賽與開球後資料並凍結既有盤口快照', () => {
+test('所有新盤口依正規節次計算，排除季後賽與開球後資料並凍結既有比分統計', () => {
   const make = (periods,goals60,extra = {}) => {
     const regulation = [0,1].map(i => periods.reduce((total,row) => total+row[i],0));
     return {start:'2026-12-03T01:00:00Z',stage:2,teams,periods,regulation,score:regulation,goals60,...extra};
@@ -149,22 +149,21 @@ test('所有新盤口依正規節次計算，排除季後賽與開球後資料�
   const game = {start:'2026-12-05T01:00:00Z',status:'scheduled',teams};
   const stamp = '2026-12-04T01:00:00Z';
   const history = {games:[...games,{...games[0],stage:3},{...games[2],start:stamp},{...games[0],start:game.start}]};
-  const taiwan = {markets:{awayTotal:{line:2},homeTotal:{line:3.5},firstPeriodTotal:{line:1},total:{line:5.5}}};
-  const result = hockeyMarketPregame(history,game,stamp,taiwan);
-  assert.deepEqual(result.lines,{awayTotal:2,homeTotal:3.5,firstPeriodTotal:1});
+  const result = hockeyMarketPregame(history,game,stamp);
+  assert.equal(result.lines,undefined);
   const [away,home] = result.teams;
   assert.deepEqual(away.goals,{count:3,first:{team:2,opponent:0,none:1},last:{team:1,opponent:1,none:1}});
   assert.deepEqual(home.venueGoals,{count:3,first:{team:0,opponent:2,none:1},last:{team:1,opponent:1,none:1}});
   assert.deepEqual(away.regulation.scored,[2,0,2,2]);
   assert.deepEqual(home.regulation.scored,[1,0,2,3]);
+  assert.deepEqual(home.regulation.allowed,[2,0,2,2]);
   assert.deepEqual(away.firstPeriod,{count:4,result:{wins:3,draws:1,losses:0},goalTotals:[2,0,1,1],combined:1});
   assert.deepEqual(away.highestPeriod,{count:4,results:{1:1,2:1,3:1,tied:1}});
   assert.equal(away.regulation.odd,2);
   assert.deepEqual(away.regulation.top,[['0 : 0',1],['2 : 1',1],['2 : 2',1]]);
-  assert.deepEqual(hockeyMarketPregame(history,game,stamp,{...taiwan,availability:'recorded'}).lines,{});
   const expected = {...result,locked:true};
-  assert.deepEqual(hockeyMarketPregame({games:[]},game,game.start,null,result),expected);
-  assert.deepEqual(hockeyMarketPregame({games:[]},game,stamp,null,expected),expected);
-  assert.deepEqual(hockeyMarketPregame(history,{...game,status:'live'},stamp,taiwan),{locked:true});
-  assert.equal(hockeyMarketPregame(null,game,stamp,taiwan,result),result);
+  assert.deepEqual(hockeyMarketPregame({games:[]},game,game.start,result),expected);
+  assert.deepEqual(hockeyMarketPregame({games:[]},game,stamp,expected),expected);
+  assert.deepEqual(hockeyMarketPregame(history,{...game,status:'live'},stamp),{locked:true});
+  assert.equal(hockeyMarketPregame(null,game,stamp,result),result);
 });

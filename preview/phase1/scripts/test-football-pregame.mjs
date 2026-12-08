@@ -229,7 +229,7 @@ const histories = [
     {awayId:'363',homeId:'384',awayGoals:homeGoals,homeGoals:awayGoals,half:[second,first]} :
     {homeId:'363',awayId:'384',homeGoals,awayGoals,half:[first,second]}),firstGoal,
 }));
-const historyTitles = ['兩隊是否都進球','半／全場','第1球','隊伍大小','總進球數','得分較高半場','單雙','上半場單雙'];
+const historyTitles = ['兩隊是否都進球','半／全場','第1球','進球數對照','失球數對照','總進球數','得分較高半場','單雙','上半場單雙'];
 
 test('新增盤口以本隊視角計算，分半與第1球各用驗證後的樣本', () => {
   const future = {...histories[0],id:'future',start:historyGame.start};
@@ -369,20 +369,20 @@ test('先發陣型採對應隊伍，兩種資料保留既有先發介面', () =>
   assert.deepEqual(fotmobSummary(fotmob,game,'lineup',{includeFormations:true}).formations,['3-5-2','3-5-2']);
 });
 
-test('足球盤口獨立顯示、保留四分之一線、判贏半輸半、大小用球且省略時間', () => {
+test('足球盤口獨立顯示、保留四分之一線、只用國際盤判半過、大小用球且省略時間', () => {
   const game = {status:'live',score:[1,2],away:{name:'客隊'},home:{name:'主隊'},odds:{
     taiwan:{spread:-0.75,total:2.75,updatedAt:'2026-12-02T00:00Z'},
     international:{spread:-1.25,total:3.25},
   }};
   assert.deepEqual(format.lineProgress(game,{football:true}),[
-    '運彩 主隊 -0.75 目前贏半｜大小 2.75｜目前 3 球',
-    '國際 客隊 +1.25 目前贏半｜大小 3.25｜目前 3 球',
+    '運彩 主隊 -0.75｜大小 2.75',
+    '國際 客隊 +1.25 目前半過｜大小 3.25｜目前 3 球',
   ]);
   assert.deepEqual(format.lineProgress({...game,odds:{international:game.odds.international}},{football:true})[0],'運彩 尚無資料');
   assert.deepEqual(format.lineProgress({...game,odds:null},{football:true}),[]);
 });
 
-test('運彩積分依實際盤線計算，每種盤各滿十場才有百分比，走盤不計', () => {
+test('各場國際盤依實際盤線計算，每種盤各滿十場才有百分比，走盤不計', () => {
   const { home, away } = {home:{id:'363'},away:{id:'384'}};
   const game = {home,away,start:'2026-12-02T19:30Z'};
   const rows = [];
@@ -393,7 +393,8 @@ test('運彩積分依實際盤線計算，每種盤各滿十場才有百分比�
     archiveFootballLine(rows,match,'eng.1');
   }
   assert.equal(rows.length,11);
-  const rates = archived => footballAnalysis(game,{ schedules:[null,null],archived }).sides[1].taiwan;
+  const rates = internationalArchive => footballAnalysis(game,{ schedules:[null,null],internationalArchive }).sides[1].international;
+  assert.equal(footballAnalysis(game,{schedules:[null,null],archived:rows}).sides[1].taiwan,undefined);
   assert.deepEqual(rates(rows.slice(0,10)),{spread:{accumulating:true},over:{accumulating:true}});
   assert.deepEqual(rates(rows),{spread:{percent:50,wins:5,samples:10},over:{accumulating:true}});
 });
@@ -507,8 +508,8 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
     const html = block(fixture,status,status === 'scheduled' ? null : [1,2]);
     assert.ok(html);
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>|<summary>(對賽往績)<\/summary>/g)].map(match => match[1] ?? match[2]),
-      ['盤口對照','全場大小・本場門檻 2.5 球','全場讓分','正確比分對照','上半場','下半場',...historyTitles,
-        '角球','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','亞盤過盤率（本季）','對賽往績']);
+      ['盤口對照','全場總進球','正確比分對照','上半場','下半場',...historyTitles,
+        '角球','先發和傷兵','近 5 場','主客場戰績與場均進失球','休息天數','進球習慣','對賽往績']);
     assert.match(html,/<a href="#corners-\d+">角球<\/a>/);
     const scores = html.match(/<th scope="row">常見比分（進：失）<\/th><td>(.*?)<\/td><td>(.*?)<\/td>/);
     assert.ok(scores);
@@ -523,13 +524,13 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
     assert.doesNotMatch(html,/ESPN|football-data|FPL|sportsgambler|來源|更新於|資料時間/i);
     assert.match(html,/先發尚未公布/);
     assert.match(html,/國際 尚無資料/);
-    assert.match(html,/運彩（參考）・讓球過盤率 累積中/);
-    assert.match(html,/亞盤過盤率（本季）[\s\S]*8勝3負1走 73%/);
+    assert.doesNotMatch(html,/運彩（參考）・讓球過盤率|本場門檻/);
+    assert.doesNotMatch(html,/亞盤過盤率（本季）/);
     assert.doesNotMatch(html,/大球開出率|大 2\.5 開出率/);
     assert.match(html,/11\/28・客・諾丁漢森林 2–3 負/);
     assert.match(html,/冨安健洋（出賽未定，出賽機率 25%）/);
-    if (status === 'live') assert.match(html,/目前贏半.*目前 3 球/);
-    if (status === 'final') assert.match(html,/切爾西 -0.75 贏半｜大小 2.5｜開大/);
+    assert.match(html,/切爾西 -0\.75｜大小 2\.5/);
+    assert.doesNotMatch(html,/目前半過|目前 3 球|｜開大/);
   }
   assert.doesNotMatch(block({...fixture,odds:null},'scheduled',null),/盤口對照/);
   const lineup = {value:[['客隊球員'],['主隊球員']],formations:['3-5-2','4-2-3-1']};
@@ -540,7 +541,7 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
     recent:{played:5,xg:1.19,xga:1.7} };
   const withXg = xg => block({...fixture,pregame:{...fixture.pregame,football:{...analysis,xg}}},'scheduled',null);
   const html = withXg([null,values]);
-  assert.match(html,/亞盤過盤率（本季）[\s\S]*預期進球（xG）[\s\S]*對賽往績/);
+  assert.match(html,/預期進球（xG）[\s\S]*對賽往績/);
   assert.match(html,/本季 12 場・場均預期進球 1\.32｜場均預期失球 1\.59/);
   assert.match(html,/主場 6 場・場均預期進球 1\.51/);
   assert.match(html,/近 5 場・場均預期進球 1\.19｜場均預期失球 1\.70/);
@@ -549,9 +550,9 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   assert.match(seasonOnly,/本季/);
   assert.doesNotMatch(seasonOnly,/客場|近 5 場|\b0\.00\b|來源|更新於/);
   assert.doesNotMatch(withXg(null),/預期進球/);
-  const sections = (schedules,markets) => {
+  const sections = schedules => {
     const {sides} = footballAnalysis(historyGame,{schedules});
-    const html = context.renderMarkets({...historyGame,odds:{taiwan:{markets}}},sides,['水晶宮','切爾西'])
+    const html = context.renderMarkets(sides,['水晶宮','切爾西'])
       .split('<div class="football-market-history">')[1];
     return new Map([...html.matchAll(/<section><h3>([^<]+)<\/h3>([\s\S]*?)<\/section>/g)].map(([,title,body]) => [title,body]));
   };
@@ -566,14 +567,10 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   }
   assert.match(enough.get('兩隊是否都進球'),/70%<br>7／10 場/);
   assert.match(enough.get('第1球'),/44%<br>4／9 場/);
-  assert.match(enough.get('隊伍大小'),/參考門檻 1\.5 球<\/th><td>3／0／7<\/td><td>3／0／7<\/td>/);
-  assert.doesNotMatch(enough.get('隊伍大小'),/本場門檻/);
-  const offered = sections([histories,histories],[{play:'主隊大小',threshold:1},{name:'客隊大小 1.5'},
-    {play:'[總分]大小 3.5'}, {play:'上半場主隊大小 0.5'}]).get('隊伍大小');
-  assert.match(offered,/本場門檻 1\.5 球<br>3／0／7<\/td><td>本場門檻 1 球<br>3／5／2/);
-  assert.doesNotMatch(offered,/參考門檻 \d|本場門檻 0\.5|本場門檻 3\.5/);
-  const pending = context.renderMarkets(historyGame,[],['水晶宮','切爾西'],true);
+  assert.match(enough.get('進球數對照'),/1\.5 球<\/th><td>3／0／7<\/td><td>3／0／7<\/td>/);
+  assert.doesNotMatch(enough.get('失球數對照'),/本場門檻/);
+  const pending = context.renderMarkets([],['水晶宮','切爾西'],true);
   for (const title of historyTitles) assert.ok(pending.includes(`<h3>${title}</h3>`),title);
   assert.match(pending,/<td>累積中<\/td><td>累積中<\/td>/);
-  assert.equal(context.renderMarkets(historyGame,[],['水晶宮','切爾西']),'');
+  assert.equal(context.renderMarkets([],['水晶宮','切爾西']),'');
 });

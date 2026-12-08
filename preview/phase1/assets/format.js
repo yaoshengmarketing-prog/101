@@ -59,6 +59,7 @@
     const homeName = (Array.isArray(names) && names[1]) || game?.home?.name || '主隊';
     return ['taiwan','international'].map(key => {
       const market = game?.odds?.[key];
+      const settle = key === 'international' && started;
       const total = number(market?.total), spread = number(market?.spread);
       const open = opening ? market?.open ?? (!nfl && key === 'international' ? game?.internationalOpen : null) : null;
       const openingLine = (field, format = line) =>
@@ -77,20 +78,15 @@
         // 國際格式：寫出隊名與該隊盤口，例如「快艇 +4.5 目前過盤」「黃蜂 +12.5 過盤」。不寫 50%。
         row.spread = { team:homeName, line:!nfl && spread === 0 && !started ? '平手盤' : signed(spread),
           opening:openingLine('spread', signed), result:'', push:false };
-        if (started) {
+        if (settle) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
-          const threeWay = football && key === 'taiwan' && number(market?.spreadPrice?.draw) !== null;
           const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
           const prefix = game.status === 'live' ? '目前' : '';
           row.spread.push = result === 'push';
-          row.spread.result = prefix + (result === 'push' ? '走盤' : ['halfWin','halfLoss'].includes(result) ? '贏半' : '過盤');
+          row.spread.result = prefix + (result === 'push' ? '走盤' : ['halfWin','halfLoss'].includes(result) ? '半過' : '過盤');
           if (['loss','halfLoss'].includes(result)) {
             row.spread.team = awayName;
             row.spread.line = signed(-spread);
-          }
-          if (threeWay && result === 'push') {
-            row.spread.team = '';
-            row.spread.result = prefix + '讓分和局';
           }
         }
         if (showPrices) row.spread.prices = price(market?.spreadPrice,[['away','客'],['draw','和'],['home','主']]);
@@ -98,7 +94,7 @@
       }
       if (total !== null) {
         row.total = { line:line(total), opening:openingLine('total'), result:'' };
-        if (started) {
+        if (settle) {
           const points = Number(score[0]) + Number(score[1]);
           row.total.result = game.status === 'live' ? `目前 ${points} ${football ? '球' : '分'}`
             : points > total ? '開大' : points < total ? '開小' : '走';
@@ -106,7 +102,7 @@
         if (showPrices) row.total.prices = price(market?.totalPrice,[['over','大'],['under','小']]);
         if (paused('total')) row.total.result = paused('total');
       }
-      if (nfl && started && market.moneyline && Object.values(market.moneyline).some(value => number(value) !== null)) {
+      if (nfl && settle && market.moneyline && Object.values(market.moneyline).some(value => number(value) !== null)) {
         const [away,home] = score.map(Number);
         const result = home === away ? '和局' : (home > away ? homeName : awayName) + (game.status === 'live' ? '領先' : '勝');
         row.moneylineResult = (game.status === 'live' ? '目前' : '') + result;
@@ -173,11 +169,12 @@
           return field === 'moneyline' ? { moneyline:prices } : { [field]:row.line, [field+'Price']:prices };
         });
         const other = international?.[period];
-        const rows = [markets,other?.[field] != null ? [other] : []].map(list => list.map(market => {
+        const rows = [markets,other?.[field] != null ? [other] : []].map((list,i) => list.map(market => {
           const odds = field === 'moneyline' ? { moneyline:market.moneyline } : { [field]:market[field] };
           // 上半場在第3節開始後、第1節在第2節開始後就已結算，不再寫「目前」。
           const settled = game.status === 'live' && (period === 'half' ? game.nflPeriod > 2 : period === 'first' ? game.nflPeriod > 1 : false);
-          const [result] = marketDetails({ ...game, ...(settled ? {status:'final',scoreCheck:'verified'} : {}), score, odds:{taiwan:odds} });
+          const result = i ? marketDetails({ ...game, ...(settled ? {status:'final',scoreCheck:'verified'} : {}),
+            score, odds:{international:odds} })[1] : null;
           const spread = result?.spread;
           const outcome = field === 'spread' ? spread?.push ? spread.result : spread?.result ? (spread.team === (game.home?.name || '主隊') ? '主隊' : '客隊') + spread.result : ''
             : result?.total?.result ?? result?.moneylineResult;

@@ -31,7 +31,7 @@ export function nflMarketForm(games,team,start) {
     if (!game.score.every((total,i) => quarters.reduce((sum,row) => sum + row[i],overtime?.[i] ?? 0) === total)) return [];
     const order = scores => side ? scores.toReversed() : scores;
     return [{first:order(quarters[0]),half:order(quarters[0].map((n,i) => n + quarters[1][i])),
-      points:game.score[side]}];
+      points:game.score[side],allowed:game.score[1-side]}];
   });
 }
 

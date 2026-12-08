@@ -110,7 +110,7 @@ test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async ()
   assert.match(first,/<span class="league-badge"><svg[^\n]*英超/);
   assert.match(second,/<div class="export-score">2 : 0<\/div>/);
   assert.match(first,/<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/);
-  assert.match(second,/<th scope="row">運彩<\/th>.*伊普斯維奇<\/span> <b>\+1<\/b>.*過盤.*2\.5.*開小/);
+  assert.match(second,/<th scope="row">運彩<\/th>.*科芬特里城<\/span> <b>-1<\/b>.*2\.5/);
   assert.match(first,/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span>/);
   assert.doesNotMatch(first,/預覽版|尚無資料/);
   for (const html of [first,second]) {

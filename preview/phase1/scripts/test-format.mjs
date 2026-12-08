@@ -55,14 +55,14 @@ test('lineProgress：沒有盤口資料時什麼都不回傳', () => {
   assert.deepEqual(lines(null),[]);
 });
 
-test('lineProgress：運彩與國際各用自己的門檻，進行中寫目前總分，省略資料時間', () => {
+test('lineProgress：運彩只列盤口，國際盤結算，進行中寫目前總分，省略資料時間', () => {
   const teams = { away:{name:'灰熊'}, home:{name:'活塞'} };
   const odds = {
     taiwan:{ total:218.5, spread:-5.5, updatedAt:'2026-12-01T16:10:00Z' },
     international:{ total:215, spread:-4.5, provenance:{ updatedAt:'2026-12-01T16:20:00Z' } }
   };
   const [taiwan,international] = lines({ ...teams, status:'live', score:[90,95], odds });
-  assert.match(taiwan,/^運彩 灰熊 \+5\.5 目前過盤｜大小 218\.5｜目前 185 分$/);
+  assert.match(taiwan,/^運彩 活塞 -5\.5｜大小 218\.5$/);
   assert.match(international,/^國際 活塞 -4\.5 目前過盤｜大小 215｜目前 185 分$/);
 });
 
@@ -70,7 +70,7 @@ test('lineProgress：缺盤不補位，完賽寫開大開小與過盤隊名，�
   const teams = { away:{name:'客隊'}, home:{name:'主隊'} };
   const odds = { taiwan:{ total:218.5, spread:-5.5 } };
   assert.deepEqual(lines({ ...teams, status:'live', score:[120,110], odds }),[
-    '運彩 客隊 +5.5 目前過盤｜大小 218.5｜目前 230 分','國際 尚無資料'
+    '運彩 主隊 -5.5｜大小 218.5','國際 尚無資料'
   ]);
   assert.deepEqual(lines({ ...teams, status:'scheduled', score:null, odds }),['運彩 主隊 -5.5｜大小 218.5','國際 尚無資料']);
   assert.deepEqual(lines({ ...teams, status:'live', score:[10,10], odds:{ international:{ spread:3 } } }),['運彩 尚無資料','國際 主隊 +3 目前過盤']);
