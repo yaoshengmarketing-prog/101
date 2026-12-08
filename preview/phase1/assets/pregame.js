@@ -176,18 +176,6 @@
     }).filter(Boolean).join('・'));
   }
 
-  function lineUsage(data,names,market) {
-    const lines = names.flatMap((name,i) => {
-      const venue = data?.sides?.[i]?.venueMarkets;
-      const phases = venue?.phases?.[market];
-      if (!phases || !covered(venue,market) || venue[market].n < 5) return [];
-      if (market === 'spread' && !venue.spread.favorite.n && !venue.spread.underdog.n) return [];
-      return ['<span data-pa-side="'+sides[i]+'">'+nowrap(escape(name)+' '+venues[i])+' '+
-        nowrap('其中 '+phases.close+' 場用賽前最後盤口')+'、'+nowrap(phases.open+' 場用較早盤口')+'</span>'];
-    });
-    return lines.length ? '<p class="pa-line-usage">'+lines.join('')+'</p>' : '';
-  }
-
   function benchmark(league,row,nba) {
     if (!row?.n) return '';
     if (row.n < 5) return '<p>'+escape(league)+' 本季 '+accumulate+'</p>';
@@ -357,7 +345,7 @@
       benchmark(leagueName,leagueResult,nba));
     const spreads = marketSamples(n,'spread');
     const spreadSummary = odds(data,'spread',nba)+spreadRows(names,spreads,nba);
-    const spreadDetail = (nba ? '' : quarterResults(names,spreads,'spread'))+lineUsage(data,names,'spread')+
+    const spreadDetail = (nba ? '' : quarterResults(names,spreads,'spread'))+
       scoreMarginTable(names,n.map(side => side.scoreMargin),nba);
     if (spreadSummary || spreadDetail) {
       play.push({id:'spread',title:nba ? '讓分（含延長）' : '讓球',summary:spreadSummary,detail:spreadDetail});
@@ -384,8 +372,8 @@
         full.map(row => row?.totals?.counts.length === (nba ? 9 : 8) ? row.totals : null))+
       (nba ? group(names,['每百回合得分（估算）','每百回合失分（估算）','每48分鐘回合數（估算）'],
         efficiency.map(row => row && {...row,n:row.count}),
-        (row,i) => nowrap(decimals(row.values[[1,2,0][i]],true))) : leagueTotal+quarterResults(names,totalSamples,'total'))+
-      lineUsage(data,names,'total'));
+        (row,i) => nowrap(decimals(row.values[[1,2,0][i]],true))) :
+        leagueTotal+quarterResults(names,totalSamples,'total')));
 
     const scoreUnit = nba ? '分' : '球';
     const expected = n.map(side => side.expected?.values ? side.expected : null);

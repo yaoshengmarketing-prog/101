@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {browserAvailable} from './nba-post-card-html.mjs';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import test from 'node:test';
+import {fileURLToPath} from 'node:url';
 import {commitPlan} from './build-phase1.mjs';
-import {writePregameData, verifyPregameData} from './pregame-data.mjs';
+import {pregameDirectory, writePregameData, verifyPregameData} from './pregame-data.mjs';
 import {historicalLine, observedLines, settleQuarter, venueMarkets} from './pregame-markets.mjs';
 import '../assets/pregame.js';
 
@@ -75,6 +76,7 @@ const raw = {
 };
 const load = async (root,id) => JSON.parse(await readFile(join(root,'pregame-analysis',id+'.json'),'utf8'));
 const forbiddenPage = /尚未收錄|進行中|未開|(?<!主隊|客隊)贏(?![12]球|3球以上|(?:1–5|6–9|10–14)分|15分以上)|(?<=主隊|客隊)贏(?! \d+ 場（\d+%）)|獲利|必勝|推薦|建議|走地|滾球|波膽|正確比分|場均積分|半場積分榜|本場重點|收錄進度|高於平均|低於平均|淨球差|終場分差|閱讀說明|(?:ESPN|FotMob|Flashscore|Pinnacle|DraftKings|Betby|Steamwatch|SUPER)\b/i;
+const lineSourceLabels = /用賽前最後盤口|用較早盤口|(?:資料|盤口|用線)來源/;
 const words = html => html.replace(/<[^>]+>/g,'');
 const section = (html,id) => html.match(new RegExp('<section[^>]*data-pregame-section="'+id+'"[^>]*>[\\s\\S]*?</section>'))?.[0] ?? '';
 const summary = (html,id) => section(html,id).split('<details')[0];
@@ -320,7 +322,7 @@ test('各場國際盤依主客方向結算，達八成才出現各分類且各�
   assert.match(words(spread),/讓球時過 1\.5／共 5 場走盤 1 場.*受讓時過 0／共 5 場/);
   assert.match(words(section(html,'spread')),/讓球時 半過 1 場・半走 1 場/);
   assert.match(words(summary(html,'total')),/開大6\.5／10 場走盤1 場/);
-  assert.match(words(html),/其中 9 場用賽前最後盤口、1 場用較早盤口/);
+  assert.doesNotMatch(words(html),lineSourceLabels);
   data.sides[1].venueMarkets = venueMarkets([...favorite.slice(0,4),noLine],0,'full');
   html = render(football,footballLeague,data);
   assert.match(summary(html,'spread'),/data-pa-side="home"[^>]*rowspan="2"><span class="pa-muted">累積中<\/span>/);
@@ -329,9 +331,29 @@ test('各場國際盤依主客方向結算，達八成才出現各分類且各�
 
   const nba = await load(root,'200');
   nba.sides[0].venueMarkets = stats;
-  const nbaSpread = summary(render(hoops,nbaTeam,nba),'spread');
+  const nbaHtml = render(hoops,nbaTeam,nba);
+  const nbaSpread = summary(nbaHtml,'spread');
   assert.match(words(nbaSpread),/過 1\.5／共 5 場走盤 1 場讓分時累積中.*過 0／共 5 場受讓時/);
   assert.match(nbaSpread,/data-pa-side="home"[^>]*rowspan="2">/);
+  assert.doesNotMatch(words(nbaHtml),lineSourceLabels);
+});
+
+test('所有已產出的賽前資料與渲染 HTML 皆無用線來源文字',async () => {
+  const root = fileURLToPath(new URL('../data/',import.meta.url));
+  const directory = join(root,pregameDirectory);
+  const files = (await readdir(directory)).filter(file => file.endsWith('.json'));
+  const sports = new Set();
+  for (const file of files) {
+    const snapshot = await readFile(join(directory,file),'utf8');
+    const data = JSON.parse(snapshot);
+    const sport = data.league === 'nba' ? 'nba' : 'football';
+    const html = render({start:data.kickoff},{id:data.league},data);
+    sports.add(sport);
+    assert.doesNotMatch(snapshot,lineSourceLabels,file);
+    assert.doesNotMatch(html,lineSourceLabels,file);
+    assert.doesNotMatch(words(html),lineSourceLabels,file);
+  }
+  assert.deepEqual(sports,new Set(['football','nba']));
 });
 
 test('迷你表的共有場數只在表頭，樣本不足跨列，兩邊皆不足收成一列',() => {
