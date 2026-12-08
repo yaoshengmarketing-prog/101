@@ -2459,7 +2459,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 40,
       "attempts": [
         {
           "httpStatus": 200
@@ -2543,7 +2543,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2683,7 +2683,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 843,
+      "count": 838,
       "attempts": [
         {
           "httpStatus": 200
@@ -3005,10 +3005,10 @@
       "item": "lottery.daily539",
       "source": "星彩網",
       "url": "https://star539.com/games/daily539",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3036,10 +3036,10 @@
       "item": "lottery.fantasy5",
       "source": "星彩網",
       "url": "https://star539.com/games/fantasy5",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3109,13 +3109,30 @@
       "item": "lottery.marksix",
       "source": "星彩網",
       "url": "https://star539.com/games/marksix",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "lottery.marksix",
+      "source": "樂透導航",
+      "url": "https://www.lottonavi.com/historical/marksix/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3168,7 +3185,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 446,
+      "count": 421,
       "attempts": [
         {
           "httpStatus": 200
