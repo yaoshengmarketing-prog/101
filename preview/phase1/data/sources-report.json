@@ -54,7 +54,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 59,
+      "count": 63,
       "attempts": [
         {
           "httpStatus": 200
@@ -3059,13 +3059,27 @@
       ]
     },
     {
+      "item": "hockey.lineups",
+      "source": "NHL",
+      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1212,
+      "count": 1209,
       "attempts": [
         {
           "httpStatus": 200
@@ -3079,7 +3093,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 665,
+      "count": 663,
       "attempts": [
         {
           "httpStatus": 200
@@ -3516,13 +3530,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3589,7 +3606,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -4310,7 +4327,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1819,
+      "count": 1589,
       "attempts": [
         {
           "httpStatus": 200
@@ -4324,7 +4341,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 900,
+      "count": 803,
       "attempts": [
         {
           "httpStatus": 200
