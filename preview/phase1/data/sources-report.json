@@ -2533,7 +2533,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 364,
+      "count": 365,
       "attempts": [
         {
           "httpStatus": 200
@@ -2547,7 +2547,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 200,
+      "count": 201,
       "attempts": [
         {
           "httpStatus": 200
@@ -2942,16 +2942,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3312,7 +3309,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1168,
+      "count": 1167,
       "attempts": [
         {
           "httpStatus": 200
@@ -3476,6 +3473,20 @@
         },
         {
           "httpStatus": 403
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 144,
+      "attempts": [
+        {
+          "httpStatus": 200
         }
       ]
     },
@@ -3831,13 +3842,209 @@
       ]
     },
     {
+      "item": "uefa.champions.lineup.401915281",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915281",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915281",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/fenerbahce-vs-lask/2vsqgh",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915365",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915365",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915365",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/lille-vs-vfb-stuttgart/2yfr5h",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915366",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915366",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915366",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/psv-eindhoven-vs-atletico-madrid/2ueh59",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915367",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915367",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915367",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/real-madrid-vs-arsenal/2tfkqo",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915368",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915368",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915368",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/inter-vs-borussia-dortmund/2t2j4i",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915369",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915369",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915369",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/liverpool-vs-fc-porto/2t1qoh",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915370",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915370",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.lineup.401915370",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/bodoglimt-vs-lens/2dxuyl",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "uefa.champions.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2627/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1109,
+      "count": 1060,
       "attempts": [
         {
           "httpStatus": 200
@@ -3851,7 +4058,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 469,
+      "count": 457,
       "attempts": [
         {
           "httpStatus": 200
