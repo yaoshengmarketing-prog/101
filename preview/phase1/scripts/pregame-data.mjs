@@ -269,7 +269,7 @@ function nbaDetails(venue,teamRows,competition,input,game,injuries,lineup) {
     const all = boxGames.flatMap(game => game.box?.players.flatMap(team => team?.[id] ? [team[id]] : []) ?? []);
     const recent = nbaHelpers.playerForm(teamRows.flatMap(row => row.detail ? [row.detail] : []),id).recent.map(row => row.line);
     const means = lines => [mean(lines.map(line => minutes(line[0]))),
-      ...[2,4,3,5,7].map(i => mean(lines.map(line => line[i])))];
+      ...[2,3,4,5,7].map(i => mean(lines.map(line => line[i])))];
     return all.length || recent.length ? [{...row,
       season:{n:all.length,values:means(all)},recent:{n:recent.length,values:means(recent)}}] : [];
   });

@@ -439,7 +439,11 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   const nbaFixtures = Array.from({length:5},(_,i) => {
     const id = String(600+i);
     return [id,{...tipRows['198'],start:'2026-11-'+(20+i)+'T16:00Z',
-      tip:[0,'91','90'],firstScore:[1,'90'],firstGoal:[0,'91'],race:[0,1,0],lastScore:0,lead:[12,13]}];
+      tip:[0,'91','90'],firstScore:[1,'90'],firstGoal:[0,'91'],race:[0,1,0],lastScore:0,lead:[12,13],
+      box:{teams:[null,null],players:[
+        i < 4 ? {'91':['31:00',true,18,7,2,1,11,2]} : null,
+        {'90':['34:30',true,29,[3,5,4,3,4][i],[13,9,9,23,14][i],2,20,5]},
+      ]}}];
   });
   await writeFile(join(root,'nba-tipoff','2026.json'),JSON.stringify({players:{'90':'Known Player','91':'Indexed Rookie'},
     games:{...tipRows,...Object.fromEntries(nbaFixtures)}}));
@@ -471,6 +475,15 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
     ['header','moneyline','spread','total','team-score','tab-periods','parity','tab-open','tab-players','tab-recent']);
   assert.match(words(section(nbaHtml,'moneyline')),/美國職籃 本季 主場勝 \d+%（\d+／\d+場）$/);
   assert.doesNotMatch(nbaHtml,/本季全部|主隊贏|客隊贏/);
+  const playerStats = nba.sides.flatMap(side => side.nba.players);
+  const awayPlayer = playerStats.find(player => player.name === 'Indexed Rookie');
+  const homePlayer = playerStats.find(player => player.name === '已對照球員');
+  assert.deepEqual(homePlayer.recent,{n:5,values:[34.5,29,3.8,13.6,2,5]});
+  assert.deepEqual(homePlayer.season,{n:5,values:[34.5,29,3.8,13.6,2,5]});
+  assert.equal(awayPlayer.recent.n,4);
+  const playerRows = words(section(nbaHtml,'tab-players'));
+  assert.match(playerRows,/場均助攻3\.8場均籃板13\.6/);
+  assert.match(playerRows,/Indexed Rookie累積中/);
   const opening = section(nbaHtml,'tab-open');
   for (const label of ['跳球取得球權','先得分（含罰球）','首個投籃進球','首次投籃命中','最後得分（含延長）','先達10分']) {
     assert.ok(words(opening).includes(label),label);
