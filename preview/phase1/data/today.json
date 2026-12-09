@@ -428,8 +428,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_30PM.pdf",
-                    "publishedAt": "2026-12-09T20:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_45PM.pdf",
+                    "publishedAt": "2026-12-09T20:45:00.000Z"
                   },
                   "complete": true
                 }
@@ -466,8 +466,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_30PM.pdf",
-                    "publishedAt": "2026-12-09T20:30:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_45PM.pdf",
+                    "publishedAt": "2026-12-09T20:45:00.000Z"
                   },
                   "complete": true,
                   "available": [
@@ -2533,10 +2533,6 @@
                 },
                 "injuries": {
                   "value": [
-                    {
-                      "name": "Dejounte Murray",
-                      "status": "缺陣"
-                    },
                     {
                       "name": "Mark Williams",
                       "status": "缺陣"
@@ -4672,7 +4668,7 @@
         {
           "id": "401882849",
           "start": "2026-12-09T19:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "93",
             "key": "athletic bilbao",
@@ -4686,7 +4682,7 @@
             "name": "巴列卡諾閃電（華歷簡奴）"
           },
           "score": [
-            4,
+            5,
             0
           ],
           "espnId": "401882849",
@@ -5530,14 +5526,31 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 9,
+                "onTarget": 6,
+                "possession": 50.1
+              },
+              {
+                "shots": 15,
+                "onTarget": 6,
+                "possession": 49.9
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882849"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               2,
               0
             ],
             "secondHalf": [
-              2,
+              3,
               0
             ],
             "extraTime": null,
@@ -5635,6 +5648,23 @@
           },
           {
             "team": {
+              "id": "93",
+              "key": "athletic bilbao",
+              "abbreviation": "ATH",
+              "name": "畢爾包"
+            },
+            "wins": 6,
+            "losses": 4,
+            "rank": 6,
+            "played": 15,
+            "draws": 5,
+            "goalsFor": 25,
+            "goalsAgainst": 16,
+            "difference": 9,
+            "points": 23
+          },
+          {
+            "team": {
               "id": "89",
               "key": "real sociedad",
               "abbreviation": "RSO",
@@ -5642,7 +5672,7 @@
             },
             "wins": 7,
             "losses": 8,
-            "rank": 6,
+            "rank": 7,
             "played": 16,
             "draws": 1,
             "goalsFor": 26,
@@ -5659,30 +5689,13 @@
             },
             "wins": 6,
             "losses": 6,
-            "rank": 7,
+            "rank": 8,
             "played": 15,
             "draws": 3,
             "goalsFor": 24,
             "goalsAgainst": 20,
             "difference": 4,
             "points": 21
-          },
-          {
-            "team": {
-              "id": "93",
-              "key": "athletic bilbao",
-              "abbreviation": "ATH",
-              "name": "畢爾包"
-            },
-            "wins": 5,
-            "losses": 4,
-            "rank": 8,
-            "played": 14,
-            "draws": 5,
-            "goalsFor": 20,
-            "goalsAgainst": 16,
-            "difference": 4,
-            "points": 20
           },
           {
             "team": {
@@ -5760,13 +5773,13 @@
               "name": "巴列卡諾閃電（華歷簡奴）"
             },
             "wins": 5,
-            "losses": 6,
+            "losses": 7,
             "rank": 13,
-            "played": 14,
+            "played": 15,
             "draws": 3,
             "goalsFor": 18,
-            "goalsAgainst": 23,
-            "difference": -5,
+            "goalsAgainst": 28,
+            "difference": -10,
             "points": 18
           },
           {
@@ -8546,7 +8559,7 @@
           },
           "score": [
             3,
-            1
+            2
           ],
           "espnId": "401915367",
           "stage": "league-phase",
@@ -9315,7 +9328,7 @@
           "periodScores": {
             "firstHalf": [
               3,
-              1
+              2
             ],
             "secondHalf": null,
             "extraTime": null,
@@ -9399,7 +9412,7 @@
             "name": "多特蒙德（多蒙特）"
           },
           "score": [
-            0,
+            1,
             0
           ],
           "espnId": "401915368",
@@ -10134,7 +10147,7 @@
           "stats": null,
           "periodScores": {
             "firstHalf": [
-              0,
+              1,
               0
             ],
             "secondHalf": null,
@@ -10880,7 +10893,10 @@
               1,
               0
             ],
-            "secondHalf": null,
+            "secondHalf": [
+              0,
+              0
+            ],
             "extraTime": null,
             "shootout": null
           },
@@ -10939,7 +10955,7 @@
           },
           "score": [
             0,
-            1
+            2
           ],
           "espnId": "401915370",
           "stage": "league-phase",
@@ -11596,7 +11612,7 @@
           "periodScores": {
             "firstHalf": [
               0,
-              1
+              2
             ],
             "secondHalf": null,
             "extraTime": null,
@@ -14007,7 +14023,10 @@
               1,
               0
             ],
-            "secondHalf": null,
+            "secondHalf": [
+              0,
+              0
+            ],
             "extraTime": null,
             "shootout": null
           },
@@ -24859,19 +24878,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.49,
-                "away": 5.93,
-                "draw": 4.96
+                "home": 1.45,
+                "away": 6.36,
+                "draw": 5.11
               },
               "spread": -1.25,
               "spreadPrice": {
-                "home": 2.02,
-                "away": 1.88
+                "home": 1.93,
+                "away": 1.95
               },
               "total": 3.5,
               "totalPrice": {
-                "over": 2.03,
-                "under": 1.85
+                "over": 2.01,
+                "under": 1.86
               }
             }
           },
@@ -36631,6 +36650,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-08",
+          "taiwanDate": "2026-12-09",
+          "drawAt": null,
+          "numbers": [
+            9,
+            13,
+            18,
+            20,
+            29
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -36678,6 +36715,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-07",
+              "taiwanDate": "2026-12-08",
+              "drawAt": null,
+              "numbers": [
+                4,
+                13,
+                15,
+                20,
+                21
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -36709,6 +36764,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-06",
+              "taiwanDate": "2026-12-07",
+              "drawAt": null,
+              "numbers": [
+                5,
+                14,
+                18,
+                26,
+                29
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -36966,8 +37039,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_30PM.pdf",
-                  "publishedAt": "2026-12-09T20:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_45PM.pdf",
+                  "publishedAt": "2026-12-09T20:45:00.000Z"
                 },
                 "complete": true
               }
@@ -37004,8 +37077,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_30PM.pdf",
-                  "publishedAt": "2026-12-09T20:30:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_03_45PM.pdf",
+                  "publishedAt": "2026-12-09T20:45:00.000Z"
                 },
                 "complete": true,
                 "available": [
@@ -38464,10 +38537,6 @@
               },
               "injuries": {
                 "value": [
-                  {
-                    "name": "Dejounte Murray",
-                    "status": "缺陣"
-                  },
                   {
                     "name": "Mark Williams",
                     "status": "缺陣"
@@ -58572,5 +58641,16 @@
         }
       }
     ]
-  }
+  },
+  "nbaChanges": [
+    {
+      "gameId": "401937113",
+      "team": "PHX",
+      "kind": "injury",
+      "player": "Dejounte Murray",
+      "from": "缺陣",
+      "to": null,
+      "at": "2026-12-10T04:46:30.897+08:00"
+    }
+  ]
 }
