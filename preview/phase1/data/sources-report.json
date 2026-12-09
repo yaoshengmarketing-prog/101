@@ -153,7 +153,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 402,
+      "count": 420,
       "attempts": [
         {
           "httpStatus": 200
@@ -167,7 +167,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 402,
+      "count": 420,
       "attempts": [
         {
           "httpStatus": 200
@@ -181,7 +181,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 103,
+      "count": 104,
       "attempts": [
         {
           "httpStatus": 200
@@ -195,7 +195,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 103,
+      "count": 104,
       "attempts": [
         {
           "httpStatus": 200
@@ -685,7 +685,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -699,7 +699,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -1105,7 +1105,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 21,
+      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -1385,7 +1385,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1525,7 +1525,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1693,7 +1693,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
+      "count": 30,
       "attempts": [
         {
           "httpStatus": 200
@@ -1707,7 +1707,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 23,
+      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -1721,7 +1721,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 19,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1735,7 +1735,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -1777,7 +1777,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 24,
+      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -2057,7 +2057,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 26,
+      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -2421,7 +2421,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2463,7 +2463,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2575,7 +2575,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 370,
+      "count": 369,
       "attempts": [
         {
           "httpStatus": 200
@@ -2589,7 +2589,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 205,
+      "count": 206,
       "attempts": [
         {
           "httpStatus": 200
@@ -2984,13 +2984,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3592,10 +3595,10 @@
       "item": "uefa.champions.periodScores.401915366",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915366",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -3869,6 +3872,20 @@
       ]
     },
     {
+      "item": "uefa.champions.stats.401915281",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915281",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "uefa.champions.stats.401915282",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915282",
@@ -3886,6 +3903,90 @@
       "item": "uefa.champions.stats.401915283",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915283",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915365",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915365",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915366",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915366",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915367",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915367",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915368",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915368",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915369",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915369",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.stats.401915370",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915370",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4716,7 +4817,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1859,
+      "count": 1858,
       "attempts": [
         {
           "httpStatus": 200
