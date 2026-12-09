@@ -2533,7 +2533,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 365,
+      "count": 364,
       "attempts": [
         {
           "httpStatus": 200
@@ -2547,7 +2547,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 201,
+      "count": 202,
       "attempts": [
         {
           "httpStatus": 200
@@ -2942,16 +2942,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3480,20 +3477,6 @@
       ]
     },
     {
-      "item": "uefa.champions.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 144,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.champions.football.schedule.1068",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/1068/schedule?season=2026",
@@ -3932,24 +3915,10 @@
       "item": "uefa.champions.lineup.401915282",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915282",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915282",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/slovan-bratislava-vs-shakhtar-donetsk/21ts92",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3960,24 +3929,10 @@
       "item": "uefa.champions.lineup.401915283",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915283",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915283",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/real-betis-vs-como/2wxn08",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3991,7 +3946,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 973,
+      "count": 974,
       "attempts": [
         {
           "httpStatus": 200
