@@ -2821,20 +2821,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020489",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774833",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 40,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020491",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774837",
@@ -2869,7 +2855,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 40,
+      "count": 41,
       "attempts": [
         {
           "httpStatus": 200
@@ -2911,7 +2897,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -3009,7 +2995,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1275,
+      "count": 1274,
       "attempts": [
         {
           "httpStatus": 200
@@ -3023,21 +3009,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 683,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.goalies.nhl-2026020489",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020489/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
+      "count": 681,
       "attempts": [
         {
           "httpStatus": 200
@@ -3066,20 +3038,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.summary.nhl-2026020489",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892884",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -3485,10 +3443,10 @@
       "item": "lottery.daily539",
       "source": "星彩網",
       "url": "https://star539.com/games/daily539",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3516,10 +3474,10 @@
       "item": "lottery.fantasy5",
       "source": "星彩網",
       "url": "https://star539.com/games/fantasy5",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3544,13 +3502,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3586,13 +3547,30 @@
       "item": "lottery.marksix",
       "source": "星彩網",
       "url": "https://star539.com/games/marksix",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 20,
+      "error": "找不到有效開獎紀錄",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "lottery.marksix",
+      "source": "樂透導航",
+      "url": "https://www.lottonavi.com/historical/marksix/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3645,7 +3623,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 251,
+      "count": 145,
       "attempts": [
         {
           "httpStatus": 200
@@ -3659,7 +3637,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 107,
+      "count": 55,
       "attempts": [
         {
           "httpStatus": 200
