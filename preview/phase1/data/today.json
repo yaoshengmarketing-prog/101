@@ -1515,7 +1515,7 @@
         {
           "id": "401882849",
           "start": "2026-12-09T19:00Z",
-          "status": "scheduled",
+          "status": "unknown",
           "away": {
             "id": "93",
             "key": "athletic bilbao",
@@ -1571,7 +1571,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": null,
             "sides": null,
             "football": {
@@ -2374,22 +2374,22 @@
         }
       ],
       "next": {
-        "start": "2026-12-09T19:00Z",
+        "start": "2026-12-09T19:00:00.000Z",
         "away": {
           "id": "93",
           "key": "athletic bilbao",
-          "abbreviation": "ATH",
+          "abbreviation": null,
           "name": "畢爾包"
         },
         "home": {
           "id": "101",
           "key": "rayo vallecano",
-          "abbreviation": "RAY",
+          "abbreviation": null,
           "name": "巴列卡諾閃電（華歷簡奴）"
         },
         "provenance": {
-          "source": "ESPN",
-          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209"
+          "source": "FotMob",
+          "url": "https://www.fotmob.com/leagues/87/overview/laliga"
         }
       },
       "standings": {
@@ -11003,7 +11003,7 @@
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 2.05,
+                "over": 2.04,
                 "under": 1.87
               }
             }
@@ -11738,7 +11738,7 @@
             },
             "international": {
               "moneyline": {
-                "home": 5.54,
+                "home": 5.53,
                 "away": 1.65,
                 "draw": 3.98
               },
@@ -13264,18 +13264,18 @@
             "international": {
               "moneyline": {
                 "home": 2.88,
-                "away": 2.44,
+                "away": 2.45,
                 "draw": 3.72
               },
               "spread": 0,
               "spreadPrice": {
-                "home": 2.14,
+                "home": 2.13,
                 "away": 1.81
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 2.06,
-                "under": 1.85
+                "over": 2.05,
+                "under": 1.86
               }
             }
           },
@@ -15466,17 +15466,17 @@
             "international": {
               "moneyline": {
                 "home": 1.55,
-                "away": 5.65,
-                "draw": 4.58
+                "away": 5.68,
+                "draw": 4.59
               },
               "spread": -1,
               "spreadPrice": {
-                "home": 1.91,
-                "away": 2.02
+                "home": 1.9,
+                "away": 2.03
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 2.07,
+                "over": 2.06,
                 "under": 1.85
               }
             }
@@ -25792,7 +25792,7 @@
         "start": "2026-12-09T19:00Z",
         "teams": "athletic bilbao|rayo vallecano",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": null,
           "sides": null,
           "football": {
