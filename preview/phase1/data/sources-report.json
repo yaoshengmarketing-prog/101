@@ -1,23 +1,402 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "missingOddsTeams": [
     "jpn.1 國際 JEF United Chiba",
     "jpn.1 國際 Tokyo Verdy"
   ],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "item": "aus.1.football.schedule.11143",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/11143/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 156,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
         }
       ]
+    },
+    {
+      "item": "aus.1.football.schedule.19340",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.schedule.5321",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5321/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.schedule.5322",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5322/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.summary.401892127",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892127",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.summary.401892128",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892128",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.expected_goals_conceded_team.2026",
+      "source": "FotMob",
+      "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_conceded_team.json",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.expected_goals_team.2026",
+      "source": "FotMob",
+      "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_team.json",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017558",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017558",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017559",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017559",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017563",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017563",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017564",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017564",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017566",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017566",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017568",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017568",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017571",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017571",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017572",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017572",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017574",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017574",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017577",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017577",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017578",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017578",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017579",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017579",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017580",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017580",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017581",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017581",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017583",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017583",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017585",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017585",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017586",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017586",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017588",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017588",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.match.1000017589",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/1000017589",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.football.xg.overview.2026",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ],
+      "selectedFor": "aus.1.football.xg.2026"
     },
     {
       "item": "aus.1.history-scoreboard.2026-12",
@@ -27,6 +406,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 391,
       "attempts": [
         {
           "httpStatus": 200
@@ -62,41 +455,13 @@
       ]
     },
     {
-      "item": "aus.1.preview-schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261208",
+      "item": "aus.1.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/matchups",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.preview-schedule.2026-12-09",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261209",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.preview-schedule.2026-12-10",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261210",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 102,
       "attempts": [
         {
           "httpStatus": 200
@@ -146,20 +511,6 @@
       ]
     },
     {
-      "item": "aus.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261209",
@@ -181,6 +532,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -370,20 +735,6 @@
       ]
     },
     {
-      "item": "eng.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261209",
@@ -412,6 +763,20 @@
       ]
     },
     {
+      "item": "eng.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "eng.1.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings",
@@ -426,20 +791,6 @@
       ]
     },
     {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=202612&limit=200",
@@ -447,20 +798,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -489,6 +826,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1,
       "attempts": [
         {
           "httpStatus": 200
@@ -538,34 +889,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.102",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/102/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 25,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.102",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/102/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 26,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.103",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/103/schedule?season=2026",
@@ -587,34 +910,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 28,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.104",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/104/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 25,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.104",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/104/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 27,
       "attempts": [
         {
           "httpStatus": 200
@@ -699,62 +994,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 28,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.114",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/114/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 22,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.114",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/114/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 27,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.11420",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/11420/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.11420",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/11420/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -902,34 +1141,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.132",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 28,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.132",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 25,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.134",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/134/schedule?season=2026",
@@ -986,34 +1197,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.142",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/142/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.142",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/142/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 22,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.147",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/147/schedule?season=2026",
@@ -1063,34 +1246,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 23,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.160",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/160/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 23,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.160",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/160/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 25,
       "attempts": [
         {
           "httpStatus": 200
@@ -1350,62 +1505,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.21922",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/21922/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.21922",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/21922/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.2250",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/2250/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.2250",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/2250/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.244",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/244/schedule?season=2026",
@@ -1658,62 +1757,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.360",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/360/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 27,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.360",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/360/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 27,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.362",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/362/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 26,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.362",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/362/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 27,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.364",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/364/schedule?season=2026",
@@ -1798,34 +1841,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.382",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/382/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 25,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.382",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/382/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 28,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.384",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/384/schedule?season=2026",
@@ -1847,34 +1862,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 29,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.432",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/432/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 26,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.432",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/432/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -2106,62 +2093,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.494",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/494/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 6,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.494",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/494/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.510",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/510/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 37,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.510",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/510/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.521",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/521/schedule?season=2026",
@@ -2183,34 +2114,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.570",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/570/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 21,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.570",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/570/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 23,
       "attempts": [
         {
           "httpStatus": 200
@@ -2358,34 +2261,6 @@
       ]
     },
     {
-      "item": "europe.team-schedule.83",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/83/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 25,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.83",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/83/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 26,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "europe.team-schedule.85",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/85/schedule?season=2026",
@@ -2435,34 +2310,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 27,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.887",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/887/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "europe.team-schedule.887",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/887/schedule?season=2026&fixture=true",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2554,20 +2401,6 @@
       ]
     },
     {
-      "item": "fra.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "fra.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261209",
@@ -2589,6 +2422,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1,
       "attempts": [
         {
           "httpStatus": 200
@@ -2638,20 +2485,6 @@
       ]
     },
     {
-      "item": "ger.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261209",
@@ -2680,6 +2513,20 @@
       ]
     },
     {
+      "item": "ger.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ger.1.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings",
@@ -2687,6 +2534,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.history.2026-12-08",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/schedule/2026-12-08",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -2736,9 +2597,163 @@
       ]
     },
     {
+      "item": "hockey.check.injuries.nhl-2026020499",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774847",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020500",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774844",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020501",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774846",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020502",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774848",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020503",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774850",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020504",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774845",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020505",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774849",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020506",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774851",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020507",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774853",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020508",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774854",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020509",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774852",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 37,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-08",
+      "url": "https://api-web.nhle.com/v1/schedule/2026-12-09",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2750,9 +2765,9 @@
       ]
     },
     {
-      "item": "hockey.check.schedule.2026-12-02",
+      "item": "hockey.check.schedule.2026-12-03",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-02",
+      "url": "https://api-web.nhle.com/v1/schedule/2026-12-03",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2771,6 +2786,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.history.2026-12-08",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
           "httpStatus": 200
@@ -2798,7 +2827,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 362,
+      "count": 364,
       "attempts": [
         {
           "httpStatus": 200
@@ -2812,21 +2841,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 200,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "count": 201,
       "attempts": [
         {
           "httpStatus": 200
@@ -2862,13 +2877,27 @@
       ]
     },
     {
-      "item": "hockey.scores",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=09/12/2026&endDate=10/12/2026",
+      "item": "hockey.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 13,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.scores",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=10/12/2026&endDate=11/12/2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
       "attempts": [
         {
           "httpStatus": 200
@@ -2918,20 +2947,6 @@
       ]
     },
     {
-      "item": "ita.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261209",
@@ -2953,6 +2968,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1,
       "attempts": [
         {
           "httpStatus": 200
@@ -3030,48 +3059,6 @@
       ]
     },
     {
-      "item": "jpn.1.preview-schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.preview-schedule.2026-12-09",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261209",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.preview-schedule.2026-12-10",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261210",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.preview-schedule.2026-12-10",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261210",
@@ -3114,20 +3101,6 @@
       ]
     },
     {
-      "item": "jpn.1.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261209",
@@ -3145,6 +3118,20 @@
       "item": "jpn.1.schedule.2026-12-10",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261210",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20261211",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3249,13 +3236,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3263,13 +3253,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3316,13 +3309,55 @@
       ]
     },
     {
-      "item": "nba.schedule.2026-12-07",
+      "item": "nba.injuries",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 4,
+      "count": 28,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.injuries.official",
+      "source": "NBA 官方傷兵報告",
+      "url": "https://official.nba.com/nba-injury-report-2026-27-season/",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 13,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/matchups",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -3365,6 +3400,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 13,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1,
       "attempts": [
         {
           "httpStatus": 200
@@ -3442,13 +3491,139 @@
       ]
     },
     {
-      "item": "nfl.schedule.2026-12-08",
+      "item": "nfl.market-week.2026/10",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261208",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=10&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=11&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 13,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/12",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=12&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 16,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/13",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=13&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/14",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=14&limit=100",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/7",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=7&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/8",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=8&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.market-week.2026/9",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=9&limit=100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/markets/straight",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1167,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/matchups",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 300,
       "attempts": [
         {
           "httpStatus": 200
@@ -3484,6 +3659,20 @@
       ]
     },
     {
+      "item": "nfl.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -3491,6 +3680,76 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873109",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873109",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.MIN",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/16/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.NE",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/17/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873105",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873105",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873106",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873106",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3508,6 +3767,23 @@
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "odds.taiwan.list.basketball",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events?sport=basketball",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3992,146 +4268,6 @@
       ]
     },
     {
-      "item": "uefa.champions.periodScores.401915284",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915284",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915285",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915285",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915286",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915286",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915287",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915287",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915288",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915288",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915289",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915289",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915290",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915371",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915371",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.periodScores.401915372",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261208",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.champions.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261209",
@@ -4149,6 +4285,20 @@
       "item": "uefa.champions.schedule.2026-12-10",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261210",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261211",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4328,9 +4478,513 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915284",
+      "item": "uefa.europa.football.schedule.1010",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915284",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/1010/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.103",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/103/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.111",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/111/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.11505",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/11505/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.11706",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/11706/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.13083",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/13083/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.131",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/131/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.140",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/140/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.147",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/147/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.167",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/167/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.169",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/169/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.176",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/176/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.1895",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/1895/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.1929",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/1929/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.20024",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/20024/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.21615",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/21615/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.256",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/256/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.2790",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/2790/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.2990",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/2990/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.3362",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/3362/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.349",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/349/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.366",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/366/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.3746",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/3746/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.384",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/384/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.433",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/433/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.435",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/435/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.441",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/441/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.490",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/490/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.5807",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/5807/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.597",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/597/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.617",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/617/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.622",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/622/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.7911",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/7911/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.85",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/85/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.89",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/89/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.schedule.987",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/987/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915485",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915485",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4342,9 +4996,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915285",
+      "item": "uefa.europa.football.summary.401915486",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915285",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915486",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4356,9 +5010,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915286",
+      "item": "uefa.europa.football.summary.401915487",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915286",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915487",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4370,9 +5024,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915287",
+      "item": "uefa.europa.football.summary.401915488",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915287",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915488",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4384,9 +5038,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915288",
+      "item": "uefa.europa.football.summary.401915489",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915288",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915489",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4398,9 +5052,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915289",
+      "item": "uefa.europa.football.summary.401915490",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915289",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915490",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4412,9 +5066,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915290",
+      "item": "uefa.europa.football.summary.401915491",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915491",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4426,9 +5080,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915371",
+      "item": "uefa.europa.football.summary.401915492",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915371",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915492",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4440,9 +5094,9 @@
       ]
     },
     {
-      "item": "uefa.champions.stats.401915372",
+      "item": "uefa.europa.football.summary.401915493",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915493",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -4454,13 +5108,727 @@
       ]
     },
     {
-      "item": "uefa.europa.fixture-index",
+      "item": "uefa.europa.football.summary.401915494",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915494",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915495",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915495",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915496",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915496",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915497",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915497",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915498",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915498",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915499",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915499",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915500",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915510",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915510",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.summary.401915511",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915511",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.expected_goals_conceded_team.2026",
+      "source": "FotMob",
+      "url": "https://data.fotmob.com/stats/73/season/47759/expected_goals_conceded_team.json",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 36,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.expected_goals_team.2026",
+      "source": "FotMob",
+      "url": "https://data.fotmob.com/stats/73/season/47759/expected_goals_team.json",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 36,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112244",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112244",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112247",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112247",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112251",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112251",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112253",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112253",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112254",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112254",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112260",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112260",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112265",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112265",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112268",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112268",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112272",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112272",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112274",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112274",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112279",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112279",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112281",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112281",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112283",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112283",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112286",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112286",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112291",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112291",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112293",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112293",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112294",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112294",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112299",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112299",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112305",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112305",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112309",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112309",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112310",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112310",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112315",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112315",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112318",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112318",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112324",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112324",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112328",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112328",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112330",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112330",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112336",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112336",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112341",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112341",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112344",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112344",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112346",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112346",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112353",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112353",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112354",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112354",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112360",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112360",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112363",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112363",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112369",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112369",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112373",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112373",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112377",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112377",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112379",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112379",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112382",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112382",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.match.6112383",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/6112383",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/73/overview/europa-league",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 144,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -4482,13 +5850,27 @@
       ]
     },
     {
-      "item": "uefa.europa.schedule.2026-12-08",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20261208",
+      "item": "uefa.europa.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2630/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 1821,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2630/matchups",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 719,
       "attempts": [
         {
           "httpStatus": 200
@@ -4517,6 +5899,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.schedule.2026-12-11",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20261211",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
