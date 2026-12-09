@@ -233,17 +233,37 @@ test('增量查詢含未定案、最近三天與今天，漏跑日期也會補�
   assert.equal(scoreDates(league,'2026-12-07',prior,'2026-11-30')[1],'2026-12-01');
 });
 
-test('來源請求重試一次，Basketball Reference 連續請求間保留至少四秒', async () => {
-  const delays = [], calls = [];
-  const fetcher = async (url,options) => {
-    calls.push(url);
-    assert.match(options.headers['User-Agent'],/Chrome/);
-    return calls.length === 1 ? new Response(null,{status:503}) : new Response('ok');
-  };
-  const request = auditRequester(fetcher,async ms => delays.push(ms));
-  assert.equal(await request('https://www.basketball-reference.com/page','text',value => value),'ok');
-  assert.equal(calls.length,2);
-  assert.ok(delays[0] >= 3900 && delays[0] <= 4000);
+test('Basketball Reference 連續請求相隔四秒；只重試一次', async t => {
+  // 固定測試時鐘；不可把第一個回應耗掉的時間誤算為等待時間。
+  let now = 10000;
+  t.mock.method(Date,'now',() => now);
+  const url = 'https://www.basketball-reference.com/page';
+  for (const [elapsed,expectedDelay,retryOk] of [
+    [0,4000,true],
+    [150,3850,true],
+    [4100,0,true],
+    [150,3850,false],
+  ]) {
+    const delays = [], starts = [];
+    const initial = now;
+    const fetcher = async (requested,options) => {
+      assert.equal(requested,url);
+      assert.match(options.headers['User-Agent'],/Chrome/);
+      starts.push(now);
+      if (starts.length === 1) now += elapsed;
+      return starts.length === 2 && retryOk ? new Response('ok') : new Response(null,{status:503});
+    };
+    const request = auditRequester(fetcher,async ms => { delays.push(ms); now += ms; });
+    const result = request(url,'text',value => value);
+    if (retryOk) assert.equal(await result,'ok');
+    else await assert.rejects(result,error => error.message.includes('HTTP 503') &&
+      error.cause?.message === 'HTTP 503');
+    assert.deepEqual(starts,[initial,initial+Math.max(4000,elapsed)]);
+    assert.deepEqual(delays,expectedDelay ? [expectedDelay] : []);
+  }
+});
+
+test('次要來源失敗時仍保留缺值', async () => {
   const errors = [];
   const missing = await secondaryLookup('nfl',[{...game,week:13}],async () => { throw new Error('offline'); },
     async read => { try { return await read(); } catch (error) { errors.push(error.message); return null; } });
