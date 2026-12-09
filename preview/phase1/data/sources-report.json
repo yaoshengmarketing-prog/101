@@ -2,11 +2,7 @@
   "date": "2026-12-09",
   "missingOddsTeams": [
     "jpn.1 國際 JEF United Chiba",
-    "jpn.1 國際 Tokyo Verdy",
-    "uefa.champions 運彩 LASK林茨",
-    "uefa.champions 運彩 博德格林特",
-    "uefa.champions 運彩 布拉提斯拉瓦",
-    "uefa.champions 運彩 頓涅茨克礦工"
+    "jpn.1 國際 Tokyo Verdy"
   ],
   "requests": [
     {
@@ -2845,7 +2841,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2859,7 +2855,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -3367,15 +3363,12 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
+      "httpStatus": 200,
+      "error": "找不到有效開獎紀錄",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3649,69 +3642,16 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "odds.taiwan.list.football",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events?sport=football&offset=0&pastOffset=20",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
+          "httpStatus": 403
+        },
         {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "odds.taiwan.list.football",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events?sport=football&offset=0&pastOffset=40",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "odds.taiwan.list.football",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=20",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "odds.taiwan.list.football",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events?sport=football&pastOffset=0&offset=40",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
+          "httpStatus": 403
         }
       ]
     },
@@ -4171,91 +4111,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 418,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.odds.taiwan.401915283",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-10/jbot-ftb-2026-12-10-1026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.odds.taiwan.401915365",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-10/jbot-ftb-2026-12-10-1062",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.odds.taiwan.401915366",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-10/jbot-ftb-2026-12-10-1066",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.odds.taiwan.401915367",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-10/jbot-ftb-2026-12-10-1060",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.odds.taiwan.401915368",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-10/jbot-ftb-2026-12-10-1065",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.odds.taiwan.401915369",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-10/jbot-ftb-2026-12-10-1067",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
+      "count": 417,
       "attempts": [
         {
           "httpStatus": 200
