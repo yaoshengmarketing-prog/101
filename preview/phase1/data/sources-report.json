@@ -539,6 +539,20 @@
       ]
     },
     {
+      "item": "esp.1.periodScores.401882849",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882849",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.schedule.2026-12-09",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209",
@@ -2533,7 +2547,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 365,
+      "count": 364,
       "attempts": [
         {
           "httpStatus": 200
@@ -2547,7 +2561,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 199,
+      "count": 201,
       "attempts": [
         {
           "httpStatus": 200
@@ -2942,16 +2956,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3827,8 +3838,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "uefa.champions.football.xg.2026"
+      ]
     },
     {
       "item": "uefa.champions.history-scoreboard.2026-12",
@@ -3848,24 +3858,10 @@
       "item": "uefa.champions.lineup.401915281",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915281",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915281",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/fenerbahce-vs-lask/2vsqgh",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3876,24 +3872,10 @@
       "item": "uefa.champions.lineup.401915365",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915365",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915365",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/lille-vs-vfb-stuttgart/2yfr5h",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3904,24 +3886,10 @@
       "item": "uefa.champions.lineup.401915366",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915366",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915366",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/psv-eindhoven-vs-atletico-madrid/2ueh59",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3932,24 +3900,10 @@
       "item": "uefa.champions.lineup.401915367",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915367",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915367",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/real-madrid-vs-arsenal/2tfkqo",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3960,24 +3914,10 @@
       "item": "uefa.champions.lineup.401915368",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915368",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915368",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/inter-vs-borussia-dortmund/2t2j4i",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -4016,24 +3956,10 @@
       "item": "uefa.champions.lineup.401915370",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915370",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915370",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/bodoglimt-vs-lens/2dxuyl",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -4047,7 +3973,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 939,
+      "count": 938,
       "attempts": [
         {
           "httpStatus": 200
@@ -4061,7 +3987,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 412,
+      "count": 397,
       "attempts": [
         {
           "httpStatus": 200

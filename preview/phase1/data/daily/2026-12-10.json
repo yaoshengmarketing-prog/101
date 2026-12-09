@@ -467,9 +467,14 @@
                     }
                   ],
                   "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
-                  }
+                    "source": "NBA 官方傷兵報告",
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_02_00PM.pdf",
+                    "publishedAt": "2026-12-09T19:00:00.000Z"
+                  },
+                  "complete": true,
+                  "available": [
+                    "Goga Bitadze"
+                  ]
                 }
               }
             ],
@@ -695,8 +700,8 @@
                 "away": 1.53
               },
               "spreadPrice": {
-                "home": 1.91,
-                "away": 1.91
+                "home": 1.97,
+                "away": 1.85
               },
               "totalPrice": {
                 "over": 1.91,
@@ -2459,8 +2464,8 @@
               "spread": 2.5,
               "total": 221.5,
               "moneyline": {
-                "home": 2.18,
-                "away": 1.71
+                "home": 2.22,
+                "away": 1.69
               },
               "spreadPrice": {
                 "home": 1.95,
@@ -4669,7 +4674,7 @@
         {
           "id": "401882849",
           "start": "2026-12-09T19:00Z",
-          "status": "unknown",
+          "status": "live",
           "away": {
             "id": "93",
             "key": "athletic bilbao",
@@ -4682,7 +4687,10 @@
             "abbreviation": "RAY",
             "name": "巴列卡諾閃電（華歷簡奴）"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401882849",
           "provenance": {
             "source": "ESPN",
@@ -5524,7 +5532,16 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              0,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         }
       ],
       "next": null,
@@ -7671,7 +7688,10 @@
               0,
               0
             ],
-            "secondHalf": null,
+            "secondHalf": [
+              0,
+              0
+            ],
             "extraTime": null,
             "shootout": null
           },
@@ -7751,7 +7771,7 @@
             "name": "布拉提斯拉瓦斯洛萬"
           },
           "score": [
-            1,
+            3,
             0
           ],
           "espnId": "401915282",
@@ -8454,7 +8474,7 @@
               0
             ],
             "secondHalf": [
-              0,
+              2,
               0
             ],
             "extraTime": null,
@@ -8530,19 +8550,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.26,
-                "away": 3.01,
-                "draw": 3.92
+                "home": 2.23,
+                "away": 3.03,
+                "draw": 3.96
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.99,
-                "away": 1.93
+                "home": 1.97,
+                "away": 1.95
               },
-              "total": 2.75,
+              "total": 3,
               "totalPrice": {
-                "over": 1.83,
-                "under": 2.09
+                "over": 2.04,
+                "under": 1.87
               }
             }
           },
@@ -8565,7 +8585,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Thibaut Courtois",
+                  "Dean Huijsen",
+                  "Federico Valverde",
+                  "Marc Cucurella",
+                  "Ibrahima Konaté",
+                  "Yan Diomande",
+                  "Eduardo Camavinga",
+                  "Aurélien Tchouaméni",
+                  "Jude Bellingham",
+                  "Arda Güler",
+                  "Kylian Mbappé"
+                ],
+                [
+                  "David Raya",
+                  "Jurriën Timber",
+                  "Piero Hincapié",
+                  "Gabriel Magalhães",
+                  "Ezri Konsa",
+                  "Martin Ødegaard",
+                  "Christos Tzolis",
+                  "Declan Rice",
+                  "Myles Lewis-Skelly",
+                  "Noni Madueke",
+                  "Viktor Gyökeres"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915367"
+              },
+              "formations": [
+                "4-2-3-1",
+                "4-2-3-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -9213,34 +9270,7 @@
                   "awayGoals": 1
                 }
               ],
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 3.1119999999999997,
-                    "xga": 1.4520000000000002
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 3.1119999999999997,
-                    "xga": 1.4520000000000002
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 2.352,
-                    "xga": 1.222
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 2.352,
-                    "xga": 1.222
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -9362,14 +9392,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.87,
-                "away": 2.43,
-                "draw": 3.77
+                "home": 2.95,
+                "away": 2.37,
+                "draw": 3.78
               },
-              "spread": 0,
+              "spread": 0.25,
               "spreadPrice": {
-                "home": 2.14,
-                "away": 1.81
+                "home": 1.86,
+                "away": 2.07
               },
               "total": 3.25,
               "totalPrice": {
@@ -9397,7 +9427,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Josep Martínez",
+                  "Benjamin Pavard",
+                  "Manuel Akanji",
+                  "Yann Bisseck",
+                  "Piotr Zielinski",
+                  "Andy Diouf",
+                  "Nicolò Barella",
+                  "Federico Dimarco",
+                  "Petar Sucic",
+                  "Lautaro Martínez",
+                  "Marcus Thuram"
+                ],
+                [
+                  "Gregor Kobel",
+                  "Filippo Mané",
+                  "Nico Schlotterbeck",
+                  "Kouakou Gadou",
+                  "Julian Ryerson",
+                  "Ethan Nwaneri",
+                  "Felix Nmecha",
+                  "Carney Chukwuemeka",
+                  "Ramy Bensebaini",
+                  "Joey Veerman",
+                  "Serhou Guirassy"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915368"
+              },
+              "formations": [
+                "3-5-2",
+                "3-4-2-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -10011,34 +10078,7 @@
                   "awayGoals": 0
                 }
               ],
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 2.194,
-                    "xga": 1.888
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 2.194,
-                    "xga": 1.888
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 2.2,
-                    "xga": 1.528
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 2.2,
-                    "xga": 1.528
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -10152,19 +10192,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.97,
-                "away": 2.33,
+                "home": 2.96,
+                "away": 2.34,
                 "draw": 3.85
               },
               "spread": 0.25,
               "spreadPrice": {
                 "home": 1.88,
-                "away": 2.04
+                "away": 2.05
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 1.87,
-                "under": 2.04
+                "over": 1.85,
+                "under": 2.06
               }
             }
           },
@@ -10187,7 +10227,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Ederson",
+                  "Nathan Aké",
+                  "Mert Müldür",
+                  "Milan Skriniar",
+                  "Archie Brown",
+                  "N'Golo Kanté",
+                  "Ismail Yüksek",
+                  "Matteo Guendouzi",
+                  "Mason Greenwood",
+                  "Vedat Muriqi",
+                  "Nene Dorgeles"
+                ],
+                [
+                  "Tobias Schützenauer",
+                  "Miguel Freckleton",
+                  "Alemão",
+                  "Xavier Mbuyamba",
+                  "Yvan Dibango",
+                  "Melayro Bogarde",
+                  "Sascha Horvath",
+                  "Kasper Jørgensen",
+                  "Samuel Adeniran",
+                  "Robert Ljubicic",
+                  "Moses Usor"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915281"
+              },
+              "formations": [
+                "4-3-3",
+                "3-4-3"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -10732,34 +10809,7 @@
                   "awayGoals": 2
                 }
               ],
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.58,
-                    "xga": 1.498
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.58,
-                    "xga": 1.498
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.732,
-                    "xga": 1.9780000000000002
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.732,
-                    "xga": 1.9780000000000002
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -10851,19 +10901,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.41,
-                "away": 2.85,
-                "draw": 3.85
+                "home": 2.5,
+                "away": 2.76,
+                "draw": 3.8
               },
-              "spread": -0.25,
+              "spread": 0,
               "spreadPrice": {
-                "home": 2.11,
-                "away": 1.83
+                "home": 1.87,
+                "away": 2.07
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 1.94,
-                "under": 1.96
+                "over": 1.95,
+                "under": 1.95
               }
             }
           },
@@ -10886,7 +10936,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Nikita Haykin",
+                  "Haitam Aleesami",
+                  "Odin Bjørtuft",
+                  "Fredrik Sjøvold",
+                  "Fredrik André Bjørkan",
+                  "Sondre Auklend",
+                  "Patrick Berg",
+                  "Sondre Brunstad Fet",
+                  "Ola Brynhildsen",
+                  "Jens Petter Hauge",
+                  "Ole Didrik Blomberg"
+                ],
+                [
+                  "Robin Risser",
+                  "Pierre Ganiou",
+                  "Jean-Clair Todibo",
+                  "Samson Baidoo",
+                  "Matthieu Udol",
+                  "Andrija Bulatovic",
+                  "Saud Abdulhamid",
+                  "Yassine Titraoui",
+                  "Florian Sotoca",
+                  "Franjo Ivanovic",
+                  "Florian Thauvin"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915370"
+              },
+              "formations": [
+                "4-3-3",
+                "3-4-3"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -11428,34 +11515,7 @@
                 }
               ],
               "meetings": null,
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.19,
-                    "xga": 1.17
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.19,
-                    "xga": 1.17
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.4680000000000002,
-                    "xga": 2.378
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.4680000000000002,
-                    "xga": 2.378
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -11564,19 +11624,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.63,
-                "away": 5.21,
-                "draw": 4.29
+                "home": 1.74,
+                "away": 4.77,
+                "draw": 4.08
               },
-              "spread": -1,
+              "spread": -0.75,
               "spreadPrice": {
-                "home": 2.07,
-                "away": 1.86
+                "home": 1.94,
+                "away": 1.98
               },
               "total": 3,
               "totalPrice": {
-                "over": 1.91,
-                "under": 1.99
+                "over": 1.94,
+                "under": 1.96
               }
             }
           },
@@ -12232,34 +12292,7 @@
                   "awayGoals": 0
                 }
               ],
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.362,
-                    "xga": 1.6800000000000002
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.362,
-                    "xga": 1.6800000000000002
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 2.248,
-                    "xga": 1.514
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 2.248,
-                    "xga": 1.514
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -12370,19 +12403,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 4.3,
-                "away": 1.82,
-                "draw": 3.99
+                "home": 4.06,
+                "away": 1.9,
+                "draw": 3.95
               },
-              "spread": 0.75,
+              "spread": 0.5,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.05
+                "home": 2.02,
+                "away": 1.9
               },
               "total": 3.25,
               "totalPrice": {
-                "over": 1.99,
-                "under": 1.92
+                "over": 1.93,
+                "under": 1.98
               }
             }
           },
@@ -12405,7 +12438,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Jan Oblak",
+                  "Alejandro Grimaldo",
+                  "Marcos Llorente",
+                  "Marc Pubill",
+                  "Robin Le Normand",
+                  "Pablo Barrios",
+                  "Johnny Cardoso",
+                  "Koke",
+                  "Giuliano Simeone",
+                  "Álex Baena",
+                  "Julián Álvarez"
+                ],
+                [
+                  "Matej Kovár",
+                  "Lutsharel Geertruida",
+                  "Yarek Gasiorowski",
+                  "Sergiño Dest",
+                  "Armando Obispo",
+                  "Guus Til",
+                  "Paul Wanner",
+                  "Kodai Sano",
+                  "Ruben Van Bommel",
+                  "Ivan Perisic",
+                  "Ricardo Pepi"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915366"
+              },
+              "formations": [
+                "4-4-2",
+                "4-3-3"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -13043,34 +13113,7 @@
                   "awayGoals": 0
                 }
               ],
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.244,
-                    "xga": 1.3119999999999998
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.244,
-                    "xga": 1.3119999999999998
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.6420000000000001,
-                    "xga": 2.1079999999999997
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.6420000000000001,
-                    "xga": 2.1079999999999997
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -13179,14 +13222,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.13,
-                "away": 3.34,
-                "draw": 3.89
+                "home": 2.1,
+                "away": 3.4,
+                "draw": 3.9
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.87,
-                "away": 2.06
+                "home": 1.85,
+                "away": 2.09
               },
               "total": 3.25,
               "totalPrice": {
@@ -13214,7 +13257,44 @@
           },
           "pregame": {
             "locked": false,
-            "lineup": null,
+            "lineup": {
+              "value": [
+                [
+                  "Berke Özer",
+                  "Romain Perraud",
+                  "Nathan Ngoy",
+                  "Isaac Cossier",
+                  "Alexsandro",
+                  "Ngal'ayel Mukau",
+                  "Nabil Bentaleb",
+                  "Benjamin André",
+                  "Ayase Ueda",
+                  "Soriba Diaoune",
+                  "Hákon Haraldsson"
+                ],
+                [
+                  "Dennis Seimen",
+                  "Ameen Al Dakhil",
+                  "Josha Vagnoman",
+                  "Luca Jaquez",
+                  "Ramon Hendriks",
+                  "Bilal El Khannouss",
+                  "Angelo Stiller",
+                  "Nikolas Nartey",
+                  "Deniz Undav",
+                  "Chris Führich",
+                  "Ermedin Demirovic"
+                ]
+              ],
+              "provenance": {
+                "source": "ESPN",
+                "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915365"
+              },
+              "formations": [
+                "4-3-3",
+                "4-2-3-1"
+              ]
+            },
             "sides": null,
             "football": {
               "sides": [
@@ -13771,34 +13851,7 @@
                 }
               ],
               "meetings": null,
-              "xg": [
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.146,
-                    "xga": 1.298
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.146,
-                    "xga": 1.298
-                  }
-                },
-                {
-                  "season": {
-                    "played": 5,
-                    "xg": 1.844,
-                    "xga": 1.1720000000000002
-                  },
-                  "venue": null,
-                  "recent": {
-                    "played": 5,
-                    "xg": 1.844,
-                    "xga": 1.1720000000000002
-                  }
-                }
-              ]
+              "xg": null
             }
           },
           "stats": null,
@@ -36463,6 +36516,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-08",
+          "taiwanDate": "2026-12-09",
+          "drawAt": null,
+          "numbers": [
+            9,
+            13,
+            18,
+            20,
+            29
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -36510,6 +36581,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-07",
+              "taiwanDate": "2026-12-08",
+              "drawAt": null,
+              "numbers": [
+                4,
+                13,
+                15,
+                20,
+                21
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -36541,6 +36630,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-06",
+              "taiwanDate": "2026-12-07",
+              "drawAt": null,
+              "numbers": [
+                5,
+                14,
+                18,
+                26,
+                29
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -36837,9 +36944,14 @@
                   }
                 ],
                 "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries"
-                }
+                  "source": "NBA 官方傷兵報告",
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-09_02_00PM.pdf",
+                  "publishedAt": "2026-12-09T19:00:00.000Z"
+                },
+                "complete": true,
+                "available": [
+                  "Goga Bitadze"
+                ]
               }
             }
           ],
@@ -41345,7 +41457,44 @@
         "teams": "real madrid|arsenal",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Thibaut Courtois",
+                "Dean Huijsen",
+                "Federico Valverde",
+                "Marc Cucurella",
+                "Ibrahima Konaté",
+                "Yan Diomande",
+                "Eduardo Camavinga",
+                "Aurélien Tchouaméni",
+                "Jude Bellingham",
+                "Arda Güler",
+                "Kylian Mbappé"
+              ],
+              [
+                "David Raya",
+                "Jurriën Timber",
+                "Piero Hincapié",
+                "Gabriel Magalhães",
+                "Ezri Konsa",
+                "Martin Ødegaard",
+                "Christos Tzolis",
+                "Declan Rice",
+                "Myles Lewis-Skelly",
+                "Noni Madueke",
+                "Viktor Gyökeres"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915367"
+            },
+            "formations": [
+              "4-2-3-1",
+              "4-2-3-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -41993,34 +42142,7 @@
                 "awayGoals": 1
               }
             ],
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 3.1119999999999997,
-                  "xga": 1.4520000000000002
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 3.1119999999999997,
-                  "xga": 1.4520000000000002
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 2.352,
-                  "xga": 1.222
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 2.352,
-                  "xga": 1.222
-                }
-              }
-            ]
+            "xg": null
           }
         }
       },
@@ -42030,7 +42152,44 @@
         "teams": "inter milan|borussia dortmund",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Josep Martínez",
+                "Benjamin Pavard",
+                "Manuel Akanji",
+                "Yann Bisseck",
+                "Piotr Zielinski",
+                "Andy Diouf",
+                "Nicolò Barella",
+                "Federico Dimarco",
+                "Petar Sucic",
+                "Lautaro Martínez",
+                "Marcus Thuram"
+              ],
+              [
+                "Gregor Kobel",
+                "Filippo Mané",
+                "Nico Schlotterbeck",
+                "Kouakou Gadou",
+                "Julian Ryerson",
+                "Ethan Nwaneri",
+                "Felix Nmecha",
+                "Carney Chukwuemeka",
+                "Ramy Bensebaini",
+                "Joey Veerman",
+                "Serhou Guirassy"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915368"
+            },
+            "formations": [
+              "3-5-2",
+              "3-4-2-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -42644,34 +42803,7 @@
                 "awayGoals": 0
               }
             ],
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 2.194,
-                  "xga": 1.888
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 2.194,
-                  "xga": 1.888
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 2.2,
-                  "xga": 1.528
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 2.2,
-                  "xga": 1.528
-                }
-              }
-            ]
+            "xg": null
           }
         }
       },
@@ -42681,7 +42813,44 @@
         "teams": "fenerbahce|lask linz",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Ederson",
+                "Nathan Aké",
+                "Mert Müldür",
+                "Milan Skriniar",
+                "Archie Brown",
+                "N'Golo Kanté",
+                "Ismail Yüksek",
+                "Matteo Guendouzi",
+                "Mason Greenwood",
+                "Vedat Muriqi",
+                "Nene Dorgeles"
+              ],
+              [
+                "Tobias Schützenauer",
+                "Miguel Freckleton",
+                "Alemão",
+                "Xavier Mbuyamba",
+                "Yvan Dibango",
+                "Melayro Bogarde",
+                "Sascha Horvath",
+                "Kasper Jørgensen",
+                "Samuel Adeniran",
+                "Robert Ljubicic",
+                "Moses Usor"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915281"
+            },
+            "formations": [
+              "4-3-3",
+              "3-4-3"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -43226,34 +43395,7 @@
                 "awayGoals": 2
               }
             ],
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.58,
-                  "xga": 1.498
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.58,
-                  "xga": 1.498
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.732,
-                  "xga": 1.9780000000000002
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.732,
-                  "xga": 1.9780000000000002
-                }
-              }
-            ]
+            "xg": null
           }
         }
       },
@@ -43263,7 +43405,44 @@
         "teams": "bodo glimt|lens",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Nikita Haykin",
+                "Haitam Aleesami",
+                "Odin Bjørtuft",
+                "Fredrik Sjøvold",
+                "Fredrik André Bjørkan",
+                "Sondre Auklend",
+                "Patrick Berg",
+                "Sondre Brunstad Fet",
+                "Ola Brynhildsen",
+                "Jens Petter Hauge",
+                "Ole Didrik Blomberg"
+              ],
+              [
+                "Robin Risser",
+                "Pierre Ganiou",
+                "Jean-Clair Todibo",
+                "Samson Baidoo",
+                "Matthieu Udol",
+                "Andrija Bulatovic",
+                "Saud Abdulhamid",
+                "Yassine Titraoui",
+                "Florian Sotoca",
+                "Franjo Ivanovic",
+                "Florian Thauvin"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915370"
+            },
+            "formations": [
+              "4-3-3",
+              "3-4-3"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -43805,34 +43984,7 @@
               }
             ],
             "meetings": null,
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.19,
-                  "xga": 1.17
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.19,
-                  "xga": 1.17
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.4680000000000002,
-                  "xga": 2.378
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.4680000000000002,
-                  "xga": 2.378
-                }
-              }
-            ]
+            "xg": null
           }
         }
       },
@@ -44475,34 +44627,7 @@
                 "awayGoals": 0
               }
             ],
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.362,
-                  "xga": 1.6800000000000002
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.362,
-                  "xga": 1.6800000000000002
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 2.248,
-                  "xga": 1.514
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 2.248,
-                  "xga": 1.514
-                }
-              }
-            ]
+            "xg": null
           }
         }
       },
@@ -44512,7 +44637,44 @@
         "teams": "atletico madrid|psv eindhoven",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Jan Oblak",
+                "Alejandro Grimaldo",
+                "Marcos Llorente",
+                "Marc Pubill",
+                "Robin Le Normand",
+                "Pablo Barrios",
+                "Johnny Cardoso",
+                "Koke",
+                "Giuliano Simeone",
+                "Álex Baena",
+                "Julián Álvarez"
+              ],
+              [
+                "Matej Kovár",
+                "Lutsharel Geertruida",
+                "Yarek Gasiorowski",
+                "Sergiño Dest",
+                "Armando Obispo",
+                "Guus Til",
+                "Paul Wanner",
+                "Kodai Sano",
+                "Ruben Van Bommel",
+                "Ivan Perisic",
+                "Ricardo Pepi"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915366"
+            },
+            "formations": [
+              "4-4-2",
+              "4-3-3"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -45150,34 +45312,7 @@
                 "awayGoals": 0
               }
             ],
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.244,
-                  "xga": 1.3119999999999998
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.244,
-                  "xga": 1.3119999999999998
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.6420000000000001,
-                  "xga": 2.1079999999999997
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.6420000000000001,
-                  "xga": 2.1079999999999997
-                }
-              }
-            ]
+            "xg": null
           }
         }
       },
@@ -45187,7 +45322,44 @@
         "teams": "lille|vfb stuttgart",
         "pregame": {
           "locked": false,
-          "lineup": null,
+          "lineup": {
+            "value": [
+              [
+                "Berke Özer",
+                "Romain Perraud",
+                "Nathan Ngoy",
+                "Isaac Cossier",
+                "Alexsandro",
+                "Ngal'ayel Mukau",
+                "Nabil Bentaleb",
+                "Benjamin André",
+                "Ayase Ueda",
+                "Soriba Diaoune",
+                "Hákon Haraldsson"
+              ],
+              [
+                "Dennis Seimen",
+                "Ameen Al Dakhil",
+                "Josha Vagnoman",
+                "Luca Jaquez",
+                "Ramon Hendriks",
+                "Bilal El Khannouss",
+                "Angelo Stiller",
+                "Nikolas Nartey",
+                "Deniz Undav",
+                "Chris Führich",
+                "Ermedin Demirovic"
+              ]
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915365"
+            },
+            "formations": [
+              "4-3-3",
+              "4-2-3-1"
+            ]
+          },
           "sides": null,
           "football": {
             "sides": [
@@ -45744,34 +45916,7 @@
               }
             ],
             "meetings": null,
-            "xg": [
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.146,
-                  "xga": 1.298
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.146,
-                  "xga": 1.298
-                }
-              },
-              {
-                "season": {
-                  "played": 5,
-                  "xg": 1.844,
-                  "xga": 1.1720000000000002
-                },
-                "venue": null,
-                "recent": {
-                  "played": 5,
-                  "xg": 1.844,
-                  "xga": 1.1720000000000002
-                }
-              }
-            ]
+            "xg": null
           }
         }
       }
