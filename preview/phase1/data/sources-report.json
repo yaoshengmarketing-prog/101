@@ -2295,7 +2295,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2351,7 +2351,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2393,7 +2393,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2449,7 +2449,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2547,7 +2547,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 364,
+      "count": 363,
       "attempts": [
         {
           "httpStatus": 200
@@ -2561,7 +2561,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 201,
+      "count": 199,
       "attempts": [
         {
           "httpStatus": 200
@@ -2956,13 +2956,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3491,20 +3494,6 @@
       ]
     },
     {
-      "item": "uefa.champions.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/42/overview/champions-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 144,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.champions.football.schedule.1068",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/1068/schedule?season=2026",
@@ -3928,24 +3917,10 @@
       "item": "uefa.champions.lineup.401915369",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915369",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.champions.lineup.401915369",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/liverpool-vs-fc-porto/2t1qoh",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3973,7 +3948,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 938,
+      "count": 916,
       "attempts": [
         {
           "httpStatus": 200
@@ -3987,7 +3962,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 397,
+      "count": 408,
       "attempts": [
         {
           "httpStatus": 200
