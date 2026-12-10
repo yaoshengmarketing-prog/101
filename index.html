@@ -30,13 +30,19 @@
   </div>
 </header>
 <main class="wrap" id="main" aria-busy="true" aria-live="polite"></main>
+<template id="schedule-results-links">
+  <nav class="schedule-results-links" aria-label="賽程與賽果">
+    <a href="preview/phase1/schedule.html">賽程</a>
+    <a href="preview/phase1/results.html">賽果</a>
+  </nav>
+</template>
 <div class="wrap"><p class="load-error" id="load-error" hidden>資料尚未取得，請稍後重新整理。</p></div>
 <noscript><p class="wrap">請啟用 JavaScript 查看賽程與比分。</p></noscript>
 <footer class="wrap foot">
   <p>運彩 101 免費整理公開的賽事數據</p>
   <a class="daily-card-chip" id="daily-card-link" href="preview/phase1/card/daily-card.html">每日圖卡</a>
 </footer>
-<nav class="tabbar" aria-label="手機主選單"><a href="#main" data-nav="all" aria-current="page">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#main" data-nav="nfl">美式足球</a><a href="#main" data-nav="hockey">冰球</a><a href="#main" data-nav="board">我的看板<small class="nav-count" data-board-count></small></a><a href="#main" data-nav="standings">積分榜</a></nav>
+<nav class="tabbar" aria-label="手機主選單"><a href="preview/phase1/schedule.html">賽程比分</a><a href="#main" data-nav="nba">NBA</a><a href="#main" data-nav="football">足球</a><a href="#main" data-nav="nfl">美式足球</a><a href="#main" data-nav="hockey">冰球</a><a href="#main" data-nav="board">我的看板<small class="nav-count" data-board-count></small></a><a href="#main" data-nav="standings">積分榜</a></nav>
 <aside class="peek" id="peek" role="dialog" aria-label="比賽快速查看" hidden><div class="pk-scroll"><div class="pk-content"></div></div></aside>
 </body>
 </html>

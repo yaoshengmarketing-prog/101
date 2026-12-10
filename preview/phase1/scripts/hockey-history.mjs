@@ -37,6 +37,7 @@ export function verifiedHistoryGame(espn, official) {
 function storeHistoryGame(archive,row) {
   const old = archive[row.id];
   const next = {...old,...row};
+  if (old?.lines) next.lines = old.lines;
   const minimum = Math.min(...row.score);
   const regulation = row.finish === 'regulation' ? row.score : [minimum,minimum];
   const sameRegulation = same(old?.teams,row.teams) && same(old?.regulation,regulation);
