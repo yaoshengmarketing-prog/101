@@ -2181,10 +2181,12 @@
   dark.addEventListener('change',applyTheme);
   const root = get('daily-card') || get('main');
   async function refresh(initial = false) {
+    const dailyCard = get('daily-card');
+    const showHockey = !dailyCard || !['nba','football'].includes(params.get('focus'));
     const [snapshot,status,nflOdds,hockeyData] = await Promise.all([
       loadData(),feed.protocol === 'file:' ? null : loadFeedFile('status.json'),
       feed.protocol === 'file:' || get('daily-card') ? null : loadFeedFile('nfl-odds-status.json',globalThis.AbortSignal?.timeout(5000)),
-      hockey && feed.protocol !== 'file:' && !get('daily-card') && !snapshotDate
+      hockey && feed.protocol !== 'file:' && showHockey && !snapshotDate
         ? loadFeedFile('hockey.json',globalThis.AbortSignal?.timeout(5000)) : null,
       get('daily-card') ? null : loadCoverRates(),
     ]);
