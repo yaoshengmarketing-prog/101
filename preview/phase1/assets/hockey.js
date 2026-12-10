@@ -152,7 +152,6 @@
         ${recentTable(rows.slice(0,5),team,comparison)}${rows.length > 5 ? `
           <details><summary>${comparison ? '再看前 5 場' : '展開近10場'}</summary>${recentTable(rows.slice(5),team,comparison)}</details>` : ''}</section>`;
     }).join('');
-    if (comparison) return recentHtml;
     const opponents = meetings ?? [];
     if (!recentHtml && !opponents.length) return '';
     const verified = opponents.filter(row => numbers(row.regulation));
@@ -164,6 +163,7 @@
     }
     const summary = verified.length ? `<p>${esc(names[0])} ${outcomeText(record)}</p>` : '';
     const meetingsHtml = summary + (opponents.length ? recentTable(opponents) : '');
+    if (comparison) return recentHtml + (meetingsHtml ? `<section class="hockey-section hockey-meetings"><h2>本季對戰（60 分鐘）</h2>${meetingsHtml}</section>` : '');
     return recentHtml + `<section class="hockey-section hockey-meetings"><h2>本季對戰（60 分鐘）</h2>${meetingsHtml}</section>`;
   }
 
