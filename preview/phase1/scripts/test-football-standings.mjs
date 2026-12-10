@@ -76,6 +76,7 @@ test('總榜保留名次與積分，主客榜用各自的賽果；攻防使用�
     assert.ok(b.tied && a.tied);
     assert.deepEqual([b.played,b.wins,b.draws,b.losses,b.goalsFor,b.goalsAgainst,b.points],[3,1,1,1,3,3,4]);
     assert.ok(m.extrema[scope].values.every(value => value === null));
+    assert.equal(standings.table(id,m,{...options,scope}).match(/<small>並列<\/small>/g)?.length,2);
   }
   const shifted = report(fixture(2));
   assert.deepEqual(shifted.extrema.all.values.map(v => [v.value,v.teams[0].name]),
@@ -99,7 +100,11 @@ test('球隊已賽四場時，排名表仍列出戰績、積分與進失球', ()
   assert.match(cells[9],/class="fs-form"/);
   assert.equal([...cells[9].matchAll(/role="img"/g)].length,4);
   assert.match(cells[9],/累積中/);
-  assert.equal(cells[10],'<small>累積中</small>');
+  assert.equal(cells.length,10);
+  assert.doesNotMatch(html,/<th scope="col">備註<\/th>/);
+  records[0] = {...records[0],played:null};
+  const missingPlayed = standings.summarize(id,records,archiveFor(matches));
+  assert.doesNotMatch(standings.table(id,missingPlayed,options),/<th scope="col">備註<\/th>/);
   assert.deepEqual(marketFor(model,'all'),Array.from({length:8},() => ['累積中',null]));
 });
 
@@ -127,7 +132,7 @@ test('盤路各欄按球隊的主場、客場與總場次計，半場使用自�
   const model = report(fixture());
   const html = standings.table(id,model,{...options,mode:'market'});
   assert.deepEqual([...html.matchAll(/scope="col">([^<]+)/g)].map(([,label]) => label),
-    ['排名','球隊','大於 2.5 球','兩隊都進球','零封','未進球','半場有進球','平均得球','平均失球','總進球單雙','備註']);
+    ['排名','球隊','大於 2.5 球','兩隊都進球','零封','未進球','半場有進球','平均得球','平均失球','總進球單雙']);
   assert.deepEqual(marketFor(model,'all'),[
     ['16.7%',6],['33.3%',null],['33.3%',null],['50.0%',null],['60.0%',5],['1.00',null],['1.00',null],['單 33.3%／雙 66.7%',null],
   ]);
@@ -196,6 +201,12 @@ test('摘要五輪、攻防各五場、近況五場是獨立門檻；缺半場�
   assert.match(standings.render(league,partial,options),/上半場進球（半場大小） <span[^>]+>累積中/);
   assert.match(standings.table(id,partial,options),/近 5 場/);
   assert.ok(partial.tables.all[1].formIncomplete);
+  assert.ok(partial.tables.home.find(row => row.team.id === '1').incomplete);
+  for (const mode of ['ranking','market']) {
+    const home = standings.table(id,partial,{...options,scope:'home',mode});
+    assert.match(home,/主客比分仍在核對/);
+    assert.doesNotMatch(home,/<small>[^<]*累積中<\/small>/);
+  }
 });
 
 test('跳過別的聯賽、延後取得的賽果、季後賽與無效半場，舊資料仍保留可用比分', () => {

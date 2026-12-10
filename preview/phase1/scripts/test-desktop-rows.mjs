@@ -227,7 +227,7 @@ test('桌面計分板與手機賽程使用已核對的正規比分，附上加�
       return row;
     };
     assert.match(assertScores(shootout.id,1,1),/（加時 2:2，點球 5:4）/);
-    assert.match(assertScores('2026020495',4,4),/（OT 4:5）/);
+    assert.match(assertScores('2026020495',4,4),/（加時 4:5）/);
     assert.match(assertScores('missing',2,2),/階段待確認/);
     assert.doesNotMatch(assertScores('live-extra',2,2),/score-extra|階段待確認/);
   }

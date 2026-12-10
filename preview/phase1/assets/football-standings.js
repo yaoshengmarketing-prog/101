@@ -291,7 +291,6 @@
     const notes = rows.map(row => [
       row.tied && !crossings.has(row.rank) ? '並列' : '',
       open && scope === 'all' ? '暫列' : '',
-      !integer(row.played) || row.played < minTeamGames || row.incomplete ? '累積中' : '',
     ].filter(Boolean).join('・'));
     const showNotes = notes.some(Boolean);
     return `${zones.length ? `<ul class="fs-legend" aria-label="排名區間">${[...zones,...(crossings.size ? [['tie',null,null,'分界並列']] : [])].map(([key,first,last,label]) =>
