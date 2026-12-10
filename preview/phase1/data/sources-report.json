@@ -1163,7 +1163,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 21,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1275,7 +1275,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 8,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -1429,7 +1429,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -1499,7 +1499,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1583,7 +1583,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 7,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
@@ -1737,7 +1737,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 28,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1849,7 +1849,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 3,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1919,7 +1919,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 14,
+      "count": 13,
       "attempts": [
         {
           "httpStatus": 200
@@ -1961,7 +1961,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 23,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -2859,7 +2859,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2887,7 +2887,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -3055,7 +3055,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1380,
+      "count": 1374,
       "attempts": [
         {
           "httpStatus": 200
@@ -3816,13 +3816,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
