@@ -25,7 +25,41 @@ const list = value => {
 const dateKey = (start,teams) => [day(start),...teams].join('/');
 const goalieWindow = 3*60*60_000;
 
-export function verifyHockey(value) {
+const marketSides = {
+  moneyline:['away','draw','home'], spread:['away','draw','home'],
+  total:['over','under'], homeTotal:['over','under'], awayTotal:['over','under'], firstPeriodTotal:['over','under']
+};
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+
+function beforeStart(source, start) {
+  const observed = Date.parse(source?.updatedAt);
+  return Number.isFinite(observed) && observed <= Date.parse(start);
+}
+
+function validFixedMarket(source,start,taiwan) {
+  const keys = taiwan ? ['code','availability','updatedAt','markets'] : ['updatedAt','markets'];
+  return object(source) && Object.keys(source).every(key => keys.includes(key)) &&
+    (!taiwan || /^\d{4}$/.test(source.code) && source.availability === 'closed') &&
+    beforeStart(source,start) && object(source.markets) && Object.keys(source.markets).length > 0 &&
+    Object.entries(source.markets).every(([kind,market]) => Object.hasOwn(marketSides,kind) &&
+      (taiwan || ['moneyline','spread','total'].includes(kind)) &&
+      object(market) && Object.keys(market).every(key => ['line','prices'].includes(key)) &&
+      (kind === 'moneyline' ? market.line === null : Number.isFinite(market.line)) &&
+      object(market.prices) && Object.entries(market.prices).every(([side,price]) =>
+        marketSides[kind].includes(side) && Number.isFinite(price) && price > 0));
+}
+
+export function verifyHockey(value, history) {
+  for (const {lines,start} of history?.games ?? []) {
+    if (lines === undefined) continue;
+    if (!object(lines) || !Object.keys(lines).length ||
+        !Object.entries(lines).every(([key,source]) => key === 'taiwan' ? validFixedMarket(source,start,true) :
+          key === 'international' && object(source) && Object.keys(source).length === 1 &&
+          validFixedMarket(source.regulation,start,false))) {
+      throw new Error('冰球歷史盤口格式無效或晚於開賽時間');
+    }
+  }
+  if (!value && history) return;
   if (value?.schema !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(value.date) ||
       value.tomorrow !== shift(value.date,1) || !Number.isFinite(Date.parse(value.updatedAt)) ||
       !Array.isArray(value.games)) throw new Error('冰球快照格式無效');
@@ -171,10 +205,17 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       const {table,...form} = record;
       return form;
     });
-    const taiwan = hockeyLotteryMarket(lottery,{...game,status},'nhl',teamKey);
-    const international = !pregame ? {} : pinMatches?.data && pinMarkets?.data ?
-      internationalHockey(game,pinMatches.data,pinMarkets.data,pinMarkets.provenance.updatedAt) :
-      old?.hockey?.international ?? {};
+    const savedTaiwan = beforeStart(old?.hockey?.taiwan,start) ? old.hockey.taiwan : null;
+    const observedTaiwan = pregame || !savedTaiwan ? hockeyLotteryMarket(lottery,{...game,status},'nhl',teamKey) : null;
+    const latestTaiwan = beforeStart(observedTaiwan,start) ? observedTaiwan : null;
+    let taiwan = latestTaiwan && Object.keys(latestTaiwan.markets).length ? latestTaiwan : savedTaiwan ?? latestTaiwan;
+    if (!pregame && taiwan) taiwan = {...taiwan,availability:'closed'};
+    const savedInternational = Object.fromEntries(Object.entries(old?.hockey?.international ?? {})
+      .filter(([,source]) => beforeStart(source,start)));
+    const latestInternational = pregame && pinMatches?.data && pinMarkets?.data &&
+      beforeStart(pinMarkets.provenance,start) && beforeStart(pinMatches.provenance,start) ?
+      internationalHockey(game,pinMatches.data,pinMarkets.data,pinMarkets.provenance.updatedAt) : {};
+    const international = Object.keys(latestInternational).length ? latestInternational : savedInternational;
     const row = {id,start,status,sport:'hockey',away:teamName(teams[0]),home:teamName(teams[1]),score,
       hockey:{score:parts,goalie,standings,injury,stats,taiwan,international,updatedAt:stamp,
         ...(detailsChecked ? {detailsChecked} : {})}};
@@ -182,9 +223,11 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       secondScore:second?.score ?? null,officialScore:check?.score ?? null,regulation:parts?.regulation ?? null,
       schedule:[main && 'ESPN',second && '365Scores',check && 'NHL'].filter(Boolean)}};
   }));
-  const seasonHistory = await backfillRegulationGoals(await season,async game =>
+  const scannedHistory = await backfillRegulationGoals(await season,async game =>
     (await request('hockey.history.goals.' + game.id,'NHL',nhl + 'gamecenter/' + game.id + '/landing',
       JSON.parse,value => regulationGoals(value,game),undefined,1)).data);
+  // 與寫檔前的歷史快照分開，避免就地更新讓差異檢查誤判。
+  const seasonHistory = scannedHistory && {...scannedHistory,games:scannedHistory.games.map(row => ({...row}))};
   const archive = seasonHistory?.games ?? [];
   const regularSeason = archive.filter(game => game.stage === 2);
   const playable = new Set(['scheduled','live','final']);
@@ -196,7 +239,16 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
   const stored = new Map(archive.map(row => [row.id,row]));
   for (const {row,check} of rows) {
     const verified = stored.get(officialIndex.get(gameKey(check))?.id);
-    if (verified && row.status === 'final' && same(row.score,verified.score) && Object.keys(row.hockey.stats).length) {
+    if (!verified || row.status !== 'final' || !same(row.score,verified.score)) continue;
+    const {taiwan,international:{regulation}} = row.hockey;
+    if (!verified.lines) {
+      const lines = {
+        ...(validFixedMarket(taiwan,verified.start,true) ? {taiwan} : {}),
+        ...(validFixedMarket(regulation,verified.start,false) ? {international:{regulation}} : {})
+      };
+      if (Object.keys(lines).length) verified.lines = lines;
+    }
+    if (Object.keys(row.hockey.stats).length) {
       const {shots,penaltyMinutes,powerPlay,faceoffs} = row.hockey.stats;
       verified.stats = {...(shots ? {shots} : {}),...(penaltyMinutes ? {penaltyMinutes} : {}),
         ...(powerPlay ? {powerPlayGoals:powerPlay.map(value => Number(value.split('/')[0]))} : {}),
@@ -218,7 +270,7 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
   rows.sort((a,b) => a.row.start.localeCompare(b.row.start) || a.row.id.localeCompare(b.row.id));
   const snapshot = {schema:1,date,tomorrow,updatedAt:stamp,games:rows.map(({row}) => row),
     ...(leagueStandings ? {standings:leagueStandings} : {})};
-  verifyHockey(snapshot);
+  verifyHockey(snapshot,seasonHistory);
   return {snapshot,history:seasonHistory,audit:{date,tomorrow,asOf:stamp,checks:rows.map(({check}) => check),
     untranslated:[...missing].sort()}};
 

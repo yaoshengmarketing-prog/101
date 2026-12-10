@@ -15,7 +15,7 @@ for (const [name, path, prefix] of [['根目錄首頁', '../../../index.html', '
       const menu = html.match(new RegExp(`<nav class="${nav}"[^>]*>(.*?)</nav>`, 's'))?.[1];
       assert.ok(menu, nav);
       assert.deepEqual([...menu.matchAll(/data-nav="([^"]+)"/g)].map(match => match[1]),
-        ['all','nba','football','nfl','hockey','board','standings']);
+        [...(nav === 'main-nav' ? ['all'] : []),'nba','football','nfl','hockey','board','standings']);
       assert.match(menu, /<a href="#main" data-nav="nfl">美式足球<\/a>/);
     }
     assert.match(html, /<aside class="peek" id="peek"[^>]*hidden>/);
@@ -45,4 +45,14 @@ test('不使用付費服務或金鑰：即時查詢的腳本只連 ESPN 公開�
   const app = await read('../assets/app.js');
   assert.doesNotMatch(text + app, /api[_-]?key|authorization|bearer/i);
   assert.equal(app.match(/fetch\(/g).length <= 3, true, 'app.js 的 fetch 只有資料快照與賽程查詢');
+});
+
+test('兩個首頁的手機底欄保留七項，第一項直達新賽程', async () => {
+  for (const [path,href] of [['../../../index.html','preview/phase1/schedule.html'],['../index.html','schedule.html']]) {
+    const menu = (await read(path)).match(/<nav class="tabbar"[^>]*>(.*?)<\/nav>/s)?.[1];
+    const links = [...menu.matchAll(/<a\b[^>]*>/g)];
+    assert.equal(links.length,7);
+    assert.ok(menu.startsWith(`<a href="${href}">賽程比分</a>`));
+    assert.match(await read(path.replace(/index\.html$/,'') + href),/data-sr="schedule"/);
+  }
 });

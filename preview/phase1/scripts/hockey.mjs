@@ -289,7 +289,7 @@ export function internationalHockey(game, matchups, rows, updatedAt) {
     const markets = {};
     for (const kind of ['moneyline','spread','total']) {
       const open = rows.filter(row => row.matchupId === match.id && row.period === period &&
-        row.type === kind && row.isAlternate === false && row.status === 'open');
+        row.type === kind && !row.isLive && row.isAlternate === false && row.status === 'open');
       if (open.length !== 1) continue;
       const [market] = open;
       const options = kind === 'total' ? ['over','under'] : kind === 'moneyline' && period === 6 ?

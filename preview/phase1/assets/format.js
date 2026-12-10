@@ -47,7 +47,7 @@
     return margin > 0 ? 'win' : margin < 0 ? 'loss' : 'push';
   }
   const signedLine = value => value === 0 ? '0' : (value > 0 ? '+' : '') + String(value);
-  function marketDetails(game, { football = false, opening = false, compact = false, names, showPrices = false, nfl = game?.sport === 'nfl' } = {}) {
+  function marketDetails(game, { football = false, opening = false, compact = false, names, showPrices = false, awayFirst = false, nfl = game?.sport === 'nfl' } = {}) {
     if (nfl) football = false;
     const score = football && game?.extended ? game.regulationScore : game?.score;
     const pending = nfl && game?.status === 'final' && game.scoreCheck !== 'verified';
@@ -65,7 +65,8 @@
       const openingLine = (field, format = line) =>
         number(open?.[field]) === null || !nfl && number(open[field]) === number(market?.[field]) ? '' :
           `（${nfl ? '本站首次記錄' : '開盤'} ${format(open[field])}）`;
-      const money = value => [...(nfl ? [['away','客'],['home','主']] : [['home','主'],['away','客']]),...(football ? [['draw','和']] : [])]
+      const orderedSides = [['away','客'],['draw','和'],['home','主']];
+      const money = value => (awayFirst ? orderedSides : [...(nfl ? [['away','客'],['home','主']] : [['home','主'],['away','客']]),...(football ? [['draw','和']] : [])])
         .flatMap(([side,name]) => number(value?.[side]) === null ? [] : [`${name} ${Number(value[side]).toFixed(2)}`]).join(' ');
       const price = (value, sides) => sides.flatMap(([side,label]) =>
         number(value?.[side]) === null ? [] : [label + ' ' + Number(value[side]).toFixed(2)]).join(' ');
@@ -89,7 +90,7 @@
             row.spread.line = signed(-spread);
           }
         }
-        if (showPrices) row.spread.prices = price(market?.spreadPrice,[['away','客'],['draw','和'],['home','主']]);
+        if (showPrices) row.spread.prices = price(market?.spreadPrice,orderedSides);
         if (paused('spread')) row.spread.result = paused('spread');
       }
       if (total !== null) {

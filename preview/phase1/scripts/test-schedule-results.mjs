@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {createRequire} from 'node:module';
 import test from 'node:test';
 import {createContext,runInContext} from 'node:vm';
 import {lotteryLeague} from './lottery-leagues.mjs';
 import * as marketParsers from './lottery-markets.mjs';
+import {collectHockey,verifyHockey} from './hockey-collector.mjs';
+import {hockeyForm,repairHockeyHistory} from './hockey-history.mjs';
+import lotteryIce from './fixtures/hockey-lottery-raw.sample.json' with {type:'json'};
 import names from '../data/team-names.json' with {type:'json'};
 import today from '../data/today.json' with {type:'json'};
 import daily from '../data/daily/2026-12-09.json' with {type:'json'};
@@ -21,7 +26,8 @@ for (const asset of assets) runInContext(asset,context);
 const {taipeiDate,rawGames,nextOpenDay,sections,renderGames,dateLinks,hockeyGames,snapshotGames} = context.Phase1ScheduleResults;
 const parsers = {lotteryLeague,...marketParsers};
 const render = (games,results = true,sport = 'all',corners) =>
-  renderGames(sections(games,results,sport),{results,corners,catalog:names});
+  // 賠率標籤與數字之間是不換行空白，比對時換回一般空白。
+  renderGames(sections(games,results,sport),{results,corners,catalog:names}).replaceAll('\u00a0',' ');
 const start = '2026-12-09T17:00Z';
 const football = {
   id:'101', league:'eng.1', sport:'football', start, status:'final',
@@ -82,7 +88,7 @@ test('賽程盤口表依盤別與玩法排列，賠率另起一行',() => {
   const html = render([{...football,status:'live',odds}],false);
   assert.match(html,/<table class="sr-markets" aria-label="盤口">/);
   assert.match(html,/<th scope="col">讓分<\/th><th scope="col">大小<\/th><th scope="col">不讓分<\/th>/);
-  assert.match(html,/<tr><th scope="row">運彩盤<\/th>\s*<td>主隊名 -1<small>客 1.45 和 3.85 主 3.65<\/small><\/td>\s*<td>3.5<small>大 1.75 小 1.85<\/small><\/td><td>主 2.00 客 3.00 和 4.00<\/td>/);
+  assert.match(html,/<tr><th scope="row">運彩盤<\/th>\s*<td>主隊名 -1<small>客 1.45 和 3.85 主 3.65<\/small><\/td>\s*<td>3.5<small>大 1.75 小 1.85<\/small><\/td><td>客 3.00 和 4.00 主 2.00<\/td>/);
   assert.match(html,/<tr><th scope="row">國際盤<\/th>\s*<td>主隊名 平手盤<\/td>/);
   assert.doesNotMatch(html,/過盤|開大|目前 \d+ 球/);
   assert.doesNotMatch(render([{...football,status:'scheduled',odds:{taiwan:{code:'1234'}}}],false),/<table/);
@@ -107,13 +113,20 @@ test('Chrome 在 390 與 1200 像素檢查盤口表的寬度及最小字級',asy
     const css = await readFile(new URL('../assets/schedule-results.css',import.meta.url),'utf8');
     const odds = {...football.odds,taiwan:{...football.odds.taiwan,
       spreadPrice:{home:3.65,away:1.45,draw:3.85},totalPrice:{over:1.75,under:1.85}}};
-    const game = {...football,status:'scheduled',home:{name:'很長的測試用主隊名稱'},odds};
+    const game = {...football,status:'scheduled',home:{name:'超長隊伍名稱'.repeat(20)},odds};
     const page = await browser.newPage();
     for (const width of [390,1200]) {
       await page.setViewportSize({width,height:800});
-      await page.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style>
-        <main class="sr-wrap">${render([game,game],false)}</main>`);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const [schedule,result] = await Promise.all(['schedule','results'].map(kind =>
+        readFile(new URL(`../card/${kind}-card.html`,import.meta.url),'utf8')));
+      for (const [shell,html] of [[schedule,render([game,game],false)],
+        [result,render([{...game,status:'final'}])]]) {
+        await page.setContent(shell.replace(/<script.*?<\/script>/g,'')
+          .replace('</head>',`<style>${css}</style></head>`)
+          .replace('<p>載入中…</p>',html));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+      await page.setContent(`<!doctype html><style>${css}</style><main class="sr-wrap">${render([game],false)}</main>`);
       for (const table of await page.locator('.sr-markets').all()) {
         assert.ok(await table.evaluate(element =>
           element.scrollWidth <= element.clientWidth &&
@@ -290,7 +303,8 @@ test('預設今天沒有賽程時，才顯示資料算出的明日場數和連�
     {search:'?sport=nba',count:2},
     {games:[final],iceGames:[],count:0},
     {games:[scheduled,live]},
-    {search:'?date=' + monday}
+    {search:'?date=' + monday},
+    {search:'?date=2026-02-30&sport=toString',count:2}
   ]) {
     const address = new URL('https://preview.example/schedule.html' + search);
     const files = {
@@ -317,8 +331,152 @@ test('預設今天沒有賽程時，才顯示資料算出的明日場數和連�
     await rendered;
     assert.equal(nodes.get('#sr-heading-date').textContent,'12/07（一）・台灣時間');
     assert.match(nodes.get('#sr-dates').innerHTML,/明天 12\/08（二）/);
+    if (!search.includes('sport=nba')) assert.match(nodes.get('#sr-sports').innerHTML,/aria-current="page">全部/);
     const html = nodes.get('#sr-games').innerHTML;
     if (count === undefined) assert.doesNotMatch(html,/看明天賽程/);
     else assert.match(html,new RegExp('當日沒有未開賽或進行中的場次<a href="schedule.html\\?date=2026-12-08">看明天賽程（' + count + ' 場）'));
   }
+});
+
+test('四種球類的賽程圖卡逐格標明客、和、主或大、小，賽果圖卡顯示結算', () => {
+  for (const [sport,league,draw] of [['nba','nba',false],['football','eng.1',true],
+    ['nfl','nfl',false],['hockey','nhl',true]]) {
+    const market = (offset) => ({
+      spread:-1,spreadPrice:{home:offset+1,away:offset+2,...(draw ? {draw:offset+3} : {})},
+      total:3.5,totalPrice:{under:offset+4,over:offset+5},
+      moneyline:{home:offset+6,away:offset+7,...(draw ? {draw:offset+8} : {})}
+    });
+    const game = {...football,sport,league,extended:false,scoreCheck:'verified',
+      odds:{taiwan:market(0),international:market(10)}};
+    const schedule = render([{...game,status:'scheduled'}],false,sport);
+    const rows = [...schedule.matchAll(/<tr><th scope="row">([^<]+)<\/th>([\s\S]*?)<\/tr>/g)];
+    assert.deepEqual(rows.map(row => row[1]),['運彩盤','國際盤']);
+    for (const [,label,html] of rows) {
+      const offset = label === '運彩盤' ? 0 : 10;
+      const ordered = (away,tie,home) => [`客 ${offset+away}.00`,...(draw ? [`和 ${offset+tie}.00`] : []),
+        `主 ${offset+home}.00`].join(' ');
+      const cells = [...html.matchAll(/<td>(.*?)<\/td>/g)].map(cell => cell[1]);
+      assert.deepEqual(cells,[
+        `主隊名 ${sport === 'nfl' ? '-1.0' : '-1'}<small>${ordered(2,3,1)}</small>`,
+        `3.5<small>大 ${offset+5}.00 小 ${offset+4}.00</small>`,ordered(7,8,6)
+      ],sport + ' ' + label);
+    }
+    const result = render([game],true,sport);
+    assert.match(result,/國際盤讓分：[\s\S]*國際盤大小：[\s\S]*運彩盤：/);
+    assert.doesNotMatch(result,/<td>|sr-markets/);
+  }
+  assert.equal(context.Phase1Format.marketDetails({...football,status:'scheduled'},
+    {football:true})[0].moneyline,'主 2.00 客 2.00 和 3.00');
+});
+
+test('冰球跨輪保存賽前盤，跨日結算及後續修補沿用封存盤', async t => {
+  const dataDir = await mkdtemp(join(tmpdir(),'hockey-lines-'));
+  t.after(() => rm(dataDir,{recursive:true,force:true}));
+  await mkdir(join(dataDir,'lottery-raw'));
+  const file = join(dataDir,'lottery-raw',lotteryIce.date + '.json');
+  const [ticket] = lotteryIce.games;
+  const game = {id:'1',start:new Date(ticket.tsstart).toISOString(),teams:['SJS','PIT'],
+    stage:2,season:20262027,finish:'overtime',periods:[[1,1],[1,1],[1,1]]};
+  const matchup = {id:42,type:'matchup',league:{id:1456},units:'Regular',startTime:game.start,
+    participants:[{alignment:'away',name:'San Jose Sharks'},{alignment:'home',name:'Pittsburgh Penguins'}]};
+  const offer = (period,type,points,sides) => ({matchupId:42,period,type,status:'open',isAlternate:false,
+    prices:sides.map(designation => ({designation,points,price:110}))});
+  const markets = [offer(6,'spread',0,['home','away']),offer(6,'total',6.5,['over','under']),
+    offer(0,'total',99.5,['over','under'])];
+  const seasonStart = '2026-12-06';
+  const collect = async ({status,stamp,previous,history,available = true,postStart = false,scan = true}) => {
+    const score = status === 'final' ? [3,4] : status === 'live' ? [1,0] : null;
+    const primary = {...game,status,score};
+    const official = {...primary,id:2026021234};
+    const date = taipeiDate(stamp);
+    const games = available ? [{...ticket,...(postStart ? {lastObservedAt:stamp} : {})}] : [];
+    await writeFile(file,JSON.stringify({...lotteryIce,games}));
+    const request = async item => {
+      let data = null;
+      if (item.startsWith('hockey.schedule.')) data = [primary];
+      if (item.startsWith('hockey.history.') && !item.startsWith('hockey.history.goals.')) data = [];
+      if (item.startsWith('hockey.check.schedule') || item.startsWith('hockey.check.history.')) {
+        data = {seasonStart:scan ? seasonStart : null,games:[official],dates:[seasonStart]};
+      }
+      if (item === 'hockey.odds.matchups') data = available ? [{...matchup,isLive:postStart}] : [];
+      if (item === 'hockey.odds.markets') data = markets;
+      return {data,provenance:{updatedAt:stamp}};
+    };
+    return collectHockey({date,stamp,request,dataDir,previous,history});
+  };
+  const first = await collect({status:'scheduled',stamp:'2026-12-06T18:00:00Z'});
+  const {taiwan,international} = first.snapshot.games[0].hockey;
+  assert.equal(taiwan.availability,'open');
+  assert.equal(international.regulation.markets.total.line,6.5);
+  assert.equal(international.includingExtra.markets.total.line,99.5);
+  const missed = await collect({status:'scheduled',stamp:'2026-12-06T19:00:00Z',previous:first.snapshot,available:false});
+  assert.deepEqual(missed.snapshot.games[0].hockey.taiwan,taiwan);
+  assert.deepEqual(missed.snapshot.games[0].hockey.international,international);
+  const liveArgs = {status:'live',stamp:'2026-12-06T20:30:00Z',postStart:true};
+  const unobserved = await collect(liveArgs);
+  assert.equal(unobserved.snapshot.games[0].hockey.taiwan,null);
+  assert.deepEqual(unobserved.snapshot.games[0].hockey.international,{});
+  const fallback = await collect({...liveArgs,postStart:false});
+  assert.deepEqual(fallback.snapshot.games[0].hockey.taiwan,{...taiwan,availability:'closed'});
+  assert.deepEqual(fallback.snapshot.games[0].hockey.international,{});
+  const live = await collect({...liveArgs,previous:missed.snapshot});
+  const ended = await collect({status:'final',stamp:'2026-12-06T23:00:00Z',postStart:true,previous:live.snapshot});
+  const closed = {...taiwan,availability:'closed'};
+  for (const run of [live,ended]) {
+    assert.deepEqual(run.snapshot.games[0].hockey.taiwan,closed);
+    assert.deepEqual(run.snapshot.games[0].hockey.international,international);
+  }
+  const archived = ended.history.games[0];
+  const lines = {taiwan:closed,international:{regulation:international.regulation}};
+  assert.deepEqual(archived.lines,lines);
+  for (const bad of [{}, {...lines,includingExtra:{}},
+    {...lines,taiwan:{...closed,updatedAt:liveArgs.stamp}},
+    {...lines,taiwan:{...closed,is4inrunning:true}}]) {
+    assert.throws(() => verifyHockey(ended.snapshot,{games:[{...archived,lines:bad}]}),/歷史盤口/);
+  }
+  const changedLines = structuredClone(ended.snapshot);
+  changedLines.games[0].hockey.international.regulation.markets.total.line = 9.5;
+  const rescanned = await collect({status:'final',stamp:'2026-12-07T00:00:00Z',
+    previous:changedLines,history:ended.history});
+  assert.deepEqual(rescanned.history.games[0].lines,lines);
+  const later = await collect({status:'final',stamp:'2026-12-07T16:30:00Z',previous:ended.snapshot,history:ended.history});
+  assert.deepEqual(later.snapshot.games,[]);
+  assert.deepEqual(later.history.games[0].lines,lines);
+  const corrected = {...game,status:'final',score:[2,3],periods:[[1,1],[1,1],[0,0]]};
+  const repaired = repairHockeyHistory(later.history,[corrected],[{...corrected,id:archived.id}],seasonStart).history;
+  assert.deepEqual(repaired.games[0].score,[2,3]);
+  assert.deepEqual(repaired.games[0].lines,lines);
+
+  const {lines:removed,...old} = archived;
+  const oldHistory = {...ended.history,games:[old]};
+  const cached = await collect({status:'final',stamp:'2026-12-07T00:00:00Z',
+    previous:live.snapshot,history:oldHistory,scan:false});
+  assert.deepEqual(cached.history.games[0].lines,lines);
+  assert.ok(!Object.hasOwn(oldHistory.games[0],'lines'));
+  const recent = {...game,start:'2026-12-08T02:00Z'};
+  assert.deepEqual(hockeyForm([archived],recent),hockeyForm([old],recent));
+  const page = archive => render(hockeyGames(null,{games:[archive]},lotteryIce.date));
+  assert.match(page(later.history.games[0]),/60 分鐘結算比分[\s\S]*3 : 3[\s\S]*國際盤讓分：[^<]+ 平手盤 走[\s\S]*國際盤大小：6.5 小[\s\S]*運彩盤：和局、讓分客過、開小/);
+  assert.doesNotMatch(page(old),/國際盤|運彩盤：|<td>/);
+});
+
+test('新頁及兩張圖卡共用腳本、首頁連結可解析，圖卡沒有分頁', async () => {
+  for (const page of ['schedule.html','results.html','card/schedule-card.html','card/results-card.html']) {
+    const address = new URL('../' + page,import.meta.url);
+    const html = await readFile(address,'utf8');
+    const js = html.match(/src="([^"]*schedule-results\.js)"/)[1];
+    assert.equal(new URL(js,address).href,new URL('../assets/schedule-results.js',import.meta.url).href);
+    const home = html.match(/class="sr-brand" href="([^"]+)"/)[1];
+    assert.equal(new URL(home,address).href,new URL('../index.html',import.meta.url).href);
+    assert.doesNotMatch(html,/分頁|pagination|ESPN|Pinnacle|平博/i);
+  }
+  assert.match(render([],false),/當日沒有未開賽或進行中的場次/);
+  assert.match(render([]),/當日沒有完賽場次/);
+  const game = {...football,status:'scheduled',start:'2026-12-09T17:02Z',away:{name:'Liverpool',id:'364'}};
+  assert.match(render([game],false),/<time[^>]+>01:02<\/time>[\s\S]*利物浦/);
+});
+
+test('賠率標籤與數字之間不換行，窄螢幕只在各組之間換行',() => {
+  const html = renderGames(sections([{...football,status:'live',odds:{taiwan:{moneyline:{home:2,away:3,draw:4}}}}],false,'all'),{results:false,catalog:names});
+  assert.match(html,/客 3\.00 和 4\.00 主 2\.00/);
 });

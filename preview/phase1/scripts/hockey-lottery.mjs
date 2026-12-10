@@ -18,7 +18,7 @@ function extraTotal(name) {
 function regulationMarkets(rows, teams) {
   const markets = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
-    if (row?.ismainline !== true) continue;
+    if (row?.ismainline !== true || row.is4inrunning) continue;
     const [code,query] = trim(row.externalreference).split('/');
     const extra = extraTotal(row.name);
     const kind = extra?.kind ?? ({1:'moneyline',14:'spread',18:'total'})[code];

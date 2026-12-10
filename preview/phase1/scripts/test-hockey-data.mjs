@@ -158,6 +158,9 @@ test('真實 schema 2 capture 與 #178 raw 對到同一張正規票，排除其�
     spread:{line:-2,prices:{away:1.4,draw:6.5,home:3.1}},
     total:{line:6.5,prices:{over:1.79,under:1.71}}
   });
+  const inRunning = {...raw,games:raw.games.map(row => ({...row,
+    markets:row.markets.map(market => ({...market,is4inrunning:true}))}))};
+  assert.deepEqual(market(hockeyLotteryIndex({raw:[inRunning],dates,now})).markets,{});
   assert.equal(market(fromRaw,{...sharks,teams:[...sharks.teams].reverse()}),null);
   assert.equal(market(fromRaw,{...sharks,start:'2026-12-07T04:16:00+08:00'}),null);
   assert.equal(market(hockeyLotteryIndex({capture,dates,now:now+31*60_000})),null);
@@ -197,6 +200,8 @@ test('國際盤第 6 期正規三主盤與第 0 期含決勝分開，其他聯�
   assert.equal(odds.includingExtra.markets.total.line,6.5);
   assert.equal(odds.includingExtra.markets.moneyline.prices.draw,undefined);
   assert.deepEqual(internationalHockey(sharks,[{...matchup,league:{id:1484}}],rows,capture.capturedAt),{});
+  assert.deepEqual(internationalHockey(sharks,[{...matchup,isLive:true}],rows,capture.capturedAt),{});
+  assert.deepEqual(internationalHockey(sharks,[matchup],rows.map(row => ({...row,isLive:true})),capture.capturedAt),{});
 });
 
 test('交付快照只有台北兩日，兩隊中文且未開賽比分留空', () => {

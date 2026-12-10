@@ -342,8 +342,8 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       for (const [label,tab,query] of cardTabs) {
         await menu.getByRole('link',{name:label,exact:true}).click();
         await cardPage.waitForURL(home + query);
-        const homeMenu = width === 390 ? '.tabbar' : '.main-nav';
-        await cardPage.locator(`${homeMenu} [data-nav="${tab}"][aria-current=page]`).waitFor();
+        const homeMenu = width === 390 && tab !== 'all' ? '.tabbar' : '.main-nav';
+        await cardPage.locator(`${homeMenu} [data-nav="${tab}"][aria-current=page]`).waitFor({state:'attached'});
         await cardPage.goto(card);
       }
     }
@@ -373,7 +373,12 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
         });
       });
       assert.ok(layout,`${width}px 選單文字及按鈕應在一行內完整顯示`);
-      await nav.locator('[data-nav="all"]').click();
+      const all = navPage.locator('.main-nav [data-nav="all"]');
+      if (width < 600) {
+        assert.equal(await nav.locator('a').first().getAttribute('href'),'schedule.html');
+        // 手機隱藏主選單，透過同一個舊版導覽處理器回首頁清單。
+        await all.dispatchEvent('click');
+      } else await all.click();
       assert.equal(await cards.count(),7);
       const link = nav.getByRole('link',{name:'美式足球',exact:true});
       await link.click();
@@ -560,7 +565,8 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
         await mobile.emulateMedia({colorScheme});
         await mobile.locator(`html[data-theme="${colorScheme}"]`).waitFor({state:'attached'});
         for (const [tab,selector] of [['all','.view-list .gt-list'],['standings','.stand-grid .card'],['board','.bd-focus .gt-focus']]) {
-          await mobile.locator(`.tabbar [data-nav="${tab}"]`).click();
+          if (tab === 'all') await mobile.locator('.main-nav [data-nav="all"]').dispatchEvent('click');
+          else await mobile.locator(`.tabbar [data-nav="${tab}"]`).click();
           const layout = await mobile.locator(selector).last().evaluate(last => {
             const root = document.scrollingElement;
             window.scrollTo({top:root.scrollHeight,behavior:'instant'});
@@ -612,7 +618,9 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       assert.ok(before.length);
       await home.locator(`${nav} [data-nav="standings"]`).click();
       await home.locator('.fs-table').waitFor();
-      await home.locator(`${nav} [data-nav="all"]`).click();
+      const all = home.locator('.main-nav [data-nav="all"]');
+      if (width === 390) await all.dispatchEvent('click');
+      else await all.click();
       await cards.first().waitFor();
       assert.deepEqual(await readCards(),before);
     }

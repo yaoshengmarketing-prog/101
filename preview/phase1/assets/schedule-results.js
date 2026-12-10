@@ -52,7 +52,8 @@
   function hockeyGames(snapshot,history,date) {
     const archived = (history?.games ?? []).filter(row => taipeiDate(row.start) === date).map(row => ({
       id:'nhl-' + row.id, league:'nhl', sport:'hockey', start:row.start, status:'final', score:row.score,
-      away:{key:row.teams[0]}, home:{key:row.teams[1]}, hockey:{score:row}
+      away:{key:row.teams[0]}, home:{key:row.teams[1]}, hockey:{score:row},
+      odds:{taiwan:hockeyMarkets(row.lines?.taiwan),international:hockeyMarkets(row.lines?.international?.regulation)}
     }));
     const current = (snapshot?.games ?? []).filter(game => taipeiDate(game.start) === date).map(game => ({
       ...game, league:game.league === 'khl' ? 'khl' : 'nhl', sport:'hockey',
@@ -227,16 +228,18 @@
     </article>`;
   }
 
+  // 標籤與賠率之間用不換行空白，窄螢幕只在各組之間換行。
+  const tight = text => String(text).replace(/(客|和|主|大|小) (?=\d)/g,'$1\u00a0');
   const spreadLine = line => number(line) === 0 ? '平手盤' : line;
 
   function marketTable(game,names) {
     const rows = format.marketDetails({...game,status:'scheduled'},{
-      names,football:['football','hockey'].includes(game.sport),showPrices:true
+      names,showPrices:true,awayFirst:true
     });
     if (rows.every(row => !row)) return '';
     const cell = (market,value) => market ? `<td>${esc(value)}${
       market.result ? ` <span>${esc(market.result)}</span>` : ''}${
-      market.prices ? `<small>${esc(market.prices)}</small>` : ''}</td>` : '<td>–</td>';
+      market.prices ? `<small>${esc(tight(market.prices))}</small>` : ''}</td>` : '<td>–</td>';
     return `<table class="sr-markets" aria-label="盤口">
       <thead><tr><th scope="col">盤別</th><th scope="col">讓分</th><th scope="col">大小</th><th scope="col">不讓分</th></tr></thead>
       <tbody>${rows.map((row,index) => {
@@ -244,7 +247,7 @@
         const {spread,total,moneyline} = row;
         return `<tr><th scope="row">${index === 0 ? '運彩盤' : '國際盤'}</th>
           ${cell(spread,spread && `${spread.team} ${spreadLine(spread.line)}`)}
-          ${cell(total,total?.line)}<td>${esc(moneyline || '–')}</td></tr>`;
+          ${cell(total,total?.line)}<td>${esc(moneyline ? tight(moneyline) : '–')}</td></tr>`;
       }).join('')}</tbody>
     </table>`;
   }
@@ -297,7 +300,8 @@
     const params = new URLSearchParams(location.search);
     const today = taipeiDate(Date.now());
     const tomorrow = shift(today,1);
-    const date = validDate(params.get('date')) ? params.get('date') : today;
+    const requestedDate = params.get('date');
+    const date = validDate(requestedDate) ? requestedDate : today;
     const sport = Object.hasOwn(sports,params.get('sport')) ? params.get('sport') : 'all';
     const path = location.pathname.split('/').pop();
     const requests = new Map();
@@ -368,7 +372,7 @@
     const games = [...snapshotGames(snapshot,date),...hockeyGames(ice,history,date),...raw];
     const view = sections(games,results,sport);
     let tomorrowLink = '';
-    if (!results && !params.has('date') && view.counts.all === 0) {
+    if (!results && !validDate(requestedDate) && view.counts.all === 0) {
       const upcoming = [...snapshotGames(snapshot,tomorrow),...hockeyGames(ice,null,tomorrow)];
       const count = sections(upcoming,false,'all').counts.all;
       tomorrowLink = link(pageUrl(path,tomorrow,'all'),`看明天賽程（${count} 場）`);

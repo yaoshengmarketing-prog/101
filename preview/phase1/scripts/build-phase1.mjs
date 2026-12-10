@@ -1100,7 +1100,8 @@ async function verifyCornerArchives(dataDir) {
 export async function verify(dataDir = directory) {
   await verifyCornerArchives(dataDir);
   const hockey = await read(join(dataDir,'hockey.json'));
-  if (hockey) verifyHockey(hockey);
+  const hockeyHistory = await read(join(dataDir,'hockey-history.json'));
+  if (hockey || hockeyHistory) verifyHockey(hockey,hockeyHistory);
   const nflTouchdowns = await read(join(dataDir,'nfl-touchdowns.json'));
   if (nflTouchdowns !== null) verifyNflTouchdownCache(nflTouchdowns);
   for (const file of (await listFiles(join(dataDir,'nfl-history'))).filter(name => name.endsWith('.json'))) {
