@@ -191,7 +191,7 @@ dialog::backdrop { background:#06130dd0 }
   }
 }
 .export-card { width:1080px; height:1350px; padding:58px; display:flex; flex-direction:column; gap:18px; border-top:17px solid var(--brand) }
-@media (width < 1080px) {
+@media (599px < width < 1080px) {
   .export-card { zoom:calc(100vw / 1080px) }
 }
 .export-brand { display:flex; align-items:center; justify-content:space-between }
@@ -238,6 +238,31 @@ dialog::backdrop { background:#06130dd0 }
 }
 [data-theme="dark"] .export-row .market-result { color:#75E0A0 }
 .export-card footer { flex:none; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; font-size:20px }
+@media (max-width:599px) {
+  .export-card { width:100%; height:auto; padding:12px; gap:12px; border-top-width:6px }
+  .export-brand { flex-wrap:wrap; gap:8px }
+  .export-brand .fresh { margin-inline-start:0; font-size:13px }
+  .export-card .brand { font-size:24px }
+  .export-card .date-line,.export-card footer { font-size:13px }
+  .export-card h1 { font-size:30px }
+  .export-pagination { flex-wrap:wrap; gap:6px 12px; font-size:14px }
+  .export-row {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"kick status" "match match" "odds odds";
+    gap:8px; padding:10px;
+  }
+  .export-row[data-status=live] { padding-inline-start:7px }
+  .export-kick { grid-area:kick; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px }
+  .export-kick :is(time,.kickoff-pending) { font-size:16px }
+  .export-kick .league-badge,.export-match .team-alias,.export-side,.export-row .status { font-size:13px }
+  .export-match { grid-area:match }
+  .export-match .team-name { font-size:17px }
+  .export-score { font-size:20px }
+  .export-row .status { grid-area:status }
+  .export-row .market-box { grid-area:odds }
+  .export-row .market-table { font-size:14px }
+  .export-row .market-table td { overflow-wrap:anywhere }
+}
 @media (max-width:600px) {
   .preview-banner { font-size:clamp(10px,3.3vw,13px); padding-block:5px }
   .preview-banner .wrap { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }

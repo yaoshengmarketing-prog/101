@@ -290,6 +290,10 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
         await cardPage.goto(card);
       }
       const menu = cardPage.locator('.card-page-nav');
+      if (width === 390) {
+        await cardPage.locator('#daily-card[aria-busy=false]').waitFor();
+        await cardPage.evaluate(() => window.scrollTo(0,document.scrollingElement.scrollHeight));
+      }
       const [navBounds,cardBounds] = await Promise.all([menu.boundingBox(),cardPage.locator('#daily-card').boundingBox()]);
       assert.ok(width === 390 ? navBounds.y >= cardBounds.y + cardBounds.height : navBounds.y < cardBounds.y);
       assert.ok(await menu.evaluate(node => node.scrollWidth <= node.clientWidth));
