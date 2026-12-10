@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createContext, runInContext } from 'node:vm';
-import history from '../data/hockey-history.json' with {type:'json'};
-import snapshot from '../data/hockey.json' with {type:'json'};
+import history from './fixtures/hockey-history.sample.json' with {type:'json'};
 import sample from './fixtures/hockey-preview.sample.json' with {type:'json'};
 
 const context = createContext({});
@@ -77,8 +76,8 @@ test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直�
 
 test('可見欄名和球員隊名使用繁體中文，並掃描禁用用語', () => {
   const banned = /贏錢|優勢|獲利|穩賺|必勝|必贏|推薦|看好/;
-  for (const game of snapshot.games) {
-    for (const markup of [...Object.values(describe(game,snapshot.standings)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
+  for (const game of sample.games) {
+    for (const markup of [...Object.values(describe(game,sample.standings)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
       const visible = markup.replace(/<[^>]*>/g,' ');
       assert.doesNotMatch(visible,/[a-z]/i,game.id);
       assert.doesNotMatch(visible,banned,game.id);

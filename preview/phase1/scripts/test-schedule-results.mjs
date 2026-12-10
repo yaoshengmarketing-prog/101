@@ -12,12 +12,10 @@ import {collectHockey,verifyHockey} from './hockey-collector.mjs';
 import {hockeyForm,repairHockeyHistory} from './hockey-history.mjs';
 import lotteryIce from './fixtures/hockey-lottery-raw.sample.json' with {type:'json'};
 import names from '../data/team-names.json' with {type:'json'};
-import today from '../data/today.json' with {type:'json'};
-import daily from '../data/daily/2026-12-09.json' with {type:'json'};
-import ice from '../data/hockey.json' with {type:'json'};
-import history from '../data/hockey-history.json' with {type:'json'};
-import raw12 from '../data/lottery-raw/2026-12-12.json' with {type:'json'};
-import raw13 from '../data/lottery-raw/2026-12-13.json' with {type:'json'};
+import ice from './fixtures/hockey-preview.sample.json' with {type:'json'};
+import history from './fixtures/hockey-history.sample.json' with {type:'json'};
+import raw12 from './fixtures/schedule-results-lottery-raw-2026-12-12.json' with {type:'json'};
+import raw13 from './fixtures/schedule-results-lottery-raw-2026-12-13.json' with {type:'json'};
 
 const context = createContext({URLSearchParams});
 const assets = await Promise.all(['live','detail','format','hockey','schedule-results'].map(file =>
@@ -36,6 +34,15 @@ const football = {
   periodScores:{firstHalf:[1,0],secondHalf:[1,2],extraTime:[0,1],shootout:[2,4]},
   odds:{taiwan:{moneyline:{home:2,draw:3,away:2},spread:-1,total:3.5},international:{spread:0.25,total:4}}
 };
+const nbaFinal = {
+  id:'201',start:'2026-12-09T01:00Z',status:'final',
+  away:{name:'活塞'},home:{name:'籃網'},score:[105,108]
+};
+const daily = {date:'2026-12-09',leagues:[{id:'nba',games:[
+  nbaFinal,{...nbaFinal,id:'202',start:'2026-12-09T03:00Z'},
+  {...nbaFinal,id:'203',start:'2026-12-09T16:00Z',status:'scheduled',score:null}
+]}]};
+const today = {...daily,tomorrow:'2026-12-10'};
 const corners = {'eng.1/101':{start,teams:['2','1'],full:[6,4]}};
 const event = (id,league,overrides = {}) => ({
   idfoevent:id,tournamentname:league,tsstart:'2026-12-14T01:00:00+08:00',istradable:true,listcode:'1234',
@@ -150,11 +157,11 @@ test('賽程冰球盤口只列運彩盤與國際盤的 60 分鐘盤口',() => {
   assert.doesNotMatch(html,/含延長|射門決勝|9\.5/);
 });
 
-test('現有快照依台灣日分組，今日與歷史冰球可讀',() => {
+test('固定快照依台灣日分組，今日與歷史冰球可讀',() => {
   assert.ok(snapshotGames(today,today.tomorrow).some(game => game.sport === 'nba'));
   assert.ok(snapshotGames(daily,daily.date).some(game => game.status === 'final'));
   assert.ok(hockeyGames(ice,null,ice.date).length);
-  const archived = hockeyGames(null,history,'2026-12-09');
+  const archived = hockeyGames(null,history,taipeiDate(history.games[0].start));
   assert.ok(archived.length);
   assert.doesNotMatch(render(archived),/國際盤|運彩盤：/);
   assert.match(render(archived),/第3節/);

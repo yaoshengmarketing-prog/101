@@ -664,7 +664,9 @@ test('提交計畫比較主分支快照，僅在成功時間推進且達 55 分�
   try {
     const baselineDir = join(temp,'main');
     const dataDir = join(temp,'candidate');
-    await cp(new URL('../data/',import.meta.url),baselineDir,{recursive:true});
+    await mkdir(baselineDir);
+    await writeFile(join(baselineDir,'today.js'),'baseline');
+    await writeFile(join(baselineDir,'sources-report.json'),'{"source":"baseline"}');
     await cp(baselineDir,dataDir,{recursive:true});
     const status = (dir,lastSuccessAt,attemptedAt,updatedAt) =>
       writeFile(join(dir,'status.json'),JSON.stringify({lastSuccessAt,attemptedAt,

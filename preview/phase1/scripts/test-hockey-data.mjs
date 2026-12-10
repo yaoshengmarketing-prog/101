@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compareScores, espnHockey, hockeyRest, internationalHockey, leagueHockey, nhlProjectedLineup, projectedGoalies,
   scopeScore, settleHockey, teamKey, teamRecords, verifiedGoalie } from './hockey.mjs';
-import preview from '../data/hockey.json' with {type:'json'};
 import { day } from './sports.mjs';
 import { hockeyLotteryIndex, hockeyLotteryMarket } from './hockey-lottery.mjs';
 import { verifyHockey } from './hockey-collector.mjs';
@@ -204,10 +203,10 @@ test('國際盤第 6 期正規三主盤與第 0 期含決勝分開，其他聯�
   assert.deepEqual(internationalHockey(sharks,[matchup],rows.map(row => ({...row,isLive:true})),capture.capturedAt),{});
 });
 
-test('交付快照只有台北兩日，兩隊中文且未開賽比分留空', () => {
-  assert.equal(new Set(preview.games.map(game => game.id)).size,preview.games.length);
-  for (const game of preview.games) {
-    assert.ok([preview.date,preview.tomorrow].includes(day(game.start)));
+test('固定快照只有台北兩日，兩隊中文且未開賽比分留空', () => {
+  assert.equal(new Set(hockeyPreview.games.map(game => game.id)).size,hockeyPreview.games.length);
+  for (const game of hockeyPreview.games) {
+    assert.ok([hockeyPreview.date,hockeyPreview.tomorrow].includes(day(game.start)));
     assert.match(game.away.name,/^[\p{Script=Han}]+$/u);
     assert.match(game.home.name,/^[\p{Script=Han}]+$/u);
     if (game.status === 'scheduled') assert.equal(game.score,null);
