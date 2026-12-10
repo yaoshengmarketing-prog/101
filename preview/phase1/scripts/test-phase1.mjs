@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runInNewContext } from 'node:vm';
+import { createContext, runInContext } from 'node:vm';
 import { day, leagues, espnGames, espnInjuries, espnStandings, espnSummary, fotmobGames, fotmobStandings, referenceGames,
   officialInjuries, officialSide, officialReportUrls } from './sports.mjs';
 import { draw, lotteryNet, lotteryUSA, reconcile, starResults, taiwanResults } from './lottery.mjs';
@@ -17,13 +17,17 @@ const soccer = leagues[1];
 const now = '2026-12-01T05:00:00Z';
 const metadata = source => ({ source, updatedAt:now, url:'https://example.test/' + source });
 
-async function renderCard(snapshot, status, clock, search = '') {
-  const script = await readFile(new URL('../assets/app.js', import.meta.url),'utf8');
+const cardPage = new URL('../card/daily-card.html',import.meta.url);
+const cardScripts = await Promise.all(
+  [...(await readFile(cardPage,'utf8')).matchAll(/<script defer src="([^"]+)"/g)]
+    .map(([,src]) => readFile(new URL(src,cardPage),'utf8')));
+
+async function renderCard(snapshot, status, clock, search = '', hockeySnapshot = null) {
   const root = {classList:{toggle() {}}};
   await new Promise(resolve => {
     root.setAttribute = resolve;
-    runInNewContext(script,{
-      URL,URLSearchParams,Phase1Format,
+    const context = createContext({
+      URL,URLSearchParams,
       Date:class extends Date {
         static now() { return Date.parse(clock); }
       },
@@ -31,12 +35,14 @@ async function renderCard(snapshot, status, clock, search = '') {
       document:{
         currentScript:{dataset:{feed:'../data/today.json'}},
         documentElement:{dataset:{}},
+        querySelector:() => null,
         getElementById:id => id === 'daily-card' ? root : null
       },
       matchMedia:() => ({matches:false,addEventListener() {}}),
-      fetch:async url => ({ok:true,json:async () => url.pathname.endsWith('/status.json') ? status : snapshot}),
+      fetch:async url => ({ok:true,json:async () => ({'today.json':snapshot,'status.json':status,'hockey.json':hockeySnapshot})[url.pathname.split('/').pop()]}),
       setTimeout() {}
     });
+    for (const script of cardScripts) runInContext(script,context);
   });
   return root.innerHTML;
 }
@@ -109,7 +115,7 @@ test('每日圖卡各分頁保留總場數，每日圖卡只顯示台灣隊名',
   assert.match(second,/第 2／2 張/);
   assert.doesNotMatch(first,/<div class="export-brand">[^\n]*12\/01 13:00 更新/);
   assert.match(first,/<span class="league-badge"><svg[^\n]*英超/);
-  assert.match(second,/<div class="export-score">2 : 0<\/div>/);
+  assert.match(second,/<div class="export-score"><small>終場比分<\/small>2 : 0<\/div>/);
   assert.match(first,/<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/);
   assert.match(second,/<th scope="row">運彩<\/th>.*科芬特里城<\/span> <b>-1<\/b>.*2\.5/);
   assert.match(first,/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span>/);
@@ -117,6 +123,56 @@ test('每日圖卡各分頁保留總場數，每日圖卡只顯示台灣隊名',
   for (const html of [first,second]) {
     const rows = [...html.matchAll(/class="export-row"/g)].length;
     assert.ok(html.includes(`本張 ${rows} 場`));
+  }
+});
+
+test('每日網頁圖卡分開標示正規時間、加時與點球比分，缺資料只標終場', async () => {
+  const date = '2026-12-01';
+  const final = {id:'final',start:date + 'T08:00:00Z',status:'final',
+    away:{name:'客隊'},home:{name:'主隊'}};
+  const ice = {...final,score:[4,5],hockey:{score:{finish:'overtime',regulation:[4,4]}}};
+  const football = {...final,score:[2,2],extended:true,regulationScore:[1,1],periodScores:{shootout:[3,4]}};
+  const upcoming = {...final,id:'next',status:'scheduled',start:date + 'T10:00:00Z'};
+  const cases = [
+    ['hockey',ice,'<small>60 分鐘</small>4 : 4<small class="score-extra">（加時 4:5）</small>'],
+    ['hockey',{...ice,hockey:{score:{finish:'shootout',regulation:[4,4]}}},
+      '<small>60 分鐘</small>4 : 4<small class="score-extra">（點球 4:5）</small>'],
+    ['football',football,'<small>90 分鐘</small>1 : 1<small class="score-extra">（加時 2:2，點球 3:4）</small>'],
+    ['hockey',{...ice,hockey:{score:{finish:'overtime'}}},'<small>終場比分</small>4 : 5'],
+    ['football',{...football,regulationScore:null},'<small>終場比分</small>2 : 2'],
+    ['nba',{...final,score:[101,106]},'101 : 106'],
+    ['nfl',{...final,score:[17,21]},'17 : 21'],
+    ['football',{...final,score:null},'–']
+  ];
+  for (const [sport,game,label] of cases) {
+    const isHockey = sport === 'hockey';
+    const snapshot = {schema:1,date,tomorrow:'2026-12-02',
+      leagues:isHockey ? [] : [{id:sport,name:'聯賽',sport,schedule:{status:'ok'},games:[game,upcoming]}]};
+    const hockeySnapshot = isHockey ? {schema:1,date,games:[game,upcoming]} : null;
+    const html = await renderCard(snapshot,null,now,'',hockeySnapshot);
+    assert.match(html,/今天共 2 場/);
+    const scores = [...html.matchAll(/<div class="export-score">(.*?)<\/div>/g)].map(match => match[1]);
+    assert.deepEqual(scores,['VS',label],sport);
+  }
+});
+
+test('每日圖卡不混入過期冰球快照，NBA 專用圖卡不混入冰球', async () => {
+  const date = '2026-12-01';
+  const game = {id:'next-nba',start:date + 'T08:00:00Z',status:'scheduled',
+    away:{name:'湖人'},home:{name:'公牛'}};
+  const ice = {...game,id:'next-nhl',away:{name:'西雅圖海怪'},home:{name:'聖荷西鯊魚'}};
+  const snapshot = {schema:1,date,tomorrow:'2026-12-02',
+    leagues:[{id:'nba',name:'NBA',sport:'nba',schedule:{status:'ok'},games:[game]}]};
+  const hockeySnapshot = {schema:1,date,games:[ice]};
+  const all = await renderCard(snapshot,null,now,'',hockeySnapshot);
+  assert.match(all,/西雅圖海怪/);
+  assert.match(all,/今天共 2 場/);
+  const nba = await renderCard(snapshot,null,now,'?focus=nba',hockeySnapshot);
+  const stale = await renderCard(snapshot,null,now,'',{...hockeySnapshot,date:'2026-11-30'});
+  for (const html of [nba,stale]) {
+    assert.match(html,/湖人/);
+    assert.match(html,/今天共 1 場/);
+    assert.doesNotMatch(html,/西雅圖海怪/);
   }
 });
 
