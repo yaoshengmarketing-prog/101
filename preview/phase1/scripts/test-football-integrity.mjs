@@ -231,9 +231,17 @@ test('台北 14:00 門檻、漏跑後補執行、手動強制及只改對帳結�
   assert.equal(await commitPlan({baselineDir,dataDir,now}),'none');
 });
 
-test('工作流程維持每小時排程，先抓取及對帳、再提交及發布，最後依結果亮紅或警告', async () => {
+test('工作流程驗證 Cloudflare 主觸發、兩小時備援與 gate，先抓取及對帳、再提交及發布，最後依結果亮紅或警告', async () => {
   const workflow = await readFile(new URL('../../../.github/workflows/preview-phase1-data.yml',import.meta.url),'utf8');
-  assert.match(workflow,/cron: '23 \* \* \* \*'/);
+  const schedule = workflow.split(/^  schedule:\n/m)[1]?.split(/^  \S/m)[0] ?? '';
+  const scheduleLines = schedule.split('\n').map(line => line.trim()).filter(Boolean);
+  assert.deepEqual(scheduleLines.filter(line => !line.startsWith('#')),["- cron: '23 */2 * * *'"]);
+  assert.ok(scheduleLines.some(line => /^# 主要觸發.*Cloudflare Worker live-data-trigger.*每 15 分鐘.*workflow_dispatch.*備援/.test(line)));
+  const jobs = workflow.split(/^jobs:\n/m)[1] ?? '';
+  assert.match(jobs,/^  gate:$/m);
+  const update = jobs.split(/^  update:\n/m)[1]?.split(/^  \S/m)[0] ?? '';
+  assert.match(update,/^    needs: gate$/m);
+  assert.match(update,/^    if: always\(\) && !cancelled\(\) && \(needs\.gate\.result != 'success' \|\| needs\.gate\.outputs\.run == 'true'\)$/m);
   assert.match(workflow,/14:00 台北（06:00 UTC）/);
   assert.match(workflow,/workflow_dispatch:\s+inputs:\s+integrity:[\s\S]*?type: boolean/);
   assert.match(workflow,/id: integrity\s+continue-on-error: true/);

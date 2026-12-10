@@ -2,13 +2,9 @@ name: preview-phase1-data
 
 on:
   schedule:
-    # 台北固定 UTC+8。四項運動對帳門檻為 14:00 台北（06:00 UTC），平時首輪為 06:23 UTC。
-    - cron: '23 * * * *'
-    - cron: '40,55 12 * * *'
-    - cron: '35,50 13 * * *'
-    - cron: '5 14 * * *'
-    - cron: '35 2 * * *'
-    - cron: '5,35 3 * * *'
+    # 四項運動每日對帳門檻為 14:00 台北（06:00 UTC）。
+    # 主要觸發由 Cloudflare Worker live-data-trigger 每 15 分鐘發出 workflow_dispatch，此排程為備援。
+    - cron: '23 */2 * * *'
   workflow_dispatch:
     inputs:
       integrity:
@@ -38,7 +34,39 @@ concurrency:
   queue: max
 
 jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.slot.outputs.run }}
+      reason: ${{ steps.slot.outputs.reason }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: preview/phase1
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 判斷此時段是否更新
+        id: slot
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_INTEGRITY: ${{ inputs.integrity }}
+          INPUT_CORNERS_BACKFILL: ${{ inputs.corners_backfill }}
+          INPUT_RETRY_COUNT: ${{ inputs.retry_count }}
+          INPUT_RETRY_SCHEDULED: ${{ inputs.retry_scheduled }}
+        run: |
+          # integrityDue 間接引用 sparse-checkout 之外的兩個足球模組。
+          git archive HEAD -- football/scripts/football-leagues.mjs football/scripts/football-team-names.mjs | tar -x
+          node preview/phase1/scripts/slot-gate.mjs
+
   update:
+    needs: gate
+    if: always() && !cancelled() && (needs.gate.result != 'success' || needs.gate.outputs.run == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -73,7 +101,7 @@ jobs:
           INTEGRITY_FORCE: ${{ inputs.integrity }}
         run: node preview/phase1/scripts/check-league-integrity.mjs --scheduled
       - name: 讀取盤口回補快取
-        if: (github.event_name == 'schedule' || inputs.retry_scheduled) && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
+        if: steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
         uses: actions/cache@v4
         continue-on-error: true
         with:
@@ -81,7 +109,7 @@ jobs:
           key: phase1-odds-backfill-v1-${{ github.run_id }}
           restore-keys: phase1-odds-backfill-v1-
       - name: 每日回補近期完賽國際盤
-        if: (github.event_name == 'schedule' || inputs.retry_scheduled) && steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
+        if: steps.integrity.outputs.result != '' && steps.integrity.outputs.result != 'skipped'
         continue-on-error: true
         timeout-minutes: 2
         run: |
