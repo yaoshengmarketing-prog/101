@@ -47,6 +47,8 @@ a{color:inherit}
 .head h1{margin:0;font-size:28px;line-height:36px;font-weight:700}
 .head-list{padding-top:0}
 .head-list h1{padding-top:24px}
+.schedule-results-links{display:flex;gap:8px;margin-top:12px}
+.schedule-results-links a{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:44px;padding:0 16px;border-radius:8px;background:var(--brand);color:var(--on-brand);font-weight:700;text-decoration:none}
 .controls{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:12px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .f{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}

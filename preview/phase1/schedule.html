@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>賽程｜運彩 101</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/schedule-results.css">
+  <script defer src="assets/live.js"></script>
+  <script defer src="assets/detail.js"></script>
+  <script defer src="assets/format.js"></script>
+  <script defer src="assets/hockey.js"></script>
+  <script defer src="assets/schedule-results.js"></script>
+</head>
+<body>
+<header class="sr-top">
+  <div class="sr-wrap">
+    <a class="sr-brand" href="index.html">運彩 <b>101</b></a>
+    <nav aria-label="主選單">
+      <a href="index.html">首頁</a>
+      <a href="schedule.html" aria-current="page">賽程</a>
+      <a href="results.html">賽果</a>
+    </nav>
+  </div>
+</header>
+<main class="sr-wrap" data-sr="schedule">
+  <header class="sr-heading">
+    <div><h1>賽程</h1><p id="sr-heading-date"></p></div>
+    <a id="sr-related" href="card/schedule-card.html">賽程圖卡</a>
+  </header>
+  <nav id="sr-sports" class="sr-sports" aria-label="球類"></nav>
+  <div class="sr-datebar">
+    <nav id="sr-dates" aria-label="日期"></nav>
+    <input type="date" id="sr-date" aria-label="選擇日期" aria-describedby="sr-date-note">
+  </div>
+  <div id="sr-date-note" role="status"></div>
+  <div id="sr-games" aria-busy="true"><p>載入中…</p></div>
+  <noscript><p>請啟用 JavaScript 查看賽程。</p></noscript>
+</main>
+</body>
+</html>
