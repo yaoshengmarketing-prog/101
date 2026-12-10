@@ -223,6 +223,12 @@ dialog::backdrop { background:#06130dd0 }
 .export-away { text-align:right }
 .export-side { display:inline-block; background:var(--soft); border-radius:4px; padding:0 5px; font-size:16px }
 .export-score { font:800 32px/1 var(--num); white-space:nowrap; font-variant-numeric:tabular-nums }
+.export-score:has(small) { text-align:center }
+.export-score small {
+  display:block; max-width:132px; color:var(--muted);
+  font:700 14px/1.25 system-ui,sans-serif; white-space:normal;
+}
+.export-score .score-extra { margin-top:2px }
 .export-row .status { justify-self:end; font-size:18px; white-space:nowrap }
 .export-row .market-table { width:100%; border-collapse:collapse; text-align:left; font-size:17px; line-height:1.3 }
 .export-row .market-table :is(th,td) { padding:3px 4px }
@@ -258,6 +264,7 @@ dialog::backdrop { background:#06130dd0 }
   .export-match { grid-area:match }
   .export-match .team-name { font-size:17px }
   .export-score { font-size:20px }
+  .export-score small { max-width:102px; font-size:12px }
   .export-row .status { grid-area:status }
   .export-row .market-box { grid-area:odds }
   .export-row .market-table { font-size:14px }

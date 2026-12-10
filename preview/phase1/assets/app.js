@@ -255,6 +255,20 @@
   }
 
   // ---- 每日圖卡（1080×1350） ----
+  function exportScoreHtml(game, sport) {
+    if (!['live','final'].includes(game.status)) return 'VS';
+    const score = game.score?.join(' : ') ?? '–';
+    if (game.status !== 'final' || !['hockey','football'].includes(sport) ||
+        game.score?.length !== 2 || !game.score.every(value => Number.isInteger(value) && value >= 0)) return esc(score);
+
+    const ice = sport === 'hockey';
+    const model = ice ? null : detailApi.fromGame(game,sport);
+    const regulation = ice ? hockey.regulationScore(game) : detailApi.footballRegulation(model);
+    if (!regulation) return '<small>終場比分</small>' + esc(score);
+
+    const extra = ice ? hockey.extraScore(game) : detailApi.footballExtraScore(model);
+    return '<small>' + (ice ? '60 分鐘' : '90 分鐘') + '</small>' + esc(regulation.join(' : ')) + extra;
+  }
   function renderExport(root) {
     const focus = params.get('focus');
     const filtered = date => leagueDays(date).filter(league => !['nba','football'].includes(focus) || league.sport === focus);
@@ -277,12 +291,11 @@
     };
     const rows = games.map(({game,league}) => {
       const football = league.sport === 'football';
-      const score = ['live','final'].includes(game.status) ? game.score?.join(' : ') ?? '–' : 'VS';
       return `<article class="export-row" data-status="${game.status}">
         <div class="export-kick">${leagueBadge(league)}${kickoffHtml(game)}</div>
         <div class="export-match">
           <div class="export-away"><span class="team-name">${shownName(game.away)}</span><small class="export-side">客</small></div>
-          <div class="export-score">${esc(score)}</div>
+          <div class="export-score">${exportScoreHtml(game,league.sport)}</div>
           <div><span class="team-name">${shownName(game.home)}</span><small class="export-side">主</small></div>
         </div>
         ${marketTable(game,football,{always:true,includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}
