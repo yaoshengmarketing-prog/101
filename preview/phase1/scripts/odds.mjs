@@ -371,7 +371,7 @@ export function freezeOdds(prior, incoming, locked) {
     const {suspended,...current} = taiwan;
     for (const kind of suspended) {
       for (const key of kind === 'moneyline' ? [kind] : [kind,kind + 'Price']) {
-        if (current[key] == null && saved.taiwan?.code === current.code && saved.taiwan[key] != null) current[key] = saved.taiwan[key];
+        if (current[key] == null && saved.taiwan?.code === current.code && saved.taiwan?.[key] != null) current[key] = saved.taiwan[key];
       }
     }
     taiwan = {...current,suspended};
