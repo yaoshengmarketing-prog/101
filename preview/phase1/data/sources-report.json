@@ -1079,7 +1079,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1362,
+      "count": 1373,
       "attempts": [
         {
           "httpStatus": 200
@@ -2691,7 +2691,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1224,
+      "count": 1235,
       "attempts": [
         {
           "httpStatus": 200
@@ -2957,7 +2957,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -3041,7 +3041,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1295,
+      "count": 1293,
       "attempts": [
         {
           "httpStatus": 200
@@ -3055,7 +3055,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 693,
+      "count": 689,
       "attempts": [
         {
           "httpStatus": 200
@@ -3575,7 +3575,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 571,
+      "count": 572,
       "attempts": [
         {
           "httpStatus": 200
@@ -3589,7 +3589,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 571,
+      "count": 572,
       "attempts": [
         {
           "httpStatus": 200
@@ -3802,13 +3802,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3903,7 +3906,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1780,
+      "count": 1813,
       "attempts": [
         {
           "httpStatus": 200
@@ -4575,20 +4578,6 @@
       ]
     },
     {
-      "item": "uefa.europa.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/73/overview/europa-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 144,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.europa.football.schedule.1010",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/1010/schedule?season=2026",
@@ -5082,24 +5071,10 @@
       "item": "uefa.europa.lineup.401915490",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915490",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.europa.lineup.401915490",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/real-sociedad-vs-torreense/b99g5i2",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -5110,24 +5085,10 @@
       "item": "uefa.europa.lineup.401915491",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915491",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.europa.lineup.401915491",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/ofi-crete-vs-benfica/2jfs4j",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -5152,24 +5113,10 @@
       "item": "uefa.europa.lineup.401915493",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915493",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "uefa.europa.lineup.401915493",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/sunderland-vs-milan/2eemte",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -5197,7 +5144,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1505,
+      "count": 1544,
       "attempts": [
         {
           "httpStatus": 200
@@ -5211,7 +5158,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 763,
+      "count": 712,
       "attempts": [
         {
           "httpStatus": 200
