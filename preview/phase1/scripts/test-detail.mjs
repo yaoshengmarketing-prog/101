@@ -334,7 +334,7 @@ test('足球該場有延長或點球才出欄，延長進球不算在下半場',
   home.score = away.score = '1';
   html = table(detail.fromScoreboard(source,'football'));
   assert.equal(headers(html),footballHeaders + ' 點球');
-  assert.match(html,/加總 2｜主隊名贏 1 球/);
+  assert.match(html,/加總 2｜–/);
 });
 
 test('比賽詳細頁的共用輸出沒有資料來源或本機更新頁尾', () => {

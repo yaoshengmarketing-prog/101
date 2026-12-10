@@ -423,7 +423,14 @@
       !live.changedSides(model.scores,summary.scores).some(Boolean))) model = detailApi.merge(model,summary);
     if (flashScore && model?.state !== game.status) model = null;
     if (model && (!model.scores || flashScore) && game.score?.length === 2 && game.score.every(score => score != null)) {
-      model = { ...model, scores:game.score, teams:model.teams.map((team,i) => ({ ...team, score:game.score[i] })) };
+      const regulationScore = sport === 'football' && live.changedSides(model.scores,game.score).some(Boolean)
+        ? null : model.regulationScore;
+      model = { ...model, regulationScore, scores:game.score, teams:model.teams.map((team,i) => ({ ...team, score:game.score[i] })) };
+    }
+    if (sport === 'football' && model?.state === 'final' && game.status === 'final' && game.extended &&
+        model.scores && game.score && !live.changedSides(model.scores,game.score).some(Boolean)) {
+      const boardRegulation = model.extended ? model.regulationScore : null;
+      model = {...model,extended:true,regulationScore:boardRegulation ?? game.regulationScore};
     }
     return model ?? detailApi.fromGame(game,sport);
   }
@@ -1042,6 +1049,11 @@
 
   const hockeyLink = (game,names) => `<a class="gt-hit" href="${hockeyHash(game.id)}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></a>`;
 
+  function primaryScore(game,model) {
+    return (model.sport === 'hockey' ? hockey.regulationScore(game) : detailApi.footballRegulation(model))
+      ?? model.teams.map(team => team.score);
+  }
+
   function desktopRow(game, league) {
     if (game.sport === 'nfl') return nflDesktopRow(game,league);
     const sport = sportOf(league);
@@ -1052,12 +1064,13 @@
     const id = esc(game.id);
     const picked = picks.has(game.id);
     const label = game.status === 'scheduled' ? rowStatus.scheduled : statuses[game.status];
+    const scores = primaryScore(game,model);
     const hockeyScoreTags = sport === 'hockey' && game.score ? hockey.finishTag(game.hockey?.score?.finish) : '';
     return `<article class="gt gt-desktop gt-${sport}" data-game="${id}" data-status="${game.status}" data-variant="desktop">
       <div class="scoreboard-status">${leagueBadge(league)}<span class="scoreboard-state">${label ?? ''}</span>${kickoffHtml(game)}</div>
-      <div class="scoreboard-teams">${model.teams.map((team,i) => `<div class="scoreboard-team"><span>${names[i]}${sport === 'nba' ? restBadge(game,i) : ''}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(team.score ?? (sport === 'hockey' ? recordText(game,league,i) : '–'))}</b>${i === 1 ? hockeyScoreTags : ''}</div>`).join('')}${sport === 'hockey' ? hockey.regulation(game) : ''}${scorePendingHtml(game.id)}</div>
+      <div class="scoreboard-teams">${scores.map((score,i) => `<div class="scoreboard-team"><span>${names[i]}${sport === 'nba' ? restBadge(game,i) : ''}</span><b data-score-side="${i ? 'home' : 'away'}">${esc(score ?? (sport === 'hockey' ? recordText(game,league,i) : '–'))}</b>${i === 1 ? hockeyScoreTags : ''}</div>`).join('')}${sport === 'hockey' ? hockey.extraScore(game) : detailApi.footballExtraScore(model)}${scorePendingHtml(game.id)}</div>
       <div class="scoreboard-periods">${sport === 'hockey' ? hockey.periods(game,names,true) : expanded && !headers.length ? '' : `<table aria-label="各節比分"><thead><tr>${headers.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
-        <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}${sport === 'hockey' ? '' : detailApi.tieScore(model,names)}</div>
+        <tbody>${cells.map((row,i) => `<tr aria-label="${names[i]}">${row.map(value => `<td>${esc(value ?? '–')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}${sport === 'hockey' ? '' : detailApi.tieScore(model,names,{showRegulation:false})}${detailApi.footballRegulation(model) ? detailApi.scoreSummary(model,names) : ''}</div>
       <div class="scoreboard-markets">${sport === 'hockey' ? hockey.marketDetail(game,true) : marketTable(game,sport === 'football',{always:true,includeMoneyline:true,hideMissing:expanded}) + scoreboardInjuries(game,sport === 'football')}</div>
       <div class="scoreboard-actions">${sport === 'nba' ? nbaChangeBadge(game) : ''}${oddsCode(game)}
         ${sport === 'hockey' ? hockeyLink(game,names) : `<button type="button" class="gt-hit" data-peek="${id}" aria-label="查看 ${names[0]} 對 ${names[1]} 詳細資料"></button>`}
@@ -1076,11 +1089,12 @@
     const picked = picks.has(game.id);
     const body = ['live','final'].includes(game.status);
     const p = sport === 'hockey' ? {tie:'',table:hockey.periods(game,names,true),recent:''} :
-      detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], disclosure:'', eventsDisclosure:'', hideMissingPeriods:extraLeague(league.id) });
+      detailApi.parts(model,{ awayHtml:names[0], homeHtml:names[1], disclosure:'', eventsDisclosure:'', showRegulation:false, hideMissingPeriods:extraLeague(league.id) });
     const [top,bottom] = body ? sport === 'hockey' ? [kickoff(game),''] : detailApi.middle(model) : game.status === 'scheduled' ? [kickoff(game),'未開賽'] : [rowStatus[game.status] ?? '',''];
+    const scores = primaryScore(game,model);
     const hockeyScoreTags = sport === 'hockey' && game.score ? hockey.finishTag(game.hockey?.score?.finish) : '';
     const row = i => {
-      const score = body && model.teams[i].score != null ? model.teams[i].score : null;
+      const score = body ? scores[i] : null;
       const rec = recordText(game,league,i);
       const name = `<span class="gt-n">${names[i]}</span>`;
       const team = sport === 'nba' ? `<span class="nba-tile-team">${name}${restBadge(game,i)}</span>` : name;
@@ -1094,7 +1108,7 @@
     return `<article class="gt gt-${variant} gt-${sport}${extraLeague(league.id) ? ' gt-expanded-league' : ''}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
       <div class="gt-top">${leagueBadge(league)}<span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
-      <div class="gt-rows">${row(0)}${row(1)}</div>${sport === 'hockey' ? hockey.regulation(game) : ''}${scorePendingHtml(game.id)}
+      <div class="gt-rows">${row(0)}${row(1)}</div>${sport === 'hockey' ? hockey.extraScore(game) : detailApi.footballExtraScore(model)}${scorePendingHtml(game.id)}
       <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${sport === 'hockey' && game.status === 'final' ? '・' + kickoffHtml(game) : ''}${bottom ? ' ' + esc(bottom) : ''} ${sport === 'nba' ? nbaChangeBadge(game) : ''} ${oddsCode(game)}</div>
       ${p.tie}${body ? p.table : ''}
       ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${sport === 'hockey' ? hockey.marketDetail(game,true) : marketTable(game,sport === 'football',{always:variant === 'focus',includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}
@@ -1108,10 +1122,11 @@
     const model = cardModel(game,league);
     const names = [game.away,game.home].map(game.sport === 'nfl' && !desktop.matches ? team => esc(nflShortName(team)) : shownName);
     const [top,bottom] = detailApi.middle(model);
+    const scores = primaryScore(game,model);
     const hockeyScoreTags = game.sport === 'hockey' && game.score ? hockey.finishTag(game.hockey?.score?.finish) : '';
-    const row = i => `<span class="gm-r"><span class="gm-n">${names[i]}</span>${league.sport === 'nba' ? restBadge(game,i) : ''}<b class="gm-sc" data-score-side="${i ? 'home' : 'away'}">${model.teams[i].score ?? '–'}</b>${i === 1 ? hockeyScoreTags : ''}</span>`;
+    const row = i => `<span class="gm-r"><span class="gm-n">${names[i]}</span>${league.sport === 'nba' ? restBadge(game,i) : ''}<b class="gm-sc" data-score-side="${i ? 'home' : 'away'}">${scores[i] ?? '–'}</b>${i === 1 ? hockeyScoreTags : ''}</span>`;
     return `<button type="button" class="gm gm-${sportOf(league)}" data-peek="${esc(game.id)}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="monitor" aria-label="快速查看 ${esc(game.away.name ?? '')} 對 ${esc(game.home.name ?? '')}">
-      ${row(0)}${row(1)}${game.sport === 'hockey' ? hockey.regulation(game) : ''}${scorePendingHtml(game.id)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${sportOf(league) === 'nfl' ? nflStateNotes(game,names) : ''}${alertHtml(game.id)}</button>`;
+      ${row(0)}${row(1)}${game.sport === 'hockey' ? hockey.extraScore(game) : detailApi.footballExtraScore(model)}${scorePendingHtml(game.id)}<span class="gm-st">${esc(top)}${bottom ? ' ' + esc(bottom) : ''}</span>${sportOf(league) === 'nfl' ? nflStateNotes(game,names) : ''}${alertHtml(game.id)}</button>`;
   }
 
   function gameBody(game, league, full = false) {
@@ -1150,7 +1165,7 @@
       </div>`;
     }
     return `<div class="pk-body gd" data-peek-game="${esc(game.id)}">
-      ${nba ? nbaChangesHtml(game) : ''}${p.lead}${p.board}${scorePendingHtml(game.id)}${game.europe?.tie ? '' : p.tie}${p.play}${nba ? lineHtml(game) : ''}${body ? p.table : ''}
+      ${nba ? nbaChangesHtml(game) : ''}${p.lead}${p.board}${scorePendingHtml(game.id)}${game.europe?.tie && !(model.state === 'final' && model.extended) ? '' : p.tie}${p.play}${nba ? lineHtml(game) : ''}${body ? p.table : ''}
       ${more.length ? `<div class="extra">${more.join('')}</div>` : ''}
       ${nba ? nbaLineupHtml(game) : ''}${full ? nbaRestHtml(game) : nba && !hasPendingTeam(game) ? `<a class="nba-detail-link" href="?game=${encodeURIComponent(game.id)}">${game.rest ? '查看休息與賽程' : '查看單場資料'}</a>` : ''}
       ${europe(league.id) && !pregamePage ? (full ? europeMatchPanels(game,league) :
@@ -1448,8 +1463,10 @@
   const holdMonitor = () => { monitorState.holdUntil = Date.now() + 700; monitorState.lockY = window.scrollY; };
 
   function compactScoreHtml({game,league}) {
-    const scores = cardModel(game,league).teams.map(team => esc(team.score ?? '–')).join('–');
-    return scores + scorePendingHtml(game.id);
+    const model = cardModel(game,league);
+    const extra = model.sport === 'hockey' ? hockey.extraScore(game) : detailApi.footballExtraScore(model);
+    const scores = primaryScore(game,model).map(score => esc(score ?? '–')).join(extra ? ' : ' : '–');
+    return scores + extra + scorePendingHtml(game.id);
   }
 
   function boardHtml() {
@@ -1877,7 +1894,13 @@
       if (sport === 'football') {
         const pending = node.querySelector('.score-pending');
         const updatedPending = next.querySelector('.score-pending');
-        if (updatedPending && !pending) node.querySelector('.scoreboard-teams').append(updatedPending);
+        const teams = node.querySelector('.scoreboard-teams');
+        const extra = teams.querySelector('.score-extra');
+        const updatedExtra = next.querySelector('.score-extra');
+        if (extra && !updatedExtra) extra.remove();
+        else if (extra && !extra.isEqualNode(updatedExtra)) extra.replaceWith(updatedExtra);
+        else if (!extra && updatedExtra) teams.insertBefore(updatedExtra,pending);
+        if (updatedPending && !pending) teams.append(updatedPending);
         else if (!updatedPending) pending?.remove();
       }
       const selectors = sport === 'nfl' ? ['.nfl-periods','.nfl-desktop-markets','.nfl-desktop-time']

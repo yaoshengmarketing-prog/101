@@ -46,7 +46,7 @@ const snapshot = {schema:1,date,tomorrow:'2026-12-05',leagues:[
 ]};
 const files = ['index.html','card/daily-card.html',...['home.css','site.css','live.js','detail.js','format.js','football-standings.js','hockey.js','app.js'].map(file => `assets/${file}`)];
 const assets = new Map(await Promise.all(files.map(async file => [file,await readFile(new URL(`../${file}`,import.meta.url),'utf8')])));
-const scripts = ['live.js','detail.js','format.js','football-standings.js','app.js'];
+const scripts = ['live.js','detail.js','format.js','football-standings.js','hockey.js','app.js'];
 const cardTabs = [
   ['賽程比分','all',''], ['NBA','nba','?league=nba'], ['足球','football','?league=football'],
   ['美式足球','nfl','?league=nfl'], ['冰球','hockey','?league=hockey'],
@@ -204,6 +204,48 @@ test('桌面從 1024px 起使用五欄，分節、缺盤、傷兵沿用既有資
   assert.match(row(live.id),/缺陣 客 2・主 1.*Evan Mobley 缺陣.*Caleb Wilson 缺陣/);
   assert.doesNotMatch(row(football.id),/scoreboard-injuries/);
   assert.doesNotMatch(html,/尚無資料/);
+});
+
+test('桌面計分板與手機賽程使用已核對的正規比分，附上加時及點球', () => {
+  for (const width of [390,1280]) {
+    const html = renderMarkup(width,`
+      const league = data.leagues[1];
+      Object.assign(league.games[1],{extended:true,regulationScore:[1,1]});
+      const nhl = {id:'hockey',sport:'hockey',name:'冰球'};
+      const game = {...league.games[1],id:'2026020495',sport:'hockey',score:[4,5],
+        hockey:{score:{finish:'overtime',regulation:[4,4]}}};
+      const render = game => ${width} >= 1024 ? desktopRow(game,league) : tileHtml(game,league,'list');
+      const hockeyRow = ${width} >= 1024 ? desktopRow(game,nhl) : tileHtml(game,nhl,'list');
+      get('view').innerHTML = render(league.games[1]) + hockeyRow +
+        render({...league.games[1],id:'missing',regulationScore:null}) +
+        render({...league.games[1],id:'live-extra',status:'live'});
+    `);
+    const assertScores = (id,away,home) => {
+      const row = rowIn(html,id);
+      assert.match(row,new RegExp('data-score-side="away">' + away + '<'));
+      assert.match(row,new RegExp('data-score-side="home">' + home + '<'));
+      return row;
+    };
+    assert.match(assertScores(shootout.id,1,1),/（加時 2:2，點球 5:4）/);
+    assert.match(assertScores('2026020495',4,4),/（OT 4:5）/);
+    assert.match(assertScores('missing',2,2),/階段待確認/);
+    assert.doesNotMatch(assertScores('live-extra',2,2),/score-extra|階段待確認/);
+  }
+});
+
+test('即時來源省略加時階段時，比分相同的已核對賽程保留正規比分', () => {
+  const html = renderMarkup(1280,`
+    const league = data.leagues[1];
+    const game = league.games[1];
+    Object.assign(game,{extended:true,regulationScore:[1,1],score:[2,1],periodScores:null});
+    boards.set(game.id,{status:{type:{state:'post',name:'STATUS_FULL_TIME'}},
+      competitors:[{homeAway:'away',team:{id:'1'},score:'2'},{homeAway:'home',team:{id:'2'},score:'1'}]});
+    get('view').innerHTML = desktopRow(game,league);
+  `);
+  const row = rowIn(html,shootout.id);
+  assert.match(row,/data-score-side="away">1</);
+  assert.match(row,/data-score-side="home">1</);
+  assert.match(row,/（加時 2:1）/);
 });
 
 function scoreboard(points) {

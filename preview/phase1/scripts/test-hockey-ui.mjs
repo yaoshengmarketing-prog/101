@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createContext, runInContext } from 'node:vm';
+import history from '../data/hockey-history.json' with {type:'json'};
 import snapshot from '../data/hockey.json' with {type:'json'};
 import sample from './fixtures/hockey-preview.sample.json' with {type:'json'};
 
@@ -69,8 +70,7 @@ test('有資料才顯示非運彩欄位、運彩缺檔顯示橫線，支援直�
   assert.doesNotMatch(upcoming,/先前記錄/);
   assert.doesNotMatch(upcoming,/即將推出/);
   const ended = describe(completed);
-  assert.match(ended.score,/4–3<span class="hockey-finish">加時<\/span>/);
-  assert.match(ended.score,/60 分鐘 3 : 3/);
+  assert.match(ended.score,/3 : 3<small class="score-extra">（OT 4:3）<\/small>/);
   assert.match(ended.score,/83.3%/);
   assert.match(ended.score,/89.7%/);
 });
@@ -80,7 +80,7 @@ test('可見欄名和球員隊名使用繁體中文，並掃描禁用用語', ()
   for (const game of snapshot.games) {
     for (const markup of [...Object.values(describe(game,snapshot.standings)),hockey.marketDetail(game,true),hockey.codeHtml(game)]) {
       const visible = markup.replace(/<[^>]*>/g,' ');
-      assert.doesNotMatch(visible,/[a-z]/i,game.id);
+      assert.doesNotMatch(visible.replace(/（OT \d+:\d+）/g,''),/[a-z]/i,game.id);
       assert.doesNotMatch(visible,banned,game.id);
       for (const [,label] of markup.matchAll(/<(?:th|dt|h2)\b[^>]*>([^<]+)/g)) assert.match(label,/\p{Script=Han}/u);
     }
@@ -101,8 +101,7 @@ test('加時與點球只顯示一組終場，三節、加時、點球欄固定�
   const shootout = {...base,hockey:{score:{...parts,finish:'shootout',decidingSide:1}}};
   const score = describe(shootout).score;
   assert.equal([...score.matchAll(/class="hockey-result"/g)].length,1);
-  assert.match(score,/5–6<span class="hockey-finish">點球<\/span>/);
-  assert.match(score,/60 分鐘 5 : 5/);
+  assert.match(score,/5 : 5<small class="score-extra">（點球 5:6）<\/small>/);
   assert.deepEqual([...score.matchAll(/<th scope="col">(.*?)<\/th>/g)].map(([,label]) => label),
     ['隊伍','第1節','第2節','第3節','加時','點球']);
   assert.match(score,/<td>0<\/td><td>\+1<\/td><\/tr>/);
@@ -117,11 +116,11 @@ test('近5場、近10場及對戰列沿用點球終場與60分鐘口徑，少樣
   const game = {away:teams[0],home:teams[1],status:'scheduled',
     hockey:{recent:[Array.from({length:10},() => row),[]],meetings:[row]}};
   const form = describe(game).form;
-  assert.match(form,/近5場（含加時）/);
-  assert.match(form,/展開近10場（含加時）/);
-  assert.match(form,/本季對戰（含加時）/);
+  assert.match(form,/近5場/);
+  assert.match(form,/展開近10場/);
+  assert.match(form,/本季對戰（60 分鐘）/);
   assert.match(form,/累積中（1 場）/);
-  assert.match(form,/5–6<span class="hockey-finish">點球<\/span><small class="hockey-regulation">60 分鐘 5 : 5<\/small>/);
+  assert.match(form,/5 : 5<small class="score-extra">（點球 5:6）<\/small>/);
 });
 
 test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣本與點球', () => {
@@ -138,7 +137,7 @@ test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣�
   const panel = describe(game).form;
   assert.match(panel,/場均進球／失球<small>60 分鐘<\/small><\/th><td>2.4／3<small>5 場<\/small><\/td><td>3.2／1.4/);
   assert.match(panel,/總進球<small>60 分鐘場均<\/small><\/th><td>6.0 球<\/td><td>累積中/);
-  assert.match(panel,/總進球<small>含加時與點球場均<\/small><\/th><td>7.0 球<\/td><td>累積中/);
+  assert.doesNotMatch(panel,/含加時與點球場均/);
   assert.match(panel,/進入加時<small>含點球<\/small><\/th><td>30.0%<small>3／10 場/);
   assert.match(panel,/進入點球<\/th><td>20.0%<small>2／10 場/);
   assert.match(panel,/相差 1 球<small>60 分鐘<\/small><\/th><td>30.0%<small>3／10 場/);
@@ -146,7 +145,7 @@ test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣�
   assert.match(panel,/休息天數<small>依賽程<\/small><\/th><td>1 天<\/td><td>0 天<small>連兩天出賽/);
   assert.match(panel,/本季撲救率<\/th><td>88.7%<\/td><td>累積中/);
   assert.match(panel,/本季每 60 分鐘平均失球<\/th><td>3.38<\/td><td>累積中/);
-  assert.match(panel,/<summary>詳細資料<\/summary>[\s\S]*主客場場均進球／失球[\s\S]*<td>6／7<\/td>/);
+  assert.match(panel,/<summary>詳細資料<\/summary>[\s\S]*主客場場均進球／失球[\s\S]*<td>6<\/td>/);
   assert.match(panel,/相差剛好 2 球<\/th><td>10.0%<small>1／10 場/);
   assert.match(panel,/12\/07 01:14 更新/);
   assert.doesNotMatch(panel.replace(/<[^>]*>/g,' '),/[a-z]|\b來源\b|贏|優勢|利潤|價值|預測/i);
@@ -233,5 +232,36 @@ test('舊快照的本場盤口不改變固定球數對照，第1節與比分仍�
   assert.doesNotMatch(sections['各節比分對照'],/第1節/);
   assert.match(sections['各節比分對照'],/第2節/);
   assert.doesNotMatch(form,/60 分鐘常見比分|60 分鐘總進球奇數比率|第1節結束領先/);
-  assert.match(form,/含加時常見比分/);
+  assert.match(form,/含加時戰績/);
+  assert.match(form,/60 分鐘總進球分布/);
+  assert.doesNotMatch(form,/含加時(?:・(?:客隊|主隊))?(?:總進球|兩隊都有進球|常見比分|球差|場均進球)/);
+  const withoutMarketForm = describe({...game,hockey:{...game.hockey,marketForm:null}}).form;
+  assert.match(withoutMarketForm,/60 分鐘常見比分/);
+  assert.match(withoutMarketForm,/60 分鐘總進球奇數比率/);
+});
+
+test('歷史加時與射門決勝以 60 分鐘比分為主，缺檔與進行中保留原比分', () => {
+  for (const [id,expected] of [[2026020495,'4 : 4（OT 4:5）'],[2026020482,'1 : 1（點球 2:1）']]) {
+    const row = history.games.find(game => game.id === id);
+    const [away,home] = row.teams.map(key => ({key,name:key}));
+    const game = {status:'final',away,home,score:row.score,hockey:{score:row}};
+    const result = game => describe(game).score.match(/class="hockey-result">(.*?)<\/p>/)?.[1];
+    assert.equal(result(game).replace(/<[^>]*>/g,''),expected);
+    const missing = {...game,hockey:{score:{...row,regulation:null}}};
+    assert.match(result(missing),new RegExp('^' + row.score.join('–') + '<span'));
+    assert.doesNotMatch(result({...game,status:'live'}),/score-extra/);
+    assert.equal(hockey.regulationScore({...game,status:'scheduled'}),null);
+  }
+});
+
+test('本季對戰按 60 分鐘計勝和負，核對主客互換並排除缺漏場次', () => {
+  const away = {key:'SEA',name:'海怪'};
+  const home = {key:'SJS',name:'鯊魚'};
+  const row = {teams:[away,home],start:'2026-12-09T03:00:00Z',score:[4,5],regulation:[4,4],finish:'overtime'};
+  const win = {...row,teams:[home,away],score:[1,3],regulation:[1,3],finish:'regulation'};
+  const loss = {...row,score:[1,2],regulation:[1,2],finish:'regulation'};
+  const missing = {...row,regulation:null};
+  const form = meetings => describe({away,home,status:'scheduled',hockey:{recent:[[row],[]],meetings}}).form;
+  assert.match(form([row,win,missing]),/本季對戰（60 分鐘）<\/h2><p>累積中（2 場）/);
+  assert.match(form([row,win,loss,missing]),/本季對戰（60 分鐘）<\/h2><p>海怪 1 勝 1 和 1 負/);
 });
