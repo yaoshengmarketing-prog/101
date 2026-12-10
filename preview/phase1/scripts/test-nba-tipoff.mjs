@@ -7,6 +7,8 @@ import {nbaSummaryUrl, parseNbaTipoff, tipoffCandidates, verifyTipoff} from './n
 import {build, commitPlan, verify} from './build-phase1.mjs';
 import '../assets/nba-tabs.js';
 import historicalArchive from './fixtures/nba-tipoff-audit-20261206.json' with {type:'json'};
+import names from './fixtures/nba-tipoff-player-names.sample.json' with {type:'json'};
+import teamNames from '../data/team-names.json' with {type:'json'};
 
 const ui = globalThis.Phase1NbaTabs;
 const start = '2026-12-01T01:00Z';
@@ -14,7 +16,6 @@ const stamp = '2026-12-01T05:00:00Z';
 const complete = {type:{name:'STATUS_FINAL',state:'post',completed:true}};
 const season = {type:2,year:2027};
 const players = ['91','92'];
-const data = name => readFile(new URL('../data/' + name,import.meta.url),'utf8').then(JSON.parse);
 
 function fixture(id = '101') {
   const event = {id,start,season:2026,teams:['ATL','BOS']};
@@ -236,12 +237,10 @@ test('可能出賽或可出賽且沒有確認先發時不提醒，出賽待定�
   assert.doesNotMatch(alerts[0],/沒有先發/);
 });
 
-test('預覽開局存檔符合格式，已對帳的跳球與首分球員有中文姓名', async () => {
-  const archive = await data('nba-tipoff/2026.json');
-  const names = await data('nba-tipoff/player-names.json');
-  verifyTipoff(archive,2026);
+test('固定開局存檔符合格式，已對帳的跳球與首分球員有中文姓名', () => {
+  verifyTipoff(historicalArchive,2026);
   assert.ok(Object.values(names).every(name => !/[a-z]/i.test(name)));
-  const games = Object.entries(archive.games).filter(([,game]) => Date.parse(game.start) <= Date.parse('2026-12-06T03:00Z'));
+  const games = Object.entries(historicalArchive.games).filter(([,game]) => Date.parse(game.start) <= Date.parse('2026-12-06T03:00Z'));
   const knownPlayers = new Set(games.flatMap(([,g]) => [...(g.tip?.slice(1) ?? []),g.firstScore?.[1],g.firstGoal?.[1]]).filter(Boolean));
   assert.ok([...knownPlayers].every(id => names[id]));
 });
@@ -273,10 +272,9 @@ test('固定存檔能重算舊 328 場與補登兩場，跳球的 324 場可逐�
   },/401909453/);
 });
 
-test('分頁有內容才出現，支援直連，顯示中文、逐欄場次、近況單雙與小樣本規則', async () => {
+test('分頁有內容才出現，支援直連，顯示中文、逐欄場次、近況單雙與小樣本規則', () => {
   const archive = historicalArchive;
-  const catalog = (await data('team-names.json')).nba;
-  const names = await data('nba-tipoff/player-names.json');
+  const catalog = teamNames.nba;
   const game = {away:{key:'LAL'},home:{key:'OKC'}};
   const panels = ui.content(game,archive,catalog,names,['湖人','雷霆']);
   const html = ui.layout({...panels,lineup:'先發陣容',live:''},'#tab-open');

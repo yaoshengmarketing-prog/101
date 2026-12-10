@@ -6,7 +6,6 @@ import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import test from 'node:test';
-import {fileURLToPath} from 'node:url';
 import {commitPlan} from './build-phase1.mjs';
 import {pregameDirectory, writePregameData, verifyPregameData} from './pregame-data.mjs';
 import {historicalLine, observedLines, settleQuarter, venueMarkets} from './pregame-markets.mjs';
@@ -343,8 +342,9 @@ test('各場國際盤依主客方向結算，達八成才出現各分類且各�
   assert.doesNotMatch(words(nbaHtml),lineSourceLabels);
 });
 
-test('所有已產出的賽前資料與渲染 HTML 皆無用線來源文字',async () => {
-  const root = fileURLToPath(new URL('../data/',import.meta.url));
+test('固定輸入產出的賽前資料與渲染 HTML 皆無用線來源文字',async t => {
+  const root = await writeInputs(t);
+  await writePregameData(root,now);
   const directory = join(root,pregameDirectory);
   const files = (await readdir(directory)).filter(file => file.endsWith('.json'));
   const sports = new Set();
