@@ -105,19 +105,74 @@ test('第二戰分開顯示本場、正規、兩回合總比分和延長；點�
     assert.deepEqual(archive[0].score,[1,1]);
     const html = render(`const model = Phase1Detail.parse({header:{competitions:[${JSON.stringify(round)}]}},'football');
       get('view').innerHTML = Phase1Detail.render(model,{awayHtml:'波隆那',homeHtml:'羅馬'});`);
-    assert.match(html,new RegExp('本場比分 ' + expected.join('–')));
+    const suffix = round === penGame ? '（加時 1:1，點球 5:4）' : '（加時 2:1）';
+    assert.ok(html.includes('本場比分 1 : 1<small class="score-extra">' + suffix + '</small>'));
+    assert.deepEqual([...html.matchAll(/class="gd-score"[^>]*>(\d+)</g)].map(match => match[1]),['1','1']);
     assert.match(html,new RegExp('兩回合總比分 ' + aggregate.join('–')));
-    assert.match(html,/正規 1–1/);
     assert.match(html,/晉級：波隆那/);
-    assert.equal(html.includes('點球 5–4'),round === penGame);
+    assert.match(html,/加總 2｜平手/);
+    assert.equal(html.includes('點球 5:4'),round === penGame);
   }
   assert.equal(live.footballResult(competition({leg:1})).tie,undefined);
   assert.equal(live.footballResult(competition({state:'in'})).tie.winner,null);
   const missing = structuredClone(extraGame);
   missing.competitors[0].linescores = [];
   assert.equal(live.footballResult(missing).regulationScore,null);
+  const fallback = render(`const model = Phase1Detail.fromScoreboard(${JSON.stringify(missing)},'football');
+    get('view').innerHTML = Phase1Detail.render(model,{awayHtml:'波隆那',homeHtml:'羅馬'});`);
+  assert.match(fallback,/本場比分 2–1（延長）｜階段待確認/);
+  assert.doesNotMatch(fallback,/score-extra/);
   assert.deepEqual(espnGames({events:[{...game,season:{slug:'qualifying-playoff'},competitions:[extraGame]}]},league),[]);
 });
+
+const regulationCases = [
+  {name:'加時無點球', score:[3,2], regulationScore:[2,2], extraTime:[1,0],
+    totals:['2','2'], sum:'加總 4｜平手', suffix:'（加時 3:2）'},
+  {name:'加時加點球', score:[1,1], regulationScore:[1,1], extraTime:[0,0], shootout:[4,2],
+    totals:['1','1'], sum:'加總 2｜平手', suffix:'（加時 1:1，點球 4:2）'},
+  {name:'正規比分缺漏', score:[3,2], extraTime:[1,0],
+    totals:['3','2'], sum:'加總 5｜–'},
+  {name:'一般完賽', score:[2,1], totals:['2','1'], sum:'加總 3｜客隊贏 1 球'},
+];
+
+for (const {name,score,regulationScore,extraTime,shootout,totals,sum,suffix} of regulationCases) {
+  test(`足球${name}的手機卡片、桌面列與單場詳情比分`, () => {
+    const firstHalf = [1,0];
+    const secondHalf = extraTime && !regulationScore ? null : (regulationScore ?? score).map((value,i) => value - firstHalf[i]);
+    const game = {id:eventId,status:'final',start:'2026-12-08T20:00Z',pregame:{},
+      away:{name:'客隊'},home:{name:'主隊'},score,extended:!!extraTime,regulationScore,
+      periodScores:{firstHalf,secondHalf,extraTime,shootout}};
+    const setup = `const game = ${JSON.stringify(game)};
+      const league = {id:'uefa.europa',name:'歐霸',sport:'football'};`;
+    const mobile = render(setup + "get('view').innerHTML = tileHtml(game,league,'list');");
+    const desktop = render(setup + "get('view').innerHTML = desktopRow(game,league);",1440);
+    const detail = render(setup + `get('view').innerHTML = Phase1Detail.render(
+      cardModel(game,league),{awayHtml:'客隊',homeHtml:'主隊'});`);
+    const scores = (html, pattern) => [...html.matchAll(pattern)].map(match => match[1]);
+
+    assert.deepEqual(scores(mobile,/class="gt-sc"[^>]*>(\d+)</g),totals);
+    assert.deepEqual(scores(desktop,/<b data-score-side="[^"]+">(\d+)</g),totals);
+    assert.deepEqual(scores(detail,/class="gd-score"[^>]*>(\d+)</g),totals);
+    for (const html of [mobile,detail]) {
+      assert.deepEqual(scores(html,/class="gd-total"[^>]*>(\d+)</g),totals);
+      assert.ok(html.includes(sum));
+    }
+    for (const html of [mobile,desktop,detail]) {
+      assert.equal(html.includes('>延長</th>'),!!extraTime);
+      assert.equal(html.includes('>點球</th>'),!!shootout);
+      if (shootout) {
+        assert.match(html,/<td>0<\/td><td>4<\/td>/);
+        assert.match(html,/<td>0<\/td><td>2<\/td>/);
+      }
+      if (suffix) assert.ok(html.includes(suffix));
+      if (extraTime && !regulationScore) {
+        assert.match(html,/階段待確認/);
+        assert.doesNotMatch(html,/贏 \d+ 球|獲勝/);
+      }
+    }
+    assert.equal(desktop.includes(sum),!!regulationScore);
+  });
+}
 
 test('台灣日期、票面編號、三主盤及暫停保留同一筆有效值', () => {
   const base = {listcode:'1070',idfotournament:'26032',tournamentname:'歐洲冠軍聯賽',ismainline:true,

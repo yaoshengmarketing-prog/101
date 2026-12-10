@@ -272,6 +272,10 @@
   }
 
   function scoreDifference(model) {
+    if (model.sport === 'football' && model.state === 'final' && model.extended) {
+      const regulation = footballRegulation(model);
+      return regulation ? regulation[0] - regulation[1] : null;
+    }
     if (!model.scores) return null;
     const [away, home] = model.scores;
     const [awayKicks, homeKicks] = model.periodScores?.shootout ?? [];
@@ -288,34 +292,58 @@
     return `${names[difference > 0 ? 0 : 1]}<small>${final ? '獲勝' : '領先'}</small>`;
   }
 
-  function tieScore(model, names) {
+  const completeScore = values => values?.length === 2 &&
+    values.every(value => Number.isInteger(value) && value >= 0);
+
+  function footballRegulation(model) {
+    return model.sport === 'football' && model.state === 'final' && model.extended &&
+      completeScore(model.regulationScore) ? model.regulationScore : null;
+  }
+
+  function footballExtraScore(model) {
+    if (!footballRegulation(model) || !completeScore(model.scores)) return '';
+    const kicks = model.periodScores?.shootout;
+    return `<small class="score-extra">（加時 ${model.scores.join(':')}${completeScore(kicks) ? '，點球 ' + kicks.join(':') : ''}）</small>`;
+  }
+
+  function tieScore(model, names, {showRegulation = true} = {}) {
     if (model.sport !== 'football' || model.state === 'scheduled' || !model.tie && !model.extended) return '';
     const pair = values => values?.every(value => value != null) ? values.join('–') : '';
     const aggregate = pair(model.tie?.aggregate);
     const shootout = pair(model.periodScores?.shootout);
-    const regulation = model.extended && pair(model.regulationScore);
+    const regulation = footballRegulation(model);
+    const extendedFinal = model.extended && model.state === 'final';
     const score = pair(model.scores);
     const winner = model.tie?.winner;
     const lines = [
-      score && `本場比分 ${score}${model.extended && model.state === 'final' ? '（延長）' : ''}`,
-      regulation && `正規 ${regulation}`,
+      regulation ? showRegulation && `本場比分 ${regulation.join(' : ')}${footballExtraScore(model)}` :
+        score && `本場比分 ${score}${extendedFinal ? '（延長）' : ''}`,
+      extendedFinal && !regulation && '階段待確認',
+      model.extended && model.state === 'live' && pair(model.regulationScore) && `正規 ${pair(model.regulationScore)}`,
       aggregate && `兩回合總比分 ${aggregate}`,
-      shootout && `點球 ${shootout}`,
+      !regulation && shootout && `點球 ${shootout}`,
       winner != null && model.state === 'final' && `晉級：${names[winner]}`
     ].filter(Boolean);
     return lines.length ? `<p class="gd-tie">${lines.join('｜')}</p>` : '';
   }
 
-  function scoreTable(model, names, headers, cells, unit = '', localized = false) {
-    const [a, b] = model.scores ?? [];
+  function scoreSummary(model, names, unit = ' 球', localized = false) {
+    const regulation = footballRegulation(model);
+    if (model.tie && !regulation) return '';
+    const [a, b] = regulation ?? model.scores ?? [];
     const difference = scoreDifference(model);
     const diff = difference == null ? '–' : difference === 0 ? '平手' : `${names[difference > 0 ? 0 : 1]}${model.state === 'final' ? (localized ? '勝分' : '贏') : '領先'} ${Math.abs(difference)}${unit}`;
-    const row = (team, i) => `<tr><th scope="row">${names[i]}</th><td class="gd-total" data-score-side="${sides[i]}">${team.score ?? '–'}</td>${
+    return `<p class="gd-sum">加總 ${a == null ? '–' : a + b}｜${diff}</p>`;
+  }
+
+  function scoreTable(model, names, headers, cells, unit, localized) {
+    const regulation = footballRegulation(model);
+    const row = (team, i) => `<tr><th scope="row">${names[i]}</th><td class="gd-total" data-score-side="${sides[i]}">${regulation?.[i] ?? team.score ?? '–'}</td>${
       cells[i].map(value => `<td>${value ?? '–'}</td>`).join('')}</tr>`;
     return `<div class="gd-periods"><table class="gd-table"><thead><tr>${
       ['隊名','總分',...headers].map(label => `<th scope="col">${label}</th>`).join('')
     }</tr></thead><tbody>${model.teams.map(row).join('')}</tbody></table>
-      ${model.tie ? '' : `<p class="gd-sum">加總 ${a == null ? '–' : a + b}｜${diff}</p>`}</div>`;
+      ${scoreSummary(model,names,unit,localized)}</div>`;
   }
 
   function quarterCells(team, model) {
@@ -469,7 +497,8 @@
     const names = [options.awayHtml, options.homeHtml];
     const [middleTop, middleBottom] = options.middle ?? middle(model);
     const scheduled = model.state === 'scheduled';
-    const score = i => model.teams[i].score == null ? '–' : model.teams[i].score;
+    const regulation = footballRegulation(model);
+    const score = i => regulation?.[i] ?? model.teams[i].score ?? '–';
     const record = i => options.records?.[i] ? `<small class="gd-rec">${options.records[i]}</small>` : '';
     const side = i => `<div class="gd-side gd-${sides[i]}">
       ${options.records ? `<span class="gd-ha">${i ? '主' : '客'}</span>` : ''}
@@ -485,7 +514,7 @@
       playText:playText(model, names),
       recent:nba || nfl ? '' : recentEvents(model, names),
       table:periodTable(model,names,options),
-      tie:tieScore(model,names),
+      tie:tieScore(model,names,options),
       stats:nfl ? '' : nba ? nbaStatsHtml(model, options.disclosure, options.statsCaption, options.renderDetail) :
         soccerStatsHtml(model, options.disclosure, options.statsCaption, options.renderDetail),
       events:nba || nfl ? '' : timeline(model, names, options.eventsDisclosure ?? '',options.eventsCaption, options.renderDetail)
@@ -672,7 +701,7 @@
         '<p>含補時，依可核對的場次計算。</p>' + showMeans(sides.map(side => side.half),() => '本季全部場地')) + games);
   }
 
-  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods, tieScore,
+  const api = { allowed, url, parse, fromScoreboard, fromGame, merge, matches, parts, render, surname, middle, periods, tieScore, scoreSummary, footballRegulation, footballExtraScore,
     nflMiniOdds, nflOdds, nflPeriodTable, nflPostgame, footballCorners, cornerHandicap };
   if (typeof globalThis !== 'undefined') globalThis.Phase1Detail = api;
 })();
