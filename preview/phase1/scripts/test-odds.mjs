@@ -100,6 +100,24 @@ test('備援可解析主隊受讓、大小與和局，運彩與國際分別回�
   assert.equal(freezeOdds(null,{taiwan,international:intl},true),undefined);
 });
 
+test('運彩停開且沒有先前盤時保留目前資料', () => {
+  const incoming = {taiwan:{suspended:['moneyline']}};
+  assert.deepEqual(freezeOdds({},incoming,false),incoming);
+});
+
+test('運彩停開且代碼相同時沿用舊價', () => {
+  const moneyline = {home:1.8,away:2.1};
+  const prior = {taiwan:{code:'1014',moneyline}};
+  const incoming = {taiwan:{code:'1014',suspended:['moneyline']}};
+  assert.deepEqual(freezeOdds(prior,incoming,false),{taiwan:{...incoming.taiwan,moneyline}});
+});
+
+test('運彩停開且代碼不同時保留目前資料', () => {
+  const prior = {taiwan:{code:'1014',moneyline:{home:1.8,away:2.1}}};
+  const incoming = {taiwan:{code:'1015',suspended:['moneyline']}};
+  assert.deepEqual(freezeOdds(prior,incoming,false),incoming);
+});
+
 test('歷史只記一次開盤、更新收盤與比分，NBA 同一對手的後續賽事仍可計入', async () => {
   const history = [], games = [];
   const taiwan = await local('309');
