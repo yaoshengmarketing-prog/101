@@ -259,7 +259,8 @@ test('單場和聯賽新面板顯示中文、累積中、資料缺口、階段�
   assert.match(html,/終場比分 2–1・階段待確認/);
   assert.match(html,/兩回合總比分 2–3/);
   assert.match(html,/已無客場進球優先規則/);
-  assert.match(html,/已賽 1 場・累積中/);
+  assert.match(html,/<p>累積中<\/p>/);
+  assert.doesNotMatch(html,/已賽 [12] 場|1 勝 0 和 1 負/);
   assert.match(html,/運彩盤口尚未取得/);
   assert.match(html,/預期進球資料尚未取得/);
   assert.doesNotMatch(html,/傷停與停賽|出賽機率|可能輪換|贏|利潤|優勢|推薦|預測|ESPN|FotMob/);

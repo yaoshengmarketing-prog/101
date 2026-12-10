@@ -524,7 +524,7 @@ test('達陣數大小顯示隊名、樣本和分布，達五場才列場均達�
   const detail = panel(game);
   assert.match(detail,/<h3>達陣數大小<\/h3>/);
   assert.deepEqual(columns(detail),['歷史紀錄',game.away.name,game.home.name]);
-  assert.ok(detail.includes(row('樣本（場）',5,4)));
+  assert.ok(detail.includes(row('樣本（場）',5,'累積中')));
   assert.ok(detail.includes(row('兩隊合計場均達陣','5.0','累積中')));
   assert.ok(detail.includes(row('場均達陣／被達陣','3.4／1.6','累積中')));
   for (const label of ['3 次以下','4 次','5 次','6 次','7 次以上']) {
@@ -579,12 +579,15 @@ test('美式足球過盤率排除帳本缺盤、缺分與比分衝突，滿 10 �
   assert.deepEqual(split.spread.all,nine.teams.SF.international.spread.all);
   assert.deepEqual(split.total.all,ten.teams.SF.international.total.all);
 
-  const rateHtml = nfl => markup(scheduled,390,layoutTime,undefined,'',{nfl}).detail.split('<h3>本季過盤率</h3>')[1];
-  assert.match(rateHtml(nine),/<dt>全部<\/dt><dd>累積中<\/dd>/);
+  const rateHtml = nfl => markup(scheduled,390,layoutTime,undefined,'',{nfl}).detail.split('<h3>本季過盤率</h3>')[1] ?? '';
+  assert.equal(rateHtml(nine),'');
+  assert.equal(rateHtml(ten),'');
+  const valid = games.slice(3);
+  assert.match(rateHtml(nflRatesFromGames(valid.slice(0,-1),names.nfl,2026)),/<dt>全部<\/dt><dd>累積中<\/dd>/);
   assert.doesNotMatch(rateHtml(nine),/%|\d+勝|\d+負/);
-  assert.match(rateHtml(ten),/<dt>全部<\/dt><dd>10勝0負 100%<\/dd>/);
-  assert.match(rateHtml(ten),/<p>大分開出率 0勝10負 0%<\/p>/);
-  assert.doesNotMatch(rateHtml(ten),/\d{2}\/\d{2}|另一家|起記錄/);
+  assert.match(rateHtml(nflRatesFromGames(valid,names.nfl,2026)),/<dt>全部<\/dt><dd>10勝0負 100%<\/dd>/);
+  assert.match(rateHtml(nflRatesFromGames(valid,names.nfl,2026)),/<p>大分開出率 0勝10負 0%<\/p>/);
+  assert.doesNotMatch(rateHtml(nflRatesFromGames(valid,names.nfl,2026)),/\d{2}\/\d{2}|另一家|起記錄/);
   const oldSnapshot = structuredClone(nine);
   oldSnapshot.teams.SF.international.spread.all.percent = 100;
   assert.doesNotMatch(rateHtml(oldSnapshot),/%/);
@@ -607,6 +610,9 @@ test('美式足球篩選、橢圓縫線 SVG、開球時間、客主標籤與抽�
   assert.match(desktop.list,/<small>客<\/small><span class="nfl-desktop-name">舊金山四九人.*<small>主<\/small><span class="nfl-desktop-name">紐約巨人/s);
   assert.match(mobile.detail,/<div class="pk-head nfl-peek-head">.*<button[^>]*class="pk-pin"[^>]*>＋ 釘選<\/button>\s*<button[^>]*class="pk-close"[^>]*>×/s);
   assert.match(mobile.detail,/<small>客<\/small><strong>舊金山四九人<\/strong>\s*<span>第 2 名・10 勝 3 負.*<b>VS<\/b>.*<small>主<\/small><strong>紐約巨人<\/strong>\s*<span>第 4 名・2 勝 11 負 1 和/s);
+  const pregame = mobile.detail.split('<summary>賽前分析</summary>')[1];
+  assert.match(pregame,/<dt>主場<\/dt>.*<dt>客場<\/dt>/s);
+  assert.doesNotMatch(pregame,/<dt>全部<\/dt>|10-3|2-11-1/);
   assert.equal(fullOdds(desktop.list),fullOdds(mobile.detail));
   for (const html of [mobile.head,mobile.list,desktop.list,mobile.detail,desktop.detail,mobile.share,desktop.share]) {
     assert.doesNotMatch(html,/\bNFL\b/);
@@ -658,7 +664,8 @@ test('終場的比分核對、資料時間及賽後數據仍顯示，節次僅�
   const mobile = markup(pending,390,'2026-12-04T21:06:00+08:00','2026-12-04T09:05:00+08:00');
   assert.match(mobile.list,/終場.*比分待確認/s);
   assert.doesNotMatch(mobile.list,/不讓分|第1節/);
-  assert.match(mobile.list,/12\/04 09:05 更新.*資料可能過期/);
+  assert.match(mobile.list,/資料可能過期/);
+  assert.doesNotMatch(mobile.list,/\d{2}:\d{2} 更新/);
   assert.match(mobile.detail,/上半場 9–7/);
   assert.match(mobile.detail,/data-score-side="away"[^>]*>17<\/b>.*data-score-side="home"[^>]*>10<\/b>/s);
   assert.match(mobile.detail,/中立場地.*賽後數據.*399.*得分過程/s);
@@ -669,8 +676,8 @@ test('終場的比分核對、資料時間及賽後數據仍顯示，節次僅�
   const recent = { ...pending, odds:{ ...pending.odds,
     taiwan:{ ...pending.odds.taiwan, capturedAt:'2026-12-04T12:00:00Z' } } };
   const { list, detail } = markup(recent,390,'2026-12-04T21:06:00+08:00','2026-12-04T09:05:00+08:00');
-  assert.match(list,/12\/04 20:00 更新/);
-  assert.match(detail,/12\/04 20:00 更新/);
+  assert.doesNotMatch(list,/12\/04 20:00 更新/);
+  assert.doesNotMatch(detail,/12\/04 20:00 更新/);
   assert.doesNotMatch(list,/09:05 更新|資料可能過期/);
   assert.match(fullOdds(desktop.detail),/洛杉磯公羊<\/span> <b>\+2\.5<\/b><\/span><\/td>/);
   for (const fixture of [overtime,tie,{...overtime,status:'live',nflPeriod:5,nflPeriods:{quarters:fourQuarters,overtime:null}}]) {
@@ -721,16 +728,16 @@ test('手機盤口與隊名使用短隊名，桌面及抽屜保留全名，缺�
   for (const html of [fullOdds(list),fullOdds(detail)]) assert.doesNotMatch(html,/尚無資料|不讓分/);
 });
 
-test('本站首次記錄緊接抽屜主表，只有與最新的讓分或大小不同時才顯示', () => {
+test('運彩首次盤口緊接抽屜主表，只有與最新的讓分或大小不同時才顯示', () => {
   const withChange = markup(scheduled,390,layoutTime);
-  assert.match(withChange.detail,/<\/table><p class="nfl-first-odds">本站首次記錄：巨人 \+6\.5、大小 46\.5（與最新不同才並陳）<\/p>/);
-  assert.doesNotMatch(withChange.list,/本站首次記錄/);
+  assert.match(withChange.detail,/<\/table><p class="nfl-first-odds">運彩首次盤口 大小 46\.5<\/p>/);
+  assert.doesNotMatch(withChange.list,/運彩首次盤口/);
   for (const open of [{spread:'6.5',total:45.5}, {spread:6.5}, null]) {
     const match = {...scheduled,odds:{taiwan:{...scheduled.odds.taiwan,open}}};
-    assert.doesNotMatch(markup(match,390,layoutTime).detail,/本站首次記錄/);
+    assert.doesNotMatch(markup(match,390,layoutTime).detail,/運彩首次盤口/);
   }
   const spreadChanged = {...scheduled,odds:{taiwan:{spread:6.5,total:45.5,open:{spread:0,total:45.5}}}};
-  assert.match(markup(spreadChanged,390,layoutTime).detail,/本站首次記錄：巨人 0\.0、大小 45\.5/);
+  assert.match(markup(spreadChanged,390,layoutTime).detail,/運彩首次盤口 巨人 0\.0<\/p>/);
 });
 
 test('進行中過盤結果是讓分下方的獨立小標籤，未完賽圖卡使用賽況快照', () => {
@@ -772,7 +779,7 @@ test('舊版 NFL 賽事缺季別、盤口及過盤率時仍顯示抽屜', () => 
   delete game.pregame;
   const {detail} = markup(game,390,layoutTime);
   assert.equal([...fullOdds(detail).matchAll(/<td>–<\/td>/g)].length,4);
-  assert.match(detail,/<h3>本季過盤率<\/h3>.*累積中/s);
+  assert.doesNotMatch(detail,/<h3>本季過盤率<\/h3>/);
 });
 
 const require = createRequire(import.meta.url);

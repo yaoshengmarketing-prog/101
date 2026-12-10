@@ -33,7 +33,7 @@ test('單場近況按客隊與主隊隊碼顯示繁中分區、名次與積分',
   const west = {team:{key:'COL'},conference:'West',rank:4,points:41};
   const east = {team:{key:'NYR'},conference:'East',rank:9,points:32};
   const form = describe(game,{value:[east,west],updatedAt}).form;
-  assert.match(form,/<h2>截至更新的戰績與賽程<\/h2>[\s\S]*<th scope="row">含加時・聯盟排名<\/th><td>西區第 4，41 分<\/td><td>東區第 9，32 分<\/td>/);
+  assert.match(form,/<h2>戰績與賽程<\/h2>[\s\S]*<th scope="row">含加時・聯盟排名<\/th><td>西區第 4，41 分<\/td><td>東區第 9，32 分<\/td>/);
   assert.doesNotMatch(form,/East|West/);
   for (const value of [[west], [west,{...east,conference:'North'}], [west,{...east,points:null}]]) {
     assert.match(describe(game,{value,updatedAt}).form,/含加時・聯盟排名<\/th><td>西區第 4，41 分<\/td><td>累積中<\/td>/);
@@ -147,7 +147,7 @@ test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣�
   assert.match(panel,/本季每 60 分鐘平均失球<\/th><td>3.38<\/td><td>累積中/);
   assert.match(panel,/<summary>詳細資料<\/summary>[\s\S]*主客場場均進球／失球[\s\S]*<td>6<\/td>/);
   assert.match(panel,/相差剛好 2 球<\/th><td>10.0%<small>1／10 場/);
-  assert.match(panel,/12\/07 01:14 更新/);
+  assert.doesNotMatch(panel,/12\/07 01:14 更新/);
   assert.doesNotMatch(panel.replace(/<[^>]*>/g,' '),/[a-z]|\b來源\b|贏|優勢|利潤|價值|預測/i);
 });
 
@@ -172,7 +172,7 @@ test('各節比分保留原統計，歷史不套用本場盤口', () => {
   assert.doesNotMatch(details,/含延長及射門決勝大小/);
   assert.doesNotMatch(details,/本場門檻/);
   assert.match(market,/第2節・勝／和／負（場）<\/th><td>10／0／0<\/td><td>累積中/);
-  assert.match(market,/12\/07 01:14 更新/);
+  assert.doesNotMatch(market,/12\/07 01:14 更新/);
 });
 
 const marketTeam = count => ({
@@ -214,7 +214,7 @@ test('正規盤口各自顯示繁中欄名、計算值與少於十場的提示',
     });
   }
   assert.doesNotMatch(markup,/本場門檻/);
-  assert.match(markup,/12\/07 01:14 更新/);
+  assert.doesNotMatch(markup,/12\/07 01:14 更新/);
 });
 
 test('舊快照的本場盤口不改變固定球數對照，第1節與比分仍不重複', () => {

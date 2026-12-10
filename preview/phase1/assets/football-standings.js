@@ -5,12 +5,12 @@
 })(globalThis, function () {
   'use strict';
 
-  const minTeamGames = 3;
-  const minMarketGames = 3;
+  const minTeamGames = 5;
+  const minMarketGames = 5;
   const formLength = 5;
   const sizes = {
     'eng.1':[20,38], 'esp.1':[20,38], 'ita.1':[20,38], 'ger.1':[18,34], 'fra.1':[18,34],
-    'jpn.1':[20,38], 'aus.1':[12,26], 'uefa.champions':[36,8], 'uefa.europa':[36,8],
+    'jpn.1':[20,38], 'aus.1':[12,26], 'uefa.champions':[36], 'uefa.europa':[36],
   };
   const scopes = {all:'總榜',home:'主場',away:'客場'};
   const modes = {ranking:'排名',market:'盤路'};
@@ -19,7 +19,6 @@
   const marketFields = [['over','大於 2.5 球'],['both','兩隊都進球'],['clean','零封'],['blank','未進球'],
     ['halfGoals','半場有進球'],['goalsFor','平均得球'],['goalsAgainst','平均失球'],['odd','總進球單雙']];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const hour = new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const date = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit'});
   const integer = value => Number.isInteger(value) && value >= 0;
   const validPair = values => values?.length === 2 && Array.isArray(values) && values.every(integer);
@@ -29,10 +28,6 @@
   const eu = id => id === 'uefa.champions' || id === 'uefa.europa';
   const leagueName = league => ({'jpn.1':'日本甲級聯賽','aus.1':'澳洲甲級聯賽'}[league.id] ?? league.name);
   const monthDay = time => date.format(time).split('/').reverse().join('/');
-  function stamp(time) {
-    const at = Date.parse(time);
-    return Number.isFinite(at) ? `<time datetime="${esc(time)}">${monthDay(at)} ${hour.format(at)} 更新</time>` : '';
-  }
 
   const promotion = ['champions',1,4,'歐冠區'];
   const europa = ['europa',5,5,'歐霸區'];
@@ -122,7 +117,7 @@
     });
   }
 
-  function summarize(id, standings, archive, cutoff, historical = false) {
+  function summarize(id, standings, archive, cutoff, historical = false, schedule) {
     const overall = (standings ?? []).toSorted((a,b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
     const games = matchRows(archive,id,overall,cutoff,historical);
     const index = new Map(overall.map(({team}) => [String(team.id),[teamBlank(team),teamBlank(team),teamBlank(team)]]));
@@ -157,8 +152,20 @@
     const reliableTable = overall.length === teams && overall.every(row => integer(row.played)) &&
       totalOf(overall,'played') % 2 === 0;
     const played = reliableTable ? totalOf(overall,'played') / 2 : null;
-    const seasonGames = teams * rounds / 2;
-    const remaining = played !== null && played <= seasonGames ? seasonGames - played : null;
+    let remaining = null;
+    if (played !== null) {
+      if (eu(id)) {
+        const verified = schedule?.length === teams && schedule.every(row =>
+          integer(row.remaining) && row.opponents?.length === row.remaining);
+        if (verified) {
+          const pending = totalOf(schedule,'remaining');
+          if (pending % 2 === 0) remaining = pending / 2;
+        }
+      } else {
+        const seasonGames = teams * rounds / 2;
+        if (played <= seasonGames) remaining = seasonGames - played;
+      }
+    }
     let complete = reliableTable;
     for (const row of overall) {
       const [record,home,away] = index.get(String(row.team.id));
@@ -191,10 +198,12 @@
   function summary(model, name, summaryId) {
     const {played,remaining,samples,goals,outcomes,extras,goalBands,halves,complete,threshold} = model;
     const displayName = team => esc(name(team));
-    const record = (label,value,tone) => metric(label,samples ? value + ' 場' : '—',percentage(value,samples),tone);
-    const goalLine = (label,value,tone) => metric(label,samples ? value + ' 球' : '—',`場均 ${mean(value,samples)}`,tone);
+    const record = (label,value,tone) => samples >= minTeamGames ?
+      metric(label,value + ' 場',percentage(value,samples),tone) : metric(label,sampleMark);
+    const goalLine = (label,value,tone) => samples >= minTeamGames ?
+      metric(label,value + ' 球',`場均 ${mean(value,samples)}`,tone) : metric(label,sampleMark);
     const listRates = (entries,total) => entries.map(([label,count]) =>
-      `<div><dt>${label}</dt><dd>${percentage(count,total)}${total ? ` <small>${count}／${total} 場</small>` : ''}</dd></div>`).join('');
+      `<div><dt>${label}</dt><dd>${total >= minTeamGames ? `${percentage(count,total)} <small>${count} 場</small>` : sampleMark}</dd></div>`).join('');
     return `<section class="fs-summary" id="${summaryId}" aria-label="聯賽摘要">
       <header class="fs-heading"><h3>聯賽摘要</h3>${samples < threshold || !complete ? sampleMark : ''}</header>
       <dl class="fs-metrics fs-progress">${metric('已賽',played === null ? '—' : played + ' 場')}${metric('未賽',remaining === null ? '—' : remaining + ' 場')}</dl>
@@ -204,14 +213,16 @@
         <section><h4>進球分布 <small>大小</small></h4><dl class="fs-metrics">
           ${goalLine('總進球',goals.home + goals.away,'total')}${goalLine('主隊進球',goals.home,'home')}${goalLine('客隊進球',goals.away,'away')}</dl></section>
       </div>
-      <p class="fs-note">統計涵蓋本季 ${samples} 場已賽且有比分的比賽。${!complete && played !== null ? `總榜已賽 ${played} 場，逐場比分仍在核對。` : ''}</p>
+      <p class="fs-note">${complete ? '統計涵蓋本季全部已賽且有比分的比賽。' :
+        `已有 ${samples} 場比分。逐場比分仍在核對。`}</p>
       <section class="fs-extremes"><h4>進攻與防守 <small>大小／讓分</small></h4><div class="table-wrap" role="region" aria-label="場均進球與失球" tabindex="0">
         <table><thead><tr><th scope="col">每場平均</th>${Object.values(scopes).map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
         <tbody>${['最佳進攻','最差進攻','最佳防守','最差防守'].map((label,i) => `<tr><th scope="row">${label}</th>${
           Object.values(model.extrema).map((group,slot) => {
             const v = group.values[i];
+            if (!v) return `<td>${sampleMark}</td>`;
             const accumulating = group.eligible < model.tables.all.length || (slot !== 0 && !complete);
-            return `<td>${v ? `<b>${v.value} 球</b><span>${v.teams.map(displayName).join('、')}</span>` : '—'}${accumulating ? sampleMark : ''}</td>`;
+            return `<td><b>${v.value} 球</b><span>${v.teams.map(displayName).join('、')}</span>${accumulating ? sampleMark : ''}</td>`;
           }).join('')}</tr>`).join('')}</tbody></table></div>
         <p class="fs-note">每隊至少 ${minTeamGames} 場才納入比較，同值並列。攻擊比進球，防守比失球。</p>
       </section>
@@ -247,12 +258,14 @@
         else if (field === 'goalsFor' || field === 'goalsAgainst') content = mean(value,count);
         else content = percentage(value,count);
       }
-      return `<td class="fs-market-value">${content}<small>${count} 場</small></td>`;
+      return `<td class="fs-market-value">${content}${count >= minMarketGames && ['over','halfGoals'].includes(field) ?
+        `<small>${count} 場</small>` : ''}</td>`;
     }).join('');
   }
 
   function rankingCells(row, scope) {
-    const drawShare = integer(row.draws) && integer(row.played) ? percentage(row.draws,row.played) : '—';
+    const drawShare = !integer(row.played) || row.played < minTeamGames ? sampleMark :
+      integer(row.draws) ? percentage(row.draws,row.played) : '—';
     return fields.map(([field]) => `<td${field === 'points' ? ' class="fs-points"' : ''}>${Number.isInteger(row[field]) &&
       (scope === 'all' || row.played) ? row[field] : '—'}</td>`).join('') + `<td>${drawShare}</td><td>${recent(row)}</td>`;
   }
@@ -320,7 +333,7 @@
           <div class="fs-choices" role="group" aria-label="積分榜視圖">${buttons(modes,'view',options.mode ?? 'ranking')}</div>
           <div class="fs-choices" role="group" aria-label="積分榜範圍">${buttons({...scopes,all:'總'},'scope',options.scope ?? 'all')}</div>
         </div>
-        <div class="fs-updated">${stamp(options.updatedAt)}<a class="fs-jump" href="#${summaryId}">看聯賽摘要</a></div>
+        <div class="fs-updated"><a class="fs-jump" href="#${summaryId}">看聯賽摘要</a></div>
       </header>
         <div data-football-table>${table(league.id,model,options)}</div>
       </section>${summary(model,options.name,summaryId)}`;

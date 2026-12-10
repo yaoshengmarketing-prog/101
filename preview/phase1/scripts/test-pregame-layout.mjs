@@ -75,7 +75,7 @@ const raw = {
   'team-names.json':{football:{'12':{taiwan:'甲隊'},'23':{taiwan:'乙隊'}},nba:{BOS:{taiwan:'波士頓'},NYK:{taiwan:'紐約'},LAL:{taiwan:'湖人'},LAC:{taiwan:'快艇'}}},
 };
 const load = async (root,id) => JSON.parse(await readFile(join(root,'pregame-analysis',id+'.json'),'utf8'));
-const forbiddenPage = /尚未收錄|進行中|未開|(?<!主隊|客隊)贏(?![12]球|3球以上|(?:1–5|6–9|10–14)分|15分以上)|(?<=主隊|客隊)贏(?! \d+ 場（\d+%）)|獲利|必勝|推薦|建議|走地|滾球|波膽|正確比分|場均積分|半場積分榜|本場重點|收錄進度|高於平均|低於平均|淨球差|終場分差|閱讀說明|(?:ESPN|FotMob|Flashscore|Pinnacle|DraftKings|Betby|Steamwatch|SUPER)\b/i;
+const forbiddenPage = /尚未收錄|進行中|(?<!主隊|客隊)贏(?![12]球|3球以上|(?:1–5|6–9|10–14)分|15分以上)|(?<=主隊|客隊)贏(?! \d+ 場（\d+%）)|獲利|必勝|推薦|建議|走地|滾球|波膽|正確比分|場均積分|半場積分榜|本場重點|收錄進度|高於平均|低於平均|淨球差|終場分差|閱讀說明|(?:ESPN|FotMob|Flashscore|Pinnacle|DraftKings|Betby|Steamwatch|SUPER)\b/i;
 const lineSourceLabels = /用賽前最後盤口|用較早盤口|(?:資料|盤口|用線)來源/;
 const words = html => html.replace(/<[^>]+>/g,'');
 const section = (html,id) => html.match(new RegExp('<section[^>]*data-pregame-section="'+id+'"[^>]*>[\\s\\S]*?</section>'))?.[0] ?? '';
@@ -259,14 +259,19 @@ test('W3 已完賽的賽前頁只列歷史比分，本場比分和球牌事件�
   assert.match(words(section(html,'tab-recent')),/3：1/);
 });
 
-test('W4 已完賽與已開賽用各自的狀態，快照仍排程但時間已過視為已開賽',async t => {
+test('W4 賽前頁依賽事狀態顯示，排定時間已到且狀態待更新時省略標籤',async t => {
   const root = await writeInputs(t);
   await writePregameData(root,now);
   const data = await load(root,'200');
-  t.mock.method(Date,'now',() => +now);
-  for (const [status,label] of [['final','已完賽'],['live','已開賽'],['scheduled','已開賽']]) {
-    const html = render({...hoops,status,score:[227,217],period:3,clock:'5:42'},nbaTeam,data,{result:'即時比分 227：217'});
-    assert.deepEqual(html.match(/已開賽|已完賽/g),[label]);
+  t.mock.method(Date,'now',() => now.getTime());
+  const cases = [
+    ['final',kickoff,true,'已完賽'],['live',kickoff,true,'已開賽'],
+    ['scheduled',kickoff,true],['scheduled',now.toISOString(),true],
+    ['scheduled','2026-12-04T18:00:00Z',true,'未開賽'],['scheduled',kickoff,false,'未開賽'],
+  ];
+  for (const [status,start,timeValid,label] of cases) {
+    const html = render({...hoops,status,start,timeValid,score:[227,217],period:3,clock:'5:42'},nbaTeam,data,{result:'即時比分 227：217'});
+    assert.deepEqual(html.match(/已開賽|已完賽|未開賽/g) ?? [],label ? [label] : []);
     assert.doesNotMatch(html,/進行中|tab-live|227：217|5:42|即時比分/);
     assert.doesNotMatch(words(html),forbiddenPage);
   }
@@ -371,6 +376,26 @@ test('迷你表的共有場數只在表頭，樣本不足跨列，兩邊皆不�
   assert.doesNotMatch(html,/rowspan|[23]\s*場/);
 });
 
+test('歐戰同場地與跨賽事近況均不到五場時只顯示累積中', () => {
+  const recent = {n:4,counts:[2,0,2],for:2,against:1,total:3};
+  const result = {n:2,counts:[2,0,0]};
+  const side = {recent,venue:{periods:{full:{n:2,result}}}};
+  const html = render(football,{id:'uefa.champions'},{sides:[side,side]});
+  const moneyline = words(section(html,'moneyline'));
+  assert.match(moneyline,/累積中/);
+  assert.doesNotMatch(moneyline,/\d+勝|\d+和|\d+負|近4場/);
+});
+
+test('賽前頁省略盤口、傷兵與先發的發布時間，保留台灣開賽時間', () => {
+  const at = '2026-12-04T07:00:00Z';
+  const html = render(hoops,nbaTeam,{marketsAt:at,sides:[
+    {injuries:{at,rows:[{name:'測試球員',status:'缺陣'}]},lineup:{at,players:['測試先發'],status:'確認'}},{}
+  ]});
+  assert.doesNotMatch(html,/15:00|pa-market-time|公布|估算|假設/);
+  assert.match(html,/台北時間<\/span><time[^>]*>12\/05 00:00/);
+  assert.match(html,/測試球員.*缺陣/);
+});
+
 test('罰牌表每列保留累積中，歐戰近況只顯示有樣本的罰牌事實', () => {
   const side = {cards:{yellow:{n:2},red:{n:2},fouls:{n:2},total:{n:2},
     recent:{yellow:{n:8,values:[2,3]},total:{n:8,value:5}}}};
@@ -468,7 +493,7 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   assert.match(words(summary(html,'corners')),/全場角球線 10\.5 個/);
   assert.doesNotMatch(summary(html,'corners'),/>大<|>小<|>客隊<|>主隊</);
   assert.doesNotMatch(html,/999 個|id="cards"|分差區間|波膽/);
-  assert.equal([...html.matchAll(/盤口 <time/g)].length,1);
+  assert.doesNotMatch(html,/pa-market-time|\d{2}:\d{2}\s*<\/time>\s*更新/);
 
   const nbaHtml = render(hoops,nbaTeam,nba);
   assert.deepEqual(sectionIds(nbaHtml),

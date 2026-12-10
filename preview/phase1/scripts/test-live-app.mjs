@@ -474,13 +474,13 @@ test('足球半場表由同一份賽程資料畫到列表與釘選，監看只�
   for (const variant of ['list','focus']) {
     const html = app.tileHtml(current,league,variant);
     assert.match(html,/<th scope="col">上半<\/th><th scope="col">下半<\/th>/);
-    assert.match(html,/加總 2｜高雲地利贏 2 球/);
+    assert.match(html,/加總 2｜考文垂贏 2 球/);
     assert.doesNotMatch(html,/半場 0/);
   }
   assert.doesNotMatch(app.peekHtml(current,league),/半場 0/);
   const monitor = app.monitorTile({game:current,league});
-  assert.match(monitor,/高雲地利.*>2<\/b>/s);
-  assert.doesNotMatch(monitor,/<table|上半/);
+  assert.match(monitor,/考文垂.*>2<\/b>/s);
+  assert.doesNotMatch(monitor,/<table|上半|高雲地利|葉士域治/);
 });
 
 test('足球列表與抽屜共用 summary、進球紀錄或靜態半場比分', async () => {

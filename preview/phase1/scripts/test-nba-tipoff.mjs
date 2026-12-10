@@ -179,13 +179,21 @@ test('主跳缺陣、出賽成疑及各種停賽提示五場以上次常的開�
   assert.match(jumperAlerts(rankedArchive,[{name:'主跳甲',status:'缺陣'}])[0],/本場缺陣/);
 });
 
-test('次常低於門檻只列場數，無次常時直接說明，無主跳時不提示', () => {
+test('跳球傷兵示範切換提示，底下的場次仍取自歷史資料', () => {
+  assert.deepEqual(jumperAlerts(rankedArchive),[]);
+  for (const [simulatedInjury,reason] of [['缺陣','缺陣'],['出賽待定','出賽成疑']]) {
+    const [alert] = jumperAlerts(rankedArchive,[],null,{simulatedInjury});
+    assert.match(alert,new RegExp(`主跳主跳甲本場${reason}，次常跳球的是次常乙，本季跳 5 場，拿到 3 次開場球權`));
+  }
+});
+
+test('次常低於門檻顯示累積中，無次常時直接說明，無主跳時不提示', () => {
   const injuries = [{name:'Test Primary',status:'缺陣'}];
   const [small] = jumperAlerts(jumperArchive(['91','93','91',null]),injuries);
-  assert.match(small,/次常乙，本季跳球紀錄很少（1 場）/);
+  assert.match(small,/次常乙，本季跳球紀錄累積中/);
   assert.doesNotMatch(small,/%|拿到/);
   assert.match(jumperAlerts(jumperArchive(['91',null]),injuries)[0],/本季沒有其他人跳過球/);
-  assert.deepEqual(jumperAlerts(jumperArchive([null]),injuries,null,{simulatedInjury:'缺陣'}),[]);
+  assert.deepEqual(jumperAlerts(jumperArchive([null]),injuries),[]);
 });
 
 test('完整確認先發五人沒有主跳時提示未先發，傷兵狀態優先', () => {
@@ -208,23 +216,24 @@ test('確認先發中鋒不同時使用該人的紀錄，涵蓋主跳也先發�
   assert.match(different,/沒有先發.*次常跳球的是次常乙.*較可能由確認先發中鋒（次常乙）跳球/);
   assert.equal(different.match(/本季跳 5 場/g).length,1);
   const [small] = jumperAlerts(jumperArchive(['91','93','91']),[],lineup);
-  assert.match(small,/中鋒（次常乙）跳球，本季跳球紀錄很少（1 場）/);
+  assert.match(small,/中鋒（次常乙）跳球，本季跳球紀錄累積中/);
   const unknown = {...lineup,players:[...starterNames,'Test Center'],center:'Test Center',centerId:'94'};
   const [zero] = jumperAlerts(jumperArchive(['91',null]),[],unknown);
-  assert.match(zero,/本季沒有其他人跳過球.*中鋒（先發中鋒丙）跳球，本季沒有可核對的跳球紀錄/);
+  assert.match(zero,/本季沒有其他人跳過球.*中鋒（先發中鋒丙）跳球，本季跳球紀錄累積中/);
   assert.doesNotMatch(zero,/拿到|[a-z]/i);
 });
 
-test('可能出賽或可出賽且沒有確認先發時不提醒，測試覆寫只影響開局提示', () => {
+test('可能出賽或可出賽且沒有確認先發時不提醒，出賽待定以傷兵名單為準', () => {
   const lineup = {players:[...starterNames,'Test Backup'],center:'Test Backup',confirmed:false};
   for (const injuries of [[],[{name:'Test Primary',status:'可能出賽'}],[{name:'Test Primary',status:'可出賽'}]]) {
     assert.deepEqual(jumperAlerts(rankedArchive,injuries,lineup),[]);
   }
-  const unchanged = [{name:'Test Primary',status:'缺陣'}];
-  const alerts = jumperAlerts(rankedArchive,unchanged,lineup,{simulatedInjury:'出賽待定'});
-  assert.deepEqual(unchanged,[{name:'Test Primary',status:'缺陣'}]);
-  assert.equal(alerts.length,2);
-  assert.ok(alerts.every(alert => alert.includes('出賽成疑') && !alert.includes('沒有先發')));
+  const unchanged = [{name:'Test Primary',status:'出賽待定'}];
+  const alerts = jumperAlerts(rankedArchive,unchanged,lineup);
+  assert.deepEqual(unchanged,[{name:'Test Primary',status:'出賽待定'}]);
+  assert.equal(alerts.length,1);
+  assert.match(alerts[0],/出賽成疑/);
+  assert.doesNotMatch(alerts[0],/沒有先發/);
 });
 
 test('預覽開局存檔符合格式，已對帳的跳球與首分球員有中文姓名', async () => {
@@ -275,7 +284,7 @@ test('分頁有內容才出現，支援直連，顯示中文、逐欄場次、�
   assert.match(html,/aria-controls="tab-open" aria-selected="true" tabindex="0"/);
   assert.match(html,/id="tab-lineup"[^>]+ hidden/);
   assert.doesNotMatch(html,/tab-live|即將推出|資料來源|ESPN|Pinnacle|BETBY|贏|穩|賺|優勢|獲利/);
-  assert.match(panels.open,/<time[^>]*>\d\d\/\d\d \d\d:\d\d 更新<\/time>/);
+  assert.doesNotMatch(panels.open,/<time[^>]*>\d\d\/\d\d \d\d:\d\d 更新<\/time>/);
   const rows = ui.teamGames(archive,'LAL');
   const stats = ui.openStats(rows,archive,null,[]);
   for (const {x,y} of [stats.tip,stats.first,stats.firstGoal,stats.teamShot,stats.gameShot,...stats.races,stats.last]) {

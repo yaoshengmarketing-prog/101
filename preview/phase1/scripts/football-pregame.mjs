@@ -451,7 +451,7 @@ export function footballCornerAnalysis(game, league, {archive, lines, history = 
       half:cornerMeans(half,team,'half'),
       games:sample.map(row => {
         const side = row.teams.indexOf(team), other = 1 - side;
-        const opponent = footballTeam(row.teams[other],'').name.split('（')[0] || '隊名待確認';
+        const opponent = footballTeam(row.teams[other],'').name || '隊名待確認';
         return [day(row.start).slice(5).replace('-','/'),opponent,side,row.full[side],row.full[other],
           row.half?.[side] ?? null,row.half?.[other] ?? null];
       }),

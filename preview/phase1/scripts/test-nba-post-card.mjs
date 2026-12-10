@@ -247,7 +247,7 @@ test('ESPN outage logs a warning and retains local statuses for affected dates',
 test('HTML shows international results and Taiwan closing lines for reference', () => {
   const close = [{ ...history[0], taiwan: { close: { spread: -4 } } }];
   const html = cardHtml(buildCard([game], close, date), 0, now);
-  assert.match(html, /12\/03 15:45 更新/);
+  assert.doesNotMatch(html, /12\/03 15:45 更新/);
   assert.match(html, /<p class="sub">12\/03 星期四 · 1 場全部完賽<\/p>/);
   assert.match(html, /<footer>運彩 101 免費整理公開的賽事數據<\/footer>/);
   assert.doesNotMatch(html, /\bred\b|#(?:f00|ff0000)\b|ESPN|Pinnacle|DraftKings|預覽版|QR/i);

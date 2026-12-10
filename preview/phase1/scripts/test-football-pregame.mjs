@@ -448,7 +448,7 @@ test('建置以台灣日期收集明天的賽事，到開賽凍結，完賽保�
     const captured = game(first.today);
     assert.equal(captured.pregame.locked,false);
     assert.equal(captured.pregame.football.sides[1].record.played,6);
-    assert.match(messages.join('\n'),/足球傷停球員缺少中文名 1 人[\s\S]*切爾西（車路士）・Unmapped Prospect/);
+    assert.match(messages.join('\n'),/足球傷停球員缺少中文名 1 人[\s\S]*切爾西・Unmapped Prospect/);
     assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === '里斯·詹姆斯')?.status,'缺陣');
     assert.equal(captured.pregame.football.sides[1].injuries.find(row => row.name === 'Unmapped Prospect')?.status,'缺陣');
     assert.doesNotMatch(JSON.stringify([first.today,first.report]),/足球傷停球員缺少中文名/);
@@ -548,7 +548,8 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   const seasonOnly = withXg([{season:values.season,venue:{...values.venue,played:2},
     recent:{...values.recent,xg:0}},null]).match(/<h3>預期進球（xG）<\/h3>[\s\S]*?<\/section>/)[0];
   assert.match(seasonOnly,/本季/);
-  assert.doesNotMatch(seasonOnly,/客場|近 5 場|\b0\.00\b|來源|更新於/);
+  assert.match(seasonOnly,/客場 累積中/);
+  assert.doesNotMatch(seasonOnly,/近 5 場|\b0\.00\b|來源|更新於/);
   assert.doesNotMatch(withXg(null),/預期進球/);
   const sections = schedules => {
     const {sides} = footballAnalysis(historyGame,{schedules});

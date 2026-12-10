@@ -3,8 +3,6 @@ import { writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { day } from './sports.mjs';
-import { taipeiTime } from './nba-post-card-data.mjs';
 
 export const width = 1080, height = 1350;
 const footer = '運彩 101 免費整理公開的賽事數據';
@@ -56,7 +54,7 @@ function renderRow(row) {
   </article>`;
 }
 
-export function cardHtml(card, index, generatedAt) {
+export function cardHtml(card, index) {
   const rows = card.pages[index];
   const layout = card.games <= 5 ? 'spacious' : 'compact';
   const scale = 1 - Math.max(0, rows.length - 11) * 0.04;
@@ -152,7 +150,6 @@ export function cardHtml(card, index, generatedAt) {
   .brand-mark i { width: 5px; background: white; border-radius: 2px; height: 10px; }
   .brand-mark i:nth-child(2) { height: 16px; }
   .brand-mark i:nth-child(3) { height: 24px; }
-  .updated { font-size: 24px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; white-space: nowrap; }
   h1 { font-size: 60px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
   .sub { font-size: 24px; color: var(--muted); font-weight: 600; margin: 4px 0 12px; }
   .summaries { margin-bottom: 10px; }
@@ -212,7 +209,6 @@ export function cardHtml(card, index, generatedAt) {
 <main class="card ${layout}">
   <header class="top">
     <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>運彩 101</span></div>
-    <div class="updated">${shortDate(day(generatedAt))} ${taipeiTime.format(generatedAt)} 更新</div>
   </header>
   <h1>${title}${pageLabel}</h1>
   <p class="sub">${complete ? '' : 'NBA · '}${shortDate(card.date)} ${week.format(new Date(card.date + 'T00:00:00+08:00'))} · ${summary}</p>

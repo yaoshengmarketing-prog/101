@@ -98,7 +98,7 @@
         ${key === 'taiwan' ? `<p>運彩編號 ${esc(source.code)}${availability ? '・'+availability : ''}</p>` : ''}
         ${rows.length ? `<dl class="hockey-market-rows">${rows.map(([title,line,prices]) =>
           `<div><dt>${title}</dt><dd>${[line,...prices].filter(Boolean).map(esc).join('・')}</dd></div>`).join('')}</dl>` : ''}
-        ${stamp(source.updatedAt)}</section>`;
+        </section>`;
     }).join('');
   }
 
@@ -113,7 +113,7 @@
     return `<section class="hockey-section"><h2>${title}</h2>${description ? `<p class="hockey-note">${description}</p>` : ''}
       <table class="tbl hockey-data"><thead><tr><th scope="col">項目</th>${names.map((name,i) => `<th scope="col">${esc(name)}<small>${sideLabels[i]}</small></th>`).join('')}</tr></thead>
       <tbody>${values.map(([label,cells]) => `<tr><th scope="row">${text(label)}</th>${cells.map(value => `<td>${text(value)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-      ${updatedAt ? stamp(updatedAt) : ''}</section>`;
+      </section>`;
   }
 
   const percent = (value,count) => `${(100*value/count).toFixed(1)}%（${value}／${count} 場）`;
@@ -312,7 +312,7 @@
     ],null,'各隊進球與失球比數，最多列三組。');
     return `<div class="hockey-regulation-markets">
       <p class="hockey-note">開賽前已核對的本季例行賽，只計正規 60 分鐘。每隊各項至少 ${marketSampleLimit} 場。</p>
-      ${stamp(updatedAt)}<div class="hockey-regulation-tables">
+      <div class="hockey-regulation-tables">
       ${orderTable('第1球','first')}${orderTable('最後進球球隊','last')}
       ${teamTotals}${highest}${firstResult}${firstTotals}${parity}${exact}</div></div>`;
   }
@@ -330,7 +330,7 @@
         row.result ? [row.result.wins,row.result.draws,row.result.losses].join('／') : '') || '累積中')],
     ]).slice(marketForm?.teams ? 2 : 0),null,'每節單獨比較。');
     return `<div class="hockey-market-data">${newMarkets ? '' : `<p class="hockey-note">本季開球前例行賽，每隊各項滿 ${sampleLimit} 場顯示。</p>`}
-      ${stamp(updatedAt)}${newMarkets}${periods}</div>`;
+      ${newMarkets}${periods}</div>`;
   }
 
   function rankingCells(game,leagueStandings,updatedAt) {
@@ -359,7 +359,7 @@
     ]);
     const lines = periods(game,names);
     const section = numbers(game.score) ? `<section class="hockey-section"><h2>${game.status === 'final' ? '終場比分' : '目前比分'}</h2>
-      <p class="hockey-result">${result(game)}</p>${lines}${stamp(updatedAt)}</section>` : '';
+      <p class="hockey-result">${result(game)}</p>${lines}</section>` : '';
     let formPanel;
     if (formScope === 'regularSeason') {
       const recent = recentGames(game,names,true);
@@ -373,7 +373,7 @@
           <div class="hockey-comparison hockey-detail-tables">${venues}${margins}</div>
           ${recent ? `<div class="hockey-details-recent">${recent}</div>` : ''}</details>`;
     } else {
-      const recordTable = dataTable('截至更新的戰績與賽程',names,[
+      const recordTable = dataTable('戰績與賽程',names,[
         ['含加時・聯盟排名',rankingCells(game,leagueStandings,updatedAt)],
         ...[['overall','含加時本季戰績'],['home','含加時主場戰績'],['away','含加時客場戰績'],['lastTen','含加時近10場戰績']]
           .map(([key,label]) => [label,standings?.map(row => record(row?.[key],key === 'lastTen' ? 10 : 5)) ?? []]),

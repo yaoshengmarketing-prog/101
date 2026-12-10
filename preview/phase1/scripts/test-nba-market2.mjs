@@ -97,7 +97,7 @@ test('節奏共享回合，進攻籃板延續同回合，延長換算分鐘，�
   assert.deepEqual(ui.firstQuarter([first,second]),{count:2,values:[average+'%','3.0']});
 });
 
-test('同一批賽事按主客、大小及等於直接計數，各場國際盤及固定分數對照互斥，運彩盤不影響結果', () => {
+test('同一批賽事按主客、大小及等於直接計數，只使用各場國際盤', () => {
   const a = n => [n,0,0,0];
   const inputs = [[110,120],[100,120],[120,110],[120,100],[110,115],[100,101],[110,120],[112,113],[111,113],[130,100]];
   const rows = inputs.map(([away,home],i) => record(i+1,a(away),a(home)));
@@ -106,10 +106,19 @@ test('同一批賽事按主客、大小及等於直接計數，各場國際盤�
     selection(5,{taiwan:200,international:211}),selection(6,{taiwan:230}),selection(7,{international:225}),selection(8,{international:225}),
   ]);
   const result = ui.resultTotals(rows,totals);
-  assert.deepEqual(result.reference,[2,1,2,1,1]);
-  assert.equal(result.taiwan,undefined);
-  assert.deepEqual(result.international,[0,2,0,0,1]);
-  assert.equal(Object.values(result).flat().reduce((a,b)=>a+b,0),rows.length);
+  assert.deepEqual(result,[0,2,0,0,1]);
+});
+
+test('NBA 勝負與總分只在國際盤覆蓋率達八成時顯示', () => {
+  const rows = Array.from({length:15},(_,i) => record(i+1,[30,30,30,30],[28,28,28,28]));
+  const archive = {schema:1,players:{},games:Object.fromEntries(rows.map(({id,game}) => [id,{...game,teamShots:[null,null],race:[null,null,null]}]))};
+  const render = covered => ui.content(lineupGame,archive,{},{},['客隊','主隊'],{
+    totals:Object.fromEntries(rows.map(({id,game},i) => [id+'/'+game.start,
+      {taiwan:231.5,...(i < covered ? {international:233.5} : {})}])),
+  }).periods;
+  const minimum = rows.length * 4 / 5;
+  assert.doesNotMatch(render(minimum-1),/勝負與總分|參考門檻 225 分/);
+  assert.match(render(minimum),/勝負與總分[\s\S]*等於盤口/);
 });
 
 // 每場都有兩隊的技術統計，場數刻意超過近 10 場與近 5 場的視窗。
@@ -126,12 +135,12 @@ const archive = {
 const catalog = {LAL:{taiwan:'湖人'},OKC:{taiwan:'雷霆'}};
 const names = {1:'沃克・凱斯勒'};
 
-test('實際分頁有中文更新時間，5、10、整季各用自己的視窗，隱藏缺資料分頁與裁判', () => {
+test('實際分頁略去更新時間，5、10、整季各用自己的視窗，隱藏缺資料分頁與裁判', () => {
   const panels = ui.content(lineupGame,archive,catalog,names,['湖人','雷霆'],{disclosure:() => 'open'});
   assert.match(panels.players,/沃克・凱斯勒.*本季出賽/s);
   assert.match(panels.players,/參考門檻（分）.*高於（場）.*等於（場）.*低於（場）/s);
   assert.match(panels.recent,/每 48 分鐘回合/);
-  assert.match(panels.recent,/12\/08 00:05 更新/);
+  assert.doesNotMatch(panels.recent,/12\/08 00:05 更新/);
   assert.match(panels.recent,/本季<\/th><th[^>]*>近 10 場<\/th><th[^>]*>近 5 場/);
   const seasonGames = Object.keys(archive.games).length;
   const samples = [...panels.recent.matchAll(/樣本<\/th><td>(\d+) 場<\/td><td>(\d+) 場<\/td><td>(\d+) 場<\/td>/g)]
@@ -163,7 +172,7 @@ test('球員分頁的整季數據與說明採用白話標籤，未滿 10 場仍�
   const small = ui.content(lineupGame,tiny,catalog,names,['湖人','雷霆']);
   assert.doesNotMatch(ui.layout(small,'#tab-players'),technicalLabels);
   assert.match(small.players,/最近 1 次出賽/);
-  assert.match(small.players,/本季中間水準與得分分布　累積中（1 場）/);
+  assert.match(small.players,/本季中間水準與得分分布　累積中/);
   assert.doesNotMatch(small.players,/參考門檻/);
 });
 
@@ -245,7 +254,7 @@ test('大小、首節分差與最高分節只採開賽前分節，含延長的�
   assert.match(group('first'),/平均（分）<\/th><td>46.0<\/td><td>46.0/);
   assert.match(group('margin'),/落後 1–2 分（場）<\/th><td>8<\/td><td>0/);
   assert.match(group('highest'),/第2節<\/th><td>8<\/td><td>8/);
-  assert.match(page,/12\/08 00:05 更新/);
+  assert.doesNotMatch(page,/12\/08 00:05 更新/);
   const small = ui.content(lineupGame,{...archive,games:{1:rows[0]}},{},{},['客隊','主隊']).periods;
   assert.match(small,/平均（分）<\/th><td>累積中/);
 });
