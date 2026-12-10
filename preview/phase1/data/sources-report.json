@@ -3041,7 +3041,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1293,
+      "count": 1295,
       "attempts": [
         {
           "httpStatus": 200
@@ -3055,7 +3055,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 693,
+      "count": 695,
       "attempts": [
         {
           "httpStatus": 200
@@ -3802,16 +3802,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -4578,6 +4575,20 @@
       ]
     },
     {
+      "item": "uefa.europa.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/73/overview/europa-league",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 144,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "uefa.europa.football.schedule.1010",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/1010/schedule?season=2026",
@@ -5013,13 +5024,265 @@
       ]
     },
     {
+      "item": "uefa.europa.lineup.401915485",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915485",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915485",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/union-stgilloise-vs-lyon/2ljprp",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915486",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915486",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915486",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/lech-poznan-vs-ferencvaros/w8auw",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915488",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915488",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915488",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/viktoria-plzen-vs-afc-bournemouth/1sfl8q",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915489",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915489",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915489",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/salzburg-vs-sparta-prague/3e7b4x",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915490",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915490",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915490",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/real-sociedad-vs-torreense/b99g5i2",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915491",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915491",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915491",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/ofi-crete-vs-benfica/2jfs4j",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915492",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915492",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915492",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/bayer-leverkusen-vs-besiktas/2sf8er",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915493",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915493",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915493",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/sunderland-vs-milan/2eemte",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915510",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915510",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.lineup.401915510",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/lillestrom-vs-levski-sofia/2f4zca",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "uefa.europa.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2630/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2396,
+      "count": 2228,
       "attempts": [
         {
           "httpStatus": 200
@@ -5033,7 +5296,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1026,
+      "count": 933,
       "attempts": [
         {
           "httpStatus": 200
