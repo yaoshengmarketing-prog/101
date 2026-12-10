@@ -18,10 +18,10 @@ test('傷兵摘要只把「缺陣」算進缺陣，其餘列出賽未定', () =>
   assert.deepEqual([...result.doubt],[2,3]);
 });
 
-test('沒有傷兵資料就不顯示；只有一隊有資料時另一隊算 0', () => {
+test('沒有傷兵資料就不顯示；單側缺漏與來源的零筆傷兵可區分', () => {
   assert.equal(injurySummary({pregame:{}}),null);
   assert.equal(injurySummary({pregame:{sides:[{},{}]}}),null);
-  assert.deepEqual([...injurySummary({pregame:{sides:[side([]),{}]}}).out],[0,0]);
+  assert.deepEqual([...injurySummary({pregame:{sides:[side([]),{}]}}).out],[0,null]);
 });
 
 test('盤口沒有資料時完全不顯示，有運彩編號或盤口才出現', () => {

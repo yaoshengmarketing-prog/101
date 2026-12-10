@@ -207,6 +207,9 @@ const renderEurope = (id, ranks, played) => render(`
   data = {date:'2026-12-09'};
   update = {standings:{'${id}':{updatedAt:'2026-12-09T21:23:00Z'}}};
   get('view').innerHTML = standingsTable({id:'${id}',name:'歐戰',sport:'football',
+    europe:{situation:${JSON.stringify(leagueRows(ranks))}.map(({id}) => ({
+      team:{id},remaining:${played === 8 ? 0 : 1},opponents:${played === 8 ? '[]' : '[{}]'}
+    }))},
     standings:{provenance:{source:'ESPN',url:'https://www.fotmob.com'},value:${JSON.stringify(leagueRows(ranks))}.map(({rank,id}) =>
       ({rank,team:{id,name:'測試隊' + id},played:${played},wins:2,draws:2,losses:1,points:8,
         goalsFor:5,goalsAgainst:3,difference:2}))}});`);
@@ -214,7 +217,7 @@ const positions = html => [...tableMarkup(html).matchAll(/<tr class="[^"]*stand-
   .reduce((counts,[,zone]) => ({...counts,[zone]:(counts[zone] ?? 0) + 1}),{});
 const sequence = Array.from({length:36},(_,i) => i + 1);
 
-test('歐冠與歐霸保持單一榜表、中文欄位、三個區間與台北時間', () => {
+test('歐冠與歐霸保持單一榜表、中文欄位、三個區間且略去更新時間', () => {
   for (const id of ids.slice(0,2)) {
     const html = renderEurope(id,sequence,5);
     const table = tableMarkup(html);
@@ -225,7 +228,7 @@ test('歐冠與歐霸保持單一榜表、中文欄位、三個區間與台北�
     assert.match(html,/第 1–8 名 直接晉級十六強/);
     assert.match(html,/第 9–24 名 附加賽/);
     assert.match(html,/第 25–36 名 淘汰區/);
-    assert.match(html,/12\/10 05:23 更新/);
+    assert.doesNotMatch(html,/12\/10 05:23 更新/);
     assert.doesNotMatch(html,/ESPN|FotMob|來源|贏|獲利|優勢|推薦/i);
     assert.match(table,/累積中/);
   }
@@ -284,7 +287,7 @@ test('歐戰榜沒有資料時仍顯示在累積中，聯賽頁提供個別入�
 
 test('足球隊名及每項至少十場才顯示比率', () => {
   const names = ['21922','622','22167','5327'].map(id => footballTeam(id).name);
-  assert.deepEqual(names,['薩巴赫.馬薩齊爾','費倫茲瓦洛斯','町田澤維亞','雪梨FC']);
+  assert.deepEqual(names,['薩巴赫.馬薩齊爾','費倫茨瓦羅斯','町田澤維亞','雪梨FC']);
   const nine = Array.from({length:9},() => ({awayId:'1',homeId:'2',awayGoals:0,homeGoals:1,spread:-0.5,total:2.5}));
   const rate = marketRates(nine,'2',format.coverMinimum);
   assert.deepEqual(rate,{spread:{accumulating:true},over:{accumulating:true}});

@@ -74,7 +74,7 @@ export async function saveCard(card, out, { now = new Date(), render = renderPng
   const work = await mkdtemp(join(out, '.nba-post-'));
   try {
     for (const [index] of card.pages.entries()) {
-      const png = await render(cardHtml(card, index, now), work, index);
+      const png = await render(cardHtml(card, index), work, index);
       verifyPng(png, (latest.length ? latest : dated)[index]);
       const image = stampPng(png, digest);
       for (const name of [latest[index], dated[index]].filter(Boolean)) {

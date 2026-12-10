@@ -1,10 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import live from '../assets/live.js';
 import { LEAGUES, PREVIEW_LEAGUES } from '../../../football/scripts/football-leagues.mjs';
-import { TEAM_NAMES as teamNames } from '../../../football/scripts/football-team-names.mjs';
-import { hongKongNames } from './football-names.mjs';
 import catalog from '../data/team-names.json' with { type: 'json' };
-import { footballXgLeagues } from './football-catalog.mjs';
+import { footballTeams, footballXgLeagues } from './football-catalog.mjs';
 import { europeanMatch } from './europe.mjs';
 
 const nba = Object.fromEntries(Object.entries(catalog.nba).map(([code, row]) => [code, row.taiwan]));
@@ -76,12 +74,14 @@ function nbaTeam(code, name) {
   return { key, abbreviation:key, name:known ? nba[key] : name, sourceName:name, ...(known ? {} : {unmapped:true}) };
 }
 
+const footballIdsByName = new Map(Object.entries(footballTeams).toReversed()
+  .map(([id,team]) => [footballKey(team.sourceName),id]));
+
 export function footballTeam(id, name, abbreviation) {
-  const known = teamNames[id] ? String(id) : Object.keys(teamNames).find(key => footballKey(teamNames[key].sourceName) === footballKey(name));
-  const display = teamNames[known]?.zhTW || name;
-  const alias = hongKongNames[known];
-  return { id:id ? String(id) : known ?? null, key:footballKey(teamNames[known]?.sourceName || name),
-    abbreviation:abbreviation || null, ...(known ? {} : {unmapped:true}), name:alias && alias.replace(/\s/g, '') !== display.replace(/\s/g, '') ? `${display}（${alias}）` : display };
+  const known = Object.hasOwn(footballTeams,id) ? String(id) : footballIdsByName.get(footballKey(name));
+  const team = footballTeams[known];
+  return { id:id ? String(id) : known ?? null, key:footballKey(team?.sourceName || name),
+    abbreviation:abbreviation || null, ...(team ? {} : {unmapped:true}), name:team?.taiwan || name };
 }
 
 function makeGame(id, start, status, away, home, scores, extra = {}) {

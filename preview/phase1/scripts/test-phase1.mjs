@@ -51,7 +51,7 @@ test('圖卡在最後成功更新超過兩小時才顯示過期警示', async ()
     ['12:21:00',true]
   ]) {
     const html = await renderCard(snapshot,status,date + 'T' + time + 'Z');
-    assert.match(html,/18:20 更新/);
+    assert.doesNotMatch(html,/18:20 更新/);
     assert.match(html,/<footer><p>運彩 101 免費整理公開的賽事數據<\/p><\/footer>/);
     assert.equal(html.includes('資料更新異常'),stale,time);
     assert.equal(html.includes('例行暫停更新時段'),false,time);
@@ -70,7 +70,7 @@ test('圖卡中午與下午超過兩小時才顯示更新異常，全程省略�
     ['16:00:00', true],
   ]) {
     const html = await renderCard(snapshot,status,`${date}T${time}+08:00`);
-    assert.match(html,/12\/02 11:46 更新/,time);
+    assert.doesNotMatch(html,/12\/02 11:46 更新/,time);
     assert.equal(html.includes('<p class="stale" role="status">資料更新異常</p>'),stale,time);
     assert.doesNotMatch(html,/例行暫停更新時段|pause-note/,time);
   }
@@ -81,16 +81,16 @@ test('圖卡早上超過兩小時顯示更新異常，下午成功更新後清�
   const snapshot = {schema:1,date,tomorrow:'2026-12-03',leagues:[],lottery:[]};
   const card = (lastSuccessAt, clock) => renderCard(snapshot,{date,lastSuccessAt},clock);
   const before = await card(date + 'T01:00:00Z', date + 'T03:50:00Z'); // 台灣 09:00 更新，11:50 檢視
-  assert.match(before,/09:00 更新/);
+  assert.doesNotMatch(before,/09:00 更新/);
   assert.equal(before.includes('資料更新異常'),true);
   assert.equal(before.includes('例行暫停更新時段'),false);
   const recovered = await card(date + 'T08:05:00Z', date + 'T08:20:00Z'); // 台灣 16:05 更新，16:20 檢視
-  assert.match(recovered,/16:05 更新/);
+  assert.doesNotMatch(recovered,/16:05 更新/);
   assert.equal(recovered.includes('資料更新異常'),false);
   assert.equal(recovered.includes('例行暫停更新時段'),false);
 });
 
-test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async () => {
+test('每日圖卡各分頁保留總場數，每日圖卡只顯示台灣隊名', async () => {
   const snapshot = {
     schema:1,date:'2026-12-01',tomorrow:'2026-12-02',lottery:[],
     leagues:[{id:'eng.1',sport:'football',name:'英超',games:Array.from({length:9},(_,id) => ({
@@ -101,12 +101,13 @@ test('每日圖卡各分頁保留總場數，足球隊名另列港譯', async ()
   };
   const first = await renderCard(snapshot,{date:snapshot.date,lastSuccessAt:now},now);
   const second = await renderCard(snapshot,null,now,'?page=2');
-  assert.match(first,/<span class="team-name">伊普斯維奇<\/span><small class="team-alias">（葉士域治）<\/small>/);
+  assert.match(first,/<span class="team-name">伊普斯維奇<\/span>/);
+  assert.doesNotMatch(first+second,/team-alias|（葉士域治）|（高雲地利）/);
   assert.match(first,/明天共 9 場/);
   assert.match(second,/明天共 9 場/);
   assert.match(first,/第 1／2 張/);
   assert.match(second,/第 2／2 張/);
-  assert.match(first,/<div class="export-brand">[^\n]*12\/01 13:00 更新/);
+  assert.doesNotMatch(first,/<div class="export-brand">[^\n]*12\/01 13:00 更新/);
   assert.match(first,/<span class="league-badge"><svg[^\n]*英超/);
   assert.match(second,/<div class="export-score">2 : 0<\/div>/);
   assert.match(first,/<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/);
@@ -239,28 +240,28 @@ test('NBA 盃同日兩場待定都通過正式建置驗證，跨日重複出現�
   assert.equal(updated[1].timeValid,false);
 });
 
-test('足球隊名依球隊 ID 顯示台灣用語與不同的港譯', () => {
+test('足球隊名依球隊 ID 只顯示台灣用語', () => {
   const event = fixtureEvent('42','2026-12-01T00:00:00Z');
   const teams = event.competitions[0].competitors;
   teams[0].team = { id:'113', displayName:'Lecce' };
   teams[1].team = { id:'112', displayName:'Lazio' };
   const [game] = espnGames({events:[event]},soccer);
-  assert.equal(game.away.name,'拉齊歐（拉素）');
+  assert.equal(game.away.name,'拉齊歐');
   assert.equal(game.home.name,'萊切');
 });
 
-test('核定隊名以台灣運彩票面為準，港譯不同時加括號', () => {
+test('核定隊名以台灣運彩票面為準，輸出單一隊名', () => {
   const named = (id, displayName) => {
     const event = fixtureEvent('42','2026-12-01T00:00:00Z');
     event.competitions[0].competitors[0].team = { id, displayName };
     return espnGames({events:[event]},soccer)[0].home.name;
   };
-  assert.equal(named('359','Arsenal'),'兵工廠（阿仙奴）');
-  assert.equal(named('361','Newcastle United'),'紐卡索聯（紐卡素）');
-  assert.equal(named('388','Coventry City'),'科芬特里城（高雲地利）');
-  assert.equal(named('2922','Getafe'),'赫塔菲（基達菲）');
+  assert.equal(named('359','Arsenal'),'兵工廠');
+  assert.equal(named('361','Newcastle United'),'紐卡索聯');
+  assert.equal(named('388','Coventry City'),'科芬特里城');
+  assert.equal(named('2922','Getafe'),'赫塔菲');
   assert.equal(named('3751','Elche'),'艾爾切');
-  assert.equal(named('10388','SV Elversberg'),'艾佛斯堡（艾華斯堡）');
+  assert.equal(named('10388','SV Elversberg'),'艾佛斯堡');
   assert.equal(named('598','1. FC Union Berlin'),'柏林聯');
   assert.equal(named('11420','RB Leipzig'),'RB萊比錫');
 });
@@ -573,7 +574,7 @@ test('FotMob 隊名共用譯名表，足球積分榜包含和局、進失球與�
     {name:'RB Leipzig',idx:5,played:11,wins:6,draws:3,losses:2,scoresStr:'18-12',goalConDiff:6,pts:21}
   ]}}}] };
   const [row,leipzig] = fotmobStandings(table);
-  assert.equal(row.team.name,'帕德博恩（柏達邦）');
+  assert.equal(row.team.name,'帕德博恩');
   assert.equal(leipzig.team.name,'RB萊比錫');
   assert.deepEqual([row.played,row.wins,row.draws,row.losses,row.goalsFor,row.goalsAgainst,row.difference,row.points],
     [11,2,3,6,8,15,-7,9]);

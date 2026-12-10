@@ -77,7 +77,7 @@ test('兩個盤口有繁體標題及每欄欄名，低樣本各自顯示累積�
   assert.match(quarter,/<h3>國王<\/h3><p>累積中（7 場）<\/p><\/div>/);
   assert.match(quarter,/<th scope="col">節次<\/th><th scope="col">主勝>2分<\/th><th scope="col">客勝>2分<\/th><th scope="col">其他<\/th>/);
   assert.match(quarter,/<th scope="row">第4節<\/th><td>10<\/td><td>0<\/td><td>0<\/td>/);
-  assert.match(quarter,/12\/08 00:05 更新/);
+  assert.doesNotMatch(quarter,/12\/08 00:05 更新/);
   assert.match(full,/<h2>勝分差<\/h2>/);
   assert.match(full,/<h3>國王<\/h3><p>累積中（7 場）<\/p><\/div>/);
   assert.match(full,/<th scope="col">分差（分）<\/th><th scope="col">主勝（場）<\/th><th scope="col">客勝（場）<\/th>/);

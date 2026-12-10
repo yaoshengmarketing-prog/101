@@ -3,7 +3,7 @@
 (() => {
   'use strict';
 
-  const finite = value => value !== '' && value != null && Number.isFinite(Number(value));
+  const finite = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value));
   const num = value => finite(value) ? Number(value) : null;
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const sides = ['away','home'];
@@ -84,8 +84,9 @@
   }
 
   function soccerEvents(json, ids) {
+    if (!Array.isArray(json.keyEvents)) return null;
     const events = [];
-    for (const event of json.keyEvents ?? []) {
+    for (const event of json.keyEvents) {
       if (event.shootout || Number(event.period?.number ?? event.period) === 5 ||
           /shootout/i.test(event.type?.type ?? '')) continue;
       const kind = String(event.type?.type ?? '');
@@ -189,17 +190,16 @@
       });
       if (state === 'live') model.play = playFromSituation(source.situation, ids, model.clock);
     } else {
-      model.events = soccerEvents({ keyEvents:(source.details ?? []).filter(item => !item.shootout).map(item => ({
+      model.events = soccerEvents({ keyEvents:Array.isArray(source.details) ? source.details.filter(item => !item.shootout).map(item => ({
         type:{ type:item.redCard ? 'red-card' : item.yellowCard ? 'yellow-card' : item.ownGoal ? 'own-goal' : item.penaltyKick ? 'penalty' : 'goal' },
         scoringPlay:item.scoringPlay, clock:item.clock, text:'',
         team:item.scoringPlay ? { id:ids[live.scoringSide(item,ids)] } : item.team,
         participants:item.athletesInvolved?.[0] ? [{ athlete:item.athletesInvolved[0] }] : []
-      })) }, ids);
-      const cards = (index, label) => model.events.filter(event => event.side === index && event.label === label).length;
-      model.stats = competitors.map((team, index) => {
+      })) : null }, ids);
+      model.stats = competitors.map(team => {
         const list = team.statistics ?? [];
         return { possession:named(list, 'possessionPct'), shots:named(list, 'totalShots'), onTarget:named(list, 'shotsOnTarget'), corners:named(list, 'wonCorners'),
-          fouls:named(list, 'foulsCommitted'), yellow:cards(index, 'yellow'), red:cards(index, 'red') };
+          fouls:named(list, 'foulsCommitted'), yellow:named(list,'yellowCards'), red:named(list,'redCards') };
       });
       return soccerResult(model,source);
     }
@@ -209,11 +209,13 @@
   // 還沒取得賽程時，沿用靜態資料的總分及各節比分。
   function fromGame(game, sport) {
     const state = game.status === 'live' ? 'live' : game.status === 'final' ? 'final' : 'scheduled';
-    const teams = sides.map((side, i) => ({ id:game[side]?.id != null ? String(game[side].id) : null, abbreviation:game[side]?.abbreviation ?? null, score:game.score?.[i] ?? null, periods:[] }));
+    const teams = sides.map((side, i) => ({ id:game[side]?.id != null ? String(game[side].id) : null,
+      abbreviation:game[side]?.abbreviation ?? null, score:state === 'scheduled' ? null : num(game.score?.[i]), periods:[] }));
     return { sport, state, statusName:'', period:null, clock:'', detail:'', midText:game.liveDetail ?? '', teams,
       scores:teams.every(team => team.score !== null) ? teams.map(team => team.score) : null, periodScores:game.periodScores ?? null,
       ...(sport === 'nfl' ? { period:game.nflPeriod, nflPeriods:game.nflPeriods, nflSituation:game.nflSituation } : {}),
-      tie:game.tie, extended:game.extended, regulationScore:game.regulationScore, stats:null, play:null, events:[] };
+      tie:game.tie, extended:game.extended, regulationScore:game.regulationScore, stats:null, play:null,
+      events:sport === 'football' ? null : [] };
   }
 
   // 賽程資料負責比分與節數；展開數據後取得的單場資料補上完整數據與最新一球。
@@ -231,8 +233,10 @@
       if (summary.stats) result.stats = summary.stats;
       result.play = summary.play ?? base.play;
     } else {
-      if ((summary.events?.length ?? 0) > (base.events?.length ?? 0)) result.events = summary.events;
-      if (!base.stats && summary.stats) result.stats = summary.stats;
+      if (summary.events && (!base.events || summary.events.length > base.events.length)) result.events = summary.events;
+      if (summary.stats) result.stats = base.stats?.map((row,i) => ({...row,
+        yellow:row.yellow ?? summary.stats[i].yellow, red:row.red ?? summary.stats[i].red,
+      })) ?? summary.stats;
       result.periodScores = live.mergeFootballScores(summary.periodScores, base.periodScores);
       if (summary.tie?.aggregate || !base.tie) result.tie = summary.tie ?? base.tie;
       result.extended = base.extended || summary.extended;
@@ -472,22 +476,22 @@
   }
 
   function soccerStatsHtml(model, disclosure, caption, renderDetail) {
-    if (!model.stats) return '';
-    const [a, b] = model.stats;
-    const pick = key => [a[key], b[key]];
+    if (!model.stats && !model.events) return '';
+    const pick = key => sides.map((_,i) => model.stats?.[i]?.[key]);
+    const cards = label => pick(label).map((value,i) => value ?? model.events?.filter(event =>
+      event.side === i && event.label === label).length);
     return statsBox([numberRow('控球率', pick('possession').map(value => value == null ? null : Math.round(value)), { percent:true }),
       numberRow('射門', pick('shots')), numberRow('射正', pick('onTarget')), numberRow('角球', pick('corners')),
-      numberRow('犯規', pick('fouls'), { plain:true }), numberRow('黃牌', pick('yellow'), { plain:true }), numberRow('紅牌', pick('red'), { plain:true })],
+      numberRow('犯規', pick('fouls'), { plain:true }), numberRow('黃牌', cards('yellow'), { plain:true }), numberRow('紅牌', cards('red'), { plain:true })],
     disclosure, caption, renderDetail);
   }
 
   const eventText = { goal:'進球', penalty:'點球進球', own:'烏龍球', yellow:'黃牌', red:'紅牌' };
   function timeline(model, names, disclosure, caption = '', renderDetail = standardDetail) {
-    const rows = (model.events ?? []).map(event => `<li class="gd-ev gd-ev-${sides[event.side]}"><span class="gd-min">${esc(event.minute)}</span><span>${names[event.side]} ${esc(event.player)} ${eventText[event.label]}</span></li>`);
-    if (model.state === 'scheduled') return '';
-    const goals = (model.events ?? []).filter(event => ['goal','penalty','own'].includes(event.label)).length;
-    const body = rows.length ? `<ol class="gd-events">${rows.join('')}</ol>` : '<p class="gd-none">目前沒有進球或紅黃牌紀錄</p>';
-    return disclosure ? renderDetail(`進球與牌（${goals} 球）`,caption,body,disclosure,'gd-stats gd-timeline') : body;
+    if (model.state === 'scheduled' || !model.events?.length) return '';
+    const rows = model.events.map(event => `<li class="gd-ev gd-ev-${sides[event.side]}"><span class="gd-min">${esc(event.minute)}</span><span>${names[event.side]} ${esc(event.player)} ${eventText[event.label]}</span></li>`);
+    const body = `<ol class="gd-events">${rows.join('')}</ol>`;
+    return disclosure ? renderDetail('進球與牌',caption,body,disclosure,'gd-stats gd-timeline') : body;
   }
 
   /* 各區塊分開輸出，列表卡片與「我的看板」面板自行組版。
@@ -571,21 +575,21 @@
 
   function nflFirstOdds(game, home) {
     const market = game.odds?.taiwan;
-    const spread = num(market?.open?.spread), total = num(market?.open?.total);
-    const changed = ['spread','total'].some(field => {
+    const changed = field => {
       const first = num(market?.open?.[field]), current = num(market?.[field]);
-      return first !== null && current !== null && first !== current;
-    });
-    if (!changed) return '';
+      return first !== null && current !== null && first !== current ? first : null;
+    };
+    const spread = changed('spread'), total = changed('total');
+    if (spread === null && total === null) return '';
     const format = globalThis.Phase1Format;
     const lines = [
       spread === null ? '' : esc(home) + ' ' + format.nflSpreadLine(spread),
       total === null ? '' : '大小 ' + format.nflNumber(total),
     ].filter(Boolean);
-    return `<p class="nfl-first-odds">本站首次記錄：${lines.join('、')}（與最新不同才並陳）</p>`;
+    return `<p class="nfl-first-odds">運彩首次盤口 ${lines.join('、')}</p>`;
   }
 
-  function nflOdds(game, names, { disclosure, stamp, firstRecordHome }) {
+  function nflOdds(game, names, { disclosure, notice, firstRecordHome }) {
     const format = globalThis.Phase1Format;
     const groups = format.nflExtraMarkets(game).map(({label,rows}) => {
       const markets = rows.filter(({field}) => field !== 'moneyline');
@@ -600,7 +604,7 @@
       if (!bySource.some(row => row.some(Boolean))) return '';
       return `<section><h4>${label}</h4>${nflMarketTable(label,markets.map(row => row.title),bySource)}</section>`;
     }).join('');
-    return `<div class="nfl-detail-odds">${nflMiniOdds(game,names)}${nflFirstOdds(game,firstRecordHome)}${stamp}
+    return `<div class="nfl-detail-odds">${nflMiniOdds(game,names)}${nflFirstOdds(game,firstRecordHome)}${notice ?? ''}
       <details ${disclosure}><summary>半場與節次盤口</summary>${groups || '<p class="muted">–</p>'}</details></div>`;
   }
 
@@ -621,7 +625,7 @@
 
   const cornerMissing = '本場角球線尚未收錄';
   const cornerName = value => {
-    const name = String(value ?? '').replace(/[A-Za-z]+[. ]*/g,'').trim();
+    const name = String(value ?? '').replace(/（[^（）]+）$/, '').trim();
     return /\p{Script=Han}/u.test(name) ? esc(name) : '隊名待確認';
   };
   const cornerHandicap = value => value === 0 ? '平手線' : `主隊${value < 0 ? '讓' : '受讓'} ${Math.abs(value)} 個`;
@@ -633,10 +637,10 @@
       `<th scope="row">${value}</th>` : `<td${sideAttr(i)}>${value}</td>`).join('') + '</tr>').join('')}</tbody></table>`;
   }
   const cornerBox = (title,html,caption = '') => `<div class="corner-box"><h4>${title}</h4>${caption}${html}</div>`;
-  const cornerShort = n => `累積中（${n} 場）`;
-  const cornerMean = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
-    `<b>${score[index + 1].toFixed(2)} 個</b>（${score[0]} 場）`;
-  const cornerShare = (score,index) => score[0] < 5 ? cornerShort(score[0]) :
+  const cornerShort = '累積中';
+  const cornerMean = (score,index) => score[0] < 5 ? cornerShort :
+    `<b>${score[index + 1].toFixed(2)} 個</b>`;
+  const cornerShare = (score,index) => score[0] < 5 ? cornerShort :
     `<b>${Math.round(100 * score[index + 1] / score[0])}%（${score[index + 1]}／${score[0]} 場）</b>`;
 
   function footballCorners(model, {id, names, disclosure = () => '', heading = true, awayFirst = false, caption = () => '',
@@ -654,7 +658,7 @@
     const showMeans = (rows,sample) => cornerTable(['隊伍',heading ? '樣本範圍' : '比較哪些比賽',
       '自己拿到','被對手拿到','兩邊合計'],order.map((place,i) => {
       const row = rows[place];
-      return [labels[i],`${sample(place)} ${row[0]} 場`,...[0,1,2].map(index => cornerMean(row,index))];
+      return [labels[i],`${sample(place)}${row[0] >= 5 ? ' '+row[0]+' 場' : ''}`,...[0,1,2].map(index => cornerMean(row,index))];
     }),'corner-team-means');
     const showShare = (labels,key) => columns(labels,sides.map(side => side[key]),cornerShare);
     const detail = (key,title,description,html) =>
@@ -665,9 +669,7 @@
       cornerBox('國際盤',line ? cornerTable(['時段','角球大小','角球讓分'],[['全場',line.full],['上半場',line.half]]
         .map(([label,row]) => [label,Number.isFinite(row?.total) ? `${row.total} 個` : '—',
           Number.isFinite(row?.spread) ? cornerHandicap(row.spread) : '—'])) : `<p>${cornerMissing}</p>`));
-    const stamp = Number.isFinite(Date.parse(model.asOf)) ?
-      new Date(Date.parse(model.asOf) + 8 * 3600000).toISOString().slice(5,16).replace('-','/').replace('T',' ') : '';
-    const intro = `<p>本季・全場為正規時間含補時</p>${stamp ? `<p class="corner-stamp">${stamp} 更新</p>` : ''}${markets}${caveat}`;
+    const intro = `<p>本季・全場為正規時間含補時</p>${markets}${caveat}`;
     if (!sides.some(side => side.totals[0])) return wrap(intro + '<p>角球資料累積中</p>');
     const direct = cornerBox('本季主客場場均角球',
       showMeans(sides.map(side => side.venue),place => place ? '客場' : '主場'));
@@ -692,7 +694,7 @@
       return cornerBox(labels[i],side.games.length ? cornerTable(['日期','對手','場地','本隊角球','對手角球','總角球','半場本隊','半場對手'],
         side.games.map(([date,name,venue,earned,allowed,first,second]) =>
           [esc(date),cornerName(name),venue ? '客場' : '主場',earned,allowed,earned + allowed,first ?? '—',second ?? '—']),
-        'corner-games') : '<p>累積中 0 場</p>');
+        'corner-games') : '<p>累積中</p>');
     })));
     return wrap(intro + direct + cornerBox('本季全部場地・全場總角球',showShare([8.5,9.5,10.5,11.5].map(point => `高於 ${point} 個`),'totals'),
       caption('看本季兩隊總角球超過表列數量的場次比例。')) +

@@ -142,7 +142,7 @@ test('足球：進球時間軸、控球、射門、射正、角球、犯規與�
   assert.match(html,/加總 2｜主隊名贏 2 球/);
 });
 
-test('足球：點球、烏龍球、紅牌分別標示；沒有紀錄時有說明', () => {
+test('足球：點球、烏龍球、紅牌分別標示；缺少事件時省略時間軸', () => {
   const special = JSON.parse(JSON.stringify(soccer));
   special.keyEvents = [
     { type:{ type:'penalty---scored' }, clock:{ displayValue:"10'" }, text:'Penalty - Scored', scoringPlay:true, team:{ id:'388' }, participants:[{ athlete:{ displayName:'A One' } }] },
@@ -154,7 +154,7 @@ test('足球：點球、烏龍球、紅牌分別標示；沒有紀錄時有說�
   assert.match(html,/點球進球/); assert.match(html,/烏龍球/); assert.match(html,/紅牌/);
   assert.doesNotMatch(html,/換人|sub/);
   special.keyEvents = [];
-  assert.match(text(detail.render(detail.parse(special,'football'),names)),/目前沒有進球或紅黃牌紀錄/);
+  assert.doesNotMatch(detail.render(detail.parse(special,'football'),names),/gd-events|沒有進球|0 球/);
 });
 
 test('資料缺漏時不丟出錯、也不顯示 NaN 或 undefined；格式不對則丟出錯誤', () => {
@@ -232,6 +232,35 @@ test('賽程資料轉模型：足球有事件、半場比分、控球與射門',
   same(model.events.map(item => item.label), ['goal', 'yellow', 'yellow', 'goal']);
   assert.equal(model.stats[1].shots, 21);
   assert.equal(model.stats[0].possession, 53.8);
+});
+
+test('足球牌數優先顯示統計，缺統計時按有收錄的事件清單計數', async () => {
+  const [event] = await scoreboard('espn-scoreboard-eng-20261201.json','football');
+  const source = structuredClone(event.source);
+  const summary = structuredClone(soccer);
+  for (const team of [...source.competitors,...summary.boxscore.teams]) {
+    team.statistics = team.statistics.filter(stat => !['yellowCards','redCards'].includes(stat.name));
+  }
+  const cardText = model => text(detail.parts(model,names).stats);
+  const board = () => detail.fromScoreboard(source,'football');
+  const single = () => detail.parse(summary,'football');
+  for (const model of [board(),single()]) {
+    assert.match(cardText(model),/2 黃牌 0/);
+    assert.match(cardText(model),/0 紅牌 0/);
+  }
+  source.details = [];
+  assert.match(cardText(board()),/0 黃牌 0.*0 紅牌 0/);
+  delete source.details;
+  assert.doesNotMatch(cardText(board()),/黃牌|紅牌/);
+  assert.match(cardText(detail.merge(board(),single())),/2 黃牌 0.*0 紅牌 0/);
+
+  delete summary.keyEvents;
+  assert.doesNotMatch(cardText(single()),/黃牌|紅牌/);
+  summary.boxscore.teams.find(team => team.homeAway === 'away').statistics.push({name:'redCards',displayValue:'0'});
+  for (const model of [single(),detail.merge(board(),single())]) {
+    assert.match(cardText(model),/0 紅牌 –/);
+    assert.doesNotMatch(cardText(model),/黃牌/);
+  }
 });
 
 test('merge：賽程的比分為準，單場資料補上數據與最新一球', async () => {

@@ -15,6 +15,7 @@
   };
   const nbaLogoKeys = {GSW:'gs',NOP:'no',NYK:'ny',SAS:'sa',UTA:'utah',WAS:'wsh'};
   const cleanName = value => typeof value === 'string' && !/尚未收錄|尚未對照|隊名待確認/.test(value) ? value.trim() : '';
+  const teamName = value => cleanName(value).replace(/（[^（）]+）$/, '');
   const teamTitle = (name,i,count) =>
     '<span class="pa-team" data-pa-side="'+sides[i]+'"><span class="pa-team-name">'+escape(name)+'</span> '+
     '<span class="pa-side-badge">'+venues[i]+(count ? '・'+count+'場' : '')+'</span></span>';
@@ -279,7 +280,7 @@
     const breakdown = samples.some(row => row?.distribution?.n >= 5) ?
       '<h3>兩隊合計黃牌分布</h3>'+comparison(names,distributionRows,{keepLabels:true}) :
       comparison(names,[[nowrap('兩隊合計')+'<wbr>'+nowrap('黃牌分布'),accumulate,accumulate]]);
-    const over = samples.map(row => row?.over);
+    const over = samples.map(row => row?.over?.n >= 5 ? row.over : null);
     const settled = over.some(Boolean) ? '<h3>國際盤罰牌大小過盤</h3>'+
       comparison(names,[
         ['開大',...over.map(row => row ? settledHits(row)+'／'+row.n+' 場' : missing)],
@@ -292,10 +293,10 @@
 
   function records(names,data,nba,summary) {
     return names.map((name,i) => {
-      const history = data?.sides?.[i]?.games?.filter(row => cleanName(row.opponent)) ?? [];
+      const history = data?.sides?.[i]?.games?.filter(row => teamName(row.opponent)) ?? [];
       const rows = summary ? history.slice(0,3) : history.slice(3);
       if (!rows.length) return '';
-      const opponent = ['對手',row => row.link ? '<a href="?game='+encodeURIComponent(row.id)+'">'+escape(row.opponent)+'</a>' : escape(row.opponent)];
+      const opponent = ['對手',row => row.link ? '<a href="?game='+encodeURIComponent(row.id)+'">'+escape(teamName(row.opponent))+'</a>' : escape(teamName(row.opponent))];
       const place = [summary ? '主客' : '場地',row => row.neutral ? '中立' : venues[1-row.side]];
       const start = ['日期',row => date(row.start)];
       const full = [summary ? '比分' : nba ? '比分（含延長）' : '全場比分',
@@ -317,18 +318,17 @@
   function teamNotes(data,names,nba) {
     const teams = data?.sides ?? [];
     const injuries = teams.map((side,i) => {
-      if (!side.injuries) return '';
-      const {at,rows} = side.injuries;
+      const rows = side.injuries?.rows;
+      if (!rows?.length) return '';
       const players = rows.map(row => '<li><span>'+escape(cleanName(row.name) || '姓名尚未提供')+'</span>'+
         (row.status ? '<span class="pa-injury-status">'+escape(row.status)+'</span>' : '')+'</li>');
       return '<div class="pa-injury-team" data-pa-side="'+sides[i]+'"><h3>'+teamTitle(names[i],i)+'</h3>'+
-        (at ? '<small>公布 '+stamp(at)+'</small>' : '')+
-        (players.length ? '<ul>'+players.join('')+'</ul>' : '<p>無傷停</p>')+'</div>';
+        '<ul>'+players.join('')+'</ul></div>';
     }).join('');
     const lineup = teams.map(side => {
       const row = side.lineup;
       if (!row?.players.length) return null;
-      return '<small>'+escape(row.status)+(row.at ? ' '+stamp(row.at) : '')+
+      return '<small>'+escape(row.status)+
         (row.formation ? ' '+escape(row.formation) : '')+'</small>'+row.players.map(name => escape(cleanName(name))).filter(Boolean).join('、');
     });
     const rest = teams.map(side => Number.isInteger(side.rest) ? nowrap(side.rest+' 天') : null);
@@ -370,7 +370,7 @@
 
   function recentForm(side) {
     const row = side.recent;
-    if (!row?.n || !row.counts) return null;
+    if (!(row?.n >= 5) || !row.counts) return null;
     if (Number.isFinite(row.total)) return row;
     // Earlier exports stored only the record. Their match list starts with the same recent games.
     const pairs = (side.games ?? []).slice(0,row.n).map(game => game.score?.length === 2 ?
@@ -440,13 +440,13 @@
         (row?.n || recent[i] ? accumulate : null))],...totalMarketRows],{counts:venueCounts,collapseLabel:totalLabel});
     const leagueTotal = data?.schema === 4 && data.baseline?.n ?
       '<p>'+escape(leagueName)+' 本季 '+(data.baseline.n < 5 ? accumulate :
-        nowrap('場均總進球 '+decimals(data.baseline.total)+' '+games(data.baseline.n)))+'</p>' : '';
+        nowrap('場均總進球 '+decimals(data.baseline.total)))+'</p>' : '';
     const efficiency = n.map(side => side.nba?.efficiency);
     add('total',nba ? '大小（含延長）' : '大小・總進球區間・正確總進球',
       odds(data,'total',nba)+totalSummary,
       distribution(names,nba ? '總得分分布' : '總進球分布',nba ? scoreLabels('總得分',190,260) : goalLabels('總進球',7),
         full.map(row => row?.totals?.counts.length === (nba ? 9 : 8) ? row.totals : null))+
-      (nba ? group(names,['每百回合得分（估算）','每百回合失分（估算）','每48分鐘回合數（估算）'],
+      (nba ? group(names,['每百回合得分','每百回合失分','每48分鐘回合數'],
         efficiency.map(row => row && {...row,n:row.count}),
         (row,i) => nowrap(decimals(row.values[[1,2,0][i]],true))) :
         leagueTotal+quarterResults(names,totalSamples,'total')));
@@ -553,14 +553,15 @@
   function render(game,league,data,options = {}) {
     const nba = league.id === 'nba';
     if (data?.schema === 1) data = {...data,names:data.names.toReversed(),sides:data.sides.toReversed()};
-    const names = sides.map((side,i) => cleanName(options.names?.[i]) || cleanName(data?.names?.[i]) || cleanName(game[side]?.name));
+    const names = sides.map((side,i) => teamName(options.names?.[i]) || teamName(data?.names?.[i]) || teamName(game[side]?.name));
     const play = names.every(Boolean) ? sections(data,names,league,nba) : [];
     const menu = play.length ? '<div class="pa-nav-wrap"><nav class="pa-nav" aria-label="玩法目錄" tabindex="0">'+play.map(({id,title}) =>
       '<a href="#'+id+'">'+(shortTitles[id] ?? title)+'</a>').join('')+
       '<a class="pa-standings-link" href="?view=standings&amp;league='+encodeURIComponent(league.id)+'">積分榜 <span aria-hidden="true">›</span></a>'+
       '</nav><button class="pa-nav-next" type="button" aria-label="顯示更多玩法捷徑" hidden>更多 <span aria-hidden="true">›</span></button></div>' : '';
-    const status = {final:'已完賽',live:'已開賽',cancelled:'已取消',postponed:'延期',abandoned:'中止'}[game.status] ??
-      (game.timeValid !== false && Date.parse(game.start) <= Date.now() ? '已開賽' : '');
+    const kickoffPassed = game.timeValid !== false && Date.parse(game.start) <= Date.now();
+    const status = {final:'已完賽',live:'已開賽',scheduled:kickoffPassed ? '' : '未開賽',
+      cancelled:'已取消',postponed:'延期',abandoned:'中止'}[game.status];
     const code = data?.code ?? game.odds?.taiwan?.code;
     const fixture = /^\d+$/.test(code ?? '') ? '<strong class="pa-fixture-code">運彩編號 '+escape(code)+'</strong>' : '';
     const meta = [leagueNames[league.id],stages[game.stage],status,fixture].filter(Boolean).join('・');
@@ -572,9 +573,6 @@
       return '<div class="pa-team-fact" data-pa-side="'+sides[i]+'">'+(row?.rank ?
         nowrap('第'+row.rank+'名／'+row.teams+'隊')+nowrap('積分 '+row.points+'・已賽 '+row.n+' 場') : '')+'</div>';
     }).join('')+'</div>' : '';
-    const isMarket = id => ['moneyline','spread','total','corners'].includes(id);
-    const firstMarket = play.find(({id}) => isMarket(id))?.id;
-    const marketTime = stamp(data?.marketsAt);
     const title = options.compact ? 'h2' : 'h1';
     return '<div class="pa-layout" data-pa-sport="'+(nba ? 'nba' : 'football')+'">'+
       '<header class="pa-header" data-pregame-section="header"><p class="pa-match-meta">'+meta+'</p>'+
@@ -584,7 +582,6 @@
       ranks+'</header>'+menu+play.map(({id,title,summary,detail}) =>
       '<section class="pa-section" id="'+id+'" data-pregame-section="'+id+'"><h2>'+
       title.split('・').map((part,i,all) => nowrap(i === all.length-1 ? part : part+'・')).join('<wbr>')+'</h2>'+
-      (id === firstMarket && marketTime ? '<p class="pa-market-time">盤口 '+marketTime+' 更新</p>' : '')+
       summary+(detail ? bottomDetail(detail,id+'-more') : '')+'</section>').join('')+'</div>';
   }
   let shortcutObserver;

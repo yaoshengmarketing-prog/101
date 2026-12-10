@@ -252,7 +252,7 @@ function teamKeys(name, league, kind) {
   if (!name) return [];
   if (kind === 'taiwan') {
     const keys = rows.filter(([,row]) => league === 'nba' ? row.taiwan && name.endsWith(row.taiwan) :
-      [row.taiwan,row.hongKong].includes(name)).map(([key]) => key);
+      row.taiwan === name).map(([key]) => key);
     if (keys.length) return keys;
     if (league !== 'nba' && league !== 'nfl' && aliases.taiwan[name]) return [aliases.taiwan[name]];
   }

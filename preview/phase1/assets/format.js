@@ -11,7 +11,7 @@
     if (!Array.isArray(sides)) return null;
     const lists = [0,1].map(i => list(sides[i]));
     if (lists.every(rows => rows === null)) return null;
-    const count = (rows, out) => (rows ?? []).filter(row => (row?.status === '缺陣') === out).length;
+    const count = (rows, out) => rows?.filter(row => (row?.status === '缺陣') === out).length ?? null;
     return { out:lists.map(rows => count(rows,true)), doubt:lists.map(rows => count(rows,false)) };
   }
 

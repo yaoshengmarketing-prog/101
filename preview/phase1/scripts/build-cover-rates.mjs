@@ -262,11 +262,18 @@ async function buildNba({ dataDir, target, now, names, fetcher, exclusions, ledg
 
 export function nflRatesFromGames(games, names, year, excluded, fixtures) {
   const markets = {international:teamStats(Object.keys(names),true)};
+  const eligible = Object.fromEntries(Object.keys(names).map(key => [key,{all:0,home:0,away:0}]));
   const grade = value => value > 0 ? 'wins' : value < 0 ? 'losses' : 'pushes';
   let count = 0;
   for (const game of games) {
-    if (!finalScore(game.score) || excludedGame(game,excluded,fixtures)) continue;
-    if (day(game.start) >= nflLaunch && game.scoreCheck !== 'verified') continue;
+    if (!finalScore(game.score)) continue;
+    for (const side of ['away','home']) {
+      const team = eligible[game[side].key];
+      if (!team) throw new Error('NFL 隊名未對照：' + game.id);
+      team.all++;
+      team[side]++;
+    }
+    if (excludedGame(game,excluded,fixtures) || day(game.start) >= nflLaunch && game.scoreCheck !== 'verified') continue;
     count++;
     for (const [kind, teams] of Object.entries(markets)) {
       const {spread,total} = game[kind] ?? {};
@@ -287,8 +294,19 @@ export function nflRatesFromGames(games, names, year, excluded, fixtures) {
   }
   const teams = Object.fromEntries(Object.keys(names).map(key => [key,Object.fromEntries(Object.entries(markets).map(([kind,rows]) => {
     const team = rows[key];
-    for (const group of [team.spread,team.total]) for (const bucket of Object.values(group)) {
-      if (bucket.wins + bucket.losses < COVER_MIN_SAMPLES) bucket.percent = null;
+    team.coverage = {};
+    for (const market of ['spread','total']) {
+      const group = team[market];
+      const coverage = field => {
+        const samples = group[field];
+        const games = eligible[key][field];
+        return games > 0 && (samples.wins + samples.losses + samples.pushes)*5 >= games*4;
+      };
+      team.coverage[market] = Object.fromEntries(Object.entries(group).map(([field,bucket]) => {
+        if (bucket.wins + bucket.losses < COVER_MIN_SAMPLES) bucket.percent = null;
+        // 缺盤的場次不能判定讓分或受讓，這兩組沿用全場地涵蓋率。
+        return [field,coverage(Object.hasOwn(eligible[key],field) ? field : 'all')];
+      }));
     }
     return [kind,team];
   }))]));
