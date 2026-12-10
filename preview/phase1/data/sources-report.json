@@ -1219,7 +1219,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 27,
+      "count": 28,
       "attempts": [
         {
           "httpStatus": 200
@@ -1247,7 +1247,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
@@ -1303,7 +1303,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
@@ -1443,7 +1443,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 22,
+      "count": 23,
       "attempts": [
         {
           "httpStatus": 200
@@ -1471,7 +1471,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 21,
+      "count": 22,
       "attempts": [
         {
           "httpStatus": 200
@@ -1779,7 +1779,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -1863,7 +1863,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 20,
+      "count": 21,
       "attempts": [
         {
           "httpStatus": 200
@@ -1891,7 +1891,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 25,
+      "count": 26,
       "attempts": [
         {
           "httpStatus": 200
@@ -2003,7 +2003,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
@@ -2059,7 +2059,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 22,
+      "count": 23,
       "attempts": [
         {
           "httpStatus": 200
@@ -2873,7 +2873,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2887,7 +2887,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2915,7 +2915,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2957,7 +2957,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -3041,7 +3041,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1306,
+      "count": 1307,
       "attempts": [
         {
           "httpStatus": 200
@@ -3802,16 +3802,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -5144,7 +5141,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1371,
+      "count": 1009,
       "attempts": [
         {
           "httpStatus": 200
@@ -5158,7 +5155,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 712,
+      "count": 458,
       "attempts": [
         {
           "httpStatus": 200
@@ -5239,10 +5236,10 @@
       "item": "uefa.europa.periodScores.401915498",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915498",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -5267,10 +5264,10 @@
       "item": "uefa.europa.periodScores.401915500",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915500",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -5495,6 +5492,132 @@
       "httpStatus": 200,
       "error": null,
       "count": 36,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915487",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915487",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915494",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915494",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915495",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915495",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915496",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915496",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915497",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915497",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915498",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915498",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915499",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915499",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915500",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915500",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.stats.401915511",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915511",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
