@@ -2547,7 +2547,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1019,
+      "count": 1031,
       "attempts": [
         {
           "httpStatus": 200
@@ -2561,7 +2561,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 299,
+      "count": 301,
       "attempts": [
         {
           "httpStatus": 200
@@ -2754,13 +2754,16 @@
       "item": "jpn.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2157/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 496,
+      "status": "failed",
+      "httpStatus": 401,
+      "error": "HTTP 401",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 401
+        },
+        {
+          "httpStatus": 401
         }
       ]
     },
