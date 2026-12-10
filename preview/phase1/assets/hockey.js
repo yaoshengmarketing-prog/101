@@ -49,7 +49,7 @@
 
   function extraScore(game) {
     if (!regulationScore(game)) return '';
-    const method = data(game).score.finish === 'overtime' ? 'OT' : '點球';
+    const method = scoreMethod[data(game).score.finish];
     return `<small class="score-extra">（${method} ${game.score.join(':')}）</small>`;
   }
 
@@ -145,16 +145,15 @@
 
   function recentGames(game,names,comparison = false) {
     const {recent,meetings} = data(game);
-    if (!recent?.some(rows => rows.length)) return '';
-    const recentHtml = recent.map((rows,i) => {
+    const recentHtml = (recent ?? []).map((rows,i) => {
       const team = i === 0 ? game.away.key : game.home.key;
       if (!rows.length) return '';
       return `<section class="hockey-section hockey-recent-list"><h2>${esc(names[i])}${comparison ? '近 5 場比分' : '近5場'}</h2>
         ${recentTable(rows.slice(0,5),team,comparison)}${rows.length > 5 ? `
           <details><summary>${comparison ? '再看前 5 場' : '展開近10場'}</summary>${recentTable(rows.slice(5),team,comparison)}</details>` : ''}</section>`;
     }).join('');
-    if (comparison) return recentHtml;
     const opponents = meetings ?? [];
+    if (!recentHtml && !opponents.length) return '';
     const verified = opponents.filter(row => numbers(row.regulation));
     const record = {wins:0,draws:0,losses:0};
     for (const row of verified) {
@@ -162,9 +161,9 @@
       const difference = row.regulation[side] - row.regulation[1-side];
       record[difference > 0 ? 'wins' : difference < 0 ? 'losses' : 'draws']++;
     }
-    const summary = verified.length >= 3 ? `${esc(names[0])} ${outcomeText(record)}` :
-      `累積中（${verified.length} 場）`;
-    const meetingsHtml = `<p>${summary}</p>${opponents.length ? recentTable(opponents) : ''}`;
+    const summary = verified.length ? `<p>${esc(names[0])} ${outcomeText(record)}</p>` : '';
+    const meetingsHtml = summary + (opponents.length ? recentTable(opponents) : '');
+    if (comparison) return recentHtml + (meetingsHtml ? `<section class="hockey-section hockey-meetings"><h2>本季對戰（60 分鐘）</h2>${meetingsHtml}</section>` : '');
     return recentHtml + `<section class="hockey-section hockey-meetings"><h2>本季對戰（60 分鐘）</h2>${meetingsHtml}</section>`;
   }
 
