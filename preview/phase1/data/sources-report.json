@@ -1359,7 +1359,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 495,
+      "count": 496,
       "attempts": [
         {
           "httpStatus": 200
@@ -1942,20 +1942,6 @@
       ]
     },
     {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
@@ -2352,24 +2338,10 @@
       "item": "ger.1.lineup.401884704",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884704",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884704",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/hamburger-sv-vs-schalke-04/3au4cg",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2509,7 +2481,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2761,7 +2733,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1184,
+      "count": 1181,
       "attempts": [
         {
           "httpStatus": 200
@@ -2775,7 +2747,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 353,
+      "count": 367,
       "attempts": [
         {
           "httpStatus": 200
@@ -3973,16 +3945,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -4077,7 +4046,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 4,
+      "count": 56,
       "attempts": [
         {
           "httpStatus": 200
