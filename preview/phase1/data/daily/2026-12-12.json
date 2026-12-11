@@ -102,8 +102,8 @@
               },
               "total": 213.5,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.95
+                "over": 1.99,
+                "under": 1.89
               },
               "source": "pinnacle"
             }
@@ -6725,19 +6725,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.64,
-                "away": 5.5,
-                "draw": 4.13
+                "home": 1.65,
+                "away": 5.47,
+                "draw": 4.12
               },
               "spread": -0.75,
               "spreadPrice": {
-                "home": 1.82,
+                "home": 1.83,
                 "away": 2.1
               },
               "total": 2.75,
               "totalPrice": {
                 "over": 2.03,
-                "under": 1.87
+                "under": 1.86
               }
             }
           },
@@ -16220,7 +16220,7 @@
           },
           "score": [
             2,
-            1
+            2
           ],
           "espnId": "401874775",
           "provenance": {
@@ -17125,7 +17125,7 @@
             ],
             "secondHalf": [
               0,
-              0
+              1
             ],
             "extraTime": null,
             "shootout": null
@@ -21910,7 +21910,7 @@
         {
           "id": "401884704",
           "start": "2026-12-11T19:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "133",
             "key": "schalke 04",
@@ -22829,7 +22829,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 8,
+                "onTarget": 3,
+                "possession": 35.3
+              },
+              {
+                "shots": 15,
+                "onTarget": 7,
+                "possession": 64.7
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884704"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               3,
@@ -28220,13 +28237,13 @@
               "name": "漢堡"
             },
             "wins": 5,
-            "losses": 6,
+            "losses": 7,
             "rank": 11,
-            "played": 12,
+            "played": 13,
             "draws": 1,
-            "goalsFor": 12,
-            "goalsAgainst": 25,
-            "difference": -13,
+            "goalsFor": 13,
+            "goalsAgainst": 28,
+            "difference": -15,
             "points": 16
           },
           {
@@ -28304,15 +28321,15 @@
               "abbreviation": "S04",
               "name": "沙爾克04"
             },
-            "wins": 1,
+            "wins": 2,
             "losses": 7,
             "rank": 16,
-            "played": 12,
+            "played": 13,
             "draws": 4,
-            "goalsFor": 6,
-            "goalsAgainst": 20,
-            "difference": -14,
-            "points": 7
+            "goalsFor": 9,
+            "goalsAgainst": 21,
+            "difference": -12,
+            "points": 10
           },
           {
             "team": {
@@ -28378,7 +28395,7 @@
           },
           "score": [
             1,
-            0
+            1
           ],
           "espnId": "401876375",
           "provenance": {
@@ -29290,7 +29307,7 @@
             ],
             "secondHalf": [
               1,
-              0
+              1
             ],
             "extraTime": null,
             "shootout": null
