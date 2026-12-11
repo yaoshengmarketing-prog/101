@@ -2803,7 +2803,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 40,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2859,7 +2859,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2943,7 +2943,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1126,
+      "count": 1143,
       "attempts": [
         {
           "httpStatus": 200
@@ -2957,7 +2957,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 706,
+      "count": 700,
       "attempts": [
         {
           "httpStatus": 200
@@ -3732,13 +3732,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3841,13 +3844,55 @@
       ]
     },
     {
+      "item": "nba.lineup.401937114",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937114",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401937115",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937115",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401937116",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937116",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1355,
+      "count": 1245,
       "attempts": [
         {
           "httpStatus": 200
@@ -3861,7 +3906,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 337,
+      "count": 245,
       "attempts": [
         {
           "httpStatus": 200
