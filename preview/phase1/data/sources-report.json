@@ -7,20 +7,6 @@
   ],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.11143",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/11143/schedule?season=2026",
@@ -248,24 +234,10 @@
       "item": "aus.1.lineup.401892127",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892127",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892127",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/perth-glory-vs-melbourne-city-fc/aa0xuz6",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -279,7 +251,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 528,
+      "count": 527,
       "attempts": [
         {
           "httpStatus": 200
@@ -293,7 +265,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 528,
+      "count": 527,
       "attempts": [
         {
           "httpStatus": 200
@@ -307,7 +279,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 204,
+      "count": 185,
       "attempts": [
         {
           "httpStatus": 200
@@ -321,7 +293,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 204,
+      "count": 185,
       "attempts": [
         {
           "httpStatus": 200
@@ -3679,13 +3651,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
