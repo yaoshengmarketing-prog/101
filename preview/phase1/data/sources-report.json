@@ -644,7 +644,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1467,
+      "count": 1466,
       "attempts": [
         {
           "httpStatus": 200
@@ -658,7 +658,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1467,
+      "count": 1466,
       "attempts": [
         {
           "httpStatus": 200
@@ -672,7 +672,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1467,
+      "count": 1466,
       "attempts": [
         {
           "httpStatus": 200
@@ -2901,7 +2901,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 110,
+      "count": 42,
       "attempts": [
         {
           "httpStatus": 200
@@ -3648,13 +3648,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3749,7 +3752,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 107,
+      "count": 80,
       "attempts": [
         {
           "httpStatus": 200
@@ -3763,7 +3766,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 50,
+      "count": 49,
       "attempts": [
         {
           "httpStatus": 200
@@ -3876,20 +3879,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401937115",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937115",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
