@@ -2867,20 +2867,6 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020509",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020509/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2915,7 +2901,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 118,
+      "count": 110,
       "attempts": [
         {
           "httpStatus": 200
@@ -3168,7 +3154,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1474,
+      "count": 1473,
       "attempts": [
         {
           "httpStatus": 200
@@ -3662,16 +3648,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3900,9 +3883,9 @@
       ]
     },
     {
-      "item": "nba.tipoff.401937114",
+      "item": "nba.tipoff.401937116",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937114",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937116",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
