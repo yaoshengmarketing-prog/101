@@ -1261,7 +1261,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1457,
+      "count": 1411,
       "attempts": [
         {
           "httpStatus": 200
@@ -1275,7 +1275,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 515,
+      "count": 496,
       "attempts": [
         {
           "httpStatus": 200
@@ -1710,7 +1710,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1289,
+      "count": 1224,
       "attempts": [
         {
           "httpStatus": 200
@@ -1724,7 +1724,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 430,
       "attempts": [
         {
           "httpStatus": 200
@@ -2159,7 +2159,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1338,
+      "count": 1289,
       "attempts": [
         {
           "httpStatus": 200
@@ -2327,7 +2327,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2545,6 +2545,20 @@
       ]
     },
     {
+      "item": "hockey.lineups",
+      "source": "NHL",
+      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
@@ -2565,7 +2579,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 366,
+      "count": 365,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020510",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020510/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020510",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892905",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -2944,7 +2986,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1457,
+      "count": 1428,
       "attempts": [
         {
           "httpStatus": 200
@@ -2958,7 +3000,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 474,
+      "count": 472,
       "attempts": [
         {
           "httpStatus": 200
