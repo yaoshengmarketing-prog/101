@@ -1261,7 +1261,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1407,
+      "count": 1486,
       "attempts": [
         {
           "httpStatus": 200
@@ -1275,7 +1275,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 525,
+      "count": 527,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882773",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882773",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1696,7 +1710,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1301,
+      "count": 1379,
       "attempts": [
         {
           "httpStatus": 200
@@ -2145,7 +2159,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1423,
+      "count": 1381,
       "attempts": [
         {
           "httpStatus": 200
@@ -2159,7 +2173,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 479,
+      "count": 495,
       "attempts": [
         {
           "httpStatus": 200
@@ -2551,7 +2565,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 367,
+      "count": 366,
       "attempts": [
         {
           "httpStatus": 200
@@ -2930,7 +2944,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1511,
+      "count": 1503,
       "attempts": [
         {
           "httpStatus": 200
@@ -2941,16 +2955,13 @@
       "item": "ita.1.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/matchups",
-      "status": "failed",
-      "httpStatus": 401,
-      "error": "HTTP 401",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 486,
       "attempts": [
         {
-          "httpStatus": 401
-        },
-        {
-          "httpStatus": 401
+          "httpStatus": 200
         }
       ]
     },
