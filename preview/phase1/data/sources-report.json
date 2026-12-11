@@ -918,20 +918,6 @@
       ]
     },
     {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -1314,24 +1300,10 @@
       "item": "esp.1.lineup.401882773",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882773",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882773",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/sevilla-vs-elche/2unzl1",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1359,7 +1331,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 496,
+      "count": 495,
       "attempts": [
         {
           "httpStatus": 200
@@ -1416,20 +1388,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1833,24 +1791,10 @@
       "item": "fra.1.lineup.401876375",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876375",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "fra.1.lineup.401876375",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/auxerre-vs-toulouse/2u5qiz",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2733,7 +2677,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1181,
+      "count": 1179,
       "attempts": [
         {
           "httpStatus": 200
@@ -2747,7 +2691,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 367,
+      "count": 366,
       "attempts": [
         {
           "httpStatus": 200
@@ -3928,16 +3872,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
