@@ -307,7 +307,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 184,
+      "count": 185,
       "attempts": [
         {
           "httpStatus": 200
@@ -321,7 +321,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 184,
+      "count": 185,
       "attempts": [
         {
           "httpStatus": 200
@@ -2769,6 +2769,20 @@
       ]
     },
     {
+      "item": "hockey.check.goalies.nhl-2026020508",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020508/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.injuries.nhl-2026020510",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774857",
@@ -2825,6 +2839,20 @@
       ]
     },
     {
+      "item": "hockey.check.periods.nhl-2026020508",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020508/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-10",
@@ -2867,6 +2895,20 @@
       ]
     },
     {
+      "item": "hockey.history.goals.2026020508",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020508/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2887,7 +2929,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 517,
+      "count": 495,
       "attempts": [
         {
           "httpStatus": 200
@@ -2901,7 +2943,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 230,
+      "count": 227,
       "attempts": [
         {
           "httpStatus": 200
@@ -2972,6 +3014,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020508",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892903",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -3749,7 +3805,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 314,
+      "count": 258,
       "attempts": [
         {
           "httpStatus": 200
@@ -3763,7 +3819,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 9,
+      "count": 53,
       "attempts": [
         {
           "httpStatus": 200
@@ -3883,6 +3939,20 @@
       ]
     },
     {
+      "item": "nba.tipoff.401937113",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401937113",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=202612&limit=500",
@@ -3939,6 +4009,20 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873109",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-11&endDate=2026-12-11",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -3946,6 +4030,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873109",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873109",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
