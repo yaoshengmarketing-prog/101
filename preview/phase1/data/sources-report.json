@@ -2769,6 +2769,20 @@
       ]
     },
     {
+      "item": "hockey.check.goalies.nhl-2026020507",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020507/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.injuries.nhl-2026020510",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774857",
@@ -2825,6 +2839,20 @@
       ]
     },
     {
+      "item": "hockey.check.periods.nhl-2026020507",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020507/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-10",
@@ -2867,6 +2895,20 @@
       ]
     },
     {
+      "item": "hockey.history.goals.2026020507",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020507/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2887,7 +2929,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 495,
+      "count": 467,
       "attempts": [
         {
           "httpStatus": 200
@@ -2901,7 +2943,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 232,
+      "count": 225,
       "attempts": [
         {
           "httpStatus": 200
@@ -2972,6 +3014,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020507",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892902",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -3648,13 +3704,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3749,7 +3808,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 258,
+      "count": 307,
       "attempts": [
         {
           "httpStatus": 200
@@ -3763,7 +3822,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 53,
+      "count": 52,
       "attempts": [
         {
           "httpStatus": 200
@@ -3932,34 +3991,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.score-check.401873109",
-      "source": "365scores",
-      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-11&endDate=2026-12-11",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.score-periods.401873109",
-      "source": "365scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4715077",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
