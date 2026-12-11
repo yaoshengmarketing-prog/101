@@ -2351,13 +2351,13 @@
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 240,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -2873,7 +2873,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 125,
+      "count": 124,
       "attempts": [
         {
           "httpStatus": 200
@@ -3612,9 +3612,6 @@
       "count": 0,
       "attempts": [
         {
-          "error": "逾時"
-        },
-        {
           "httpStatus": 200
         }
       ]
@@ -3640,13 +3637,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
