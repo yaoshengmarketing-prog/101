@@ -237,7 +237,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 346,
+      "count": 404,
       "attempts": [
         {
           "httpStatus": 200
@@ -343,9 +343,9 @@
       ]
     },
     {
-      "item": "eng.1.football.injuries.fpl",
-      "source": "FPL",
-      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+      "item": "eng.1.football.injuries",
+      "source": "sportsgambler",
+      "url": "https://www.sportsgambler.com/injuries/football/england-premier-league/",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -353,6 +353,23 @@
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.football.injuries.fpl",
+      "source": "FPL",
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1275,7 +1292,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1312,
+      "count": 1313,
       "attempts": [
         {
           "httpStatus": 200
@@ -2313,7 +2330,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2327,7 +2344,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2383,7 +2400,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2453,7 +2470,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2565,7 +2582,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 182,
+      "count": 181,
       "attempts": [
         {
           "httpStatus": 200
@@ -3735,13 +3752,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
