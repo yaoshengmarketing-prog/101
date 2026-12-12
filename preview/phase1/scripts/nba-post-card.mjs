@@ -66,14 +66,12 @@ export async function saveCard(card, out, { now = new Date(), render = renderPng
   if (card.fallback && (prior?.date === card.date ||
       (dated.length && await optional(() => stat(join(out, dated[0])))))) return false;
 
-  const digestOf = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-  const digest = digestOf(card);
-  const compatibleDigests = [digest];
-  // When only new context labels differ, retain the already posted image. Score changes still re-render.
-  if (card.pages.some(page => page.some(row => row.labels?.length))) {
-    const legacyPages = card.pages.map(page => page.map(({ labels, neutral, ...row }) => row));
-    compatibleDigests.push(digestOf({ ...card, pages: legacyPages }));
-  }
+  const digestOf = (value, version = '') => createHash('sha256').update(version).update(JSON.stringify(value)).digest('hex');
+  const digest = digestOf(card, 'card-context-v2\0');
+  // Preserve images stamped by the old renderer when only the new context differs.
+  // New stamps are versioned, so a later flag or score correction still renders.
+  const legacyPages = card.pages.map(page => page.map(({ labels, neutral, ...row }) => row));
+  const compatibleDigests = [digest, digestOf({ ...card, pages: legacyPages })];
   if ((!makeLatest || prior?.date === card.date) &&
       (await Promise.all(files.map(file => matches(join(out, file), compatibleDigests)))).every(Boolean)) return false;
 

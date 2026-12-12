@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,6 +24,17 @@ const snapshot = games => ({ leagues: [{ id: 'nba', games }] });
 const response = json => Response.json(json);
 const boardFetch = url => response(url.endsWith('20261202') ? scoreboard : { events: [] });
 const unavailable = new Map([['2026-12-02', null], [date, null]]);
+
+function appendLegacyContentKey(png, card) {
+  const digest = createHash('sha256').update(JSON.stringify(card)).digest('hex');
+  const data = Buffer.from('nba-post-content\0' + digest);
+  const chunk = Buffer.alloc(data.length + 12);
+  chunk.writeUInt32BE(data.length);
+  chunk.write('tEXt', 4);
+  data.copy(chunk, 8);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+  return Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]);
+}
 
 async function temp(t) {
   const dir = await mkdtemp(join(tmpdir(), 'nba-post-'));
@@ -352,8 +364,10 @@ test('a cutoff card is frozen until complete, and a malformed second PNG leaves 
 test('does not replace an existing PNG solely because context labels were added', async t => {
   const out = await temp(t);
   const dated = join(out, `nba-post-${date}.png`);
-  assert.equal(await saveCard(buildCard([game], history, date), out, { now, render: async () => png }), true);
-  const prior = await readFile(dated);
+  const originalCard = buildCard([game], history, date);
+  assert.equal(await saveCard(originalCard, out, { now, render: async () => png }), true);
+  const prior = appendLegacyContentKey(png, originalCard);
+  await Promise.all([dated, join(out, 'nba-post-latest.png')].map(file => writeFile(file, prior)));
   const flagged = { ...game, neutralSite: true, cupFinal: true };
   assert.equal(await saveCard(buildCard([flagged], history, date), out, { now, render: assert.fail }), false);
   assert.deepEqual(await readFile(dated), prior);
@@ -365,7 +379,16 @@ test('does not replace an existing PNG solely because context labels were added'
       return png;
     },
   }), true);
-  assert.notDeepEqual(await readFile(dated), prior);
+  const correctedFile = await readFile(dated);
+  assert.notDeepEqual(correctedFile, prior);
+  assert.equal(await saveCard(buildCard([{ ...corrected, neutralSite: false }], history, date), out, {
+    now, render: async html => {
+      assert.match(html, /NBA 盃冠軍戰/);
+      assert.doesNotMatch(html, /中立場地/);
+      return png;
+    },
+  }), true);
+  assert.notDeepEqual(await readFile(dated), correctedFile);
 });
 
 test('Chrome fits expanded and compact rows with long team names and three-digit scores', { skip: !browserAvailable() }, async t => {
