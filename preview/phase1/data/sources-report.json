@@ -54,7 +54,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
@@ -68,7 +68,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
@@ -111,7 +111,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 347,
+      "count": 433,
       "attempts": [
         {
           "httpStatus": 200
@@ -125,7 +125,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 134,
+      "count": 167,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.periodScores.401892124",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892124",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2243,7 +2257,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2467,7 +2481,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 920,
+      "count": 919,
       "attempts": [
         {
           "httpStatus": 200
@@ -2481,7 +2495,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 321,
+      "count": 320,
       "attempts": [
         {
           "httpStatus": 200
@@ -3323,7 +3337,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 636,
+      "count": 609,
       "attempts": [
         {
           "httpStatus": 200
@@ -3337,7 +3351,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 267,
+      "count": 230,
       "attempts": [
         {
           "httpStatus": 200
@@ -3457,6 +3471,20 @@
       ]
     },
     {
+      "item": "jpn.1.stats.401877496",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877496",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "jpn.1.stats.401877519",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877519",
@@ -3550,16 +3578,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
