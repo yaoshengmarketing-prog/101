@@ -179,7 +179,6 @@ export function cardHtml(card, index) {
   .kick { display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size: calc(24px * var(--scale)); font-weight: 700; color: var(--time); font-variant-numeric: tabular-nums; }
   .match { display: grid; grid-template-columns: minmax(0, 1fr) var(--score-width) minmax(0, 1fr); align-items: center; gap: 8px; }
   .game-label { color: var(--muted); font-size: calc(12px * var(--scale)); line-height: 1; white-space: nowrap; }
-  .spacious .game-label { font-size: 13px; }
   .team { font-size: var(--team-size); font-weight: 800; line-height: 1.1; white-space: nowrap; }
   .away { text-align: right; }
   .score {

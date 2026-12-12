@@ -363,6 +363,7 @@ test('a cutoff card is frozen until complete, and a malformed second PNG leaves 
 
 test('does not replace an existing PNG solely because context labels were added', async t => {
   const out = await temp(t);
+  const png = pngFixture();
   const dated = join(out, `nba-post-${date}.png`);
   const originalCard = buildCard([game], history, date);
   assert.equal(await saveCard(originalCard, out, { now, render: async () => png }), true);
