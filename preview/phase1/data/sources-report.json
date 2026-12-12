@@ -248,13 +248,16 @@
       "item": "aus.1.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 174,
+      "status": "failed",
+      "httpStatus": 401,
+      "error": "HTTP 401",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 401
+        },
+        {
+          "httpStatus": 401
         }
       ]
     },
@@ -2299,7 +2302,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2341,7 +2344,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2425,7 +2428,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2565,7 +2568,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1109,
+      "count": 1107,
       "attempts": [
         {
           "httpStatus": 200
@@ -2579,7 +2582,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 364,
+      "count": 363,
       "attempts": [
         {
           "httpStatus": 200
@@ -3704,13 +3707,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3805,7 +3811,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 339,
+      "count": 359,
       "attempts": [
         {
           "httpStatus": 200
@@ -3819,7 +3825,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 57,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
