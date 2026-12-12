@@ -1907,7 +1907,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1935,7 +1935,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2089,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1018,
+      "count": 1013,
       "attempts": [
         {
           "httpStatus": 200
@@ -2103,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 573,
+      "count": 519,
       "attempts": [
         {
           "httpStatus": 200
@@ -3259,7 +3259,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1025,
+      "count": 991,
       "attempts": [
         {
           "httpStatus": 200
@@ -3525,7 +3525,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1734,
+      "count": 1733,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.odds.markets",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/markets/straight",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2572,
       "attempts": [
         {
           "httpStatus": 200
@@ -3536,10 +3550,24 @@
       "item": "nfl.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/matchups",
+      "status": "failed",
+      "httpStatus": 401,
+      "error": "HTTP 401",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 401
+        }
+      ]
+    },
+    {
+      "item": "nfl.odds.matchups",
+      "source": "Pinnacle",
+      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/matchups",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 924,
+      "count": 966,
       "attempts": [
         {
           "httpStatus": 200
