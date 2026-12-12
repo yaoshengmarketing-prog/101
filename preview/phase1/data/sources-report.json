@@ -939,7 +939,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1189,
+      "count": 1096,
       "attempts": [
         {
           "httpStatus": 200
@@ -953,7 +953,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 427,
       "attempts": [
         {
           "httpStatus": 200
@@ -1276,7 +1276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1261,
+      "count": 1087,
       "attempts": [
         {
           "httpStatus": 200
@@ -1290,7 +1290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 382,
+      "count": 323,
       "attempts": [
         {
           "httpStatus": 200
@@ -1669,7 +1669,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 368,
+      "count": 369,
       "attempts": [
         {
           "httpStatus": 200
@@ -1754,6 +1754,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.goalies.nhl-2026020514",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020514/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.goalies.nhl-2026020515",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020515/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1943,6 +1971,34 @@
       ]
     },
     {
+      "item": "hockey.check.periods.nhl-2026020514",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020514/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.periods.nhl-2026020515",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020515/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-12",
@@ -1985,6 +2041,34 @@
       ]
     },
     {
+      "item": "hockey.history.goals.2026020514",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020514/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.history.goals.2026020515",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020515/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2005,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1372,
+      "count": 1347,
       "attempts": [
         {
           "httpStatus": 200
@@ -2019,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 749,
+      "count": 743,
       "attempts": [
         {
           "httpStatus": 200
@@ -2090,6 +2174,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020514",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892909",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020515",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892910",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2370,7 +2482,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 429,
+      "count": 403,
       "attempts": [
         {
           "httpStatus": 200
@@ -2990,13 +3102,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3105,7 +3220,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1100,
+      "count": 961,
       "attempts": [
         {
           "httpStatus": 200
