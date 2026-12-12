@@ -953,7 +953,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 393,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -1048,6 +1048,20 @@
       "item": "esp.1.stats.401882770",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882770",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.stats.401882775",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882775",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1276,7 +1290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 781,
+      "count": 673,
       "attempts": [
         {
           "httpStatus": 200
@@ -1290,7 +1304,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 239,
+      "count": 174,
       "attempts": [
         {
           "httpStatus": 200
@@ -2075,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1309,
+      "count": 1256,
       "attempts": [
         {
           "httpStatus": 200
@@ -2089,7 +2103,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 753,
+      "count": 711,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020523",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020523/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020523",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892918",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -2426,7 +2468,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1163,
+      "count": 1122,
       "attempts": [
         {
           "httpStatus": 200
@@ -2440,7 +2482,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 416,
+      "count": 399,
       "attempts": [
         {
           "httpStatus": 200
@@ -3074,16 +3116,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3091,16 +3130,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3168,20 +3204,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910090",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910090",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3461,7 +3483,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1734,
+      "count": 1605,
       "attempts": [
         {
           "httpStatus": 200
