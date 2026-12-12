@@ -920,13 +920,13 @@
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 152,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1369,13 +1369,13 @@
       "item": "fra.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/F1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 240,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -1832,13 +1832,13 @@
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 240,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -2203,6 +2203,9 @@
       "count": 436,
       "attempts": [
         {
+          "httpStatus": 401
+        },
+        {
           "httpStatus": 200
         }
       ]
@@ -2368,7 +2371,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2631,13 +2634,13 @@
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 140,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
