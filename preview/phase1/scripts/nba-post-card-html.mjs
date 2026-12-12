@@ -36,7 +36,7 @@ function renderRow(row) {
   const score = row.score ? row.score.map((points, side) =>
     `<span${points > row.score[1 - side] ? ' class="winner"' : ''}>${points}</span>`).join('<span>–</span>') : '–';
   return `<article class="row">
-    <div class="kick">${row.time}${row.notice ? `<span class="notice">${row.notice}</span>` : ''}</div>
+    <div class="kick${row.labels?.length ? ' has-game-context' : ''}">${row.time}${row.notice ? `<span class="notice">${row.notice}</span>` : ''}${row.labels?.map(label => `<span class="game-label">${escape(label)}</span>`).join('') ?? ''}</div>
     <div class="match">
       <div class="team away">${escape(row.away)}</div>
       <div class="score">${score}</div>
@@ -178,6 +178,8 @@ export function cardHtml(card, index) {
   .spacious .rows { gap: 10px; }
   .kick { display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size: calc(24px * var(--scale)); font-weight: 700; color: var(--time); font-variant-numeric: tabular-nums; }
   .match { display: grid; grid-template-columns: minmax(0, 1fr) var(--score-width) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .compact .kick.has-game-context { gap: 1px; }
+  .game-label { color: var(--muted); font-size: calc(12px * var(--scale)); line-height: 1; white-space: nowrap; }
   .team { font-size: var(--team-size); font-weight: 800; line-height: 1.1; white-space: nowrap; }
   .away { text-align: right; }
   .score {
@@ -214,7 +216,7 @@ export function cardHtml(card, index) {
   <p class="sub">${complete ? '' : 'NBA · '}${shortDate(card.date)} ${week.format(new Date(card.date + 'T00:00:00+08:00'))} · ${summary}</p>
   <div class="summaries">${marketSummary(allRows)}</div>
   <div class="columns">
-    <span>開賽</span><div class="match"><span>客隊</span><span>比分</span><span>主隊</span></div>
+    <span>開賽</span><div class="match"><span>${rows.some(row => row.neutral) ? '左側球隊' : '客隊'}</span><span>比分</span><span>${rows.some(row => row.neutral) ? '右側球隊' : '主隊'}</span></div>
     <div class="market-row"><span>盤別</span><span>讓分結果（含盤口）</span><span class="total">大小結果（含盤口）</span></div>
   </div>
   <div class="rows">${rows.map(renderRow).join('\n')}</div>
@@ -260,7 +262,13 @@ export async function renderPng(html, work) {
         const bounds = row.getBoundingClientRect();
         const markets = row.querySelector('.markets').getBoundingClientRect();
         const match = [...row.querySelectorAll('.team, .score')].map(node => textRange(node).getBoundingClientRect());
+        const kickoff = row.querySelector('.kick').getBoundingClientRect();
         return markets.top < bounds.top || markets.bottom > bounds.bottom ||
+          kickoff.top < bounds.top || kickoff.bottom > bounds.bottom ||
+          [...row.querySelectorAll('.game-label')].some(node => {
+            const label = textRange(node).getBoundingClientRect();
+            return label.right > kickoff.right + 0.5 || label.top < bounds.top - 0.5 || label.bottom > bounds.bottom + 0.5;
+          }) ||
           match.some((box, i) => box.right > (match[i + 1]?.left ?? markets.left) + 0.5) ||
           [...row.querySelectorAll('.score, .spread, .total')].some(node => {
             const text = textRange(node);

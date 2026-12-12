@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -23,6 +24,17 @@ const snapshot = games => ({ leagues: [{ id: 'nba', games }] });
 const response = json => Response.json(json);
 const boardFetch = url => response(url.endsWith('20261202') ? scoreboard : { events: [] });
 const unavailable = new Map([['2026-12-02', null], [date, null]]);
+
+function appendLegacyContentKey(png, card) {
+  const digest = createHash('sha256').update(JSON.stringify(card)).digest('hex');
+  const data = Buffer.from('nba-post-content\0' + digest);
+  const chunk = Buffer.alloc(data.length + 12);
+  chunk.writeUInt32BE(data.length);
+  chunk.write('tEXt', 4);
+  data.copy(chunk, 8);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+  return Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]);
+}
 
 async function temp(t) {
   const dir = await mkdtemp(join(tmpdir(), 'nba-post-'));
@@ -88,6 +100,26 @@ test('grades over, under and push with independent missing markets', () => {
   assert.equal(result(null, 221).spread, null);
   assert.equal(result(null, 221).total.result, '開大');
   assert.equal(result(null, null), null);
+});
+
+test('labels NBA Cup and neutral venue independently without reordering teams or scores', () => {
+  for (const [flags, labels, neutral] of [
+    [{}, [], false],
+    [{ neutralSite: true }, ['中立場地'], true],
+    [{ cupFinal: true }, ['NBA 盃冠軍戰'], false],
+    [{ cupFinal: true, neutralSite: true }, ['NBA 盃冠軍戰', '中立場地'], true],
+  ]) {
+    const card = buildCard([{ ...game, ...flags }], history, date);
+    const [row] = card.pages[0];
+    assert.deepEqual(row.labels ?? [], labels);
+    assert.deepEqual([row.away, row.home, row.score], [catalog.nba.MIN.taiwan, catalog.nba.LAC.taiwan, game.score]);
+    const html = cardHtml(card, 0);
+    for (const label of ['NBA 盃冠軍戰', '中立場地']) {
+      assert.equal(html.includes(`class="game-label">${label}</span>`), labels.includes(label));
+    }
+    assert.equal(html.includes('<span>左側球隊</span>'), neutral);
+    assert.equal(html.includes('<span>客隊</span>'), !neutral);
+  }
 });
 
 test('uses a tagged Pinnacle close ahead of current/open and uses Taiwanese catalog names', () => {
@@ -329,12 +361,44 @@ test('a cutoff card is frozen until complete, and a malformed second PNG leaves 
   assert.equal(JSON.parse(await readFile(join(out, 'nba-post-latest.json'), 'utf8')).fallback, false);
 });
 
+test('does not replace an existing PNG solely because context labels were added', async t => {
+  const out = await temp(t);
+  const png = pngFixture();
+  const dated = join(out, `nba-post-${date}.png`);
+  const originalCard = buildCard([game], history, date);
+  assert.equal(await saveCard(originalCard, out, { now, render: async () => png }), true);
+  const prior = appendLegacyContentKey(png, originalCard);
+  await Promise.all([dated, join(out, 'nba-post-latest.png')].map(file => writeFile(file, prior)));
+  const flagged = { ...game, neutralSite: true, cupFinal: true };
+  assert.equal(await saveCard(buildCard([flagged], history, date), out, { now, render: assert.fail }), false);
+  assert.deepEqual(await readFile(dated), prior);
+  const corrected = { ...flagged, score: [game.score[0] + 1, game.score[1]] };
+  assert.equal(await saveCard(buildCard([corrected], history, date), out, {
+    now, render: async html => {
+      assert.match(html, /NBA 盃冠軍戰/);
+      assert.match(html, /中立場地/);
+      return png;
+    },
+  }), true);
+  const correctedFile = await readFile(dated);
+  assert.notDeepEqual(correctedFile, prior);
+  assert.equal(await saveCard(buildCard([{ ...corrected, neutralSite: false }], history, date), out, {
+    now, render: async html => {
+      assert.match(html, /NBA 盃冠軍戰/);
+      assert.doesNotMatch(html, /中立場地/);
+      return png;
+    },
+  }), true);
+  assert.notDeepEqual(await readFile(dated), correctedFile);
+});
+
 test('Chrome fits expanded and compact rows with long team names and three-digit scores', { skip: !browserAvailable() }, async t => {
   const work = await temp(t);
   for (const count of [3, 6, 16]) {
     const rows = many(count).map(row => ({ ...row, home: { key: 'BOS' }, away: { key: 'POR' },
       odds: { taiwan: { spread: 12.5, total: 222.5 }, international: { spread: 12.25, total: 226.5 } } }));
     rows[0].status = 'live';
+    rows[1] = { ...rows[1], cupFinal: true, neutralSite: true };
     const png = await renderPng(cardHtml(buildCard(rows, [], date, { fallback: true }), 0, now), work);
     verifyPng(png, `${count} 場圖卡`);
   }

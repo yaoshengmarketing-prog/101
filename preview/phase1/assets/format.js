@@ -192,7 +192,13 @@
     return !!match && (match[1] === undefined || Number(match[1]) === row.line);
   }
 
-  const format = { injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
+  function nbaCardContext(game) {
+    const neutral = game.neutralSite === true;
+    const labels = [game.cupFinal === true && 'NBA 盃冠軍戰', neutral && '中立場地'].filter(Boolean);
+    return { neutral, labels };
+  }
+
+  const format = { nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
     footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, isNflTouchdownMarket, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
