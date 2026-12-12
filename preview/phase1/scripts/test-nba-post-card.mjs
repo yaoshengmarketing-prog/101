@@ -90,6 +90,26 @@ test('grades over, under and push with independent missing markets', () => {
   assert.equal(result(null, null), null);
 });
 
+test('labels NBA Cup and neutral venue independently without reordering teams or scores', () => {
+  for (const [flags, labels, neutral] of [
+    [{}, [], false],
+    [{ neutralSite: true }, ['中立場地'], true],
+    [{ cupFinal: true }, ['NBA 盃冠軍戰'], false],
+    [{ cupFinal: true, neutralSite: true }, ['NBA 盃冠軍戰', '中立場地'], true],
+  ]) {
+    const card = buildCard([{ ...game, ...flags }], history, date);
+    const [row] = card.pages[0];
+    assert.deepEqual(row.labels ?? [], labels);
+    assert.deepEqual([row.away, row.home, row.score], [catalog.nba.MIN.taiwan, catalog.nba.LAC.taiwan, game.score]);
+    const html = cardHtml(card, 0);
+    for (const label of ['NBA 盃冠軍戰', '中立場地']) {
+      assert.equal(html.includes(`class="game-label">${label}</span>`), labels.includes(label));
+    }
+    assert.equal(html.includes('<span>左側球隊</span>'), neutral);
+    assert.equal(html.includes('<span>客隊</span>'), !neutral);
+  }
+});
+
 test('uses a tagged Pinnacle close ahead of current/open and uses Taiwanese catalog names', () => {
   const [row] = buildCard([game], history, date).pages[0];
   const { markets, ...match } = row;

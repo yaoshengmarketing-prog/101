@@ -86,7 +86,10 @@ function teamName(team) {
 }
 
 function cardRow(game, history) {
+  const { neutral, labels } = format.nbaCardContext(game);
   const row = {
+    ...(labels.length ? { labels } : {}),
+    ...(neutral ? { neutral } : {}),
     id: game.id, time: game.timeValid === false ? '待定' : taipeiTime.format(new Date(game.start)),
     away: teamName(game.away), home: teamName(game.home),
   };

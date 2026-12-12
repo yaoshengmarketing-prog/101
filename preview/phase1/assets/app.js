@@ -291,12 +291,14 @@
     };
     const rows = games.map(({game,league}) => {
       const football = league.sport === 'football';
+      const context = league.sport === 'nba' ? fmt().nbaCardContext(game) : null;
+      const labels = context?.labels.map(label => `<small class="export-side">${esc(label)}</small>`).join('') ?? '';
       return `<article class="export-row" data-status="${game.status}">
-        <div class="export-kick">${leagueBadge(league)}${kickoffHtml(game)}</div>
+        <div class="export-kick">${leagueBadge(league)}${kickoffHtml(game)}${labels}</div>
         <div class="export-match">
-          <div class="export-away"><span class="team-name">${shownName(game.away)}</span><small class="export-side">客</small></div>
+          <div class="export-away"><span class="team-name">${shownName(game.away)}</span>${context?.neutral ? '' : '<small class="export-side">客</small>'}</div>
           <div class="export-score">${exportScoreHtml(game,league.sport)}</div>
-          <div><span class="team-name">${shownName(game.home)}</span><small class="export-side">主</small></div>
+          <div><span class="team-name">${shownName(game.home)}</span>${context?.neutral ? '' : '<small class="export-side">主</small>'}</div>
         </div>
         ${marketTable(game,football,{always:true,includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}
         ${status(game)}
