@@ -76,7 +76,7 @@
     "2026-12-10"
   ],
   "seasonStart": "2026-09-29",
-  "goalDetailsCursor": 2026020511,
+  "goalDetailsCursor": 2026020512,
   "games": [
     {
       "id": 2026020001,
@@ -34664,6 +34664,160 @@
       ]
     },
     {
+      "id": 2026020510,
+      "start": "2026-12-12T00:00:00.000Z",
+      "teams": [
+        "NYR",
+        "DET"
+      ],
+      "score": [
+        5,
+        4
+      ],
+      "finish": "overtime",
+      "zone": "America/Detroit",
+      "stage": 2,
+      "regulation": [
+        4,
+        4
+      ],
+      "periods": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "goals60": [
+        [
+          1,
+          0,
+          190
+        ],
+        [
+          1,
+          0,
+          765
+        ],
+        [
+          1,
+          0,
+          1069
+        ],
+        [
+          2,
+          0,
+          495
+        ],
+        [
+          2,
+          1,
+          528
+        ],
+        [
+          2,
+          1,
+          574
+        ],
+        [
+          2,
+          1,
+          815
+        ],
+        [
+          3,
+          1,
+          1161
+        ]
+      ],
+      "lines": {
+        "taiwan": {
+          "code": "4401",
+          "availability": "closed",
+          "updatedAt": "2026-12-11T13:43:30.199Z",
+          "markets": {
+            "moneyline": {
+              "line": null,
+              "prices": {
+                "away": 2.3,
+                "draw": 3.45,
+                "home": 2.1
+              }
+            },
+            "spread": {
+              "line": -2,
+              "prices": {
+                "away": 1.3,
+                "draw": 6.25,
+                "home": 3.7
+              }
+            },
+            "total": {
+              "line": 5.5,
+              "prices": {
+                "over": 1.53,
+                "under": 1.97
+              }
+            }
+          }
+        },
+        "international": {
+          "regulation": {
+            "updatedAt": "2026-12-11T23:46:45.168Z",
+            "markets": {
+              "moneyline": {
+                "line": null,
+                "prices": {
+                  "home": 2.23,
+                  "away": 2.76,
+                  "draw": 4.16
+                }
+              },
+              "spread": {
+                "line": 0,
+                "prices": {
+                  "home": 1.74,
+                  "away": 2.17
+                }
+              },
+              "total": {
+                "line": 6,
+                "prices": {
+                  "over": 2.02,
+                  "under": 1.85
+                }
+              }
+            }
+          }
+        }
+      },
+      "stats": {
+        "shots": [
+          21,
+          31
+        ],
+        "penaltyMinutes": [
+          9,
+          11
+        ],
+        "powerPlayGoals": [
+          2,
+          1
+        ],
+        "faceoffs": [
+          53.2,
+          46.8
+        ]
+      }
+    },
+    {
       "id": 2026020511,
       "start": "2026-12-12T00:00:00.000Z",
       "teams": [
@@ -34794,6 +34948,140 @@
         "faceoffs": [
           22.8,
           77.2
+        ]
+      }
+    },
+    {
+      "id": 2026020512,
+      "start": "2026-12-12T00:00:00.000Z",
+      "teams": [
+        "NYI",
+        "CAR"
+      ],
+      "score": [
+        2,
+        3
+      ],
+      "finish": "overtime",
+      "zone": "US/Eastern",
+      "stage": 2,
+      "regulation": [
+        2,
+        2
+      ],
+      "periods": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "goals60": [
+        [
+          1,
+          1,
+          91
+        ],
+        [
+          1,
+          0,
+          481
+        ],
+        [
+          2,
+          0,
+          1157
+        ],
+        [
+          3,
+          1,
+          88
+        ]
+      ],
+      "lines": {
+        "taiwan": {
+          "code": "4400",
+          "availability": "closed",
+          "updatedAt": "2026-12-11T13:43:30.199Z",
+          "markets": {
+            "moneyline": {
+              "line": null,
+              "prices": {
+                "away": 5,
+                "draw": 4.15,
+                "home": 1.3
+              }
+            },
+            "spread": {
+              "line": -3,
+              "prices": {
+                "away": 1.65,
+                "draw": 3.7,
+                "home": 3.1
+              }
+            },
+            "total": {
+              "line": 6.5,
+              "prices": {
+                "over": 1.92,
+                "under": 1.58
+              }
+            }
+          }
+        },
+        "international": {
+          "regulation": {
+            "updatedAt": "2026-12-11T23:46:45.168Z",
+            "markets": {
+              "moneyline": {
+                "line": null,
+                "prices": {
+                  "home": 1.44,
+                  "away": 5.68,
+                  "draw": 5.52
+                }
+              },
+              "spread": {
+                "line": -1,
+                "prices": {
+                  "home": 1.5,
+                  "away": 2.71
+                }
+              },
+              "total": {
+                "line": 6,
+                "prices": {
+                  "over": 1.81,
+                  "under": 2.08
+                }
+              }
+            }
+          }
+        }
+      },
+      "stats": {
+        "shots": [
+          34,
+          31
+        ],
+        "penaltyMinutes": [
+          6,
+          4
+        ],
+        "powerPlayGoals": [
+          0,
+          1
+        ],
+        "faceoffs": [
+          55.6,
+          44.4
         ]
       }
     }
