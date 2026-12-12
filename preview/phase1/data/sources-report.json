@@ -683,10 +683,10 @@
       "item": "eng.1.lineup.401878743",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/leeds-united-vs-liverpool/2f6tdb",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -739,10 +739,10 @@
       "item": "eng.1.lineup.401879206",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/fulham-vs-brentford/38wlut",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1331,7 +1331,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 476,
+      "count": 456,
       "attempts": [
         {
           "httpStatus": 200
@@ -2425,7 +2425,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2495,7 +2495,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2537,7 +2537,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2579,7 +2579,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2663,7 +2663,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1042,
+      "count": 1044,
       "attempts": [
         {
           "httpStatus": 200
@@ -3774,13 +3774,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
