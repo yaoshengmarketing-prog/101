@@ -76,7 +76,7 @@
     "2026-12-10"
   ],
   "seasonStart": "2026-09-29",
-  "goalDetailsCursor": 2026020509,
+  "goalDetailsCursor": 2026020511,
   "games": [
     {
       "id": 2026020001,
@@ -34662,6 +34662,140 @@
           1043
         ]
       ]
+    },
+    {
+      "id": 2026020511,
+      "start": "2026-12-12T00:00:00.000Z",
+      "teams": [
+        "CGY",
+        "PHI"
+      ],
+      "score": [
+        0,
+        4
+      ],
+      "finish": "regulation",
+      "zone": "US/Eastern",
+      "stage": 2,
+      "regulation": [
+        0,
+        4
+      ],
+      "periods": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "goals60": [
+        [
+          1,
+          1,
+          300
+        ],
+        [
+          1,
+          1,
+          559
+        ],
+        [
+          2,
+          1,
+          885
+        ],
+        [
+          3,
+          1,
+          445
+        ]
+      ],
+      "lines": {
+        "taiwan": {
+          "code": "4402",
+          "availability": "closed",
+          "updatedAt": "2026-12-11T13:43:30.199Z",
+          "markets": {
+            "moneyline": {
+              "line": null,
+              "prices": {
+                "away": 3,
+                "draw": 3.6,
+                "home": 1.7
+              }
+            },
+            "spread": {
+              "line": -2,
+              "prices": {
+                "away": 1.5,
+                "draw": 5.85,
+                "home": 2.7
+              }
+            },
+            "total": {
+              "line": 5.5,
+              "prices": {
+                "over": 1.53,
+                "under": 1.97
+              }
+            }
+          }
+        },
+        "international": {
+          "regulation": {
+            "updatedAt": "2026-12-11T23:46:45.168Z",
+            "markets": {
+              "moneyline": {
+                "line": null,
+                "prices": {
+                  "home": 1.8,
+                  "away": 3.66,
+                  "draw": 4.49
+                }
+              },
+              "spread": {
+                "line": -1,
+                "prices": {
+                  "home": 2.01,
+                  "away": 1.86
+                }
+              },
+              "total": {
+                "line": 6,
+                "prices": {
+                  "over": 2.05,
+                  "under": 1.83
+                }
+              }
+            }
+          }
+        }
+      },
+      "stats": {
+        "shots": [
+          33,
+          33
+        ],
+        "penaltyMinutes": [
+          7,
+          7
+        ],
+        "powerPlayGoals": [
+          0,
+          0
+        ],
+        "faceoffs": [
+          22.8,
+          77.2
+        ]
+      }
     }
   ]
 }
