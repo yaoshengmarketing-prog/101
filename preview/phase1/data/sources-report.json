@@ -6,20 +6,6 @@
   ],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.13696",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/13696/schedule?season=2026",
@@ -163,24 +149,10 @@
       "item": "aus.1.lineup.401892124",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892124",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892124",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/melbourne-victory-vs-newcastle-jets/1bwf9g",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -194,7 +166,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 382,
+      "count": 401,
       "attempts": [
         {
           "httpStatus": 200
@@ -208,7 +180,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 172,
+      "count": 157,
       "attempts": [
         {
           "httpStatus": 200
@@ -1832,13 +1804,13 @@
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 240,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1846,13 +1818,13 @@
       "item": "ger.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 108,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -2203,9 +2175,6 @@
       "count": 436,
       "attempts": [
         {
-          "httpStatus": 401
-        },
-        {
           "httpStatus": 200
         }
       ]
@@ -2329,7 +2298,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2539,7 +2508,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 924,
+      "count": 920,
       "attempts": [
         {
           "httpStatus": 200
@@ -2553,7 +2522,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 324,
+      "count": 323,
       "attempts": [
         {
           "httpStatus": 200
@@ -2634,13 +2603,13 @@
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 140,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -3395,7 +3364,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 752,
+      "count": 730,
       "attempts": [
         {
           "httpStatus": 200
@@ -3409,7 +3378,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 300,
+      "count": 288,
       "attempts": [
         {
           "httpStatus": 200
@@ -3622,16 +3591,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
