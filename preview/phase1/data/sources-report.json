@@ -7,20 +7,6 @@
   ],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.13696",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/13696/schedule?season=2026",
@@ -248,24 +234,10 @@
       "item": "aus.1.lineup.401892126",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892126",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892126",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/sydney-fc-vs-auckland-fc/hf1kp7co",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2335,48 +2307,6 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020510",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020510/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.goalies.nhl-2026020512",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020512/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020513",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774859",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020514",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774858",
@@ -2559,34 +2489,6 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020510",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020510/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.periods.nhl-2026020512",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020512/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-11",
@@ -2629,55 +2531,13 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020510",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020510/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.history.goals.2026020512",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020512/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.lineups",
-      "source": "NHL",
-      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
+      "count": 30,
       "attempts": [
         {
           "httpStatus": 200
@@ -2691,7 +2551,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1027,
+      "count": 928,
       "attempts": [
         {
           "httpStatus": 200
@@ -2705,7 +2565,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 338,
+      "count": 174,
       "attempts": [
         {
           "httpStatus": 200
@@ -2776,34 +2636,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020510",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892905",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020512",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892907",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -3861,7 +3693,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
+      "count": 30,
       "attempts": [
         {
           "httpStatus": 200
@@ -3959,7 +3791,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 267,
+      "count": 282,
       "attempts": [
         {
           "httpStatus": 200
