@@ -291,7 +291,7 @@
     };
     const rows = games.map(({game,league}) => {
       const football = league.sport === 'football';
-      const context = league.sport === 'nba' ? fmt().nbaCardContext(game) : null;
+      const context = league.sport === 'nba' ? fmt()?.nbaCardContext?.(game) : null;
       const labels = context?.labels.map(label => `<small class="export-side">${esc(label)}</small>`).join('') ?? '';
       return `<article class="export-row" data-status="${game.status}">
         <div class="export-kick">${leagueBadge(league)}${kickoffHtml(game)}${labels}</div>

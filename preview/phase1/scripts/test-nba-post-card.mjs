@@ -355,6 +355,7 @@ test('Chrome fits expanded and compact rows with long team names and three-digit
     const rows = many(count).map(row => ({ ...row, home: { key: 'BOS' }, away: { key: 'POR' },
       odds: { taiwan: { spread: 12.5, total: 222.5 }, international: { spread: 12.25, total: 226.5 } } }));
     rows[0].status = 'live';
+    rows[1] = { ...rows[1], cupFinal: true, neutralSite: true };
     const png = await renderPng(cardHtml(buildCard(rows, [], date, { fallback: true }), 0, now), work);
     verifyPng(png, `${count} 場圖卡`);
   }
