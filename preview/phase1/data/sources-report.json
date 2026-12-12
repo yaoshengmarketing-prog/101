@@ -1738,7 +1738,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1199,
+      "count": 1200,
       "attempts": [
         {
           "httpStatus": 200
@@ -2341,7 +2341,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2565,7 +2565,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 176,
+      "count": 175,
       "attempts": [
         {
           "httpStatus": 200
@@ -3050,6 +3050,20 @@
       ]
     },
     {
+      "item": "jpn.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/223/overview/j-league",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "jpn.1.football.schedule.131701",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/131701/schedule?season=2026",
@@ -3527,6 +3541,62 @@
       ]
     },
     {
+      "item": "jpn.1.lineup.401877495",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877495",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.lineup.401877495",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/cerezo-osaka-vs-machida-zelvia/92hltq4",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.lineup.401877519",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877519",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.lineup.401877519",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/shimizu-s-pulse-vs-vissel-kobe/oqdtb",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "jpn.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2157/markets/straight",
@@ -3707,16 +3777,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3797,7 +3864,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 276,
+      "count": 267,
       "attempts": [
         {
           "httpStatus": 200
