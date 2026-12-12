@@ -939,7 +939,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1096,
+      "count": 1097,
       "attempts": [
         {
           "httpStatus": 200
@@ -953,7 +953,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 400,
+      "count": 399,
       "attempts": [
         {
           "httpStatus": 200
@@ -1062,13 +1062,13 @@
       "item": "fra.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/F1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 117,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -1276,7 +1276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 998,
+      "count": 974,
       "attempts": [
         {
           "httpStatus": 200
@@ -1290,7 +1290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 297,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1767,7 +1767,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 35,
       "attempts": [
         {
           "httpStatus": 200
@@ -1893,7 +1893,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2019,7 +2019,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1332,
+      "count": 1269,
       "attempts": [
         {
           "httpStatus": 200
@@ -2033,7 +2033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 751,
+      "count": 753,
       "attempts": [
         {
           "httpStatus": 200
@@ -2370,7 +2370,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1171,
+      "count": 1170,
       "attempts": [
         {
           "httpStatus": 200
@@ -2384,7 +2384,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 403,
+      "count": 441,
       "attempts": [
         {
           "httpStatus": 200
@@ -3004,13 +3004,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3119,7 +3122,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1100,
+      "count": 1106,
       "attempts": [
         {
           "httpStatus": 200
@@ -3133,7 +3136,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 372,
+      "count": 378,
       "attempts": [
         {
           "httpStatus": 200
@@ -3385,7 +3388,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1743,
+      "count": 1734,
       "attempts": [
         {
           "httpStatus": 200
@@ -3399,7 +3402,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 924,
+      "count": 925,
       "attempts": [
         {
           "httpStatus": 200
