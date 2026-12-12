@@ -209,7 +209,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 359,
+      "count": 416,
       "attempts": [
         {
           "httpStatus": 200
@@ -223,7 +223,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 150,
+      "count": 133,
       "attempts": [
         {
           "httpStatus": 200
@@ -686,7 +686,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1469,
+      "count": 1470,
       "attempts": [
         {
           "httpStatus": 200
@@ -700,7 +700,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1469,
+      "count": 1470,
       "attempts": [
         {
           "httpStatus": 200
@@ -714,7 +714,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1469,
+      "count": 1470,
       "attempts": [
         {
           "httpStatus": 200
@@ -728,7 +728,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 501,
       "attempts": [
         {
           "httpStatus": 200
@@ -742,7 +742,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 501,
       "attempts": [
         {
           "httpStatus": 200
@@ -756,7 +756,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 501,
       "attempts": [
         {
           "httpStatus": 200
@@ -2327,7 +2327,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2523,7 +2523,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 810,
+      "count": 808,
       "attempts": [
         {
           "httpStatus": 200
@@ -2537,7 +2537,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 181,
+      "count": 384,
       "attempts": [
         {
           "httpStatus": 200
@@ -3421,7 +3421,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 867,
+      "count": 944,
       "attempts": [
         {
           "httpStatus": 200
@@ -3435,7 +3435,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 360,
+      "count": 413,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877495",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877495",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877519",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877519",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -3595,13 +3623,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
