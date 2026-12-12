@@ -7,20 +7,6 @@
   ],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.13696",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/13696/schedule?season=2026",
@@ -206,24 +192,10 @@
       "item": "aus.1.lineup.401892125",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892125",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892125",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/brisbane-roar-fc-vs-central-coast-mariners/26xe6b",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -237,7 +209,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 404,
+      "count": 359,
       "attempts": [
         {
           "httpStatus": 200
@@ -251,7 +223,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 133,
+      "count": 150,
       "attempts": [
         {
           "httpStatus": 200
@@ -343,9 +315,9 @@
       ]
     },
     {
-      "item": "eng.1.football.injuries",
-      "source": "sportsgambler",
-      "url": "https://www.sportsgambler.com/injuries/football/england-premier-league/",
+      "item": "eng.1.football.injuries.fpl",
+      "source": "FPL",
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -353,23 +325,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.injuries.fpl",
-      "source": "FPL",
-      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -773,7 +728,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 501,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -787,7 +742,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 501,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -801,7 +756,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 501,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -2330,7 +2285,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2372,7 +2327,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2414,7 +2369,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2568,7 +2523,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 814,
+      "count": 810,
       "attempts": [
         {
           "httpStatus": 200
@@ -3109,20 +3064,6 @@
       ]
     },
     {
-      "item": "jpn.1.football.schedule.22167",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/22167/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 28,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.22522",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/22522/schedule?season=2026",
@@ -3193,20 +3134,6 @@
       ]
     },
     {
-      "item": "jpn.1.football.schedule.7104",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7104/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.7107",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7107/schedule?season=2026",
@@ -3224,20 +3151,6 @@
       "item": "jpn.1.football.schedule.7108",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7108/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 32,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.football.schedule.7109",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7109/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3326,34 +3239,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 36,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.football.schedule.7477",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7477/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 31,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.football.summary.401877495",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877495",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3473,20 +3358,6 @@
       ]
     },
     {
-      "item": "jpn.1.football.summary.401877519",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877519",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/223/season/1000001774/expected_goals_conceded_team.json",
@@ -3544,41 +3415,13 @@
       ]
     },
     {
-      "item": "jpn.1.lineup.401877495",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877495",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877519",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877519",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2157/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 865,
+      "count": 867,
       "attempts": [
         {
           "httpStatus": 200
@@ -3592,7 +3435,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 359,
+      "count": 360,
       "attempts": [
         {
           "httpStatus": 200
@@ -3752,16 +3595,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3828,7 +3668,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 9,
+      "count": 14,
       "attempts": [
         {
           "httpStatus": 200
