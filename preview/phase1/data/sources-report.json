@@ -906,13 +906,13 @@
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 152,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1709,7 +1709,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1200,
+      "count": 1199,
       "attempts": [
         {
           "httpStatus": 200
@@ -2298,7 +2298,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2438,7 +2438,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2522,7 +2522,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 922,
+      "count": 920,
       "attempts": [
         {
           "httpStatus": 200
@@ -3378,7 +3378,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 669,
+      "count": 609,
       "attempts": [
         {
           "httpStatus": 200
@@ -3392,7 +3392,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 271,
+      "count": 269,
       "attempts": [
         {
           "httpStatus": 200
@@ -3605,13 +3605,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
