@@ -42,13 +42,13 @@ function stampPng(png, digest) {
   return Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]);
 }
 
-async function matches(file, digest) {
+async function matches(file, digests) {
   const png = await optional(() => readFile(file));
   if (!png) return false;
   try { verifyPng(png, file); }
   catch { return false; }
   return png.toString('ascii', 37, 41) === 'tEXt' &&
-    png.toString('ascii', 41, 41 + digestKey.length + digest.length) === digestKey + digest;
+    digests.some(digest => png.toString('ascii', 41, 41 + digestKey.length + digest.length) === digestKey + digest);
 }
 
 const filenames = (date, count) => Array.from({ length: count }, (_, index) =>
@@ -66,9 +66,16 @@ export async function saveCard(card, out, { now = new Date(), render = renderPng
   if (card.fallback && (prior?.date === card.date ||
       (dated.length && await optional(() => stat(join(out, dated[0])))))) return false;
 
-  const digest = createHash('sha256').update(JSON.stringify(card)).digest('hex');
+  const digestOf = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const digest = digestOf(card);
+  const compatibleDigests = [digest];
+  // When only new context labels differ, retain the already posted image. Score changes still re-render.
+  if (card.pages.some(page => page.some(row => row.labels?.length))) {
+    const legacyPages = card.pages.map(page => page.map(({ labels, neutral, ...row }) => row));
+    compatibleDigests.push(digestOf({ ...card, pages: legacyPages }));
+  }
   if ((!makeLatest || prior?.date === card.date) &&
-      (await Promise.all(files.map(file => matches(join(out, file), digest)))).every(Boolean)) return false;
+      (await Promise.all(files.map(file => matches(join(out, file), compatibleDigests)))).every(Boolean)) return false;
 
   await mkdir(out, { recursive: true });
   const work = await mkdtemp(join(out, '.nba-post-'));

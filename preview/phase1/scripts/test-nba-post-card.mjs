@@ -349,6 +349,25 @@ test('a cutoff card is frozen until complete, and a malformed second PNG leaves 
   assert.equal(JSON.parse(await readFile(join(out, 'nba-post-latest.json'), 'utf8')).fallback, false);
 });
 
+test('does not replace an existing PNG solely because context labels were added', async t => {
+  const out = await temp(t);
+  const dated = join(out, `nba-post-${date}.png`);
+  assert.equal(await saveCard(buildCard([game], history, date), out, { now, render: async () => png }), true);
+  const prior = await readFile(dated);
+  const flagged = { ...game, neutralSite: true, cupFinal: true };
+  assert.equal(await saveCard(buildCard([flagged], history, date), out, { now, render: assert.fail }), false);
+  assert.deepEqual(await readFile(dated), prior);
+  const corrected = { ...flagged, score: [game.score[0] + 1, game.score[1]] };
+  assert.equal(await saveCard(buildCard([corrected], history, date), out, {
+    now, render: async html => {
+      assert.match(html, /NBA 盃冠軍戰/);
+      assert.match(html, /中立場地/);
+      return png;
+    },
+  }), true);
+  assert.notDeepEqual(await readFile(dated), prior);
+});
+
 test('Chrome fits expanded and compact rows with long team names and three-digit scores', { skip: !browserAvailable() }, async t => {
   const work = await temp(t);
   for (const count of [3, 6, 16]) {
