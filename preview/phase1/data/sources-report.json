@@ -504,7 +504,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1225,
+      "count": 1238,
       "attempts": [
         {
           "httpStatus": 200
@@ -518,7 +518,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1225,
+      "count": 1238,
       "attempts": [
         {
           "httpStatus": 200
@@ -532,7 +532,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 518,
+      "count": 506,
       "attempts": [
         {
           "httpStatus": 200
@@ -546,7 +546,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 518,
+      "count": 506,
       "attempts": [
         {
           "httpStatus": 200
@@ -995,7 +995,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 386,
+      "count": 385,
       "attempts": [
         {
           "httpStatus": 200
@@ -1066,6 +1066,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.stats.401882770",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882770",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1514,7 +1528,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1093,
+      "count": 1094,
       "attempts": [
         {
           "httpStatus": 200
@@ -1528,7 +1542,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 346,
+      "count": 345,
       "attempts": [
         {
           "httpStatus": 200
@@ -1851,7 +1865,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 356,
+      "count": 354,
       "attempts": [
         {
           "httpStatus": 200
@@ -1922,6 +1936,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.stats.401884705",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884705",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2215,7 +2243,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1418,
+      "count": 1424,
       "attempts": [
         {
           "httpStatus": 200
@@ -2229,7 +2257,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 759,
+      "count": 762,
       "attempts": [
         {
           "httpStatus": 200
@@ -3270,13 +3298,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3385,7 +3416,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 373,
+      "count": 372,
       "attempts": [
         {
           "httpStatus": 200
