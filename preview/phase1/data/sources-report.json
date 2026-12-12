@@ -1935,7 +1935,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1977,7 +1977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2089,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1224,
+      "count": 1149,
       "attempts": [
         {
           "httpStatus": 200
@@ -2103,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 696,
+      "count": 633,
       "attempts": [
         {
           "httpStatus": 200
@@ -2959,7 +2959,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 665,
+      "count": 663,
       "attempts": [
         {
           "httpStatus": 200
@@ -2973,7 +2973,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 307,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -3225,13 +3225,27 @@
       ]
     },
     {
+      "item": "nba.lineup.401910092",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910092",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 971,
+      "count": 1017,
       "attempts": [
         {
           "httpStatus": 200
