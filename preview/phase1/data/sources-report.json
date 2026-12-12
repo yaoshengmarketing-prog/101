@@ -939,7 +939,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1197,
+      "count": 1195,
       "attempts": [
         {
           "httpStatus": 200
@@ -953,7 +953,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 381,
+      "count": 434,
       "attempts": [
         {
           "httpStatus": 200
@@ -964,6 +964,20 @@
       "item": "esp.1.periodScores.401882770",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882770",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882775",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882775",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1262,7 +1276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1354,
+      "count": 1207,
       "attempts": [
         {
           "httpStatus": 200
@@ -1276,7 +1290,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 427,
+      "count": 386,
       "attempts": [
         {
           "httpStatus": 200
@@ -1781,7 +1795,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 35,
       "attempts": [
         {
           "httpStatus": 200
@@ -1851,7 +1865,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 35,
       "attempts": [
         {
           "httpStatus": 200
@@ -2033,7 +2047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1410,
+      "count": 1397,
       "attempts": [
         {
           "httpStatus": 200
@@ -2047,7 +2061,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 756,
+      "count": 753,
       "attempts": [
         {
           "httpStatus": 200
@@ -2412,7 +2426,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1273,
+      "count": 1263,
       "attempts": [
         {
           "httpStatus": 200
@@ -2426,7 +2440,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 438,
+      "count": 437,
       "attempts": [
         {
           "httpStatus": 200
@@ -3046,13 +3060,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3413,7 +3430,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1735,
+      "count": 1743,
       "attempts": [
         {
           "httpStatus": 200
