@@ -36,7 +36,7 @@ function renderRow(row) {
   const score = row.score ? row.score.map((points, side) =>
     `<span${points > row.score[1 - side] ? ' class="winner"' : ''}>${points}</span>`).join('<span>–</span>') : '–';
   return `<article class="row">
-    <div class="kick">${row.time}${row.notice ? `<span class="notice">${row.notice}</span>` : ''}${row.labels?.map(label => `<span class="game-label">${escape(label)}</span>`).join('') ?? ''}</div>
+    <div class="kick${row.labels?.length ? ' has-game-context' : ''}">${row.time}${row.notice ? `<span class="notice">${row.notice}</span>` : ''}${row.labels?.map(label => `<span class="game-label">${escape(label)}</span>`).join('') ?? ''}</div>
     <div class="match">
       <div class="team away">${escape(row.away)}</div>
       <div class="score">${score}</div>
@@ -178,6 +178,7 @@ export function cardHtml(card, index) {
   .spacious .rows { gap: 10px; }
   .kick { display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size: calc(24px * var(--scale)); font-weight: 700; color: var(--time); font-variant-numeric: tabular-nums; }
   .match { display: grid; grid-template-columns: minmax(0, 1fr) var(--score-width) minmax(0, 1fr); align-items: center; gap: 8px; }
+  .compact .kick.has-game-context { gap: 1px; }
   .game-label { color: var(--muted); font-size: calc(12px * var(--scale)); line-height: 1; white-space: nowrap; }
   .team { font-size: var(--team-size); font-weight: 800; line-height: 1.1; white-space: nowrap; }
   .away { text-align: right; }
@@ -264,8 +265,10 @@ export async function renderPng(html, work) {
         const kickoff = row.querySelector('.kick').getBoundingClientRect();
         return markets.top < bounds.top || markets.bottom > bounds.bottom ||
           kickoff.top < bounds.top || kickoff.bottom > bounds.bottom ||
-          [...row.querySelectorAll('.game-label')].some(node =>
-            textRange(node).getBoundingClientRect().right > kickoff.right + 0.5) ||
+          [...row.querySelectorAll('.game-label')].some(node => {
+            const label = textRange(node).getBoundingClientRect();
+            return label.right > kickoff.right + 0.5 || label.top < bounds.top - 0.5 || label.bottom > bounds.bottom + 0.5;
+          }) ||
           match.some((box, i) => box.right > (match[i + 1]?.left ?? markets.left) + 0.5) ||
           [...row.querySelectorAll('.score, .spread, .total')].some(node => {
             const text = textRange(node);
