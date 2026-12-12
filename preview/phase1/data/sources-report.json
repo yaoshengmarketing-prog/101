@@ -108,13 +108,16 @@
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 255,
+      "status": "failed",
+      "httpStatus": 401,
+      "error": "HTTP 401",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 401
+        },
+        {
+          "httpStatus": 401
         }
       ]
     },
@@ -953,7 +956,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 434,
+      "count": 435,
       "attempts": [
         {
           "httpStatus": 200
@@ -1276,7 +1279,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1207,
+      "count": 1261,
       "attempts": [
         {
           "httpStatus": 200
@@ -1290,7 +1293,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 386,
+      "count": 382,
       "attempts": [
         {
           "httpStatus": 200
@@ -2047,7 +2050,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1397,
+      "count": 1372,
       "attempts": [
         {
           "httpStatus": 200
@@ -2061,7 +2064,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 753,
+      "count": 749,
       "attempts": [
         {
           "httpStatus": 200
@@ -2440,7 +2443,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 437,
+      "count": 429,
       "attempts": [
         {
           "httpStatus": 200
