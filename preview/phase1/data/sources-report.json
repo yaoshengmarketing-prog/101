@@ -35,34 +35,6 @@
       ]
     },
     {
-      "item": "aus.1.football.schedule.5325",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5325/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 6,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.schedule.5326",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5326/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.5328",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5328/schedule?season=2026",
@@ -119,27 +91,13 @@
       ]
     },
     {
-      "item": "aus.1.football.summary.401892125",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892125",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_conceded_team.json",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 10,
+      "count": 11,
       "attempts": [
         {
           "httpStatus": 200
@@ -153,7 +111,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 10,
+      "count": 11,
       "attempts": [
         {
           "httpStatus": 200
@@ -189,27 +147,13 @@
       ]
     },
     {
-      "item": "aus.1.lineup.401892125",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892125",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 407,
+      "count": 397,
       "attempts": [
         {
           "httpStatus": 200
@@ -223,7 +167,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 171,
+      "count": 157,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.periodScores.401892125",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892125",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -294,6 +252,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.stats.401892126",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892126",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2279,6 +2251,20 @@
       ]
     },
     {
+      "item": "hockey.check.goalies.nhl-2026020513",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020513/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.injuries.nhl-2026020514",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774858",
@@ -2299,7 +2285,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2327,7 +2313,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2453,7 +2439,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.periods.nhl-2026020513",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020513/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -2503,6 +2503,20 @@
       ]
     },
     {
+      "item": "hockey.history.goals.2026020513",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020513/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2523,7 +2537,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1005,
+      "count": 985,
       "attempts": [
         {
           "httpStatus": 200
@@ -2537,7 +2551,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 384,
+      "count": 383,
       "attempts": [
         {
           "httpStatus": 200
@@ -2608,6 +2622,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020513",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892908",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2916,7 +2944,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1364,
+      "count": 1404,
       "attempts": [
         {
           "httpStatus": 200
@@ -3463,7 +3491,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 976,
+      "count": 854,
       "attempts": [
         {
           "httpStatus": 200
@@ -3477,7 +3505,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 407,
+      "count": 358,
       "attempts": [
         {
           "httpStatus": 200
@@ -3648,13 +3676,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3749,7 +3780,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 267,
+      "count": 452,
       "attempts": [
         {
           "httpStatus": 200
@@ -3763,7 +3794,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 138,
       "attempts": [
         {
           "httpStatus": 200
