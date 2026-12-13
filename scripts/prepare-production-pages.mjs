@@ -57,6 +57,21 @@ export function headersFile() {
   ].join('\n');
 }
 
+export async function browserModules(src) {
+  const names = new Set();
+  for (const file of await fs.readdir(path.join(src, 'assets'))) {
+    if (!file.endsWith('.js')) continue;
+    const code = await fs.readFile(path.join(src, 'assets', file), 'utf8');
+    for (const match of code.matchAll(/['"]scripts\/([\w.-]+\.mjs)['"]/g)) names.add(match[1]);
+  }
+  // 連同它們互相引用的同資料夾模組。
+  for (const name of [...names]) {
+    const code = await fs.readFile(path.join(src, 'scripts', name), 'utf8');
+    for (const match of code.matchAll(/from\s+['"]\.\/([\w.-]+\.mjs)['"]/g)) names.add(match[1]);
+  }
+  return [...names].sort();
+}
+
 export async function prepareProduction(src, out, now = new Date()) {
   await fs.rm(out, { recursive: true, force: true });
   await fs.mkdir(out, { recursive: true });
@@ -64,6 +79,11 @@ export async function prepareProduction(src, out, now = new Date()) {
     if (EXCLUDED_DIRS.has(entry) || entry.startsWith('.') || entry.endsWith('.md')) continue;
     await fs.cp(path.join(src, entry), path.join(out, entry), { recursive: true,
       filter: file => !file.endsWith('.md') });
+  }
+  // 網頁會在瀏覽器直接載入少數 scripts/*.mjs（例如運彩聯賽與玩法對照），只帶這些過去。
+  for (const name of await browserModules(src)) {
+    await fs.mkdir(path.join(out, 'scripts'), { recursive: true });
+    await fs.copyFile(path.join(src, 'scripts', name), path.join(out, 'scripts', name));
   }
   for (const page of Object.keys(INDEXED_PAGES)) {
     const file = path.join(out, page);

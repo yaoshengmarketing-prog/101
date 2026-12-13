@@ -34,7 +34,9 @@ test('以實際 preview/phase1 組出正式站', async () => {
       assert.doesNotMatch(html, /noindex/);
       assert.doesNotMatch(html, /\/101\/preview\/phase1/);
     }
-    await assert.rejects(fs.access(path.join(out, 'scripts')));
+    await fs.access(path.join(out, 'scripts/lottery-leagues.mjs'));
+    await fs.access(path.join(out, 'scripts/lottery-markets.mjs'));
+    await assert.rejects(fs.access(path.join(out, 'scripts/build-phase1.mjs')));
     await assert.rejects(fs.access(path.join(out, 'README.md')));
     await fs.access(path.join(out, 'robots.txt'));
     assert.match(await fs.readFile(path.join(out, '404.html'), 'utf8'), /noindex/);
