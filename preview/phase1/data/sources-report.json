@@ -1949,7 +1949,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 358,
+      "count": 439,
       "attempts": [
         {
           "httpStatus": 200
@@ -1963,7 +1963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 173,
+      "count": 179,
       "attempts": [
         {
           "httpStatus": 200
@@ -2434,20 +2434,6 @@
       ]
     },
     {
-      "item": "jpn.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/223/overview/j-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.131701",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/131701/schedule?season=2026",
@@ -2788,24 +2774,10 @@
       "item": "jpn.1.lineup.401877517",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877517",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877517",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/kyoto-sanga-fc-vs-jef-united-chiba/2rojqj",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2819,7 +2791,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 746,
+      "count": 776,
       "attempts": [
         {
           "httpStatus": 200
@@ -2833,7 +2805,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 304,
+      "count": 337,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877507",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877507",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2993,16 +2979,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3083,7 +3066,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 393,
+      "count": 318,
       "attempts": [
         {
           "httpStatus": 200
@@ -3097,7 +3080,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 12,
+      "count": 11,
       "attempts": [
         {
           "httpStatus": 200
@@ -3210,6 +3193,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910094",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910094",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
