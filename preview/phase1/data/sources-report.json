@@ -363,7 +363,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1001,
+      "count": 1083,
       "attempts": [
         {
           "httpStatus": 200
@@ -377,7 +377,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1001,
+      "count": 1083,
       "attempts": [
         {
           "httpStatus": 200
@@ -391,7 +391,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 465,
+      "count": 498,
       "attempts": [
         {
           "httpStatus": 200
@@ -405,7 +405,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 465,
+      "count": 498,
       "attempts": [
         {
           "httpStatus": 200
@@ -536,7 +536,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.football.injuries",
@@ -718,8 +719,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.history-scoreboard.2026-12",
@@ -756,7 +756,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 918,
+      "count": 913,
       "attempts": [
         {
           "httpStatus": 200
@@ -770,7 +770,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 345,
+      "count": 344,
       "attempts": [
         {
           "httpStatus": 200
@@ -967,7 +967,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 655,
+      "count": 532,
       "attempts": [
         {
           "httpStatus": 200
@@ -1192,7 +1192,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 849,
+      "count": 892,
       "attempts": [
         {
           "httpStatus": 200
@@ -1206,7 +1206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 434,
+      "count": 398,
       "attempts": [
         {
           "httpStatus": 200
@@ -1318,7 +1318,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1500,7 +1500,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 244,
+      "count": 243,
       "attempts": [
         {
           "httpStatus": 200
@@ -2109,13 +2109,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2462,7 +2465,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1780,
+      "count": 1769,
       "attempts": [
         {
           "httpStatus": 200
@@ -2476,7 +2479,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 971,
+      "count": 960,
       "attempts": [
         {
           "httpStatus": 200
