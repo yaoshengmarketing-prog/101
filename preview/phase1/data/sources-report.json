@@ -1949,7 +1949,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 366,
+      "count": 358,
       "attempts": [
         {
           "httpStatus": 200
@@ -1963,7 +1963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 174,
+      "count": 173,
       "attempts": [
         {
           "httpStatus": 200
@@ -2462,20 +2462,6 @@
       ]
     },
     {
-      "item": "jpn.1.football.schedule.19001",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/19001/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 36,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.21361",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/21361/schedule?season=2026",
@@ -2616,20 +2602,6 @@
       ]
     },
     {
-      "item": "jpn.1.football.schedule.7116",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7116/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 36,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.7476",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/7476/schedule?season=2026",
@@ -2675,20 +2647,6 @@
       "item": "jpn.1.football.summary.401877506",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877506",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.football.summary.401877507",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877507",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2802,24 +2760,10 @@
       "item": "jpn.1.lineup.401877505",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877505",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877505",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/kashima-antlers-vs-sanfrecce-hiroshima/xl5lf",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2830,34 +2774,6 @@
       "item": "jpn.1.lineup.401877506",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877506",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877506",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/kashiwa-reysol-vs-fagiano-okayama-fc/6wqpdbw",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877507",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877507",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2903,7 +2819,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 661,
+      "count": 746,
       "attempts": [
         {
           "httpStatus": 200
@@ -3060,13 +2976,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3074,13 +2993,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
