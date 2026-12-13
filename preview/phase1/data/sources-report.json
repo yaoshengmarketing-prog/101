@@ -320,7 +320,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 586,
+      "count": 572,
       "attempts": [
         {
           "httpStatus": 200
@@ -334,7 +334,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 586,
+      "count": 572,
       "attempts": [
         {
           "httpStatus": 200
@@ -373,10 +373,10 @@
       "item": "eng.1.periodScores.401878745",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878745",
-      "status": "ok",
+      "status": "unavailable",
       "httpStatus": 200,
       "error": null,
-      "count": 4,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -755,7 +755,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 349,
+      "count": 388,
       "attempts": [
         {
           "httpStatus": 200
@@ -1751,7 +1751,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 462,
+      "count": 461,
       "attempts": [
         {
           "httpStatus": 200
@@ -2029,13 +2029,16 @@
       "item": "ita.1.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 433,
+      "status": "failed",
+      "httpStatus": 401,
+      "error": "HTTP 401",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 401
+        },
+        {
+          "httpStatus": 401
         }
       ]
     },
@@ -2539,16 +2542,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2556,16 +2556,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
