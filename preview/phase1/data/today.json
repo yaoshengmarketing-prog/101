@@ -6359,12 +6359,12 @@
               {
                 "shots": 17,
                 "onTarget": 8,
-                "possession": 46.1
+                "possession": 46.2
               },
               {
                 "shots": 14,
                 "onTarget": 0,
-                "possession": 53.9
+                "possession": 53.8
               }
             ],
             "provenance": {
@@ -16450,7 +16450,7 @@
         {
           "id": "401884702",
           "start": "2026-12-13T18:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "131",
             "key": "bayer leverkusen",
@@ -16463,7 +16463,10 @@
             "abbreviation": "SVW",
             "name": "文達不來梅"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401884702",
           "provenance": {
             "source": "ESPN",
@@ -17354,7 +17357,16 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              0,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         }
       ],
       "next": null,
@@ -26786,7 +26798,7 @@
             "8-4"
           ],
           "weather": {
-            "celsius": 10
+            "celsius": 8
           },
           "neutralSite": false,
           "provenance": {
@@ -27601,8 +27613,8 @@
           "liveDetail": "第2節 剩 15:00",
           "nflSituation": {
             "possession": 1,
-            "down": 2,
-            "redZone": false
+            "down": 3,
+            "redZone": true
           },
           "records": [
             "3-9",
@@ -28368,7 +28380,7 @@
           },
           "score": [
             0,
-            6
+            7
           ],
           "espnId": "401873117",
           "sport": "nfl",
@@ -28380,7 +28392,7 @@
             "quarters": [
               [
                 0,
-                6
+                7
               ],
               null,
               null,
@@ -28390,7 +28402,7 @@
           },
           "liveDetail": "第1節 剩 03:29",
           "nflSituation": {
-            "possession": null,
+            "possession": 1,
             "down": null,
             "redZone": true
           },
@@ -29196,10 +29208,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 04:36",
+          "liveDetail": "第1節 剩 03:02",
           "nflSituation": {
             "possession": 1,
-            "down": 2,
+            "down": 4,
             "redZone": false
           },
           "records": [
@@ -29207,7 +29219,7 @@
             "1-11"
           ],
           "weather": {
-            "celsius": 27
+            "celsius": 26
           },
           "neutralSite": false,
           "provenance": {
@@ -29977,9 +29989,9 @@
           },
           "liveDetail": "第1節 剩 05:23",
           "nflSituation": {
-            "possession": 1,
-            "down": null,
-            "redZone": true
+            "possession": 0,
+            "down": 1,
+            "redZone": false
           },
           "records": [
             "9-3",
@@ -30750,23 +30762,26 @@
           "season": 2026,
           "week": 14,
           "competitionId": "401873114",
-          "nflPeriod": 1,
+          "nflPeriod": 2,
           "nflPeriods": {
             "quarters": [
               [
                 3,
                 0
               ],
-              null,
+              [
+                0,
+                0
+              ],
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 01:27",
+          "liveDetail": "第2節 剩 15:00",
           "nflSituation": {
             "possession": 1,
-            "down": 2,
+            "down": 4,
             "redZone": false
           },
           "records": [
@@ -30774,7 +30789,7 @@
             "4-8"
           ],
           "weather": {
-            "celsius": 12
+            "celsius": 13
           },
           "neutralSite": false,
           "provenance": {
@@ -31375,23 +31390,26 @@
           "season": 2026,
           "week": 14,
           "competitionId": "401873113",
-          "nflPeriod": 1,
+          "nflPeriod": 2,
           "nflPeriods": {
             "quarters": [
               [
                 7,
                 3
               ],
-              null,
+              [
+                0,
+                0
+              ],
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 01:07",
+          "liveDetail": "第2節 剩 15:00",
           "nflSituation": {
-            "possession": null,
-            "down": 1,
+            "possession": 0,
+            "down": 3,
             "redZone": false
           },
           "records": [
@@ -32180,16 +32198,16 @@
           },
           "liveDetail": "第1節 剩 04:21",
           "nflSituation": {
-            "possession": 0,
-            "down": null,
-            "redZone": true
+            "possession": null,
+            "down": 1,
+            "redZone": false
           },
           "records": [
             "3-9",
             "6-6"
           ],
           "weather": {
-            "celsius": 14
+            "celsius": 15
           },
           "neutralSite": false,
           "provenance": {
@@ -32983,10 +33001,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 07:36",
+          "liveDetail": "第1節 剩 05:36",
           "nflSituation": {
             "possession": 1,
-            "down": 2,
+            "down": 4,
             "redZone": false
           },
           "records": [
@@ -32994,7 +33012,7 @@
             "4-8"
           ],
           "weather": {
-            "celsius": 13
+            "celsius": 14
           },
           "neutralSite": false,
           "provenance": {
@@ -38267,24 +38285,6 @@
           ],
           "special": null,
           "provenance": {
-            "source": "Lottery.net",
-            "url": "https://www.lottery.net/california/fantasy-5/numbers"
-          }
-        },
-        {
-          "period": null,
-          "localDate": "2026-12-12",
-          "taiwanDate": "2026-12-13",
-          "drawAt": null,
-          "numbers": [
-            7,
-            13,
-            27,
-            32,
-            37
-          ],
-          "special": null,
-          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -38332,24 +38332,6 @@
               ],
               "special": null,
               "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-11",
-              "taiwanDate": "2026-12-12",
-              "drawAt": null,
-              "numbers": [
-                3,
-                5,
-                14,
-                25,
-                31
-              ],
-              "special": null,
-              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -38381,24 +38363,6 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-10",
-              "taiwanDate": "2026-12-11",
-              "drawAt": null,
-              "numbers": [
-                5,
-                8,
-                15,
-                19,
-                30
-              ],
-              "special": null,
-              "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
