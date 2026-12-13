@@ -656,7 +656,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1135,
+      "count": 1113,
       "attempts": [
         {
           "httpStatus": 200
@@ -670,7 +670,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 367,
+      "count": 353,
       "attempts": [
         {
           "httpStatus": 200
@@ -765,6 +765,20 @@
       "item": "esp.1.stats.401882768",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882768",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.stats.401882769",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882769",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1216,7 +1230,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 653,
+      "count": 656,
       "attempts": [
         {
           "httpStatus": 200
@@ -1230,7 +1244,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 214,
+      "count": 223,
       "attempts": [
         {
           "httpStatus": 200
@@ -1483,7 +1497,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1262,
+      "count": 1298,
       "attempts": [
         {
           "httpStatus": 200
@@ -1497,7 +1511,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 460,
+      "count": 475,
       "attempts": [
         {
           "httpStatus": 200
@@ -1780,13 +1794,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1875,20 +1892,6 @@
       ]
     },
     {
-      "item": "nba.lineup.401910100",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910100",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nba.lineup.401910101",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910101",
@@ -1909,7 +1912,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 684,
+      "count": 604,
       "attempts": [
         {
           "httpStatus": 200
@@ -1924,62 +1927,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 179,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910100",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-14/jbot-nba-2026-12-14-344",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910101",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-14/jbot-nba-2026-12-14-351",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910102",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-14/jbot-nba-2026-12-14-359",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910103",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-14/jbot-nba-2026-12-14-367",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -2231,7 +2178,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 940,
+      "count": 829,
       "attempts": [
         {
           "httpStatus": 200
@@ -2245,7 +2192,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 690,
+      "count": 635,
       "attempts": [
         {
           "httpStatus": 200
@@ -2662,13 +2609,16 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2676,13 +2626,16 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
