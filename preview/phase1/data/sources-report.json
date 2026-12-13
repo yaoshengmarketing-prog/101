@@ -1831,27 +1831,13 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020525",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774871",
+      "item": "hockey.check.goalies.nhl-2026020521",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020521/boxscore",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020526",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774870",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1865,7 +1851,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1915,6 +1901,20 @@
       ]
     },
     {
+      "item": "hockey.check.periods.nhl-2026020521",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020521/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-12",
@@ -1957,6 +1957,20 @@
       ]
     },
     {
+      "item": "hockey.history.goals.2026020521",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020521/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -1971,27 +1985,13 @@
       ]
     },
     {
-      "item": "hockey.lineups",
-      "source": "NHL",
-      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 679,
+      "count": 512,
       "attempts": [
         {
           "httpStatus": 200
@@ -2005,35 +2005,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 390,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.goalies.nhl-2026020526",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020526/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.summary.nhl-2026020526",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892921",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
+      "count": 295,
       "attempts": [
         {
           "httpStatus": 200
@@ -2104,6 +2076,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020521",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892916",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2504,20 +2490,6 @@
       ]
     },
     {
-      "item": "jpn.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/223/overview/j-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.131701",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/131701/schedule?season=2026",
@@ -2872,20 +2844,6 @@
       "item": "jpn.1.lineup.401877507",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877507",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877507",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/yokohama-fmarinos-vs-v-varen-nagasaki/98qqod8",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3060,16 +3018,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3151,20 +3106,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910097",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910097",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
