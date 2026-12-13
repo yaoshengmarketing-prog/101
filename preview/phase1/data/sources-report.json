@@ -1,8 +1,6 @@
 {
   "date": "2026-12-14",
-  "missingOddsTeams": [
-    "ger.1 國際 FC Koln"
-  ],
+  "missingOddsTeams": [],
   "requests": [
     {
       "item": "aus.1.football.schedule.5321",
@@ -377,7 +375,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1003,
+      "count": 957,
       "attempts": [
         {
           "httpStatus": 200
@@ -391,7 +389,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1003,
+      "count": 957,
       "attempts": [
         {
           "httpStatus": 200
@@ -405,7 +403,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 498,
+      "count": 485,
       "attempts": [
         {
           "httpStatus": 200
@@ -419,7 +417,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 498,
+      "count": 485,
       "attempts": [
         {
           "httpStatus": 200
@@ -532,6 +530,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.stats.401879208",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879208",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -708,13 +734,41 @@
       ]
     },
     {
+      "item": "esp.1.lineup.401882769",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882769",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.lineup.401882769",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/osasuna-vs-real-madrid/2e2ylz",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 906,
+      "count": 868,
       "attempts": [
         {
           "httpStatus": 200
@@ -728,7 +782,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 336,
+      "count": 320,
       "attempts": [
         {
           "httpStatus": 200
@@ -981,7 +1035,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 486,
+      "count": 462,
       "attempts": [
         {
           "httpStatus": 200
@@ -995,7 +1049,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 121,
+      "count": 85,
       "attempts": [
         {
           "httpStatus": 200
@@ -1087,119 +1141,6 @@
       ]
     },
     {
-      "item": "ger.1.football.csv.2026",
-      "source": "football-data",
-      "url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 108,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.injuries",
-      "source": "sportsgambler",
-      "url": "https://www.sportsgambler.com/injuries/football/germany-bundesliga/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.schedule.131",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/131/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.schedule.137",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/137/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.summary.401884702",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884702",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.xg.expected_goals_conceded_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/54/season/1000001451/expected_goals_conceded_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.xg.expected_goals_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/54/season/1000001451/expected_goals_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.xg.overview.2026",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ],
-      "selectedFor": "ger.1.football.xg.2026"
-    },
-    {
       "item": "ger.1.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=202612&limit=200",
@@ -1207,48 +1148,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884702",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884702",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 790,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 414,
       "attempts": [
         {
           "httpStatus": 200
@@ -1319,6 +1218,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.stats.401884707",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884707",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1500,7 +1413,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 462,
+      "count": 453,
       "attempts": [
         {
           "httpStatus": 200
@@ -1514,7 +1427,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 237,
+      "count": 245,
       "attempts": [
         {
           "httpStatus": 200
@@ -1851,7 +1764,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1041,
+      "count": 1031,
       "attempts": [
         {
           "httpStatus": 200
@@ -1865,7 +1778,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 461,
+      "count": 460,
       "attempts": [
         {
           "httpStatus": 200
@@ -2106,16 +2019,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2197,6 +2107,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401910098",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910098",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -2476,7 +2400,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1509,
+      "count": 1492,
       "attempts": [
         {
           "httpStatus": 200
