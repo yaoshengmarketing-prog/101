@@ -188,6 +188,20 @@
       ]
     },
     {
+      "item": "eng.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "eng.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -350,6 +364,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.lineup.401879207",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879207",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.lineup.401879207",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/crystal-palace-vs-manchester-united/3c42bz",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -536,8 +578,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.football.injuries",
@@ -547,20 +588,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.2922",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/2922/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
       "attempts": [
         {
           "httpStatus": 200
@@ -610,20 +637,6 @@
       ]
     },
     {
-      "item": "esp.1.football.schedule.89",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/89/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.schedule.97",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/97/schedule?season=2026",
@@ -631,20 +644,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.summary.401882768",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882768",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -719,7 +718,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.history-scoreboard.2026-12",
@@ -729,20 +729,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882768",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882768",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1360,7 +1346,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2092,13 +2078,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
