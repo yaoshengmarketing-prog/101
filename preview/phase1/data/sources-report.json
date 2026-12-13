@@ -636,6 +636,20 @@
       ]
     },
     {
+      "item": "esp.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -840,6 +854,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.lineup.401882774",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882774",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.lineup.401882774",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/athletic-club-vs-deportivo-coruna/2pijci",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1793,7 +1835,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2853,7 +2895,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 122,
+      "count": 115,
       "attempts": [
         {
           "httpStatus": 200
