@@ -292,7 +292,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1240,
+      "count": 1347,
       "attempts": [
         {
           "httpStatus": 200
@@ -306,7 +306,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1240,
+      "count": 1347,
       "attempts": [
         {
           "httpStatus": 200
@@ -320,7 +320,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 519,
+      "count": 586,
       "attempts": [
         {
           "httpStatus": 200
@@ -334,7 +334,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 519,
+      "count": 586,
       "attempts": [
         {
           "httpStatus": 200
@@ -503,20 +503,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -738,24 +724,10 @@
       "item": "esp.1.lineup.401882774",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882774",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882774",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/athletic-club-vs-deportivo-coruna/2pijci",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -769,7 +741,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1029,
+      "count": 985,
       "attempts": [
         {
           "httpStatus": 200
@@ -783,7 +755,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 366,
+      "count": 349,
       "attempts": [
         {
           "httpStatus": 200
@@ -1092,7 +1064,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 672,
+      "count": 751,
       "attempts": [
         {
           "httpStatus": 200
@@ -1106,7 +1078,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 172,
+      "count": 204,
       "attempts": [
         {
           "httpStatus": 200
@@ -1793,7 +1765,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 112,
+      "count": 243,
       "attempts": [
         {
           "httpStatus": 200
@@ -2046,7 +2018,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1090,
+      "count": 1054,
       "attempts": [
         {
           "httpStatus": 200
@@ -2060,7 +2032,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 431,
+      "count": 433,
       "attempts": [
         {
           "httpStatus": 200
@@ -2559,9 +2531,6 @@
       "count": 0,
       "attempts": [
         {
-          "error": "逾時"
-        },
-        {
           "httpStatus": 200
         }
       ]
@@ -2570,13 +2539,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2584,13 +2556,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2671,7 +2646,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 307,
+      "count": 427,
       "attempts": [
         {
           "httpStatus": 200
@@ -2937,7 +2912,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1790,
+      "count": 1791,
       "attempts": [
         {
           "httpStatus": 200
@@ -2951,7 +2926,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 986,
+      "count": 983,
       "attempts": [
         {
           "httpStatus": 200
