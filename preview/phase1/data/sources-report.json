@@ -878,10 +878,10 @@
       "item": "esp.1.lineup.401882776",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/atletico-madrid-vs-valencia/3d5lpp",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1681,7 +1681,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 948,
+      "count": 949,
       "attempts": [
         {
           "httpStatus": 200
@@ -1793,7 +1793,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2214,7 +2214,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1279,
+      "count": 1268,
       "attempts": [
         {
           "httpStatus": 200
@@ -2228,7 +2228,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 508,
+      "count": 501,
       "attempts": [
         {
           "httpStatus": 200
@@ -2707,13 +2707,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
