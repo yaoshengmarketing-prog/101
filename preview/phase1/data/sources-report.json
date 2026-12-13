@@ -853,7 +853,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1070,
+      "count": 1054,
       "attempts": [
         {
           "httpStatus": 200
@@ -867,7 +867,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 384,
+      "count": 375,
       "attempts": [
         {
           "httpStatus": 200
@@ -1450,20 +1450,6 @@
       ]
     },
     {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv",
@@ -1678,24 +1664,10 @@
       "item": "ger.1.lineup.401884706",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884706",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884706",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/freiburg-vs-mainz-05/2rau5h",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1947,7 +1919,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 110,
+      "count": 111,
       "attempts": [
         {
           "httpStatus": 200
@@ -2036,7 +2008,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "ita.1.football.xg.2026"
     },
     {
       "item": "ita.1.football.injuries",
@@ -2218,8 +2191,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "ita.1.football.xg.2026"
+      ]
     },
     {
       "item": "ita.1.history-scoreboard.2026-12",
@@ -2256,7 +2228,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1122,
+      "count": 1090,
       "attempts": [
         {
           "httpStatus": 200
@@ -2270,7 +2242,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 469,
+      "count": 436,
       "attempts": [
         {
           "httpStatus": 200
@@ -2763,13 +2735,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3130,7 +3105,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1712,
+      "count": 1709,
       "attempts": [
         {
           "httpStatus": 200
@@ -3144,7 +3119,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 904,
+      "count": 902,
       "attempts": [
         {
           "httpStatus": 200
