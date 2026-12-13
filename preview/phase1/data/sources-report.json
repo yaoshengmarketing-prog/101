@@ -319,7 +319,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 916,
+      "count": 945,
       "attempts": [
         {
           "httpStatus": 200
@@ -333,7 +333,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 916,
+      "count": 945,
       "attempts": [
         {
           "httpStatus": 200
@@ -347,7 +347,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 457,
+      "count": 454,
       "attempts": [
         {
           "httpStatus": 200
@@ -361,7 +361,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 457,
+      "count": 454,
       "attempts": [
         {
           "httpStatus": 200
@@ -372,10 +372,10 @@
       "item": "eng.1.periodScores.401879207",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879207",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -642,7 +642,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 767,
+      "count": 738,
       "attempts": [
         {
           "httpStatus": 200
@@ -656,7 +656,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 331,
+      "count": 332,
       "attempts": [
         {
           "httpStatus": 200
@@ -972,6 +972,20 @@
       ]
     },
     {
+      "item": "ger.1.stats.401884702",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884702",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ger.1.stats.401884707",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884707",
@@ -1174,7 +1188,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 744,
+      "count": 739,
       "attempts": [
         {
           "httpStatus": 200
@@ -1188,7 +1202,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 281,
+      "count": 283,
       "attempts": [
         {
           "httpStatus": 200
@@ -1441,7 +1455,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1065,
+      "count": 1041,
       "attempts": [
         {
           "httpStatus": 200
@@ -1455,7 +1469,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 489,
+      "count": 488,
       "attempts": [
         {
           "httpStatus": 200
@@ -1724,13 +1738,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1819,9 +1836,9 @@
       ]
     },
     {
-      "item": "nba.lineup.401910099",
+      "item": "nba.lineup.401910100",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910099",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910100",
       "status": "unavailable",
       "httpStatus": 200,
       "error": null,
@@ -1839,7 +1856,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 806,
+      "count": 665,
       "attempts": [
         {
           "httpStatus": 200
@@ -1853,7 +1870,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 260,
+      "count": 223,
       "attempts": [
         {
           "httpStatus": 200
@@ -2105,7 +2122,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1259,
+      "count": 1201,
       "attempts": [
         {
           "httpStatus": 200
