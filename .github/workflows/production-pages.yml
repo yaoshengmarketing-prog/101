@@ -1,0 +1,60 @@
+name: production-pages
+# 正式站 pawpawsports.com：把 preview/phase1 組成正式版，發布到 Cloudflare Pages 專案 pawpawsports。
+# 與 GitHub Pages 預覽版、備援站 yuncai101-fallback 各自獨立。
+on:
+  push:
+    branches: [main]
+    paths:
+      - preview/phase1/**
+      - scripts/prepare-production-pages.mjs
+      - scripts/test-prepare-production-pages.mjs
+      - .github/workflows/production-pages.yml
+  workflow_run:
+    workflows: [preview-phase1-data, live-data, football-data]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '47 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-production-pawpawsports
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # 每次都取最新 main，資料工作剛推上的成果也會一起發布。
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 測試正式站組合
+        run: node --test scripts/test-prepare-production-pages.mjs
+      - name: 組合正式站
+        run: |
+          node scripts/prepare-production-pages.mjs
+          node --check .production-site/assets/app.js
+      - name: 發布到 Cloudflare Pages（pawpawsports）
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_BACKUP_PAGES_TOKEN }}
+          accountId: 73304c8bf136dd0c432ae88c227c7a40
+          command: pages deploy .production-site --project-name=pawpawsports --branch=main --commit-dirty=true
+      - name: 正式站回查
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://pawpawsports.pages.dev/data/today.json) && [ "$code" = 200 ] && break
+            sleep 10
+          done
+          curl -sf https://pawpawsports.pages.dev/ | grep -q '運彩 101｜今日賽程、比分與盤口數據'
+          ! curl -sI https://pawpawsports.pages.dev/ | grep -qi 'x-robots-tag:.*noindex'
+          curl -sf https://pawpawsports.pages.dev/robots.txt | grep -q 'https://pawpawsports.com/sitemap.xml'
