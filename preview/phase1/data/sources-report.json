@@ -120,13 +120,13 @@
       "item": "eng.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/E0.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "ETIMEDOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
-          "error": "ETIMEDOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -334,7 +334,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1306,
+      "count": 1173,
       "attempts": [
         {
           "httpStatus": 200
@@ -348,7 +348,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1306,
+      "count": 1173,
       "attempts": [
         {
           "httpStatus": 200
@@ -362,7 +362,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 546,
+      "count": 506,
       "attempts": [
         {
           "httpStatus": 200
@@ -376,7 +376,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 546,
+      "count": 506,
       "attempts": [
         {
           "httpStatus": 200
@@ -563,8 +563,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.football.injuries",
@@ -623,34 +622,6 @@
       ]
     },
     {
-      "item": "esp.1.football.schedule.90",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/90/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.schedule.93",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/93/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.schedule.97",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/97/schedule?season=2026",
@@ -682,20 +653,6 @@
       "item": "esp.1.football.summary.401882769",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882769",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.summary.401882774",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882774",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -746,7 +703,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.history-scoreboard.2026-12",
@@ -763,27 +721,13 @@
       ]
     },
     {
-      "item": "esp.1.lineup.401882774",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882774",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 962,
+      "count": 938,
       "attempts": [
         {
           "httpStatus": 200
@@ -797,7 +741,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 383,
+      "count": 348,
       "attempts": [
         {
           "httpStatus": 200
@@ -1162,7 +1106,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 657,
+      "count": 654,
       "attempts": [
         {
           "httpStatus": 200
@@ -1176,7 +1120,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 191,
+      "count": 173,
       "attempts": [
         {
           "httpStatus": 200
@@ -1611,7 +1555,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1007,
+      "count": 980,
       "attempts": [
         {
           "httpStatus": 200
@@ -2130,7 +2074,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1070,
+      "count": 1108,
       "attempts": [
         {
           "httpStatus": 200
@@ -2144,7 +2088,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 430,
+      "count": 466,
       "attempts": [
         {
           "httpStatus": 200
@@ -2651,16 +2595,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3021,7 +2962,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1779,
+      "count": 1770,
       "attempts": [
         {
           "httpStatus": 200
@@ -3035,7 +2976,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 971,
+      "count": 962,
       "attempts": [
         {
           "httpStatus": 200
