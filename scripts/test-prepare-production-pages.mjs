@@ -37,6 +37,7 @@ test('以實際 preview/phase1 組出正式站', async () => {
     await assert.rejects(fs.access(path.join(out, 'scripts')));
     await assert.rejects(fs.access(path.join(out, 'README.md')));
     await fs.access(path.join(out, 'robots.txt'));
+    assert.match(await fs.readFile(path.join(out, '404.html'), 'utf8'), /noindex/);
     await fs.access(path.join(out, 'data/today.json'));
   } finally {
     await fs.rm(path.dirname(out), { recursive: true, force: true });
