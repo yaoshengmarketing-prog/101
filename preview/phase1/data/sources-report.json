@@ -1,7 +1,8 @@
 {
   "date": "2026-12-13",
   "missingOddsTeams": [
-    "ger.1 國際 FC Koln"
+    "ger.1 國際 FC Koln",
+    "jpn.1 國際 JEF United Chiba"
   ],
   "requests": [
     {
@@ -1948,7 +1949,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 463,
+      "count": 426,
       "attempts": [
         {
           "httpStatus": 200
@@ -1962,7 +1963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 141,
+      "count": 212,
       "attempts": [
         {
           "httpStatus": 200
@@ -2664,7 +2665,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 940,
+      "count": 1060,
       "attempts": [
         {
           "httpStatus": 200
@@ -2877,13 +2878,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3105,6 +3109,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910097",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910097",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
