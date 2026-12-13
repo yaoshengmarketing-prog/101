@@ -1903,16 +1903,13 @@
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-12",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
-          "error": "逾時"
-        },
-        {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1920,13 +1917,13 @@
       "item": "hockey.check.schedule.2026-12-06",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-06",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1934,16 +1931,13 @@
       "item": "hockey.check.standings",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/standings/now",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 32,
       "attempts": [
         {
-          "error": "逾時"
-        },
-        {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1982,7 +1976,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 157,
+      "count": 112,
       "attempts": [
         {
           "httpStatus": 200
