@@ -89,6 +89,20 @@
       ]
     },
     {
+      "item": "aus.1.stats.401892123",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892123",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "eng.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/E0.csv",
@@ -853,7 +867,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 352,
+      "count": 353,
       "attempts": [
         {
           "httpStatus": 200
@@ -1765,7 +1779,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1779,7 +1793,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1849,7 +1863,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 326,
+      "count": 328,
       "attempts": [
         {
           "httpStatus": 200
@@ -1863,7 +1877,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 111,
+      "count": 112,
       "attempts": [
         {
           "httpStatus": 200
@@ -1934,6 +1948,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -2187,6 +2215,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875007",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875007",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875007",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/lazio-vs-roma/2gdicp",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -2696,13 +2752,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
