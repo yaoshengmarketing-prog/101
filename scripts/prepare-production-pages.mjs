@@ -42,6 +42,13 @@ export function sitemapXml(lastmod) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '\n</urlset>\n';
 }
 
+export function notFoundHtml() {
+  return '<!doctype html>\n<html lang="zh-Hant-TW"><head><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
+    + '<title>找不到頁面｜運彩 101</title></head><body style="font-family:sans-serif;text-align:center;padding:48px 16px">'
+    + '<h1>找不到這個頁面</h1><p><a href="/">回到運彩 101 首頁</a></p></body></html>\n';
+}
+
 export function headersFile() {
   return [
     '/data/*', '  Cache-Control: no-cache',
@@ -66,6 +73,8 @@ export async function prepareProduction(src, out, now = new Date()) {
   await fs.writeFile(path.join(out, 'robots.txt'), robotsTxt());
   await fs.writeFile(path.join(out, 'sitemap.xml'), sitemapXml(lastmod));
   await fs.writeFile(path.join(out, '_headers'), headersFile());
+  // 有 404.html 時 Cloudflare Pages 不會把找不到的網址都回首頁（避免重複內容）。
+  await fs.writeFile(path.join(out, '404.html'), notFoundHtml());
   for (const required of ['data/today.json', 'data/today.js', 'assets/app.js', 'assets/home.css']) {
     await fs.access(path.join(out, required));
   }
