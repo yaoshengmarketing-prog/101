@@ -1,8 +1,7 @@
 {
   "date": "2026-12-13",
   "missingOddsTeams": [
-    "ger.1 國際 FC Koln",
-    "jpn.1 國際 JEF United Chiba"
+    "ger.1 國際 FC Koln"
   ],
   "requests": [
     {
@@ -1076,13 +1075,13 @@
       "item": "fra.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/F1.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "ECONNRESET",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 117,
       "attempts": [
         {
-          "error": "ECONNRESET"
+          "httpStatus": 200
         }
       ]
     },
@@ -1837,7 +1836,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1949,7 +1948,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 413,
+      "count": 463,
       "attempts": [
         {
           "httpStatus": 200
@@ -1963,7 +1962,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 153,
+      "count": 141,
       "attempts": [
         {
           "httpStatus": 200
@@ -2665,7 +2664,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 630,
+      "count": 940,
       "attempts": [
         {
           "httpStatus": 200
@@ -2679,7 +2678,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 322,
+      "count": 396,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877505",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877505",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877506",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877506",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2690,6 +2717,20 @@
       "item": "jpn.1.periodScores.401877507",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877507",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877517",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877517",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2836,16 +2877,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2940,7 +2978,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 234,
+      "count": 168,
       "attempts": [
         {
           "httpStatus": 200
@@ -2954,7 +2992,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 10,
+      "count": 9,
       "attempts": [
         {
           "httpStatus": 200
@@ -3067,20 +3105,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910096",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910096",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
