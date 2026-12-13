@@ -5,6 +5,20 @@
   ],
   "requests": [
     {
+      "item": "aus.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 156,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.football.schedule.13696",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/13696/schedule?season=2026",
@@ -97,6 +111,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892123",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892123",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892123",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/wellington-phoenix-vs-western-sydney-wanderers-fc/118fuusr",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1738,7 +1780,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 369,
+      "count": 328,
       "attempts": [
         {
           "httpStatus": 200
@@ -1948,7 +1990,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 427,
+      "count": 429,
       "attempts": [
         {
           "httpStatus": 200
@@ -1962,7 +2004,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 210,
+      "count": 213,
       "attempts": [
         {
           "httpStatus": 200
@@ -2299,7 +2341,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1121,
+      "count": 1123,
       "attempts": [
         {
           "httpStatus": 200
@@ -2795,7 +2837,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 265,
+      "count": 281,
       "attempts": [
         {
           "httpStatus": 200
@@ -3061,7 +3103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1711,
+      "count": 1712,
       "attempts": [
         {
           "httpStatus": 200
@@ -3075,7 +3117,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 905,
+      "count": 906,
       "attempts": [
         {
           "httpStatus": 200
