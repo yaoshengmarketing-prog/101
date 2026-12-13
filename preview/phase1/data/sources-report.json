@@ -319,7 +319,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1249,
+      "count": 1248,
       "attempts": [
         {
           "httpStatus": 200
@@ -333,7 +333,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1249,
+      "count": 1248,
       "attempts": [
         {
           "httpStatus": 200
@@ -347,7 +347,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 485,
+      "count": 484,
       "attempts": [
         {
           "httpStatus": 200
@@ -361,7 +361,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 485,
+      "count": 484,
       "attempts": [
         {
           "httpStatus": 200
@@ -546,6 +546,9 @@
       "count": 20,
       "attempts": [
         {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
           "httpStatus": 200
         }
       ]
@@ -670,7 +673,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 328,
+      "count": 332,
       "attempts": [
         {
           "httpStatus": 200
@@ -1132,7 +1135,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1216,7 +1219,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 649,
+      "count": 645,
       "attempts": [
         {
           "httpStatus": 200
@@ -1230,7 +1233,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 222,
+      "count": 223,
       "attempts": [
         {
           "httpStatus": 200
@@ -1780,16 +1783,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1811,16 +1811,13 @@
       "item": "lottery.marksix",
       "source": "香港賽馬會",
       "url": "https://info.cld.hkjc.com/graphql/base/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1835,23 +1832,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "lottery.marksix",
-      "source": "樂透導航",
-      "url": "https://www.lottonavi.com/historical/marksix/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -1918,7 +1898,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 420,
+      "count": 416,
       "attempts": [
         {
           "httpStatus": 200
@@ -1932,7 +1912,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 82,
+      "count": 89,
       "attempts": [
         {
           "httpStatus": 200
@@ -2184,7 +2164,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 462,
+      "count": 438,
       "attempts": [
         {
           "httpStatus": 200
