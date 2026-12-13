@@ -1831,23 +1831,9 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020518",
+      "item": "hockey.check.goalies.nhl-2026020520",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020518/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.goalies.nhl-2026020522",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020522/boxscore",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020520/boxscore",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1943,23 +1929,9 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020518",
+      "item": "hockey.check.periods.nhl-2026020520",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020518/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.periods.nhl-2026020522",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020522/right-rail",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020520/right-rail",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2013,27 +1985,13 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020518",
+      "item": "hockey.history.goals.2026020520",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020518/landing",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020520/landing",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.history.goals.2026020522",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020522/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -2075,7 +2033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 706,
+      "count": 679,
       "attempts": [
         {
           "httpStatus": 200
@@ -2089,7 +2047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 446,
+      "count": 390,
       "attempts": [
         {
           "httpStatus": 200
@@ -2195,23 +2153,9 @@
       ]
     },
     {
-      "item": "hockey.summary.nhl-2026020518",
+      "item": "hockey.summary.nhl-2026020520",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892913",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020522",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892917",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892915",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2998,10 +2942,10 @@
       "item": "jpn.1.lineup.401877507",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/yokohama-fmarinos-vs-v-varen-nagasaki/98qqod8",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3172,13 +3116,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3301,7 +3248,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 103,
+      "count": 56,
       "attempts": [
         {
           "httpStatus": 200
@@ -3414,20 +3361,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910091",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910091",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
