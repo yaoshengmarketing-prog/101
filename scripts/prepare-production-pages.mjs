@@ -33,7 +33,7 @@ export function productionHtml(page, html) {
 }
 
 export function robotsTxt() {
-  return 'User-agent: *\nAllow: /\nDisallow: /card/\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n';
+  return 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n';
 }
 
 export function sitemapXml(lastmod) {
