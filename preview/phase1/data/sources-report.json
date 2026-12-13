@@ -405,7 +405,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1066,
+      "count": 1022,
       "attempts": [
         {
           "httpStatus": 200
@@ -419,7 +419,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1066,
+      "count": 1022,
       "attempts": [
         {
           "httpStatus": 200
@@ -433,7 +433,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 517,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -447,7 +447,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 517,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -742,7 +742,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 832,
+      "count": 915,
       "attempts": [
         {
           "httpStatus": 200
@@ -756,7 +756,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 304,
+      "count": 335,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.periodScores.401882768",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882768",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -953,7 +967,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 549,
+      "count": 503,
       "attempts": [
         {
           "httpStatus": 200
@@ -967,7 +981,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 126,
+      "count": 125,
       "attempts": [
         {
           "httpStatus": 200
@@ -1038,20 +1052,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1189,24 +1189,10 @@
       "item": "ger.1.lineup.401884702",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884702",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884702",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/bayer-leverkusen-vs-werder-bremen/2cs4i3",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1220,7 +1206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 804,
+      "count": 802,
       "attempts": [
         {
           "httpStatus": 200
@@ -1234,7 +1220,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 381,
+      "count": 377,
       "attempts": [
         {
           "httpStatus": 200
@@ -1332,7 +1318,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1514,7 +1500,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 460,
+      "count": 462,
       "attempts": [
         {
           "httpStatus": 200
@@ -1528,7 +1514,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 244,
+      "count": 245,
       "attempts": [
         {
           "httpStatus": 200
@@ -1823,7 +1809,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1069,
+      "count": 1063,
       "attempts": [
         {
           "httpStatus": 200
@@ -1837,7 +1823,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 456,
+      "count": 455,
       "attempts": [
         {
           "httpStatus": 200
@@ -2078,16 +2064,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2448,7 +2431,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1779,
+      "count": 1778,
       "attempts": [
         {
           "httpStatus": 200
