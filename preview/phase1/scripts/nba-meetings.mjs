@@ -70,19 +70,21 @@ export async function captureNbaCardNotes(games, seasonOf, loadArchive, loadPlay
       if (!byCut.has(cut)) byCut.set(cut,averageMinutes(archive?.games,cut));
       const minutes = byCut.get(cut);
       const out = injuries.map(rows => Array.isArray(rows) ? rows.filter(row => row.status === '缺陣') : null);
-      // 先依場均分鐘排出所有缺陣球員，再只取「從頭連續都有中文名」的前兩位；
-      // 排在前面的球員沒有中文名時就停住，不拿較不重要的人補位，免得把主力缺陣說成別人。
-      const names = out.map((rows,i) => {
-        const ranked = (rows ?? []).map(row => {
-          const id = row.id ?? ids.get(playerKey(row.name));
-          const name = localize(row.name,{id});
-          const record = minutes.get(keys[i])?.get(String(id));
-          return {name:chineseName(name) && !/^姓名(?:未對照|尚未收錄|尚未提供)$/.test(name) ? name : null,
-            average:record ? record.seconds / record.games : -1};
-        }).sort((a,b) => b.average - a.average);
-        const stop = ranked.findIndex(row => !row.name);
-        return ranked.slice(0,stop < 0 ? 2 : Math.min(2,stop)).map(row => row.name);
-      });
+      // 依場均分鐘排出缺陣球員，取前兩位。沒有中文名的球員改列英文姓氏，讓讀者至少知道是誰；
+      // 不再因為前面的球員沒有中文名就停住或只寫人數。
+      const surname = english => {
+        const parts = String(english ?? '').trim().split(/\s+/).filter(Boolean)
+          .filter(part => !/^(?:jr\.?|sr\.?|ii|iii|iv|v)$/i.test(part));
+        return parts.at(-1) ?? '';
+      };
+      const names = out.map((rows,i) => (rows ?? []).map(row => {
+        const id = row.id ?? ids.get(playerKey(row.name));
+        const name = localize(row.name,{id});
+        const record = minutes.get(keys[i])?.get(String(id));
+        const chinese = chineseName(name) && !/^姓名(?:未對照|尚未收錄|尚未提供)$/.test(name);
+        const english = /\p{Script=Latin}/u.test(row.name ?? '') ? row.name : archive?.players?.[id];
+        return {name:chinese ? name : surname(english),average:record ? record.seconds / record.games : -1};
+      }).filter(row => row.name).sort((a,b) => b.average - a.average).slice(0,2).map(row => row.name));
       game.pregame.nbaOut = {names,counts:out.map(rows => rows?.length ?? null)};
     }
   }

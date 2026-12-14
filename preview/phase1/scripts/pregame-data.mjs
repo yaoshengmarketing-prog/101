@@ -438,7 +438,8 @@ async function loadInputs(dataDir,stamp,footballOddsFile) {
     await Promise.all([read(dataDir,'today.json'),read(dataDir,'status.json'),datedSnapshots(dataDir,'daily'),
       datedSnapshots(dataDir,'football-preview'),seasons(dataDir,'football-history'),seasons(dataDir,'football-xg'),
       seasons(dataDir,'nba-tipoff'),seasons(dataDir,'nba-line-snapshots'),read(dataDir,'cover-rates','nba-games.json'),read(dataDir,'team-names.json'),
-      read(dataDir,'nba-tipoff','player-names.json'),
+      Promise.all([read(dataDir,'nba-tipoff','player-names.json'),read(dataDir,'nba-tipoff','player-names-unlisted.json')])
+        .then(([listed,unlisted]) => ({...listed,...unlisted})),
       oddsArchives(dataDir,'odds-history'),oddsArchives(dataDir,'odds-backfill'),seasons(dataDir,'football-corners'),
       seasons(dataDir,'football-corner-lines'),loadOddsSnapshots(footballOddsFile),seasons(dataDir,'football-cards'),seasons(dataDir,'football-card-lines'),
       seasons(dataDir,cardFixtureDirectory)]);

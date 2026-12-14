@@ -909,7 +909,8 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
   };
   await captureNbaMargins(nbaGames.filter(game => !hasPendingTeam(game)),stamp,footballSeason,loadNbaArchive);
   await captureNbaCardNotes(nbaGames,footballSeason,loadNbaArchive,
-    () => read(join(dataDir,'nba-tipoff','player-names.json')),stamp);
+    async () => ({...await read(join(dataDir,'nba-tipoff','player-names.json')),
+      ...await read(join(dataDir,'nba-tipoff','player-names-unlisted.json'))}),stamp);
   for (const [season,rows] of Map.groupBy(oddsData.nbaObservations,row => footballSeason(row.start))) {
     await storeLineObservations(dataDir,season,rows);
   }
