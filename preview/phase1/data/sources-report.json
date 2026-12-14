@@ -670,7 +670,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 332,
+      "count": 333,
       "attempts": [
         {
           "httpStatus": 200
@@ -1090,7 +1090,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1202,7 +1202,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 639,
+      "count": 626,
       "attempts": [
         {
           "httpStatus": 200
@@ -1864,13 +1864,27 @@
       ]
     },
     {
+      "item": "nba.lineup.401910103",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910103",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 349,
+      "count": 226,
       "attempts": [
         {
           "httpStatus": 200
@@ -1884,7 +1898,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 89,
+      "count": 35,
       "attempts": [
         {
           "httpStatus": 200
@@ -2004,6 +2018,20 @@
       ]
     },
     {
+      "item": "nba.tipoff.401910100",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910100",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=202612&limit=500",
@@ -2080,7 +2108,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 13,
       "attempts": [
         {
           "httpStatus": 200
@@ -2136,7 +2164,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 424,
       "attempts": [
         {
           "httpStatus": 200
@@ -2150,7 +2178,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 321,
+      "count": 309,
       "attempts": [
         {
           "httpStatus": 200
@@ -2203,10 +2231,52 @@
       "item": "nfl.score-check.401873118",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-14&endDate=2026-12-14",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873120",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-14&endDate=2026-12-14",
       "status": "unavailable",
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873121",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-14&endDate=2026-12-14",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873118",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4715086",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -2357,6 +2427,34 @@
       "item": "nfl.summary.401873119",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873119",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873120",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873120",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873121",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873121",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
