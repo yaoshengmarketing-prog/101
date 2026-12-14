@@ -821,7 +821,17 @@
     const metrics = saved?.league === league.id && Date.parse(saved.kickoff) === Date.parse(game.start) &&
       saved.teams?.length === teams.length && saved.teams.every((team,i) => String(team ?? '') === teams[i]) ? saved : null;
     const names = matchup.map(team => team.unmapped ? null : displayName(team));
-    return pregamePage.render(game,league,metrics,{compact,names,venue:game.europe?.venue?.name ?? game.venue?.name});
+    const tabs = globalThis.Phase1NbaTabs;
+    const archive = league.sport === 'nba' && tabs && !hasPendingTeam(game) && nbaSeasonData?.season === tabs.seasonOf(game.start) ?
+      nbaSeasonData.archive : null;
+    const nbaSections = tabs && ((names,stacked) => tabs.stackedSections(
+      game,archive,nbaSeasonData?.teams ?? {},nbaSeasonData?.players,names,{
+        stacked,totals:archive ? nbaSeasonData.totals : null,disclosure,
+      }));
+    const model = !compact && league.sport === 'football' ? cardModel(game,league) : null;
+    return pregamePage.render(game,league,metrics,{
+      compact,names,nbaSections,model,venue:game.europe?.venue?.name ?? game.venue?.name,
+    });
   }
 
   function openPregameHash(force = false) {
@@ -2235,8 +2245,8 @@
       archivedGame = scoreGamesHasId(pageGameId) ? null : await loadArchivedGame(pageGameId,analysis);
     }
     const selected = pageGameId && findGame(pageGameId);
-    if (selected?.league.sport === 'nba' && !get('daily-card') && (!pregamePage || jumperAlert(selected.game))) {
-      await loadNbaTabs(selected.game);
+    if (selected?.league.sport === 'nba' && !get('daily-card')) {
+      await loadNbaTabs(selected.game).catch(() => { /* 資料缺漏時仍顯示單場頁 */ });
     }
     if (selected?.league.sport === 'hockey') await loadGameTabs();
     if (selected?.league.sport === 'football' && !archivedGame && !pregamePage) await loadCornerPreview(true);

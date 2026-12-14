@@ -558,3 +558,33 @@ body:has(.pa-page) .tabbar a[aria-current] { box-shadow:inset 0 3px 0 var(--pa-a
 .pa-meetings-table :is(th,td) { text-align:center; white-space:nowrap; }
 .pa-meetings-table th:first-child { width:16%; }
 .pa-meetings-table th:nth-child(3) { width:22%; }
+
+.pa-match-score {
+  color:var(--pa-ink);
+  font-size:clamp(26px,7vw,36px);
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.pa-match-record,.pa-match-result {
+  color:var(--pa-muted);
+  font-size:var(--pa-size-small);
+  font-weight:600;
+}
+.pa-match-status { color:var(--pa-ink); font-weight:700; }
+.pa-match-result {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  margin:6px 0 0;
+}
+.pa-match-result .score-extra { font-size:inherit; }
+.pa-nba-data .nba-data-section + .nba-data-section { margin-block-start:20px; }
+.pa-nba-data .nba-data-section h2 { font-size:var(--pa-size-body); }
+.pa-nba-data .nba-data-table { overflow-wrap:anywhere; }
+.pa-nba-data .nba-market-scroll .nba-data-table { overflow-wrap:normal; }
+@media (max-width:599px) {
+  .pa-nba-data .nba-market-scroll .nba-data-table { min-width:0; table-layout:fixed; white-space:normal; }
+  .pa-nba-data .nba-market-scroll .nba-data-table :is(th,td) { padding-inline:1px; }
+  .pa-nba-data .nba-market-scroll .nba-data-table th:first-child { width:26%; }
+}
