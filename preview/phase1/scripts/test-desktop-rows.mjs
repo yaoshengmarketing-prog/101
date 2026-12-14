@@ -17,7 +17,8 @@ const game = (id,status,time,away,home,fields = {}) => ({
 const live = game('101','live','09:00','騎士','公牛',{
   espnId:'101', provenance:{url:espnUrl}, score:[106,90],
   odds:{taiwan:{code:'325',spread:3.5,total:235.5},international:{spread:4,total:235.5}},
-  pregame:{sides:[{record:{value:[12,4]},injuries:{value:[{name:'Evan Mobley',status:'缺陣'},{name:'Nae’Qwan Tomlin',status:'缺陣'}]}},
+  pregame:{nbaMeetings:{rows:[]},nbaOut:{names:[['莫布里'],['威爾森']],counts:[2,1]},
+    sides:[{record:{value:[12,4]},injuries:{value:[{name:'Evan Mobley',status:'缺陣'},{name:'Nae’Qwan Tomlin',status:'缺陣'}]}},
     {record:{value:[9,7]},injuries:{value:[{name:'Caleb Wilson',status:'缺陣'}]}}]}
 });
 const upcoming = game('102','scheduled','11:00','爵士','拓荒者',{
@@ -101,7 +102,8 @@ test('390px、599px、1023px 方格有兩盤與對齊的讓分、大小欄，保
     assert.match(upcomingRow,/<th scope="row">運彩<\/th><td><span class="market-empty">尚無資料<\/span><\/td>/);
     assert.match(upcomingRow,/<th scope="row">國際<\/th><td>.*<span class=\"market-team\">拓荒者<\/span> <b>-10\.5<\/b>.*<\/td><td class="market-total"><span class="market-value"><b>226\.5<\/b><\/span><\/td>/);
     assert.match(upcomingRow,/<svg aria-hidden="true"/);
-    assert.match(rowIn(html,live.id),/<p class="gt-inj">缺陣 客 2・主 1<\/p>/);
+    assert.match(rowIn(html,live.id),/<div class="nba-card-notes"><p>本季首次交手<\/p><p>主要缺陣　客：莫布里 等 2 人　主：威爾森<\/p><\/div>/);
+    assert.doesNotMatch(rowIn(html,live.id),/gt-inj|Evan Mobley/);
     assert.match(rowIn(html,nextFootball.id),/<p class="gt-inj">缺陣 客 1・主 0<\/p>/);
     assert.match(rowIn(html,football.id),/<th scope="row">富勒姆<\/th>/);
     assert.match(rowIn(html,football.id),/<td class="market-total"><span class="market-value"><b>2\.5<\/b><\/span><\/td>/);
@@ -201,7 +203,8 @@ test('桌面從 1024px 起使用五欄，分節、缺盤、傷兵沿用既有資
   assert.match(row(upcoming.id),/<th scope="row">國際<\/th><td>.*<span class=\"market-team\">拓荒者<\/span> <b>-10\.5<\/b>.*<\/td><td class="market-total"><span class="market-value"><b>226\.5<\/b><\/span><\/td>/);
   assert.match(row(football.id),/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span><\/td>/);
   assert.equal([...row(postponed.id).matchAll(/<span class="market-empty">–<\/span>/g)].length,4);
-  assert.match(row(live.id),/缺陣 客 2・主 1.*Evan Mobley 缺陣.*Caleb Wilson 缺陣/);
+  assert.match(row(live.id),/nba-card-notes.*本季首次交手.*主要缺陣　客：莫布里 等 2 人　主：威爾森/);
+  assert.doesNotMatch(row(live.id),/scoreboard-injuries|Evan Mobley|Caleb Wilson/);
   assert.doesNotMatch(row(football.id),/scoreboard-injuries/);
   assert.doesNotMatch(html,/尚無資料/);
 });
@@ -427,8 +430,8 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
     assert.ok(Math.abs(scores[0].right - scores[1].right) < 1);
     assert.equal(await style(liveRow.locator('td').first(),'fontSize'),'16px');
     assert.equal(await style(liveRow.locator('.market-result').first(),'display'),'inline-block');
-    assert.equal(await style(liveRow.locator('.scoreboard-injuries'),'fontSize'),'14px');
-    assert.equal(await style(liveRow.locator('.scoreboard-injuries'),'webkitLineClamp'),'2');
+    assert.equal(await style(liveRow.locator('.nba-card-notes'),'fontSize'),'12px');
+    assert.equal(await liveRow.locator('.nba-card-notes p').count(),2);
     const inset = locator => locator.evaluate(table => {
       const {left,right} = table.getBoundingClientRect();
       const parent = table.parentElement;
@@ -505,7 +508,7 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       assert.equal(await markets.getByRole('row').filter({hasText:'運彩'}).getByRole('cell',{name:'尚無資料'}).count(),1);
       const total = markets.getByRole('row').filter({hasText:'國際'}).getByRole('cell',{name:'226.5'});
       assert.equal(await total.evaluate(cell => cell.cellIndex),2);
-      assert.equal(await page.locator('[data-game="101"] .gt-inj').isVisible(),true);
+      assert.equal(await page.locator('[data-game="101"] .nba-card-notes').isVisible(),true);
       const finalCard = page.locator('[data-game="201"]');
       assert.equal((await finalCard.boundingBox()).width,width-24);
       assert.equal(await finalCard.locator('.gd-table').getByRole('rowheader',{name:'富勒姆'}).isVisible(),true);

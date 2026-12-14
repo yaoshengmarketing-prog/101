@@ -11,7 +11,7 @@
     quarterfinal:'八強',semifinal:'四強',final:'決賽'};
   const shortTitles = {
     'team-score':'隊伍大小','parity':'單雙','periods':'上半場・半全場','corners':'角球',
-    'cards':'罰牌','tab-periods':'上半場・單節','tab-players':'陣容與球員',
+    'cards':'罰牌','nba-meetings':'兩隊交手','tab-periods':'上半場・單節','tab-players':'陣容與球員',
   };
   const nbaLogoKeys = {GSW:'gs',NOP:'no',NYK:'ny',SAS:'sa',UTA:'utah',WAS:'wsh'};
   const cleanName = value => typeof value === 'string' && !/尚未收錄|尚未對照|隊名待確認/.test(value) ? value.trim() : '';
@@ -380,6 +380,17 @@
     return {...row,for:sum[0]/row.n,against:sum[1]/row.n,total:(sum[0]+sum[1])/row.n};
   }
 
+  function seasonMeetings(data,names) {
+    const rows = data.meetings;
+    if (!rows.length) return '<p>本季尚未交手</p>';
+    const {wins,losses} = globalThis.Phase1Format.meetingRecord(rows,data.teams[0]);
+    const name = key => escape(names[data.teams.indexOf(key)]);
+    return '<div class="pa-history pa-meetings"><p>本季交手：'+escape(names[0])+' '+wins+' 勝 '+losses+' 負</p>'+
+      table(['日期','客隊','比分','主隊'],rows.map(row =>
+        [date(row.start),name(row.teams[0]),row.score.join('：'),name(row.teams[1])]),
+      {type:'pa-meetings-table'})+'</div>';
+  }
+
   function sections(data,names,league,nba) {
     const n = data?.sides ?? [{},{}];
     const period = key => n.map(side => (side.venue ?? side.scopes?.venue)?.periods?.[key]);
@@ -531,6 +542,9 @@
         const cards = cardSection(names,data);
         add('cards','罰牌',cards.summary,cards.details);
       }
+    }
+    if (nba && data?.schema === 4 && Array.isArray(data.meetings)) {
+      add('nba-meetings','兩隊本季交手',seasonMeetings(data,names));
     }
     const roster = teamNotes(data,names,nba);
     add(nba ? 'tab-players' : 'tab-lineup',

@@ -256,9 +256,11 @@
     const code = game.odds?.taiwan?.code;
     const kickoff = game.timeValid === false ? '時間待定' : `<time datetime="${esc(game.start)}">${timeFormat.format(new Date(game.start))}</time>`;
     const label = game.status === 'live' ? '進行中' : '未開賽';
+    const notes = game.sport === 'nba' ? Object.values(format.nbaCardNotes(game,names)).filter(Boolean) : [];
     return `<article class="sr-card sr-schedule"><header>${kickoff}・${leagues[game.league]}・${label}${code ? '・運彩編號 ' + esc(code) : ''}</header>
       ${matchup(names,game.status === 'live' ? game.score : null)}
-      ${marketTable(game,names)}
+      ${marketTable(game,names)}${notes.length ? '<div class="nba-card-notes">'+
+        notes.map(note => '<p>'+esc(note)+'</p>').join('')+'</div>' : ''}
     </article>`;
   }
 

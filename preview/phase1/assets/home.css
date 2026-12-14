@@ -1004,3 +1004,8 @@ dialog::backdrop{background:#0008}
   .football-corners .corner-table :is(th,td) { padding-inline:2px }
   .football-corners .corner-table small,.football-corners .corner-games { font-size:.6875rem }
 }
+
+.nba-card-notes { margin-top:4px; color:var(--muted); font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
+.nba-card-notes p { margin:0; }
+.scoreboard-markets .nba-card-notes { font-size:12px; }
+.gt-nba:has(.nba-card-notes) { min-height:min-content; }

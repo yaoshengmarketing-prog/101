@@ -198,7 +198,35 @@
     return { neutral, labels };
   }
 
-  const format = { nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
+  function meetingRecord(rows,key) {
+    const record = {wins:0,losses:0};
+    for (const {teams,score} of rows) {
+      const side = teams.indexOf(key);
+      if (side < 0) continue;
+      if (score[side] > score[1-side]) record.wins++;
+      if (score[side] < score[1-side]) record.losses++;
+    }
+    return record;
+  }
+
+  function nbaCardNotes(game,names) {
+    const rows = game.pregame?.nbaMeetings?.rows;
+    let meetings = null;
+    if (Array.isArray(rows)) {
+      const {wins,losses} = meetingRecord(rows,game.away?.key);
+      meetings = rows.length ? `本季交手：${names[0]} ${wins} 勝 ${losses} 負` : '本季首次交手';
+    }
+    const missing = game.pregame?.nbaOut;
+    const sides = (missing?.names ?? []).flatMap((players,i) => {
+      const count = missing.counts[i];
+      if (!players.length) return count > 0 ? [(i ? '主：' : '客：') + `共 ${count} 人`] : [];
+      return [(i ? '主：' : '客：') + players.join('、') +
+        (count > players.length ? ` 等 ${count} 人` : '')];
+    });
+    return {meetings,out:sides.length ? '主要缺陣　' + sides.join('　') : null};
+  }
+
+  const format = { meetingRecord, nbaCardNotes, nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
     footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, isNflTouchdownMarket, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;

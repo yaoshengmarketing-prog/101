@@ -631,5 +631,5 @@
   }
 
   globalThis.Phase1NbaTabs = {content,layout,bind,select,seasonOf,openStats,teamGames,localizePlayer,mainPlayers,playerForm,
-    percentile,margins,marginCounts,overtime,efficiency,firstQuarter,resultTotals};
+    playerKey,minuteValue,chineseName,percentile,margins,marginCounts,overtime,efficiency,firstQuarter,resultTotals};
 })();

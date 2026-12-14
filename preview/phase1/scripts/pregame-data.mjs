@@ -14,6 +14,7 @@ import {cardLine,indexRefereeCards,recentTeamCardStats,refereeCardStats,teamCard
 import {cardFixtureDirectory} from './football-card-fixtures.mjs';
 import {validCardQuote} from './football-card-lines.mjs';
 import {sameCornerGame} from './football-corners.mjs';
+import {nbaMeetings} from './nba-meetings.mjs';
 import '../assets/nba-tabs.js';
 
 const nbaHelpers = globalThis.Phase1NbaTabs;
@@ -418,6 +419,8 @@ export function buildPregameFixture({game,league,contextGame,contextCaptured,fix
   return {
     schema:4,id:game.id,kickoff:game.start,league:league.id,season,fixtureDate,fixtureSource,
     teams:keys.toReversed(),names:names.toReversed(),updatedAt,
+    ...(nba && input.nba[season] ? {meetings:nbaMeetings(input.nba[season].games,keys[1],keys[0],kickoff,
+      {excludeId:game.id,asOf}).map(row => ({...row,link:input.published?.has(row.id)}))} : {}),
     marketsAt:at,code:taiwan?.code ?? contextGame?.odds?.taiwan?.code ?? archive?.taiwan?.code ?? game.odds?.taiwan?.code,
     venue:contextGame?.europe?.venue?.name ?? contextGame?.venue?.name ?? game.europe?.venue?.name ?? game.venue?.name,
     current,cornerLines:corners,cards,sides:sides.toReversed(),baseline:leagueStats(competition,nba ? 'final' : 'full'),
@@ -573,6 +576,14 @@ export async function verifyPregameData(dataDir,today) {
           game.league.id !== data.league || !samePair(fixtureTeams(game.game,data.league === 'nba'),
             data.schema === 1 ? data.teams : data.teams.toReversed()))) {
       throw new Error('單場賽前資料格式無效：'+file);
+    }
+    if (data.schema === 4 && Object.hasOwn(data,'meetings') &&
+        (!Array.isArray(data.meetings) || data.meetings.some(row => !row || typeof row.id !== 'string' || row.id === data.id ||
+          !(timestamp(row.start) < timestamp(data.kickoff)) ||
+          !Array.isArray(row.teams) || !samePair(row.teams,data.teams) && !samePair(row.teams,data.teams.toReversed()) ||
+          !Array.isArray(row.score) || row.score.length !== 2 ||
+          row.score.some(score => !Number.isInteger(score) || score < 0)))) {
+      throw new Error('單場本季交手資料格式無效：'+file);
     }
     const past = data.schema === 4 ? data.sides.flatMap(side => side.games) :
       [...data.meetings,...data.sides.flatMap(side => [...side.games,...side.recent])];
