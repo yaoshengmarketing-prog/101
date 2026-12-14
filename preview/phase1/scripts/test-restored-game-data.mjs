@@ -4,17 +4,15 @@ import test from 'node:test';
 import '../assets/nba-tabs.js';
 import '../assets/pregame.js';
 
-const read = path => JSON.parse(readFileSync(new URL('../data/'+path,import.meta.url)));
-const {leagues} = read('today.json');
+// Frozen match samples, not the daily feed that this offline gate runs before refreshing.
+const {nba, football} = JSON.parse(readFileSync(
+  new URL('./fixtures/restored-game-data.json',import.meta.url)));
+
 const {render} = globalThis.Phase1Pregame;
 const tabs = globalThis.Phase1NbaTabs;
-const completed = league => league.games.find(game => game.status === 'final');
 
 test('完賽頁首顯示實際比分，進行中更新標記，未開賽保留時間', () => {
-  for (const league of [leagues.find(row => row.sport === 'nba' && completed(row)),
-    leagues.find(row => row.sport === 'football' && completed(row)?.periodScores?.secondHalf)]) {
-    assert.ok(league);
-    const game = completed(league);
+  for (const {league,game} of [nba,football]) {
     const header = render(game,league,null).split('</header>')[0];
     assert.match(header,/>完賽</);
     const score = game.regulationScore ?? game.score;
@@ -45,11 +43,7 @@ test('足球加時及點球小字保留正規比分，按點球結果顯示勝�
 });
 
 test('NBA 使用季資料產生四個堆疊區塊，詳細內容不依賴運彩盤', () => {
-  const league = leagues.find(row => row.sport === 'nba' && completed(row));
-  const game = completed(league);
-  const archive = read('nba-tipoff/'+tabs.seasonOf(game.start)+'.json');
-  const catalog = read('team-names.json').nba;
-  const players = read('nba-tipoff/player-names.json');
+  const {league,game,archive,catalog,players} = nba;
   const names = ['客隊','主隊'];
   const sections = game => tabs.stackedSections(game,archive,catalog,players,names,{stacked:[]});
   const html = render(game,league,null,{nbaSections:() => sections(game)});
@@ -62,21 +56,16 @@ test('NBA 使用季資料產生四個堆疊區塊，詳細內容不依賴運彩�
 });
 
 test('足球使用現有對賽往績、預期進失球、國際盤過盤率及本場統計', () => {
-  const league = leagues.find(row => row.sport === 'football' && row.games.some(game =>
-    game.pregame?.football?.meetings?.length && game.pregame.football.xg?.some(row => row?.season?.played >= 5)));
-  const game = league?.games.find(game => game.pregame?.football?.meetings?.length &&
-    game.pregame.football.xg?.some(row => row?.season?.played >= 5));
-  assert.ok(game);
+  const {league,game} = football;
   const html = render(game,league,null);
-  const football = game.pregame.football;
-  const row = football.xg.find(row => row?.season?.played >= 5).season;
+  const details = game.pregame.football;
+  const row = details.xg.find(row => row?.season?.played >= 5).season;
   assert.match(html,/對賽往績/);
-  assert.ok(html.includes([football.meetings[0].awayGoals,football.meetings[0].homeGoals].join('：')));
+  assert.ok(html.includes([details.meetings[0].awayGoals,details.meetings[0].homeGoals].join('：')));
   assert.match(html,/場均預期進球.*場均預期失球/);
   assert.ok(html.includes(row.xg.toFixed(2)) && html.includes(row.xga.toFixed(2)));
   assert.match(html,/國際盤亞盤過盤率.*進球習慣/);
-  const final = league.games.find(row => row.status === 'final' && row.stats?.value);
-  assert.match(render(final,league,null),/射門.*射正.*控球.*進球與牌/);
+  assert.match(html,/射門.*射正.*控球.*進球與牌/);
 });
 
 test('缺資料仍顯示頁首，NBA 與足球明細可以留空或顯示累積中', () => {
