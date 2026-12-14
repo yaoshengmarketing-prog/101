@@ -487,3 +487,24 @@ test('賠率標籤與數字之間不換行，窄螢幕只在各組之間換行',
   const html = renderGames(sections([{...football,status:'live',odds:{taiwan:{moneyline:{home:2,away:3,draw:4}}}}],false,'all'),{results:false,catalog:names});
   assert.match(html,/客 3\.00 和 4\.00 主 2\.00/);
 });
+
+test('賽程卡片在盤口下顯示美國職籃重點，足球卡片與原本逐字相同', () => {
+  const pregame = {nbaMeetings:{rows:[]},nbaOut:{names:[['甲','乙'],[]],counts:[3,null]}};
+  const scheduled = {
+    league:'nba',sport:'nba',start,status:'scheduled',pregame,
+    away:{name:'活塞'},home:{name:'籃網'},odds:{taiwan:{total:210}},
+  };
+  assert.match(render([scheduled],false),/<\/table><div class="nba-card-notes"><p>本季首次交手<\/p><p>主要缺陣　客：甲、乙 等 3 人<\/p><\/div>/);
+  assert.doesNotMatch(render([{...scheduled,pregame:{}}],false),/nba-card-notes/);
+
+  const soccer = {...scheduled,league:'eng.1',sport:'football',odds:null,away:{name:'客隊名'},home:{name:'主隊名'}};
+  const card = render([soccer],false).match(/<article[\s\S]*?<\/article>/)?.[0];
+  assert.equal(card,[
+    '<article class="sr-card sr-schedule"><header><time datetime="2026-12-09T17:00Z">01:00</time>・英超・未開賽</header>',
+    '      <div class="sr-matchup"><span><small>客</small> 客隊名</span>',
+    '      <strong class="sr-score">對</strong>',
+    '      <span><small>主</small> 主隊名</span></div>',
+    '      ',
+    '    </article>',
+  ].join('\n'));
+});

@@ -10,6 +10,8 @@ import {commitPlan} from './build-phase1.mjs';
 import {pregameDirectory, writePregameData, verifyPregameData} from './pregame-data.mjs';
 import {historicalLine, observedLines, settleQuarter, venueMarkets} from './pregame-markets.mjs';
 import '../assets/pregame.js';
+import format from '../assets/format.js';
+globalThis.Phase1Format = format;
 
 const now = new Date('2026-12-04T17:00:00Z');
 const kickoff = '2026-12-04T16:00:00Z';
@@ -497,7 +499,7 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
 
   const nbaHtml = render(hoops,nbaTeam,nba);
   assert.deepEqual(sectionIds(nbaHtml),
-    ['header','moneyline','spread','total','team-score','tab-periods','parity','tab-open','tab-players','tab-recent']);
+    ['header','moneyline','spread','total','team-score','tab-periods','parity','tab-open','nba-meetings','tab-players','tab-recent']);
   assert.match(words(section(nbaHtml,'moneyline')),/美國職籃 本季 主場勝 \d+%（\d+／\d+場）$/);
   assert.doesNotMatch(nbaHtml,/本季全部|主隊贏|客隊贏/);
   const playerStats = nba.sides.flatMap(side => side.nba.players);
@@ -688,6 +690,7 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     await writePregameData(root,now);
     const analysis = await load(root,'100');
     analysis.cards = {referee:null};
+    const nbaAnalysis = await load(root,hoops.id);
     const {chromium} = createRequire(import.meta.url)('playwright-core');
     const executablePath = process.env.CHROME_BIN || ['/usr/bin/google-chrome-stable','/usr/bin/google-chrome',
       '/usr/bin/chromium'].find(existsSync);
@@ -705,6 +708,7 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
       if (file === 'data/today.json') return route.fulfill({json:{...today,schema:1,tomorrow:'2026-12-06',lottery:[]}});
       if (file === 'data/status.json') return route.fulfill({json:raw['status.json']});
       if (file === 'data/pregame-analysis/100.json') return route.fulfill({json:analysis});
+      if (file === 'data/pregame-analysis/200.json') return route.fulfill({json:nbaAnalysis});
       if (file === 'index.html' || /^assets\/[a-z0-9-]+\.(?:js|css)$/.test(file)) {
         return route.fulfill({path:new URL(file,site).pathname});
       }
@@ -813,4 +817,37 @@ test('已回補的比分和盤口通過核對才提高收錄率，預覽資料�
   assert.match(words(summary(html,'total')),/開大2\.5／5 場/);
   assert.deepEqual(updated.current,baseline.current);
   assert.doesNotMatch(JSON.stringify(updated)+html,/private-fixture-provider|lineKind|marketSources/);
+});
+
+test('美國職籃本季交手顯示台灣日期，區分尚未交手與球季缺檔',async t => {
+  const root = await writeInputs(t);
+  await writePregameData(root,now);
+  const nba = await load(root,hoops.id);
+  assert.deepEqual(nba.meetings.map(({id,link}) => [id,link]),[['198',false],['199',false]]);
+  const html = render(hoops,nbaTeam,nba);
+  const meetings = section(html,'nba-meetings');
+  assert.match(html,/<a href="#nba-meetings">兩隊交手<\/a>/);
+  assert.match(words(meetings),/兩隊本季交手本季交手：紐約 0 勝 2 負日期客隊比分主隊12\/02紐約107：112波士頓/);
+  assert.doesNotMatch(meetings,/看更多明細/);
+  const reversed = {...nba,meetings:[{...nba.meetings[0],teams:['BOS','NYK'],score:[107,112]}]};
+  assert.match(words(section(render(hoops,nbaTeam,reversed),'nba-meetings')),/紐約 1 勝 0 負.*波士頓107：112紐約/);
+  const empty = section(render(hoops,nbaTeam,{...nba,meetings:[]}),'nba-meetings');
+  assert.match(empty,/本季尚未交手/);
+  assert.doesNotMatch(empty,/<table/);
+
+  const path = join(root,pregameDirectory,hoops.id+'.json');
+  for (const invalid of [null,...[{id:hoops.id},{start:kickoff},{teams:['BOS','BOS']},{teams:'錯誤'},{score:[-1,112]},
+    {score:[107,112.5]},{score:[107]}].map(change => [{...nba.meetings[0],...change}])]) {
+    await writeFile(path,JSON.stringify({...nba,meetings:invalid}));
+    await assert.rejects(verifyPregameData(root,today),/單場本季交手資料格式無效/);
+  }
+  const soccer = await load(root,football.id);
+  assert.equal(Object.hasOwn(soccer,'meetings'),false);
+  assert.equal(section(render(football,footballLeague,{...soccer,meetings:[]}),'nba-meetings'),'');
+
+  await rm(join(root,'nba-tipoff','2026.json'));
+  await writePregameData(root,now);
+  const missing = await load(root,hoops.id);
+  assert.equal(Object.hasOwn(missing,'meetings'),false);
+  assert.equal(section(render(hoops,nbaTeam,missing),'nba-meetings'),'');
 });

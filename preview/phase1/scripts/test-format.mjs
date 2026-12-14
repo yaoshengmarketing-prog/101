@@ -108,3 +108,21 @@ test('lineProgress：12/02 十一場完賽的國際過盤與開大開小對得�
     assert.doesNotMatch(international,/距門檻|主讓|主受讓/);
   }
 });
+
+test('卡片重點依客隊角度顯示交手與單側或雙側主要缺陣', () => {
+  const {nbaCardNotes} = context.Phase1Format;
+  const game = {away:{key:'SAC'},home:{key:'DEN'},pregame:{}};
+  const notes = () => ({...nbaCardNotes(game,['國王','金塊'])});
+  assert.deepEqual(notes(),{meetings:null,out:null});
+  game.pregame.nbaMeetings = {rows:[]};
+  assert.deepEqual(notes(),{meetings:'本季首次交手',out:null});
+  game.pregame.nbaMeetings.rows.push({teams:['DEN','SAC'],score:[90,105]},{teams:['SAC','DEN'],score:[101,100]});
+  game.pregame.nbaOut = {names:[['甲','乙'],['丙']],counts:[3,1]};
+  assert.deepEqual(notes(),{meetings:'本季交手：國王 2 勝 0 負',out:'主要缺陣　客：甲、乙 等 3 人　主：丙'});
+  game.pregame.nbaOut = {names:[[],['丙']],counts:[2,1]};
+  assert.equal(notes().out,'主要缺陣　客：共 2 人　主：丙');
+  game.pregame.nbaOut = {names:[[],['丙']],counts:[5,1]};
+  assert.equal(notes().out,'主要缺陣　客：共 5 人　主：丙');
+  game.pregame.nbaOut = {names:[[],[]],counts:[0,null]};
+  assert.equal(notes().out,null);
+});

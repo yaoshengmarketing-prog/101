@@ -37,6 +37,7 @@ import { nbaScheduleMonths, nbaScheduleIndex, nbaRest, nbaLineupUrl, officialNba
   nbaLineup, nbaChanges } from './nba-pregame.mjs';
 import { tipoffCandidates, repairNbaTipoff, verifyTipoff } from './nba-tipoff.mjs';
 import { captureNbaMargins } from './nba-margins.mjs';
+import { captureNbaCardNotes } from './nba-meetings.mjs';
 import { loadOddsSnapshots } from '../../../football/scripts/official-odds.mjs';
 import { observedMarkets, capturedNbaMarket, storeLineObservations, verifyStoredLineObservations } from './nba-line-snapshots.mjs';
 import {pregameDirectory, verifyPregameData, writePregameData} from './pregame-data.mjs';
@@ -254,8 +255,9 @@ export function freezePregame(game, previous, incoming, pastKickoff = false) {
   let lineup = incoming.lineup || previous?.lineup || null;
   if (lineup) lineup = { ...lineup, firstAt:previous?.lineup?.firstAt || lineup.firstAt };
   const football = Object.hasOwn(incoming,'football') ? { football:incoming.football ?? previous?.football ?? null } : {};
-  const nbaMargins = previous?.nbaMargins;
-  return { locked:false, lineup, sides:incoming.sides ?? previous?.sides ?? null, ...football, ...(nbaMargins ? {nbaMargins} : {}) };
+  const nba = Object.fromEntries(['nbaMargins','nbaMeetings','nbaOut']
+    .filter(key => previous?.[key]).map(key => [key,previous[key]]));
+  return { locked:false, lineup, sides:incoming.sides ?? previous?.sides ?? null, ...football, ...nba };
 }
 
 function recoverPregame(game, saved) {
@@ -891,16 +893,23 @@ export async function build({ dataDir = directory, ledgerDir = join(dirname(reso
     candidates:sports.find(league => league.id === 'nba').tipoffEvents,
   });
   const nbaGames = sports.find(league => league.id === 'nba').games;
-  await captureNbaMargins(nbaGames.filter(game => !hasPendingTeam(game)),stamp,footballSeason,async season => {
+  const nbaArchives = new Map();
+  const loadNbaArchive = async season => {
+    if (nbaArchives.has(season)) return nbaArchives.get(season);
+    let archive = null;
     try {
-      const archive = await read(join(dataDir,'nba-tipoff',season + '.json'));
+      archive = await read(join(dataDir,'nba-tipoff',season + '.json'));
       if (archive) verifyTipoff(archive,season);
-      return archive;
     } catch (error) {
-      console.warn('NBA 勝分差資料讀取失敗，沿用賽前快照：' + error.message);
-      return null;
+      console.warn('美國職籃球季資料讀取失敗，沿用賽前快照：' + error.message);
+      archive = null;
     }
-  });
+    nbaArchives.set(season,archive);
+    return archive;
+  };
+  await captureNbaMargins(nbaGames.filter(game => !hasPendingTeam(game)),stamp,footballSeason,loadNbaArchive);
+  await captureNbaCardNotes(nbaGames,footballSeason,loadNbaArchive,
+    () => read(join(dataDir,'nba-tipoff','player-names.json')),stamp);
   for (const [season,rows] of Map.groupBy(oddsData.nbaObservations,row => footballSeason(row.start))) {
     await storeLineObservations(dataDir,season,rows);
   }
