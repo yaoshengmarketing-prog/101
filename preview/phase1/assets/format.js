@@ -219,7 +219,7 @@
     const missing = game.pregame?.nbaOut;
     const sides = (missing?.names ?? []).flatMap((players,i) => {
       const count = missing.counts[i];
-      if (!players.length) return count > 0 ? [(i ? '主：' : '客：') + `共 ${count} 人`] : [];
+      if (!players.length) return [];
       return [(i ? '主：' : '客：') + players.join('、') +
         (count > players.length ? ` 等 ${count} 人` : '')];
     });

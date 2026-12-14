@@ -302,6 +302,9 @@
       if (chineseName(original) && !/^姓名(?:未對照|尚未收錄|尚未提供)$/.test(original)) return original;
       const label = playerNames?.[id];
       if (chineseName(label)) return label;
+      // 本季沒上過場的球員不在球季資料的編號表裡，改用英文全名查補充對照表。
+      const byName = playerNames?.names?.[original] ?? playerNames?.names?.[players[id]];
+      if (chineseName(byName)) return byName;
       const english = /\p{Script=Latin}/u.test(original ?? '') ? original : players[id];
       onMissing?.(english,id);
       return english || '姓名尚未提供';

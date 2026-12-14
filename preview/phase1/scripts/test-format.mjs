@@ -120,9 +120,9 @@ test('卡片重點依客隊角度顯示交手與單側或雙側主要缺陣', ()
   game.pregame.nbaOut = {names:[['甲','乙'],['丙']],counts:[3,1]};
   assert.deepEqual(notes(),{meetings:'本季交手：國王 2 勝 0 負',out:'主要缺陣　客：甲、乙 等 3 人　主：丙'});
   game.pregame.nbaOut = {names:[[],['丙']],counts:[2,1]};
-  assert.equal(notes().out,'主要缺陣　客：共 2 人　主：丙');
-  game.pregame.nbaOut = {names:[[],['丙']],counts:[5,1]};
-  assert.equal(notes().out,'主要缺陣　客：共 5 人　主：丙');
+  assert.equal(notes().out,'主要缺陣　主：丙');
+  game.pregame.nbaOut = {names:[['Leonard'],['丙']],counts:[2,1]};
+  assert.equal(notes().out,'主要缺陣　客：Leonard 等 2 人　主：丙');
   game.pregame.nbaOut = {names:[[],[]],counts:[0,null]};
   assert.equal(notes().out,null);
 });

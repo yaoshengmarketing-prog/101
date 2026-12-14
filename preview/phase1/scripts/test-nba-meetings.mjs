@@ -49,7 +49,7 @@ const translations = {1:'甲',2:'乙',3:'丙',4:'丁',6:'戊'};
 const capture = (fixtures,stored = archive) =>
   captureNbaCardNotes(fixtures,() => 2026,async () => stored,async () => translations,kickoff);
 
-test('完賽也補卡片重點，只取有中文名的缺陣球員並按實際出賽場均分鐘排序',async () => {
+test('完賽也補卡片重點，缺陣球員按實際出賽場均分鐘排序取前兩位',async () => {
   const finished = fixture();
   const scheduled = fixture({status:'scheduled',pregame:{locked:false,sides:[null,injuries([])]}});
   const live = fixture({status:'live',pregame:{locked:true,sides:[
@@ -86,9 +86,13 @@ test('缺球季檔沿用交手，兩側無傷停資料不新增缺陣，跳過�
   assert.deepEqual(skipped,before);
 });
 
-test('排在前面的缺陣球員沒有中文名時不拿較不重要的人補位，只留人數',async () => {
+test('沒有中文名的缺陣球員列英文姓氏並去掉 Jr.、II 等後綴，仍按場均分鐘取前兩位',async () => {
   const finished = fixture();
   await capture([finished],{...archive,games:{...archive.games,
     first:{...first,box:{players:[{1:['24:00'],2:['40:00'],3:['32:00'],5:['46'],6:['45']},null]}}}});
-  assert.deepEqual(finished.pregame.nbaOut,{names:[[],[]],counts:[5,null]});
+  assert.deepEqual(finished.pregame.nbaOut,{names:[['Only','丙'],[]],counts:[5,null]});
+  const suffixed = fixture({pregame:{locked:true,sides:[injuries([
+    out('Dereck Lively II'),out('Gary Payton Jr.'),out('Long')]),null]}});
+  await capture([suffixed]);
+  assert.deepEqual(suffixed.pregame.nbaOut,{names:[['乙','Lively'],[]],counts:[3,null]});
 });
