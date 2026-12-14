@@ -120,7 +120,7 @@
   const sidePair = cells => `<div class="nba-team-pair">${cells.map(cell => `<div>${cell}</div>`).join('')}</div>`;
   const section = (title,body,extra = '') => `<section class="nba-section nba-data-section${extra}"><h2>${title}</h2>${body}</section>`;
 
-  function openHtml(teams, names, archive, game, playerLabel, simulatedInjury) {
+  function openHtml(teams, names, archive, game, playerLabel, simulatedInjury, stacked, existing) {
     const stats = teams.map((rows,i) => openStats(rows,archive,game.pregame?.lineup?.teams?.[i],
       game.pregame?.sides?.[i]?.injuries?.value ?? [],playerLabel,simulatedInjury));
     const player = (id, missingLabel) => escape(playerLabel(id) ?? missingLabel ?? `球員編號 ${id}`);
@@ -147,7 +147,7 @@
       if (otherCenter) {
         const name = jumperName(otherCenter,'');
         const center = name ? `確認先發中鋒（${name}）` : '確認先發中鋒';
-        details.push(`本場較可能由${center}跳球，${sample(otherCenter.rate)}`);
+        details.push(stacked ? `${center}的跳球紀錄，${sample(otherCenter.rate)}` : `本場較可能由${center}跳球，${sample(otherCenter.rate)}`);
         if (!reason && !backup) details.push(noBackup);
       }
       return `<p class="nba-jumper-alert"><b>${names[i]}</b><span>${details.join('。')}。</span></p>`;
@@ -157,31 +157,34 @@
         '<li>沒有球員拿到</li>';
       return `${known < minimum ? '<strong>累積中</strong>' : `<ul>${names}</ul>`}${missingText(missing)}`;
     };
-    const jump = metric('tip','球隊開場跳球勝率','比賽開始時，第一次跳球取得球權的比例。') +
+    const jump = (existing ? '' : metric('tip','球隊開場跳球勝率','比賽開始時，第一次跳球取得球權的比例。')) +
       row('球員開場跳球勝率','採該球員本季替這隊跳球的紀錄。',({jumper}) => jumper
         ? `<small class="nba-jumper-label">${jumper.label}</small><b class="nba-jumper-name">${jumperName(jumper)}</b>${jumperRate(jumper.rate)}`
         : jumperRate(noJumps),alerts) +
       metric('afterTip','跳球取得球權後首分率','只看取得開場球權的場次，接著由同隊先得分的比例。');
-    const first = metric('first','全場首分率','全場第一次得分來自這隊的比例，包含罰球。') +
-      metric('firstGoal','全場第一個運動戰進球率','全場第一個投進的兩分球或三分球來自這隊的比例。') +
+    const first = (existing ? '' : metric('first','全場首分率','全場第一次得分來自這隊的比例，包含罰球。') +
+      metric('firstGoal','全場第一個運動戰進球率','全場第一個投進的兩分球或三分球來自這隊的比例。')) +
       row('最常拿下全場首分的球員','包含罰球，次數相同並列。',data => leaders(data.firstPlayers)) +
       row('最常投進全場第一球的球員','只算兩分球與三分球，次數相同並列。',data => leaders(data.goalPlayers));
-    const shots = metric('teamShot','球隊首次投籃命中率','看這隊每場自己的第一次兩分球或三分球出手。') +
+    const shots = (existing ? '' : metric('teamShot','球隊首次投籃命中率','看這隊每場自己的第一次兩分球或三分球出手。')) +
       metric('gameShot','全場首次投籃命中率','看這隊出賽時，雙方合計的第一次兩分球或三分球出手。');
     const other = [10,15,20].map((n,i) => row(`先得 ${n} 分的比率`,`先達到或超過 ${n} 分的比例。`,
       data => rate(data.races[i]))).join('') +
       metric('last','全場尾分率','全場最後一次得分來自這隊的比例，包含罰球與延長賽。');
-    return `<p class="nba-data-intro">本季例行賽。比例旁的場次為「符合場數／可核對場數」，滿五場才顯示比例。</p>
+    const details = `<p class="nba-data-intro">本季例行賽。比例旁的場次為「符合場數／可核對場數」，滿五場才顯示比例。</p>
       ${section('開場跳球',titlePair(names)+jump)}
       ${section('首分與第一球',titlePair(names)+first)}
       ${section('首次投籃命中率',titlePair(names)+shots)}
-      ${section('先到分數與尾分',titlePair(names)+other)}`;
+      ${existing ? '' : section('先到分數與尾分',titlePair(names)+other)}`;
+    if (!stacked) return details;
+    return {summary:table(['球隊','跳球球員','開場跳球勝率'],stats.map(({jumper},i) =>
+      [names[i],jumper ? jumperName(jumper) : '—',jumperRate(jumper?.rate ?? noJumps)])),detail:details};
   }
 
   const scopes = teams => [['本季至今',teams],['近 10 場',teams.map(rows => rows.slice(0,10))]];
   function parityHtml(teams,names,line) {
     const rules = [['全場總分',({game}) => game.parity[0]],['本隊得分',({game,side}) => game.parity[2+side]],
-      ['上半場總分',({game}) => game.parity[1]]];
+      ['對手得分',({game,side}) => game.parity[3-side]],['上半場總分',({game}) => game.parity[1]]];
     const text = (rows,read) => {
       if (rows.length < minimum) return '累積中';
       const odd = sum(rows.map(read));
@@ -341,9 +344,10 @@
     return {recent,absent,count:played.length,medians,quartiles,thresholds};
   }
 
-  function playersHtml(game,teams,names,games,archive,playerNames,catalog,disclosure) {
+  function playersHtml(game,teams,names,games,archive,playerNames,catalog,disclosure,stacked) {
     const fmt = value => Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
     const match = ({game,side}) => `${mmdd(game.day)}・${escape(catalog[game.teams[1-side]]?.taiwan ?? '對手')}`;
+    const selected = names.map(() => []);
     const cards = teams.map((rows,i) => {
       const current = game.status === 'final' && archive.games[game.espnId ?? game.id]?.box?.players[i];
       const lineup = current ? {ids:Object.keys(current).filter(id => current[id]?.[1])} : game.pregame?.lineup?.teams?.[i];
@@ -353,6 +357,7 @@
         if (!count && !absent.length) return '';
         const label = playerNames?.[id];
         const name = chineseName(label) ? label : `球員編號 ${id}`;
+        selected[i].push(escape(name));
         const appearances = recent.map(row => {
           const [minutes,starter,...stats] = row.line;
           return [match(row),minutes,starter ? '先發' : '替補',...stats];
@@ -369,9 +374,15 @@
       return `<div class="nba-market-team"><h3>${names[i]}</h3>${players.join('')}</div>`;
     });
     if (!cards.some(Boolean)) return '';
-    return marketSection('球員近 5 次出賽',`<p>每隊最多五人，優先列先發，其餘按近五場出場時間。排除本場確定缺陣者。點姓名可看逐場數字。</p>
-      <p>另列這段期間有紀錄的未出賽場次。本季出賽滿 10 次後，才顯示各項數據的中間水準與得分分布。</p>
-      <div class="nba-market-teams">${cards.join('')}</div>`,'players');
+    const detail = `<p>優先列先發，其餘按近五場出場時間。排除本場確定缺陣者。點姓名可看逐場數字。</p>
+      <p>本季出賽滿 10 次後，才顯示各項數據的中間水準與得分分布。</p>
+      <div class="nba-market-teams">${cards.join('')}</div>`;
+    if (!stacked) return marketSection('球員近 5 次出賽',detail,'players');
+    return {
+      summary:table(['球隊','球員'],names.map((name,i) =>
+        [name,selected[i].slice(0,2).join('、') || '累積中'])),
+      detail:'<div class="nba-market-players">'+detail+'</div>',
+    };
   }
 
   // 每筆歷史賽事按該場主隊減客隊計算，保持正負號及時段。
@@ -457,13 +468,21 @@
         [['樣本',...groups.map(group => group.sample)],...labels.map((label,j) => [label,...groups.map(group => group.values[j] ?? '—')])])}</div>`;
     }).join('')}</div>`;
   }
-  function paceHtml(teams,names) {
+  function paceHtml(teams,names,stacked) {
     if (!teams.some(rows => efficiency(rows).count)) return '';
+    const labels = ['每 48 分鐘回合','進攻效率','防守效率'];
+    const calculate = rows => {
+      const {count,values} = efficiency(rows);
+      return {count,values:values.map(n => n.toFixed(1))};
+    };
+    const details = stacked ? names.map((name,i) => `<h3>${name}</h3>`+
+      table(['範圍','樣本',...labels],marketScopes.map(([label,size,minimum]) => {
+        const {count,values} = calculate(teams[i].slice(0,size));
+        return count >= minimum ? [label,count+' 場',...values] :
+          [label,accumulating(count),'—','—','—'];
+      }))).join('') : scopeTable(teams,names,labels,calculate);
     return marketSection('節奏與攻防效率',`<p>每隊回合數以投籃出手加失誤與罰球出手乘以 0.44，再扣除進攻籃板。兩隊取平均。節奏換算成每 48 分鐘，效率換算成每百回合得分或失分。</p>
-      ${scopeTable(teams,names,['每 48 分鐘回合','進攻效率','防守效率'],rows => {
-        const {count,values} = efficiency(rows);
-        return {count,values:values.map(n => n.toFixed(1))};
-      })}`,'pace');
+      ${details}`,'pace');
   }
 
   function resultTotals(rows,totals) {
@@ -517,7 +536,7 @@
         <details class="nba-data-details"><summary>近 10 場勝分差</summary>${full('recent')}</details>`,'full-margin')}</div>`;
   }
 
-  function scoreMarkets(history,names,marginHtml) {
+  function scoreMarkets(history,names,marginHtml,stacked,international) {
     const quarterTotals = game => game.quarterTotals ?? game.periods[0].slice(0,4).map((score,i) => score + game.periods[1][i]);
     const totals = read => history.map(rows => rows.map(read));
     const counts = (label,values,test) => scoreRow(label,values,rows => rows.filter(test).length);
@@ -527,6 +546,13 @@
         scoreRow('中間水準（分）',values,rows => percentile(rows,.5)),
         scoreRow('中間半數（分）',values,rows => [percentile(rows,.25),percentile(rows,.75)]
           .map(n => Number(n.toFixed(1))).join('–'))];
+      if (stacked) {
+        const threshold = key === 'full' ? international?.total : null;
+        if (Number.isFinite(threshold)) {
+          rows.push(...[['高於',n => n > threshold],['等於',n => n === threshold],['低於',n => n < threshold]]
+            .map(([label,test]) => counts(label+'國際盤 '+threshold+' 分（場）',values,test)));
+        }
+      }
       return marketSection(title,`<p>${description}</p>${table(['歷史紀錄',...names],rows)}`,'score-' + key);
     };
 
@@ -549,13 +575,13 @@
       ${marketSection('第1節讓分與勝分差',table(['本隊首節分差',...names],
         [sampleRow(margins),...firstMargin.map(([label,test]) => counts(label + '（場）',margins,test))]),'score-margin')}
       ${marginHtml}
-      ${marketSection('得分最高單節','<p>比較四節的雙方合計分數，同分最高歸入「一樣多」。</p>' +
+      ${stacked?.includes('tab-periods') ? '' : marketSection('得分最高單節','<p>比較四節的雙方合計分數，同分最高歸入「一樣多」。</p>' +
         table(['最高分節（場）',...names],[sampleRow(highest),...highestRows]),'score-highest')}</div>`;
   }
 
-  function content(game,archive,catalog,playerNames,names,{line = '',trailing = '',simulatedInjury,totals,disclosure = () => ''} = {}) {
+  function content(game,archive,catalog,playerNames,names,{line = '',trailing = '',simulatedInjury,totals,disclosure = () => '',stacked} = {}) {
     const marketMargins = marginMarkets(game.pregame?.nbaMargins,names);
-    const teams = archive?.schema === 1 && archive.games ? [game.away.key,game.home.key].map(key => teamGames(archive,key)) : [];
+    let teams = archive?.schema === 1 && archive.games ? [game.away.key,game.home.key].map(key => teamGames(archive,key)) : [];
     if (!teams.some(rows => rows.length)) return {periods:line+marketMargins+trailing};
     const label = id => playerNames?.[id];
     const id = game.espnId ?? game.id;
@@ -566,18 +592,62 @@
       game.teams.includes(key) ? [{id,game,side:game.teams.indexOf(key)}] : []));
     const hasHistory = history.some(rows => rows.length);
     const priorHistory = history.map(rows => rows.filter(({game: row}) => Date.parse(row.start) < Date.parse(game.start)));
-    const marketScores = scoreMarkets(priorHistory,names,marketMargins);
-    const recent = hasHistory ? paceHtml(history,names) +
+    if (stacked) teams = history;
+    const marketScores = scoreMarkets(priorHistory,names,marketMargins,stacked,game.odds?.international);
+    const pace = hasHistory ? paceHtml(history,names,stacked) : '';
+    const scoringSummary = (labels,rows,read) => table(['球隊',...labels],rows.map((games,i) => {
+      const pairs = games.map(read);
+      return [names[i],...[0,1].map(side => pairs.length < minimum ? '累積中' :
+        average(pairs.map(pair => pair[side])))];
+    }));
+    const recent = hasHistory ?
       marketSection('第一節得分占比',
         `<p>每場第一節兩隊合計分數除以含延長的終場總分，再取平均。淨勝分以本隊減對手計算。</p>
           ${scopeTable(history,names,['總分占比','淨勝分'],firstQuarter,shortScopes)}`,'first-quarter') : '';
+    const periods = parityHtml(teams,names,line) + marketScores + segmentHtml(teams,names) +
+      (stacked?.includes('tab-open') ? '' : leadHtml(teams,names)) + trailing +
+      (hasHistory ? marginsHtml(history,names,!marketMargins) + resultTotalsHtml(history,names,totals) : '');
     return {
-      players:playersHtml(game,history,names,season.map(([,row]) => row),archive,playerNames,catalog,disclosure),
-      recent:recentHtml(teams,names,catalog) + recent,
-      open:openHtml(teams,names,archive,game,label,simulatedInjury),
-      periods:parityHtml(teams,names,line) + marketScores + segmentHtml(teams,names) + leadHtml(teams,names) + trailing +
-        (hasHistory ? marginsHtml(history,names,!marketMargins) + resultTotalsHtml(history,names,totals) : ''),
+      players:playersHtml(game,history,names,season.map(([,row]) => row),archive,playerNames,catalog,disclosure,stacked),
+      recent:stacked ? {
+        summary:scoringSummary(['近5場場均得分','近5場場均失分'],
+          teams.map(rows => rows.slice(0,5)),({game,side}) => [game.totals[side][0],game.totals[1-side][0]]),
+        detail:(stacked.includes('tab-recent') ? recentResults(teams,names,catalog) : recentHtml(teams,names,catalog)) + pace + recent,
+      } : recentHtml(teams,names,catalog) + pace + recent,
+      open:openHtml(teams,names,archive,game,label,simulatedInjury,stacked,stacked?.includes('tab-open')),
+      periods:stacked ? {
+        summary:scoringSummary(['首節場均得分','首節場均失分'],teams,({game,side}) =>
+          [game.periods[side][0],game.periods[1-side][0]]),
+        detail:periods,
+      } : periods,
     };
+  }
+
+  function recentResults(teams,names,catalog) {
+    return section('各隊近 5 場勝負與單雙',table(['順序',...names],Array.from({length:5},(_,i) =>
+      [i === 0 ? '最近一場' : '往前第 '+(i+1)+' 場',...teams.map(rows => {
+        const row = rows[i];
+        if (!row) return '—';
+        const {game,side} = row;
+        const opponent = escape(catalog[game.teams[1-side]]?.taiwan ?? '對手');
+        const diff = game.totals[side][0]-game.totals[1-side][0];
+        return mmdd(game.day)+' '+opponent+'<br>'+(diff > 0 ? '勝' : diff < 0 ? '負' : '平')+'・總分'+
+          (game.parity[0] ? '單' : '雙');
+      })])));
+  }
+
+  function stackedSections(game,archive,catalog,playerNames,names,options) {
+    const panels = content(game,archive,catalog,playerNames,names,options);
+    const labels = [
+      ['players','球員近 5 次出賽'],
+      ['recent','近況與攻防效率'],
+      ['open','開局細項'],
+      ['periods','半場與各節細項'],
+    ];
+    return labels.map(([key,title]) => ({
+      id:'nba-detail-'+key,title,summary:panels[key]?.summary ?? '<p>累積中</p>',
+      detail:panels[key]?.detail ?? panels[key],detailClass:'pa-nba-data',
+    }));
   }
 
   const selectedTab = (items, hash) => items.find(([key]) => `#tab-${key}` === hash)?.[0] ?? items[0]?.[0];
@@ -633,6 +703,6 @@
     select(root,current());
   }
 
-  globalThis.Phase1NbaTabs = {content,layout,bind,select,seasonOf,openStats,teamGames,localizePlayer,mainPlayers,playerForm,
+  globalThis.Phase1NbaTabs = {content,stackedSections,layout,bind,select,seasonOf,openStats,teamGames,localizePlayer,mainPlayers,playerForm,
     playerKey,minuteValue,chineseName,percentile,margins,marginCounts,overtime,efficiency,firstQuarter,resultTotals};
 })();

@@ -246,15 +246,16 @@ test('W2 隊名先採代號對照，再採該場名稱，缺名的賽事排除�
   assert.doesNotMatch(render(football,footballLeague,data),/尚未收錄|錯誤隊名|錯場隊名/);
 });
 
-test('W3 已完賽的賽前頁只列歷史比分，本場比分和球牌事件完全排除',async t => {
+test('W3 已完賽頁顯示本場比分，並保留獨立的歷史比分區',async t => {
   const root = await writeInputs(t);
   await writePregameData(root,now);
   const data = await load(root,'100');
-  const html = render({...football,score:[31,43],events:[{text:'本場進球事件'}]},
+  const html = render({...football,score:[31,43],events:[{side:1,minute:'32′',player:'測試球員',label:'goal'}]},
     footballLeague,data,{result:'本場比分 31：43'});
-  assert.match(html,/已完賽/);
-  assert.doesNotMatch(html,/已開賽/);
-  assert.doesNotMatch(html,/tab-live|31：43|進球與牌|本場進球事件/);
+  assert.match(html,/>完賽</);
+  assert.match(html,/data-score-side="away">31<.*data-score-side="home">43</);
+  assert.match(html,/甲隊獲勝/);
+  assert.match(section(html,'football-result'),/進球與牌.*測試球員.*進球/);
   assert.doesNotMatch(words(html),forbiddenPage);
   assert.ok(data.sides.every(side => side.games.every(row => row.id !== '100')));
   assert.match(words(section(html,'tab-recent')),/3：1/);
@@ -266,15 +267,17 @@ test('W4 賽前頁依賽事狀態顯示，排定時間已到且狀態待更新�
   const data = await load(root,'200');
   t.mock.method(Date,'now',() => now.getTime());
   const cases = [
-    ['final',kickoff,true,'已完賽'],['live',kickoff,true,'已開賽'],
+    ['final',kickoff,true,'完賽'],['live',kickoff,true,'進行中'],
     ['scheduled',kickoff,true],['scheduled',now.toISOString(),true],
     ['scheduled','2026-12-04T18:00:00Z',true,'未開賽'],['scheduled',kickoff,false,'未開賽'],
   ];
   for (const [status,start,timeValid,label] of cases) {
     const html = render({...hoops,status,start,timeValid,score:[227,217],period:3,clock:'5:42'},nbaTeam,data,{result:'即時比分 227：217'});
-    assert.deepEqual(html.match(/已開賽|已完賽|未開賽/g) ?? [],label ? [label] : []);
-    assert.doesNotMatch(html,/進行中|tab-live|227：217|5:42|即時比分/);
-    assert.doesNotMatch(words(html),forbiddenPage);
+    assert.deepEqual(html.match(/進行中|完賽|未開賽/g) ?? [],label ? [label] : []);
+    const header = html.split('</header>')[0];
+    if (status === 'scheduled') assert.doesNotMatch(header,/data-score-side/);
+    else assert.match(header,/data-score-side="away">227<.*data-score-side="home">217</);
+    assert.doesNotMatch(words(html).replace('進行中',''),forbiddenPage);
   }
   assert.ok(data.sides.every(side => side.games.every(row => row.id !== '200')));
 });
@@ -478,7 +481,7 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   const soccer = await load(root,'100');
   const nba = await load(root,'200');
   const html = render(football,footballLeague,soccer);
-  assert.deepEqual(sectionIds(html),['header','moneyline','spread','total','team-score','parity','periods','first-goal','corners','tab-lineup','tab-recent']);
+  assert.deepEqual(sectionIds(html),['header','moneyline','spread','total','team-score','parity','periods','first-goal','corners','tab-lineup','tab-recent','football-result']);
   const benchmark = section(html,'moneyline').match(/<p class="pa-league-benchmark"><span class="pa-league-heading">([^<]+)<\/span>(.*?)<\/p>/);
   assert.ok(benchmark);
   assert.equal(benchmark[1],'義甲 本季全部 10 場：');
@@ -538,7 +541,7 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   assert.match(section(nbaHtml,'total'),/國際盤/);
   assert.doesNotMatch(section(nbaHtml,'tab-recent'),/國際盤|角球|上半場/);
   const missing = render({...football,odds:{}},footballLeague,null);
-  assert.deepEqual(sectionIds(missing),['header']);
+  assert.deepEqual(sectionIds(missing),['header','football-result']);
 });
 
 test('運彩三項讓球單獨列示，改本場與歷史運彩盤不會改比分事實或國際盤統計',async t => {
