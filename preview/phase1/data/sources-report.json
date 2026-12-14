@@ -319,7 +319,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1252,
+      "count": 1256,
       "attempts": [
         {
           "httpStatus": 200
@@ -333,7 +333,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1252,
+      "count": 1256,
       "attempts": [
         {
           "httpStatus": 200
@@ -347,7 +347,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 488,
+      "count": 492,
       "attempts": [
         {
           "httpStatus": 200
@@ -361,7 +361,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 488,
+      "count": 492,
       "attempts": [
         {
           "httpStatus": 200
@@ -1048,7 +1048,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1174,7 +1174,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 326,
+      "count": 327,
       "attempts": [
         {
           "httpStatus": 200
@@ -1716,6 +1716,9 @@
       "count": 20,
       "attempts": [
         {
+          "error": "逾時"
+        },
+        {
           "httpStatus": 200
         }
       ]
@@ -1755,13 +1758,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1788,6 +1794,9 @@
       "error": null,
       "count": 20,
       "attempts": [
+        {
+          "error": "逾時"
+        },
         {
           "httpStatus": 200
         }
