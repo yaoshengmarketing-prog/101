@@ -1458,7 +1458,7 @@
         {
           "id": "401910108",
           "start": "2026-12-15T01:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "key": "MIA",
             "abbreviation": "MIA",
@@ -1483,7 +1483,7 @@
           "currentRecords": [
             {
               "value": [
-                16,
+                17,
                 8
               ],
               "provenance": {
@@ -1494,7 +1494,7 @@
             {
               "value": [
                 10,
-                14
+                15
               ],
               "provenance": {
                 "source": "ESPN",
@@ -2159,7 +2159,7 @@
           },
           "score": [
             123,
-            129
+            131
           ],
           "espnId": "401910110",
           "provenance": {
@@ -2540,8 +2540,8 @@
             "sourceName": "Houston Rockets"
           },
           "score": [
-            92,
-            79
+            94,
+            85
           ],
           "espnId": "401910111",
           "provenance": {
@@ -3240,8 +3240,8 @@
             "sourceName": "Utah Jazz"
           },
           "score": [
-            69,
-            53
+            73,
+            60
           ],
           "espnId": "401910113",
           "provenance": {
@@ -3600,8 +3600,8 @@
             "sourceName": "Los Angeles Lakers"
           },
           "score": [
-            23,
-            24
+            30,
+            28
           ],
           "espnId": "401910114",
           "provenance": {
@@ -4019,21 +4019,20 @@
           },
           "odds": {
             "international": {
-              "moneyline": {
-                "home": 2.65,
-                "away": 1.53
-              },
               "spread": 4.5,
+              "total": 227.5,
+              "moneyline": {
+                "home": 2.62,
+                "away": 1.52
+              },
               "spreadPrice": {
-                "home": 1.97,
+                "home": 1.9,
                 "away": 1.92
               },
-              "total": 226,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.93
+                "under": 1.91
               },
-              "source": "pinnacle"
+              "source": "espn-draftkings"
             }
           },
           "pregame": {
@@ -4110,7 +4109,7 @@
               }
             ],
             "nbaMargins": {
-              "stamp": "2026-12-15T03:31:22.834Z",
+              "stamp": "2026-12-15T03:35:07.536Z",
               "teams": [
                 {
                   "sample": 26,
@@ -4343,21 +4342,21 @@
           },
           "odds": {
             "international": {
-              "moneyline": {
-                "home": 2.03,
-                "away": 1.86
-              },
               "spread": 1.5,
+              "total": 230.5,
+              "moneyline": {
+                "home": 2.06,
+                "away": 1.8
+              },
               "spreadPrice": {
                 "home": 1.95,
-                "away": 1.93
+                "away": 1.87
               },
-              "total": 230.5,
               "totalPrice": {
                 "over": 1.93,
-                "under": 1.93
+                "under": 1.89
               },
-              "source": "pinnacle"
+              "source": "espn-draftkings"
             }
           },
           "pregame": {
@@ -4438,7 +4437,7 @@
               }
             ],
             "nbaMargins": {
-              "stamp": "2026-12-15T03:31:22.834Z",
+              "stamp": "2026-12-15T03:35:07.536Z",
               "teams": [
                 {
                   "sample": 23,
@@ -4668,6 +4667,21 @@
           },
           {
             "team": {
+              "key": "TOR",
+              "abbreviation": "TOR",
+              "name": "暴龍",
+              "sourceName": "Toronto Raptors"
+            },
+            "wins": 10,
+            "losses": 15,
+            "conference": "east",
+            "rank": 8,
+            "home": "5-7",
+            "away": "5-8",
+            "lastTen": "5-5"
+          },
+          {
+            "team": {
               "key": "CLE",
               "abbreviation": "CLE",
               "name": "騎士",
@@ -4683,6 +4697,21 @@
           },
           {
             "team": {
+              "key": "CHI",
+              "abbreviation": "CHI",
+              "name": "公牛",
+              "sourceName": "Chicago Bulls"
+            },
+            "wins": 10,
+            "losses": 15,
+            "conference": "east",
+            "rank": 10,
+            "home": "5-9",
+            "away": "5-6",
+            "lastTen": "6-4"
+          },
+          {
+            "team": {
               "key": "IND",
               "abbreviation": "IND",
               "name": "溜馬",
@@ -4691,40 +4720,10 @@
             "wins": 10,
             "losses": 15,
             "conference": "east",
-            "rank": 10,
+            "rank": 11,
             "home": "5-6",
             "away": "5-8",
             "lastTen": "5-5"
-          },
-          {
-            "team": {
-              "key": "TOR",
-              "abbreviation": "TOR",
-              "name": "暴龍",
-              "sourceName": "Toronto Raptors"
-            },
-            "wins": 10,
-            "losses": 15,
-            "conference": "east",
-            "rank": 11,
-            "home": "5-7",
-            "away": "5-8",
-            "lastTen": "5-5"
-          },
-          {
-            "team": {
-              "key": "CHI",
-              "abbreviation": "CHI",
-              "name": "公牛",
-              "sourceName": "Chicago Bulls"
-            },
-            "wins": 10,
-            "losses": 14,
-            "conference": "east",
-            "rank": 8,
-            "home": "5-8",
-            "away": "5-6",
-            "lastTen": "6-4"
           },
           {
             "team": {
@@ -4793,12 +4792,12 @@
               "name": "熱火",
               "sourceName": "Miami Heat"
             },
-            "wins": 16,
+            "wins": 17,
             "losses": 8,
             "conference": "east",
-            "rank": 3,
+            "rank": 2,
             "home": "10-3",
-            "away": "6-5",
+            "away": "7-5",
             "lastTen": "8-2"
           },
           {
@@ -4811,7 +4810,7 @@
             "wins": 18,
             "losses": 9,
             "conference": "east",
-            "rank": 2,
+            "rank": 3,
             "home": "10-5",
             "away": "8-4",
             "lastTen": "4-6"
@@ -16108,20 +16107,20 @@
           },
           "odds": {
             "international": {
-              "moneyline": {
-                "home": 3.55,
-                "away": 1.95,
-                "draw": 3.9
-              },
               "spread": 0.5,
-              "spreadPrice": {
-                "home": 1.9,
-                "away": 1.97
+              "total": 2.5,
+              "moneyline": {
+                "home": 3.5,
+                "away": 1.95,
+                "draw": 3.75
               },
-              "total": 2.75,
+              "spreadPrice": {
+                "home": 1.8,
+                "away": 1.87
+              },
               "totalPrice": {
-                "over": 1.82,
-                "under": 2.05
+                "over": 1.61,
+                "under": 2.15
               }
             }
           },
@@ -16950,20 +16949,20 @@
           },
           "odds": {
             "international": {
+              "spread": -0.5,
+              "total": 2.5,
               "moneyline": {
-                "home": 2.48,
-                "away": 2.91,
-                "draw": 3.33
+                "home": 2.45,
+                "away": 2.8,
+                "draw": 3.25
               },
-              "spread": 0,
               "spreadPrice": {
-                "home": 1.79,
-                "away": 2.11
+                "home": 2.3,
+                "away": 1.51
               },
-              "total": 2.25,
               "totalPrice": {
-                "over": 1.85,
-                "under": 2
+                "over": 2.05,
+                "under": 1.69
               }
             }
           },
@@ -18157,20 +18156,20 @@
           },
           "odds": {
             "international": {
+              "spread": -0.5,
+              "total": 2.5,
               "moneyline": {
-                "home": 2.33,
-                "away": 2.97,
-                "draw": 3.8
+                "home": 2.25,
+                "away": 2.9,
+                "draw": 3.65
               },
-              "spread": -0.25,
               "spreadPrice": {
-                "home": 2.04,
-                "away": 1.88
+                "home": 2.15,
+                "away": 1.63
               },
-              "total": 3,
               "totalPrice": {
-                "over": 1.94,
-                "under": 1.94
+                "over": 1.56,
+                "under": 2.35
               }
             }
           },
@@ -19135,10 +19134,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第4節 剩 13:42",
+          "liveDetail": "第4節 剩 12:39",
           "nflSituation": {
-            "possession": 0,
-            "down": 3,
+            "possession": 1,
+            "down": 1,
             "redZone": false
           },
           "records": [
@@ -23546,7 +23545,7 @@
             }
           ],
           "nbaMargins": {
-            "stamp": "2026-12-15T03:31:22.834Z",
+            "stamp": "2026-12-15T03:35:07.536Z",
             "teams": [
               {
                 "sample": 26,
@@ -23778,7 +23777,7 @@
             }
           ],
           "nbaMargins": {
-            "stamp": "2026-12-15T03:31:22.834Z",
+            "stamp": "2026-12-15T03:35:07.536Z",
             "teams": [
               {
                 "sample": 23,
