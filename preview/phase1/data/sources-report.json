@@ -768,7 +768,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 823,
+      "count": 814,
       "attempts": [
         {
           "httpStatus": 200
@@ -782,7 +782,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 220,
+      "count": 231,
       "attempts": [
         {
           "httpStatus": 200
@@ -1293,13 +1293,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1397,7 +1400,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 277,
+      "count": 221,
       "attempts": [
         {
           "httpStatus": 200
@@ -1411,7 +1414,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 10,
+      "count": 9,
       "attempts": [
         {
           "httpStatus": 200
@@ -1524,6 +1527,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910111",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910111",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
