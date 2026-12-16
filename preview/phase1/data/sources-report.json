@@ -425,9 +425,9 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020539",
+      "item": "hockey.check.goalies.nhl-2026020541",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020539/boxscore",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020541/boxscore",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -495,9 +495,9 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020539",
+      "item": "hockey.check.periods.nhl-2026020541",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020539/right-rail",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020541/right-rail",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -551,13 +551,13 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020539",
+      "item": "hockey.history.goals.2026020541",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020539/landing",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020541/landing",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 5,
+      "count": 10,
       "attempts": [
         {
           "httpStatus": 200
@@ -677,13 +677,13 @@
       ]
     },
     {
-      "item": "hockey.summary.nhl-2026020539",
+      "item": "hockey.summary.nhl-2026020541",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892934",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892936",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 17,
+      "count": 16,
       "attempts": [
         {
           "httpStatus": 200
@@ -1079,16 +1079,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 29,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
