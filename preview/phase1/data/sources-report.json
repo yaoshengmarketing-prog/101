@@ -654,7 +654,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -682,7 +682,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -752,7 +752,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 465,
+      "count": 467,
       "attempts": [
         {
           "httpStatus": 200
@@ -766,7 +766,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 248,
+      "count": 249,
       "attempts": [
         {
           "httpStatus": 200
@@ -1091,16 +1091,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1195,7 +1192,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1683,
+      "count": 1702,
       "attempts": [
         {
           "httpStatus": 200
@@ -1209,7 +1206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 519,
       "attempts": [
         {
           "httpStatus": 200
@@ -1598,13 +1595,16 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1612,13 +1612,16 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
