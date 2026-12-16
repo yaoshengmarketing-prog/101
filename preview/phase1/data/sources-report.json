@@ -792,10 +792,10 @@
       "item": "jpn.1.football.summary.401877526",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877526",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 2,
+      "error": "Unexpected end of JSON input",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -806,10 +806,10 @@
       "item": "jpn.1.football.summary.401877544",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877544",
-      "status": "failed",
+      "status": "ok",
       "httpStatus": 200,
-      "error": "Unexpected end of JSON input",
-      "count": 0,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -877,20 +877,6 @@
       "item": "jpn.1.lineup.401877526",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877526",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877544",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877544",
       "status": "failed",
       "httpStatus": 200,
       "error": "Unexpected end of JSON input",
@@ -902,9 +888,23 @@
       ]
     },
     {
-      "item": "jpn.1.lineup.401877544",
+      "item": "jpn.1.lineup.401877526",
       "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/kashima-antlers-vs-machida-zelvia/91iqdht",
+      "url": "https://www.fotmob.com/matches/gamba-osaka-vs-kashiwa-reysol/1xisxw",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.lineup.401877544",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877544",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1079,16 +1079,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
