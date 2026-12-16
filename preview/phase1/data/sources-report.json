@@ -459,7 +459,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -719,20 +719,6 @@
       ]
     },
     {
-      "item": "jpn.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/223/overview/j-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.football.schedule.22167",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/teams/22167/schedule?season=2026",
@@ -792,10 +778,10 @@
       "item": "jpn.1.football.summary.401877526",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877526",
-      "status": "failed",
+      "status": "ok",
       "httpStatus": 200,
-      "error": "Unexpected end of JSON input",
-      "count": 0,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -877,24 +863,10 @@
       "item": "jpn.1.lineup.401877526",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877526",
-      "status": "failed",
-      "httpStatus": 200,
-      "error": "Unexpected end of JSON input",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877526",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/gamba-osaka-vs-kashiwa-reysol/1xisxw",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
