@@ -425,27 +425,13 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020545",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774890",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020546",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774891",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 40,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -473,7 +459,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -487,7 +473,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -585,7 +571,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1017,
+      "count": 1001,
       "attempts": [
         {
           "httpStatus": 200
@@ -599,7 +585,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 656,
+      "count": 646,
       "attempts": [
         {
           "httpStatus": 200
@@ -1065,13 +1051,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1166,7 +1155,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 485,
+      "count": 535,
       "attempts": [
         {
           "httpStatus": 200
