@@ -95,13 +95,13 @@ function normalEvent(e, league) {
 
 function parseScoreboard(board) {
   if (!Array.isArray(board?.events)) throw new Error('賽程回應缺少有效的 events 陣列');
-  return board.events.map(event => {
-    const game = normalEvent(event, targetLeague);
-    if (!game || !/^\d+$/.test(game.id) || !game.home.id || !game.away.id) {
-      throw new Error('賽程回應含有無效的賽事資料');
-    }
-    return game;
-  });
+  const games = board.events
+    .map(event => normalEvent(event, targetLeague))
+    .filter(game => game && /^\d+$/.test(game.id) && game.home.id && game.away.id);
+  if (board.events.length > 0 && games.length === 0) {
+    throw new Error('賽程回應含有無效的賽事資料');
+  }
+  return games;
 }
 
 function pairForTeam(e, id) {

@@ -125,7 +125,7 @@ test('取數或 QA 失敗時保留整份聯賽快照，整批失敗時保留原�
   await assert.rejects(fs.stat(path.join(cwd, '.football-build/empty')), { code: 'ENOENT' });
 });
 
-test('完整賽程回應可發布 0 場，連線與格式錯誤走失敗或回退', async t => {
+test('空賽程可發布 0 場，混合賽程保留有效賽事，連線與無效賽程走失敗或回退', async t => {
   const cwd = await fixture(t), scripts = path.join(cwd, 'football/scripts');
   await fs.mkdir(scripts, { recursive: true });
   await fs.symlink(qa, path.join(scripts, 'qa-football.mjs'));
@@ -145,12 +145,16 @@ test('完整賽程回應可發布 0 場，連線與格式錯誤走失敗或回�
         // Only one failed date is enough to make a window incomplete.
         if (parsed.searchParams.get('dates') === at.slice(0, 10).replaceAll('-', '')) {
           if (process.env.SCOREBOARD_FAILURE === 'network') throw new Error('測試連線失敗');
-          if (process.env.SCOREBOARD_FAILURE === 'shape') return Response.json({});
-          if (process.env.SCOREBOARD_FAILURE === 'event') return Response.json({ events: [{ id: '123' }] });
+          if (process.env.SCOREBOARD_FAILURE === 'shape') return Response.json({ events: {} });
+          if (process.env.SCOREBOARD_FAILURE === 'event') {
+            return Response.json({ events: [{ id: '123' }, { ...event, id: undefined }] });
+          }
         }
         return Response.json({ events: [] });
       }
-      return Response.json({ events: parsed.pathname.endsWith('/scoreboard') ? [event] : [] });
+      return Response.json({
+        events: parsed.pathname.endsWith('/scoreboard') ? [{ id: '456' }, event, { ...event, id: undefined }] : []
+      });
     };
   `);
   const root = path.join(cwd, '.football-build/data');
@@ -165,7 +169,8 @@ test('完整賽程回應可發布 0 場，連線與格式錯誤走失敗或回�
   const manifest = await validateSnapshot(root, null, null);
   const france = manifest.leagues['fra.1'];
   assert.equal(manifest.status, 'ok');
-  assert.ok(manifest.gameCount > 0);
+  assert.equal(manifest.leagues['eng.1'].status, 'ok');
+  assert.deepEqual(manifest.leagues['eng.1'].gameIds, ['123']);
   assert.equal(france.status, 'ok');
   assert.equal(france.gameCount, 0);
   assert.deepEqual(france.gameIds, []);
