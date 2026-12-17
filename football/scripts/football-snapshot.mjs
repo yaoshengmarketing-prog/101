@@ -9,7 +9,8 @@ const available = status => ['ok', 'partial'].includes(status);
 
 function verifyLeagueRow(manifest, league, row) {
   assert(available(row?.status), `${league} 缺少可用的聯賽快照`);
-  assert(Array.isArray(row.gameIds) && row.gameCount > 0 && row.gameIds.length === row.gameCount
+  assert(Array.isArray(row.gameIds) && row.gameIds.length === row.gameCount
+    && (row.gameCount > 0 || row.status === 'ok')
     && row.gameIds.every(id => typeof id === 'string' && /^\d+$/.test(id))
     && new Set(row.gameIds).size === row.gameIds.length, `${league} 場次清單不一致`);
   if (row.retained) {

@@ -11,6 +11,7 @@ import { validateSnapshot } from '../../scripts/site-publication.mjs';
 
 const qa = fileURLToPath(new URL('./qa-football.mjs', import.meta.url));
 const batch = fileURLToPath(new URL('./build-five-leagues.mjs', import.meta.url));
+const builder = fileURLToPath(new URL('./build-football.mjs', import.meta.url));
 const write = (file, value) => fs.writeFile(file, JSON.stringify(value) + '\n');
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 
@@ -122,4 +123,78 @@ test('取數或 QA 失敗時保留整份聯賽快照，整批失敗時保留原�
   const withoutPrevious = run('103', { FAIL_QA: 'eng.1' }, ['--out', '.football-build/empty']);
   assert.equal(withoutPrevious.status, 1);
   await assert.rejects(fs.stat(path.join(cwd, '.football-build/empty')), { code: 'ENOENT' });
+});
+
+test('完整賽程回應可發布 0 場，連線與格式錯誤走失敗或回退', async t => {
+  const cwd = await fixture(t), scripts = path.join(cwd, 'football/scripts');
+  await fs.mkdir(scripts, { recursive: true });
+  await fs.symlink(qa, path.join(scripts, 'qa-football.mjs'));
+  await fs.copyFile(builder, path.join(scripts, 'build-football.mjs'));
+  for (const file of ['official-odds.mjs', 'personnel-change.mjs', 'football-leagues.mjs']) {
+    await fs.symlink(path.join(path.dirname(builder), file), path.join(scripts, file));
+  }
+  const preload = path.join(cwd, 'mock-fetch.mjs');
+  await fs.writeFile(preload, `
+    globalThis.fetch = async url => {
+      const at = process.argv[process.argv.indexOf('--at') + 1];
+      const event = { id: '123', date: at, competitions: [{ competitors: [
+        { homeAway: 'home', id: '1' }, { homeAway: 'away', id: '2' }
+      ] }] };
+      const parsed = new URL(url);
+      if (parsed.pathname.endsWith('/fra.1/scoreboard')) {
+        // Only one failed date is enough to make a window incomplete.
+        if (parsed.searchParams.get('dates') === at.slice(0, 10).replaceAll('-', '')) {
+          if (process.env.SCOREBOARD_FAILURE === 'network') throw new Error('測試連線失敗');
+          if (process.env.SCOREBOARD_FAILURE === 'shape') return Response.json({});
+          if (process.env.SCOREBOARD_FAILURE === 'event') return Response.json({ events: [{ id: '123' }] });
+        }
+        return Response.json({ events: [] });
+      }
+      return Response.json({ events: parsed.pathname.endsWith('/scoreboard') ? [event] : [] });
+    };
+  `);
+  const root = path.join(cwd, '.football-build/data');
+  const previous = path.join(cwd, '.football-build/previous');
+  const run = (id, failure = '', env = {}) => spawnSync(process.execPath, [batch, '--previous', previous], {
+    cwd, encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `--import ${preload}`, GITHUB_RUN_ID: id,
+      EVENT_ID: '', TRIGGER_MATCHES_JSON: '[]', ODDS_FILE: '', SCOREBOARD_FAILURE: failure, ...env }
+  });
+
+  const first = run('200');
+  assert.equal(first.status, 0, first.stderr);
+  const manifest = await validateSnapshot(root, null, null);
+  const france = manifest.leagues['fra.1'];
+  assert.equal(manifest.status, 'ok');
+  assert.ok(manifest.gameCount > 0);
+  assert.equal(france.status, 'ok');
+  assert.equal(france.gameCount, 0);
+  assert.deepEqual(france.gameIds, []);
+  assert.ok(france.sourceChecks > 0);
+  const overview = await read(path.join(leagueDir(root, 'fra.1'), 'overview.json'));
+  assert.deepEqual(overview.games, []);
+  assert.ok(overview.dates.length > 0);
+  await fs.rename(root, previous);
+
+  for (const [failure, reason, env] of [
+    ['network', /測試連線失敗/],
+    ['shape', /賽程回應缺少有效的 events 陣列/],
+    ['event', /賽程回應含有無效的賽事資料/],
+    ['', /找不到指定法甲賽事/, { EVENT_ID: '123', EVENT_LEAGUE: 'fra.1' }]
+  ]) {
+    const result = run('201', failure, env);
+    assert.equal(result.status, 0, result.stderr);
+    const fallback = await validateSnapshot(root, null, null);
+    assert.equal(fallback.status, 'partial');
+    assert.equal(fallback.leagues['fra.1'].retained, true);
+    assert.equal(fallback.leagues['fra.1'].runId, '200');
+    assert.match(fallback.leagues['fra.1'].reason, reason);
+  }
+
+  await fs.rename(previous, path.join(cwd, '.football-build/used-previous'));
+  const failed = run('202', 'network');
+  assert.equal(failed.status, 1, failed.stderr);
+  const failureManifest = JSON.parse(failed.stdout.trim().split('\n').at(-1)).manifest;
+  assert.equal(failureManifest.status, 'failed');
+  assert.equal(failureManifest.leagues['fra.1'].status, 'failed');
+  assert.equal((await validateSnapshot(root, null, null)).runId, '201');
 });

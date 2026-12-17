@@ -40,7 +40,7 @@ const scoreboardDays = at => {
 const seasonOf = iso => { const d = new Date(iso); return d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; };
 const gameKey = (league, id) => `${league}:${id}`;
 
-async function getJson(url, label, required = false) {
+async function getJson(url, label, parseRequired) {
   if (responseCache.has(url)) return responseCache.get(url);
   const started = new Date().toISOString();
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -48,7 +48,8 @@ async function getJson(url, label, required = false) {
       httpAttempts++;
       const r = await fetch(url, { signal: AbortSignal.timeout(12000), headers: { Accept: 'application/json' } });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const json = await r.json();
+      const raw = await r.json();
+      const json = parseRequired ? parseRequired(raw) : raw;
       sourceChecks.push({ label, url, checkedAt: started, status: 'ok' });
       responseCache.set(url, json);
       return json;
@@ -57,7 +58,7 @@ async function getJson(url, label, required = false) {
       const message = String(e?.message || e);
       sourceChecks.push({ label, url, checkedAt: started, status: 'failed', error: message });
       errors.push({ label, url, message });
-      if (required) throw new Error(`${label}: ${message}`);
+      if (parseRequired) throw new Error(`${label}: ${message}`);
       return null;
     }
   }
@@ -90,6 +91,17 @@ function normalEvent(e, league) {
     status: statusName, phase, statusDetail: rawStatus.detail || null,
     finished: finished(e), source: eventUrl(league, e.id),
   };
+}
+
+function parseScoreboard(board) {
+  if (!Array.isArray(board?.events)) throw new Error('賽程回應缺少有效的 events 陣列');
+  return board.events.map(event => {
+    const game = normalEvent(event, targetLeague);
+    if (!game || !/^\d+$/.test(game.id) || !game.home.id || !game.away.id) {
+      throw new Error('賽程回應含有無效的賽事資料');
+    }
+    return game;
+  });
 }
 
 function pairForTeam(e, id) {
@@ -232,8 +244,8 @@ function deriveLineupStatus(target, detail) {
 async function main() {
   // 查詢起點對齊台灣昨天零時，並保留未來賽程供指定 event 驗證。
   const boardDays = scoreboardDays(now);
-  const boards = await Promise.all(boardDays.map(d => getJson(`${API}/${targetLeague}/scoreboard?dates=${d}`, `${LEAGUES[targetLeague].label}賽程 ${d}`, true)));
-  const fixtures = [...new Map(boards.flatMap(b => b.events || []).map(e => [String(e.id), normalEvent(e, targetLeague)]).filter(([, e]) => e)).values()]
+  const boards = await Promise.all(boardDays.map(d => getJson(`${API}/${targetLeague}/scoreboard?dates=${d}`, `${LEAGUES[targetLeague].label}賽程 ${d}`, parseScoreboard)));
+  const fixtures = [...new Map(boards.flat().map(game => [game.id, game])).values()]
     .sort((a, b) => a.kickoffUTC.localeCompare(b.kickoffUTC));
   const today = twDay(generatedAt);
   const displayDates = [-1, 0, 1, 2].map(n => twDay(plusDays(now, n)));
@@ -249,10 +261,10 @@ async function main() {
     if (next) selected = fixtures.filter(g => g.twDate === next.twDate);
   }
   selected.sort((a, b) => a.kickoffUTC.localeCompare(b.kickoffUTC));
-  if (!selected.length) throw new Error(`目前賽程來源未提供可顯示的${LEAGUES[targetLeague].label}場次`);
   const expiresAt = new Date(now.getTime() + 18 * 3600000).toISOString();
   const snapshots = await loadOddsSnapshots(oddsFile);
-  const overview = { generatedAt, expiresAt, scope: LEAGUES[targetLeague].label, league: targetLeague, dates: [...new Set(selected.map(g => g.twDate))],
+  const overview = { generatedAt, expiresAt, scope: LEAGUES[targetLeague].label, league: targetLeague,
+    dates: selected.length ? [...new Set(selected.map(g => g.twDate))] : displayDates,
     games: selected.map(g => ({ ...g, dataStatus: 'pending' })),
     source: `${API}/${targetLeague}/scoreboard`, coverage: `台灣昨天至後天的已知${LEAGUES[targetLeague].label}場次；空窗時顯示下一個賽事日` };
   await fs.mkdir(outDir, { recursive: true });

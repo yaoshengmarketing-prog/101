@@ -37,7 +37,10 @@ for (const file of ['site/index.html', 'site/sport.html', 'site/nav.css', 'site/
   'football/leagues/fra.1/index.html', 'football/leagues/fra.1/game.html',
   'live/index.html', 'live/game.html', 'live/proj.html', 'live/assets/app.js']) await candidateFile(file);
 for (const file of ['football/assets/football.css', 'football/scripts/football-leagues.mjs',
-  'football/scripts/football-team-names.mjs', 'live/assets/live.css']) await copy(file);
+  'football/scripts/football-team-names.mjs', 'live/assets/live.css',
+  'preview/phase1/scripts/football-catalog.mjs', 'preview/phase1/data/football-preview-catalog.json',
+  'preview/phase1/data/team-names.json', 'preview/phase1/data/odds-team-aliases.json',
+  'preview/phase1/data/football-xg-ids.json']) await copy(file);
 for (const dir of ['football/data', 'live/data']) await copyTree(dir);
 // PR #85's shared navigation predates the five-league snapshot. Keep its UI,
 // but make its football data reader follow the current five-league manifest.
