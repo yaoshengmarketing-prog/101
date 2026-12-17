@@ -522,20 +522,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020550",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774895",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 40,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020551",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774899",
@@ -704,27 +690,13 @@
       ]
     },
     {
-      "item": "hockey.lineups",
-      "source": "NHL",
-      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 797,
+      "count": 828,
       "attempts": [
         {
           "httpStatus": 200
@@ -738,35 +710,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 306,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.goalies.nhl-2026020550",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020550/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.summary.nhl-2026020550",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892945",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
+      "count": 312,
       "attempts": [
         {
           "httpStatus": 200
@@ -1192,7 +1136,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 481,
+      "count": 293,
       "attempts": [
         {
           "httpStatus": 200
@@ -1206,7 +1150,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 13,
+      "count": 12,
       "attempts": [
         {
           "httpStatus": 200
@@ -1319,6 +1263,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910117",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910117",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910123",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910123",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1458,7 +1430,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1300,
+      "count": 1316,
       "attempts": [
         {
           "httpStatus": 200
@@ -1472,7 +1444,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 375,
+      "count": 391,
       "attempts": [
         {
           "httpStatus": 200
