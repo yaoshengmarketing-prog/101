@@ -18,19 +18,21 @@ const selection = (id = 100, runId = 10) => ({ artifact: artifact(id, runId), ru
 const write = async (file, data) => { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, JSON.stringify(data) + '\n'); };
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 
-async function fixture(t, selected = selection()) {
+async function fixture(t, selected = selection(), emptyLeague) {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'site-publication-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const football = path.join(root, '.football-publish');
-  const manifest = { status: 'ok', runId: selected.run.id, generatedAt: at, expiresAt: expires, leagues: {}, gameCount: 5 };
+  const manifest = { status: 'ok', runId: selected.run.id, generatedAt: at, expiresAt: expires, leagues: {}, gameCount: 0 };
   for (const [index, league] of leagues.entries()) {
     const id = String(1000 + index), dir = league === 'eng.1' ? football : path.join(football, 'leagues', league);
-    manifest.leagues[league] = { status: 'ok', gameIds: [id], gameCount: 1, generatedAt: at };
-    const status = { status: 'ok', league, generatedAt: at, expiresAt: expires, runId: selected.run.id, gameIds: [id], gameCount: 1 };
+    const gameIds = league === emptyLeague ? [] : [id];
+    manifest.leagues[league] = { status: 'ok', gameIds, gameCount: gameIds.length, generatedAt: at };
+    manifest.gameCount += gameIds.length;
+    const status = { ...manifest.leagues[league], league, expiresAt: expires, runId: selected.run.id };
     await write(path.join(dir, 'status.json'), status);
     await write(path.join(dir, 'run-report.json'), status);
-    await write(path.join(dir, 'overview.json'), { generatedAt: at, games: [{ id }] });
-    await write(path.join(dir, 'games', `${id}.json`), { generatedAt: at, expiresAt: expires, target: { id, league } });
+    await write(path.join(dir, 'overview.json'), { generatedAt: at, games: gameIds.map(id => ({ id })) });
+    if (gameIds.length) await write(path.join(dir, 'games', `${id}.json`), { generatedAt: at, expiresAt: expires, target: { id, league } });
   }
   await write(path.join(football, 'manifest.json'), manifest);
   await write(path.join(football, 'snapshot-source.json'), { schemaVersion: 1, repository,
@@ -181,9 +183,23 @@ test('legacy empty failure artifacts and legacy partial artifacts with a missing
   await write(file, { ...f.manifest, status: 'partial', gameCount: 4, leagues: { ...f.manifest.leagues, 'eng.1': emptyLeague } });
   await assert.rejects(validateSnapshot(f.football, f.selected, repository, now), /eng.1 缺少可用的聯賽快照/);
   assert.equal((await read(path.join(f.football, 'games/1000.json'))).target.id, '1000');
-  await write(file, { ...f.manifest, leagues: { ...f.manifest.leagues,
+  await write(file, { ...f.manifest, gameCount: 4, leagues: { ...f.manifest.leagues,
     'eng.1': { ...f.manifest.leagues['eng.1'], gameIds: [], gameCount: 0 } } });
-  await assert.rejects(validateSnapshot(f.football, f.selected, repository, now), /eng.1 場次清單不一致/);
+  await assert.rejects(validateSnapshot(f.football, f.selected, repository, now), /eng.1 狀態場次不一致/);
+});
+
+test('a league with zero games passes artifact preparation and public verification', async t => {
+  const f = await fixture(t, selection(), 'fra.1');
+  const { manifest } = await prepareFootball({ now, select: async () => ({
+    selection: f.selected, manifest: await validateSnapshot(f.football, f.selected, repository, now)
+  }) });
+  const record = publicationRecord('main', f.selected, manifest), output = path.join(f.root, '.site');
+  await composeSite(f.root, f.football, output, record);
+  const base = 'https://example.test', getText = url => fs.readFile(path.join(output, url.slice(base.length + 1)), 'utf8');
+  await verifyPublic(base, record, manifest, async url => JSON.parse(await getText(url)));
+  const restored = await loadPublicSnapshot(base, path.join(f.root, '.football-publish/restored'), manifest, getText, now);
+  assert.deepEqual(restored.leagues['fra.1'].gameIds, []);
+  assert.equal(restored.leagues['fra.1'].status, 'ok');
 });
 
 test('a snapshot that expired while Pages waited cannot be treated as current', async t => {
