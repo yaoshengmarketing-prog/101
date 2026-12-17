@@ -522,6 +522,20 @@
       ]
     },
     {
+      "item": "hockey.check.goalies.nhl-2026020547",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020547/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.injuries.nhl-2026020551",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774899",
@@ -634,6 +648,20 @@
       ]
     },
     {
+      "item": "hockey.check.periods.nhl-2026020547",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020547/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-16",
@@ -669,6 +697,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.history.goals.2026020547",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020547/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
@@ -781,6 +823,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020547",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892942",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -1263,20 +1319,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910122",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910122",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
