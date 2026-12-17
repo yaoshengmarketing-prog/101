@@ -584,7 +584,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -598,7 +598,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -626,7 +626,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -640,7 +640,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -654,7 +654,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -781,6 +781,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 323,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020550",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020550/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020550",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892945",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -1122,13 +1150,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1196,76 +1227,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910117",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910117",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910118",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910118",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910119",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910119",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910120",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910120",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910121",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910121",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1357,13 +1318,27 @@
       ]
     },
     {
+      "item": "nba.lineup.401910128",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910128",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1547,
+      "count": 1720,
       "attempts": [
         {
           "httpStatus": 200
@@ -1377,7 +1352,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 482,
+      "count": 538,
       "attempts": [
         {
           "httpStatus": 200
