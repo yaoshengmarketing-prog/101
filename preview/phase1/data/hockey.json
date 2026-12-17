@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-17",
   "tomorrow": "2026-12-18",
-  "updatedAt": "2026-12-17T04:27:57.950Z",
+  "updatedAt": "2026-12-17T04:47:28.456Z",
   "games": [
     {
       "id": "nhl-2026020547",
@@ -168,7 +168,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -1778,7 +1778,7 @@
     {
       "id": "nhl-2026020548",
       "start": "2026-12-17T02:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "NYI",
@@ -1789,12 +1789,35 @@
         "name": "科羅拉多雪崩"
       },
       "score": [
-        2,
-        4
+        3,
+        5
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "regulation": [
+            3,
+            5
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
@@ -1842,7 +1865,24 @@
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            32,
+            43
+          ],
+          "penaltyMinutes": [
+            23,
+            10
+          ],
+          "powerPlay": [
+            "0/3",
+            "2/4"
+          ],
+          "faceoffs": [
+            54.4,
+            45.6
+          ]
+        },
         "taiwan": null,
         "international": {
           "regulation": {
@@ -1899,7 +1939,8 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 0,
@@ -3487,7 +3528,7 @@
     {
       "id": "nhl-2026020549",
       "start": "2026-12-17T02:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "VAN",
@@ -3499,11 +3540,34 @@
       },
       "score": [
         2,
-        3
+        4
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "regulation": [
+            2,
+            4
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
@@ -3551,7 +3615,24 @@
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            19,
+            30
+          ],
+          "penaltyMinutes": [
+            11,
+            9
+          ],
+          "powerPlay": [
+            "0/1",
+            "1/2"
+          ],
+          "faceoffs": [
+            45.9,
+            54.1
+          ]
+        },
         "taiwan": null,
         "international": {
           "regulation": {
@@ -3608,7 +3689,8 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 1,
@@ -5365,7 +5447,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -7051,8 +7133,7 @@
         "injury": [
           [
             "泰勒·塔克",
-            "狄倫·杜貝",
-            "托瑞·克魯格"
+            "狄倫·杜貝"
           ],
           []
         ],
@@ -7060,7 +7141,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -7087,7 +7168,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -7113,7 +7194,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -8360,7 +8441,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -8778,7 +8859,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -8805,7 +8886,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -8831,7 +8912,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -10051,7 +10132,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -10464,15 +10545,14 @@
         "injury": [
           [],
           [
-            "艾爾默·索德布洛姆",
-            "萊恩·葛雷夫斯"
+            "艾爾默·索德布洛姆"
           ]
         ],
         "stats": {},
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -10499,7 +10579,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -10525,7 +10605,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -11762,7 +11842,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -12174,7 +12254,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -12201,7 +12281,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -12227,7 +12307,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -13434,7 +13514,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -13834,8 +13914,7 @@
         ],
         "injury": [
           [
-            "柏克利·卡頓",
-            "賈瑞德·麥肯"
+            "柏克利·卡頓"
           ],
           []
         ],
@@ -13843,7 +13922,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -13870,7 +13949,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -13896,7 +13975,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -15105,7 +15184,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -15514,7 +15593,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -15541,7 +15620,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -15567,7 +15646,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -16820,7 +16899,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -17249,7 +17328,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -17276,7 +17355,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -17302,7 +17381,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -18525,7 +18604,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -18943,7 +19022,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -18970,7 +19049,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-17T04:28:22.384Z",
+            "updatedAt": "2026-12-17T04:47:52.833Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -18996,7 +19075,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-17T04:27:57.950Z",
+        "updatedAt": "2026-12-17T04:47:28.456Z",
         "rest": [
           {
             "days": 1,
@@ -20225,7 +20304,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-17T04:27:57.950Z",
+          "updatedAt": "2026-12-17T04:47:28.456Z",
           "teams": [
             {
               "regulation": {
@@ -20998,6 +21077,6 @@
         "points": 16
       }
     ],
-    "updatedAt": "2026-12-17T04:27:57.950Z"
+    "updatedAt": "2026-12-17T04:47:28.456Z"
   }
 }
