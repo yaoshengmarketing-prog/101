@@ -2103,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 913,
+      "count": 904,
       "attempts": [
         {
           "httpStatus": 200
@@ -2117,7 +2117,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 489,
+      "count": 487,
       "attempts": [
         {
           "httpStatus": 200
@@ -2195,20 +2195,6 @@
       ]
     },
     {
-      "item": "ita.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -2220,7 +2206,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "ita.1.football.xg.2026"
     },
     {
       "item": "ita.1.football.injuries",
@@ -2570,8 +2557,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "ita.1.football.xg.2026"
+      ]
     },
     {
       "item": "ita.1.history-scoreboard.2026-12",
@@ -2591,24 +2577,10 @@
       "item": "ita.1.lineup.401874996",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874996",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.lineup.401874996",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/inter-vs-lecce/2u5qhi",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2622,7 +2594,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1469,
+      "count": 1461,
       "attempts": [
         {
           "httpStatus": 200
@@ -2636,7 +2608,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 494,
       "attempts": [
         {
           "httpStatus": 200
@@ -3371,13 +3343,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
