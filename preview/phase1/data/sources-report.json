@@ -1865,7 +1865,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2089,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1332,
+      "count": 1329,
       "attempts": [
         {
           "httpStatus": 200
@@ -2103,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 510,
+      "count": 508,
       "attempts": [
         {
           "httpStatus": 200
@@ -3326,13 +3326,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3340,13 +3343,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3469,7 +3475,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1579,
+      "count": 1574,
       "attempts": [
         {
           "httpStatus": 200
@@ -3483,7 +3489,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 489,
+      "count": 482,
       "attempts": [
         {
           "httpStatus": 200
@@ -3735,7 +3741,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1619,
+      "count": 1555,
       "attempts": [
         {
           "httpStatus": 200
@@ -3749,7 +3755,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 752,
+      "count": 733,
       "attempts": [
         {
           "httpStatus": 200
