@@ -252,7 +252,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 221,
+      "count": 259,
       "attempts": [
         {
           "httpStatus": 200
@@ -993,13 +993,13 @@
       "item": "ger.1.football.csv.2025",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2526/D1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 240,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "ETIMEDOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "ETIMEDOUT"
         }
       ]
     },
@@ -1557,7 +1557,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 449,
+      "count": 451,
       "attempts": [
         {
           "httpStatus": 200
@@ -1571,7 +1571,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 70,
+      "count": 72,
       "attempts": [
         {
           "httpStatus": 200
@@ -2427,7 +2427,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 652,
+      "count": 688,
       "attempts": [
         {
           "httpStatus": 200
@@ -2441,7 +2441,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 286,
+      "count": 288,
       "attempts": [
         {
           "httpStatus": 200
@@ -2584,13 +2584,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
