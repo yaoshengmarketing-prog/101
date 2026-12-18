@@ -238,7 +238,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 505,
+      "count": 504,
       "attempts": [
         {
           "httpStatus": 200
@@ -1164,7 +1164,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1409,
+      "count": 1420,
       "attempts": [
         {
           "httpStatus": 200
@@ -1319,6 +1319,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1719,6 +1733,34 @@
       ]
     },
     {
+      "item": "ger.1.lineup.401884700",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884700",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.lineup.401884700",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/werder-bremen-vs-bayern-munchen/2u459n",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ger.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/markets/straight",
@@ -1817,20 +1859,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020560",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774904",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 41,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020561",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774908",
@@ -1865,7 +1893,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1893,7 +1921,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1921,7 +1949,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1935,7 +1963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2019,7 +2047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2097,27 +2125,13 @@
       ]
     },
     {
-      "item": "hockey.lineups",
-      "source": "NHL",
-      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 925,
+      "count": 921,
       "attempts": [
         {
           "httpStatus": 200
@@ -2131,7 +2145,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 487,
+      "count": 485,
       "attempts": [
         {
           "httpStatus": 200
@@ -2594,7 +2608,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1575,
+      "count": 1570,
       "attempts": [
         {
           "httpStatus": 200
@@ -2608,7 +2622,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 505,
+      "count": 536,
       "attempts": [
         {
           "httpStatus": 200
@@ -2619,10 +2633,10 @@
       "item": "ita.1.periodScores.401875016",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875016",
-      "status": "ok",
+      "status": "unavailable",
       "httpStatus": 200,
       "error": null,
-      "count": 4,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -3169,7 +3183,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 912,
+      "count": 940,
       "attempts": [
         {
           "httpStatus": 200
@@ -3427,7 +3441,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1588,
+      "count": 1554,
       "attempts": [
         {
           "httpStatus": 200
@@ -3441,7 +3455,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 465,
       "attempts": [
         {
           "httpStatus": 200
@@ -3693,7 +3707,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1620,
+      "count": 1619,
       "attempts": [
         {
           "httpStatus": 200
