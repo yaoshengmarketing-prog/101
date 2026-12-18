@@ -2089,7 +2089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1329,
+      "count": 1331,
       "attempts": [
         {
           "httpStatus": 200
@@ -2103,7 +2103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 508,
+      "count": 510,
       "attempts": [
         {
           "httpStatus": 200
@@ -2125,9 +2125,37 @@
       ]
     },
     {
+      "item": "hockey.pregame.goalies.nhl-2026020565",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020565/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.pregame.summary.nhl-2026020561",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892955",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020565",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892959",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3326,16 +3354,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3343,16 +3368,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3455,6 +3477,48 @@
       ]
     },
     {
+      "item": "nba.lineup.401910136",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910136",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401910137",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910137",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401910138",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910138",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nba.lineup.401910139",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910139",
@@ -3475,7 +3539,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1574,
+      "count": 1570,
       "attempts": [
         {
           "httpStatus": 200
@@ -3489,7 +3553,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 482,
+      "count": 480,
       "attempts": [
         {
           "httpStatus": 200
@@ -3741,7 +3805,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1555,
+      "count": 1806,
       "attempts": [
         {
           "httpStatus": 200
@@ -3755,7 +3819,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 733,
+      "count": 939,
       "attempts": [
         {
           "httpStatus": 200
