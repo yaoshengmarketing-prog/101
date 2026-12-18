@@ -238,7 +238,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 521,
+      "count": 531,
       "attempts": [
         {
           "httpStatus": 200
@@ -1445,7 +1445,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1487,7 +1487,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1557,7 +1557,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 546,
+      "count": 531,
       "attempts": [
         {
           "httpStatus": 200
@@ -1652,13 +1652,13 @@
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 150,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -2427,7 +2427,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 616,
+      "count": 652,
       "attempts": [
         {
           "httpStatus": 200
@@ -2441,7 +2441,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 284,
+      "count": 286,
       "attempts": [
         {
           "httpStatus": 200
@@ -2584,16 +2584,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2822,6 +2819,20 @@
       ]
     },
     {
+      "item": "nba.tipoff.401910132",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910132",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=202612&limit=500",
@@ -2878,6 +2889,20 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873124",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-18&endDate=2026-12-18",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -2885,6 +2910,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873124",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873124",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
