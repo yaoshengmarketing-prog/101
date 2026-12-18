@@ -1503,18 +1503,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.5,
-                "away": 1.6
+                "home": 2.52,
+                "away": 1.59
               },
               "spread": 4.5,
               "spreadPrice": {
-                "home": 1.89,
-                "away": 2.02
+                "home": 1.91,
+                "away": 2
               },
               "total": 212,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.96
+                "over": 1.86,
+                "under": 2.03
               },
               "source": "pinnacle"
             }
@@ -3267,13 +3267,13 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.92,
-                "away": 1.99
+                "home": 1.86,
+                "away": 2.05
               },
-              "spread": 1,
+              "spread": -1.5,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.03
+                "home": 1.95,
+                "away": 1.95
               },
               "total": 225,
               "totalPrice": {
@@ -26733,7 +26733,7 @@
         {
           "id": "401884700",
           "start": "2026-12-18T19:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "137",
             "key": "werder bremen",
@@ -27684,7 +27684,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 7,
+                "onTarget": 4,
+                "possession": 36.5
+              },
+              {
+                "shots": 19,
+                "onTarget": 9,
+                "possession": 63.5
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884700"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -32876,6 +32893,23 @@
           },
           {
             "team": {
+              "id": "132",
+              "key": "bayern munich",
+              "abbreviation": "MUN",
+              "name": "拜仁慕尼黑"
+            },
+            "wins": 8,
+            "losses": 1,
+            "rank": 2,
+            "played": 14,
+            "draws": 5,
+            "goalsFor": 34,
+            "goalsAgainst": 13,
+            "difference": 21,
+            "points": 29
+          },
+          {
+            "team": {
               "id": "131",
               "key": "bayer leverkusen",
               "abbreviation": "B04",
@@ -32883,7 +32917,7 @@
             },
             "wins": 9,
             "losses": 3,
-            "rank": 2,
+            "rank": 3,
             "played": 13,
             "draws": 1,
             "goalsFor": 32,
@@ -32900,30 +32934,13 @@
             },
             "wins": 8,
             "losses": 2,
-            "rank": 3,
+            "rank": 4,
             "played": 13,
             "draws": 3,
             "goalsFor": 28,
             "goalsAgainst": 14,
             "difference": 14,
             "points": 27
-          },
-          {
-            "team": {
-              "id": "132",
-              "key": "bayern munich",
-              "abbreviation": "MUN",
-              "name": "拜仁慕尼黑"
-            },
-            "wins": 7,
-            "losses": 1,
-            "rank": 4,
-            "played": 13,
-            "draws": 5,
-            "goalsFor": 32,
-            "goalsAgainst": 13,
-            "difference": 19,
-            "points": 26
           },
           {
             "team": {
@@ -32967,13 +32984,13 @@
               "name": "文達不來梅"
             },
             "wins": 5,
-            "losses": 4,
+            "losses": 5,
             "rank": 7,
-            "played": 13,
+            "played": 14,
             "draws": 4,
             "goalsFor": 25,
-            "goalsAgainst": 23,
-            "difference": 2,
+            "goalsAgainst": 25,
+            "difference": 0,
             "points": 19
           },
           {
@@ -53619,6 +53636,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-17",
+          "taiwanDate": "2026-12-18",
+          "drawAt": null,
+          "numbers": [
+            8,
+            21,
+            22,
+            28,
+            36
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -53666,6 +53701,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-16",
+              "taiwanDate": "2026-12-17",
+              "drawAt": null,
+              "numbers": [
+                2,
+                4,
+                5,
+                6,
+                17
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -53697,6 +53750,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-15",
+              "taiwanDate": "2026-12-16",
+              "drawAt": null,
+              "numbers": [
+                1,
+                9,
+                10,
+                19,
+                31
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
