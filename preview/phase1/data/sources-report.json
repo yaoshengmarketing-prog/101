@@ -2,7 +2,6 @@
   "date": "2026-12-19",
   "missingOddsTeams": [
     "ger.1 國際 FC Koln",
-    "jpn.1 國際 JEF United Chiba",
     "jpn.1 國際 Tokyo Verdy"
   ],
   "requests": [
@@ -196,7 +195,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 526,
+      "count": 599,
       "attempts": [
         {
           "httpStatus": 200
@@ -210,7 +209,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 222,
+      "count": 224,
       "attempts": [
         {
           "httpStatus": 200
@@ -715,7 +714,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1485,
+      "count": 1486,
       "attempts": [
         {
           "httpStatus": 200
@@ -729,7 +728,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 514,
+      "count": 515,
       "attempts": [
         {
           "httpStatus": 200
@@ -1669,7 +1668,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 398,
+      "count": 399,
       "attempts": [
         {
           "httpStatus": 200
@@ -1809,7 +1808,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1823,7 +1822,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1949,7 +1948,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 779,
+      "count": 772,
       "attempts": [
         {
           "httpStatus": 200
@@ -1963,7 +1962,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 232,
+      "count": 226,
       "attempts": [
         {
           "httpStatus": 200
@@ -2981,13 +2980,13 @@
       ]
     },
     {
-      "item": "jpn.1.lineup.401877499",
+      "item": "jpn.1.lineup.401877498",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877499",
-      "status": "unavailable",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877498",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2996,12 +2995,12 @@
     },
     {
       "item": "jpn.1.lineup.401877499",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/sanfrecce-hiroshima-vs-nagoya-grampus/1oadxf",
-      "status": "unavailable",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877499",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3012,24 +3011,10 @@
       "item": "jpn.1.lineup.401877502",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877502",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877502",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/fc-tokyo-vs-mito-hollyhock/6dhxfyq",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3043,7 +3028,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 939,
+      "count": 1011,
       "attempts": [
         {
           "httpStatus": 200
@@ -3057,7 +3042,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 501,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877498",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877498",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877501",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877501",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -3217,13 +3230,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3304,7 +3320,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 3,
+      "count": 69,
       "attempts": [
         {
           "httpStatus": 200
@@ -3318,7 +3334,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 3,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
