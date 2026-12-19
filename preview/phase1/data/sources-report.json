@@ -272,20 +272,6 @@
       ]
     },
     {
-      "item": "eng.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -297,7 +283,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -647,8 +634,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.history-scoreboard.2026-12",
@@ -668,20 +654,6 @@
       "item": "eng.1.lineup.401878740",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878740",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401878740",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/coventry-city-vs-afc-bournemouth/2hl8gc",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -696,20 +668,6 @@
       "item": "eng.1.lineup.401879199",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879199",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879199",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/manchester-city-vs-hull-city/2fahgx",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -724,20 +682,6 @@
       "item": "eng.1.lineup.401879201",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879201",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401879201",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/leeds-united-vs-fulham/2s5tto",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1919,7 +1863,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2067,13 +2011,27 @@
       ]
     },
     {
+      "item": "hockey.lineups",
+      "source": "NHL",
+      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 816,
+      "count": 818,
       "attempts": [
         {
           "httpStatus": 200
@@ -2263,20 +2221,6 @@
       ]
     },
     {
-      "item": "ita.1.football.schedule.115",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/115/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.schedule.17530",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/17530/schedule?season=2026",
@@ -2333,20 +2277,6 @@
       ]
     },
     {
-      "item": "ita.1.football.schedule.3997",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/3997/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.schedule.4007",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/4007/schedule?season=2026",
@@ -2392,20 +2322,6 @@
       "item": "ita.1.football.summary.401874836",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874836",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.summary.401874973",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874973",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2502,20 +2418,6 @@
       ]
     },
     {
-      "item": "ita.1.lineup.401874973",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874973",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/markets/straight",
@@ -2537,6 +2439,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 408,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401874973",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874973",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
