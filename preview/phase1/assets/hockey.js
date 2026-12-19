@@ -108,6 +108,8 @@
     const text = value => {
       if (Array.isArray(value)) return `${esc(value[0])}<small>${esc(value[1])}</small>`;
       if (value?.lines) return value.lines.map(line => `<span class="hockey-cell-line">${esc(line)}</span>`).join('');
+      if (value?.restParts) return value.restParts.map((part,i) =>
+        `<span class="hockey-rest-part">${i ? '・' : ''}${esc(part)}</span>`).join('<wbr>');
       return esc(value || value === 0 ? value : '—');
     };
     return `<section class="hockey-section"><h2>${title}</h2>${description ? `<p class="hockey-note">${description}</p>` : ''}
@@ -120,7 +122,7 @@
   const sample = (entry,minimum,format) =>
     !entry ? '' : entry.count < minimum ? '累積中' : format(entry);
 
-  function recentTable(rows,team,comparison) {
+  function recentTable(rows,team,comparison,meetings = false) {
     if (comparison) {
       return `<table class="tbl hockey-recent hockey-recent-totals"><thead><tr><th scope="col">對手<small>場別</small></th>
         <th scope="col">比分（客 : 主）</th><th scope="col">總進球<small>60 分鐘</small></th></tr></thead>
@@ -133,24 +135,28 @@
         }).join('')}</tbody></table>`;
     }
     return `<table class="tbl hockey-recent"><thead><tr><th scope="col">日期</th>
-      <th scope="col">${team ? '對手' : '客隊對主隊'}</th><th scope="col">總分（客 : 主）</th></tr></thead>
+      <th scope="col">${team ? '對手' : '客隊對主隊'}</th>${meetings ? '<th scope="col">60 分鐘比分（客：主）</th>' : ''}
+      <th scope="col">${meetings ? '終場比分' : '總分'}（客：主）</th></tr></thead>
       <tbody>${rows.map(row => {
         const rival = team && row.teams.find(side => side.key !== team);
         const game = {status:'final',score:row.score,hockey:{score:row}};
         return `<tr><td>${dateLabel.format(new Date(row.start))}</td>
           <th scope="row">${rival ? esc(rival.name) : row.teams.map(side => esc(side.name)).join(' 對 ')}</th>
-          <td>${result(game)}</td></tr>`;
+          ${meetings ? '<td>'+(numbers(row.regulation) ? row.regulation.join('：') : '—')+'</td>' : ''}
+          <td>${meetings ? (numbers(row.score) ? scoreLine(row.score)+finishTag(row.finish) : '—') : result(game)}</td></tr>`;
       }).join('')}</tbody></table>`;
   }
 
-  function recentGames(game,names,comparison = false) {
+  function recentGames(game,names,comparison = false,bottomDetail) {
     const {recent,meetings} = data(game);
     const recentHtml = (recent ?? []).map((rows,i) => {
       const team = i === 0 ? game.away.key : game.home.key;
       if (!rows.length) return '';
+      const rest = rows.length > 5 ? recentTable(rows.slice(5),team,comparison) : '';
+      const details = rest && (bottomDetail ? bottomDetail(rest,'hockey-recent-'+i) :
+        `<details><summary>${comparison ? '再看前 5 場' : '展開近10場'}</summary>${rest}</details>`);
       return `<section class="hockey-section hockey-recent-list"><h2>${esc(names[i])}${comparison ? '近 5 場比分' : '近5場'}</h2>
-        ${recentTable(rows.slice(0,5),team,comparison)}${rows.length > 5 ? `
-          <details><summary>${comparison ? '再看前 5 場' : '展開近10場'}</summary>${recentTable(rows.slice(5),team,comparison)}</details>` : ''}</section>`;
+        ${recentTable(rows.slice(0,5),team,comparison)}${details}</section>`;
     }).join('');
     const opponents = meetings ?? [];
     if (!recentHtml && !opponents.length) return '';
@@ -162,7 +168,7 @@
       record[difference > 0 ? 'wins' : difference < 0 ? 'losses' : 'draws']++;
     }
     const summary = verified.length ? `<p>${esc(names[0])} ${outcomeText(record)}</p>` : '';
-    const meetingsHtml = summary + (opponents.length ? recentTable(opponents) : '');
+    const meetingsHtml = summary + (opponents.length ? recentTable(opponents,null,false,true) : '');
     if (comparison) return recentHtml + (meetingsHtml ? `<section class="hockey-section hockey-meetings"><h2>本季對戰（60 分鐘）</h2>${meetingsHtml}</section>` : '');
     return recentHtml + `<section class="hockey-section hockey-meetings"><h2>本季對戰（60 分鐘）</h2>${meetingsHtml}</section>`;
   }
@@ -177,6 +183,13 @@
   const comparisonRate = (value,count) => [`${(100*value/count).toFixed(1)}%`,`${value}／${count} 場`];
   const marginRate = (team,buckets) => sample(team?.regulation,10,({sides,count}) =>
     comparisonRate(sides.reduce((total,side) => total+buckets.reduce((sum,bucket) => sum+side.margins[bucket],0),0),count));
+  function restCell(row) {
+    const restParts = [
+      Number.isFinite(row?.hours) && row.hours >= 0 && '休息 '+row.hours+' 小時',
+      row?.backToBack === true && '背靠背',
+    ].filter(Boolean);
+    return restParts.length ? {restParts} : '';
+  }
 
   function gameComparison(game,names) {
     const {form,recent,rest,updatedAt} = data(game);
@@ -193,7 +206,7 @@
       ['進入點球',byTeam(team => sample(team?.final,10,row => comparisonRate(team.shootout,row.count)))],
       [['相差 1 球','60 分鐘'],byTeam(team => marginRate(team,['1']))],
       [['相差至少 2 球','60 分鐘'],byTeam(team => marginRate(team,['2','3','4 以上']))],
-      [['休息天數','依賽程'],byTeam((_,i) => rest?.[i] ? rest[i].backToBack ? ['0 天','連兩天出賽'] : rest[i].days + ' 天' : '')]
+      [['休息時間','距上一場開賽'],names.map((_,i) => restCell(rest?.[i]))],
     ],updatedAt,'本季例行賽。進失球依本場主客場別。球差分母含平手。');
     return `<div class="hockey-comparison">${comparison}</div>`;
   }
@@ -345,7 +358,7 @@
     return cells.some(Boolean) ? cells.map(cell => cell || '累積中') : [];
   }
 
-  function panels(game,names,leagueStandings) {
+  function panels(game,names,leagueStandings,bottomDetail) {
     const {goalie,standings,rest,injury,stats,updatedAt,form,formScope,marketForm} = data(game);
     const onIce = dataTable('本場數據',names,[['含加時射正',stats?.shots ?? []],['含加時受罰分鐘',stats?.penaltyMinutes ?? []],
       ['含加時多打少得球／機會',stats?.powerPlay ?? []],
@@ -361,26 +374,26 @@
       <p class="hockey-result">${result(game)}</p>${lines}</section>` : '';
     let formPanel;
     if (formScope === 'regularSeason') {
-      const recent = recentGames(game,names,true);
+      const recent = recentGames(game,names,true,bottomDetail);
       const venues = dataTable('主客場場均進球／失球',names,['客場','主場'].map((label,i) =>
         [[label,'60 分鐘'],names.map((_,team) => splitGoals(form?.[team],i) || '累積中')]));
       const margins = dataTable('60 分鐘球差明細',names,[
         ['平手',['0']],['相差剛好 2 球',['2']],['相差至少 3 球',['3','4 以上']]
       ].map(([label,buckets]) => [label,names.map((_,i) => marginRate(form?.[i],buckets) || '累積中')]));
+      const details = `<div class="hockey-comparison hockey-detail-tables">${venues}${margins}</div>
+        ${recent ? `<div class="hockey-details-recent">${recent}</div>` : ''}`;
       formPanel = gameComparison(game,names) + (game.status === 'scheduled' ? pregameGoalkeepers(game,names) : '') +
-        `<details class="hockey-section hockey-comparison-details"><summary>詳細資料</summary>
-          <div class="hockey-comparison hockey-detail-tables">${venues}${margins}</div>
-          ${recent ? `<div class="hockey-details-recent">${recent}</div>` : ''}</details>`;
+        (bottomDetail ? bottomDetail(details,'hockey-form') :
+          `<details class="hockey-section hockey-comparison-details"><summary>詳細資料</summary>${details}</details>`);
     } else {
       const recordTable = dataTable('戰績與賽程',names,[
         ['含加時・聯盟排名',rankingCells(game,leagueStandings,updatedAt)],
         ...[['overall','含加時本季戰績'],['home','含加時主場戰績'],['away','含加時客場戰績'],['lastTen','含加時近10場戰績']]
           .map(([key,label]) => [label,standings?.map(row => record(row?.[key],key === 'lastTen' ? 10 : 5)) ?? []]),
-        ['休息天數',rest?.map(row => row ? row.days+' 天' : '') ?? []],
-        ['連兩天出賽',rest?.map(row => row ? row.backToBack ? '是' : '否' : '') ?? []],
-        ['距上一場開賽',rest?.map(row => row ? row.hours+' 小時' : '') ?? []]
+        ['休息天數',rest?.map(row => Number.isInteger(row?.days) ? row.days+' 天' : '') ?? []],
+        [['休息時間','距上一場開賽'],names.map((_,i) => restCell(rest?.[i]))],
       ],updatedAt);
-      formPanel = (game.status === 'scheduled' ? goalkeeper : '') + recordTable + recentGames(game,names) +
+      formPanel = (game.status === 'scheduled' ? goalkeeper : '') + recordTable + recentGames(game,names,false,bottomDetail) +
         seasonStats(names,form,Boolean(marketForm?.teams));
     }
     return {

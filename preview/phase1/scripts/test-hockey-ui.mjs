@@ -130,7 +130,7 @@ test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣�
   ]}};
   const game = {away:teams[0],home:teams[1],status:'scheduled',hockey:{formScope:'regularSeason',
     updatedAt:'2026-12-06T17:14:05Z',form:[form,form],recent:[Array(5).fill(match),[match]],
-    rest:[{days:1,backToBack:false},{days:0,backToBack:true}],
+    rest:[{days:1,backToBack:false,hours:47.5},{days:0,backToBack:true,hours:24}],
     goalie:[{name:'門將甲',season:{count:11,savePct:0.887,gaa:3.38}},{name:'門將乙',season:{count:3}}]}};
   const panel = describe(game).form;
   assert.match(panel,/場均進球／失球<small>60 分鐘<\/small><\/th><td>2.4／3<small>5 場<\/small><\/td><td>3.2／1.4/);
@@ -140,7 +140,7 @@ test('賽前對照區分球場、60 分鐘球差、近況總進球、門將樣�
   assert.match(panel,/進入點球<\/th><td>20.0%<small>2／10 場/);
   assert.match(panel,/相差 1 球<small>60 分鐘<\/small><\/th><td>30.0%<small>3／10 場/);
   assert.match(panel,/相差至少 2 球<small>60 分鐘<\/small><\/th><td>40.0%<small>4／10 場/);
-  assert.match(panel,/休息天數<small>依賽程<\/small><\/th><td>1 天<\/td><td>0 天<small>連兩天出賽/);
+  assert.match(panel,/休息時間<small>距上一場開賽<\/small><\/th><td><span class="hockey-rest-part">休息 47\.5 小時<\/span><\/td><td><span class="hockey-rest-part">休息 24 小時<\/span><wbr><span class="hockey-rest-part">・背靠背<\/span><\/td>/);
   assert.match(panel,/本季撲救率<\/th><td>88.7%<\/td><td>累積中/);
   assert.match(panel,/本季每 60 分鐘平均失球<\/th><td>3.38<\/td><td>累積中/);
   assert.match(panel,/<summary>詳細資料<\/summary>[\s\S]*主客場場均進球／失球[\s\S]*<td>6<\/td>/);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, open, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -393,10 +393,23 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   }));
   const clock = join(root,'clock.mjs');
   await writeFile(clock,'Date.now = () => ' + sampleNow);
-  const run = () => spawnSync(process.execPath, ['--import',clock,script,'--input',capture,'--commit'], { cwd,encoding:'utf8' });
-  const first = run();
-  assert.equal(first.status,0,first.stderr);
-  assert.match(first.stderr,/不完整.*403/);
+  const run = async () => {
+    // The CLI passes stderr through to git, so capture it in a file both processes can write to.
+    const path = join(root,'import.stderr');
+    const log = await open(path,'w');
+    let result;
+    try {
+      result = spawnSync(process.execPath,['--import',clock,script,'--input',capture,'--commit'],
+        {cwd,stdio:['ignore','ignore',log.fd]});
+    } finally {
+      await log.close();
+    }
+    assert.ifError(result.error);
+    const stderr = await readFile(path,'utf8');
+    assert.equal(result.status,0,stderr);
+    return stderr;
+  };
+  assert.match(await run(),/不完整.*403/);
   assert.equal((await parse(oddsFile))['200'].lotteryEventId,'1015');
   const committed = git(cwd,'diff-tree','--no-commit-id','--name-only','-r','HEAD').split('\n');
   assert.deepEqual(committed,[
@@ -410,8 +423,7 @@ test('--commit 使用本機遠端，只提交盤口資料，成功保留被封�
   const head = git(cwd,'rev-parse','HEAD');
   assert.equal(git(remote,'rev-parse','main'),head);
   assert.equal(git(cwd,'status','--porcelain'),'?? preview/phase1/data/untracked.json');
-  const second = run();
-  assert.equal(second.status,0,second.stderr);
+  await run();
   assert.equal(git(remote,'rev-parse','main'),head);
 });
 
