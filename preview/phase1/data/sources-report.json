@@ -489,7 +489,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1129,
+      "count": 1214,
       "attempts": [
         {
           "httpStatus": 200
@@ -503,7 +503,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 407,
+      "count": 441,
       "attempts": [
         {
           "httpStatus": 200
@@ -924,7 +924,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1259,
+      "count": 1345,
       "attempts": [
         {
           "httpStatus": 200
@@ -938,7 +938,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 416,
+      "count": 443,
       "attempts": [
         {
           "httpStatus": 200
@@ -1317,7 +1317,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 785,
+      "count": 872,
       "attempts": [
         {
           "httpStatus": 200
@@ -1331,7 +1331,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 218,
+      "count": 251,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.periodScores.401884699",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884699",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1541,7 +1555,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1555,7 +1569,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1695,7 +1709,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 998,
+      "count": 1035,
       "attempts": [
         {
           "httpStatus": 200
@@ -1709,7 +1723,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 567,
+      "count": 565,
       "attempts": [
         {
           "httpStatus": 200
@@ -2130,7 +2144,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1241,
+      "count": 1231,
       "attempts": [
         {
           "httpStatus": 200
@@ -2144,7 +2158,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 365,
+      "count": 394,
       "attempts": [
         {
           "httpStatus": 200
@@ -2385,13 +2399,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
