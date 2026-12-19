@@ -1681,7 +1681,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1096,
+      "count": 1094,
       "attempts": [
         {
           "httpStatus": 200
@@ -1766,6 +1766,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -2061,6 +2075,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875044",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875044",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.lineup.401875044",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/milan-vs-como/2whyl8",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
