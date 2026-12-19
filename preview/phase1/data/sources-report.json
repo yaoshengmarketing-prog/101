@@ -6,6 +6,20 @@
   ],
   "requests": [
     {
+      "item": "aus.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 156,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.football.schedule.11143",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/11143/schedule?season=2026",
@@ -189,13 +203,41 @@
       ]
     },
     {
+      "item": "aus.1.lineup.401892120",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892120",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892120",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/brisbane-roar-fc-vs-western-sydney-wanderers-fc/pb6vma6",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 599,
+      "count": 515,
       "attempts": [
         {
           "httpStatus": 200
@@ -714,7 +756,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1486,
+      "count": 1485,
       "attempts": [
         {
           "httpStatus": 200
@@ -1135,7 +1177,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1432,
+      "count": 1433,
       "attempts": [
         {
           "httpStatus": 200
@@ -1654,7 +1696,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1214,
+      "count": 1217,
       "attempts": [
         {
           "httpStatus": 200
@@ -1948,7 +1990,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 772,
+      "count": 768,
       "attempts": [
         {
           "httpStatus": 200
@@ -2927,20 +2969,6 @@
       "item": "jpn.1.lineup.401877492",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877492",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "jpn.1.lineup.401877492",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/shimizu-s-pulse-vs-avispa-fukuoka/1bzq62",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2952,9 +2980,23 @@
       ]
     },
     {
-      "item": "jpn.1.lineup.401877497",
+      "item": "jpn.1.lineup.401877493",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877497",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877493",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.lineup.401877493",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/vissel-kobe-vs-yokohama-fmarinos/11t6mc",
       "status": "unavailable",
       "httpStatus": 200,
       "error": null,
@@ -2967,8 +3009,8 @@
     },
     {
       "item": "jpn.1.lineup.401877497",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/urawa-red-diamonds-vs-v-varen-nagasaki/97miydq",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877497",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3008,13 +3050,41 @@
       ]
     },
     {
+      "item": "jpn.1.lineup.401877503",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877503",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.lineup.401877503",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/kashima-antlers-vs-tokyo-verdy/xkxed",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "jpn.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2157/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1011,
+      "count": 1077,
       "attempts": [
         {
           "httpStatus": 200
@@ -3216,13 +3286,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3317,7 +3390,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 6,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
