@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-20",
   "tomorrow": "2026-12-21",
-  "updatedAt": "2026-12-19T20:31:22.009Z",
+  "updatedAt": "2026-12-19T20:46:22.162Z",
   "games": [
     {
       "id": "nhl-2026020567",
@@ -197,7 +197,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -1807,7 +1807,7 @@
     {
       "id": "nhl-2026020568",
       "start": "2026-12-19T18:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "CGY",
@@ -1822,13 +1822,36 @@
         4
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "regulation": [
+            1,
+            4
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
               14,
-              18,
+              19,
               4
             ],
             "home": [
@@ -1838,7 +1861,7 @@
             ],
             "away": [
               7,
-              10,
+              11,
               3
             ],
             "lastTen": [
@@ -1849,12 +1872,12 @@
           },
           {
             "overall": [
-              20,
+              21,
               10,
               5
             ],
             "home": [
-              9,
+              10,
               4,
               0
             ],
@@ -1871,7 +1894,24 @@
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            31,
+            29
+          ],
+          "penaltyMinutes": [
+            27,
+            41
+          ],
+          "powerPlay": [
+            "0/3",
+            "0/1"
+          ],
+          "faceoffs": [
+            52.6,
+            47.4
+          ]
+        },
         "taiwan": {
           "code": "4407",
           "availability": "closed",
@@ -1957,7 +1997,8 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 1,
@@ -3548,7 +3589,7 @@
     {
       "id": "nhl-2026020569",
       "start": "2026-12-19T20:30:00.000Z",
-      "status": "scheduled",
+      "status": "live",
       "sport": "hockey",
       "away": {
         "key": "UTA",
@@ -3558,7 +3599,10 @@
         "key": "EDM",
         "name": "愛德蒙頓油人"
       },
-      "score": null,
+      "score": [
+        0,
+        0
+      ],
       "hockey": {
         "score": null,
         "goalie": [],
@@ -3666,7 +3710,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -5430,7 +5474,7 @@
         },
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -5457,7 +5501,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -5483,7 +5527,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -6711,7 +6755,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -7168,7 +7212,7 @@
         },
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -7195,7 +7239,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -7221,7 +7265,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -8468,7 +8512,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -8915,7 +8959,7 @@
         },
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -8942,7 +8986,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -8968,7 +9012,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -10181,7 +10225,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -10625,7 +10669,7 @@
         },
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -10652,7 +10696,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -10678,7 +10722,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 0,
@@ -11945,7 +11989,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -12409,12 +12453,12 @@
         },
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
                 "prices": {
-                  "home": 3.02,
+                  "home": 3.01,
                   "away": 2.08,
                   "draw": 4.21
                 }
@@ -12429,19 +12473,19 @@
               "total": {
                 "line": 6,
                 "prices": {
-                  "over": 2.27,
-                  "under": 1.68
+                  "over": 2.24,
+                  "under": 1.7
                 }
               }
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
                 "prices": {
-                  "home": 2.35,
+                  "home": 2.34,
                   "away": 1.67
                 }
               },
@@ -12453,16 +12497,16 @@
                 }
               },
               "total": {
-                "line": 5.5,
+                "line": 6,
                 "prices": {
-                  "over": 1.84,
-                  "under": 2.06
+                  "over": 2.05,
+                  "under": 1.85
                 }
               }
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -13736,7 +13780,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -14188,7 +14232,7 @@
         },
         "international": {
           "regulation": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -14215,7 +14259,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2026-12-19T20:31:46.369Z",
+            "updatedAt": "2026-12-19T20:46:46.561Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -14241,7 +14285,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 2,
@@ -15539,7 +15583,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -15974,7 +16018,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -17237,7 +17281,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -17663,7 +17707,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           null,
           null
@@ -18918,7 +18962,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -19347,7 +19391,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -20612,7 +20656,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -21044,7 +21088,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 0,
@@ -22313,7 +22357,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -22732,7 +22776,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 0,
@@ -24006,7 +24050,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -24430,7 +24474,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 0,
@@ -25673,7 +25717,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -26087,7 +26131,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -27324,7 +27368,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -27753,7 +27797,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -29014,7 +29058,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -29448,7 +29492,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -30742,7 +30786,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -31179,7 +31223,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2026-12-19T20:31:22.009Z",
+        "updatedAt": "2026-12-19T20:46:22.162Z",
         "rest": [
           {
             "days": 1,
@@ -32408,7 +32452,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2026-12-19T20:31:22.009Z",
+          "updatedAt": "2026-12-19T20:46:22.162Z",
           "teams": [
             {
               "regulation": {
@@ -32810,11 +32854,11 @@
         },
         "conference": "East",
         "rank": 4,
-        "played": 35,
-        "wins": 20,
+        "played": 36,
+        "wins": 21,
         "losses": 10,
         "otLosses": 5,
-        "points": 45
+        "points": 47
       },
       {
         "team": {
@@ -33135,9 +33179,9 @@
         },
         "conference": "West",
         "rank": 13,
-        "played": 36,
+        "played": 37,
         "wins": 14,
-        "losses": 18,
+        "losses": 19,
         "otLosses": 4,
         "points": 32
       },
@@ -33181,6 +33225,6 @@
         "points": 16
       }
     ],
-    "updatedAt": "2026-12-19T20:31:22.009Z"
+    "updatedAt": "2026-12-19T20:46:22.162Z"
   }
 }
