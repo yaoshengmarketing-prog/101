@@ -4429,8 +4429,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                    "publishedAt": "2026-12-19T06:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                    "publishedAt": "2026-12-19T07:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -4804,8 +4804,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                    "publishedAt": "2026-12-19T06:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                    "publishedAt": "2026-12-19T07:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -5150,8 +5150,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                    "publishedAt": "2026-12-19T06:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                    "publishedAt": "2026-12-19T07:00:00.000Z"
                   },
                   "complete": true,
                   "available": [
@@ -5477,8 +5477,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                    "publishedAt": "2026-12-19T06:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                    "publishedAt": "2026-12-19T07:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -8816,8 +8816,8 @@
               },
               "spread": -2,
               "spreadPrice": {
-                "home": 1.99,
-                "away": 1.9
+                "home": 2,
+                "away": 1.89
               },
               "total": 3.25,
               "totalPrice": {
@@ -31148,8 +31148,8 @@
               },
               "total": 3.75,
               "totalPrice": {
-                "over": 1.97,
-                "under": 1.91
+                "over": 1.9,
+                "under": 1.99
               }
             }
           },
@@ -40957,7 +40957,7 @@
         {
           "id": "401877502",
           "start": "2026-12-19T05:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "3384",
             "key": "fc tokyo",
@@ -41836,7 +41836,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 20,
+                "onTarget": 3,
+                "possession": 64.2
+              },
+              {
+                "shots": 6,
+                "onTarget": 2,
+                "possession": 35.8
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877502"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -41853,7 +41870,7 @@
         {
           "id": "401877499",
           "start": "2026-12-19T05:00Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "7114",
             "key": "sanfrecce hiroshima",
@@ -42770,7 +42787,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 12,
+                "onTarget": 6,
+                "possession": 37.5
+              },
+              {
+                "shots": 13,
+                "onTarget": 2,
+                "possession": 62.5
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877499"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               4,
@@ -43728,7 +43762,7 @@
           },
           "score": [
             1,
-            0
+            1
           ],
           "espnId": "401877497",
           "provenance": {
@@ -44606,7 +44640,7 @@
             ],
             "secondHalf": [
               0,
-              0
+              1
             ],
             "extraTime": null,
             "shootout": null
@@ -45533,7 +45567,10 @@
               0,
               2
             ],
-            "secondHalf": null,
+            "secondHalf": [
+              0,
+              0
+            ],
             "extraTime": null,
             "shootout": null
           }
@@ -46456,7 +46493,10 @@
               1,
               1
             ],
-            "secondHalf": null,
+            "secondHalf": [
+              0,
+              0
+            ],
             "extraTime": null,
             "shootout": null
           }
@@ -46538,7 +46578,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -47438,7 +47478,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -48292,12 +48332,29 @@
             "wins": 13,
             "losses": 1,
             "rank": 1,
-            "played": 19,
-            "draws": 5,
+            "played": 20,
+            "draws": 6,
             "goalsFor": 43,
             "goalsAgainst": 12,
             "difference": 31,
-            "points": 44
+            "points": 45
+          },
+          {
+            "team": {
+              "id": "7114",
+              "key": "sanfrecce hiroshima",
+              "abbreviation": "SAN",
+              "name": "廣島三箭"
+            },
+            "wins": 11,
+            "losses": 4,
+            "rank": 2,
+            "played": 20,
+            "draws": 5,
+            "goalsFor": 44,
+            "goalsAgainst": 19,
+            "difference": 25,
+            "points": 38
           },
           {
             "team": {
@@ -48308,7 +48365,7 @@
             },
             "wins": 12,
             "losses": 5,
-            "rank": 2,
+            "rank": 3,
             "played": 19,
             "draws": 2,
             "goalsFor": 35,
@@ -48325,30 +48382,13 @@
             },
             "wins": 10,
             "losses": 2,
-            "rank": 3,
+            "rank": 4,
             "played": 19,
             "draws": 7,
             "goalsFor": 37,
             "goalsAgainst": 14,
             "difference": 23,
             "points": 37
-          },
-          {
-            "team": {
-              "id": "7114",
-              "key": "sanfrecce hiroshima",
-              "abbreviation": "SAN",
-              "name": "廣島三箭"
-            },
-            "wins": 10,
-            "losses": 4,
-            "rank": 4,
-            "played": 19,
-            "draws": 5,
-            "goalsFor": 40,
-            "goalsAgainst": 19,
-            "difference": 21,
-            "points": 35
           },
           {
             "team": {
@@ -48494,13 +48534,13 @@
               "name": "名古屋鯨魚"
             },
             "wins": 6,
-            "losses": 8,
+            "losses": 9,
             "rank": 13,
-            "played": 19,
+            "played": 20,
             "draws": 5,
             "goalsFor": 19,
-            "goalsAgainst": 25,
-            "difference": -6,
+            "goalsAgainst": 29,
+            "difference": -10,
             "points": 23
           },
           {
@@ -48547,12 +48587,12 @@
             "wins": 5,
             "losses": 9,
             "rank": 16,
-            "played": 19,
-            "draws": 5,
+            "played": 20,
+            "draws": 6,
             "goalsFor": 18,
             "goalsAgainst": 29,
             "difference": -11,
-            "points": 20
+            "points": 21
           },
           {
             "team": {
@@ -57470,8 +57510,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                  "publishedAt": "2026-12-19T06:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                  "publishedAt": "2026-12-19T07:00:00.000Z"
                 },
                 "complete": true
               }
@@ -57748,8 +57788,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                  "publishedAt": "2026-12-19T06:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                  "publishedAt": "2026-12-19T07:00:00.000Z"
                 },
                 "complete": true
               }
@@ -57996,8 +58036,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                  "publishedAt": "2026-12-19T06:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                  "publishedAt": "2026-12-19T07:00:00.000Z"
                 },
                 "complete": true,
                 "available": [
@@ -58225,8 +58265,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_01_45AM.pdf",
-                  "publishedAt": "2026-12-19T06:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_02_00AM.pdf",
+                  "publishedAt": "2026-12-19T07:00:00.000Z"
                 },
                 "complete": true
               }
@@ -88902,7 +88942,7 @@
         "start": "2026-12-19T07:00Z",
         "teams": "machida zelvia|gamba osaka",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
@@ -89729,7 +89769,7 @@
         "start": "2026-12-19T07:00Z",
         "teams": "kashiwa reysol|kawasaki frontale",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
