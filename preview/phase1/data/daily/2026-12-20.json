@@ -5070,7 +5070,7 @@
         {
           "id": "401879200",
           "start": "2026-12-19T17:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "367",
             "key": "tottenham hotspur",
@@ -6015,7 +6015,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 18,
+                "onTarget": 6,
+                "possession": 53
+              },
+              {
+                "shots": 21,
+                "onTarget": 7,
+                "possession": 47
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879200"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -9629,6 +9646,23 @@
           },
           {
             "team": {
+              "id": "364",
+              "key": "liverpool",
+              "abbreviation": "LIV",
+              "name": "利物浦"
+            },
+            "wins": 8,
+            "losses": 3,
+            "rank": 3,
+            "played": 16,
+            "draws": 5,
+            "goalsFor": 23,
+            "goalsAgainst": 16,
+            "difference": 7,
+            "points": 29
+          },
+          {
+            "team": {
               "id": "331",
               "key": "brighton hove albion",
               "abbreviation": "BHA",
@@ -9636,7 +9670,7 @@
             },
             "wins": 8,
             "losses": 4,
-            "rank": 3,
+            "rank": 4,
             "played": 15,
             "draws": 3,
             "goalsFor": 28,
@@ -9653,30 +9687,13 @@
             },
             "wins": 7,
             "losses": 3,
-            "rank": 4,
+            "rank": 5,
             "played": 16,
             "draws": 6,
             "goalsFor": 22,
             "goalsAgainst": 12,
             "difference": 10,
             "points": 27
-          },
-          {
-            "team": {
-              "id": "364",
-              "key": "liverpool",
-              "abbreviation": "LIV",
-              "name": "利物浦"
-            },
-            "wins": 7,
-            "losses": 3,
-            "rank": 5,
-            "played": 15,
-            "draws": 5,
-            "goalsFor": 21,
-            "goalsAgainst": 15,
-            "difference": 6,
-            "points": 26
           },
           {
             "team": {
@@ -9788,13 +9805,13 @@
               "name": "托特納姆熱刺"
             },
             "wins": 5,
-            "losses": 5,
+            "losses": 6,
             "rank": 12,
-            "played": 15,
+            "played": 16,
             "draws": 5,
-            "goalsFor": 16,
-            "goalsAgainst": 15,
-            "difference": 1,
+            "goalsFor": 17,
+            "goalsAgainst": 17,
+            "difference": 0,
             "points": 20
           },
           {
@@ -10906,19 +10923,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.14,
-                "away": 16.86,
-                "draw": 10.28
+                "home": 1.15,
+                "away": 16,
+                "draw": 10.25
               },
               "spread": -2.5,
               "spreadPrice": {
-                "home": 1.95,
-                "away": 1.95
+                "home": 1.93,
+                "away": 1.97
               },
               "total": 4.5,
               "totalPrice": {
-                "over": 1.97,
-                "under": 1.92
+                "over": 2.04,
+                "under": 1.86
               }
             }
           },
@@ -17622,19 +17639,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.09,
-                "away": 3.86,
-                "draw": 3.49
+                "home": 2.16,
+                "away": 3.71,
+                "draw": 3.42
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.8,
-                "away": 2.16
+                "home": 1.85,
+                "away": 2.08
               },
               "total": 2.75,
               "totalPrice": {
-                "over": 1.9,
-                "under": 2.01
+                "over": 1.91,
+                "under": 2
               }
             }
           },
@@ -23333,7 +23350,7 @@
         {
           "id": "401884699",
           "start": "2026-12-19T17:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "124",
             "key": "borussia dortmund",
@@ -24270,7 +24287,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 7,
+                "onTarget": 0,
+                "possession": 35
+              },
+              {
+                "shots": 25,
+                "onTarget": 8,
+                "possession": 65
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884699"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -26904,13 +26938,13 @@
               "name": "多特蒙德"
             },
             "wins": 9,
-            "losses": 1,
+            "losses": 2,
             "rank": 2,
-            "played": 13,
+            "played": 14,
             "draws": 3,
             "goalsFor": 23,
-            "goalsAgainst": 11,
-            "difference": 12,
+            "goalsAgainst": 13,
+            "difference": 10,
             "points": 30
           },
           {
@@ -26954,15 +26988,15 @@
               "abbreviation": "RBL",
               "name": "RB萊比錫"
             },
-            "wins": 7,
+            "wins": 8,
             "losses": 5,
             "rank": 5,
-            "played": 13,
+            "played": 14,
             "draws": 1,
-            "goalsFor": 36,
+            "goalsFor": 38,
             "goalsAgainst": 23,
-            "difference": 13,
-            "points": 22
+            "difference": 15,
+            "points": 25
           },
           {
             "team": {
@@ -35423,64 +35457,64 @@
             },
             "international": {
               "moneyline": {
-                "home": 5.52,
+                "home": 5.38,
                 "away": 1.18
               },
               "spread": 11.5,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.94
+                "home": 1.93,
+                "away": 1.98
               },
               "total": 39.5,
               "totalPrice": {
-                "over": 1.95,
+                "over": 1.96,
                 "under": 1.93
               },
               "markets": {
                 "half": {
                   "moneyline": {
-                    "home": 3.96,
+                    "home": 3.9,
                     "away": 1.28
                   },
                   "spread": 7,
                   "spreadPrice": {
-                    "home": 1.81,
-                    "away": 2.1
+                    "home": 1.79,
+                    "away": 2.12
                   },
                   "total": 20,
                   "totalPrice": {
-                    "over": 2.04,
-                    "under": 1.84
+                    "over": 2.05,
+                    "under": 1.83
                   }
                 },
                 "first": {
                   "moneyline": {
-                    "home": 3.33,
-                    "away": 1.35
+                    "home": 3.31,
+                    "away": 1.36
                   },
                   "spread": 2.5,
                   "spreadPrice": {
-                    "home": 2.13,
-                    "away": 1.77
+                    "home": 2.12,
+                    "away": 1.78
                   },
                   "total": 7,
                   "totalPrice": {
-                    "over": 1.78,
-                    "under": 2.1
+                    "over": 1.77,
+                    "under": 2.11
                   }
                 },
                 "awayTotal": {
                   "total": 24.5,
                   "totalPrice": {
-                    "over": 1.89,
-                    "under": 1.96
+                    "over": 1.91,
+                    "under": 1.94
                   }
                 },
                 "homeTotal": {
                   "total": 14.5,
                   "totalPrice": {
-                    "over": 2.44,
-                    "under": 1.59
+                    "over": 2.4,
+                    "under": 1.6
                   }
                 }
               },
@@ -36211,7 +36245,7 @@
             "international": {
               "moneyline": {
                 "home": 1.54,
-                "away": 2.65
+                "away": 2.66
               },
               "spread": -3.5,
               "spreadPrice": {
@@ -36220,29 +36254,29 @@
               },
               "total": 56,
               "totalPrice": {
-                "over": 1.94,
-                "under": 1.94
+                "over": 1.93,
+                "under": 1.95
               },
               "markets": {
                 "half": {
                   "moneyline": {
                     "home": 1.54,
-                    "away": 2.62
+                    "away": 2.63
                   },
                   "spread": -3,
                   "spreadPrice": {
                     "home": 1.88,
-                    "away": 2
+                    "away": 2.01
                   },
                   "total": 27.5,
                   "totalPrice": {
                     "over": 1.88,
-                    "under": 1.99
+                    "under": 2
                   }
                 },
                 "first": {
                   "moneyline": {
-                    "home": 1.56,
+                    "home": 1.55,
                     "away": 2.55
                   },
                   "spread": -0.5,
@@ -36266,8 +36300,8 @@
                 "homeTotal": {
                   "total": 27.5,
                   "totalPrice": {
-                    "over": 1.63,
-                    "under": 2.35
+                    "over": 1.55,
+                    "under": 2.53
                   }
                 }
               },
@@ -37006,63 +37040,63 @@
             "international": {
               "moneyline": {
                 "home": 1.11,
-                "away": 7.45
+                "away": 7.29
               },
               "spread": -13.5,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.01
+                "home": 1.93,
+                "away": 1.96
               },
               "total": 42.5,
               "totalPrice": {
-                "over": 1.9,
+                "over": 1.91,
                 "under": 1.94
               },
               "markets": {
                 "half": {
                   "moneyline": {
                     "home": 1.2,
-                    "away": 4.94
+                    "away": 4.85
                   },
                   "spread": -7.5,
                   "spreadPrice": {
-                    "home": 1.94,
-                    "away": 1.94
+                    "home": 1.97,
+                    "away": 1.92
                   },
                   "total": 22.5,
                   "totalPrice": {
                     "over": 1.93,
-                    "under": 1.94
+                    "under": 1.93
                   }
                 },
                 "first": {
                   "moneyline": {
-                    "home": 1.31,
-                    "away": 3.57
+                    "home": 1.32,
+                    "away": 3.52
                   },
                   "spread": -3.5,
                   "spreadPrice": {
-                    "home": 1.92,
-                    "away": 1.95
+                    "home": 1.93,
+                    "away": 1.93
                   },
                   "total": 7.5,
                   "totalPrice": {
-                    "over": 2.02,
-                    "under": 1.84
+                    "over": 2.03,
+                    "under": 1.83
                   }
                 },
                 "awayTotal": {
                   "total": 14.5,
                   "totalPrice": {
-                    "over": 2.07,
-                    "under": 1.8
+                    "over": 2.04,
+                    "under": 1.82
                   }
                 },
                 "homeTotal": {
                   "total": 28.5,
                   "totalPrice": {
-                    "over": 1.99,
-                    "under": 1.87
+                    "over": 2.01,
+                    "under": 1.85
                   }
                 }
               },
@@ -42400,18 +42434,18 @@
               },
               "spread": -4,
               "spreadPrice": {
-                "home": 1.96,
+                "home": 1.95,
                 "away": 1.93
               },
               "total": 40,
               "totalPrice": {
                 "over": 1.89,
-                "under": 1.96
+                "under": 1.95
               },
               "markets": {
                 "half": {
                   "moneyline": {
-                    "home": 1.58,
+                    "home": 1.57,
                     "away": 2.52
                   },
                   "spread": -0.5,
@@ -42421,8 +42455,8 @@
                   },
                   "total": 22.5,
                   "totalPrice": {
-                    "over": 2.26,
-                    "under": 1.69
+                    "over": 2.29,
+                    "under": 1.67
                   }
                 },
                 "first": {
@@ -42437,15 +42471,15 @@
                   },
                   "total": 9.5,
                   "totalPrice": {
-                    "over": 2.33,
+                    "over": 2.34,
                     "under": 1.64
                   }
                 },
                 "awayTotal": {
                   "total": 17.5,
                   "totalPrice": {
-                    "over": 1.98,
-                    "under": 1.87
+                    "over": 2.03,
+                    "under": 1.83
                   }
                 },
                 "homeTotal": {
@@ -43198,13 +43232,13 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.92,
-                "away": 1.45
+                "home": 2.86,
+                "away": 1.47
               },
               "spread": 5.5,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.01
+                "home": 1.87,
+                "away": 2.02
               },
               "total": 43.5,
               "totalPrice": {
@@ -43214,13 +43248,13 @@
               "markets": {
                 "half": {
                   "moneyline": {
-                    "home": 2.54,
-                    "away": 1.57
+                    "home": 2.51,
+                    "away": 1.58
                   },
                   "spread": 1.5,
                   "spreadPrice": {
-                    "home": 2.1,
-                    "away": 1.81
+                    "home": 2.09,
+                    "away": 1.82
                   },
                   "total": 23.5,
                   "totalPrice": {
@@ -43230,13 +43264,13 @@
                 },
                 "first": {
                   "moneyline": {
-                    "home": 2.29,
-                    "away": 1.67
+                    "home": 2.28,
+                    "away": 1.68
                   },
                   "spread": 0.5,
                   "spreadPrice": {
                     "home": 1.75,
-                    "away": 2.16
+                    "away": 2.17
                   },
                   "total": 9.5,
                   "totalPrice": {
@@ -43247,15 +43281,15 @@
                 "awayTotal": {
                   "total": 24.5,
                   "totalPrice": {
-                    "over": 2.1,
-                    "under": 1.78
+                    "over": 2.12,
+                    "under": 1.76
                   }
                 },
                 "homeTotal": {
                   "total": 21.5,
                   "totalPrice": {
-                    "over": 2.69,
-                    "under": 1.49
+                    "over": 2.67,
+                    "under": 1.5
                   }
                 }
               },
@@ -43817,13 +43851,13 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 3.52,
-                "away": 1.33
+                "home": 3.49,
+                "away": 1.34
               },
               "spread": 7,
               "spreadPrice": {
-                "home": 1.93,
-                "away": 1.95
+                "home": 1.92,
+                "away": 1.97
               },
               "total": 45.5,
               "totalPrice": {
@@ -43866,15 +43900,15 @@
                 "awayTotal": {
                   "total": 24.5,
                   "totalPrice": {
-                    "over": 1.69,
-                    "under": 2.23
+                    "over": 1.7,
+                    "under": 2.22
                   }
                 },
                 "homeTotal": {
                   "total": 19.5,
                   "totalPrice": {
-                    "over": 1.94,
-                    "under": 1.91
+                    "over": 1.93,
+                    "under": 1.92
                   }
                 }
               },
@@ -45388,12 +45422,12 @@
             "international": {
               "moneyline": {
                 "home": 1.48,
-                "away": 2.82
+                "away": 2.8
               },
               "spread": -4.5,
               "spreadPrice": {
-                "home": 1.97,
-                "away": 1.92
+                "home": 1.99,
+                "away": 1.9
               },
               "total": 44.5,
               "totalPrice": {
@@ -45404,11 +45438,11 @@
                 "half": {
                   "moneyline": {
                     "home": 1.58,
-                    "away": 2.51
+                    "away": 2.5
                   },
                   "spread": -1.5,
                   "spreadPrice": {
-                    "home": 1.81,
+                    "home": 1.82,
                     "away": 2.09
                   },
                   "total": 23.5,
@@ -45419,7 +45453,7 @@
                 },
                 "first": {
                   "moneyline": {
-                    "home": 1.66,
+                    "home": 1.67,
                     "away": 2.3
                   },
                   "spread": -0.5,
@@ -45436,15 +45470,15 @@
                 "awayTotal": {
                   "total": 21.5,
                   "totalPrice": {
-                    "over": 2.31,
+                    "over": 2.3,
                     "under": 1.65
                   }
                 },
                 "homeTotal": {
                   "total": 24.5,
                   "totalPrice": {
-                    "over": 1.98,
-                    "under": 1.87
+                    "over": 1.99,
+                    "under": 1.86
                   }
                 }
               },
