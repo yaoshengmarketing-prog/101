@@ -4400,8 +4400,8 @@
               },
               "total": 212.5,
               "totalPrice": {
-                "over": 1.88,
-                "under": 1.99
+                "over": 1.92,
+                "under": 1.95
               },
               "source": "pinnacle"
             }
@@ -4446,8 +4446,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                    "publishedAt": "2026-12-19T14:15:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                    "publishedAt": "2026-12-19T14:30:00.000Z"
                   },
                   "complete": true
                 }
@@ -4838,8 +4838,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                    "publishedAt": "2026-12-19T14:15:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                    "publishedAt": "2026-12-19T14:30:00.000Z"
                   },
                   "complete": true
                 }
@@ -5113,18 +5113,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.5,
-                "away": 2.78
+                "home": 1.45,
+                "away": 2.96
               },
-              "spread": -5.5,
+              "spread": -6,
               "spreadPrice": {
-                "home": 1.98,
-                "away": 1.93
+                "home": 1.93,
+                "away": 1.97
               },
               "total": 229,
               "totalPrice": {
-                "over": 1.97,
-                "under": 1.91
+                "over": 1.99,
+                "under": 1.89
               },
               "source": "pinnacle"
             }
@@ -5201,8 +5201,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                    "publishedAt": "2026-12-19T14:15:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                    "publishedAt": "2026-12-19T14:30:00.000Z"
                   },
                   "complete": true,
                   "available": [
@@ -5475,8 +5475,8 @@
               },
               "total": 233.5,
               "totalPrice": {
-                "over": 1.93,
-                "under": 1.96
+                "over": 1.91,
+                "under": 1.98
               },
               "source": "pinnacle"
             }
@@ -5545,8 +5545,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                    "publishedAt": "2026-12-19T14:15:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                    "publishedAt": "2026-12-19T14:30:00.000Z"
                   },
                   "complete": true
                 }
@@ -6172,7 +6172,7 @@
         {
           "id": "401879203",
           "start": "2026-12-19T12:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "361",
             "key": "newcastle united",
@@ -7087,7 +7087,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 19,
+                "onTarget": 10,
+                "possession": 57.1
+              },
+              {
+                "shots": 16,
+                "onTarget": 3,
+                "possession": 42.9
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879203"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               1,
@@ -13536,13 +13553,30 @@
               "name": "布倫特福德"
             },
             "wins": 6,
-            "losses": 2,
+            "losses": 3,
             "rank": 5,
-            "played": 15,
+            "played": 16,
             "draws": 7,
-            "goalsFor": 28,
-            "goalsAgainst": 13,
-            "difference": 15,
+            "goalsFor": 29,
+            "goalsAgainst": 17,
+            "difference": 12,
+            "points": 25
+          },
+          {
+            "team": {
+              "id": "361",
+              "key": "newcastle united",
+              "abbreviation": "NEW",
+              "name": "紐卡索聯"
+            },
+            "wins": 7,
+            "losses": 5,
+            "rank": 6,
+            "played": 16,
+            "draws": 4,
+            "goalsFor": 25,
+            "goalsAgainst": 21,
+            "difference": 4,
             "points": 25
           },
           {
@@ -13554,7 +13588,7 @@
             },
             "wins": 6,
             "losses": 3,
-            "rank": 6,
+            "rank": 7,
             "played": 15,
             "draws": 6,
             "goalsFor": 21,
@@ -13571,7 +13605,7 @@
             },
             "wins": 6,
             "losses": 3,
-            "rank": 7,
+            "rank": 8,
             "played": 15,
             "draws": 6,
             "goalsFor": 19,
@@ -13588,7 +13622,7 @@
             },
             "wins": 7,
             "losses": 6,
-            "rank": 8,
+            "rank": 9,
             "played": 15,
             "draws": 2,
             "goalsFor": 30,
@@ -13605,29 +13639,12 @@
             },
             "wins": 5,
             "losses": 3,
-            "rank": 9,
+            "rank": 10,
             "played": 15,
             "draws": 7,
             "goalsFor": 27,
             "goalsAgainst": 23,
             "difference": 4,
-            "points": 22
-          },
-          {
-            "team": {
-              "id": "361",
-              "key": "newcastle united",
-              "abbreviation": "NEW",
-              "name": "紐卡索聯"
-            },
-            "wins": 6,
-            "losses": 5,
-            "rank": 10,
-            "played": 15,
-            "draws": 4,
-            "goalsFor": 21,
-            "goalsAgainst": 20,
-            "difference": 1,
             "points": 22
           },
           {
@@ -15627,35 +15644,35 @@
                 {
                   "season": {
                     "played": 16,
-                    "xg": 1.1075,
-                    "xga": 1.3100000000000003
+                    "xg": 1.101875,
+                    "xga": 1.28625
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 0.9549999999999998,
-                    "xga": 1.575
+                    "xg": 0.94375,
+                    "xga": 1.5274999999999999
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 1.3439999999999999,
-                    "xga": 1.182
+                    "xg": 1.332,
+                    "xga": 1.2
                   }
                 },
                 {
                   "season": {
                     "played": 16,
-                    "xg": 1.00875,
-                    "xga": 1.380625
+                    "xg": 0.9906250000000002,
+                    "xga": 1.3793750000000002
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 0.92125,
-                    "xga": 1.6862499999999996
+                    "xg": 0.90125,
+                    "xga": 1.6837499999999999
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 0.9299999999999999,
-                    "xga": 1.188
+                    "xg": 0.924,
+                    "xga": 1.19
                   }
                 }
               ]
@@ -16493,13 +16510,13 @@
                 {
                   "season": {
                     "played": 16,
-                    "xg": 1.8599999999999999,
-                    "xga": 1.20375
+                    "xg": 1.8468749999999998,
+                    "xga": 1.198125
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 1.5725,
-                    "xga": 1.32625
+                    "xg": 1.545,
+                    "xga": 1.34375
                   },
                   "recent": {
                     "played": 5,
@@ -16510,18 +16527,18 @@
                 {
                   "season": {
                     "played": 16,
-                    "xg": 1.335,
-                    "xga": 1.57375
+                    "xg": 1.3443749999999999,
+                    "xga": 1.568125
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 1.385,
+                    "xg": 1.3800000000000001,
                     "xga": 1.115
                   },
                   "recent": {
                     "played": 5,
                     "xg": 1.068,
-                    "xga": 1.7559999999999998
+                    "xga": 1.7439999999999998
                   }
                 }
               ]
@@ -17371,35 +17388,35 @@
                 {
                   "season": {
                     "played": 17,
-                    "xg": 1.4941176470588236,
-                    "xga": 1.7205882352941178
+                    "xg": 1.4670588235294115,
+                    "xga": 1.7147058823529413
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 1.6649999999999998,
-                    "xga": 2.2587499999999996
+                    "xg": 1.6475,
+                    "xga": 2.26125
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 1.596,
-                    "xga": 1.8539999999999999
+                    "xg": 1.6039999999999999,
+                    "xga": 1.862
                   }
                 },
                 {
                   "season": {
                     "played": 17,
-                    "xg": 3.309411764705882,
-                    "xga": 1.0452941176470587
+                    "xg": 3.260588235294118,
+                    "xga": 1.0441176470588236
                   },
                   "venue": {
                     "played": 9,
-                    "xg": 3.3166666666666664,
-                    "xga": 0.9222222222222223
+                    "xg": 3.257777777777777,
+                    "xga": 0.9088888888888889
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 3.3299999999999996,
-                    "xga": 0.8799999999999999
+                    "xg": 3.31,
+                    "xga": 0.89
                   }
                 }
               ]
@@ -18273,35 +18290,35 @@
                 {
                   "season": {
                     "played": 16,
-                    "xg": 0.9712499999999998,
-                    "xga": 1.9975000000000003
+                    "xg": 0.9856250000000001,
+                    "xga": 2.00625
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 0.55625,
-                    "xga": 1.66
+                    "xg": 0.5875,
+                    "xga": 1.67375
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 1.2120000000000002,
-                    "xga": 2.688
+                    "xg": 1.214,
+                    "xga": 2.6860000000000004
                   }
                 },
                 {
                   "season": {
                     "played": 16,
-                    "xg": 1.39125,
-                    "xga": 1.5518750000000001
+                    "xg": 1.3725,
+                    "xga": 1.5425000000000002
                   },
                   "venue": {
                     "played": 8,
                     "xg": 1.3437499999999998,
-                    "xga": 1.4525000000000001
+                    "xga": 1.45375
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 1.384,
-                    "xga": 1.244
+                    "xg": 1.49,
+                    "xga": 1.168
                   }
                 }
               ]
@@ -19190,35 +19207,35 @@
                 {
                   "season": {
                     "played": 17,
-                    "xg": 1.783529411764706,
-                    "xga": 1.2029411764705882
+                    "xg": 1.7864705882352943,
+                    "xga": 1.2011764705882353
                   },
                   "venue": {
                     "played": 9,
-                    "xg": 1.6933333333333331,
-                    "xga": 1.0755555555555556
+                    "xg": 1.6955555555555555,
+                    "xga": 1.0722222222222222
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 2.2,
+                    "xg": 2.2019999999999995,
                     "xga": 1.366
                   }
                 },
                 {
                   "season": {
                     "played": 16,
-                    "xg": 1.1637500000000003,
-                    "xga": 1.52625
+                    "xg": 1.145,
+                    "xga": 1.5112499999999998
                   },
                   "venue": {
                     "played": 8,
-                    "xg": 1.3375000000000001,
-                    "xga": 1.265
+                    "xg": 1.3062500000000001,
+                    "xga": 1.23875
                   },
                   "recent": {
                     "played": 5,
-                    "xg": 1.6039999999999999,
-                    "xga": 2.276
+                    "xg": 1.614,
+                    "xga": 2.2779999999999996
                   }
                 }
               ]
@@ -28165,7 +28182,7 @@
         {
           "id": "401884698",
           "start": "2026-12-19T14:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "125",
             "key": "eintracht frankfurt",
@@ -28178,7 +28195,10 @@
             "abbreviation": "B04",
             "name": "勒沃庫森"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401884698",
           "provenance": {
             "source": "ESPN",
@@ -28221,7 +28241,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -29032,12 +29052,21 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              0,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         },
         {
           "id": "401884696",
           "start": "2026-12-19T14:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "3307",
             "key": "sc paderborn 07",
@@ -29050,7 +29079,10 @@
             "abbreviation": "FCA",
             "name": "奧格斯堡"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401884696",
           "provenance": {
             "source": "ESPN",
@@ -29093,7 +29125,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -29923,12 +29955,21 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              0,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         },
         {
           "id": "401884695",
           "start": "2026-12-19T14:30Z",
-          "status": "scheduled",
+          "status": "live",
           "away": {
             "id": "122",
             "key": "fc cologne",
@@ -29941,7 +29982,10 @@
             "abbreviation": "M05",
             "name": "美因茨"
           },
-          "score": null,
+          "score": [
+            0,
+            0
+          ],
           "espnId": "401884695",
           "provenance": {
             "source": "ESPN",
@@ -29984,7 +30028,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -30820,7 +30864,16 @@
               ]
             }
           },
-          "stats": null
+          "stats": null,
+          "periodScores": {
+            "firstHalf": [
+              0,
+              0
+            ],
+            "secondHalf": null,
+            "extraTime": null,
+            "shootout": null
+          }
         },
         {
           "id": "401884692",
@@ -30881,7 +30934,7 @@
             }
           },
           "pregame": {
-            "locked": false,
+            "locked": true,
             "lineup": {
               "value": [
                 [
@@ -53046,18 +53099,18 @@
                 },
                 "first": {
                   "moneyline": {
-                    "home": 3.33,
-                    "away": 1.35
+                    "home": 3.31,
+                    "away": 1.36
                   },
                   "spread": 2.5,
                   "spreadPrice": {
-                    "home": 2.15,
-                    "away": 1.76
+                    "home": 2.12,
+                    "away": 1.78
                   },
                   "total": 7,
                   "totalPrice": {
-                    "over": 1.72,
-                    "under": 2.18
+                    "over": 1.77,
+                    "under": 2.11
                   }
                 },
                 "awayTotal": {
@@ -58225,8 +58278,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                  "publishedAt": "2026-12-19T14:15:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                  "publishedAt": "2026-12-19T14:30:00.000Z"
                 },
                 "complete": true
               }
@@ -58503,8 +58556,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                  "publishedAt": "2026-12-19T14:15:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                  "publishedAt": "2026-12-19T14:30:00.000Z"
                 },
                 "complete": true
               }
@@ -58751,8 +58804,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                  "publishedAt": "2026-12-19T14:15:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                  "publishedAt": "2026-12-19T14:30:00.000Z"
                 },
                 "complete": true,
                 "available": [
@@ -58980,8 +59033,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_15AM.pdf",
-                  "publishedAt": "2026-12-19T14:15:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_09_30AM.pdf",
+                  "publishedAt": "2026-12-19T14:30:00.000Z"
                 },
                 "complete": true
               }
@@ -67552,35 +67605,35 @@
               {
                 "season": {
                   "played": 16,
-                  "xg": 1.1075,
-                  "xga": 1.3100000000000003
+                  "xg": 1.101875,
+                  "xga": 1.28625
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 0.9549999999999998,
-                  "xga": 1.575
+                  "xg": 0.94375,
+                  "xga": 1.5274999999999999
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 1.3439999999999999,
-                  "xga": 1.182
+                  "xg": 1.332,
+                  "xga": 1.2
                 }
               },
               {
                 "season": {
                   "played": 16,
-                  "xg": 1.00875,
-                  "xga": 1.380625
+                  "xg": 0.9906250000000002,
+                  "xga": 1.3793750000000002
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 0.92125,
-                  "xga": 1.6862499999999996
+                  "xg": 0.90125,
+                  "xga": 1.6837499999999999
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 0.9299999999999999,
-                  "xga": 1.188
+                  "xg": 0.924,
+                  "xga": 1.19
                 }
               }
             ]
@@ -68363,13 +68416,13 @@
               {
                 "season": {
                   "played": 16,
-                  "xg": 1.8599999999999999,
-                  "xga": 1.20375
+                  "xg": 1.8468749999999998,
+                  "xga": 1.198125
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 1.5725,
-                  "xga": 1.32625
+                  "xg": 1.545,
+                  "xga": 1.34375
                 },
                 "recent": {
                   "played": 5,
@@ -68380,18 +68433,18 @@
               {
                 "season": {
                   "played": 16,
-                  "xg": 1.335,
-                  "xga": 1.57375
+                  "xg": 1.3443749999999999,
+                  "xga": 1.568125
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 1.385,
+                  "xg": 1.3800000000000001,
                   "xga": 1.115
                 },
                 "recent": {
                   "played": 5,
                   "xg": 1.068,
-                  "xga": 1.7559999999999998
+                  "xga": 1.7439999999999998
                 }
               }
             ]
@@ -69186,35 +69239,35 @@
               {
                 "season": {
                   "played": 17,
-                  "xg": 1.4941176470588236,
-                  "xga": 1.7205882352941178
+                  "xg": 1.4670588235294115,
+                  "xga": 1.7147058823529413
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 1.6649999999999998,
-                  "xga": 2.2587499999999996
+                  "xg": 1.6475,
+                  "xga": 2.26125
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 1.596,
-                  "xga": 1.8539999999999999
+                  "xg": 1.6039999999999999,
+                  "xga": 1.862
                 }
               },
               {
                 "season": {
                   "played": 17,
-                  "xg": 3.309411764705882,
-                  "xga": 1.0452941176470587
+                  "xg": 3.260588235294118,
+                  "xga": 1.0441176470588236
                 },
                 "venue": {
                   "played": 9,
-                  "xg": 3.3166666666666664,
-                  "xga": 0.9222222222222223
+                  "xg": 3.257777777777777,
+                  "xga": 0.9088888888888889
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 3.3299999999999996,
-                  "xga": 0.8799999999999999
+                  "xg": 3.31,
+                  "xga": 0.89
                 }
               }
             ]
@@ -70033,35 +70086,35 @@
               {
                 "season": {
                   "played": 16,
-                  "xg": 0.9712499999999998,
-                  "xga": 1.9975000000000003
+                  "xg": 0.9856250000000001,
+                  "xga": 2.00625
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 0.55625,
-                  "xga": 1.66
+                  "xg": 0.5875,
+                  "xga": 1.67375
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 1.2120000000000002,
-                  "xga": 2.688
+                  "xg": 1.214,
+                  "xga": 2.6860000000000004
                 }
               },
               {
                 "season": {
                   "played": 16,
-                  "xg": 1.39125,
-                  "xga": 1.5518750000000001
+                  "xg": 1.3725,
+                  "xga": 1.5425000000000002
                 },
                 "venue": {
                   "played": 8,
                   "xg": 1.3437499999999998,
-                  "xga": 1.4525000000000001
+                  "xga": 1.45375
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 1.384,
-                  "xga": 1.244
+                  "xg": 1.49,
+                  "xga": 1.168
                 }
               }
             ]
@@ -70895,35 +70948,35 @@
               {
                 "season": {
                   "played": 17,
-                  "xg": 1.783529411764706,
-                  "xga": 1.2029411764705882
+                  "xg": 1.7864705882352943,
+                  "xga": 1.2011764705882353
                 },
                 "venue": {
                   "played": 9,
-                  "xg": 1.6933333333333331,
-                  "xga": 1.0755555555555556
+                  "xg": 1.6955555555555555,
+                  "xga": 1.0722222222222222
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 2.2,
+                  "xg": 2.2019999999999995,
                   "xga": 1.366
                 }
               },
               {
                 "season": {
                   "played": 16,
-                  "xg": 1.1637500000000003,
-                  "xga": 1.52625
+                  "xg": 1.145,
+                  "xga": 1.5112499999999998
                 },
                 "venue": {
                   "played": 8,
-                  "xg": 1.3375000000000001,
-                  "xga": 1.265
+                  "xg": 1.3062500000000001,
+                  "xga": 1.23875
                 },
                 "recent": {
                   "played": 5,
-                  "xg": 1.6039999999999999,
-                  "xga": 2.276
+                  "xg": 1.614,
+                  "xga": 2.2779999999999996
                 }
               }
             ]
@@ -78500,7 +78553,7 @@
         "start": "2026-12-19T14:30Z",
         "teams": "eintracht frankfurt|bayer leverkusen",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
@@ -79317,7 +79370,7 @@
         "start": "2026-12-19T14:30Z",
         "teams": "sc paderborn 07|fc augsburg",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
@@ -80153,7 +80206,7 @@
         "start": "2026-12-19T14:30Z",
         "teams": "fc cologne|mainz",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
@@ -80995,7 +81048,7 @@
         "start": "2026-12-19T14:30Z",
         "teams": "hamburg sv|sv elversberg",
         "pregame": {
-          "locked": false,
+          "locked": true,
           "lineup": {
             "value": [
               [
