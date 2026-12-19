@@ -896,7 +896,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1148,
+      "count": 1119,
       "attempts": [
         {
           "httpStatus": 200
@@ -910,7 +910,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 368,
+      "count": 366,
       "attempts": [
         {
           "httpStatus": 200
@@ -1527,7 +1527,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1555,7 +1555,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1695,7 +1695,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 754,
+      "count": 756,
       "attempts": [
         {
           "httpStatus": 200
@@ -1709,7 +1709,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 394,
+      "count": 398,
       "attempts": [
         {
           "httpStatus": 200
@@ -2116,7 +2116,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 966,
+      "count": 950,
       "attempts": [
         {
           "httpStatus": 200
@@ -2130,7 +2130,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 291,
+      "count": 275,
       "attempts": [
         {
           "httpStatus": 200
@@ -2430,13 +2430,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2797,7 +2800,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1828,
+      "count": 1822,
       "attempts": [
         {
           "httpStatus": 200
@@ -2811,7 +2814,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 962,
+      "count": 955,
       "attempts": [
         {
           "httpStatus": 200
@@ -2868,20 +2871,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.summary.401873125",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873125",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
@@ -3379,37 +3368,9 @@
       ]
     },
     {
-      "item": "nfl.team-schedule.PHI",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.team-schedule.PIT",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/23/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.SEA",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/26/schedule?season=2026&seasontype=2",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
