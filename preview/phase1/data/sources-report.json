@@ -252,7 +252,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 526,
+      "count": 525,
       "attempts": [
         {
           "httpStatus": 200
@@ -1991,7 +1991,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 899,
+      "count": 876,
       "attempts": [
         {
           "httpStatus": 200
@@ -2005,7 +2005,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 328,
+      "count": 276,
       "attempts": [
         {
           "httpStatus": 200
@@ -3273,13 +3273,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3360,7 +3363,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 183,
+      "count": 87,
       "attempts": [
         {
           "httpStatus": 200
@@ -3374,7 +3377,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 9,
       "attempts": [
         {
           "httpStatus": 200
@@ -3494,9 +3497,9 @@
       ]
     },
     {
-      "item": "nba.tipoff.401910136",
+      "item": "nba.tipoff.401910137",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910136",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910137",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3508,9 +3511,9 @@
       ]
     },
     {
-      "item": "nba.tipoff.401910139",
+      "item": "nba.tipoff.401910138",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910139",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910138",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
