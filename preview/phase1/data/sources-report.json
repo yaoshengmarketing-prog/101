@@ -489,7 +489,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1113,
+      "count": 1064,
       "attempts": [
         {
           "httpStatus": 200
@@ -503,7 +503,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 406,
+      "count": 402,
       "attempts": [
         {
           "httpStatus": 200
@@ -581,20 +581,6 @@
       ]
     },
     {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -606,7 +592,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.football.injuries",
@@ -914,8 +901,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.history-scoreboard.2026-12",
@@ -935,24 +921,10 @@
       "item": "esp.1.lineup.401882762",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882762",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882762",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/real-sociedad-vs-barcelona/2g0lhd",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -966,7 +938,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1247,
+      "count": 1242,
       "attempts": [
         {
           "httpStatus": 200
@@ -980,7 +952,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 410,
+      "count": 409,
       "attempts": [
         {
           "httpStatus": 200
@@ -1359,7 +1331,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 773,
+      "count": 771,
       "attempts": [
         {
           "httpStatus": 200
@@ -1373,7 +1345,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 220,
+      "count": 219,
       "attempts": [
         {
           "httpStatus": 200
@@ -1555,7 +1527,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1737,7 +1709,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1011,
+      "count": 1007,
       "attempts": [
         {
           "httpStatus": 200
@@ -1751,7 +1723,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 558,
+      "count": 566,
       "attempts": [
         {
           "httpStatus": 200
@@ -2197,10 +2169,10 @@
       "item": "ita.1.lineup.401874813",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/roma-vs-juventus/2uof4v",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2214,7 +2186,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1128,
+      "count": 1105,
       "attempts": [
         {
           "httpStatus": 200
@@ -2228,7 +2200,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 358,
+      "count": 345,
       "attempts": [
         {
           "httpStatus": 200
@@ -2299,6 +2271,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.stats.401875044",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875044",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2469,16 +2455,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2573,7 +2556,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 485,
+      "count": 365,
       "attempts": [
         {
           "httpStatus": 200
@@ -2587,7 +2570,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 121,
+      "count": 93,
       "attempts": [
         {
           "httpStatus": 200
