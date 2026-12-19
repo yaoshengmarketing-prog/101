@@ -556,10 +556,10 @@
       "item": "eng.1.lineup.401879200",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/tottenham-hotspur-vs-liverpool/2gg3ek",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -573,7 +573,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1363,
+      "count": 1354,
       "attempts": [
         {
           "httpStatus": 200
@@ -587,7 +587,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 502,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -1078,7 +1078,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1369,
+      "count": 1335,
       "attempts": [
         {
           "httpStatus": 200
@@ -1092,7 +1092,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 474,
+      "count": 458,
       "attempts": [
         {
           "httpStatus": 200
@@ -1541,7 +1541,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1001,
+      "count": 952,
       "attempts": [
         {
           "httpStatus": 200
@@ -1555,7 +1555,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 372,
+      "count": 315,
       "attempts": [
         {
           "httpStatus": 200
@@ -1639,7 +1639,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1695,7 +1695,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2665,13 +2665,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2679,13 +2682,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
