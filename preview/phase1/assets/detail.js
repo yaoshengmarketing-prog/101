@@ -563,14 +563,20 @@
     }</tr>`).join('')}</tbody></table>`;
   }
 
-  function nflMiniOdds(game, names) {
+  function nflMiniOdds(game, names, includeMoneyline = false) {
     const format = globalThis.Phase1Format;
-    const value = (market, result = market?.result) => market ? `<span class="nfl-market-value">${market.team ?
-      `<span class="nfl-market-team">${esc(market.team)}</span> ` : ''}<b>${esc(market.line)}</b></span>${nflMarketResult(result)}` : '';
-    const rows = format.marketDetails(game,{ names, compact:true }).map(row => [
-      value(row?.spread),value(row?.total,game.status === 'live' ? '' : row?.total?.result),
+    const value = (market, result = market?.result) => {
+      if (!market) return '';
+      return `<span class="nfl-market-value">${market.team ?
+        `<span class="nfl-market-team">${esc(market.team)}</span> ` : ''}<b>${esc(market.line)}</b></span>${nflMarketResult(result)}`;
+    };
+    const rows = format.marketDetails(game,{names,compact:!includeMoneyline}).map((row,i) => [
+      value(row?.spread),
+      value(row?.total,game.status === 'live' ? '' : row?.total?.result),
+      ...(includeMoneyline ? [`<span class="nfl-moneyline-value">${nflPrice(game.odds?.[i ? 'international' : 'taiwan']?.moneyline,nflTeamFields)}</span>`+
+        nflMarketResult(row?.moneylineResult)] : []),
     ]);
-    return nflMarketTable('全場盤口',['讓分','大小'],rows);
+    return nflMarketTable('全場盤口',['讓分','大小',...(includeMoneyline ? ['不讓分'] : [])],rows);
   }
 
   function nflFirstOdds(game, home) {
@@ -589,7 +595,7 @@
     return `<p class="nfl-first-odds">運彩首次盤口 ${lines.join('、')}</p>`;
   }
 
-  function nflOdds(game, names, { disclosure, notice, firstRecordHome }) {
+  function nflOdds(game, names, { disclosure, notice, firstRecordHome, full = false, bottomDetail }) {
     const format = globalThis.Phase1Format;
     const groups = format.nflExtraMarkets(game).map(({label,rows}) => {
       const markets = rows.filter(({field}) => field !== 'moneyline');
@@ -604,8 +610,10 @@
       if (!bySource.some(row => row.some(Boolean))) return '';
       return `<section><h4>${label}</h4>${nflMarketTable(label,markets.map(row => row.title),bySource)}</section>`;
     }).join('');
-    return `<div class="nfl-detail-odds">${nflMiniOdds(game,names)}${nflFirstOdds(game,firstRecordHome)}${notice ?? ''}
-      <details ${disclosure}><summary>半場與節次盤口</summary>${groups || '<p class="muted">–</p>'}</details></div>`;
+    const heading = '半場與節次盤口';
+    const extra = full && bottomDetail ? (groups ? bottomDetail('<h3>'+heading+'</h3>'+groups) : '') :
+      `<details ${disclosure}><summary>${heading}</summary>${groups || '<p class="muted">–</p>'}</details>`;
+    return `<div class="nfl-detail-odds">${nflMiniOdds(game,names,full)}${nflFirstOdds(game,firstRecordHome)}${notice ?? ''}${extra}</div>`;
   }
 
   function nflPostgame(game, names) {

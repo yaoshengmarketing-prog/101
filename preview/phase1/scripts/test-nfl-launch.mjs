@@ -785,7 +785,7 @@ test('舊版 NFL 賽事缺季別、盤口及過盤率時仍顯示抽屜', () => 
 const require = createRequire(import.meta.url);
 const chrome = process.env.CHROME_BIN || ['/usr/bin/google-chrome-stable','/usr/bin/google-chrome','/usr/bin/chromium'].find(existsSync);
 
-test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操作抽屜釘選', {skip:!browserAvailable()}, async t => {
+test('Chrome 量測 NFL 卡片、抽屜與單場盤口，並操作釘選', {skip:!browserAvailable()}, async t => {
   const {chromium} = require('playwright-core');
   let browser;
   try {
@@ -802,15 +802,18 @@ test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操�
   const files = new Map([
     ['/', ['text/html',await readFile(new URL('../index.html',import.meta.url),'utf8')]],
     ['/assets/home.css', ['text/css',await readFile(new URL('../assets/home.css',import.meta.url),'utf8')]],
+    ['/assets/pregame.css', ['text/css',await readFile(new URL('../assets/pregame.css',import.meta.url),'utf8')]],
     ...Object.entries(assets).map(([key,body]) => ['/assets/' + key + '.js',['text/javascript',body]]),
   ]);
   const date = day(complete.start);
-  for (const width of [320,360,390,440,1024,1440]) {
+  for (const width of [320,360,390,440,1024,1200,1440]) {
     await t.test(width + 'px', async t => {
       const page = await browser.newPage({viewport:{width,height:900}});
       t.after(() => page.close());
       const fixtureGame = {...longNamesGame(),status:'live',nflPeriod:4,liveDetail:'第4節 剩 09:42'};
       fixtureGame.odds.international.markets.first = {total:9.5};
+      fixtureGame.odds.international.total = 39.5;
+      fixtureGame.odds.international.moneyline = {away:1.18,home:5.24};
       const touchdowns = [[1,2],[2,2],[3,2],[4,2],[7,0]];
       fixtureGame.pregame = {locked:true,sides:[{touchdowns},{touchdowns}]};
       // 390px 仍須支援第一輪快照，舊的隊伍資料沒有 short。
@@ -837,6 +840,7 @@ test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操�
       };
       await fits(card,'卡片');
       const mini = card.getByRole('table',{name:'全場盤口'});
+      assert.deepEqual(await mini.getByRole('columnheader').allTextContents(),['讓分','大小']);
       await fits(mini.locator('td'),'迷你盤口表');
       if (width < 1024) {
         assert.deepEqual(await card.locator('.nfl-tile-name').allTextContents(),['孟加拉虎','美洲豹']);
@@ -886,6 +890,45 @@ test('Chrome 量測 NFL 版面、過盤標籤與半場及節次盤口，並操�
       assert.equal(await touchdownPanel.locator('tbody tr').count(),8);
       await fits(touchdownPanel.locator('table, th, td'),'達陣數大小表格');
       await fits(drawer.locator('.pk-scroll'),'抽屜捲動區');
+
+      if (width === 390 || width === 1200) {
+        await page.goto('https://phase1.test/?game=' + fixtureGame.id);
+        const full = page.locator('.nfl-game-page').getByRole('table',{name:'全場盤口'});
+        await full.waitFor();
+        assert.deepEqual(await full.getByRole('columnheader').allTextContents(),['讓分','大小','不讓分']);
+        await fits(full.locator('th, td'),'單場盤口表');
+        const {headings,values,odds,results} = await full.evaluate(table => {
+          const textBox = node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const {left,right,top,bottom,height} = range.getBoundingClientRect();
+            return {left,right,top,bottom,height,lineHeight:parseFloat(getComputedStyle(node).lineHeight)};
+          };
+          const headings = table.tHead.rows[0].cells;
+          const row = table.tBodies[0].rows[1];
+          const values = [...row.querySelectorAll('.nfl-market-value, .nfl-moneyline-value')];
+          return {
+            headings:Array.from(headings).slice(1).map(textBox),
+            values:values.map(textBox),
+            odds:values.map(node => textBox(node.querySelector('b') ?? node)),
+            results:values.flatMap((node,column) => {
+              const result = node.nextElementSibling;
+              return result?.matches('.nfl-market-result') ? [{column,text:result.textContent,...textBox(result)}] : [];
+            }),
+          };
+        });
+        assert.equal(odds.length,3);
+        for (const row of [headings,values]) {
+          for (let i = 1; i < row.length; i++) assert.ok(row[i].left - row[i-1].right >= 8,'欄間距');
+        }
+        assert.ok([...headings,...odds].every(({height,lineHeight}) => height < 1.5 * lineHeight),'表頭、盤口數字與賠率保持單行');
+        assert.ok(headings.every(({left},i) => Math.abs(left - values[i].left) <= 1),'表頭與數值對齊');
+        assert.deepEqual(results.map(({text}) => text),['目前過盤','目前辛辛那提孟加拉虎領先']);
+        for (const {column,top,left,height,lineHeight} of results) {
+          assert.ok(top >= values[column].bottom - 1 && Math.abs(left - values[column].left) <= 1,'賽中結果另起一行並靠左對齊');
+          assert.ok(height < 1.5 * lineHeight,'賽中結果保持完整');
+        }
+      }
     });
   }
 });

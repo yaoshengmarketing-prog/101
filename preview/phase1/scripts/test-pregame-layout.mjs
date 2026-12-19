@@ -539,7 +539,8 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   assert.doesNotMatch(words(html+nbaHtml),forbiddenPage);
   assert.match(section(nbaHtml,'total'),/運彩盤/);
   assert.match(section(nbaHtml,'total'),/國際盤/);
-  assert.doesNotMatch(section(nbaHtml,'tab-recent'),/國際盤|角球|上半場/);
+  assert.match(section(nbaHtml,'tab-recent'),/國際盤讓分">—.*國際盤大小分">—/);
+  assert.doesNotMatch(section(nbaHtml,'tab-recent'),/角球|上半場/);
   const missing = render({...football,odds:{}},footballLeague,null);
   assert.deepEqual(sectionIds(missing),['header','football-result']);
 });
