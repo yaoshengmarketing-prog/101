@@ -5,6 +5,20 @@
   ],
   "requests": [
     {
+      "item": "aus.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 156,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.football.schedule.11143",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/11143/schedule?season=2026",
@@ -146,13 +160,41 @@
       ]
     },
     {
+      "item": "aus.1.lineup.401892119",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892119",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892119",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/melbourne-victory-vs-melbourne-city-fc/a3ztlz3",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 383,
+      "count": 332,
       "attempts": [
         {
           "httpStatus": 200
@@ -166,7 +208,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 153,
+      "count": 152,
       "attempts": [
         {
           "httpStatus": 200
@@ -2368,7 +2410,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1161,
+      "count": 1269,
       "attempts": [
         {
           "httpStatus": 200
@@ -2519,10 +2561,10 @@
       "item": "jpn.1.periodScores.401877492",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877492",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2533,6 +2575,20 @@
       "item": "jpn.1.periodScores.401877493",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877493",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877494",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877494",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2575,6 +2631,20 @@
       "item": "jpn.1.periodScores.401877499",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877499",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877500",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877500",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
