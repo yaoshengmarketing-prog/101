@@ -174,20 +174,6 @@
       ]
     },
     {
-      "item": "aus.1.odds.taiwan.401892118",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/football/2026-12-20/jbot-ftb-2026-12-20-1127",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.schedule.2026-12-19",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261219",
@@ -1437,20 +1423,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020569",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774914",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020570",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774916",
@@ -1696,20 +1668,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 29,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.lineups",
-      "source": "NHL",
-      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
       "attempts": [
         {
           "httpStatus": 200
@@ -2515,62 +2473,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 170,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910145",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-368",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910146",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-365",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910147",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-363",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910148",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-369",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -3519,13 +3421,16 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3533,13 +3438,16 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
