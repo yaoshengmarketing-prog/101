@@ -573,7 +573,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1354,
+      "count": 1278,
       "attempts": [
         {
           "httpStatus": 200
@@ -587,7 +587,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 469,
       "attempts": [
         {
           "httpStatus": 200
@@ -1078,7 +1078,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1335,
+      "count": 1289,
       "attempts": [
         {
           "httpStatus": 200
@@ -1092,7 +1092,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 458,
+      "count": 456,
       "attempts": [
         {
           "httpStatus": 200
@@ -1233,20 +1233,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1510,24 +1496,10 @@
       "item": "ger.1.lineup.401884699",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884699",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884699",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/borussia-dortmund-vs-rb-leipzig/85331u9",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1541,7 +1513,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 952,
+      "count": 785,
       "attempts": [
         {
           "httpStatus": 200
@@ -1555,7 +1527,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 315,
+      "count": 218,
       "attempts": [
         {
           "httpStatus": 200
@@ -1695,7 +1667,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1933,7 +1905,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1093,
+      "count": 1092,
       "attempts": [
         {
           "httpStatus": 200
@@ -1947,7 +1919,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 598,
+      "count": 599,
       "attempts": [
         {
           "httpStatus": 200
@@ -2679,16 +2651,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
