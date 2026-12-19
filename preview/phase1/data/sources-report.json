@@ -1,8 +1,7 @@
 {
   "date": "2026-12-19",
   "missingOddsTeams": [
-    "ger.1 國際 FC Koln",
-    "jpn.1 國際 Tokyo Verdy"
+    "ger.1 國際 FC Koln"
   ],
   "requests": [
     {
@@ -153,7 +152,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 439,
+      "count": 435,
       "attempts": [
         {
           "httpStatus": 200
@@ -167,7 +166,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 204,
+      "count": 180,
       "attempts": [
         {
           "httpStatus": 200
@@ -700,7 +699,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1486,
+      "count": 1485,
       "attempts": [
         {
           "httpStatus": 200
@@ -714,7 +713,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 515,
+      "count": 516,
       "attempts": [
         {
           "httpStatus": 200
@@ -1121,7 +1120,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1420,
+      "count": 1412,
       "attempts": [
         {
           "httpStatus": 200
@@ -1135,7 +1134,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 504,
+      "count": 505,
       "attempts": [
         {
           "httpStatus": 200
@@ -1640,7 +1639,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1108,
+      "count": 1206,
       "attempts": [
         {
           "httpStatus": 200
@@ -1654,7 +1653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 357,
+      "count": 355,
       "attempts": [
         {
           "httpStatus": 200
@@ -1739,20 +1738,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.goalies.nhl-2026020566",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020566/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1886,20 +1871,6 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020566",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020566/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-18",
@@ -1942,20 +1913,6 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020566",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020566/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -1976,7 +1933,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 869,
+      "count": 819,
       "attempts": [
         {
           "httpStatus": 200
@@ -1990,7 +1947,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 377,
+      "count": 326,
       "attempts": [
         {
           "httpStatus": 200
@@ -2061,20 +2018,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020566",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892960",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2734,7 +2677,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 887,
+      "count": 425,
       "attempts": [
         {
           "httpStatus": 200
@@ -2748,7 +2691,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 515,
+      "count": 472,
       "attempts": [
         {
           "httpStatus": 200
@@ -2759,6 +2702,20 @@
       "item": "jpn.1.periodScores.401877492",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877492",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877493",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877493",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2829,6 +2786,20 @@
       "item": "jpn.1.periodScores.401877502",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877502",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.periodScores.401877503",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877503",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3020,13 +2991,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
