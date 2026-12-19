@@ -699,7 +699,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1460,
+      "count": 1412,
       "attempts": [
         {
           "httpStatus": 200
@@ -713,7 +713,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 535,
+      "count": 507,
       "attempts": [
         {
           "httpStatus": 200
@@ -1120,7 +1120,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1422,
+      "count": 1411,
       "attempts": [
         {
           "httpStatus": 200
@@ -1471,7 +1471,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1211,
+      "count": 1530,
       "attempts": [
         {
           "httpStatus": 200
@@ -1485,7 +1485,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 395,
+      "count": 523,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.periodScores.401884692",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884692",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1821,7 +1835,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 817,
+      "count": 818,
       "attempts": [
         {
           "httpStatus": 200
@@ -2214,7 +2228,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1347,
+      "count": 1342,
       "attempts": [
         {
           "httpStatus": 200
@@ -2228,7 +2242,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 442,
+      "count": 440,
       "attempts": [
         {
           "httpStatus": 200
@@ -2791,16 +2805,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2808,16 +2819,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3164,7 +3172,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1694,
+      "count": 1693,
       "attempts": [
         {
           "httpStatus": 200
