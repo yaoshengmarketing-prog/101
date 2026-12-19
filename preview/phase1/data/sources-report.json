@@ -174,6 +174,20 @@
       ]
     },
     {
+      "item": "aus.1.odds.taiwan.401892118",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events/football/2026-12-20/jbot-ftb-2026-12-20-1127",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.schedule.2026-12-19",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261219",
@@ -1437,20 +1451,6 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020569",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020569/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020570",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774916",
@@ -1485,7 +1485,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1647,20 +1647,6 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020569",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020569/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-19",
@@ -1703,20 +1689,6 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020569",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020569/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -1751,7 +1723,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1030,
+      "count": 1019,
       "attempts": [
         {
           "httpStatus": 200
@@ -1765,7 +1737,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 430,
+      "count": 429,
       "attempts": [
         {
           "httpStatus": 200
@@ -1864,20 +1836,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020569",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892963",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2483,13 +2441,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2598,7 +2559,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 534,
+      "count": 484,
       "attempts": [
         {
           "httpStatus": 200
@@ -2612,7 +2573,49 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 170,
+      "count": 137,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.taiwan.401910146",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-365",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.taiwan.401910147",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-363",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.odds.taiwan.401910148",
+      "source": "運彩戰情室",
+      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-20/jbot-nba-2026-12-20-369",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -2864,7 +2867,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1724,
+      "count": 1732,
       "attempts": [
         {
           "httpStatus": 200
@@ -3519,16 +3522,13 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3536,16 +3536,13 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
