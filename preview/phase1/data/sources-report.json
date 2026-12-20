@@ -1331,7 +1331,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 681,
+      "count": 685,
       "attempts": [
         {
           "httpStatus": 200
@@ -1345,7 +1345,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 177,
+      "count": 181,
       "attempts": [
         {
           "httpStatus": 200
@@ -1437,76 +1437,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020570",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774916",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020571",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774915",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020572",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774919",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020573",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774918",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 40,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020574",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774917",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020575",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774920",
@@ -1527,7 +1457,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1709,7 +1639,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1022,
+      "count": 1021,
       "attempts": [
         {
           "httpStatus": 200
@@ -1723,7 +1653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 414,
+      "count": 412,
       "attempts": [
         {
           "httpStatus": 200
@@ -1731,9 +1661,9 @@
       ]
     },
     {
-      "item": "hockey.pregame.goalies.nhl-2026020571",
+      "item": "hockey.pregame.goalies.nhl-2026020575",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020571/landing",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020575/landing",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1745,13 +1675,13 @@
       ]
     },
     {
-      "item": "hockey.pregame.summary.nhl-2026020571",
+      "item": "hockey.pregame.summary.nhl-2026020575",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892965",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892969",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 18,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -2427,13 +2357,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2441,13 +2374,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2522,20 +2458,6 @@
       ]
     },
     {
-      "item": "nba.lineup.401910146",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910146",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nba.lineup.401910147",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910147",
@@ -2556,7 +2478,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 479,
+      "count": 496,
       "attempts": [
         {
           "httpStatus": 200
@@ -2822,7 +2744,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1694,
+      "count": 1711,
       "attempts": [
         {
           "httpStatus": 200
