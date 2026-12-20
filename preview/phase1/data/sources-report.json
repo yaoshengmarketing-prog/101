@@ -1990,7 +1990,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 950,
+      "count": 1030,
       "attempts": [
         {
           "httpStatus": 200
@@ -2004,7 +2004,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 275,
+      "count": 277,
       "attempts": [
         {
           "httpStatus": 200
@@ -2015,6 +2015,20 @@
       "item": "ita.1.periodScores.401874813",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874813",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401874836",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874836",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2304,13 +2318,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
