@@ -108,18 +108,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.93,
-                "away": 2
+                "home": 1.88,
+                "away": 2.05
               },
               "spread": -1,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.94
+                "home": 1.92,
+                "away": 1.99
               },
               "total": 224,
               "totalPrice": {
-                "over": 1.96,
-                "under": 1.92
+                "over": 1.99,
+                "under": 1.9
               },
               "source": "pinnacle"
             }
@@ -448,18 +448,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.66,
+                "home": 3.72,
                 "away": 1.32
               },
               "spread": 8.5,
               "spreadPrice": {
-                "home": 1.98,
-                "away": 1.93
+                "home": 1.99,
+                "away": 1.92
               },
               "total": 223.5,
               "totalPrice": {
-                "over": 1.99,
-                "under": 1.9
+                "over": 2.03,
+                "under": 1.86
               },
               "source": "pinnacle"
             }
@@ -1836,18 +1836,18 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.03,
-                "away": 1.89
+                "home": 2.01,
+                "away": 1.92
               },
               "spread": 1,
               "spreadPrice": {
-                "home": 1.97,
-                "away": 1.93
+                "home": 1.95,
+                "away": 1.95
               },
               "total": 228.5,
               "totalPrice": {
-                "over": 1.9,
-                "under": 1.99
+                "over": 1.86,
+                "under": 2.03
               },
               "source": "pinnacle"
             }
@@ -5584,6 +5584,10 @@
                     },
                     {
                       "name": "Lawson Lovering",
+                      "status": "每日觀察"
+                    },
+                    {
+                      "name": "Olivier-Maxence Prosper",
                       "status": "每日觀察"
                     },
                     {
@@ -9411,7 +9415,7 @@
         {
           "id": "401882766",
           "start": "2026-12-20T17:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "3751",
             "key": "elche",
@@ -10342,7 +10346,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 7,
+                "onTarget": 2,
+                "possession": 58.4
+              },
+              {
+                "shots": 18,
+                "onTarget": 7,
+                "possession": 41.6
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882766"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -10374,7 +10395,7 @@
           },
           "score": [
             0,
-            0
+            1
           ],
           "espnId": "401882761",
           "provenance": {
@@ -11294,7 +11315,7 @@
             ],
             "secondHalf": [
               0,
-              0
+              1
             ],
             "extraTime": null,
             "shootout": null
@@ -13240,6 +13261,23 @@
           },
           {
             "team": {
+              "id": "96",
+              "key": "alaves",
+              "abbreviation": "ALA",
+              "name": "阿拉維斯"
+            },
+            "wins": 6,
+            "losses": 5,
+            "rank": 9,
+            "played": 17,
+            "draws": 6,
+            "goalsFor": 27,
+            "goalsAgainst": 24,
+            "difference": 3,
+            "points": 24
+          },
+          {
+            "team": {
               "id": "88",
               "key": "espanyol",
               "abbreviation": "ESP",
@@ -13247,29 +13285,12 @@
             },
             "wins": 5,
             "losses": 6,
-            "rank": 9,
+            "rank": 10,
             "played": 17,
             "draws": 6,
             "goalsFor": 19,
             "goalsAgainst": 17,
             "difference": 2,
-            "points": 21
-          },
-          {
-            "team": {
-              "id": "96",
-              "key": "alaves",
-              "abbreviation": "ALA",
-              "name": "阿拉維斯"
-            },
-            "wins": 5,
-            "losses": 5,
-            "rank": 10,
-            "played": 16,
-            "draws": 6,
-            "goalsFor": 25,
-            "goalsAgainst": 24,
-            "difference": 1,
             "points": 21
           },
           {
@@ -13416,13 +13437,13 @@
               "name": "艾爾切"
             },
             "wins": 2,
-            "losses": 8,
+            "losses": 9,
             "rank": 19,
-            "played": 16,
+            "played": 17,
             "draws": 6,
             "goalsFor": 17,
-            "goalsAgainst": 26,
-            "difference": -9,
+            "goalsAgainst": 28,
+            "difference": -11,
             "points": 12
           },
           {
@@ -14511,16 +14532,16 @@
               "value": [
                 [
                   "Vanja Milinkovic-Savic",
+                  "Benoît Badiashile",
                   "Mathías Olivera",
                   "Rafa Marín",
-                  "Benoît Badiashile",
-                  "Billy Gilmour",
                   "Scott McTominay",
-                  "Giovanni Di Lorenzo",
+                  "Billy Gilmour",
                   "Costantino Favasuli",
+                  "Giovanni Di Lorenzo",
+                  "Rasmus Højlund",
                   "Noa Lang",
-                  "Matteo Politano",
-                  "Rasmus Højlund"
+                  "Matteo Politano"
                 ],
                 [
                   "Marco Sportiello",
@@ -17596,7 +17617,10 @@
               0,
               1
             ],
-            "secondHalf": null,
+            "secondHalf": [
+              0,
+              0
+            ],
             "extraTime": null,
             "shootout": null
           }
@@ -25237,7 +25261,7 @@
           },
           "score": [
             7,
-            7
+            14
           ],
           "espnId": "401873133",
           "sport": "nfl",
@@ -25253,25 +25277,25 @@
               ],
               [
                 7,
-                7
+                14
               ],
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 01:15",
+          "liveDetail": "中場休息",
           "nflSituation": {
-            "possession": 1,
-            "down": 3,
-            "redZone": true
+            "possession": null,
+            "down": 1,
+            "redZone": false
           },
           "records": [
             "1-12",
             "7-6"
           ],
           "weather": {
-            "celsius": 3
+            "celsius": 4
           },
           "neutralSite": false,
           "provenance": {
@@ -26063,10 +26087,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 06:47",
+          "liveDetail": "第2節 剩 02:00",
           "nflSituation": {
-            "possession": 1,
-            "down": null,
+            "possession": 0,
+            "down": 3,
             "redZone": true
           },
           "records": [
@@ -26688,10 +26712,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 02:00",
+          "liveDetail": "第2節 剩 00:19",
           "nflSituation": {
-            "possession": 0,
-            "down": 2,
+            "possession": 1,
+            "down": 3,
             "redZone": false
           },
           "records": [
@@ -27481,18 +27505,18 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 03:28",
+          "liveDetail": "第2節 剩 00:27",
           "nflSituation": {
             "possession": 1,
-            "down": 1,
-            "redZone": false
+            "down": 2,
+            "redZone": true
           },
           "records": [
             "4-9",
             "8-5"
           ],
           "weather": {
-            "celsius": 8
+            "celsius": 7
           },
           "neutralSite": false,
           "provenance": {
@@ -28247,7 +28271,7 @@
           },
           "score": [
             3,
-            7
+            10
           ],
           "espnId": "401873134",
           "sport": "nfl",
@@ -28263,25 +28287,25 @@
               ],
               [
                 0,
-                7
+                10
               ],
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 00:28",
+          "liveDetail": "中場休息",
           "nflSituation": {
-            "possession": 1,
-            "down": 4,
-            "redZone": true
+            "possession": null,
+            "down": 1,
+            "redZone": false
           },
           "records": [
             "3-10",
             "5-8"
           ],
           "weather": {
-            "celsius": 19
+            "celsius": 18
           },
           "neutralSite": false,
           "provenance": {
@@ -29060,11 +29084,11 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 00:47",
+          "liveDetail": "中場休息",
           "nflSituation": {
-            "possession": 0,
-            "down": 4,
-            "redZone": false
+            "possession": null,
+            "down": 1,
+            "redZone": true
           },
           "records": [
             "3-10",
@@ -29844,7 +29868,7 @@
           },
           "score": [
             10,
-            17
+            24
           ],
           "espnId": "401873129",
           "sport": "nfl",
@@ -29860,25 +29884,25 @@
               ],
               [
                 3,
-                3
+                10
               ],
               null,
               null
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 03:59",
+          "liveDetail": "第2節 剩 01:55",
           "nflSituation": {
-            "possession": 1,
-            "down": 1,
-            "redZone": true
+            "possession": 0,
+            "down": 3,
+            "redZone": false
           },
           "records": [
             "9-4",
             "7-6"
           ],
           "weather": {
-            "celsius": 11
+            "celsius": 12
           },
           "neutralSite": false,
           "provenance": {
@@ -30691,11 +30715,11 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第2節 剩 07:30",
+          "liveDetail": "第2節 剩 03:19",
           "nflSituation": {
             "possession": 0,
             "down": 1,
-            "redZone": false
+            "redZone": true
           },
           "records": [
             "9-4",
@@ -31540,7 +31564,7 @@
                   "under": 1.75
                 }
               },
-              "capturedAt": "2026-12-20T18:58:48.092Z",
+              "capturedAt": "2026-12-20T19:23:58.122Z",
               "markets": [
                 {
                   "code": "60",
@@ -32946,7 +32970,7 @@
                   "under": 1.72
                 }
               },
-              "capturedAt": "2026-12-20T18:58:51.495Z",
+              "capturedAt": "2026-12-20T19:24:01.659Z",
               "markets": [
                 {
                   "code": "60",
@@ -33730,7 +33754,7 @@
                   "under": 1.75
                 }
               },
-              "capturedAt": "2026-12-20T18:58:53.164Z",
+              "capturedAt": "2026-12-20T19:24:03.352Z",
               "markets": [
                 {
                   "code": "60",
@@ -34544,7 +34568,7 @@
                   "under": 1.75
                 }
               },
-              "capturedAt": "2026-12-20T18:58:58.917Z",
+              "capturedAt": "2026-12-20T19:24:08.934Z",
               "markets": [
                 {
                   "code": "60",
@@ -36036,24 +36060,6 @@
           ],
           "special": null,
           "provenance": {
-            "source": "Lottery.net",
-            "url": "https://www.lottery.net/california/fantasy-5/numbers"
-          }
-        },
-        {
-          "period": null,
-          "localDate": "2026-12-19",
-          "taiwanDate": "2026-12-20",
-          "drawAt": null,
-          "numbers": [
-            5,
-            8,
-            26,
-            28,
-            31
-          ],
-          "special": null,
-          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -36101,24 +36107,6 @@
               ],
               "special": null,
               "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-18",
-              "taiwanDate": "2026-12-19",
-              "drawAt": null,
-              "numbers": [
-                9,
-                17,
-                21,
-                26,
-                36
-              ],
-              "special": null,
-              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -36150,24 +36138,6 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-17",
-              "taiwanDate": "2026-12-18",
-              "drawAt": null,
-              "numbers": [
-                8,
-                21,
-                22,
-                28,
-                36
-              ],
-              "special": null,
-              "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -40093,6 +40063,10 @@
                   },
                   {
                     "name": "Lawson Lovering",
+                    "status": "每日觀察"
+                  },
+                  {
+                    "name": "Olivier-Maxence Prosper",
                     "status": "每日觀察"
                   },
                   {
@@ -46981,16 +46955,16 @@
             "value": [
               [
                 "Vanja Milinkovic-Savic",
+                "Benoît Badiashile",
                 "Mathías Olivera",
                 "Rafa Marín",
-                "Benoît Badiashile",
-                "Billy Gilmour",
                 "Scott McTominay",
-                "Giovanni Di Lorenzo",
+                "Billy Gilmour",
                 "Costantino Favasuli",
+                "Giovanni Di Lorenzo",
+                "Rasmus Højlund",
                 "Noa Lang",
-                "Matteo Politano",
-                "Rasmus Højlund"
+                "Matteo Politano"
               ],
               [
                 "Marco Sportiello",
@@ -56597,15 +56571,6 @@
   },
   "nbaChanges": [
     {
-      "gameId": "401910154",
-      "team": "OKC",
-      "kind": "injury",
-      "player": "Ajay Mitchell",
-      "from": "每日觀察",
-      "to": "缺陣",
-      "at": "2026-12-20T03:16:23.832+08:00"
-    },
-    {
       "gameId": "401910151",
       "team": "MEM",
       "kind": "injury",
@@ -56793,6 +56758,15 @@
       "from": null,
       "to": "出賽待定",
       "at": "2026-12-21T03:16:21.888+08:00"
+    },
+    {
+      "gameId": "401910165",
+      "team": "MEM",
+      "kind": "injury",
+      "player": "Olivier-Maxence Prosper",
+      "from": null,
+      "to": "每日觀察",
+      "at": "2026-12-21T03:26:15.807+08:00"
     }
   ]
 }
