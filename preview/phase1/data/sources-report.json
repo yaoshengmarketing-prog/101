@@ -489,7 +489,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1058,
+      "count": 1059,
       "attempts": [
         {
           "httpStatus": 200
@@ -910,7 +910,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 326,
+      "count": 283,
       "attempts": [
         {
           "httpStatus": 200
@@ -1437,6 +1437,20 @@
       ]
     },
     {
+      "item": "hockey.check.goalies.nhl-2026020575",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020575/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.injuries.nhl-2026020576",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774922",
@@ -1549,6 +1563,20 @@
       ]
     },
     {
+      "item": "hockey.check.periods.nhl-2026020575",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020575/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-19",
@@ -1591,6 +1619,20 @@
       ]
     },
     {
+      "item": "hockey.history.goals.2026020575",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020575/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 3,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -1611,7 +1653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 606,
+      "count": 586,
       "attempts": [
         {
           "httpStatus": 200
@@ -1625,7 +1667,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 95,
+      "count": 94,
       "attempts": [
         {
           "httpStatus": 200
@@ -1696,6 +1738,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020575",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892969",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -2668,7 +2724,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1551,
+      "count": 1552,
       "attempts": [
         {
           "httpStatus": 200
