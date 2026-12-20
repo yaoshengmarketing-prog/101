@@ -936,7 +936,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -950,7 +950,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 40,
       "attempts": [
         {
           "httpStatus": 200
@@ -1160,7 +1160,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1074,
+      "count": 1076,
       "attempts": [
         {
           "httpStatus": 200
@@ -1662,7 +1662,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1180,
+      "count": 1186,
       "attempts": [
         {
           "httpStatus": 200
@@ -1886,7 +1886,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 8,
+      "count": 10,
       "attempts": [
         {
           "httpStatus": 200
@@ -1928,7 +1928,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 971,
+      "count": 687,
       "attempts": [
         {
           "httpStatus": 200
@@ -1942,7 +1942,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 710,
+      "count": 672,
       "attempts": [
         {
           "httpStatus": 200
@@ -2048,7 +2048,35 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873132",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.score-check.401873133",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873134",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
       "status": "unavailable",
@@ -2132,6 +2160,20 @@
       ]
     },
     {
+      "item": "nfl.summary.401873132",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873132",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.summary.401873133",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873133",
@@ -2146,23 +2188,9 @@
       ]
     },
     {
-      "item": "nfl.summary.401873136",
+      "item": "nfl.summary.401873134",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873136",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.summary.401873137",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873137",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873134",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2202,34 +2230,6 @@
       ]
     },
     {
-      "item": "nfl.team-schedule.DAL",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/6/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.DEN",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/7/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.team-schedule.DET",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/8/schedule?season=2026&seasontype=2",
@@ -2247,34 +2247,6 @@
       "item": "nfl.team-schedule.KC",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/12/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.LAR",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/14/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.LV",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/13/schedule?season=2026&seasontype=2",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
