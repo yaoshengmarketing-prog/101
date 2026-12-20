@@ -882,7 +882,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1102,
+      "count": 1080,
       "attempts": [
         {
           "httpStatus": 200
@@ -1457,7 +1457,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1471,7 +1471,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1625,7 +1625,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 712,
+      "count": 710,
       "attempts": [
         {
           "httpStatus": 200
@@ -1717,20 +1717,6 @@
       ]
     },
     {
-      "item": "ita.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
@@ -1742,7 +1728,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "ita.1.football.xg.2026"
     },
     {
       "item": "ita.1.football.injuries",
@@ -1966,8 +1953,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "ita.1.football.xg.2026"
+      ]
     },
     {
       "item": "ita.1.history-scoreboard.2026-12",
@@ -2001,20 +1987,6 @@
       "item": "ita.1.lineup.401875118",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875118",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.lineup.401875118",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/monza-vs-venezia/1plx1u",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2032,7 +2004,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 869,
+      "count": 844,
       "attempts": [
         {
           "httpStatus": 200
