@@ -1457,7 +1457,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1527,7 +1527,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1611,7 +1611,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 638,
+      "count": 670,
       "attempts": [
         {
           "httpStatus": 200
@@ -2301,13 +2301,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2388,7 +2391,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 14,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -2416,7 +2419,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 9,
+      "count": 8,
       "attempts": [
         {
           "httpStatus": 200
@@ -2529,20 +2532,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910148",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910148",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2682,7 +2671,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1624,
+      "count": 1551,
       "attempts": [
         {
           "httpStatus": 200
@@ -2696,7 +2685,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 866,
+      "count": 800,
       "attempts": [
         {
           "httpStatus": 200
@@ -2749,10 +2738,24 @@
       "item": "nfl.score-check.401873126",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-20&endDate=2026-12-20",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873126",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714866",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
