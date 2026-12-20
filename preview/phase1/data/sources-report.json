@@ -349,7 +349,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1099,
+      "count": 1311,
       "attempts": [
         {
           "httpStatus": 200
@@ -363,7 +363,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 439,
+      "count": 509,
       "attempts": [
         {
           "httpStatus": 200
@@ -490,20 +490,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -767,24 +753,10 @@
       "item": "esp.1.lineup.401882764",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882764",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882764",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/atletico-madrid-vs-celta-vigo/38wlu2",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -798,7 +770,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1025,
+      "count": 964,
       "attempts": [
         {
           "httpStatus": 200
@@ -1541,7 +1513,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 705,
+      "count": 704,
       "attempts": [
         {
           "httpStatus": 200
@@ -1808,7 +1780,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 843,
+      "count": 1000,
       "attempts": [
         {
           "httpStatus": 200
@@ -1822,7 +1794,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 235,
+      "count": 294,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401874785",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874785",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1861,6 +1847,20 @@
       "item": "ita.1.periodScores.401875044",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875044",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401875118",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875118",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2520,7 +2520,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 797,
+      "count": 796,
       "attempts": [
         {
           "httpStatus": 200
