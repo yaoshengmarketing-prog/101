@@ -244,9 +244,9 @@
       ]
     },
     {
-      "item": "eng.1.football.injuries",
-      "source": "sportsgambler",
-      "url": "https://www.sportsgambler.com/injuries/football/england-premier-league/",
+      "item": "eng.1.football.injuries.fpl",
+      "source": "FPL",
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -254,23 +254,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.injuries.fpl",
-      "source": "FPL",
-      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -1558,7 +1541,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 983,
+      "count": 976,
       "attempts": [
         {
           "httpStatus": 200
@@ -2178,16 +2161,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -2195,16 +2175,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -2551,7 +2528,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1582,
+      "count": 1579,
       "attempts": [
         {
           "httpStatus": 200
