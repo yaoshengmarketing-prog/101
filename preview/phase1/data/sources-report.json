@@ -363,7 +363,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 509,
+      "count": 503,
       "attempts": [
         {
           "httpStatus": 200
@@ -784,7 +784,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 315,
+      "count": 302,
       "attempts": [
         {
           "httpStatus": 200
@@ -1030,37 +1030,9 @@
       ]
     },
     {
-      "item": "ger.1.football.schedule.126",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/126/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.schedule.133",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/133/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.football.schedule.134",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/134/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1142,20 +1114,6 @@
       ]
     },
     {
-      "item": "ger.1.football.summary.401884697",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884697",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/54/season/1000001451/expected_goals_conceded_team.json",
@@ -1213,20 +1171,6 @@
       ]
     },
     {
-      "item": "ger.1.lineup.401884697",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884697",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1842/markets/straight",
@@ -1248,6 +1192,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 181,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.periodScores.401884697",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884697",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1345,7 +1303,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1373,7 +1331,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1794,7 +1752,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 294,
+      "count": 283,
       "attempts": [
         {
           "httpStatus": 200
@@ -2120,12 +2078,15 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 200,
-      "error": "找不到有效開獎紀錄",
+      "httpStatus": 403,
+      "error": "HTTP 403",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2514,7 +2475,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 796,
+      "count": 829,
       "attempts": [
         {
           "httpStatus": 200
