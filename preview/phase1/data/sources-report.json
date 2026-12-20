@@ -349,7 +349,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1284,
+      "count": 1113,
       "attempts": [
         {
           "httpStatus": 200
@@ -363,7 +363,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 503,
+      "count": 461,
       "attempts": [
         {
           "httpStatus": 200
@@ -508,7 +508,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.football.injuries",
@@ -732,8 +733,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.history-scoreboard.2026-12",
@@ -770,7 +770,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1018,
+      "count": 990,
       "attempts": [
         {
           "httpStatus": 200
@@ -784,7 +784,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 302,
+      "count": 310,
       "attempts": [
         {
           "httpStatus": 200
@@ -1177,7 +1177,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 685,
+      "count": 770,
       "attempts": [
         {
           "httpStatus": 200
@@ -1191,7 +1191,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 181,
+      "count": 214,
       "attempts": [
         {
           "httpStatus": 200
@@ -1202,10 +1202,10 @@
       "item": "ger.1.periodScores.401884697",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884697",
-      "status": "ok",
+      "status": "unavailable",
       "httpStatus": 200,
       "error": null,
-      "count": 4,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1345,7 +1345,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1373,7 +1373,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1471,7 +1471,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 701,
+      "count": 987,
       "attempts": [
         {
           "httpStatus": 200
@@ -1738,7 +1738,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 978,
+      "count": 916,
       "attempts": [
         {
           "httpStatus": 200
@@ -1752,7 +1752,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 283,
+      "count": 258,
       "attempts": [
         {
           "httpStatus": 200
@@ -2078,15 +2078,12 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
+      "httpStatus": 200,
+      "error": "找不到有效開獎紀錄",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -2195,7 +2192,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 820,
+      "count": 1298,
       "attempts": [
         {
           "httpStatus": 200
@@ -2209,7 +2206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 295,
+      "count": 388,
       "attempts": [
         {
           "httpStatus": 200
@@ -2461,7 +2458,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1548,
+      "count": 1580,
       "attempts": [
         {
           "httpStatus": 200
@@ -2475,7 +2472,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 829,
+      "count": 828,
       "attempts": [
         {
           "httpStatus": 200
