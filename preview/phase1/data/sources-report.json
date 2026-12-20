@@ -124,7 +124,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 60,
+      "count": 59,
       "attempts": [
         {
           "httpStatus": 200
@@ -363,7 +363,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 981,
+      "count": 923,
       "attempts": [
         {
           "httpStatus": 200
@@ -377,7 +377,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 450,
+      "count": 439,
       "attempts": [
         {
           "httpStatus": 200
@@ -728,7 +728,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 990,
+      "count": 982,
       "attempts": [
         {
           "httpStatus": 200
@@ -988,20 +988,6 @@
       ]
     },
     {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/D1.csv",
@@ -1174,24 +1160,10 @@
       "item": "ger.1.lineup.401884694",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884694",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884694",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/union-berlin-vs-hoffenheim/27txza",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1205,7 +1177,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 668,
+      "count": 664,
       "attempts": [
         {
           "httpStatus": 200
@@ -1219,7 +1191,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 179,
+      "count": 177,
       "attempts": [
         {
           "httpStatus": 200
@@ -1429,7 +1401,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1513,7 +1485,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 976,
+      "count": 966,
       "attempts": [
         {
           "httpStatus": 200
@@ -1822,7 +1794,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 783,
+      "count": 738,
       "attempts": [
         {
           "httpStatus": 200
@@ -1836,7 +1808,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 219,
+      "count": 214,
       "attempts": [
         {
           "httpStatus": 200
@@ -2175,13 +2147,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
