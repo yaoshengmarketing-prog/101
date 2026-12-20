@@ -5,6 +5,20 @@
   ],
   "requests": [
     {
+      "item": "aus.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 156,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.football.schedule.19340",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
@@ -139,6 +153,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892118",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892118",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892118",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/newcastle-jets-vs-adelaide-united/1q9q4p",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -910,7 +952,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 326,
+      "count": 327,
       "attempts": [
         {
           "httpStatus": 200
@@ -1331,7 +1373,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 672,
+      "count": 685,
       "attempts": [
         {
           "httpStatus": 200
@@ -1611,7 +1653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 583,
+      "count": 631,
       "attempts": [
         {
           "httpStatus": 200
@@ -1625,7 +1667,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 93,
+      "count": 142,
       "attempts": [
         {
           "httpStatus": 200
@@ -2402,7 +2444,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 339,
+      "count": 279,
       "attempts": [
         {
           "httpStatus": 200
@@ -2416,7 +2458,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 179,
+      "count": 119,
       "attempts": [
         {
           "httpStatus": 200
