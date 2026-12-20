@@ -1443,7 +1443,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1485,7 +1485,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1513,7 +1513,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1639,7 +1639,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 850,
+      "count": 883,
       "attempts": [
         {
           "httpStatus": 200
@@ -2391,16 +2391,13 @@
       "item": "lottery.marksix",
       "source": "香港賽馬會",
       "url": "https://info.cld.hkjc.com/graphql/base/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -2415,23 +2412,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "lottery.marksix",
-      "source": "樂透導航",
-      "url": "https://www.lottonavi.com/historical/marksix/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -2498,7 +2478,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 382,
+      "count": 340,
       "attempts": [
         {
           "httpStatus": 200
@@ -2512,7 +2492,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 86,
+      "count": 91,
       "attempts": [
         {
           "httpStatus": 200
@@ -2764,7 +2744,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1694,
+      "count": 1695,
       "attempts": [
         {
           "httpStatus": 200
@@ -2778,7 +2758,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 885,
+      "count": 884,
       "attempts": [
         {
           "httpStatus": 200
@@ -2831,10 +2811,24 @@
       "item": "nfl.score-check.401873125",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-20&endDate=2026-12-20",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873125",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714864",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
