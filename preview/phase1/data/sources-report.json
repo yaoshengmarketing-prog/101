@@ -319,7 +319,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1214,
+      "count": 1215,
       "attempts": [
         {
           "httpStatus": 200
@@ -558,7 +558,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 577,
+      "count": 528,
       "attempts": [
         {
           "httpStatus": 200
@@ -572,7 +572,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 141,
+      "count": 125,
       "attempts": [
         {
           "httpStatus": 200
@@ -681,6 +681,20 @@
       "item": "esp.1.stats.401882761",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882761",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.stats.401882763",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882763",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -916,20 +930,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020578",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774923",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020579",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774924",
@@ -937,20 +937,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020580",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774925",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 41,
       "attempts": [
         {
           "httpStatus": 200
@@ -1034,7 +1020,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1160,7 +1146,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1077,
+      "count": 1076,
       "attempts": [
         {
           "httpStatus": 200
@@ -1196,9 +1182,37 @@
       ]
     },
     {
+      "item": "hockey.pregame.goalies.nhl-2026020584",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020584/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.pregame.summary.nhl-2026020581",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892974",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020584",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892977",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1586,16 +1600,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1704,7 +1715,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1079,
+      "count": 1037,
       "attempts": [
         {
           "httpStatus": 200
@@ -1970,7 +1981,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 658,
+      "count": 470,
       "attempts": [
         {
           "httpStatus": 200
@@ -1984,7 +1995,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 478,
+      "count": 373,
       "attempts": [
         {
           "httpStatus": 200
