@@ -896,7 +896,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 340,
+      "count": 335,
       "attempts": [
         {
           "httpStatus": 200
@@ -1107,20 +1107,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/54/overview/bundesliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 306,
       "attempts": [
         {
           "httpStatus": 200
@@ -1342,24 +1328,10 @@
       "item": "ger.1.lineup.401884697",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884697",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ger.1.lineup.401884697",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/freiburg-vs-vfb-stuttgart/2vapn0",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2043,10 +2015,10 @@
       "item": "ita.1.lineup.401875118",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/monza-vs-venezia/1plx1u",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2074,7 +2046,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 267,
+      "count": 255,
       "attempts": [
         {
           "httpStatus": 200
@@ -2183,6 +2155,20 @@
       "item": "ita.1.stats.401874813",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874813",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.stats.401874836",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874836",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
