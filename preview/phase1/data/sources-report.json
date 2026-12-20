@@ -319,7 +319,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1215,
+      "count": 1214,
       "attempts": [
         {
           "httpStatus": 200
@@ -333,7 +333,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 451,
+      "count": 452,
       "attempts": [
         {
           "httpStatus": 200
@@ -572,7 +572,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 159,
+      "count": 142,
       "attempts": [
         {
           "httpStatus": 200
@@ -1160,7 +1160,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1076,
+      "count": 1074,
       "attempts": [
         {
           "httpStatus": 200
@@ -1555,13 +1555,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1569,13 +1572,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1656,7 +1662,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1243,
+      "count": 1180,
       "attempts": [
         {
           "httpStatus": 200
@@ -1670,7 +1676,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 338,
+      "count": 295,
       "attempts": [
         {
           "httpStatus": 200
@@ -1880,7 +1886,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 6,
+      "count": 8,
       "attempts": [
         {
           "httpStatus": 200
@@ -1922,7 +1928,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1037,
+      "count": 971,
       "attempts": [
         {
           "httpStatus": 200
@@ -1936,7 +1942,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 759,
+      "count": 710,
       "attempts": [
         {
           "httpStatus": 200
@@ -1986,7 +1992,49 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873127",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873129",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.score-check.401873130",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873131",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
       "status": "unavailable",
@@ -2028,6 +2076,34 @@
       ]
     },
     {
+      "item": "nfl.summary.401873127",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873127",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873129",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873129",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.summary.401873130",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873130",
@@ -2042,9 +2118,9 @@
       ]
     },
     {
-      "item": "nfl.summary.401873133",
+      "item": "nfl.summary.401873131",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873133",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873131",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2056,9 +2132,9 @@
       ]
     },
     {
-      "item": "nfl.summary.401873135",
+      "item": "nfl.summary.401873133",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873135",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873133",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2119,20 +2195,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.ARI",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/22/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
       "attempts": [
         {
           "httpStatus": 200
@@ -2241,20 +2303,6 @@
       "item": "nfl.team-schedule.NE",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/17/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.NYJ",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/20/schedule?season=2026&seasontype=2",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
