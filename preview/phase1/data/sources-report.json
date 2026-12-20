@@ -5,20 +5,6 @@
   ],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.19340",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
@@ -163,24 +149,10 @@
       "item": "aus.1.lineup.401892118",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892118",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892118",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/newcastle-jets-vs-adelaide-united/1q9q4p",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2444,7 +2416,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 279,
+      "count": 444,
       "attempts": [
         {
           "httpStatus": 200
@@ -2458,7 +2430,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 119,
+      "count": 124,
       "attempts": [
         {
           "httpStatus": 200
