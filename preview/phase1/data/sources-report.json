@@ -1437,9 +1437,9 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020571",
+      "item": "hockey.check.goalies.nhl-2026020574",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020571/boxscore",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020574/boxscore",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1485,7 +1485,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1577,9 +1577,9 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020571",
+      "item": "hockey.check.periods.nhl-2026020574",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020571/right-rail",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020574/right-rail",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1633,13 +1633,13 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020571",
+      "item": "hockey.history.goals.2026020574",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020571/landing",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020574/landing",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 7,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
@@ -1801,9 +1801,9 @@
       ]
     },
     {
-      "item": "hockey.summary.nhl-2026020571",
+      "item": "hockey.summary.nhl-2026020574",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892965",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892968",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2413,13 +2413,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
