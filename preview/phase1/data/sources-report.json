@@ -19,34 +19,6 @@
       ]
     },
     {
-      "item": "aus.1.football.schedule.5321",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5321/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.schedule.5323",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5323/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.5325",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5325/schedule?season=2026",
@@ -64,20 +36,6 @@
       "item": "aus.1.football.summary.401892117",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892117",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.summary.401892118",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892118",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -146,20 +104,6 @@
       ]
     },
     {
-      "item": "aus.1.lineup.401892118",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892118",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
@@ -181,6 +125,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 95,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.periodScores.401892118",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892118",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -503,7 +461,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1059,
+      "count": 1058,
       "attempts": [
         {
           "httpStatus": 200
@@ -1625,7 +1583,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 717,
+      "count": 716,
       "attempts": [
         {
           "httpStatus": 200
