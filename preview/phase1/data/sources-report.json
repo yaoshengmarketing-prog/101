@@ -122,7 +122,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 60,
+      "count": 59,
       "attempts": [
         {
           "httpStatus": 200
@@ -930,9 +930,23 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020581",
+      "item": "hockey.check.goalies.nhl-2026020582",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020581/boxscore",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020582/boxscore",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.goalies.nhl-2026020583",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020583/boxscore",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1006,7 +1020,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1014,13 +1028,27 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020581",
+      "item": "hockey.check.periods.nhl-2026020582",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020581/right-rail",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020582/right-rail",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 7,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.periods.nhl-2026020583",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020583/right-rail",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
       "attempts": [
         {
           "httpStatus": 200
@@ -1070,9 +1098,23 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020581",
+      "item": "hockey.history.goals.2026020582",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020581/landing",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020582/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.history.goals.2026020583",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020583/landing",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1104,7 +1146,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 583,
+      "count": 582,
       "attempts": [
         {
           "httpStatus": 200
@@ -1118,7 +1160,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 287,
+      "count": 285,
       "attempts": [
         {
           "httpStatus": 200
@@ -1196,9 +1238,23 @@
       ]
     },
     {
-      "item": "hockey.summary.nhl-2026020581",
+      "item": "hockey.summary.nhl-2026020582",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892974",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892975",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.summary.nhl-2026020583",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892976",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1594,27 +1650,13 @@
       ]
     },
     {
-      "item": "nba.lineup.401910158",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910158",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 311,
+      "count": 271,
       "attempts": [
         {
           "httpStatus": 200
@@ -1628,7 +1670,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 47,
+      "count": 48,
       "attempts": [
         {
           "httpStatus": 200
@@ -1880,7 +1922,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 960,
+      "count": 956,
       "attempts": [
         {
           "httpStatus": 200
@@ -1894,7 +1936,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 169,
+      "count": 182,
       "attempts": [
         {
           "httpStatus": 200
