@@ -3,91 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "aus.1.football.schedule.19340",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.schedule.5325",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5325/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.summary.401892117",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892117",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.xg.expected_goals_conceded_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_conceded_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.xg.expected_goals_team.2026",
-      "source": "FotMob",
-      "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_team.json",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.xg.overview.2026",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ],
-      "selectedFor": "aus.1.football.xg.2026"
-    },
-    {
       "item": "aus.1.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=202612&limit=200",
@@ -102,44 +17,13 @@
       ]
     },
     {
-      "item": "aus.1.lineup.401892117",
+      "item": "aus.1.periodScores.401892117",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892117",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 224,
-      "attempts": [
-        {
-          "httpStatus": 401
-        },
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 60,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1447,15 +1331,12 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
+      "httpStatus": 200,
+      "error": "找不到有效開獎紀錄",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
