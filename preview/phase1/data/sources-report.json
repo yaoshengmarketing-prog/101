@@ -677,20 +677,6 @@
       ]
     },
     {
-      "item": "hockey.check.history.2026-12-20",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-20",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020585",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774930",
@@ -753,7 +739,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -834,13 +820,13 @@
       "item": "hockey.check.injuries.nhl-2026020595",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774940",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 35,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -957,20 +943,6 @@
       ]
     },
     {
-      "item": "hockey.history.2026-12-20",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -1005,7 +977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 520,
+      "count": 519,
       "attempts": [
         {
           "httpStatus": 200
@@ -1019,7 +991,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 247,
+      "count": 246,
       "attempts": [
         {
           "httpStatus": 200
@@ -1331,12 +1303,15 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 200,
-      "error": "找不到有效開獎紀錄",
+      "httpStatus": 403,
+      "error": "HTTP 403",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1344,13 +1319,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1358,13 +1336,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1459,7 +1440,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 337,
+      "count": 369,
       "attempts": [
         {
           "httpStatus": 200
