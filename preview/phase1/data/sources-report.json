@@ -930,48 +930,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020581",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774928",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020582",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774927",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020583",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774926",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020584",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774929",
@@ -1146,21 +1104,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 471,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.goalies.nhl-2026020581",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020581/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 24,
+      "count": 465,
       "attempts": [
         {
           "httpStatus": 200
@@ -1175,20 +1119,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 24,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.pregame.summary.nhl-2026020581",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892974",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -1569,13 +1499,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1583,13 +1516,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1664,34 +1600,6 @@
       ]
     },
     {
-      "item": "nba.lineup.401910154",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910154",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401910155",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910155",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nba.lineup.401910156",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910156",
@@ -1726,7 +1634,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 743,
+      "count": 790,
       "attempts": [
         {
           "httpStatus": 200
@@ -1992,7 +1900,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 436,
+      "count": 421,
       "attempts": [
         {
           "httpStatus": 200
@@ -2059,10 +1967,10 @@
       "item": "nfl.score-check.401873127",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2073,10 +1981,10 @@
       "item": "nfl.score-check.401873128",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2087,10 +1995,10 @@
       "item": "nfl.score-check.401873129",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2101,10 +2009,10 @@
       "item": "nfl.score-check.401873130",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2115,10 +2023,10 @@
       "item": "nfl.score-check.401873131",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2129,10 +2037,10 @@
       "item": "nfl.score-check.401873132",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2143,10 +2051,10 @@
       "item": "nfl.score-check.401873133",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2157,10 +2065,122 @@
       "item": "nfl.score-check.401873134",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-21&endDate=2026-12-21",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873127",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714872",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873128",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714869",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873129",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714867",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873130",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714873",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873131",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714868",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873132",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714870",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873133",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714871",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873134",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714874",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
