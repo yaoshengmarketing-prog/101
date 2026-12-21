@@ -1062,7 +1062,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 715,
+      "count": 735,
       "attempts": [
         {
           "httpStatus": 200
@@ -1073,13 +1073,13 @@
       "item": "hockey.odds.matchups",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/matchups",
-      "status": "failed",
-      "httpStatus": 401,
-      "error": "HTTP 401",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 358,
       "attempts": [
         {
-          "httpStatus": 401
+          "httpStatus": 200
         }
       ]
     },
@@ -1561,7 +1561,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 337,
+      "count": 390,
       "attempts": [
         {
           "httpStatus": 200
@@ -1575,7 +1575,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 49,
+      "count": 47,
       "attempts": [
         {
           "httpStatus": 200
@@ -1688,6 +1688,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910152",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910152",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1827,7 +1841,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 826,
+      "count": 820,
       "attempts": [
         {
           "httpStatus": 200
@@ -1841,7 +1855,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 148,
+      "count": 138,
       "attempts": [
         {
           "httpStatus": 200
