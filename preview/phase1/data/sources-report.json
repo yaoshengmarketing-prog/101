@@ -245,10 +245,10 @@
       "item": "eng.1.lineup.401879202",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/chelsea-vs-aston-villa/2w6q11",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -767,7 +767,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 40,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1075,7 +1075,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 340,
+      "count": 341,
       "attempts": [
         {
           "httpStatus": 200
@@ -1417,13 +1417,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1504,7 +1507,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1260,
+      "count": 1277,
       "attempts": [
         {
           "httpStatus": 200
@@ -1518,7 +1521,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 316,
+      "count": 357,
       "attempts": [
         {
           "httpStatus": 200
