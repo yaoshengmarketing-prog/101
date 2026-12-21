@@ -1062,7 +1062,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 677,
+      "count": 715,
       "attempts": [
         {
           "httpStatus": 200
@@ -1076,7 +1076,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 361,
+      "count": 352,
       "attempts": [
         {
           "httpStatus": 200
@@ -1443,16 +1443,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 29,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1547,7 +1544,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 506,
+      "count": 337,
       "attempts": [
         {
           "httpStatus": 200
@@ -1674,6 +1671,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910153",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910153",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1813,7 +1824,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 843,
+      "count": 826,
       "attempts": [
         {
           "httpStatus": 200
@@ -1827,7 +1838,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 149,
+      "count": 148,
       "attempts": [
         {
           "httpStatus": 200
@@ -2045,20 +2056,6 @@
       ]
     },
     {
-      "item": "nfl.summary.401873138",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873138",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.summary.401873139",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873139",
@@ -2073,37 +2070,9 @@
       ]
     },
     {
-      "item": "nfl.team-schedule.DET",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/8/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.team-schedule.KC",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/12/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.MIN",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/16/schedule?season=2026&seasontype=2",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
