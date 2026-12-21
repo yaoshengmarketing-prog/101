@@ -964,7 +964,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1076,7 +1076,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 113,
+      "count": 50,
       "attempts": [
         {
           "httpStatus": 200
@@ -1443,16 +1443,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1681,20 +1678,6 @@
       ]
     },
     {
-      "item": "nba.tipoff.401910158",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910158",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=202612&limit=500",
@@ -1827,7 +1810,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 946,
+      "count": 900,
       "attempts": [
         {
           "httpStatus": 200
@@ -1841,7 +1824,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 192,
+      "count": 185,
       "attempts": [
         {
           "httpStatus": 200
