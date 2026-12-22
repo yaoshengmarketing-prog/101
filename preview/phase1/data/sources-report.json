@@ -429,7 +429,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 40,
       "attempts": [
         {
           "httpStatus": 200
@@ -527,7 +527,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 40,
       "attempts": [
         {
           "httpStatus": 200
@@ -653,7 +653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1272,
+      "count": 1281,
       "attempts": [
         {
           "httpStatus": 200
@@ -667,7 +667,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 679,
+      "count": 675,
       "attempts": [
         {
           "httpStatus": 200
@@ -717,6 +717,20 @@
       ]
     },
     {
+      "item": "hockey.pregame.goalies.nhl-2026020599",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020599/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.pregame.summary.nhl-2026020590",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892983",
@@ -748,6 +762,20 @@
       "item": "hockey.pregame.summary.nhl-2026020593",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892986",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020599",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892992",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1076,13 +1104,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1205,7 +1236,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 400,
+      "count": 398,
       "attempts": [
         {
           "httpStatus": 200
@@ -1219,7 +1250,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 127,
+      "count": 122,
       "attempts": [
         {
           "httpStatus": 200
