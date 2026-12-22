@@ -667,7 +667,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 630,
+      "count": 623,
       "attempts": [
         {
           "httpStatus": 200
@@ -1006,13 +1006,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1107,7 +1110,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 169,
+      "count": 203,
       "attempts": [
         {
           "httpStatus": 200
@@ -1297,6 +1300,20 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873139",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-22&endDate=2026-12-22",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -1304,6 +1321,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873139",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873139",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
@@ -1328,13 +1359,16 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },

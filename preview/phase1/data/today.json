@@ -3024,8 +3024,8 @@
             "sourceName": "Los Angeles Lakers"
           },
           "score": [
-            55,
-            55
+            57,
+            57
           ],
           "espnId": "401910167",
           "provenance": {
@@ -3385,8 +3385,8 @@
             "sourceName": "LA Clippers"
           },
           "score": [
-            47,
-            28
+            50,
+            40
           ],
           "espnId": "401910168",
           "provenance": {
@@ -3799,18 +3799,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 1.93,
-                "away": 1.95
+                "home": 1.94,
+                "away": 1.94
               },
               "spread": 1,
               "spreadPrice": {
-                "home": 1.91,
+                "home": 1.92,
                 "away": 1.97
               },
-              "total": 219,
+              "total": 220.5,
               "totalPrice": {
                 "over": 1.93,
-                "under": 1.94
+                "under": 1.93
               },
               "source": "pinnacle"
             }
@@ -15108,7 +15108,7 @@
         {
           "id": "401873139",
           "start": "2026-12-22T01:15Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "key": "NE",
             "id": "17",
@@ -15124,7 +15124,7 @@
             "short": "酋長"
           },
           "score": [
-            16,
+            23,
             20
           ],
           "espnId": "401873139",
@@ -15148,25 +15148,19 @@
                 6
               ],
               [
-                3,
+                10,
                 0
               ]
             ],
             "overtime": null
           },
-          "liveDetail": "第4節 剩 00:23",
-          "nflSituation": {
-            "possession": 0,
-            "down": 1,
-            "redZone": true
-          },
+          "liveDetail": "",
+          "nflSituation": null,
           "records": [
-            "7-6",
-            "9-4"
+            "8-6",
+            "9-5"
           ],
-          "weather": {
-            "celsius": 14
-          },
+          "weather": null,
           "neutralSite": false,
           "provenance": {
             "source": "ESPN",
@@ -15894,28 +15888,145 @@
           },
           "currentRecords": [
             {
-              "overall": "7-6",
+              "overall": "8-6",
               "home": "4-2",
-              "away": "3-4",
+              "away": "4-4",
               "division": "4-0",
-              "conference": "7-1",
-              "streak": "L1",
+              "conference": "8-1",
+              "streak": "W1",
               "pointsFor": "22.4",
-              "pointsAgainst": "22.0"
+              "pointsAgainst": "21.9"
             },
             {
-              "overall": "9-4",
-              "home": "5-0",
+              "overall": "9-5",
+              "home": "5-1",
               "away": "4-4",
               "division": "3-1",
-              "conference": "6-3",
-              "streak": "L1",
-              "pointsFor": "24.5",
-              "pointsAgainst": "16.6"
+              "conference": "6-4",
+              "streak": "L2",
+              "pointsFor": "24.1",
+              "pointsAgainst": "17.1"
             }
           ],
-          "nflStats": null,
-          "nflScoring": null
+          "scoreCheck": "pending",
+          "nflStats": [
+            {
+              "thirdDownEff": "9-17",
+              "fourthDownEff": "2-3",
+              "totalYards": "336",
+              "netPassingYards": "219",
+              "interceptions": "0",
+              "rushingYards": "117",
+              "redZoneAttempts": "1-2",
+              "totalPenaltiesYards": "7-55",
+              "turnovers": "1",
+              "possessionTime": "31:15"
+            },
+            {
+              "thirdDownEff": "3-11",
+              "fourthDownEff": "1-3",
+              "totalYards": "265",
+              "netPassingYards": "104",
+              "interceptions": "0",
+              "rushingYards": "161",
+              "redZoneAttempts": "2-3",
+              "totalPenaltiesYards": "3-25",
+              "turnovers": "0",
+              "possessionTime": "28:45"
+            }
+          ],
+          "nflScoring": [
+            {
+              "side": 0,
+              "period": 1,
+              "clock": "9:49",
+              "label": "達陣",
+              "score": [
+                7,
+                0
+              ]
+            },
+            {
+              "side": 1,
+              "period": 1,
+              "clock": "4:08",
+              "label": "達陣",
+              "score": [
+                7,
+                7
+              ]
+            },
+            {
+              "side": 0,
+              "period": 2,
+              "clock": "13:28",
+              "label": "射門得分",
+              "score": [
+                10,
+                7
+              ]
+            },
+            {
+              "side": 1,
+              "period": 2,
+              "clock": "8:51",
+              "label": "達陣",
+              "score": [
+                10,
+                14
+              ]
+            },
+            {
+              "side": 0,
+              "period": 2,
+              "clock": "0:02",
+              "label": "射門得分",
+              "score": [
+                13,
+                14
+              ]
+            },
+            {
+              "side": 1,
+              "period": 3,
+              "clock": "6:09",
+              "label": "射門得分",
+              "score": [
+                13,
+                17
+              ]
+            },
+            {
+              "side": 1,
+              "period": 3,
+              "clock": "3:06",
+              "label": "射門得分",
+              "score": [
+                13,
+                20
+              ]
+            },
+            {
+              "side": 0,
+              "period": 4,
+              "clock": "2:09",
+              "label": "射門得分",
+              "score": [
+                16,
+                20
+              ]
+            },
+            {
+              "side": 0,
+              "period": 4,
+              "clock": "0:08",
+              "label": "達陣",
+              "score": [
+                23,
+                20
+              ]
+            }
+          ]
         }
       ],
       "next": null,
@@ -16083,26 +16194,6 @@
           },
           {
             "team": {
-              "key": "KC",
-              "id": "12",
-              "abbreviation": "KC",
-              "name": "堪薩斯酋長",
-              "short": "酋長"
-            },
-            "wins": 9,
-            "losses": 4,
-            "ties": 0,
-            "overall": "9-4",
-            "home": "5-0",
-            "away": "4-4",
-            "division": "3-1",
-            "conference": "6-3",
-            "streak": "L1",
-            "pointsFor": 318,
-            "pointsAgainst": 216
-          },
-          {
-            "team": {
               "key": "CIN",
               "id": "4",
               "abbreviation": "CIN",
@@ -16120,6 +16211,26 @@
             "streak": "L1",
             "pointsFor": 377,
             "pointsAgainst": 316
+          },
+          {
+            "team": {
+              "key": "KC",
+              "id": "12",
+              "abbreviation": "KC",
+              "name": "堪薩斯酋長",
+              "short": "酋長"
+            },
+            "wins": 9,
+            "losses": 5,
+            "ties": 0,
+            "overall": "9-5",
+            "home": "5-1",
+            "away": "4-4",
+            "division": "3-1",
+            "conference": "6-4",
+            "streak": "L2",
+            "pointsFor": 338,
+            "pointsAgainst": 239
           },
           {
             "team": {
@@ -16143,6 +16254,26 @@
           },
           {
             "team": {
+              "key": "NE",
+              "id": "17",
+              "abbreviation": "NE",
+              "name": "新英格蘭愛國者",
+              "short": "愛國者"
+            },
+            "wins": 8,
+            "losses": 6,
+            "ties": 0,
+            "overall": "8-6",
+            "home": "4-2",
+            "away": "4-4",
+            "division": "4-0",
+            "conference": "8-1",
+            "streak": "W1",
+            "pointsFor": 314,
+            "pointsAgainst": 306
+          },
+          {
+            "team": {
               "key": "CLE",
               "id": "5",
               "abbreviation": "CLE",
@@ -16160,26 +16291,6 @@
             "streak": "L1",
             "pointsFor": 268,
             "pointsAgainst": 280
-          },
-          {
-            "team": {
-              "key": "NE",
-              "id": "17",
-              "abbreviation": "NE",
-              "name": "新英格蘭愛國者",
-              "short": "愛國者"
-            },
-            "wins": 7,
-            "losses": 6,
-            "ties": 0,
-            "overall": "7-6",
-            "home": "4-2",
-            "away": "3-4",
-            "division": "4-0",
-            "conference": "7-1",
-            "streak": "L1",
-            "pointsFor": 291,
-            "pointsAgainst": 286
           },
           {
             "team": {
@@ -16689,24 +16800,6 @@
           ],
           "special": null,
           "provenance": {
-            "source": "Lottery.net",
-            "url": "https://www.lottery.net/california/fantasy-5/numbers"
-          }
-        },
-        {
-          "period": null,
-          "localDate": "2026-12-21",
-          "taiwanDate": "2026-12-22",
-          "drawAt": null,
-          "numbers": [
-            1,
-            2,
-            17,
-            28,
-            39
-          ],
-          "special": null,
-          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -16754,24 +16847,6 @@
               ],
               "special": null,
               "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-20",
-              "taiwanDate": "2026-12-21",
-              "drawAt": null,
-              "numbers": [
-                9,
-                23,
-                25,
-                28,
-                32
-              ],
-              "special": null,
-              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -16803,24 +16878,6 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
-              }
-            },
-            {
-              "period": null,
-              "localDate": "2026-12-19",
-              "taiwanDate": "2026-12-20",
-              "drawAt": null,
-              "numbers": [
-                5,
-                8,
-                26,
-                28,
-                31
-              ],
-              "special": null,
-              "provenance": {
-                "source": "Lottery.net",
-                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
