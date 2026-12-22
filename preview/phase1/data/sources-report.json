@@ -633,13 +633,27 @@
       ]
     },
     {
+      "item": "hockey.lineups",
+      "source": "NHL",
+      "url": "https://www.nhl.com/news/nhl-lineup-projections-2026-27-season",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1456/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1280,
+      "count": 1276,
       "attempts": [
         {
           "httpStatus": 200
@@ -653,7 +667,91 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 671,
+      "count": 678,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020590",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020590/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020592",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020592/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020593",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020593/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020590",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892983",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020592",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892985",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020593",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401892986",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -1009,16 +1107,13 @@
       "item": "lottery.marksix",
       "source": "香港賽馬會",
       "url": "https://info.cld.hkjc.com/graphql/base/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1033,23 +1128,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "lottery.marksix",
-      "source": "樂透導航",
-      "url": "https://www.lottonavi.com/historical/marksix/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
