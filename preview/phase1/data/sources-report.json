@@ -583,7 +583,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -723,7 +723,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 321,
+      "count": 323,
       "attempts": [
         {
           "httpStatus": 200
@@ -1082,16 +1082,13 @@
       "item": "lottery.marksix",
       "source": "香港賽馬會",
       "url": "https://info.cld.hkjc.com/graphql/base/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1106,23 +1103,6 @@
       "attempts": [
         {
           "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "lottery.marksix",
-      "source": "樂透導航",
-      "url": "https://www.lottonavi.com/historical/marksix/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
         }
       ]
     },
@@ -1189,7 +1169,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 930,
+      "count": 722,
       "attempts": [
         {
           "httpStatus": 200
