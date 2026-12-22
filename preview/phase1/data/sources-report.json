@@ -471,7 +471,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 40,
       "attempts": [
         {
           "httpStatus": 200
@@ -709,7 +709,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 882,
+      "count": 876,
       "attempts": [
         {
           "httpStatus": 200
@@ -723,7 +723,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 331,
+      "count": 321,
       "attempts": [
         {
           "httpStatus": 200
@@ -1048,13 +1048,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1062,13 +1065,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1149,7 +1155,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 891,
+      "count": 930,
       "attempts": [
         {
           "httpStatus": 200
@@ -1163,7 +1169,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 170,
+      "count": 77,
       "attempts": [
         {
           "httpStatus": 200
