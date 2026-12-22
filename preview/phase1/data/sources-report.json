@@ -639,7 +639,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1275,
+      "count": 1272,
       "attempts": [
         {
           "httpStatus": 200
@@ -653,7 +653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 670,
+      "count": 677,
       "attempts": [
         {
           "httpStatus": 200
@@ -965,15 +965,12 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
+      "httpStatus": 200,
+      "error": "找不到有效開獎紀錄",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1088,7 +1085,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 410,
+      "count": 411,
       "attempts": [
         {
           "httpStatus": 200
@@ -1102,7 +1099,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 137,
+      "count": 138,
       "attempts": [
         {
           "httpStatus": 200
