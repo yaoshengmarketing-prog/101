@@ -653,7 +653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1280,
+      "count": 1272,
       "attempts": [
         {
           "httpStatus": 200
@@ -1174,6 +1174,20 @@
       "item": "nba.lineup.401910169",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910169",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401910170",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910170",
       "status": "unavailable",
       "httpStatus": 200,
       "error": null,
