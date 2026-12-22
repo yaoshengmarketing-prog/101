@@ -639,7 +639,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1274,
+      "count": 1280,
       "attempts": [
         {
           "httpStatus": 200
@@ -653,7 +653,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 669,
+      "count": 671,
       "attempts": [
         {
           "httpStatus": 200
@@ -978,13 +978,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1006,13 +1009,16 @@
       "item": "lottery.marksix",
       "source": "香港賽馬會",
       "url": "https://info.cld.hkjc.com/graphql/base/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1027,6 +1033,23 @@
       "attempts": [
         {
           "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "lottery.marksix",
+      "source": "樂透導航",
+      "url": "https://www.lottonavi.com/historical/marksix/",
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1079,7 +1102,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 389,
+      "count": 402,
       "attempts": [
         {
           "httpStatus": 200
@@ -1093,7 +1116,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 116,
+      "count": 129,
       "attempts": [
         {
           "httpStatus": 200
