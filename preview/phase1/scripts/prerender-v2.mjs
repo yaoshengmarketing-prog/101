@@ -120,6 +120,49 @@ function writePage(file, spec) {
   console.log("prerender", file);
 }
 
+function sitePages() {
+  const data = readJson("data/phase1-site.json");
+  const pages = [
+    ["index-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderIndex(data, dom.app)],
+    ["analysis-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderAnalysis(data, dom.app)],
+    ["methodology-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderMethodology(dom.app)],
+    ["nba-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "nba")],
+    ["epl-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "epl")],
+    ["nhl-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "nhl")],
+    ["atp-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "atp")],
+    ["wta-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "wta")],
+    ["nba-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "nba")],
+    ["epl-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "epl")],
+    ["bundesliga-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "bundesliga")],
+    ["nhl-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "nhl")],
+    ["tennis-rankings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderTennisRankings(data, dom.app)],
+  ];
+  const boot = {
+    "index-v2.html": `Phase1Site.boot("index")`,
+    "analysis-v2.html": `Phase1Site.boot("analysis")`,
+    "methodology-v2.html": `Phase1Site.boot("methodology")`,
+    "nba-v2.html": `Phase1Site.boot("league","nba")`,
+    "epl-v2.html": `Phase1Site.boot("league","epl")`,
+    "nhl-v2.html": `Phase1Site.boot("league","nhl")`,
+    "atp-v2.html": `Phase1Site.boot("league","atp")`,
+    "wta-v2.html": `Phase1Site.boot("league","wta")`,
+    "nba-standings-v2.html": `Phase1Site.boot("standings","nba")`,
+    "epl-standings-v2.html": `Phase1Site.boot("standings","epl")`,
+    "bundesliga-standings-v2.html": `Phase1Site.boot("standings","bundesliga")`,
+    "nhl-standings-v2.html": `Phase1Site.boot("standings","nhl")`,
+    "tennis-rankings-v2.html": `Phase1Site.boot("tennis-rankings")`,
+  };
+  for (const [file, search, runner] of pages) {
+    const rendered = renderSport(["assets/v2-common.js", "assets/phase1-site.js"], search, runner);
+    writePage(file, {
+      ...rendered,
+      css: ["assets/phase1-site.css"],
+      scripts: ["assets/v2-common.js", "assets/phase1-site.js"],
+      extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>${boot[file]});</script>`,
+    });
+  }
+}
+
 function basketball() {
   const hub = readJson("data/basketball-v2/hub.json");
   const preview = readJson("data/basketball-v2-preview.json");
@@ -251,3 +294,4 @@ basketball();
 football();
 hockey();
 tennis();
+sitePages();

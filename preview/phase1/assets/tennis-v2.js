@@ -124,6 +124,7 @@ function currentParams() {
       });
       RANGE_KEYS = data.rangeKeys || DEFAULT_RANGE_KEYS;
       app.innerHTML = `
+        ${C.siteNav("tennis-v2-preview.html")}
         <a class="backlink" href="tennis-v2-hub.html">回聯賽總覽</a>
         ${state.missingGame ? `<p class="banner" id="missing-game">找不到指定場次，目前顯示預設代表場次。<a href="tennis-v2-hub.html">回聯賽總覽</a></p>` : ""}
         <header class="hero">
@@ -386,6 +387,7 @@ function currentParams() {
       const listed = windowGames.length ? windowGames : C.sortByKickoff(upcoming);
       const tourGames = (tour) => (tour.games && tour.games.length) ? tour.games : upcoming.filter(g => g.tourId === tour.id);
       root.innerHTML = `
+        ${C.siteNav("tennis-v2-hub.html")}
         <header class="hero">
           <div class="league"><span>網球賽前數據</span><span>台灣時間</span></div>
           <h1>今日與明日網球單打</h1>

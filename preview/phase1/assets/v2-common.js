@@ -166,8 +166,34 @@
     });
   }
 
+  function siteNav(current) {
+    const item = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`;
+    return `<nav class="site-nav" aria-label="全站導覽">
+      <div class="nav-tier"><span class="nav-label">全站入口</span>
+        ${item("index-v2.html", "首頁")}
+        ${item("analysis-v2.html", "運彩分析")}
+        ${item("methodology-v2.html", "資料來源與統計方法")}
+      </div>
+      <div class="nav-tier"><span class="nav-label">球種總覽</span>
+        ${item("basketball-v2-hub.html", "籃球總覽")}
+        ${item("football-v2-hub.html", "足球總覽")}
+        ${item("tennis-v2-hub.html", "網球總覽")}
+        ${item("nhl-v2.html", "NHL 北美冰球")}
+      </div>
+      <div class="nav-tier"><span class="nav-label">主力聯賽</span>
+        ${item("nba-v2.html", "NBA 美國職籃")}
+        ${item("epl-v2.html", "英超")}
+        ${item("nhl-v2.html", "NHL 北美冰球")}
+        ${item("atp-v2.html", "ATP 男子職網")}
+        ${item("wta-v2.html", "WTA 女子職網")}
+        ${item("bundesliga-standings-v2.html", "德甲積分榜")}
+        ${item("tennis-rankings-v2.html", "ATP／WTA 世界排名")}
+      </div>
+    </nav>`;
+  }
+
   global.V2Common = {
-    bindHubTabs,
+    bindHubTabs, siteNav,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS,
     leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
     gameTitle, gameHeading, hubTitle, absUrl, setHead, missingText, scoreLineNamed,

@@ -62,6 +62,14 @@
       border-radius: 12px;
       background: #f7f3ea;
     }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border-radius: 999px; padding: 4px 9px; background: #f3eee4; font-size: 13px; }
+    .site-nav { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; margin-bottom: 14px; }
+    .nav-tier { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .nav-tier:first-child { margin-top: 0; }
+    .nav-label { color: var(--muted); font-size: 12px; }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: #f7f3ea; color: var(--ink); text-decoration: none; }
+    .site-nav a[aria-current="page"] { background: var(--accent); color: #f7f4ec; font-weight: 700; }
     @media (min-width: 900px) {
       .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
       header.hero, section.hub-card { padding: 22px 24px; }

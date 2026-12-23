@@ -174,7 +174,7 @@ def check_scores(text: str) -> str | None:
 
 def check_text(text: str) -> str | None:
     cleaned = text or ""
-    for token in ("NBA", "NCAA", "CBA"):
+    for token in ("NBA", "NCAA", "CBA", "NHL", "ATP", "WTA"):
         cleaned = cleaned.replace(token, "")
     words = WORD.findall(cleaned)
     if words:
@@ -260,7 +260,7 @@ def main() -> int:
             print("爵士對尼克缺少必要文字：", missing)
             return 1
         jazz_clean = jazz
-        for token in ("NBA", "NCAA", "CBA"):
+        for token in ("NBA", "NCAA", "CBA", "NHL", "ATP", "WTA"):
             jazz_clean = jazz_clean.replace(token, "")
         words = WORD.findall(jazz_clean)
         if words:
