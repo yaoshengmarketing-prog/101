@@ -19,7 +19,9 @@ NAMES = ROOT / "data" / "hockey-v2-names.json"
 BUILDER = ROOT / "scripts" / "build-hockey-v2-batch.py"
 GIBBERISH = re.compile(
     r"(爾伊|克卡|赫納|烏克科|夫阿|爾爾|拉特伊|伊阿|阿恩|克奧|澤阿|巴埃|喬恩|蒂埃|"
-    r"恩德|盧溫|維因|基因德|布姆普|塞恩內克|烏克科佩克|喬赫納|古爾拉|澤耶夫|爾伊恩|庫姆佩|拉特伊)"
+    r"恩德|盧溫|維因|基因德|布姆普|塞恩內克|烏克科佩克|喬赫納|古爾拉|澤耶夫|爾伊恩|庫姆佩|拉特伊|"
+    r"基因|阿爾特|爾恩|凱伊|達安|塔安|拉安|哈阿|德恩|莫翁|夫拉|夫特|斯耶夫|特克赫|克赫|"
+    r"爾茲|威阿安|多翁|韋恩|埃阿|瓦爾特茲|裡|託)"
 )
 HISTORY = ROOT / "data" / "hockey-history.json"
 STANDINGS = ROOT / "data" / "hockey.json"
@@ -365,11 +367,36 @@ def check_names_catalog() -> str | None:
         "Darcy Kuemper": "達西·坎珀",
         "Yaroslav Askarov": "雅羅斯拉夫·阿斯卡羅夫",
         "Aatu Räty": "阿圖·拉蒂",
+        "Sam Montembeault": "山姆·蒙坦博",
+        "Hampus Lindholm": "漢普斯·林霍姆",
+        "Mackenzie MacEachern": "麥肯齊·麥克伊臣",
+        "Matt Tomkins": "麥特·湯姆金斯",
+        "Clay Stevenson": "克萊·史蒂文森",
+        "Denver Barkey": "丹佛·巴基",
+        "Dan Vladar": "丹·弗拉達爾",
+        "Chris Tanev": "克里斯·塔涅夫",
+        "Brandt Clarke": "布蘭特·克拉克",
+        "Mitchell Chaffee": "米契爾·查菲",
+        "Elvis Merzlikins": "艾維斯·梅茲利金斯",
+        "Kirill Kudryavtsev": "基里爾·庫德里亞夫采夫",
+        "Jaden Schwartz": "賈登·施瓦茨",
+        "Jason Dickinson": "傑森·迪金森",
+        "Landon Slaggert": "蘭登·斯拉格特",
+        "Erik Karlsson": "艾瑞克·卡爾松",
+        "Matt Murray": "馬特·默里",
+        "Dmitry Orlov": "德米特里·奧爾洛夫",
+        "Robert Thomas": "羅伯特·托馬斯",
+        "Eeli Tolvanen": "埃利·托爾瓦寧",
     }
     for english, chinese in expected.items():
         if players.get(english) != chinese:
             return f"球員譯名未改正：{english} -> {players.get(english)}"
-    bad = [f"{k}={v}" for k, v in players.items() if GIBBERISH.search(v) or LETTER.search(v)]
+    bad = []
+    for english, chinese in players.items():
+        surname = chinese.split("·")[-1]
+        cjk = len(re.findall(r"[\u4e00-\u9fff]", surname))
+        if GIBBERISH.search(chinese) or LETTER.search(chinese) or cjk > 7:
+            bad.append(f"{english}={chinese}")
     if bad:
         return "譯名表仍有音譯亂碼：" + "、".join(bad[:8])
     return None
