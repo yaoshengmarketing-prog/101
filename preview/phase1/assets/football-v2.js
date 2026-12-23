@@ -13,21 +13,26 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       return resp.json();
     }
     async function resolveData() {
+      const featured = await loadJson(FALLBACK_URL);
       const gameId = gameParam();
-      if (gameId) {
-        try { return await loadJson(`data/football-v2/games/${gameId}.json`); } catch {}
-        try {
-          const hub = await loadJson("data/football-v2/hub.json");
-          for (const lg of hub.leagues || []) {
-            for (const g of lg.games || []) {
-              if (String(g.id) === String(gameId) || String(g.fileId) === String(gameId)) {
-                return await loadJson(g.file);
-              }
+      if (!gameId) return featured;
+      const featuredId = fileIdOf(featured);
+      if (String(gameId) === String(featuredId) || String(gameId) === String(featured.match.id)) {
+        return featured;
+      }
+      try { return await loadJson(`data/football-v2/games/${gameId}.json`); } catch {}
+      try {
+        const hub = await loadJson("data/football-v2/hub.json");
+        for (const lg of hub.leagues || []) {
+          for (const g of lg.games || []) {
+            if (String(g.id) === String(gameId) || String(g.fileId) === String(gameId)) {
+              return await loadJson(g.file);
             }
           }
-        } catch {}
-      }
-      return loadJson(FALLBACK_URL);
+        }
+      } catch {}
+      featured.__missingGame = true;
+      return featured;
     }
     function fileIdOf(data) {
       const leagueId = data.match.leagueId || "eng.1";
@@ -531,15 +536,22 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       const home = row.homeScore > row.awayScore ? `<b>${row.home}</b>` : row.home;
       return `${away} ${row.awayScore} 比 ${row.homeScore} ${home}<span class="winner">${winner}</span>`;
     }
-    function fallbackBlock(lg) {
+    function fallbackBlock(lg, withIntro) {
       const results = lg.recentResults || [];
       const table = lg.standings || [];
+      const league = lg.name || lg.leagueName || "";
       if (!results.length && !table.length) {
-        return `<div class="status-box">今日無賽事。暫無此項資料。</div>`;
+        return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
       }
-      return `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
-        ${results.length ? `<h3>最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">最近完賽：來源未提供</p>`}
-        ${table.length ? `<h3>目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
+      return `${withIntro === false ? "" : `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>`}
+        ${league ? `<h3>${league}</h3>` : ""}
+        ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}最近完賽：來源未提供</p>`}
+        ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}目前排名：來源未提供</p>`}`;
+    }
+    function allFallback(leagues) {
+      const blocks = (leagues || []).filter(lg => (lg.recentResults || []).length || (lg.standings || []).length);
+      if (!blocks.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      return `<div class="status-box">今日無賽事。以下為各聯賽最近完賽與目前排名。</div>${blocks.map(lg => fallbackBlock(lg, false)).join("")}`;
     }
     function renderHub(hub, root) {
       const leagues = hub.leagues || [];
@@ -561,7 +573,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             <a class="game-link" href="football-v2-preview.html?game=${encodeURIComponent(g.fileId || g.id)}">
               <span class="when">${g.taiwanDate}　${g.taiwanTime}　${g.status || ""}　${g.leagueName || g.league || ""}</span>
               <strong>${g.away}（客）對 ${g.home}（主）</strong>
-            </a>`).join("")}</div>` : fallbackBlock({ recentResults: leagues.flatMap(lg => lg.recentResults || []).slice(0, 8), standings: leagues.flatMap(lg => lg.standings || []).slice(0, 8) })}
+            </a>`).join("")}</div>` : allFallback(leagues)}
         </section>
         ${leagues.map(lg => `<section class="hub-card" data-panel="${lg.leagueId || lg.name}" ${selected === (lg.leagueId || lg.name) || selected === lg.name ? "" : "hidden"}>
           <h2>${lg.name}</h2>
@@ -583,14 +595,14 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       resolveData().then(data => {
         render(data, { range: "split" });
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料</p>";
+        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
       });
     }
     function bootHub() {
       loadJson("data/football-v2/hub.json").then(data => {
         renderHub(data, document.getElementById("app"));
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>今日無賽事</p>";
+        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
       });
     }
   global.FootballV2 = { render, renderHub, bootPreview, bootHub, resolveData, applyGameHead };

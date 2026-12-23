@@ -93,6 +93,70 @@ def main() -> int:
     if not (block.find("先發") < block.find("目前主帥")):
         return fail("足球傷停摘要未把先發／傷停放在主帥之前")
 
+    mixed = "今日無賽事。暫無此項資料"
+    for name, html in htmls.items():
+        if mixed in html:
+            return fail(f"{name} 把今日無賽事與暫無此項資料寫在同一句")
+    for rel in (
+        "assets/football-v2.js",
+        "assets/hockey-v2.js",
+        "assets/tennis-v2.js",
+        "basketball-v2-hub.html",
+    ):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        if "資料載入失敗" not in text and rel.endswith("hub.html"):
+            return fail(f"{rel} 載入失敗未改為暫無此項資料")
+        if 'innerHTML = "<p>今日無賽事</p>"' in text or "innerHTML = '<p>今日無賽事</p>'" in text:
+            return fail(f"{rel} 載入失敗仍顯示今日無賽事")
+        if mixed in text:
+            return fail(f"{rel} 仍混用今日無賽事與暫無此項資料")
+
+    football_hub = htmls["football-v2-hub.html"]
+    hockey_hub = htmls["hockey-v2-hub.html"]
+    if "今日無賽事" in football_hub:
+        if "英超　最近完賽" not in football_hub and "英超" not in football_hub.split("全部", 1)[-1][:2500]:
+            return fail("足球全部備援未標示聯賽")
+        if "以下為各聯賽最近完賽與目前排名" not in football_hub:
+            return fail("足球全部備援缺少各聯賽說明")
+    if "今日無賽事" in hockey_hub:
+        if "NHL 北美冰球　最近完賽" not in hockey_hub:
+            return fail("冰球全部備援未標示 NHL 北美冰球")
+    if "以下列出即將開打場次與目前排名" in tennis_hub:
+        if "ATP 男子職網　目前排名" not in tennis_hub or "WTA 女子職網　目前排名" not in tennis_hub:
+            return fail("網球全部備援未列出目前排名")
+
+    euro = basket_hub.split('data-panel="歐洲籃球聯賽"', 1)[-1].split("</section>", 1)[0]
+    times = re.findall(r"(\d{4}/\d{2}/\d{2})　(\d{2}:\d{2})", euro)
+    stamps = [f"{d} {t}" for d, t in times]
+    if stamps != sorted(stamps):
+        return fail("歐洲籃球聯賽分頁未依台灣開賽時間排序")
+
+    canonicals = {
+        "football-v2-preview.html": ROOT / "data" / "football-v2" / "games",
+        "hockey-v2-preview.html": ROOT / "data" / "hockey-v2" / "games",
+        "tennis-v2-preview.html": ROOT / "data" / "tennis-v2" / "games",
+    }
+    for page, games_dir in canonicals.items():
+        href = re.search(r'rel="canonical" href="([^"]+)"', htmls[page]).group(1)
+        game = href.split("game=", 1)[-1]
+        if not (games_dir / f"{game}.json").exists():
+            return fail(f"{page} 的 canonical 場次缺少資料檔 {game}.json")
+    basket_href = re.search(r'rel="canonical" href="([^"]+)"', htmls["basketball-v2-preview.html"]).group(1).replace("&amp;", "&")
+    league = re.search(r"league=([^&]+)", basket_href).group(1)
+    game = re.search(r"game=([^&]+)", basket_href).group(1)
+    if not (ROOT / "data" / "basketball-v2" / "games" / f"{league}-{game}.json").exists():
+        return fail("籃球 canonical 場次缺少資料檔")
+
+    js_checks = {
+        "assets/football-v2.js": "featuredId",
+        "assets/hockey-v2.js": "featuredFileId",
+        "assets/tennis-v2.js": "featuredFileId",
+        "basketball-v2-preview.html": "featured.game.id",
+    }
+    for rel, needle in js_checks.items():
+        if needle not in (ROOT / rel).read_text(encoding="utf-8"):
+            return fail(f"{rel} 未先比對精選場次，canonical 可能發出 404")
+
     print("八頁預先寫入、標題、單一 h1、雙語聯賽、網球總局、冰球門將與足球傷停順序都通過。")
     return 0
 

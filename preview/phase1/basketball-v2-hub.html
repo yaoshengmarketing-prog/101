@@ -7,7 +7,7 @@
   <meta name="description" content="籃球今日與明日賽前數據，含 NBA 美國職籃、NCAA 美國大學籃球與 CBA 中國職籃台灣時間賽程。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/basketball-v2-hub.html">
   <link rel="stylesheet" href="assets/basketball-v2.css">
-  <script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json").then(r=>r.json()).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{});});</script>
+  <script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json").then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>暫無此項資料（資料載入失敗）</p>";});});</script>
 </head>
 <body>
   <div class="wrap" id="app">
@@ -285,25 +285,25 @@
       </section><section class="hub-card" role="tabpanel" data-panel="歐洲籃球聯賽" hidden>
         <h2>歐洲籃球聯賽</h2>
         <div class="game-list">
-          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-190">
-            <span class="when">2026/12/24　03:30　未開賽</span>
-            <strong>巴黎籃球（客）對 米蘭奧林匹亞（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-189">
-            <span class="when">2026/12/24　03:05　未開賽</span>
-            <strong>伊斯坦堡艾菲斯（客）對 台拉維夫馬卡比（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-186">
-            <span class="when">2026/12/24　03:00　未開賽</span>
-            <strong>巴斯柯尼亞（客）對 貝爾格勒紅星（主）</strong>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-187">
+            <span class="when">2026/12/24　00:00　未開賽</span>
+            <strong>帕納辛奈科斯（客）對 杜拜（主）</strong>
           </a>
           <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-188">
             <span class="when">2026/12/24　02:00　未開賽</span>
             <strong>瓦倫西亞（客）對 札爾吉里斯（主）</strong>
           </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-187">
-            <span class="when">2026/12/24　00:00　未開賽</span>
-            <strong>帕納辛奈科斯（客）對 杜拜（主）</strong>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-186">
+            <span class="when">2026/12/24　03:00　未開賽</span>
+            <strong>巴斯柯尼亞（客）對 貝爾格勒紅星（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-189">
+            <span class="when">2026/12/24　03:05　未開賽</span>
+            <strong>伊斯坦堡艾菲斯（客）對 台拉維夫馬卡比（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-190">
+            <span class="when">2026/12/24　03:30　未開賽</span>
+            <strong>巴黎籃球（客）對 米蘭奧林匹亞（主）</strong>
           </a></div>
       </section><section class="hub-card" role="tabpanel" data-panel="CBA 中國職籃" hidden>
         <h2>CBA 中國職籃</h2>
@@ -342,7 +342,7 @@
           </a></div>
       </section><section class="hub-card" role="tabpanel" data-panel="東亞超級聯賽" hidden>
         <h2>東亞超級聯賽</h2>
-        <div class="status-box">今日無賽事。暫無此項資料。</div>
+        <div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>
       </section>
     </div>
   <script src="assets/v2-common.js"></script>

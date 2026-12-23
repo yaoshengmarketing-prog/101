@@ -428,9 +428,17 @@ def check_hub() -> str | None:
     if not leagues:
         return "總覽缺少聯賽"
     listed = sum(len(lg.get("games") or []) for lg in leagues)
+    listed_ids = {f"{g.get('leagueId') or 'nhl'}-{g.get('id')}" for lg in leagues for g in (lg.get("games") or [])}
     files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
-    if listed != len(files):
-        return f"總覽場次與檔案數不一致 {listed} {len(files)}"
+    file_ids = {path.stem for path in files}
+    missing = listed_ids - file_ids
+    if missing:
+        return f"總覽場次缺少資料檔 {sorted(missing)}"
+    preview = json.loads(DATA.read_text(encoding="utf-8"))
+    featured_id = f"nhl-{preview['match'].get('id')}"
+    extra = file_ids - listed_ids - {featured_id}
+    if extra:
+        return f"總覽場次與檔案數不一致 {sorted(extra)}"
     if listed == 0:
         if hub.get("status") not in ("今日無賽事", "今日暫無開賽") and not any(lg.get("status") in ("今日無賽事", "暫無此項資料", "今日暫無開賽") for lg in leagues):
             return "零場時總覽未標今日無賽事"

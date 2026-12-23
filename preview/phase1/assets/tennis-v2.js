@@ -394,7 +394,8 @@ function currentParams() {
         </header>
         <section class="hub-card" data-panel="all" ${selected === "all" ? "" : "hidden"}>
           <h2>全部</h2>
-          ${listed.length ? `<div class="game-list">${listed.map(gameLink).join("")}</div>` : `<div class="status-box">今日無賽事。暫無此項資料。</div>`}
+          ${listed.length ? `<div class="game-list">${listed.map(gameLink).join("")}</div>` : `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`}
+          ${tours.map(tour => (tour.rankings || []).length ? `<h3>${tour.name}　目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : "").join("")}
         </section>
         ${tours.map(tour => `<section class="hub-card" data-panel="${tour.id}" ${selected === tour.id ? "" : "hidden"}>
           <h2>${tour.name}</h2>
@@ -409,24 +410,30 @@ function currentParams() {
         canonical: C.absUrl("tennis-v2-hub.html"),
       });
     }
+    function featuredFileId(data) {
+      return data && data.match ? `${data.match.tourId}-${data.match.id}` : "";
+    }
     function bootPreview() {
       const game = gameParam();
-      let missingGame = false;
-      load(dataUrl()).catch(() => {
-        if (!game) return Promise.reject(new Error("load"));
-        missingGame = true;
-        return load(FALLBACK_URL);
-      }).then(data => {
-        render(data, { range: data.jia.defaultSampleKey, missingGame });
+      load(FALLBACK_URL).then(featured => {
+        if (!game || game === featuredFileId(featured)) {
+          render(featured, { range: featured.jia.defaultSampleKey, missingGame: false });
+          return null;
+        }
+        return load(`data/tennis-v2/games/${game}.json`).then(data => {
+          render(data, { range: data.jia.defaultSampleKey, missingGame: false });
+        }).catch(() => {
+          render(featured, { range: featured.jia.defaultSampleKey, missingGame: true });
+        });
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料</p>";
+        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
       });
     }
     function bootHub() {
       load("data/tennis-v2/hub.json").then(data => {
         renderHub(data, document.getElementById("app"));
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>今日無賽事</p>";
+        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
       });
     }
 

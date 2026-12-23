@@ -452,13 +452,20 @@ function currentParams() {
       const finish = row.finish ? `　${row.finish}` : "";
       return `${away} ${row.awayScore} 比 ${row.homeScore} ${home}<span class="winner">${winner}</span>${finish}`;
     }
-    function fallbackBlock(lg) {
+    function fallbackBlock(lg, withIntro) {
       const results = lg.recentResults || [];
       const table = lg.standings || [];
-      if (!results.length && !table.length) return `<div class="status-box">今日無賽事。暫無此項資料。</div>`;
-      return `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
-        ${results.length ? `<h3>最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">最近完賽：來源未提供</p>`}
-        ${table.length ? `<h3>目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.conference || ""}${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
+      const league = lg.name || "";
+      if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      return `${withIntro === false ? "" : `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>`}
+        ${league ? `<h3>${league}</h3>` : ""}
+        ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}最近完賽：來源未提供</p>`}
+        ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.conference || ""}${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}目前排名：來源未提供</p>`}`;
+    }
+    function allFallback(leagues) {
+      const blocks = (leagues || []).filter(lg => (lg.recentResults || []).length || (lg.standings || []).length);
+      if (!blocks.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      return `<div class="status-box">今日無賽事。以下為各聯賽最近完賽與目前排名。</div>${blocks.map(lg => fallbackBlock(lg, false)).join("")}`;
     }
     function renderHub(hub, root) {
       const leagues = hub.leagues || [];
@@ -480,7 +487,7 @@ function currentParams() {
             <a class="game-link" href="hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}">
               <span class="when">${g.taiwanDate}　${String(g.taiwanTime).slice(-5)}　${g.status || ""}　${g.leagueName || ""}</span>
               <strong><span class="side-tag">${g.away}（客）</span>對 <span class="side-tag">${g.home}（主）</span></strong>
-            </a>`).join("")}</div>` : fallbackBlock({ recentResults: leagues.flatMap(lg => lg.recentResults || []).slice(0, 8), standings: (leagues.find(lg => lg.name === "NHL 北美冰球") || {}).standings || [] })}
+            </a>`).join("")}</div>` : allFallback(leagues)}
         </section>
         ${leagues.map(lg => `<section class="hub-card" data-panel="${lg.name}" ${selected === lg.name ? "" : "hidden"}>
           <h2>${lg.name}</h2>
@@ -498,23 +505,31 @@ function currentParams() {
         canonical: C.absUrl("hockey-v2-hub.html"),
       });
     }
+    function featuredFileId(data) {
+      return data && data.match && data.match.id ? `nhl-${data.match.id}` : "";
+    }
     function bootPreview() {
       const game = gameParam();
-      load(dataUrl()).catch(() => {
-        if (!game) return Promise.reject(new Error("load"));
-        return load(FALLBACK_URL).then(data => {
-          data.__missingGame = true;
-          return data;
+      load(FALLBACK_URL).then(featured => {
+        const featuredId = featuredFileId(featured);
+        if (!game || game === featuredId || game === String(featured.match.id || "")) {
+          render(featured);
+          return null;
+        }
+        const fileId = game.includes("-") ? game : `nhl-${game}`;
+        return load(`data/hockey-v2/games/${fileId}.json`).then(render).catch(() => {
+          featured.__missingGame = true;
+          render(featured);
         });
-      }).then(render).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料</p>";
+      }).catch(() => {
+        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
       });
     }
     function bootHub() {
       load("data/hockey-v2/hub.json").then(data => {
         renderHub(data, document.getElementById("app"));
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>今日無賽事</p>";
+        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
       });
     }
 

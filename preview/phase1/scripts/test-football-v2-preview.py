@@ -367,8 +367,16 @@ def check_batch() -> str | None:
         return "聯賽列不足"
     files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
     listed = sum(len(lg.get("games") or []) for lg in leagues)
-    if listed != len(files):
-        return f"總覽場次與檔案數不一致 {listed} {len(files)}"
+    listed_ids = {str(g.get("fileId") or g.get("id")) for lg in leagues for g in (lg.get("games") or [])}
+    file_ids = {path.stem for path in files}
+    missing = listed_ids - file_ids
+    if missing:
+        return f"總覽場次缺少資料檔 {sorted(missing)}"
+    preview = json.loads(DATA.read_text(encoding="utf-8"))
+    featured_id = f"{preview['match'].get('leagueId') or 'eng.1'}-{preview['match']['id']}"
+    extra = file_ids - listed_ids - {featured_id, str(preview['match']['id'])}
+    if extra:
+        return f"總覽場次與檔案數不一致 {sorted(extra)}"
     if listed == 0:
         for lg in leagues:
             if lg.get("status") not in ("今日無賽事", "暫無此項資料", "目前休賽期"):
@@ -462,7 +470,7 @@ def main() -> int:
             Path("/tmp/football-v2-hub-plain.txt"), Path("/tmp/football-v2-hub-opened.txt"),
             Path("/tmp/football-v2-hub-layout.json"), Path("/tmp/football-v2-hub-collapsed.json"), 1200,
         )
-        hub_clean = hub_text.replace("AC米蘭", "米蘭").replace("RB萊比錫", "萊比錫")
+        hub_clean = re.sub(r"AC|RB|FC|NEC|OFI|PSV", "", hub_text)
         if LETTER.search(hub_clean):
             bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_clean)})
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))

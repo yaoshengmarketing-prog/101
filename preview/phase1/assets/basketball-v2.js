@@ -424,10 +424,11 @@
     const fallback = (lg) => {
       const table = lg.standings || [];
       const results = lg.recentResults || [];
-      if (!results.length && !table.length) return `<div class="status-box">今日無賽事。暫無此項資料。</div>`;
+      if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
       return `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
-        ${results.length ? `<h3>最近完賽</h3>` : ""}
-        ${table.length ? `<h3>目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.name}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
+        ${lg.name ? `<h3>${lg.name}</h3>` : ""}
+        ${results.length ? `<h3>${lg.name ? `${lg.name}　` : ""}最近完賽</h3>` : ""}
+        ${table.length ? `<h3>${lg.name ? `${lg.name}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.name}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
     };
     root.innerHTML = `
       <header class="hero">
@@ -449,7 +450,7 @@
       </section>
       ${leagues.map(lg => `<section class="hub-card" role="tabpanel" data-panel="${lg.name}" ${selected === lg.name ? "" : "hidden"}>
         <h2>${lg.name}</h2>
-        ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => `
+        ${lg.games && lg.games.length ? `<div class="game-list">${C.sortByKickoff(lg.games).map(g => `
           <a class="game-link" href="basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}">
             <span class="when">${g.taiwanDate}　${g.taiwanTime.slice(11)}　${g.status || ""}</span>
             <strong>${g.away}（客）對 ${g.home}（主）</strong>

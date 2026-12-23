@@ -39,6 +39,7 @@ def load_json(path: Path):
 
 
 def dump_json(path: Path, payload) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -336,8 +337,28 @@ def enrich_preview_ids() -> None:
         dump_json(DATA / "hockey-v2-preview.json", hockey)
 
 
+def write_featured_game_files() -> None:
+    football = load_json(DATA / "football-v2-preview.json")
+    if football and football.get("match"):
+        league_id = football["match"].get("leagueId") or FOOTBALL_IDS.get(football["match"].get("league"), "eng.1")
+        file_id = f"{league_id}-{football['match']['id']}"
+        dump_json(DATA / "football-v2" / "games" / f"{file_id}.json", football)
+    hockey = load_json(DATA / "hockey-v2-preview.json")
+    if hockey and hockey.get("match") and hockey["match"].get("id"):
+        dump_json(DATA / "hockey-v2" / "games" / f"nhl-{hockey['match']['id']}.json", hockey)
+    basketball = load_json(DATA / "basketball-v2-preview.json")
+    if basketball and basketball.get("game"):
+        game = basketball["game"]
+        dump_json(DATA / "basketball-v2" / "games" / f"{game['leagueId']}-{game['id']}.json", basketball)
+    tennis = load_json(DATA / "tennis-v2-preview.json")
+    if tennis and tennis.get("match"):
+        file_id = f"{tennis['match'].get('tourId')}-{tennis['match'].get('id')}"
+        dump_json(DATA / "tennis-v2" / "games" / f"{file_id}.json", tennis)
+
+
 def main() -> int:
     enrich_preview_ids()
+    write_featured_game_files()
     enrich_basketball()
     enrich_football()
     enrich_hockey()
