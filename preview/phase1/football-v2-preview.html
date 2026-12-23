@@ -12,6 +12,16 @@
     const DATA_URL = "data/football-v2-preview.json";
     const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "未提供" : String(v);
     const avg = (v, sample) => v === null || v === undefined ? "未提供" : `${n(v)}（${sample}）`;
+    const lineText = (line) => {
+      const v = Number(line);
+      if (!Number.isFinite(v) || Math.abs(v) < 1e-9) return "平手";
+      const shown = String(Math.abs(v)).replace(/\.0$/, "");
+      return v < 0 ? `讓 ${shown} 球` : `受讓 ${shown} 球`;
+    };
+    const sampleLabel = (state, side, played) => {
+      if (state.venue === "all") return `全部 ${played} 場`;
+      return side === "away" ? `客場 ${played} 場` : `主場 ${played} 場`;
+    };
 
     function compareHead(data) {
       return `<div class="compare-head">
@@ -49,10 +59,26 @@
     }
     function recentTable(rows, name) {
       return `<h3>${name}最近比賽</h3>
-        <div class="stack">${rows.map(r => `<article class="mini">
-          <div class="when">${r.date}　${r.league}　${r.side}場</div>
-          <div>對 ${r.opp}　${r.gf} 比 ${r.ga}　${r.result}${r.extra ? `　${r.extra}` : ""}</div>
+        <div class="stack recent-grid">${rows.map(r => `<article class="mini match-row">
+          <div class="match-main">
+            <div class="when">${r.date}　${r.league}　${r.side}場</div>
+            <div>對 ${r.opp}${r.extra ? `　${r.extra}` : ""}</div>
+          </div>
+          <div class="match-score"><span class="score-text">${r.gf} 比 ${r.ga}</span><span class="pill">${r.result}</span></div>
         </article>`).join("")}</div>`;
+    }
+    function formRows(rows) {
+      return `<div class="stack">${rows.map(r => `<article class="mini match-row">
+        <div class="match-main">
+          <div class="when">${r.date}　${r.side}場</div>
+          <div>對 ${r.opp}</div>
+        </div>
+        <div class="match-score"><span class="score-text">${r.gf} 比 ${r.ga}</span><span class="pill">${r.result}</span></div>
+      </article>`).join("")}</div>`;
+    }
+    function chipRow(entries, emptyText) {
+      if (!entries.length) return `<p class="note">${emptyText}</p>`;
+      return `<div class="chips">${entries.map(([label, count]) => `<span class="chip">${label}　${count} 場</span>`).join("")}</div>`;
     }
     function playerTable(pack, name) {
       return `<h3>${name}</h3>
@@ -66,23 +92,34 @@
         <p class="note">前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。</p>`;
     }
     function distBlock(dist, name) {
-      const scores = Object.entries(dist.scores).map(([k,v]) => `${k}　${v} 場`).join("；");
-      const wins = Object.entries(dist.winMargins).map(([k,v]) => `贏 ${k} 球 ${v} 場`).join("、") || "沒有勝場";
-      const losses = Object.entries(dist.lossMargins).map(([k,v]) => `輸 ${k} 球 ${v} 場`).join("、") || "沒有敗場";
-      const htft = Object.entries(dist.htft).map(([k,v]) => `${k} ${v} 場`).join("、");
-      return `<h3>${name}</h3>
-        <p>比分：${scores}</p>
-        <p>贏球：${wins}</p>
-        <p>輸球：${losses}</p>
-        <p>半全場：${htft}</p>`;
+      const wins = Object.entries(dist.winMargins).map(([k,v]) => [`贏 ${k} 球`, v]);
+      const losses = Object.entries(dist.lossMargins).map(([k,v]) => [`輸 ${k} 球`, v]);
+      return `<div class="dist-card">
+        <h3>${name}</h3>
+        <h4>常見比分</h4>
+        ${chipRow(Object.entries(dist.scores), "沒有比分樣本")}
+        <h4>贏幾球／輸幾球分布</h4>
+        ${chipRow([...wins, ...losses], "沒有勝負樣本")}
+        <h4>半全場分布</h4>
+        ${chipRow(Object.entries(dist.htft), "沒有半全場樣本")}
+      </div>`;
+    }
+    function atsRows(rows) {
+      return `<div class="stack">${rows.map(r => `<article class="mini match-row">
+        <div class="match-main">
+          <div class="when">${r.date}　${r.side}場</div>
+          <div>對 ${r.opp}　${r.score}</div>
+        </div>
+        <div class="match-score"><span class="score-text">${lineText(r.line)}</span><span class="pill">${r.result}</span></div>
+      </article>`).join("")}</div>`;
     }
 
     function render(data, state) {
       const app = document.getElementById("app");
       const form = formPack(data, state);
       const a = form.away, h = form.home;
-      const sampleA = `${a.played}/${a.played} 場`;
-      const sampleH = `${h.played}/${h.played} 場`;
+      const sampleA = sampleLabel(state, "away", a.played);
+      const sampleH = sampleLabel(state, "home", h.played);
       const seasonA = data.forms.away.all, seasonH = data.forms.home.all;
       app.innerHTML = `
         <header class="hero">
@@ -112,8 +149,7 @@
           ${compareHead(data)}
           ${metric("目前主帥", data.coaches.away.name, data.coaches.home.name)}
           ${metric("換帥", data.coaches.away.changed ? "本季開季前換帥" : "沒有換帥", data.coaches.home.changed ? "本季開季前換帥" : "沒有換帥")}
-          <p>${data.match.away.name}：${data.coaches.away.note}。</p>
-          <p>${data.match.home.name}：${data.coaches.home.note}。</p>
+          ${metric("上季主帥", data.coaches.away.previous, data.coaches.home.previous)}
           <h3>${data.match.away.name}傷停</h3>
           <div class="chips">${data.injuries.away.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("")}</div>
           <h3>${data.match.home.name}傷停</h3>
@@ -127,9 +163,9 @@
             <button type="button" data-venue="split" aria-pressed="${state.venue !== "all"}">主客場</button>
             <button type="button" data-venue="all" aria-pressed="${state.venue === "all"}">全部</button>
           </div>
-          <p class="note">目前範圍：${form.label}。平均數旁附場數。</p>
+          <p class="note">目前範圍：${form.label}。曼城${sampleA}，紐卡索聯${sampleH}。</p>
           ${compareHead(data)}
-          ${metric("勝和敗", a.record, h.record, `${sampleA}　${sampleH}`)}
+          ${metric("勝和敗", a.record, h.record)}
           ${metric("平均進球", avg(a.avgFor, sampleA), avg(h.avgFor, sampleH))}
           ${metric("平均失球", avg(a.avgAgainst, sampleA), avg(h.avgAgainst, sampleH))}
           ${metric("沒進球場數", `${a.failToScore}／${a.played} 場`, `${h.failToScore}／${h.played} 場`)}
@@ -139,8 +175,8 @@
           <div class="detail" id="form-detail" hidden>
             <h3>逐場比分</h3>
             <div class="split">
-              <div>${a.rows.map(r => `<p>${data.match.away.name}　${r.date}　${r.side}　對 ${r.opp}　${r.gf} 比 ${r.ga}　${r.result}</p>`).join("")}</div>
-              <div>${h.rows.map(r => `<p>${data.match.home.name}　${r.date}　${r.side}　對 ${r.opp}　${r.gf} 比 ${r.ga}　${r.result}</p>`).join("")}</div>
+              <div><p class="note">${data.match.away.name}</p>${formRows(a.rows)}</div>
+              <div><p class="note">${data.match.home.name}</p>${formRows(h.rows)}</div>
             </div>
             <button class="more" type="button" data-close="form-detail" aria-expanded="true">收合 ▲</button>
           </div>
@@ -149,7 +185,7 @@
         <section class="block" id="h2h">
           <h2>兩隊近三年交手</h2>
           <p>近三年交手 ${data.h2h.matches.length} 場：曼城 ${data.h2h.cityWins} 勝 ${data.h2h.draws} 和，紐卡索聯 ${data.h2h.newcastleWins} 勝。比分都是 90 分鐘加傷停補時。</p>
-          <div class="h2h">${data.h2h.matches.map(m => `<article class="game">
+          <div class="h2h h2h-grid">${data.h2h.matches.map(m => `<article class="game">
             <div class="when">${m.year}　${m.date}　${m.league}</div>
             <div class="when">${m.away} 客場　${m.home} 主場</div>
             <div class="score">${m.home} ${m.ftHome} 比 ${m.ftAway} ${m.away}</div>
@@ -179,8 +215,10 @@
           ${compareHead(data)}
           ${metric("上一場", `${data.rest.away.lastDate}　${data.rest.away.lastScore}`, `${data.rest.home.lastDate}　${data.rest.home.lastScore}`)}
           ${metric("距本場相隔", `${data.rest.away.restDays} 天`, `${data.rest.home.restDays} 天`)}
-          ${recentTable(data.recent.away, data.match.away.name)}
-          ${recentTable(data.recent.home, data.match.home.name)}
+          <div class="split">
+            <div>${recentTable(data.recent.away, data.match.away.name)}</div>
+            <div>${recentTable(data.recent.home, data.match.home.name)}</div>
+          </div>
           <h3>接下來賽程</h3>
           <p>${data.match.away.name}：${data.next.away.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；")}</p>
           <p>${data.match.home.name}：${data.next.home.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；")}</p>
@@ -260,8 +298,10 @@
 
         <section class="block" id="dist">
           <h2>比分、贏輸球數與半全場</h2>
-          ${distBlock(data.dist.away, data.match.away.name)}
-          ${distBlock(data.dist.home, data.match.home.name)}
+          <div class="split dist-split">
+            ${distBlock(data.dist.away, data.match.away.name)}
+            ${distBlock(data.dist.home, data.match.home.name)}
+          </div>
         </section>
 
         <section class="block" id="odds">
@@ -275,9 +315,9 @@
           <button class="more" type="button" data-open="odds-detail" aria-expanded="false" aria-controls="odds-detail">看更多明細 ▼</button>
           <div class="detail" id="odds-detail" hidden>
             <h3>${data.match.away.name}近十場</h3>
-            ${data.ats.away.rows.map(r => `<p>${r.date}　${r.side}　對 ${r.opp}　${r.score}　${r.result}</p>`).join("")}
+            ${atsRows(data.ats.away.rows)}
             <h3>${data.match.home.name}近十場</h3>
-            ${data.ats.home.rows.map(r => `<p>${r.date}　${r.side}　對 ${r.opp}　${r.score}　${r.result}</p>`).join("")}
+            ${atsRows(data.ats.home.rows)}
             <p class="note">過盤只用賽前國際讓球收盤，不含走地盤。</p>
             <button class="more" type="button" data-close="odds-detail" aria-expanded="true">收合 ▲</button>
           </div>

@@ -123,9 +123,19 @@ REQUIRED = [
     "倒",
     "看更多明細",
     "未提供",
+    "上季主帥",
+    "佩普・瓜迪奧拉",
+    "埃迪・豪",
+    "常見比分",
+    "贏幾球／輸幾球分布",
+    "半全場分布",
+    "客場 7 場",
+    "主場 8 場",
 ]
 BANNED = [
     "車路士", "紐卡素", "阿仙奴", "過／未", "過 未",
+    "7/7 場", "8/8 場",
+    "本季開季前換帥，上季主帥是",
 ]
 
 
@@ -190,6 +200,8 @@ def main() -> int:
         err = check_text(text + "\n" + opened)
         if err:
             return fail(err)
+        if "讓" not in opened and "受讓" not in opened and "平手" not in opened:
+            return fail("展開過盤明細缺少讓球線")
         if layout.get("overflow"):
             return fail(f"桌機出現水平溢出：{layout}")
         mobile_text, mobile_opened, mobile_layout, _ = render(
@@ -199,6 +211,8 @@ def main() -> int:
         err = check_text(mobile_text + "\n" + mobile_opened)
         if err:
             return fail("手機版" + err)
+        if "讓" not in mobile_opened and "受讓" not in mobile_opened and "平手" not in mobile_opened:
+            return fail("手機展開過盤明細缺少讓球線")
         if mobile_layout.get("overflow"):
             return fail(f"手機出現水平溢出：{mobile_layout}")
         if not collapsed.get("hidden"):
