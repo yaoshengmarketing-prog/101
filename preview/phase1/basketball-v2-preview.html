@@ -166,6 +166,25 @@
     .chip.out { background: #f3ddd4; color: #7a2e16; }
     .chip.dtd { background: #f4e7c8; color: #7a4b12; }
     .scroll { overflow-x: auto; }
+    .compare-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0 10px;
+      margin: 4px 0 2px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .compare-head .away { color: var(--away); }
+    .compare-head .home { color: var(--home); text-align: right; }
+    .compare-head .mid {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+    }
     .metric {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -253,6 +272,16 @@
         </div>`;
     }
 
+    function compareHead(data) {
+      const away = data.compareHeader?.away || `${data.away.name}（客）`;
+      const home = data.compareHeader?.home || `${data.home.name}（主）`;
+      return `<div class="compare-head">
+        <div class="away">${away}</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">${home}</div>
+      </div>`;
+    }
+
     function metric(label, away, home, note) {
       return `<div class="metric">
         <div class="val away">${away}</div>
@@ -297,12 +326,13 @@
       return `休息完整 ${r.restDays} 天，距上一場 ${n(r.hoursSince)} 小時，${b2b}，近 7 天 ${r.gamesLast7} 場，近 10 天 ${r.gamesLast10} 場。上一場 ${r.lastTaiwanDate} ${r.lastSide} 對 ${r.lastOpp}，在${r.lastCity}。`;
     }
 
-    function atsText(team) {
+    function atsText(team, data) {
       const a = team.ats;
       const s = a.spread, t = a.total;
       const pushS = s.push ? `、讓分走 ${s.push}` : "";
       const pushT = t.push ? `、大小走 ${t.push}` : "";
-      return `${team.name}近 ${a.sample} 場國際盤讓分 ${s.over} 過 ${s.under} 未${pushS}、大小分 ${t.over} 大 ${t.under} 小${pushT}`;
+      const miss = a.missLabel || data?.atsCopy?.miss || "倒";
+      return `${team.name}近 ${a.sample} 場國際盤讓分 ${s.over} 過 ${s.under} ${miss}${pushS}、大小分 ${t.over} 大 ${t.under} 小${pushT}`;
     }
 
     function playerTable(team) {
@@ -375,11 +405,13 @@
               <p>本季 ${data.home.season.record}，已打 ${data.home.season.games} 場。${data.home.sameVenueLabel} ${data.home.sameVenue.record}。</p>
             </div>
             <div>
+              ${compareHead(data)}
               ${scoredCard("全季場均", data.away.season.avg, data.home.season.avg, data.away.name, data.home.name)}
             </div>
           </div>
           ${scoredCard(`${data.away.name}主場`, data.away.home.avg, data.away.away.avg, "主場", "客場")}
           ${scoredCard(`${data.home.name}主場`, data.home.home.avg, data.home.away.avg, "主場", "客場")}
+          ${compareHead(data)}
           ${scoredCard("近五場場均", data.away.last5.avg, data.home.last5.avg, data.away.name, data.home.name)}
           <h3>${data.away.name}近五場比分</h3>
           ${recentList(data.away)}
@@ -392,6 +424,7 @@
 
         <section class="block" id="core">
           <h2>攻守、分差與共同對手</h2>
+          ${compareHead(data)}
           ${metric("進攻效率", n(data.away.ortg), n(data.home.ortg), `聯盟平均 ${n(avg.ortg)}　本站估算`)}
           ${metric("防守效率", n(data.away.drtg), n(data.home.drtg), `聯盟平均 ${n(avg.drtg)}　本站估算`)}
           ${metric("比賽節奏", n(data.away.pace), n(data.home.pace), `聯盟平均 ${n(avg.pace)}　本站估算`)}
@@ -401,14 +434,15 @@
           ${metric("近五場碰到不同球隊", `${data.away.distinctLast5} 支`, `${data.home.distinctLast5} 支`)}
           <h3>共同對手</h3>
           <div class="scroll"><table>
-            <thead><tr><th>對手</th><th>${data.away.name}</th><th>${data.home.name}</th></tr></thead>
+            <thead><tr><th>對手</th><th>${data.compareHeader?.away || `${data.away.name}（客）`}</th><th>${data.compareHeader?.home || `${data.home.name}（主）`}</th></tr></thead>
             <tbody>${data.commonOpponents.map(r => `<tr>
               <td>${r.oppName}</td>
               <td>${r.awayTeam.record}<div class="note">${r.awayTeam.games.map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`).join("；")}</div></td>
               <td>${r.homeTeam.record}<div class="note">${r.homeTeam.games.map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`).join("；")}</div></td>
             </tr>`).join("")}</tbody>
           </table></div>
-          <h3>各節與上下半場場均</h3>
+          <h3>各節與上下半場得分</h3>
+          ${compareHead(data)}
           ${[0,1,2,3].map(i => metric(`第${["一","二","三","四"][i]}節`,
             `得 ${n(data.away.quarters.quarters[i].scored)}、失 ${n(data.away.quarters.quarters[i].conceded)}`,
             `得 ${n(data.home.quarters.quarters[i].scored)}、失 ${n(data.home.quarters.quarters[i].conceded)}`)).join("")}
@@ -419,7 +453,7 @@
           ${playerTable(data.away)}
           <p class="note">${data.home.name}</p>
           ${playerTable(data.home)}
-          <div class="footline">${atsText(data.away)}。<br>${atsText(data.home)}。<br>只用國際盤，不含走地盤。</div>
+          <div class="footline">${atsText(data.away, data)}。<br>${atsText(data.home, data)}。<br>只用國際盤，不含走地盤。</div>
           <button class="more" id="more" type="button" aria-expanded="false" aria-controls="details">看更多明細 ▼</button>
         </section>
 
@@ -428,24 +462,30 @@
           <h3>交手逐場各節</h3>
           <div class="h2h">${data.h2h.map(g => h2hDetail(g, names)).join("")}</div>
           <h3>勝負分差與延長賽</h3>
+          ${compareHead(data)}
           ${metric("五分以內場次", ni(data.away.quarters.close5), ni(data.home.quarters.close5))}
           ${metric("十分以上場次", ni(data.away.quarters.blow10), ni(data.home.quarters.blow10))}
           ${metric("延長賽場次", ni(data.away.quarters.overtime), ni(data.home.quarters.overtime))}
           ${metric("四節場均", `得 ${n(data.away.quarters.regAvg.scored)}、失 ${n(data.away.quarters.regAvg.conceded)}`, `得 ${n(data.home.quarters.regAvg.scored)}、失 ${n(data.home.quarters.regAvg.conceded)}`)}
           ${metric("含延長場均", `得 ${n(data.away.quarters.fullAvg.scored)}、失 ${n(data.away.quarters.fullAvg.conceded)}`, `得 ${n(data.home.quarters.fullAvg.scored)}、失 ${n(data.home.quarters.fullAvg.conceded)}`)}
           <h3>近五場與前五場淨勝分</h3>
+          ${compareHead(data)}
           ${metric("近五場淨勝分", n(data.away.last5.net), n(data.home.last5.net))}
           ${metric("前五場淨勝分", n(data.away.prev5?.net), n(data.home.prev5?.net))}
           <h3>第一節領先、平手、落後</h3>
+          ${compareHead(data)}
           ${metric("第一節", `領先 ${data.away.quarters.q1.lead}、平手 ${data.away.quarters.q1.tie}、落後 ${data.away.quarters.q1.trail}`, `領先 ${data.home.quarters.q1.lead}、平手 ${data.home.quarters.q1.tie}、落後 ${data.home.quarters.q1.trail}`)}
           <h3>近十場各節贏分</h3>
+          ${compareHead(data)}
           ${[0,1,2,3].map(i => metric(`第${["一","二","三","四"][i]}節近十場`,
             `${data.away.last10Quarters.quarters[i].wins} 勝 ${data.away.last10Quarters.quarters[i].losses} 敗 ${data.away.last10Quarters.quarters[i].ties} 平`,
             `${data.home.last10Quarters.quarters[i].wins} 勝 ${data.home.last10Quarters.quarters[i].losses} 敗 ${data.home.last10Quarters.quarters[i].ties} 平`)).join("")}
           <h3>半場領先後守住、半場落後後逆轉</h3>
+          ${compareHead(data)}
           ${metric("半場領先", `${data.away.quarters.halftime.lead} 場，守住 ${data.away.quarters.halftime.hold} 場`, `${data.home.quarters.halftime.lead} 場，守住 ${data.home.quarters.halftime.hold} 場`)}
           ${metric("半場落後", `${data.away.quarters.halftime.trail} 場，逆轉 ${data.away.quarters.halftime.comeback} 場`, `${data.home.quarters.halftime.trail} 場，逆轉 ${data.home.quarters.halftime.comeback} 場`)}
           <h3>四要素與投籃</h3>
+          ${compareHead(data)}
           ${metric("有效命中率", `${n(data.away.factors.efg)}％`, `${n(data.home.factors.efg)}％`)}
           ${metric("對手有效命中率", `${n(data.away.factors.oppEfg)}％`, `${n(data.home.factors.oppEfg)}％`)}
           ${metric("兩分命中率", `${n(data.away.factors.twoPct)}％`, `${n(data.home.factors.twoPct)}％`)}
@@ -460,6 +500,7 @@
           ${metric("場均犯規", n(data.away.factors.foulsPerGame), n(data.home.factors.foulsPerGame))}
           ${metric("助攻率", `${n(data.away.factors.astRate)}％`, `${n(data.home.factors.astRate)}％`)}
           <h3>禁區、快攻、失誤後得分</h3>
+          ${compareHead(data)}
           ${metric("禁區得分", `得 ${n(data.away.factors.paint)}、失 ${n(data.away.factors.oppPaint)}`, `得 ${n(data.home.factors.paint)}、失 ${n(data.home.factors.oppPaint)}`)}
           ${metric("快攻得分", `得 ${n(data.away.factors.fast)}、失 ${n(data.away.factors.oppFast)}`, `得 ${n(data.home.factors.fast)}、失 ${n(data.home.factors.oppFast)}`)}
           ${metric("失誤後得分", `得 ${n(data.away.factors.ptsOffTov)}、失 ${n(data.away.factors.oppPtsOffTov)}`, `得 ${n(data.home.factors.ptsOffTov)}、失 ${n(data.home.factors.oppPtsOffTov)}`)}
@@ -468,9 +509,11 @@
           <p>${data.away.name}${data.away.scoreLead}有打 ${data.away.scoreLeadWithWithout.with.record}，場均${pair(data.away.scoreLeadWithWithout.with.avg)}，樣本 ${data.away.scoreLeadWithWithout.with.games} 場；沒打 ${data.away.scoreLeadWithWithout.without.record}，場均${pair(data.away.scoreLeadWithWithout.without.avg)}，樣本 ${data.away.scoreLeadWithWithout.without.games} 場。</p>
           <p>${data.home.name}${data.home.scoreLead}有打 ${data.home.scoreLeadWithWithout.with.record}，場均${pair(data.home.scoreLeadWithWithout.with.avg)}，樣本 ${data.home.scoreLeadWithWithout.with.games} 場；沒打 ${data.home.scoreLeadWithWithout.without.record}，場均${pair(data.home.scoreLeadWithWithout.without.avg)}，樣本 ${data.home.scoreLeadWithWithout.without.games} 場。</p>
           <h3>替補得分</h3>
+          ${compareHead(data)}
           ${metric("替補場均得分", n(data.away.bench.bench), n(data.home.bench.bench))}
           ${metric("替補得分佔比", `${n(data.away.bench.share)}％`, `${n(data.home.bench.share)}％`)}
           <h3>主力近三場與前三場出手</h3>
+          ${compareHead(data)}
           <div class="split">
             <div>${data.away.players.slice(0,3).map(p => `<p>${p.name}　近三場 ${ni(p.last3Fga)} 投、前三場 ${ni(p.prev3Fga)} 投</p>`).join("")}</div>
             <div>${data.home.players.slice(0,3).map(p => `<p>${p.name}　近三場 ${ni(p.last3Fga)} 投、前三場 ${ni(p.prev3Fga)} 投</p>`).join("")}</div>

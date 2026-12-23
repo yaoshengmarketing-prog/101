@@ -328,6 +328,7 @@ def ats_line(games, team, lines_by_id, n=10):
         "total": total,
         "spreadCounted": counted_s,
         "totalCounted": counted_t,
+        "missLabel": "倒",
         "ids": used,
     }
 
@@ -1251,6 +1252,15 @@ def build():
             "city": venue_city,
             "away": {"key": AWAY_KEY, "name": team_names[AWAY_KEY], "badge": away["badge"]},
             "home": {"key": HOME_KEY, "name": team_names[HOME_KEY], "badge": home["badge"]},
+        },
+        "compareHeader": {
+            "away": f"{team_names[AWAY_KEY]}（客）",
+            "home": f"{team_names[HOME_KEY]}（主）",
+        },
+        "atsCopy": {
+            "cover": "過",
+            "miss": "倒",
+            "push": "走",
         },
         "lines": {
             "international": line_now or {"status": "暫無資料"},

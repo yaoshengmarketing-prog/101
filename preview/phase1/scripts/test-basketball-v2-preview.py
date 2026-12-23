@@ -85,12 +85,12 @@ def main() -> int:
         if words:
             print("發現英文：", words)
             return 1
-        required = ["兩隊近三年交手", "傷兵名單與近況", "看更多明細", "進攻效率", "防守效率", "比賽節奏"]
+        required = ["兩隊近三年交手", "傷兵名單與近況", "看更多明細", "進攻效率", "防守效率", "比賽節奏", "金塊（客）", "湖人（主）", "各節與上下半場得分", "過", "倒"]
         missing = [item for item in required if item not in text]
         if missing:
             print("缺少必要標題：", missing)
             return 1
-        banned = ["單雙", "中位數", "自訂分數"]
+        banned = ["單雙", "中位數", "自訂分數", "過 7 未", "過 3 未", "過 5 未"]
         hit = [item for item in banned if item in text]
         if hit:
             print("出現已刪項目：", hit)
