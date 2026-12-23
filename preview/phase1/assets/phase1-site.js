@@ -29,6 +29,13 @@
     </nav>`;
   }
 
+  function padDate(value) {
+    const text = String(value || "").replace(/-/g, "/");
+    const parts = text.split("/");
+    if (parts.length !== 3) return text;
+    return `${parts[0].padStart(4, "0")}/${parts[1].padStart(2, "0")}/${parts[2].padStart(2, "0")}`;
+  }
+
   function scoreLine(row) {
     const awayWin = Number(row.awayScore) > Number(row.homeScore);
     const homeWin = Number(row.homeScore) > Number(row.awayScore);
@@ -71,10 +78,10 @@
     return `<div class="status-box">${intro}</div>
       ${results.length ? `<h3>最近完賽</h3><div class="game-list">${results.slice(0, 6).map(resultCard).join("")}</div>` : ""}
       ${upcoming.length ? `<h3>即將開打</h3><div class="game-list">${upcoming.slice(0, 6).map(g => gameLink({
-        sport: "tennis", league: g.tour, taiwanDate: g.taiwanDate, taiwanTime: String(g.taiwanTime || "").split(" ").pop(),
+        sport: "tennis", league: g.tour, taiwanDate: padDate(g.taiwanDate), taiwanTime: String(g.taiwanTime || "").split(" ").pop(),
         status: g.status, jia: g.jia, yi: g.yi, href: `tennis-v2-preview.html?game=${encodeURIComponent(g.game)}`
       })).join("")}</div>` : ""}
-      ${standings.length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${standings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("、")}</div>` : ""}
+      ${standings.length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${standings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : ""}
       <p class="note"><a href="${pack.href}">查看${sportLabel}</a></p>`;
   }
 
@@ -117,10 +124,10 @@
       <span class="when">${row.taiwanDate}　${row.taiwanTime}　台灣時間</span>
       <strong>${row.away}（${awayTag}）對 ${row.home}（${homeTag}）</strong>
       <div class="pair">
-        <div class="side away">${row.away}（${awayTag}）<br>${row.awayAvg}<br>${row.awaySeason}<br>近況 ${row.awayForm}<br>國際盤 ${row.awayAts}　${row.awayOu}</div>
-        <div class="side home">${row.home}（${homeTag}）<br>${row.homeAvg}<br>${row.homeSeason}<br>近況 ${row.homeForm}<br>國際盤 ${row.homeAts}　${row.homeOu}</div>
+        <div class="side away">${row.away}（${awayTag}）<br>${row.awayAvg}<br>${row.awaySeason}<br>近況 ${row.awayForm}<br>過／倒：${row.awayAts}<br>大小：${row.awayOu}</div>
+        <div class="side home">${row.home}（${homeTag}）<br>${row.homeAvg}<br>${row.homeSeason}<br>近況 ${row.homeForm}<br>過／倒：${row.homeAts}<br>大小：${row.homeOu}</div>
       </div>
-      <p class="note">${row.injury}</p>
+      <p class="note">${row.injuryLabel || "傷兵／先發"}：${row.injury}</p>
       <p class="note">國際盤：${row.odds}</p>
       <p class="note">${row.oddsNote}</p>
     </a>`;
@@ -194,7 +201,7 @@
         body = `<div class="status-box">${intro}</div>
           ${(league.fallbackResults || []).length ? `<h3>最近完賽</h3><div class="game-list">${league.fallbackResults.slice(0, 8).map(resultCard).join("")}</div>` : ""}
           ${upcoming.length ? `<h3>即將開打</h3><div class="game-list">${upcoming.slice(0, 8).map(gameLink).join("")}</div>` : ""}
-          ${(league.fallbackStandings || []).length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${league.fallbackStandings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("、")}</div>` : `<p class="note">${MISSING}</p>`}`;
+          ${(league.fallbackStandings || []).length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${league.fallbackStandings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : `<p class="note">${MISSING}</p>`}`;
       }
     }
     root.innerHTML = `${nav(page)}
@@ -220,7 +227,7 @@
     }));
   }
 
-  function standingsTable(rows, view) {
+  function standingsTable(rows, view, showPoints) {
     const cells = (row) => {
       if (view === "home") return [row.homeRecord || MISSING, avgPair(row.homeAvgFor, row.homeAvgAgainst), row.atsHome || row.ats || MISSING];
       if (view === "away") return [row.awayRecord || MISSING, avgPair(row.awayAvgFor, row.awayAvgAgainst), row.atsAway || row.ats || MISSING];
@@ -233,9 +240,20 @@
           : (row.ou || MISSING);
         return [ats, ou, avgPair(row.avgFor, row.avgAgainst)];
       }
-      return [row.record || MISSING, row.points != null ? `${row.points} 分` : "—", avgPair(row.avgFor, row.avgAgainst)];
+      const base = [row.record || MISSING];
+      if (showPoints) base.push(row.points != null ? `${row.points} 分` : MISSING);
+      base.push(avgPair(row.avgFor, row.avgAgainst));
+      return base;
     };
-    const heads = view === "ats" ? ["國際盤過盤", "大小", "場均得失"] : view === "home" ? ["主場戰績", "主場場均得失", "主場過盤"] : view === "away" ? ["客場戰績", "客場場均得失", "客場過盤"] : ["總戰績", "積分", "場均得失"];
+    const heads = view === "ats"
+      ? ["國際盤過盤", "大小", "場均得失"]
+      : view === "home"
+        ? ["主場戰績", "主場場均得失", "主場過盤"]
+        : view === "away"
+          ? ["客場戰績", "客場場均得失", "客場過盤"]
+          : showPoints
+            ? ["總戰績", "積分", "場均得失"]
+            : ["總戰績", "場均得失"];
     return `<div class="table-wrap" tabindex="0" role="region" aria-label="排名表">
       <table>
         <thead><tr><th>名次</th><th>球隊</th>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead>
@@ -245,9 +263,7 @@
             return `<tr>
               <td data-label="名次">${row.conference || ""}${row.rank ? `第 ${row.rank} 名` : ""}</td>
               <td data-label="球隊">${row.name}</td>
-              <td data-label="${heads[0]}">${extra[0]}</td>
-              <td data-label="${heads[1]}">${extra[1] || ""}</td>
-              <td data-label="${heads[2]}">${extra[2]}</td>
+              ${heads.map((head, idx) => `<td data-label="${head}">${extra[idx] || ""}</td>`).join("")}
             </tr>`;
           }).join("")}
         </tbody>
@@ -283,7 +299,7 @@
         </div>
       </header>
       <section class="block">
-        ${list.length ? standingsTable(list, selected) : `<p class="note">${MISSING}</p>`}
+        ${list.length ? standingsTable(list, selected, key !== "nba") : `<p class="note">${MISSING}</p>`}
         ${selected === "ats" && list.length && list.every(r => r.ats === MISSING) ? `<p class="note">${MISSING}</p>` : ""}
       </section>`;
     C.setHead({
@@ -296,11 +312,19 @@
     }));
   }
 
+  function rankingPanel(data, tour, selected) {
+    const ranks = ((data.tennisRankings || {})[tour]) || [];
+    const rankDate = (((data.tennisRankings || {}).dates) || {})[tour] || "";
+    const label = tour === "wta" ? "WTA 女子職網" : "ATP 男子職網";
+    return `<section class="block" data-rank-panel="${tour}" ${tour === selected ? "" : "hidden"}>
+        <h2>${label}　世界排名（官方週榜）</h2>
+        ${rankDate ? `<p class="note">官方週榜日期 ${rankDate}</p>` : ""}
+        ${ranks.length ? `<ol class="game-list">${ranks.map(r => `<li class="game-link"><strong>第 ${r.rank} 名　${r.name}</strong></li>`).join("")}</ol>` : `<p class="note">${MISSING}</p>`}
+      </section>`;
+  }
+
   function renderTennisRankings(data, root, tour) {
     const selected = tour || "atp";
-    const ranks = ((data.tennisRankings || {})[selected]) || [];
-    const rankDate = (((data.tennisRankings || {}).dates) || {})[selected] || "";
-    const label = selected === "wta" ? "WTA 女子職網" : "ATP 男子職網";
     root.innerHTML = `${nav("tennis-rankings-v2.html")}
       <header class="hero">
         <div class="kicker"><span>網球</span><span>世界排名（官方週榜）</span></div>
@@ -311,18 +335,19 @@
           <button type="button" data-tour="wta" aria-selected="${selected === "wta" ? "true" : "false"}">WTA 女子職網</button>
         </div>
       </header>
-      <section class="block">
-        <h2>${label}　世界排名（官方週榜）</h2>
-        ${rankDate ? `<p class="note">官方週榜日期 ${rankDate}</p>` : ""}
-        ${ranks.length ? `<ol class="game-list">${ranks.map(r => `<li class="game-link"><strong>第 ${r.rank} 名　${r.name}</strong></li>`).join("")}</ol>` : `<p class="note">${MISSING}</p>`}
-      </section>`;
+      ${rankingPanel(data, "atp", selected)}
+      ${rankingPanel(data, "wta", selected)}`;
     C.setHead({
       title: "ATP／WTA 世界排名｜運彩101",
       description: "ATP 男子職網與 WTA 女子職網世界排名（官方週榜）。",
       canonical: C.absUrl("tennis-rankings-v2.html"),
     });
     root.querySelectorAll("[data-tour]").forEach(btn => btn.addEventListener("click", () => {
-      renderTennisRankings(data, root, btn.getAttribute("data-tour"));
+      const next = btn.getAttribute("data-tour");
+      root.querySelectorAll("[data-tour]").forEach(item => item.setAttribute("aria-selected", item === btn ? "true" : "false"));
+      root.querySelectorAll("[data-rank-panel]").forEach(panel => {
+        panel.hidden = panel.getAttribute("data-rank-panel") !== next;
+      });
     }));
   }
 

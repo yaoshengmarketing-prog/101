@@ -546,12 +546,14 @@ def odds_line(payload: dict, sport: str) -> str:
     if isinstance(text, str) and text and text not in ("尚未開盤",):
         return text
     if sport == "tennis":
-        total = odds.get("total")
-        if total is not None:
-            return f"大小局參考 {total}"
-        source = odds.get("source")
-        if source:
-            return str(source)
+        bits = []
+        if odds.get("spreadJia") is not None:
+            bits.append(f"讓局 {odds.get('spreadJia')}")
+        source = str(odds.get("source") or "")
+        unpublished = (not source) or ("尚未" in source) or ("未公布" in source) or ("未提供" in source)
+        if bits and not unpublished:
+            return "、".join(bits)
+        return "尚未公布"
     return MISSING
 
 
@@ -571,6 +573,7 @@ def analysis_from_file(meta: dict) -> dict | None:
         "href": meta["href"],
         "oddsNote": ODDS_NOTE,
         "injury": injury_headline(payload, sport),
+        "injuryLabel": "傷兵／先發",
         "odds": odds_line(payload, sport),
     }
     if sport == "basketball":
@@ -953,9 +956,14 @@ def sport_fallback(sport: str, dates: dict) -> dict:
     for tour, label in (("atp", "ATP"), ("wta", "WTA")):
         for row in (ranks.get(tour) or [])[:4]:
             standings.append({"name": f"{label} {row['name']}", "rank": row["rank"]})
+    upcoming = []
+    for game in hub.get("upcoming") or []:
+        item = dict(game)
+        item["taiwanDate"] = slash_date(game.get("taiwanDate"))
+        upcoming.append(item)
     return {
         "status": NO_GAME,
-        "upcoming": hub.get("upcoming") or [],
+        "upcoming": upcoming,
         "standings": standings,
         "rankings": {"atp": ranks.get("atp") or [], "wta": ranks.get("wta") or []},
         "href": "tennis-rankings-v2.html",

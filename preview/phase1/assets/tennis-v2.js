@@ -401,12 +401,12 @@ function currentParams() {
         <section class="hub-card" data-panel="all" ${selected === "all" ? "" : "hidden"}>
           <h2>全部</h2>
           ${listed.length ? `<div class="game-list">${listed.map(gameLink).join("")}</div>` : `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`}
-          ${tours.map(tour => (tour.rankings || []).length ? `<h3>${tour.name}　目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("、")}</div>` : "").join("")}
+          ${tours.map(tour => (tour.rankings || []).length ? `<h3>${tour.name}　目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : "").join("")}
         </section>
         ${tours.map(tour => `<section class="hub-card" data-panel="${tour.id}" ${selected === tour.id ? "" : "hidden"}>
           <h2>${tour.name}</h2>
           ${tourGames(tour).length ? `<div class="game-list">${tourGames(tour).map(gameLink).join("")}</div>` : `<div class="status-box">今日無賽事${tour.reason ? `。${tour.reason}` : ""}</div>`}
-          ${tour.games && tour.games.length ? "" : ((tour.rankings || []).length ? `<h3>目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("、")}</div>` : `<p class="note">目前排名：來源未提供</p>`)}
+          ${tour.games && tour.games.length ? "" : ((tour.rankings || []).length ? `<h3>目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`)}
         </section>`).join("")}
       `;
       C.bindHubTabs(root);

@@ -93,15 +93,32 @@ def main() -> int:
     analysis = htmls["analysis-v2.html"]
     if "國際盤與台灣運彩結算口徑不同" not in analysis:
         return fail("運彩分析缺少國際盤口徑說明")
+    if "大小局參考 21.5" in analysis:
+        return fail("運彩分析把固定參考線 21.5 寫成國際盤")
+    if "傷兵／先發：" not in analysis:
+        return fail("運彩分析缺少傷兵／先發欄位標示")
     if "（客）" not in analysis or "（主）" not in analysis:
         if "（甲）" not in analysis:
             return fail("運彩分析缺少主客或甲乙標示")
+
+    nba_standings = htmls["nba-standings-v2.html"]
+    if 'data-label="積分"' in nba_standings or ">積分<" in nba_standings:
+        return fail("NBA 戰績排名不應出現空白積分欄")
+    if 'data-label="積分"' not in htmls["epl-standings-v2.html"]:
+        return fail("英超積分榜缺少積分欄")
 
     tennis = htmls["tennis-rankings-v2.html"]
     if "世界排名（官方週榜）" not in tennis:
         return fail("網球排名頁缺少官方週榜標示")
     if "即時排名" in tennis.replace("不是即時排名", ""):
         return fail("網球排名頁不應寫即時排名")
+    if 'data-rank-panel="atp"' not in tennis or 'data-rank-panel="wta"' not in tennis:
+        return fail("網球排名頁未預先寫入 ATP 與 WTA 兩份榜")
+    if "WTA 女子職網　世界排名（官方週榜）" not in tennis:
+        return fail("網球排名頁原始 HTML 缺少 WTA 世界排名")
+    if 'data-rank-panel="wta" hidden' not in tennis and 'data-rank-panel="wta" hidden>' not in tennis:
+        if 'hidden' not in tennis.split('data-rank-panel="wta"', 1)[-1][:40]:
+            return fail("網球排名頁未先隱藏未選取的 WTA 榜")
 
     nhl = htmls["nhl-standings-v2.html"]
     if "暫無此項資料（來源未提供）" not in nhl and "國際盤過盤率" in nhl:
@@ -133,6 +150,10 @@ def main() -> int:
     tennis_hub = (ROOT / "tennis-v2-hub.html").read_text(encoding="utf-8")
     if "第 4 名　謝爾頓第 6 名" in tennis_hub or "第 4 名 謝爾頓第 6 名" in tennis_hub:
         return fail("網球總覽排名姓名仍黏在一起")
+    if "</span>、" in tennis_hub or "</span>、" in htmls["index-v2.html"]:
+        return fail("排名膠囊之間仍夾著頓號")
+    if "2027/1/1" in htmls["index-v2.html"] or "2027/1/2" in htmls["index-v2.html"]:
+        return fail("首頁網球日期未補零")
 
     site = json.loads((ROOT / "data" / "phase1-site.json").read_text(encoding="utf-8"))
     if not site.get("dates", {}).get("today"):
