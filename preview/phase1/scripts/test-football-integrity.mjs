@@ -240,11 +240,17 @@ test('工作流程維持每小時排程，先抓取及對帳、再提交及發�
   assert.match(workflow,/id: league_integrity\s+continue-on-error: true\s+timeout-minutes: 2\s+env:\s+INTEGRITY_FORCE: \$\{\{ inputs.integrity \}\}/);
   assert.match(workflow,/check-football-integrity\.mjs --scheduled/);
   assert.match(workflow,/check-league-integrity\.mjs --scheduled/);
-  assert.match(workflow,/timeout-minutes: 12/);
-  const steps = ['抓取公開資料','足球逐場比分對帳及補漏','NBA、NFL、NHL 逐場比分對帳及補漏','足球角球更新','足球角球每日對帳','寫入賽前角球資料','判斷是否提交','驗證輸出',
-    '保存資料或更新狀態並重新發布','對帳結果'];
+  assert.match(workflow,/timeout-minutes: 40/);
+  assert.match(workflow,/force_v2_batch:[\s\S]*?type: boolean/);
+  const steps = ['抓取公開資料','足球逐場比分對帳及補漏','NBA、NFL、NHL 逐場比分對帳及補漏','足球角球更新','足球角球每日對帳','寫入賽前角球資料',
+    '冬季運動 v2 新鮮度檢查','籃球 v2 每日批次','足球 v2 每日批次','冰球 v2 每日批次','網球 v2 每日批次','冬季運動 v2 批次摘要',
+    '判斷是否提交','驗證輸出','保存資料或更新狀態並重新發布','對帳結果'];
   const positions = steps.map(step => workflow.indexOf('- name: ' + step));
   assert.ok(positions[0] >= 0 && positions.every((at,i) => !i || at > positions[i-1]));
+  assert.match(workflow,/id: v2_basketball\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
+  assert.match(workflow,/id: v2_football\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
+  assert.match(workflow,/id: v2_hockey\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
+  assert.match(workflow,/id: v2_tennis\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
   const script = workflow.slice(positions.at(-1)).split('run: |\n')[1];
   const run = (res,leagues) => execFileSync('bash',['-e','-c',script],
     {env:{INTEGRITY_RESULT:res,CORNERS_RESULT:'skipped',NBA_RESULT:'skipped',NFL_RESULT:'true',NHL_RESULT:'true',...leagues},

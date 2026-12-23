@@ -27,6 +27,10 @@ on:
         description: 沿用定時執行的回補步驟（由工作流傳入）
         type: boolean
         default: false
+      force_v2_batch:
+        description: 強制重跑籃球、足球、冰球、網球 v2 每日批次
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,7 +44,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:
@@ -48,6 +52,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: 安裝 PDF 轉文字工具（NBA 官方傷兵報告用；失敗時傷兵退回 ESPN）
         continue-on-error: true
         run: command -v pdftotext >/dev/null || (sudo apt-get install -y -qq --no-install-recommends poppler-utils || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils))
@@ -143,6 +150,68 @@ jobs:
         run: |
           if ! node preview/phase1/scripts/football-corner-preview.mjs; then
             echo '::warning::賽前角球資料未更新，沿用已保存的資料'
+          fi
+      - name: 冬季運動 v2 新鮮度檢查
+        id: v2_gate
+        env:
+          FORCE_V2_BATCH: ${{ inputs.force_v2_batch }}
+        run: |
+          python3 preview/phase1/scripts/test-v2-batch-freshness.py
+          decision=$(python3 preview/phase1/scripts/v2-batch-freshness.py)
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          if [ "$decision" = skip ]; then
+            echo '冬季運動 v2 批次仍新鮮，略過本次建置'
+          fi
+      - name: 安裝冬季運動 v2 批次依賴
+        if: steps.v2_gate.outputs.decision == 'run'
+        run: python3 -m pip install --disable-pip-version-check zhconv
+      - name: 籃球 v2 每日批次
+        id: v2_basketball
+        if: steps.v2_gate.outputs.decision == 'run'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python3 preview/phase1/scripts/build-basketball-v2-batch.py
+      - name: 足球 v2 每日批次
+        id: v2_football
+        if: steps.v2_gate.outputs.decision == 'run'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python3 preview/phase1/scripts/build-football-v2-batch.py
+      - name: 冰球 v2 每日批次
+        id: v2_hockey
+        if: steps.v2_gate.outputs.decision == 'run'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python3 preview/phase1/scripts/build-hockey-v2-batch.py
+      - name: 網球 v2 每日批次
+        id: v2_tennis
+        if: steps.v2_gate.outputs.decision == 'run'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python3 preview/phase1/scripts/build-tennis-v2-batch.py
+      - name: 冬季運動 v2 批次摘要
+        if: steps.v2_gate.outputs.decision == 'run'
+        env:
+          BASKETBALL_OUTCOME: ${{ steps.v2_basketball.outcome }}
+          FOOTBALL_OUTCOME: ${{ steps.v2_football.outcome }}
+          HOCKEY_OUTCOME: ${{ steps.v2_hockey.outcome }}
+          TENNIS_OUTCOME: ${{ steps.v2_tennis.outcome }}
+        run: |
+          echo "籃球 v2：$BASKETBALL_OUTCOME"
+          echo "足球 v2：$FOOTBALL_OUTCOME"
+          echo "冰球 v2：$HOCKEY_OUTCOME"
+          echo "網球 v2：$TENNIS_OUTCOME"
+          failed=0
+          for row in "籃球:$BASKETBALL_OUTCOME" "足球:$FOOTBALL_OUTCOME" "冰球:$HOCKEY_OUTCOME" "網球:$TENNIS_OUTCOME"; do
+            sport=${row%%:*}
+            outcome=${row#*:}
+            if [ "$outcome" != success ]; then
+              echo "::warning::${sport} v2 批次未成功（${outcome}），其餘運動仍會提交已更新的資料"
+              failed=1
+            fi
+          done
+          if [ "$failed" -eq 0 ]; then
+            echo '四項冬季運動 v2 批次都已完成'
           fi
       - name: 判斷是否提交
         id: plan
