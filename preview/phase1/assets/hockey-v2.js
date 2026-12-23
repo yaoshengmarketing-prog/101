@@ -180,11 +180,12 @@ function currentParams() {
       const hS = data.form.home.season;
       const awayName = data.match.away.name;
       const homeName = data.match.home.name;
-      const heading = C.gameHeading(awayName, homeName, data.match.taiwanDate, data.match.league || "NHL 北美冰球");
+      const seo = C.hockeySeo(data);
+      const heading = seo.heading;
       const fileId = data.match.id ? `nhl-${data.match.id}` : "";
       C.setHead({
-        title: `${heading}｜${C.BRAND}`,
-        description: `${awayName}對${homeName}，台灣時間 ${C.isoDate(data.match.taiwanDate)} ${data.match.taiwanTime}，NHL 北美冰球賽前數據。`,
+        title: seo.title,
+        description: seo.description,
         canonical: C.absUrl(fileId ? `hockey-v2-preview.html?game=${encodeURIComponent(fileId)}` : "hockey-v2-preview.html"),
       });
       const missing = data.__missingGame
@@ -474,8 +475,8 @@ function currentParams() {
       root.innerHTML = `
         ${C.siteNav("hockey-v2-hub.html")}
         <header class="hero">
-          <div class="league"><span>冰球賽前數據</span><span>台灣時間</span></div>
-          <h1>今日與明日冰球</h1>
+          <div class="league"><span>冰球運彩分析數據</span><span>台灣時間</span></div>
+          <h1>${C.pageSeo("hockey-v2-hub.html").h1}</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
           <div class="tabs" role="tablist" aria-label="聯賽切換">
             <a role="tab" href="hockey-v2-hub.html" aria-selected="${selected === "all" ? "true" : "false"}">全部</a>
@@ -501,8 +502,8 @@ function currentParams() {
       `;
       C.bindHubTabs(root);
       C.setHead({
-        title: C.hubTitle("冰球"),
-        description: "冰球今日與明日賽前數據，含 NHL 北美冰球台灣時間賽程。",
+        title: C.pageSeo("hockey-v2-hub.html").title,
+        description: C.pageSeo("hockey-v2-hub.html").description,
         canonical: C.absUrl("hockey-v2-hub.html"),
       });
     }

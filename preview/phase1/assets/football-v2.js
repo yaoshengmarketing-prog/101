@@ -39,13 +39,13 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       return `${leagueId}-${data.match.id}`;
     }
     function applyGameHead(data) {
-      const heading = C.gameHeading(data.match.away.name, data.match.home.name, data.match.taiwanDate, data.match.league);
+      const seo = C.footballSeo(data);
       C.setHead({
-        title: `${heading}｜${C.BRAND}`,
-        description: `${data.match.away.name}對${data.match.home.name}，台灣時間 ${C.isoDate(data.match.taiwanDate)} ${data.match.taiwanTime}，${C.leagueLabel(data.match.league)}賽前數據。`,
+        title: seo.title,
+        description: seo.description,
         canonical: C.absUrl(`football-v2-preview.html?game=${encodeURIComponent(fileIdOf(data))}`),
       });
-      return heading;
+      return seo.heading;
     }
     function injuryChips(list, status) {
       const rows = (list || []).filter(i => status ? i.status === status : i.status !== "停賽");
@@ -561,8 +561,8 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       root.innerHTML = `
         ${C.siteNav("football-v2-hub.html")}
         <header class="hero">
-          <div class="league"><span>足球賽前數據</span><span>台灣時間</span></div>
-          <h1>今日與明日主力足球</h1>
+          <div class="league"><span>足球運彩分析數據</span><span>台灣時間</span></div>
+          <h1>${C.pageSeo("football-v2-hub.html").h1}</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程的聯賽會直接標明，不補假數字。</p>
           <div class="tabs" role="tablist" aria-label="聯賽切換">
             ${tabs.map(tab => `<a role="tab" href="football-v2-hub.html${tab.id === "all" ? "" : `?league=${encodeURIComponent(tab.id)}`}" aria-selected="${(tab.id === "all" && selected === "all") || tab.id === selected || tab.name === selected ? "true" : "false"}">${tab.name}</a>`).join("")}
@@ -587,8 +587,8 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       `;
       C.bindHubTabs(root);
       C.setHead({
-        title: C.hubTitle("足球"),
-        description: "足球今日與明日賽前數據，含英超等主力聯賽台灣時間賽程。",
+        title: C.pageSeo("football-v2-hub.html").title,
+        description: C.pageSeo("football-v2-hub.html").description,
         canonical: C.absUrl("football-v2-hub.html"),
       });
     }

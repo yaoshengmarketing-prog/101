@@ -115,11 +115,12 @@ function currentParams() {
       const app = document.getElementById("app");
       const heading = recordHeading(data, key);
 
-      const headingText = C.gameHeading(data.jia.name, data.yi.name, data.match.taiwanDate, data.match.tour);
+      const seo = C.tennisSeo(data);
+      const headingText = seo.heading;
       const fileId = data.match.tourId && data.match.id ? `${data.match.tourId}-${data.match.id}` : (gameParam() || "");
       C.setHead({
-        title: `${headingText}｜${C.BRAND}`,
-        description: `${data.jia.name}對${data.yi.name}，台灣時間 ${C.isoDate(data.match.taiwanDate)} ${String(data.match.taiwanTime).split(" ").pop()}，${C.leagueLabel(data.match.tour)}賽前數據。`,
+        title: seo.title,
+        description: seo.description,
         canonical: C.absUrl(fileId ? `tennis-v2-preview.html?game=${encodeURIComponent(fileId)}` : "tennis-v2-preview.html"),
       });
       RANGE_KEYS = data.rangeKeys || DEFAULT_RANGE_KEYS;
@@ -389,8 +390,8 @@ function currentParams() {
       root.innerHTML = `
         ${C.siteNav("tennis-v2-hub.html")}
         <header class="hero">
-          <div class="league"><span>網球賽前數據</span><span>台灣時間</span></div>
-          <h1>今日與明日網球單打</h1>
+          <div class="league"><span>網球運彩分析數據</span><span>台灣時間</span></div>
+          <h1>${C.pageSeo("tennis-v2-hub.html").h1}</h1>
           <p class="note">每個巡迴賽都用同一套賽前數據。沒有公開賽程會直接標明，不補假數字。</p>
           ${hub.status === "今日無賽事" || hub.status === "今日暫無開賽" ? `<div class="status-box">今日無賽事。以下列出即將開打場次與目前排名。</div>` : ""}
           <div class="tabs" role="tablist" aria-label="巡迴賽切換">
@@ -411,8 +412,8 @@ function currentParams() {
       `;
       C.bindHubTabs(root);
       C.setHead({
-        title: C.hubTitle("網球"),
-        description: "網球今日與明日賽前數據，含 ATP 男子職網與 WTA 女子職網台灣時間賽程。",
+        title: C.pageSeo("tennis-v2-hub.html").title,
+        description: C.pageSeo("tennis-v2-hub.html").description,
         canonical: C.absUrl("tennis-v2-hub.html"),
       });
     }

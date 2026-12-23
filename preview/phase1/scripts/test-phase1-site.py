@@ -4,23 +4,66 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {
     "index-v2.html": "運財・運彩 101｜今日即時比分、賽程賽果與運彩分析數據",
-    "analysis-v2.html": "運彩分析｜運彩101",
-    "methodology-v2.html": "資料來源與統計方法｜運彩101",
-    "nba-v2.html": "NBA 美國職籃｜運彩101",
-    "epl-v2.html": "英超｜運彩101",
-    "nhl-v2.html": "NHL 北美冰球｜運彩101",
-    "atp-v2.html": "ATP 男子職網｜運彩101",
-    "wta-v2.html": "WTA 女子職網｜運彩101",
-    "nba-standings-v2.html": "NBA 美國職籃戰績排名｜運彩101",
-    "epl-standings-v2.html": "英超積分榜｜運彩101",
-    "bundesliga-standings-v2.html": "德甲積分榜｜運彩101",
-    "nhl-standings-v2.html": "NHL 北美冰球戰績排名｜運彩101",
-    "tennis-rankings-v2.html": "ATP／WTA 世界排名｜運彩101",
+    "analysis-v2.html": "運彩分析｜今日 NBA、英超、NHL、網球賽前數據｜運彩101",
+    "methodology-v2.html": "資料來源與統計方法｜真實數據與國際盤口徑說明｜運彩101",
+    "nba-v2.html": "NBA 美國職籃 運彩分析數據｜今日賽程、交手、傷兵｜運彩101",
+    "epl-v2.html": "英超 運彩分析數據｜今日賽程、交手、傷兵、角球｜運彩101",
+    "nhl-v2.html": "NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將｜運彩101",
+    "atp-v2.html": "ATP 男子職網 運彩分析數據｜賽程、交手、硬地戰績｜運彩101",
+    "wta-v2.html": "WTA 女子職網 運彩分析數據｜賽程、交手、硬地戰績｜運彩101",
+    "nba-standings-v2.html": "NBA 美國職籃戰績排名｜東西區主客場與過盤率｜運彩101",
+    "epl-standings-v2.html": "英超積分榜｜最新排名、主客場進失球與近況｜運彩101",
+    "bundesliga-standings-v2.html": "德甲積分榜｜最新排名、主客場進失球與近況｜運彩101",
+    "nhl-standings-v2.html": "NHL 北美冰球戰績排名｜東西區積分與主客場｜運彩101",
+    "tennis-rankings-v2.html": "ATP／WTA 世界排名｜男女單最新官方週榜｜運彩101",
+}
+DESCRIPTIONS = {
+    "index-v2.html": "運彩101 整理 NBA 美國職籃、英超、網球與 NHL 北美冰球的今日賽程、比分與每場運彩分析數據：三年交手、主客場平均得分失分與傷兵。",
+    "analysis-v2.html": "運彩101 今日運彩分析總覽：彙整 NBA 美國職籃、英超、NHL 北美冰球與 ATP／WTA 網球焦點賽事之三年交手、主客場攻守與國際盤參考。",
+    "methodology-v2.html": "運彩101 資料來源、統計口徑與更新機制說明：所有比分、傷兵與戰績皆取自公開官方與主流數據源，盤口統計一律採用國際盤。",
+    "basketball-v2-hub.html": "籃球運彩分析數據：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃、歐洲籃球聯賽與東亞超級聯賽今日與明日賽程，每場附交手紀錄、主客場平均得分與失分、傷兵。",
+    "football-v2-hub.html": "足球運彩分析數據：英超、歐冠、西甲、義甲、德甲、法甲今日與明日賽程，每場附交手紀錄、主客場平均進球與失球、傷兵與角球數據。",
+    "hockey-v2-hub.html": "冰球運彩分析數據：NHL 北美冰球今日與明日賽程，每場附三年交手紀錄、主客場平均進球與失球、先發門將與近況。",
+    "tennis-v2-hub.html": "網球運彩分析數據：ATP 男子職網、WTA 女子職網與聯合盃單打賽程，每場附生涯交手紀錄、同場地戰績、發球與接發球統計。",
+    "nba-v2.html": "NBA 美國職籃今日與明日賽程，每場附三年交手、近況、主客場平均得分與失分、傷兵與國際盤。",
+    "epl-v2.html": "英超今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、傷兵、角球與國際盤。",
+    "nhl-v2.html": "NHL 北美冰球今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、門將撲救率與國際盤。",
+    "atp-v2.html": "ATP 男子職網近期賽程與賽果，每場附生涯交手、同場地戰績、近十場近況、發球與破發數據。",
+    "wta-v2.html": "WTA 女子職網近期賽程與賽果，每場附生涯交手、同場地戰績、近十場近況、發球與破發數據。",
+    "nba-standings-v2.html": "NBA 美國職籃最新東西區戰績排名、主客場戰績、場均得分與失分、近十場近況與國際盤讓分過盤紀錄。",
+    "epl-standings-v2.html": "英超最新積分榜與排名、勝和敗場次、主客場進球與失球數、淨勝球與近況整理。",
+    "bundesliga-standings-v2.html": "德甲最新積分榜與排名、勝和敗場次、主客場進球與失球數、淨勝球與近況整理。",
+    "nhl-standings-v2.html": "NHL 北美冰球最新東西區戰績排名、積分、主客場戰績、場均進球與失球及近十場近況。",
+    "tennis-rankings-v2.html": "ATP 男子職網與 WTA 女子職網最新官方世界單打前 50 排名與積分整理。",
+}
+H1S = {
+    "index-v2.html": "今日即時比分、賽程賽果與運彩分析數據",
+    "analysis-v2.html": "運彩分析｜今日 NBA、英超、NHL、網球賽前數據",
+    "methodology-v2.html": "資料來源與統計方法｜真實數據與國際盤口徑說明",
+    "basketball-v2-hub.html": "籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA",
+    "football-v2-hub.html": "足球運彩分析數據｜英超、西甲、義甲、德甲、法甲、歐冠",
+    "hockey-v2-hub.html": "冰球運彩分析數據｜NHL 北美冰球今日賽程與門將",
+    "tennis-v2-hub.html": "網球運彩分析數據｜ATP 男子職網、WTA 女子職網",
+    "nba-v2.html": "NBA 美國職籃 運彩分析數據｜今日賽程、交手、傷兵",
+    "epl-v2.html": "英超 運彩分析數據｜今日賽程、交手、傷兵、角球",
+    "nhl-v2.html": "NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將",
+    "atp-v2.html": "ATP 男子職網 運彩分析數據｜賽程、交手、硬地戰績",
+    "wta-v2.html": "WTA 女子職網 運彩分析數據｜賽程、交手、硬地戰績",
+    "nba-standings-v2.html": "NBA 美國職籃戰績排名｜東西區主客場與過盤率",
+    "epl-standings-v2.html": "英超積分榜｜最新排名、主客場進失球與近況",
+    "bundesliga-standings-v2.html": "德甲積分榜｜最新排名、主客場進失球與近況",
+    "nhl-standings-v2.html": "NHL 北美冰球戰績排名｜東西區積分與主客場",
+    "tennis-rankings-v2.html": "ATP／WTA 世界排名｜男女單最新官方週榜",
+    "basketball-v2-preview.html": "12/24 金塊對湖人 運彩分析｜NBA 美國職籃",
+    "football-v2-preview.html": "12/27 曼城對紐卡索聯 運彩分析｜英超 交手與傷兵",
+    "hockey-v2-preview.html": "12/29 坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球 運彩分析",
+    "tennis-v2-preview.html": "1/2 高芙對普汀塞娃 運彩分析｜聯合盃 WTA 女子職網",
 }
 HUBS = [
     "basketball-v2-hub.html",
@@ -30,6 +73,34 @@ HUBS = [
     "hockey-v2-hub.html",
     "hockey-v2-preview.html",
     "tennis-v2-hub.html",
+    "tennis-v2-preview.html",
+]
+HUB_TITLES = {
+    "basketball-v2-hub.html": "籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA｜運彩101",
+    "football-v2-hub.html": "足球運彩分析數據｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
+    "hockey-v2-hub.html": "冰球運彩分析數據｜NHL 北美冰球今日賽程與門將｜運彩101",
+    "tennis-v2-hub.html": "網球運彩分析數據｜ATP 男子職網、WTA 女子職網｜運彩101",
+}
+GAME_TITLES = {
+    "basketball-v2-preview.html": "12/24 金塊對湖人 運彩分析｜NBA 美國職籃｜運彩101",
+    "football-v2-preview.html": "12/27 曼城對紐卡索聯 運彩分析｜英超 交手與傷兵｜運彩101",
+    "hockey-v2-preview.html": "12/29 坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球 運彩分析｜運彩101",
+    "tennis-v2-preview.html": "1/2 高芙對普汀塞娃 運彩分析｜聯合盃 WTA 女子職網｜運彩101",
+}
+FORBIDDEN_SEO = ("預測", "推薦", "主推", "看好", "必勝", "勝率", "AI預測", "待公布", "尚未開盤", "過／未")
+NO_PREGAME_TITLE_PAGES = [
+    "basketball-v2-hub.html",
+    "football-v2-hub.html",
+    "hockey-v2-hub.html",
+    "tennis-v2-hub.html",
+    "nba-v2.html",
+    "epl-v2.html",
+    "nhl-v2.html",
+    "atp-v2.html",
+    "wta-v2.html",
+    "basketball-v2-preview.html",
+    "football-v2-preview.html",
+    "hockey-v2-preview.html",
     "tennis-v2-preview.html",
 ]
 SIMPLIFIED_MARKERS = ("裡", "託", "于是", "后面")
@@ -65,10 +136,20 @@ def main() -> int:
         title = re.search(r"<title>(.*?)</title>", html)
         if not title or title.group(1) != expected_title:
             return fail(f"{name} title 不符：{title.group(1) if title else '無'}")
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html)
+        if not desc or desc.group(1) != DESCRIPTIONS[name]:
+            return fail(f"{name} description 不符：{desc.group(1) if desc else '無'}")
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html)
+        if not h1 or h1.group(1) != H1S[name]:
+            return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
         if name != "index-v2.html" and "運彩101" not in title.group(1):
             return fail(f"{name} title 缺少運彩101")
         if re.search(r"\d{4}|\d{1,2}/\d{1,2}", title.group(1)):
             return fail(f"{name} title 含日期或年份")
+        seo_blob = f"{title.group(1)}\n{desc.group(1)}"
+        for word in FORBIDDEN_SEO:
+            if word in seo_blob:
+                return fail(f"{name} title 或 description 含禁用詞：{word}")
         if re.search(r"\bnull\b|\bundefined\b|\bNaN\b", html):
             return fail(f"{name} 出現 null、undefined 或 NaN")
         for marker in SIMPLIFIED_MARKERS:
@@ -130,6 +211,36 @@ def main() -> int:
         if phrase not in methodology:
             return fail("方法頁缺少 " + phrase)
 
+    for name, expected_title in {**HUB_TITLES, **GAME_TITLES}.items():
+        html = (ROOT / name).read_text(encoding="utf-8")
+        htmls[name] = html
+        title = re.search(r"<title>(.*?)</title>", html)
+        if not title or title.group(1) != expected_title:
+            return fail(f"{name} title 不符：{title.group(1) if title else '無'}")
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html)
+        if not desc or not desc.group(1).strip():
+            return fail(f"{name} description 空白")
+        if name in DESCRIPTIONS and desc.group(1) != DESCRIPTIONS[name]:
+            return fail(f"{name} description 不符：{desc.group(1)}")
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html)
+        if not h1 or h1.group(1) != H1S[name]:
+            return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
+        if name in GAME_TITLES:
+            if not re.match(r"\d{1,2}/\d{1,2} ", title.group(1)):
+                return fail(f"{name} 單場 title 未以 M/D 開頭")
+            if "賽前數據" in title.group(1) or "賽前數據" in h1.group(1):
+                return fail(f"{name} 單場 title 或 h1 仍含賽前數據")
+            if not re.match(r"\d{4}-\d{2}-\d{2}", desc.group(1)):
+                return fail(f"{name} 單場 description 未以台灣日期開頭")
+            if h1.group(1) != title.group(1).removesuffix("｜運彩101"):
+                return fail(f"{name} 單場 h1 未對齊 title")
+        seo_blob = f"{title.group(1)}\n{desc.group(1)}"
+        for word in FORBIDDEN_SEO:
+            if word in seo_blob:
+                return fail(f"{name} title 或 description 含禁用詞：{word}")
+        if name in NO_PREGAME_TITLE_PAGES and "賽前數據" in title.group(1):
+            return fail(f"{name} title 仍含賽前數據")
+
     for name in list(PAGES) + HUBS:
         html = (ROOT / name).read_text(encoding="utf-8")
         if "index-v2.html" not in html or "analysis-v2.html" not in html:
@@ -158,6 +269,38 @@ def main() -> int:
     site = json.loads((ROOT / "data" / "phase1-site.json").read_text(encoding="utf-8"))
     if not site.get("dates", {}).get("today"):
         return fail("全站快照缺少今日日期")
+
+    builder = r"""
+const fs = require('fs');
+const vm = require('vm');
+const ctx = { console, globalThis: {} };
+ctx.window = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('assets/v2-common.js','utf8'), ctx);
+const C = ctx.V2Common;
+const cases = [
+  ['nba', C.basketballTitle({away:'金塊', home:'湖人', taiwanDate:'2026/12/24', league:'nba'}), '12/24 金塊對湖人 運彩分析｜NBA 美國職籃｜運彩101'],
+  ['ncaa', C.basketballTitle({away:'聖克拉拉大學野馬', home:'俄勒岡州立大學海狸', taiwanDate:'2026/12/24', league:'ncaam'}), '12/24 聖克拉拉大學野馬對俄勒岡州立大學海狸｜NCAA 美國大學籃球'],
+  ['epl', C.footballTitle({away:'曼城', home:'紐卡索聯', taiwanDate:'2026/12/27', league:'eng.1'}), '12/27 曼城對紐卡索聯 運彩分析｜英超 交手與傷兵｜運彩101'],
+  ['nhl', C.hockeyTitle({away:'坦帕灣閃電', home:'卡羅萊納颶風', taiwanDate:'2026/12/29', league:'NHL 北美冰球'}), '12/29 坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球 運彩分析｜運彩101'],
+  ['wta', C.tennisTitle({jia:'高芙', yi:'普汀塞娃', taiwanDate:'2027/1/2', league:'聯合盃 WTA 女子職網'}), '1/2 高芙對普汀塞娃 運彩分析｜聯合盃 WTA 女子職網｜運彩101'],
+  ['post', C.basketballTitle({away:'金塊', home:'湖人', taiwanDate:'2026/12/24', league:'nba', status:'完賽', awayScore:112, homeScore:108}), '12/24 金塊 112 比 108 湖人・金塊勝｜NBA 美國職籃｜運彩101'],
+];
+for (const [name, actual, expected] of cases) {
+  if (actual !== expected) {
+    console.error(name + ' title 不符：' + actual);
+    process.exit(1);
+  }
+  if (actual.includes('賽前數據')) {
+    console.error(name + ' 仍含賽前數據');
+    process.exit(1);
+  }
+}
+"""
+    built = subprocess.run(["node", "-e", builder], cwd=ROOT, capture_output=True, text=True)
+    if built.returncode != 0:
+        return fail(built.stderr.strip() or built.stdout.strip() or "單場 title builder 測試失敗")
+
     print("全站多頁預覽、標題、單一 h1、canonical、內部連結與用語檢查都通過。")
     return 0
 

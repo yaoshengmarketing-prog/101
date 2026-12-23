@@ -97,7 +97,7 @@
     root.innerHTML = `${nav("index-v2.html")}
       <header class="hero">
         <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
-        <h1>今日即時比分、賽程賽果與運彩分析數據</h1>
+        <h1>${C.pageSeo("index-v2.html").h1}</h1>
         <p class="note">本頁整理今日公開賽程，並連到各場單場數據。沒有比賽的球種會改列最近完賽與排名，不補假數字。</p>
       </header>
       <section class="block">
@@ -110,8 +110,8 @@
         return `<section class="block"><h2>${label}</h2>${fallbackCard(label, (data.sportFallbacks || {})[key] || {})}</section>`;
       }).join("")}`;
     C.setHead({
-      title: "運財・運彩 101｜今日即時比分、賽程賽果與運彩分析數據",
-      description: "運彩101今日即時比分、賽程賽果與運彩分析數據，含籃球、足球、冰球與網球台灣時間賽程。",
+      title: C.pageSeo("index-v2.html").title,
+      description: C.pageSeo("index-v2.html").description,
       canonical: C.absUrl("index-v2.html"),
     });
   }
@@ -145,7 +145,7 @@
     root.innerHTML = `${nav("analysis-v2.html")}
       <header class="hero">
         <div class="kicker"><span>運彩101</span><span>賽前真實數據對照</span></div>
-        <h1>運彩分析</h1>
+        <h1>${C.pageSeo("analysis-v2.html").h1}</h1>
         <p class="note">同一畫面比較多場賽前公開數字。本頁只整理已核對資料，不做勝負預測，也不提供保證。</p>
         <div class="filters" role="group" aria-label="球種篩選">
           ${sports.map(name => `<button type="button" data-sport="${name}" aria-pressed="${name === selectedSport ? "true" : "false"}">${name}</button>`).join("")}
@@ -159,8 +159,8 @@
         ${shown.length ? `<div class="card-list">${shown.map(analysisCard).join("")}</div>` : `<div class="status-box">目前沒有符合篩選的場次</div>`}
       </section>`;
     C.setHead({
-      title: "運彩分析｜運彩101",
-      description: "運彩101運彩分析：多場賽前真實數據對照，含得失分、近況與國際盤過盤紀錄。",
+      title: C.pageSeo("analysis-v2.html").title,
+      description: C.pageSeo("analysis-v2.html").description,
       canonical: C.absUrl("analysis-v2.html"),
     });
     root.querySelectorAll("[data-sport]").forEach(btn => btn.addEventListener("click", () => {
@@ -207,7 +207,7 @@
     root.innerHTML = `${nav(page)}
       <header class="hero">
         <div class="kicker"><span>${titles[key]}</span><span>台灣時間</span></div>
-        <h1>${titles[key]}賽程與賽果</h1>
+        <h1>${C.pageSeo(page).h1}</h1>
         <p class="note">昨日賽果、今日賽程與明日賽程放在同一頁切換。沒有比賽時改列最近完賽與排名。</p>
         <p class="note"><a href="${league.standingsHref}">查看排名或積分榜</a></p>
         <div class="switcher" role="tablist" aria-label="日期切換">
@@ -218,8 +218,8 @@
       </header>
       <section class="block">${body}</section>`;
     C.setHead({
-      title: `${titles[key]}｜運彩101`,
-      description: `${titles[key]}昨日賽果、今日賽程與明日賽程，台灣時間。`,
+      title: C.pageSeo(page).title,
+      description: C.pageSeo(page).description,
       canonical: C.absUrl(page),
     });
     root.querySelectorAll("[data-day]").forEach(btn => btn.addEventListener("click", () => {
@@ -289,7 +289,7 @@
     root.innerHTML = `${nav(page)}
       <header class="hero">
         <div class="kicker"><span>${title}</span><span>本季公開戰績</span></div>
-        <h1>${title}</h1>
+        <h1>${C.pageSeo(page).h1}</h1>
         <p class="note">同一頁可切換總戰績、主場、客場與國際盤過盤率。來源未提供的項目會直接標明，不寫成 0。</p>
         <div class="switcher" role="tablist" aria-label="排名看法">
           <button type="button" data-view="all" aria-selected="${selected === "all" ? "true" : "false"}">總戰績</button>
@@ -303,8 +303,8 @@
         ${selected === "ats" && list.length && list.every(r => r.ats === MISSING) ? `<p class="note">${MISSING}</p>` : ""}
       </section>`;
     C.setHead({
-      title: `${title}｜運彩101`,
-      description: `${title}，含總戰績、主場、客場與國際盤過盤資料。`,
+      title: C.pageSeo(page).title,
+      description: C.pageSeo(page).description,
       canonical: C.absUrl(page),
     });
     root.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => {
@@ -328,7 +328,7 @@
     root.innerHTML = `${nav("tennis-rankings-v2.html")}
       <header class="hero">
         <div class="kicker"><span>網球</span><span>世界排名（官方週榜）</span></div>
-        <h1>ATP／WTA 世界排名</h1>
+        <h1>${C.pageSeo("tennis-rankings-v2.html").h1}</h1>
         <p class="note">本頁列出世界排名（官方週榜），不是即時排名。</p>
         <div class="switcher" role="tablist" aria-label="巡迴賽切換">
           <button type="button" data-tour="atp" aria-selected="${selected === "atp" ? "true" : "false"}">ATP 男子職網</button>
@@ -338,8 +338,8 @@
       ${rankingPanel(data, "atp", selected)}
       ${rankingPanel(data, "wta", selected)}`;
     C.setHead({
-      title: "ATP／WTA 世界排名｜運彩101",
-      description: "ATP 男子職網與 WTA 女子職網世界排名（官方週榜）。",
+      title: C.pageSeo("tennis-rankings-v2.html").title,
+      description: C.pageSeo("tennis-rankings-v2.html").description,
       canonical: C.absUrl("tennis-rankings-v2.html"),
     });
     root.querySelectorAll("[data-tour]").forEach(btn => btn.addEventListener("click", () => {
@@ -355,7 +355,7 @@
     root.innerHTML = `${nav("methodology-v2.html")}
       <header class="hero">
         <div class="kicker"><span>運彩101</span><span>閱讀說明</span></div>
-        <h1>資料來源與統計方法</h1>
+        <h1>${C.pageSeo("methodology-v2.html").h1}</h1>
         <p class="note">本站只整理可以核對的公開比賽數字，不做勝負預測，也不提供保證。</p>
       </header>
       <section class="block prose">
@@ -371,8 +371,8 @@
         <p>預覽資料由每日自動排程更新。頁面會預先寫入可閱讀的靜態內容，之後再以同一份資料重繪。</p>
       </section>`;
     C.setHead({
-      title: "資料來源與統計方法｜運彩101",
-      description: "運彩101資料來源與統計方法：只整理可核對的公開比賽數字，並說明國際盤與台灣運彩差異。",
+      title: C.pageSeo("methodology-v2.html").title,
+      description: C.pageSeo("methodology-v2.html").description,
       canonical: C.absUrl("methodology-v2.html"),
     });
   }
