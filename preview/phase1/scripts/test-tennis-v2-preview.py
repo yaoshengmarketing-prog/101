@@ -18,13 +18,15 @@ HUB = ROOT / "data" / "tennis-v2" / "hub.json"
 GAMES = ROOT / "data" / "tennis-v2" / "games"
 HUB_HTML = ROOT / "tennis-v2-hub.html"
 LETTER = re.compile(r"[A-Za-z]")
-ALLOWED_LEAGUES = ("ATP 男子職網", "WTA 女子職網")
+ALLOWED_LEAGUES = ("ATP 男子職網", "WTA 女子職網", "ATP／WTA 世界排名", "NBA 美國職籃", "NHL 北美冰球")
 
 
 def strip_allowed_english(text: str) -> str:
     cleaned = text or ""
     for label in ALLOWED_LEAGUES:
         cleaned = cleaned.replace(label, "")
+    for token in ("NBA", "NHL", "NCAA", "CBA"):
+        cleaned = cleaned.replace(token, "")
     return cleaned
 CAPTURE = r"""
 import { spawn } from "node:child_process";

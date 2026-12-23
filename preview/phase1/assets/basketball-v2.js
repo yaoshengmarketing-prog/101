@@ -251,6 +251,7 @@
       canonical: C.absUrl(`basketball-v2-preview.html?league=${encodeURIComponent(data.game.leagueId)}&game=${encodeURIComponent(data.game.id)}`),
     });
     root.innerHTML = `
+      ${C.siteNav("basketball-v2-preview.html")}
       <div class="topbar"><a href="basketball-v2-hub.html">回聯賽總覽</a><span>${league}</span></div>
       <header class="hero">
         <div class="league"><span>${league}　${data.game.season}</span><span>${data.game.format}</span></div>
@@ -426,11 +427,11 @@
       const results = lg.recentResults || [];
       if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
       return `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
-        ${lg.name ? `<h3>${lg.name}</h3>` : ""}
         ${results.length ? `<h3>${lg.name ? `${lg.name}　` : ""}最近完賽</h3>` : ""}
         ${table.length ? `<h3>${lg.name ? `${lg.name}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.name}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
     };
     root.innerHTML = `
+      ${C.siteNav("basketball-v2-hub.html")}
       <header class="hero">
         <div class="league"><span>籃球賽前數據</span><span>台灣時間</span></div>
         <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">今日與明日主力籃球</h1>

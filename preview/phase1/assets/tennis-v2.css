@@ -223,6 +223,12 @@
       .recent-table td.num { text-align: left; }
       .recent-table td.score { font-weight: 700; }
     }
+    .site-nav { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; margin-bottom: 14px; }
+    .nav-tier { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    .nav-tier:first-child { margin-top: 0; }
+    .nav-label { color: var(--muted); font-size: 12px; }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: #f7f3ea; color: var(--ink); text-decoration: none; }
+    .site-nav a[aria-current="page"] { background: var(--accent); color: #f7f4ec; font-weight: 700; }
     @media (max-width: 420px) {
       .metric .val { font-size: 14px; }
       .league { flex-wrap: wrap; }

@@ -1054,7 +1054,7 @@ async function readBytes(file) {
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
   const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json',
-    'basketball-v2-preview.json','football-v2-preview.json','hockey-v2-preview.json','tennis-v2-preview.json','hockey-v2-names.json'];
+    'basketball-v2-preview.json','football-v2-preview.json','hockey-v2-preview.json','tennis-v2-preview.json','hockey-v2-names.json','phase1-site.json'];
   for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','odds-backfill','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',pregameDirectory,...cornerDirectories,...cardDirectories,cardFixtureDirectory]) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {

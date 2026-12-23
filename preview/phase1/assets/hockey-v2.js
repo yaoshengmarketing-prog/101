@@ -191,6 +191,7 @@ function currentParams() {
         ? `<p class="note">找不到指定場次，目前為您顯示精選場次，或可點此<a href="hockey-v2-hub.html">回聯賽總覽</a>。</p>`
         : "";
       app.innerHTML = `
+        ${C.siteNav("hockey-v2-preview.html")}
         ${missing}
         <p class="note"><a href="hockey-v2-hub.html">回聯賽總覽</a></p>
         <header class="hero">
@@ -458,7 +459,6 @@ function currentParams() {
       const league = lg.name || "";
       if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
       return `${withIntro === false ? "" : `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>`}
-        ${league ? `<h3>${league}</h3>` : ""}
         ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}最近完賽：來源未提供</p>`}
         ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.conference || ""}${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}目前排名：來源未提供</p>`}`;
     }
@@ -472,6 +472,7 @@ function currentParams() {
       const selected = currentParams().get("league") || "all";
       const allGames = C.sortByKickoff(leagues.flatMap(lg => (lg.games || []).map(g => ({ ...g, leagueName: lg.name }))));
       root.innerHTML = `
+        ${C.siteNav("hockey-v2-hub.html")}
         <header class="hero">
           <div class="league"><span>冰球賽前數據</span><span>台灣時間</span></div>
           <h1>今日與明日冰球</h1>

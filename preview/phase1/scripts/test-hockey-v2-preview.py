@@ -290,8 +290,10 @@ def check_named_scores(text: str) -> str | None:
 
 
 def strip_league_english(text: str) -> str:
-    for label in LEAGUE_ALLOW:
+    for label in (*LEAGUE_ALLOW, "NBA 美國職籃", "NCAA 美國大學籃球", "CBA 中國職籃", "ATP 男子職網", "WTA 女子職網", "ATP／WTA 世界排名"):
         text = text.replace(label, "")
+    for token in ("NBA", "NCAA", "CBA", "ATP", "WTA"):
+        text = text.replace(token, "")
     return text
 
 

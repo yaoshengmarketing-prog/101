@@ -263,6 +263,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       const seasonA = data.forms.away.all, seasonH = data.forms.home.all;
       const pressed = (key) => state.range === key ? "true" : "false";
       app.innerHTML = `
+        ${C.siteNav("football-v2-preview.html")}
         <header class="hero">
           <p class="note"><a href="football-v2-hub.html">回聯賽總覽</a></p>
           <div class="banner">真實${data.match.league}單場賽前預覽</div>
@@ -544,7 +545,6 @@ const FALLBACK_URL = "data/football-v2-preview.json";
         return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
       }
       return `${withIntro === false ? "" : `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>`}
-        ${league ? `<h3>${league}</h3>` : ""}
         ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}最近完賽：來源未提供</p>`}
         ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}目前排名：來源未提供</p>`}`;
     }
@@ -559,6 +559,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       const allGames = C.sortByKickoff(leagues.flatMap(lg => (lg.games || []).map(g => ({ ...g, leagueName: lg.name }))));
       const tabs = [{ id: "all", name: "全部" }, ...leagues.map((lg, i) => ({ id: lg.leagueId || lg.name, name: lg.name, index: i }))];
       root.innerHTML = `
+        ${C.siteNav("football-v2-hub.html")}
         <header class="hero">
           <div class="league"><span>足球賽前數據</span><span>台灣時間</span></div>
           <h1>今日與明日主力足球</h1>

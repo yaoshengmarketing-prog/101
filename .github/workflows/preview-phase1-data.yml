@@ -193,7 +193,10 @@ jobs:
         if: steps.v2_gate.outputs.decision == 'run'
         run: |
           python3 preview/phase1/scripts/v2_hub_fallback.py
+          python3 preview/phase1/scripts/build-phase1-site.py
           node preview/phase1/scripts/prerender-v2.mjs
+          python3 preview/phase1/scripts/test-v2-foundations.py
+          python3 preview/phase1/scripts/test-phase1-site.py
       - name: 冬季運動 v2 批次摘要
         if: steps.v2_gate.outputs.decision == 'run'
         env:

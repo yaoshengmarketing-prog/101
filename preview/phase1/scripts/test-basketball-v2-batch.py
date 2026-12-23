@@ -71,7 +71,7 @@ try {
 """
 
 
-ALLOWED_ENGLISH = ("NBA", "NCAA", "CBA")
+ALLOWED_ENGLISH = ("NBA", "NCAA", "CBA", "NHL", "ATP", "WTA")
 
 
 def visible_english(text: str) -> list[str]:

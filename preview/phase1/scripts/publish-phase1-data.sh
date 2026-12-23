@@ -7,7 +7,7 @@ case "${COMMIT_PLAN:?}" in
   full)
     git add -- "$data_dir"
     htmls=()
-    for html in preview/phase1/basketball-v2-hub.html preview/phase1/basketball-v2-preview.html preview/phase1/football-v2-hub.html preview/phase1/football-v2-preview.html preview/phase1/hockey-v2-hub.html preview/phase1/hockey-v2-preview.html preview/phase1/tennis-v2-hub.html preview/phase1/tennis-v2-preview.html; do
+    for html in preview/phase1/basketball-v2-hub.html preview/phase1/basketball-v2-preview.html preview/phase1/football-v2-hub.html preview/phase1/football-v2-preview.html preview/phase1/hockey-v2-hub.html preview/phase1/hockey-v2-preview.html preview/phase1/tennis-v2-hub.html preview/phase1/tennis-v2-preview.html preview/phase1/index-v2.html preview/phase1/analysis-v2.html preview/phase1/methodology-v2.html preview/phase1/nba-v2.html preview/phase1/epl-v2.html preview/phase1/nhl-v2.html preview/phase1/atp-v2.html preview/phase1/wta-v2.html preview/phase1/nba-standings-v2.html preview/phase1/epl-standings-v2.html preview/phase1/bundesliga-standings-v2.html preview/phase1/nhl-standings-v2.html preview/phase1/tennis-rankings-v2.html; do
       if [ -f "$html" ]; then htmls+=("$html"); fi
     done
     if [ "${#htmls[@]}" -gt 0 ]; then git add -- "${htmls[@]}"; fi

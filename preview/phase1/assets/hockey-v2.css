@@ -282,6 +282,12 @@ h4 { margin: 12px 0 6px; font-size: 13px; color: var(--muted); font-weight: 700;
 }
 .more[aria-expanded="true"] { background: #efe8da; color: var(--ink); }
 .more[hidden], .detail[hidden] { display: none; }
+.site-nav { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 12px; margin-bottom: 14px; }
+.nav-tier { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.nav-tier:first-child { margin-top: 0; }
+.nav-label { color: var(--muted); font-size: 12px; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: #f7f3ea; color: var(--ink); text-decoration: none; }
+.site-nav a[aria-current="page"] { background: var(--accent); color: #f7f4ec; font-weight: 700; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

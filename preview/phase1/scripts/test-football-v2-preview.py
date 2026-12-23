@@ -239,7 +239,15 @@ def required_for(payload: dict) -> list[str]:
     return items
 
 
+def strip_nav_english(text: str) -> str:
+    cleaned = text or ""
+    for token in ("NBA", "NCAA", "CBA", "NHL", "ATP", "WTA", "AC", "RB", "FC", "NEC", "OFI", "PSV"):
+        cleaned = cleaned.replace(token, "")
+    return cleaned
+
+
 def check_text(text: str, payload: dict) -> str | None:
+    text = strip_nav_english(text)
     letters = LETTER.findall(text)
     if letters:
         bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", text)})
@@ -470,7 +478,7 @@ def main() -> int:
             Path("/tmp/football-v2-hub-plain.txt"), Path("/tmp/football-v2-hub-opened.txt"),
             Path("/tmp/football-v2-hub-layout.json"), Path("/tmp/football-v2-hub-collapsed.json"), 1200,
         )
-        hub_clean = re.sub(r"AC|RB|FC|NEC|OFI|PSV", "", hub_text)
+        hub_clean = strip_nav_english(hub_text)
         if LETTER.search(hub_clean):
             bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_clean)})
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))

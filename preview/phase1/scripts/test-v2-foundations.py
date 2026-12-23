@@ -48,6 +48,8 @@ def main() -> int:
             return fail(f"{name} 缺少 canonical")
         if "<a " not in html or "href=" not in html:
             return fail(f"{name} 缺少可爬取連結")
+        if "index-v2.html" not in html or "analysis-v2.html" not in html:
+            return fail(f"{name} 缺少全站導覽")
 
     for name in HUBS:
         title = re.search(r"<title>(.*?)</title>", htmls[name]).group(1)
@@ -118,12 +120,18 @@ def main() -> int:
             return fail("足球全部備援未標示聯賽")
         if "以下為各聯賽最近完賽與目前排名" not in football_hub:
             return fail("足球全部備援缺少各聯賽說明")
+        if "<h3>英超</h3>" in football_hub:
+            return fail("足球總覽仍重複英超標題")
     if "今日無賽事" in hockey_hub:
         if "NHL 北美冰球　最近完賽" not in hockey_hub:
             return fail("冰球全部備援未標示 NHL 北美冰球")
+        if "<h3>NHL 北美冰球</h3>" in hockey_hub:
+            return fail("冰球總覽仍重複 NHL 標題")
     if "以下列出即將開打場次與目前排名" in tennis_hub:
         if "ATP 男子職網　目前排名" not in tennis_hub or "WTA 女子職網　目前排名" not in tennis_hub:
             return fail("網球全部備援未列出目前排名")
+        if "第 4 名　謝爾頓第 6 名" in tennis_hub:
+            return fail("網球總覽排名姓名仍黏在一起")
 
     euro = basket_hub.split('data-panel="歐洲籃球聯賽"', 1)[-1].split("</section>", 1)[0]
     times = re.findall(r"(\d{4}/\d{2}/\d{2})　(\d{2}:\d{2})", euro)

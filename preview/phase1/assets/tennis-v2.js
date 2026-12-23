@@ -124,6 +124,7 @@ function currentParams() {
       });
       RANGE_KEYS = data.rangeKeys || DEFAULT_RANGE_KEYS;
       app.innerHTML = `
+        ${C.siteNav("tennis-v2-preview.html")}
         <a class="backlink" href="tennis-v2-hub.html">回聯賽總覽</a>
         ${state.missingGame ? `<p class="banner" id="missing-game">找不到指定場次，目前顯示預設代表場次。<a href="tennis-v2-hub.html">回聯賽總覽</a></p>` : ""}
         <header class="hero">
@@ -386,6 +387,7 @@ function currentParams() {
       const listed = windowGames.length ? windowGames : C.sortByKickoff(upcoming);
       const tourGames = (tour) => (tour.games && tour.games.length) ? tour.games : upcoming.filter(g => g.tourId === tour.id);
       root.innerHTML = `
+        ${C.siteNav("tennis-v2-hub.html")}
         <header class="hero">
           <div class="league"><span>網球賽前數據</span><span>台灣時間</span></div>
           <h1>今日與明日網球單打</h1>
@@ -399,12 +401,12 @@ function currentParams() {
         <section class="hub-card" data-panel="all" ${selected === "all" ? "" : "hidden"}>
           <h2>全部</h2>
           ${listed.length ? `<div class="game-list">${listed.map(gameLink).join("")}</div>` : `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`}
-          ${tours.map(tour => (tour.rankings || []).length ? `<h3>${tour.name}　目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : "").join("")}
+          ${tours.map(tour => (tour.rankings || []).length ? `<h3>${tour.name}　目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("、")}</div>` : "").join("")}
         </section>
         ${tours.map(tour => `<section class="hub-card" data-panel="${tour.id}" ${selected === tour.id ? "" : "hidden"}>
           <h2>${tour.name}</h2>
           ${tourGames(tour).length ? `<div class="game-list">${tourGames(tour).map(gameLink).join("")}</div>` : `<div class="status-box">今日無賽事${tour.reason ? `。${tour.reason}` : ""}</div>`}
-          ${tour.games && tour.games.length ? "" : ((tour.rankings || []).length ? `<h3>目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`)}
+          ${tour.games && tour.games.length ? "" : ((tour.rankings || []).length ? `<h3>目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("、")}</div>` : `<p class="note">目前排名：來源未提供</p>`)}
         </section>`).join("")}
       `;
       C.bindHubTabs(root);
