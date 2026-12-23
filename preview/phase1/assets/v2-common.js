@@ -72,20 +72,470 @@
     return [...(games || [])].sort((a, b) => kickoffStamp(a).localeCompare(kickoffStamp(b), "zh-Hant"));
   }
 
+  const TITLE_WIDTH_LIMIT = 640;
+  const PAGE_SEO = {
+    "index-v2.html": {
+      title: "運財・運彩 101｜今日即時比分、賽程賽果與運彩分析數據",
+      description: "運彩101 整理 NBA 美國職籃、英超、網球與 NHL 北美冰球的今日賽程、比分與每場運彩分析數據：三年交手、主客場平均得分失分與傷兵。",
+      h1: "今日即時比分、賽程賽果與運彩分析數據",
+    },
+    "analysis-v2.html": {
+      title: "運彩分析｜今日 NBA、英超、NHL、網球賽前數據｜運彩101",
+      description: "運彩101 今日運彩分析總覽：彙整 NBA 美國職籃、英超、NHL 北美冰球與 ATP／WTA 網球焦點賽事之三年交手、主客場攻守與國際盤參考。",
+      h1: "運彩分析｜今日 NBA、英超、NHL、網球賽前數據",
+    },
+    "methodology-v2.html": {
+      title: "資料來源與統計方法｜真實數據與國際盤口徑說明｜運彩101",
+      description: "運彩101 資料來源、統計口徑與更新機制說明：所有比分、傷兵與戰績皆取自公開官方與主流數據源，盤口統計一律採用國際盤。",
+      h1: "資料來源與統計方法｜真實數據與國際盤口徑說明",
+    },
+    "basketball-v2-hub.html": {
+      title: "籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA｜運彩101",
+      description: "籃球運彩分析數據：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃、歐洲籃球聯賽與東亞超級聯賽今日與明日賽程，每場附交手紀錄、主客場平均得分與失分、傷兵。",
+      h1: "籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA",
+    },
+    "football-v2-hub.html": {
+      title: "足球運彩分析數據｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
+      description: "足球運彩分析數據：英超、歐冠、西甲、義甲、德甲、法甲今日與明日賽程，每場附交手紀錄、主客場平均進球與失球、傷兵與角球數據。",
+      h1: "足球運彩分析數據｜英超、西甲、義甲、德甲、法甲、歐冠",
+    },
+    "hockey-v2-hub.html": {
+      title: "冰球運彩分析數據｜NHL 北美冰球今日賽程與門將｜運彩101",
+      description: "冰球運彩分析數據：NHL 北美冰球今日與明日賽程，每場附三年交手紀錄、主客場平均進球與失球、先發門將與近況。",
+      h1: "冰球運彩分析數據｜NHL 北美冰球今日賽程與門將",
+    },
+    "tennis-v2-hub.html": {
+      title: "網球運彩分析數據｜ATP 男子職網、WTA 女子職網｜運彩101",
+      description: "網球運彩分析數據：ATP 男子職網、WTA 女子職網與聯合盃單打賽程，每場附生涯交手紀錄、同場地戰績、發球與接發球統計。",
+      h1: "網球運彩分析數據｜ATP 男子職網、WTA 女子職網",
+    },
+    "nba-v2.html": {
+      title: "NBA 美國職籃 運彩分析數據｜今日賽程、交手、傷兵｜運彩101",
+      description: "NBA 美國職籃今日與明日賽程，每場附三年交手、近況、主客場平均得分與失分、傷兵與國際盤。",
+      h1: "NBA 美國職籃 運彩分析數據｜今日賽程、交手、傷兵",
+    },
+    "epl-v2.html": {
+      title: "英超 運彩分析數據｜今日賽程、交手、傷兵、角球｜運彩101",
+      description: "英超今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、傷兵、角球與國際盤。",
+      h1: "英超 運彩分析數據｜今日賽程、交手、傷兵、角球",
+    },
+    "nhl-v2.html": {
+      title: "NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將｜運彩101",
+      description: "NHL 北美冰球今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、門將撲救率與國際盤。",
+      h1: "NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將",
+    },
+    "atp-v2.html": {
+      title: "ATP 男子職網 運彩分析數據｜賽程、交手、硬地戰績｜運彩101",
+      description: "ATP 男子職網近期賽程與賽果，每場附生涯交手、同場地戰績、近十場近況、發球與破發數據。",
+      h1: "ATP 男子職網 運彩分析數據｜賽程、交手、硬地戰績",
+    },
+    "wta-v2.html": {
+      title: "WTA 女子職網 運彩分析數據｜賽程、交手、硬地戰績｜運彩101",
+      description: "WTA 女子職網近期賽程與賽果，每場附生涯交手、同場地戰績、近十場近況、發球與破發數據。",
+      h1: "WTA 女子職網 運彩分析數據｜賽程、交手、硬地戰績",
+    },
+    "nba-standings-v2.html": {
+      title: "NBA 美國職籃戰績排名｜東西區主客場與過盤率｜運彩101",
+      description: "NBA 美國職籃最新東西區戰績排名、主客場戰績、場均得分與失分、近十場近況與國際盤讓分過盤紀錄。",
+      h1: "NBA 美國職籃戰績排名｜東西區主客場與過盤率",
+    },
+    "epl-standings-v2.html": {
+      title: "英超積分榜｜最新排名、主客場進失球與近況｜運彩101",
+      description: "英超最新積分榜與排名、勝和敗場次、主客場進球與失球數、淨勝球與近況整理。",
+      h1: "英超積分榜｜最新排名、主客場進失球與近況",
+    },
+    "bundesliga-standings-v2.html": {
+      title: "德甲積分榜｜最新排名、主客場進失球與近況｜運彩101",
+      description: "德甲最新積分榜與排名、勝和敗場次、主客場進球與失球數、淨勝球與近況整理。",
+      h1: "德甲積分榜｜最新排名、主客場進失球與近況",
+    },
+    "nhl-standings-v2.html": {
+      title: "NHL 北美冰球戰績排名｜東西區積分與主客場｜運彩101",
+      description: "NHL 北美冰球最新東西區戰績排名、積分、主客場戰績、場均進球與失球及近十場近況。",
+      h1: "NHL 北美冰球戰績排名｜東西區積分與主客場",
+    },
+    "tennis-rankings-v2.html": {
+      title: "ATP／WTA 世界排名｜男女單最新官方週榜｜運彩101",
+      description: "ATP 男子職網與 WTA 女子職網最新官方世界單打前 50 排名與積分整理。",
+      h1: "ATP／WTA 世界排名｜男女單最新官方週榜",
+    },
+  };
+
+  function pageSeo(file) {
+    return PAGE_SEO[file] || null;
+  }
+
+  function serpWidth(text) {
+    let width = 0;
+    for (const ch of String(text || "")) {
+      if (ch === " ") width += 6;
+      else if (ch === "｜") width += 20;
+      else if (ch.charCodeAt(0) < 128) width += 10.5;
+      else width += 20;
+    }
+    return width;
+  }
+
+  function fitTitle(candidates) {
+    const list = (candidates || []).filter(Boolean);
+    for (const title of list) {
+      if (serpWidth(title) <= TITLE_WIDTH_LIMIT) return title;
+    }
+    return list[list.length - 1] || "";
+  }
+
+  function headingFromTitle(title) {
+    return String(title || "").replace(new RegExp(`｜${BRAND}$`), "");
+  }
+
+  function clockOf(value) {
+    let time = String(value || "");
+    if (time.includes(" ")) time = time.split(" ").pop();
+    if (/^\d:\d{2}$/.test(time)) time = `0${time}`;
+    return /^\d{2}:\d{2}$/.test(time) ? time : "";
+  }
+
+  function taiwanStamp(dateValue, timeValue) {
+    const iso = isoDate(dateValue);
+    if (!iso) return "";
+    const clock = clockOf(timeValue);
+    return clock ? `${iso} ${clock}` : iso;
+  }
+
+  function numText(value, digits) {
+    if (value === null || value === undefined || value === "") return "";
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "";
+    const places = digits == null ? 2 : digits;
+    return number.toFixed(places).replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1");
+  }
+
+  function tennisLeagueLabel(match) {
+    const tour = leagueLabel((match && (match.tour || match.tourId)) || "");
+    const event = String((match && match.event) || "").trim();
+    if (event && tour && !tour.includes(event)) return `${event} ${tour}`;
+    return tour || event;
+  }
+
+  function numericLotteryCode(data) {
+    const bags = [
+      data,
+      data && data.game,
+      data && data.match,
+      data && data.lines && data.lines.taiwan,
+      data && data.odds,
+    ];
+    const keys = ["lotteryCode", "taiwanLotteryCode", "officialCode", "gameCode", "eventCode", "code", "number"];
+    for (const bag of bags) {
+      if (!bag || typeof bag !== "object") continue;
+      for (const key of keys) {
+        const raw = bag[key];
+        if (typeof raw === "number" && Number.isInteger(raw) && raw > 0) return String(raw);
+        if (typeof raw === "string" && /^\d+$/.test(raw.trim())) return raw.trim();
+      }
+      const taiwan = bag.taiwan;
+      if (typeof taiwan === "number" && Number.isInteger(taiwan) && taiwan > 0) return String(taiwan);
+      if (typeof taiwan === "string" && /^\d+$/.test(taiwan.trim())) return taiwan.trim();
+    }
+    return "";
+  }
+
+  function withLottery(description, data) {
+    const code = numericLotteryCode(data);
+    const text = String(description || "").replace(/。?$/, "。");
+    return code ? `${text}台灣運彩編號 ${code}。` : text;
+  }
+
+  function finishedScores(row) {
+    if (!row) return null;
+    const status = String(row.status || row.state || "");
+    if (/未開賽|進行中|延期|腰斬|取消/.test(status)) return null;
+    const away = row.awayScore ?? row.ftAway ?? (row.score && (row.score.away ?? row.score[0]));
+    const home = row.homeScore ?? row.ftHome ?? (row.score && (row.score.home ?? row.score[1]));
+    if (away === null || away === undefined || home === null || home === undefined || away === "" || home === "") {
+      return null;
+    }
+    const awayScore = Number(away);
+    const homeScore = Number(home);
+    if (!Number.isFinite(awayScore) || !Number.isFinite(homeScore)) return null;
+    if (status && !/完賽|結束|Final|final|已賽/.test(status) && awayScore === 0 && homeScore === 0) return null;
+    return { awayScore, homeScore };
+  }
+
+  function winnerName(away, home, awayScore, homeScore) {
+    if (awayScore > homeScore) return away;
+    if (homeScore > awayScore) return home;
+    return "";
+  }
+
+  function basketballTitle(opts) {
+    const md = mdDate(opts.taiwanDate);
+    const league = leagueLabel(opts.league);
+    const away = opts.away;
+    const home = opts.home;
+    const scores = opts.scores || finishedScores(opts);
+    if (scores) {
+      const winner = winnerName(away, home, scores.awayScore, scores.homeScore);
+      const result = winner ? `${winner}勝` : "和局";
+      return fitTitle([
+        `${md} ${away} ${scores.awayScore} 比 ${scores.homeScore} ${home}・${result}｜${league}｜${BRAND}`,
+        `${md} ${away} ${scores.awayScore} 比 ${scores.homeScore} ${home}・${result}｜${league}`,
+      ]);
+    }
+    return fitTitle([
+      `${md} ${away}對${home} 運彩分析｜${league}｜${BRAND}`,
+      `${md} ${away}對${home}｜${league} 運彩分析｜${BRAND}`,
+      `${md} ${away}對${home}｜${league}｜${BRAND}`,
+      `${md} ${away}對${home}｜${league}`,
+    ]);
+  }
+
+  function footballTitle(opts) {
+    const md = mdDate(opts.taiwanDate);
+    const league = leagueLabel(opts.league);
+    const away = opts.away;
+    const home = opts.home;
+    const scores = opts.scores || finishedScores(opts);
+    if (scores) {
+      const winner = winnerName(away, home, scores.awayScore, scores.homeScore);
+      const result = winner ? `${winner}勝` : "和局";
+      return fitTitle([
+        `${md} ${away} ${scores.awayScore} 比 ${scores.homeScore} ${home}・${result}｜${league}｜${BRAND}`,
+        `${md} ${away} ${scores.awayScore} 比 ${scores.homeScore} ${home}・${result}｜${league}`,
+      ]);
+    }
+    return fitTitle([
+      `${md} ${away}對${home} 運彩分析｜${league} 交手與傷兵｜${BRAND}`,
+      `${md} ${away}對${home} 運彩分析｜${league}｜${BRAND}`,
+      `${md} ${away}對${home}｜${league} 運彩分析｜${BRAND}`,
+      `${md} ${away}對${home}｜${league}｜${BRAND}`,
+      `${md} ${away}對${home}｜${league}`,
+    ]);
+  }
+
+  function hockeyTitle(opts) {
+    const md = mdDate(opts.taiwanDate);
+    const league = leagueLabel(opts.league || "NHL 北美冰球");
+    const away = opts.away;
+    const home = opts.home;
+    const scores = opts.scores || finishedScores(opts);
+    if (scores) {
+      const winner = winnerName(away, home, scores.awayScore, scores.homeScore);
+      const result = winner ? `${winner}勝` : "和局";
+      return fitTitle([
+        `${md} ${away} ${scores.awayScore} 比 ${scores.homeScore} ${home}・${result}｜${league}｜${BRAND}`,
+        `${md} ${away} ${scores.awayScore} 比 ${scores.homeScore} ${home}・${result}｜${league}`,
+      ]);
+    }
+    return fitTitle([
+      `${md} ${away}對${home}｜${league} 運彩分析｜${BRAND}`,
+      `${md} ${away}對${home}｜${league}｜${BRAND}`,
+      `${md} ${away}對${home}｜${league}`,
+    ]);
+  }
+
+  function tennisTitle(opts) {
+    const md = mdDate(opts.taiwanDate);
+    const league = opts.league || tennisLeagueLabel(opts);
+    const a = opts.jia || opts.away;
+    const b = opts.yi || opts.home;
+    return fitTitle([
+      `${md} ${a}對${b} 運彩分析｜${league}｜${BRAND}`,
+      `${md} ${a}對${b}｜${league} 運彩分析｜${BRAND}`,
+      `${md} ${a}對${b}｜${league}｜${BRAND}`,
+      `${md} ${a}對${b}｜${league}`,
+    ]);
+  }
+
+  function basketballH2hText(data) {
+    const rows = Array.isArray(data && data.h2h) ? data.h2h : [];
+    if (!rows.length) return "三年交手：來源未提供。";
+    const awayKey = data.game.away.key;
+    const homeKey = data.game.home.key;
+    let awayWins = 0;
+    let homeWins = 0;
+    for (const row of rows) {
+      if (row.winner === awayKey) awayWins += 1;
+      else if (row.winner === homeKey) homeWins += 1;
+    }
+    return `三年交手 ${rows.length} 場，${data.game.away.name} ${awayWins} 勝、${data.game.home.name} ${homeWins} 勝。`;
+  }
+
+  function basketballVenueText(data) {
+    const awayAvg = data.away && data.away.sameVenue && data.away.sameVenue.avg;
+    const homeAvg = data.home && data.home.sameVenue && data.home.sameVenue.avg;
+    const bits = [];
+    if (awayAvg && awayAvg.scored != null && awayAvg.conceded != null) {
+      bits.push(`${data.game.away.name}客場場均得 ${numText(awayAvg.scored, 1)}、失 ${numText(awayAvg.conceded, 1)}`);
+    }
+    if (homeAvg && homeAvg.scored != null && homeAvg.conceded != null) {
+      bits.push(`${data.game.home.name}主場場均得 ${numText(homeAvg.scored, 1)}、失 ${numText(homeAvg.conceded, 1)}`);
+    }
+    return bits.length ? `${bits.join("；")}。` : "";
+  }
+
+  function footballH2hText(data) {
+    const matches = (data && data.h2h && data.h2h.matches) || [];
+    if (!matches.length) return "三年交手：來源未提供。";
+    const away = data.match.away.name;
+    const home = data.match.home.name;
+    let awayWins = 0;
+    let homeWins = 0;
+    let draws = 0;
+    for (const row of matches) {
+      const awayScore = row.away === away ? row.ftAway : row.ftHome;
+      const homeScore = row.home === home ? row.ftHome : row.ftAway;
+      if (awayScore > homeScore) awayWins += 1;
+      else if (homeScore > awayScore) homeWins += 1;
+      else draws += 1;
+    }
+    return `三年交手 ${matches.length} 場，${away} ${awayWins} 勝、${home} ${homeWins} 勝、${draws} 和。`;
+  }
+
+  function footballVenueText(data) {
+    const awayForm = data.forms && data.forms.away && data.forms.away.away;
+    const homeForm = data.forms && data.forms.home && data.forms.home.home;
+    const bits = [];
+    if (awayForm && awayForm.avgFor != null && awayForm.avgAgainst != null) {
+      bits.push(`${data.match.away.name}客場場均進 ${numText(awayForm.avgFor)}、失 ${numText(awayForm.avgAgainst)}`);
+    }
+    if (homeForm && homeForm.avgFor != null && homeForm.avgAgainst != null) {
+      bits.push(`${data.match.home.name}主場場均進 ${numText(homeForm.avgFor)}、失 ${numText(homeForm.avgAgainst)}`);
+    }
+    return bits.length ? `${bits.join("；")}。` : "";
+  }
+
+  function hockeyH2hText(data) {
+    const h2h = (data && data.h2h) || {};
+    const played = h2h.played ?? ((h2h.games || []).length);
+    if (!played) return "三年交手：來源未提供。";
+    return `三年交手 ${played} 場，${data.match.away.name} ${h2h.awayWins ?? 0} 勝、${data.match.home.name} ${h2h.homeWins ?? 0} 勝。`;
+  }
+
+  function hockeyVenueText(data) {
+    const awayForm = data.venueForm && data.venueForm.away;
+    const homeForm = data.venueForm && data.venueForm.home;
+    const bits = [];
+    if (awayForm && awayForm.avgFor != null && awayForm.avgAgainst != null) {
+      bits.push(`${data.match.away.name}客場場均進 ${numText(awayForm.avgFor)}、失 ${numText(awayForm.avgAgainst)}`);
+    }
+    if (homeForm && homeForm.avgFor != null && homeForm.avgAgainst != null) {
+      bits.push(`${data.match.home.name}主場場均進 ${numText(homeForm.avgFor)}、失 ${numText(homeForm.avgAgainst)}`);
+    }
+    return bits.length ? `${bits.join("；")}。` : "";
+  }
+
+  function tennisH2hText(data) {
+    const career = data && data.h2h && data.h2h.career;
+    if (!career || !career.matches) return "生涯交手：來源未提供。";
+    return `生涯交手 ${career.matches} 場，${data.jia.name} ${career.jia} 勝、${data.yi.name} ${career.yi} 勝。`;
+  }
+
+  function tennisSurfaceText(data) {
+    const bits = [];
+    for (const player of [data.jia, data.yi]) {
+      const key = player && player.defaultSampleKey;
+      const agg = key && player.ranges && player.ranges[key] && player.ranges[key].agg;
+      if (agg && agg.wins != null && agg.losses != null) {
+        bits.push(`${player.name}同場地 ${agg.wins} 勝 ${agg.losses} 敗`);
+      }
+    }
+    return bits.length ? `${bits.join("；")}。` : "";
+  }
+
+  function basketballSeo(data) {
+    const game = data.game;
+    const title = basketballTitle({
+      away: game.away.name,
+      home: game.home.name,
+      taiwanDate: game.taiwanDate,
+      league: game.leagueId || game.league,
+      status: game.status,
+      awayScore: game.awayScore,
+      homeScore: game.homeScore,
+      score: game.score,
+    });
+    const stamp = taiwanStamp(game.taiwanDate, game.taiwanTime);
+    const league = leagueLabel(game.leagueId || game.league);
+    const description = withLottery(
+      `${stamp}，${league}，${game.away.name}（客）對${game.home.name}（主）。${basketballH2hText(data)}${basketballVenueText(data)}`,
+      data,
+    );
+    return { title, heading: headingFromTitle(title), description };
+  }
+
+  function footballSeo(data) {
+    const match = data.match;
+    const title = footballTitle({
+      away: match.away.name,
+      home: match.home.name,
+      taiwanDate: match.taiwanDate,
+      league: match.leagueId || match.league,
+      status: match.status,
+      awayScore: match.awayScore,
+      homeScore: match.homeScore,
+      score: match.score,
+    });
+    const stamp = taiwanStamp(match.taiwanDate, match.taiwanTime);
+    const league = leagueLabel(match.leagueId || match.league);
+    const description = withLottery(
+      `${stamp}，${league}，${match.away.name}（客）對${match.home.name}（主）。${footballH2hText(data)}${footballVenueText(data)}`,
+      data,
+    );
+    return { title, heading: headingFromTitle(title), description };
+  }
+
+  function hockeySeo(data) {
+    const match = data.match;
+    const title = hockeyTitle({
+      away: match.away.name,
+      home: match.home.name,
+      taiwanDate: match.taiwanDate,
+      league: match.league || "NHL 北美冰球",
+      status: match.status,
+      awayScore: match.awayScore,
+      homeScore: match.homeScore,
+      score: match.score,
+    });
+    const stamp = taiwanStamp(match.taiwanDate, match.taiwanTime);
+    const league = leagueLabel(match.league || "NHL 北美冰球");
+    const description = withLottery(
+      `${stamp}，${league}，${match.away.name}（客）對${match.home.name}（主）。${hockeyH2hText(data)}${hockeyVenueText(data)}`,
+      data,
+    );
+    return { title, heading: headingFromTitle(title), description };
+  }
+
+  function tennisSeo(data) {
+    const match = data.match;
+    const league = tennisLeagueLabel(match);
+    const title = tennisTitle({
+      jia: data.jia.name,
+      yi: data.yi.name,
+      taiwanDate: match.taiwanDate,
+      league,
+    });
+    const stamp = taiwanStamp(match.taiwanDate, match.taiwanTime);
+    const surface = match.surface ? `，${match.surface}` : "";
+    const description = withLottery(
+      `${stamp}，${league}，${data.jia.name}對${data.yi.name}${surface}。${tennisH2hText(data)}${tennisSurfaceText(data)}`,
+      data,
+    );
+    return { title, heading: headingFromTitle(title), description };
+  }
+
   function gameTitle(away, home, taiwanDate, league) {
-    const md = mdDate(taiwanDate);
-    const leagueText = leagueLabel(league);
-    return `${away}對${home}｜${md} ${leagueText}賽前數據｜${BRAND}`;
+    return basketballTitle({ away, home, taiwanDate, league });
   }
 
   function gameHeading(away, home, taiwanDate, league) {
-    const md = mdDate(taiwanDate);
-    const leagueText = leagueLabel(league);
-    return `${away}對${home}｜${md} ${leagueText}賽前數據`;
+    return headingFromTitle(gameTitle(away, home, taiwanDate, league));
   }
 
   function hubTitle(sportLabel) {
-    return `${sportLabel}賽前數據｜${BRAND}`;
+    const map = { 籃球: "basketball-v2-hub.html", 足球: "football-v2-hub.html", 冰球: "hockey-v2-hub.html", 網球: "tennis-v2-hub.html" };
+    const seo = PAGE_SEO[map[sportLabel]];
+    return seo ? seo.title : `${sportLabel}運彩分析數據｜${BRAND}`;
   }
 
   function absUrl(path) {
@@ -194,8 +644,11 @@
 
   global.V2Common = {
     bindHubTabs, siteNav,
-    SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS,
+    SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, PAGE_SEO, TITLE_WIDTH_LIMIT,
     leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
+    pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
+    numericLotteryCode, basketballTitle, footballTitle, hockeyTitle, tennisTitle,
+    basketballSeo, footballSeo, hockeySeo, tennisSeo,
     gameTitle, gameHeading, hubTitle, absUrl, setHead, missingText, scoreLineNamed,
   };
 })(typeof window !== "undefined" ? window : globalThis);

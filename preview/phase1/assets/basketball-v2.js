@@ -244,10 +244,11 @@
     const atsHome = atsText(data.home, data);
     const C = global.V2Common;
     const league = leagueName(data);
-    const heading = C.gameHeading(data.game.away.name, data.game.home.name, data.game.taiwanDate, data.game.leagueId || league);
+    const seo = C.basketballSeo(data);
+    const heading = seo.heading;
     C.setHead({
-      title: `${heading}｜${C.BRAND}`,
-      description: `${data.game.away.name}對${data.game.home.name}，台灣時間 ${C.isoDate(data.game.taiwanDate)} ${String(data.game.taiwanTime).slice(11)}，${league}賽前數據。`,
+      title: seo.title,
+      description: seo.description,
       canonical: C.absUrl(`basketball-v2-preview.html?league=${encodeURIComponent(data.game.leagueId)}&game=${encodeURIComponent(data.game.id)}`),
     });
     root.innerHTML = `
@@ -433,8 +434,8 @@
     root.innerHTML = `
       ${C.siteNav("basketball-v2-hub.html")}
       <header class="hero">
-        <div class="league"><span>籃球賽前數據</span><span>台灣時間</span></div>
-        <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">今日與明日主力籃球</h1>
+        <div class="league"><span>籃球運彩分析數據</span><span>台灣時間</span></div>
+        <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">${C.pageSeo("basketball-v2-hub.html").h1}</h1>
         <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
         <div class="tabs" role="tablist" aria-label="聯賽切換">
           <a role="tab" href="basketball-v2-hub.html" aria-selected="${selected === "all" ? "true" : "false"}">全部</a>
@@ -460,8 +461,8 @@
     `;
     C.bindHubTabs(root);
     C.setHead({
-      title: C.hubTitle("籃球"),
-      description: "籃球今日與明日賽前數據，含 NBA 美國職籃、NCAA 美國大學籃球與 CBA 中國職籃台灣時間賽程。",
+      title: C.pageSeo("basketball-v2-hub.html").title,
+      description: C.pageSeo("basketball-v2-hub.html").description,
       canonical: C.absUrl("basketball-v2-hub.html"),
     });
   }
