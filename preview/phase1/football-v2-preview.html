@@ -9,7 +9,32 @@
 <body>
   <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
   <script>
-    const DATA_URL = "data/football-v2-preview.json";
+    const FALLBACK_URL = "data/football-v2-preview.json";
+    const params = new URLSearchParams(location.search);
+    const gameParam = params.get("game");
+    async function loadJson(url) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("load");
+      return resp.json();
+    }
+    async function resolveData() {
+      if (gameParam) {
+        try { return await loadJson(`data/football-v2/games/${gameParam}.json`); } catch {}
+        try {
+          const hub = await loadJson("data/football-v2/hub.json");
+          for (const lg of hub.leagues || []) {
+            for (const g of lg.games || []) {
+              if (String(g.id) === String(gameParam) || String(g.fileId) === String(gameParam)) {
+                return await loadJson(g.file);
+              }
+            }
+          }
+        } catch {}
+      }
+      return loadJson(FALLBACK_URL);
+    }
+    const rankText = (team) => (team.rank == null || team.points == null) ? "排名未提供" : `第 ${team.rank} 名　${team.points} 分`;
+    const listOrMissing = (rows) => (rows && rows.length) ? rows : ["未提供"];
     const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "未提供" : String(v);
     const avg = (v, sample) => v === null || v === undefined ? "未提供" : `${n(v)}（${sample}）`;
     const lineText = (line) => {
@@ -164,7 +189,7 @@
     function playerTable(pack, name, players) {
       return `<h3>${name}</h3>
         ${playerBlock(players)}
-        <p class="note">前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。${pack.ownGoalNote ? pack.ownGoalNote + "。" : ""}</p>`;
+        <p class="note">${(pack.top2 || []).length ? `前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。` : "未提供"}${pack.ownGoalNote ? pack.ownGoalNote + "。" : ""}</p>`;
     }
     function distBlock(dist, name, team) {
       const who = team || name;
@@ -220,19 +245,20 @@
       const pressed = (key) => state.range === key ? "true" : "false";
       app.innerHTML = `
         <header class="hero">
-          <div class="banner">真實英超單場賽前預覽</div>
+          <p class="note"><a href="football-v2-hub.html">回聯賽總覽</a></p>
+          <div class="banner">真實${data.match.league}單場賽前預覽</div>
           <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.round}</span><span>${data.match.home.name}主場</span></div>
           <div class="match">
             <div class="team away">
               <div class="role">客隊</div>
               <h1>${data.match.away.name}</h1>
-              <span class="badge">第 ${data.match.away.rank} 名　${data.match.away.points} 分</span>
+              <span class="badge">${rankText(data.match.away)}</span>
             </div>
             <div class="tip"><strong>${data.match.taiwanTime}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
             <div class="team home">
               <div class="role">主隊</div>
               <h1>${data.match.home.name}</h1>
-              <span class="badge">第 ${data.match.home.rank} 名　${data.match.home.points} 分</span>
+              <span class="badge">${rankText(data.match.home)}</span>
             </div>
           </div>
           <div class="meta">
@@ -248,9 +274,9 @@
           ${metric("換帥", data.coaches.away.changed ? "開季前換帥" : "沒有換帥", data.coaches.home.changed ? "開季前換帥" : "沒有換帥")}
           ${metric("上季主帥", data.coaches.away.previous, data.coaches.home.previous)}
           <h3>${data.match.away.name}傷停</h3>
-          <div class="chips">${data.injuries.away.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("")}</div>
+          <div class="chips">${(data.injuries.away || []).length ? data.injuries.away.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("") : `<span class="chip">未提供</span>`}</div>
           <h3>${data.match.home.name}傷停</h3>
-          <div class="chips">${data.injuries.home.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("")}</div>
+          <div class="chips">${(data.injuries.home || []).length ? data.injuries.home.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("") : `<span class="chip">未提供</span>`}</div>
           <p class="note">本場先發尚未公布，下面先發區會列出上一場名單。</p>
         </section>
 
@@ -282,7 +308,7 @@
 
         <section class="block" id="h2h">
           <h2>兩隊近三年交手</h2>
-          <p>近三年交手 ${data.h2h.matches.length} 場：曼城 ${data.h2h.cityWins} 勝 ${data.h2h.draws} 和，紐卡索聯 ${data.h2h.newcastleWins} 勝。比分都是 90 分鐘含補時。</p>
+          <p>近三年交手 ${data.h2h.matches.length} 場：${data.match.away.name} ${data.h2h.awayWins ?? data.h2h.cityWins} 勝 ${data.h2h.draws} 和，${data.match.home.name} ${data.h2h.homeWins ?? data.h2h.newcastleWins} 勝。比分都是 90 分鐘含補時。</p>
           <div class="h2h h2h-grid">${data.h2h.matches.map(m => `<article class="game">
             <div class="when">${m.year}　${m.date}　${m.league}</div>
             <div class="score">${h2hScore(m)}</div>
@@ -291,8 +317,8 @@
           </article>`).join("")}</div>
           <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
           <div class="detail" id="h2h-detail" hidden>
-            <p>這 8 場都在 90 分鐘含補時內結束，沒有延長賽或十二碼。</p>
-            <p>其中英超 5 場、聯賽盃 2 場、足總盃 1 場。每場上半場比分與紅牌已列在上方。</p>
+            <p>${data.h2h.detail || `這 ${data.h2h.matches.length} 場都在 90 分鐘含補時內結束，沒有延長賽或十二碼。`}</p>
+            <p>${data.h2h.compNote || "每場上半場比分與紅牌已列在上方。"}</p>
             <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
@@ -300,12 +326,12 @@
         <section class="block" id="half">
           <h2>全季上下半場與先進球</h2>
           ${seasonHead(data)}
-          ${metric("上半場平均進球", avg(seasonA.htAvgFor, "全季 16 場"), avg(seasonH.htAvgFor, "全季 16 場"))}
-          ${metric("上半場平均失球", avg(seasonA.htAvgAgainst, "全季 16 場"), avg(seasonH.htAvgAgainst, "全季 16 場"))}
-          ${metric("下半場平均進球", avg(seasonA.shAvgFor, "全季 16 場"), avg(seasonH.shAvgFor, "全季 16 場"))}
-          ${metric("下半場平均失球", avg(seasonA.shAvgAgainst, "全季 16 場"), avg(seasonH.shAvgAgainst, "全季 16 場"))}
-          ${metric("先進球場數", `${seasonA.firstFor}／16 場`, `${seasonH.firstFor}／16 場`)}
-          ${metric("先失球場數", `${seasonA.firstAgainst}／16 場`, `${seasonH.firstAgainst}／16 場`)}
+          ${metric("上半場平均進球", avg(seasonA.htAvgFor, `全季 ${seasonA.played} 場`), avg(seasonH.htAvgFor, `全季 ${seasonH.played} 場`))}
+          ${metric("上半場平均失球", avg(seasonA.htAvgAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.htAvgAgainst, `全季 ${seasonH.played} 場`))}
+          ${metric("下半場平均進球", avg(seasonA.shAvgFor, `全季 ${seasonA.played} 場`), avg(seasonH.shAvgFor, `全季 ${seasonH.played} 場`))}
+          ${metric("下半場平均失球", avg(seasonA.shAvgAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.shAvgAgainst, `全季 ${seasonH.played} 場`))}
+          ${metric("先進球場數", `${seasonA.firstFor}／${seasonA.played} 場`, `${seasonH.firstFor}／${seasonH.played} 場`)}
+          ${metric("先失球場數", `${seasonA.firstAgainst}／${seasonA.played} 場`, `${seasonH.firstAgainst}／${seasonH.played} 場`)}
         </section>
 
         <section class="block" id="schedule">
@@ -319,8 +345,8 @@
             <div>${recentTable(data.recent.home, data.match.home.name)}</div>
           </div>
           <h3>接下來賽程</h3>
-          <p>${data.match.away.name}：${data.next.away.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；")}</p>
-          <p>${data.match.home.name}：${data.next.home.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；")}</p>
+          <p>${data.match.away.name}：${(data.next.away || []).length ? data.next.away.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；") : "未提供"}</p>
+          <p>${data.match.home.name}：${(data.next.home || []).length ? data.next.home.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；") : "未提供"}</p>
           <p class="note">${data.notes.cup}</p>
         </section>
 
@@ -330,50 +356,50 @@
           <div class="split">
             <div>
               <h3>${data.match.away.name}　${data.lineups.away.date}</h3>
-              <p>${data.lineups.away.starters.join("、")}</p>
+              <p>${listOrMissing(data.lineups.away.starters).join("、")}</p>
             </div>
             <div>
               <h3>${data.match.home.name}　${data.lineups.home.date}</h3>
-              <p>${data.lineups.home.starters.join("、")}</p>
+              <p>${listOrMissing(data.lineups.home.starters).join("、")}</p>
             </div>
           </div>
           <h3>${data.match.away.name}缺席與未定</h3>
-          ${data.injuries.away.map(i => `<p>${i.name}　${i.status}${i.note}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("")}
+          ${(data.injuries.away || []).length ? data.injuries.away.map(i => `<p>${i.name}　${i.status}${i.note || ""}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("") : "<p>未提供</p>"}
           <h3>${data.match.home.name}缺席與未定</h3>
-          ${data.injuries.home.map(i => `<p>${i.name}　${i.status}${i.note}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("")}
+          ${(data.injuries.home || []).length ? data.injuries.home.map(i => `<p>${i.name}　${i.status}${i.note || ""}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("") : "<p>未提供</p>"}
         </section>
 
         <section class="block" id="shots">
           <h2>全季射門與射正</h2>
           ${pairCard("場均射門與被射門", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.shots, seasonA.shotsAgainst, seasonH.shots, seasonH.shotsAgainst, "場均射門", "場均被射門")}
           ${pairCard("場均射正與被射正", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.sot, seasonA.sotAgainst, seasonH.sot, seasonH.sotAgainst, "場均射正", "場均被射正")}
-          <p class="note">樣本都是本季英超全季 16 場。</p>
+          <p class="note">樣本都是本季${data.match.league}全季 ${seasonA.played} 場與 ${seasonH.played} 場。</p>
         </section>
 
         <section class="block" id="minutes">
           <h2>全季進球時段</h2>
           ${seasonHead(data)}
           ${data.periods.labels.map((lab, i) => metric(lab, `進 ${data.periods.away.for[i]}、失 ${data.periods.away.against[i]}`, `進 ${data.periods.home.for[i]}、失 ${data.periods.home.against[i]}`)).join("")}
-          <p class="note">16 場都有進球分鐘，含十二碼與烏龍球。</p>
+          <p class="note">${seasonA.played} 場與 ${seasonH.played} 場的進球分鐘，含十二碼與烏龍球。</p>
         </section>
 
         <section class="block" id="corners">
           <h2>全季角球統計</h2>
           ${seasonHead(data)}
           ${pairCard("場均角球與被對手拿到的角球", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.corners, seasonA.cornersAgainst, seasonH.corners, seasonH.cornersAgainst, "場均角球", "被對手拿到的角球")}
-          ${metric("平均總角球", avg(data.corners.away.avgTotal, "全季 16 場"), avg(data.corners.home.avgTotal, "全季 16 場"))}
-          ${metric("上半場平均總角球", avg(data.corners.away.avgHtTotal, "全季 16 場"), avg(data.corners.home.avgHtTotal, "全季 16 場"))}
-          ${metric("下半場平均總角球", avg(data.corners.away.avgShTotal, "全季 16 場"), avg(data.corners.home.avgShTotal, "全季 16 場"))}
-          ${metric("上半場平均角球", avg(data.corners.away.avgHtFor, "全季 16 場"), avg(data.corners.home.avgHtFor, "全季 16 場"))}
-          ${metric("下半場平均角球", avg(data.corners.away.avgShFor, "全季 16 場"), avg(data.corners.home.avgShFor, "全季 16 場"))}
-          <p class="note">樣本都是本季英超全季 16 場。</p>
+          ${metric("平均總角球", avg(data.corners.away.avgTotal, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgTotal, `全季 ${seasonH.played} 場`))}
+          ${metric("上半場平均總角球", avg(data.corners.away.avgHtTotal, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgHtTotal, `全季 ${seasonH.played} 場`))}
+          ${metric("下半場平均總角球", avg(data.corners.away.avgShTotal, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgShTotal, `全季 ${seasonH.played} 場`))}
+          ${metric("上半場平均角球", avg(data.corners.away.avgHtFor, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgHtFor, `全季 ${seasonH.played} 場`))}
+          ${metric("下半場平均角球", avg(data.corners.away.avgShFor, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgShFor, `全季 ${seasonH.played} 場`))}
+          <p class="note">樣本都是本季${data.match.league}全季場次。</p>
         </section>
 
         <section class="block" id="cards">
           <h2>全季黃紅牌與十二碼</h2>
           ${seasonHead(data)}
-          ${metric("平均黃牌", avg(seasonA.yellow, "全季 16 場"), avg(seasonH.yellow, "全季 16 場"))}
-          ${metric("對手黃牌", avg(seasonA.yellowAgainst, "全季 16 場"), avg(seasonH.yellowAgainst, "全季 16 場"))}
+          ${metric("平均黃牌", avg(seasonA.yellow, `全季 ${seasonA.played} 場`), avg(seasonH.yellow, `全季 ${seasonH.played} 場`))}
+          ${metric("對手黃牌", avg(seasonA.yellowAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.yellowAgainst, `全季 ${seasonH.played} 場`))}
           ${metric("紅牌", `${seasonA.red} 張`, `${seasonH.red} 張`)}
           ${metric("被罰紅牌", `${seasonA.redAgainst} 張`, `${seasonH.redAgainst} 張`)}
           ${metric("十二碼罰進", `${seasonA.penFor} 球`, `${seasonH.penFor} 球`)}
@@ -400,7 +426,7 @@
             ${playerBlock(data.players.away.otherPlayers)}
             <h3>${data.match.home.name}其餘上場球員</h3>
             ${playerBlock(data.players.home.otherPlayers)}
-            <p class="note">出場、先發、進球、助攻、射門、射正與吃牌都只計本季英超。沒有上場的球員不列入。</p>
+            <p class="note">出場、先發、進球、助攻、射門、射正與吃牌都只計本季${data.match.league}。沒有上場的球員不列入。</p>
             <button class="more" type="button" data-close="players-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
@@ -476,10 +502,8 @@
       });
     }
 
-    fetch(DATA_URL).then(r => {
-      if (!r.ok) throw new Error("load");
-      return r.json();
-    }).then(data => {
+    resolveData().then(data => {
+      document.title = `${data.match.away.name}對${data.match.home.name}｜${data.match.league}賽前預覽`;
       render(data, { range: "split" });
     }).catch(() => {
       document.getElementById("app").innerHTML = "<p>暫無資料</p>";
