@@ -11,7 +11,10 @@ import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+
+import zhconv
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -130,17 +133,65 @@ LAST = {
     "flores": "弗洛雷斯", "washington": "華盛頓", "butler": "巴特勒", "simmons": "西蒙斯",
     "foster": "佛斯特", "gonzales": "岡薩雷斯", "bryant": "布萊恩", "alexander": "亞歷山大",
     "russell": "羅素", "griffin": "格里芬", "diaz": "狄亞茲", "hayes": "海斯",
+    "horvat": "霍瓦特", "varlamov": "瓦爾拉莫夫", "pulock": "普洛克", "markstrom": "馬克斯特倫",
+    "schmid": "施密德", "ovechkin": "歐維契金",
 }
-SYL = [
-    ("sch", "希"), ("sh", "許"), ("ch", "奇"), ("th", "斯"), ("ph", "夫"), ("kh", "赫"),
-    ("zh", "日"), ("ts", "茨"), ("ya", "亞"), ("yo", "約"), ("yu", "尤"), ("ye", "耶"),
-    ("ay", "艾"), ("ey", "伊"), ("oy", "歐"), ("ee", "伊"), ("oo", "烏"), ("ou", "歐"),
-    ("ow", "歐"), ("ie", "伊"), ("ei", "艾"), ("ai", "艾"),
-    ("a", "阿"), ("b", "布"), ("c", "克"), ("d", "德"), ("e", "耶"), ("f", "夫"),
-    ("g", "格"), ("h", "赫"), ("i", "伊"), ("j", "傑"), ("k", "克"), ("l", "爾"),
-    ("m", "姆"), ("n", "恩"), ("o", "奧"), ("p", "普"), ("q", "克"), ("r", "爾"),
-    ("s", "斯"), ("t", "特"), ("u", "烏"), ("v", "夫"), ("w", "夫"), ("x", "克斯"),
-    ("y", "伊"), ("z", "茲"),
+FIRST.update({
+    "bo": "波", "semyon": "謝苗", "blake": "布雷克", "bobby": "巴比", "bill": "比爾",
+    "ben": "班", "aaron": "亞倫", "aatu": "阿圖", "aj": "艾傑", "a.j": "艾傑",
+})
+LEAGUE_NHL = "NHL 北美冰球"
+LEAGUE_NCAA = "NCAA 美國大學冰球"
+ONSETS = ["sch", "shr", "thr", "str", "spl", "spr", "scr", "squ", "ch", "sh", "th", "ph", "wh", "kh", "zh", "ts", "dz", "qu"]
+VOWELS = ["eau", "igh", "eigh", "aa", "ai", "ay", "ei", "ey", "ie", "oa", "oe", "oi", "oy", "oo", "ou", "ow", "au", "aw", "ee", "ea", "ue", "ui", "a", "e", "i", "o", "u", "y"]
+ONSET_ZH = {
+    "b": "布", "c": "克", "d": "德", "f": "夫", "g": "格", "h": "赫", "j": "傑", "k": "克", "l": "爾", "m": "姆", "n": "恩",
+    "p": "普", "q": "克", "r": "爾", "s": "斯", "t": "特", "v": "夫", "w": "夫", "x": "克斯", "z": "茲",
+    "ch": "奇", "sh": "什", "th": "斯", "ph": "夫", "wh": "惠", "kh": "赫", "zh": "日", "ts": "茨", "dz": "茲", "qu": "奎",
+    "sch": "施", "shr": "什", "thr": "斯", "str": "斯特", "spl": "斯普", "spr": "斯普", "scr": "斯克", "squ": "斯奎",
+}
+OV = {
+    ("b", "a"): "巴", ("b", "e"): "貝", ("b", "i"): "比", ("b", "o"): "波", ("b", "u"): "布",
+    ("c", "a"): "卡", ("c", "e"): "塞", ("c", "i"): "西", ("c", "o"): "科", ("c", "u"): "庫",
+    ("d", "a"): "達", ("d", "e"): "德", ("d", "i"): "迪", ("d", "o"): "多", ("d", "u"): "杜",
+    ("f", "a"): "法", ("f", "e"): "費", ("f", "i"): "菲", ("f", "o"): "福", ("f", "u"): "富",
+    ("g", "a"): "加", ("g", "e"): "格", ("g", "i"): "吉", ("g", "o"): "戈", ("g", "u"): "古",
+    ("h", "a"): "哈", ("h", "e"): "赫", ("h", "i"): "希", ("h", "o"): "霍", ("h", "u"): "胡",
+    ("j", "a"): "賈", ("j", "e"): "傑", ("j", "i"): "吉", ("j", "o"): "喬", ("j", "u"): "朱",
+    ("k", "a"): "卡", ("k", "e"): "凱", ("k", "i"): "基", ("k", "o"): "科", ("k", "u"): "庫",
+    ("l", "a"): "拉", ("l", "e"): "勒", ("l", "i"): "利", ("l", "o"): "洛", ("l", "u"): "盧",
+    ("m", "a"): "馬", ("m", "e"): "梅", ("m", "i"): "米", ("m", "o"): "莫", ("m", "u"): "穆",
+    ("n", "a"): "納", ("n", "e"): "內", ("n", "i"): "尼", ("n", "o"): "諾", ("n", "u"): "努",
+    ("p", "a"): "帕", ("p", "e"): "佩", ("p", "i"): "皮", ("p", "o"): "波", ("p", "u"): "普",
+    ("r", "a"): "拉", ("r", "e"): "雷", ("r", "i"): "里", ("r", "o"): "羅", ("r", "u"): "魯",
+    ("s", "a"): "薩", ("s", "e"): "塞", ("s", "i"): "西", ("s", "o"): "索", ("s", "u"): "蘇",
+    ("t", "a"): "塔", ("t", "e"): "特", ("t", "i"): "蒂", ("t", "o"): "托", ("t", "u"): "圖",
+    ("v", "a"): "瓦", ("v", "e"): "韋", ("v", "i"): "維", ("v", "o"): "沃", ("v", "u"): "武",
+    ("w", "a"): "瓦", ("w", "e"): "韋", ("w", "i"): "威", ("w", "o"): "沃", ("w", "u"): "伍",
+    ("z", "a"): "扎", ("z", "e"): "澤", ("z", "i"): "齊", ("z", "o"): "佐", ("z", "u"): "祖",
+    ("ch", "a"): "查", ("ch", "e"): "切", ("ch", "i"): "奇", ("ch", "o"): "喬", ("ch", "u"): "丘",
+    ("sh", "a"): "沙", ("sh", "e"): "謝", ("sh", "i"): "希", ("sh", "o"): "肖", ("sh", "u"): "舒",
+    ("th", "a"): "薩", ("th", "e"): "瑟", ("th", "o"): "索", ("th", "i"): "西",
+    ("ph", "a"): "法", ("ph", "e"): "費", ("ph", "i"): "菲", ("ph", "o"): "福",
+}
+VOWEL_ZH = {
+    "a": "阿", "e": "埃", "i": "伊", "o": "奧", "u": "烏", "y": "伊", "aa": "阿", "ai": "艾", "ay": "艾",
+    "ei": "伊", "ey": "伊", "ie": "伊", "oa": "奧", "oe": "奧", "oi": "奧伊", "oy": "奧伊", "oo": "烏",
+    "ou": "歐", "ow": "歐", "au": "奧", "aw": "奧", "ee": "伊", "ea": "伊", "ue": "尤", "ui": "烏伊",
+    "eau": "奧", "igh": "艾", "eigh": "艾",
+}
+CODA_ZH = {
+    "b": "布", "c": "克", "d": "德", "f": "夫", "g": "格", "k": "克", "l": "爾", "m": "姆", "n": "恩",
+    "p": "普", "r": "爾", "s": "斯", "t": "特", "v": "夫", "x": "克斯", "z": "茲", "ng": "恩", "nk": "恩克",
+    "nd": "德", "nt": "特", "rd": "德", "rt": "特", "rk": "克", "rn": "恩", "ll": "爾", "ss": "斯",
+    "tt": "特", "ck": "克", "ch": "奇", "sh": "什", "th": "斯",
+}
+SUFFIX = [
+    ("ovich", "奧維奇"), ("evich", "耶維奇"), ("strom", "斯特倫"), ("berg", "貝里"), ("stein", "斯坦"),
+    ("sson", "松"), ("mann", "曼"), ("mov", "莫夫"), ("nov", "諾夫"), ("lov", "洛夫"), ("rov", "羅夫"),
+    ("tov", "托夫"), ("kov", "科夫"), ("pov", "波夫"), ("sov", "索夫"), ("man", "曼"), ("ton", "頓"),
+    ("ley", "利"), ("son", "森"), ("sen", "森"), ("ski", "斯基"), ("sky", "斯基"), ("ov", "奧夫"),
+    ("ev", "耶夫"), ("in", "因"),
 ]
 
 
@@ -268,22 +319,144 @@ def fold(text: str) -> str:
     return (text or "").lower().translate(table)
 
 
+def take(text: str, index: int, options: list[str]) -> str:
+    for opt in options:
+        if text.startswith(opt, index):
+            return opt
+    return ""
+
+
+def collapse_zh(text: str) -> str:
+    out = []
+    for ch in text:
+        if out and out[-1] == ch:
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def phonetic(token: str) -> str:
     text = re.sub(r"[^a-z]", "", fold(token))
-    out = []
+    if not text:
+        return "無名"
+    if text.startswith("mc") and len(text) > 3:
+        return collapse_zh("麥" + phonetic(text[2:]))
+    if text.startswith("mac") and len(text) > 4:
+        return collapse_zh("麥" + phonetic(text[3:]))
+    suffix = ""
+    for src, zh in SUFFIX:
+        if text.endswith(src) and len(text) > len(src) + 1:
+            suffix = zh
+            text = text[: -len(src)]
+            break
+    parts = []
     i = 0
     while i < len(text):
-        hit = None
-        for src, zh in SYL:
-            if text.startswith(src, i):
-                hit = zh
-                i += len(src)
-                break
-        if hit is None:
-            i += 1
-            continue
-        out.append(hit)
-    return "".join(out) or "無名"
+        onset = take(text, i, ONSETS)
+        if not onset and text[i] not in "aeiouy":
+            onset = text[i]
+        i += len(onset)
+        vowel = take(text, i, VOWELS)
+        i += len(vowel)
+        coda = ""
+        if i < len(text) and text[i] not in "aeiouy":
+            nxt = take(text, i, ONSETS)
+            if nxt and i + len(nxt) < len(text) and text[i + len(nxt)] in "aeiouy":
+                coda = ""
+            else:
+                j = i
+                while j < len(text) and text[j] not in "aeiouy":
+                    j += 1
+                cluster = text[i:j]
+                if j >= len(text):
+                    coda = cluster
+                    i = j
+                elif len(cluster) == 1:
+                    coda = ""
+                else:
+                    leave = take(cluster, max(0, len(cluster) - 2), ONSETS) or cluster[-1]
+                    coda = cluster[: -len(leave)] if cluster.endswith(leave) and len(cluster) > len(leave) else cluster[:-1]
+                    i += len(coda)
+        if onset and vowel:
+            vkey = vowel if vowel in "aeiou" else vowel[0]
+            base = OV.get((onset, vkey))
+            if not base:
+                base = ONSET_ZH.get(onset, "") + VOWEL_ZH.get(vowel, VOWEL_ZH.get(vowel[:1], "伊"))
+            parts.append(base)
+        elif vowel:
+            parts.append(VOWEL_ZH.get(vowel, VOWEL_ZH.get(vowel[:1], "伊")))
+        elif onset:
+            parts.append(ONSET_ZH.get(onset, "伊"))
+        if coda:
+            mapped = ""
+            k = 0
+            while k < len(coda):
+                hit = take(coda, k, ["ng", "nk", "nd", "nt", "rd", "rt", "rk", "rn", "ll", "ss", "tt", "ck", "ch", "sh", "th"])
+                if not hit:
+                    hit = coda[k]
+                mapped += CODA_ZH.get(hit, ONSET_ZH.get(hit, ""))
+                k += len(hit)
+            parts.append(mapped)
+    return collapse_zh("".join(parts) + suffix) or "無名"
+
+
+def zh_label(text: str | None) -> str | None:
+    if not text:
+        return None
+    cleaned = re.sub(r"\s*[\(（].*?[\)）]\s*", "", text).strip()
+    converted = zhconv.convert(cleaned, "zh-tw")
+    converted = converted.replace("·", "·")
+    if not converted or has_latin(converted):
+        return None
+    return converted
+
+
+def wiki_lookup(english: str) -> str | None:
+    dest = CACHE / "wiki" / (re.sub(r"[^A-Za-z0-9]+", "_", english) + ".json")
+    if dest.exists() and dest.stat().st_size > 2:
+        cached = json.loads(dest.read_text(encoding="utf-8"))
+        return cached.get("zh")
+    title = english.replace(" ", "_")
+    url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+        "action": "query", "titles": title, "prop": "langlinks|pageprops",
+        "lllang": "zh", "ppprop": "wikibase_item", "format": "json", "redirects": 1,
+    })
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps({"zh": None}), encoding="utf-8")
+        return None
+    pages = ((payload.get("query") or {}).get("pages") or {})
+    zh = None
+    qid = None
+    for page in pages.values():
+        links = page.get("langlinks") or []
+        if links:
+            zh = links[0].get("*")
+        qid = ((page.get("pageprops") or {}).get("wikibase_item"))
+    if qid:
+        try:
+            wd_url = "https://www.wikidata.org/w/api.php?" + urllib.parse.urlencode({
+                "action": "wbgetentities", "ids": qid, "props": "labels",
+                "languages": "zh-tw|zh-hant|zh|zh-hk", "format": "json",
+            })
+            req = urllib.request.Request(wd_url, headers={"User-Agent": UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                ent = json.loads(resp.read().decode("utf-8", "replace"))
+            labels = (((ent.get("entities") or {}).get(qid) or {}).get("labels") or {})
+            for lang in ("zh-tw", "zh-hant", "zh", "zh-hk"):
+                if labels.get(lang, {}).get("value"):
+                    zh = labels[lang]["value"]
+                    break
+        except Exception:
+            pass
+    label = zh_label(zh)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps({"zh": label}, ensure_ascii=False), encoding="utf-8")
+    return label
 
 
 class Names:
@@ -304,7 +477,7 @@ class Names:
     def team(self, key: str) -> str:
         name = self.teams.get(canon(key) or "")
         if not name:
-            raise RuntimeError(f"北美職冰隊名尚未有中文譯名：{key}")
+            raise RuntimeError(f"NHL 北美冰球隊名尚未有中文譯名：{key}")
         return name
 
     def player(self, english: str) -> str:
@@ -314,14 +487,30 @@ class Names:
         hit = self.players.get(english) or self.norm.get(fold(english))
         if hit and not has_latin(hit):
             return hit
+        wiki = wiki_lookup(english)
+        if wiki:
+            return wiki
         parts = [p for p in re.split(r"\s+", english.replace(".", " ")) if p]
+        merged = []
+        buf = ""
+        for part in parts:
+            if len(part) == 1 and part.isalpha():
+                buf += part
+                continue
+            if buf:
+                merged.append(buf)
+                buf = ""
+            merged.append(part)
+        if buf:
+            merged.append(buf)
+        parts = merged
         if len(parts) >= 2:
             first = FIRST.get(fold(parts[0])) or phonetic(parts[0])
             last = LAST.get(fold(parts[-1])) or phonetic(parts[-1])
             name = f"{first}·{last}"
         else:
             name = LAST.get(fold(english)) or FIRST.get(fold(english)) or phonetic(english)
-        name = re.sub(r"[A-Za-z]", "", name)
+        name = collapse_zh(re.sub(r"[A-Za-z]", "", name))
         return name or "未列名球員"
 
 
@@ -1081,12 +1270,12 @@ def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict
         "updatedAt": taiwan_today().strftime("%Y/%m/%d %H:%M"),
         "match": {
             "id": game["id"],
-            "league": "北美職冰",
+            "league": LEAGUE_NHL,
             "phase": phase,
             "season": season_label(game.get("season")),
             "taiwanDate": start_tw.strftime("%Y/%m/%d"),
             "taiwanTime": start_tw.strftime("%H:%M"),
-            "localDate": local_date(game["start"], game.get("zone")),
+            "localDate": local_date(game["start"], game.get("zone")).replace("-", "/"),
             "venue": venue,
             "city": city,
             "away": {
@@ -1146,7 +1335,7 @@ def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict
             "sample": f"本季例行賽：{names().team(away)} {a_season['played']} 場、{names().team(home)} {h_season['played']} 場。同場地近況是{names().team(away)}客場 {a_venue['played']} 場、{names().team(home)}主場 {h_venue['played']} 場。",
             "noPrediction": "本頁只整理已核對的公開數據，不做勝負預測，也不提供投注建議。",
             "odds": "過盤與開大開小只用各場當時的國際盤收盤，含延長賽與射門決勝的終場比分。本場國際盤與台灣運彩盤若尚未開盤會直接標明。運彩盤不參與任何計算。",
-            "sources": "資料來源：北美職冰官方公開賽程、逐場紀錄與守門員數據，並與公開比分、傷兵名單、國際盤收盤交叉核對。",
+            "sources": "資料來源：NHL 北美冰球官方公開賽程、逐場紀錄與守門員數據，並與公開比分、傷兵名單、國際盤收盤交叉核對。",
         },
     }
     return snap
@@ -1158,7 +1347,7 @@ def hub_row(snap: dict, status: str) -> dict:
     return {
         "id": gid,
         "leagueId": "nhl",
-        "league": "北美職冰",
+        "league": LEAGUE_NHL,
         "taiwanTime": f"{match['taiwanDate']} {match['taiwanTime']}",
         "taiwanDate": match["taiwanDate"],
         "status": status,
@@ -1249,13 +1438,13 @@ def build() -> None:
         featured = next((pair for pair in snapshots if pair[0]["status"] != "已結束"), snapshots[0])
         dump_json(PREVIEW_OUT, featured[1])
         hub["status"] = "有賽程"
-        hub["leagues"].append(league_block("北美職冰", [hub_row(snap, game["status"]) for game, snap in snapshots], "今日與明日沒有公開賽程"))
+        hub["leagues"].append(league_block(LEAGUE_NHL, [hub_row(snap, game["status"]) for game, snap in snapshots], "今日與明日沒有公開賽程"))
     else:
-        hub["leagues"].append(league_block("北美職冰", [], "今日與明日沒有公開賽程"))
+        hub["leagues"].append(league_block(LEAGUE_NHL, [], "今日與明日沒有公開賽程"))
 
     # Other public ESPN hockey boards: list the league, but do not invent NHL-only stats.
     for league_id, name, path in (
-        ("ncaa", "美國大學冰球", "hockey/mens-college-hockey"),
+        ("ncaa", LEAGUE_NCAA, "hockey/mens-college-hockey"),
         ("oly", "奧運男子冰球", "hockey/olympics-mens-ice-hockey"),
     ):
         try:

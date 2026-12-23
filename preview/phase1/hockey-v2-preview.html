@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>坦帕灣閃電對卡羅萊納颶風｜北美職冰賽前預覽</title>
+  <title>坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球賽前預覽</title>
   <link rel="stylesheet" href="assets/hockey-v2.css">
 </head>
 <body>
@@ -182,11 +182,15 @@
       const hS = data.form.home.season;
       const awayName = data.match.away.name;
       const homeName = data.match.home.name;
-      document.title = `${awayName}對${homeName}｜北美職冰賽前預覽`;
+      document.title = `${awayName}對${homeName}｜NHL 北美冰球賽前預覽`;
+      const missing = data.__missingGame
+        ? `<p class="note">找不到指定場次，目前為您顯示精選場次，或可點此<a href="hockey-v2-hub.html">回聯賽總覽</a>。</p>`
+        : "";
       app.innerHTML = `
+        ${missing}
         <p class="note"><a href="hockey-v2-hub.html">回聯賽總覽</a></p>
         <header class="hero">
-          <div class="banner">真實北美職冰單場賽前預覽</div>
+          <div class="banner">真實 NHL 北美冰球單場賽前預覽</div>
           <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.phase}</span><span>${homeName}主場</span></div>
           <div class="match">
             <div class="team away">
@@ -429,7 +433,13 @@
         return r.json();
       });
     }
-    load(DATA_URL).catch(() => game ? load(FALLBACK_URL) : Promise.reject(new Error("load"))).then(render).catch(() => {
+    load(DATA_URL).catch(() => {
+      if (!game) return Promise.reject(new Error("load"));
+      return load(FALLBACK_URL).then(data => {
+        data.__missingGame = true;
+        return data;
+      });
+    }).then(render).catch(() => {
       document.getElementById("app").innerHTML = "<p>暫無資料</p>";
     });
   </script>

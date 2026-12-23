@@ -18,6 +18,9 @@ GAMES = ROOT / "data" / "hockey-v2" / "games"
 HISTORY = ROOT / "data" / "hockey-history.json"
 STANDINGS = ROOT / "data" / "hockey.json"
 LETTER = re.compile(r"[A-Za-z]")
+STUTTER = re.compile(r"(爾爾|夫夫|克克|特特|姆姆|斯斯)|([爾夫克特姆斯]奧夫)")
+LEAGUE_ALLOW = ("NHL 北美冰球", "NCAA 美國大學冰球")
+DATE_SLASH = re.compile(r"^\d{4}/\d{2}/\d{2}$")
 SCORE = re.compile(r"(\d+)\s*比\s*(\d+)")
 TEAMISH = re.compile(r"[\u4e00-\u9fff]{2,}")
 CAPTURE = r"""
@@ -102,7 +105,7 @@ try {
 REQUIRED = [
     "回聯賽總覽",
     "台灣時間",
-    "北美職冰",
+    "NHL 北美冰球",
     "全季先發守門員",
     "尚未公布",
     "傷停與回歸摘要",
@@ -155,7 +158,6 @@ REQUIRED = [
 BANNED = [
     "過／未",
     "過/未",
-    "NHL",
     "OT",
     "SO",
     "撲救率",
@@ -279,6 +281,29 @@ def check_named_scores(text: str) -> str | None:
     return None
 
 
+def strip_league_english(text: str) -> str:
+    for label in LEAGUE_ALLOW:
+        text = text.replace(label, "")
+    return text
+
+
+def check_stutter(payload: dict, label: str) -> str | None:
+    names = []
+    for side in ("away", "home"):
+        for goalie in (payload.get("goalies") or {}).get(side) or []:
+            names.append(goalie.get("name") or "")
+        for goalie in (payload.get("goalies") or {}).get(f"{side}Other") or []:
+            names.append(goalie.get("name") or "")
+        for row in (payload.get("injuries") or {}).get(side) or []:
+            names.append(row.get("name") or "")
+        for row in (payload.get("skaters") or {}).get(side) or []:
+            names.append(row.get("name") or "")
+    hit = [name for name in names if STUTTER.search(name)]
+    if hit:
+        return f"{label} 出現音譯疊字：" + "、".join(hit[:8])
+    return None
+
+
 def visible_strings(obj, skip_keys=None):
     skip_keys = skip_keys or {"id", "leagueId", "file", "builtAt", "schema", "dates"}
     if isinstance(obj, dict):
@@ -299,10 +324,18 @@ def check_payload(payload: dict, label: str) -> str | None:
             return f"{label} 缺少 {key}"
     if "（客）" not in payload["compareHeader"].get("away", "") or "（主）" not in payload["compareHeader"].get("home", ""):
         return f"{label} 缺少主客標頭"
-    blob = "\n".join(visible_strings(payload))
+    blob = strip_league_english("\n".join(visible_strings(payload)))
     if LETTER.search(blob):
         bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", blob)})
         return f"{label} 可見欄位有英文字母：" + " | ".join(bad[:8])
+    if payload.get("match", {}).get("league") not in LEAGUE_ALLOW:
+        return f"{label} 聯賽名稱未使用指定寫法"
+    local = payload.get("match", {}).get("localDate") or ""
+    if not DATE_SLASH.match(local):
+        return f"{label} 當場日期格式不正確：{local}"
+    err = check_stutter(payload, label)
+    if err:
+        return err
     if "過／未" in blob or "過/未" in blob:
         return f"{label} 出現過／未"
     season = payload["form"]["away"]["season"]
@@ -332,19 +365,25 @@ def check_hub() -> str | None:
         err = check_payload(json.loads(path.read_text(encoding="utf-8")), path.name)
         if err:
             return err
-    blob = "\n".join(visible_strings(hub))
+    blob = strip_league_english("\n".join(visible_strings(hub)))
     if LETTER.search(blob):
         return "總覽可見欄位有英文字母"
+    for lg in leagues:
+        if lg.get("name") not in (*LEAGUE_ALLOW, "奧運男子冰球"):
+            return "總覽聯賽名稱未使用指定寫法：" + str(lg.get("name"))
     if "過／未" in blob:
         return "總覽出現過／未"
     return None
 
 
 def check_text(text: str, payload: dict | None = None) -> str | None:
-    letters = LETTER.findall(text)
+    cleaned = strip_league_english(text)
+    letters = LETTER.findall(cleaned)
     if letters:
-        bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", text)})
+        bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", cleaned)})
         return "發現英文字母：" + " | ".join(bad[:12])
+    if STUTTER.search(text):
+        return "出現音譯疊字"
     needed = list(REQUIRED)
     if payload:
         needed.extend([
@@ -527,8 +566,10 @@ def main() -> int:
             "http://127.0.0.1:8771/hockey-v2-hub.html",
             Path("/tmp/hockey-v2-hub.txt"), Path("/tmp/hockey-v2-hub-layout.json"),
         )
-        if LETTER.search(hub_text):
+        if LETTER.search(strip_league_english(hub_text)):
             return fail("總覽發現英文字母")
+        if "NHL 北美冰球" not in hub_text:
+            return fail("總覽缺少 NHL 北美冰球")
         if "今日暫無開賽" not in hub_text and "有賽程" not in hub_text and "對" not in hub_text:
             return fail("總覽缺少賽程或暫無開賽標示")
         hub = json.loads(HUB.read_text(encoding="utf-8"))
@@ -579,6 +620,23 @@ def main() -> int:
                 return fail(f"單場頁出現水平溢出：{game_layout}")
         if mid_layout.get("overflow"):
             return fail(f"中寬畫面出現水平溢出：{mid_layout}")
+        missing_text, _, missing_layout, _ = render(
+            "http://127.0.0.1:8771/hockey-v2-preview.html?game=nhl-9999999",
+            Path("/tmp/hockey-v2-missing.txt"), Path("/tmp/hockey-v2-missing-opened.txt"),
+            Path("/tmp/hockey-v2-missing-layout.json"), Path("/tmp/hockey-v2-missing-collapsed.json"), 1200,
+        )
+        if "找不到指定場次，目前為您顯示精選場次，或可點此回聯賽總覽。" not in missing_text:
+            return fail("未知場次未顯示提示")
+        if missing_layout.get("overflow"):
+            return fail(f"未知場次回退頁出現水平溢出：{missing_layout}")
+        mobile_hub, mobile_hub_layout = render_hub(
+            "http://127.0.0.1:8771/hockey-v2-hub.html",
+            Path("/tmp/hockey-v2-hub-m.txt"), Path("/tmp/hockey-v2-hub-layout-m.json"),
+        )
+        if mobile_hub_layout.get("overflow"):
+            return fail(f"手機總覽出現水平溢出：{mobile_hub_layout}")
+        if "white-space: nowrap" not in hub_html or "side-tag" not in hub_html:
+            return fail("總覽未防止主客標記單獨換行")
         if not collapsed.get("hidden"):
             return fail("收合後明細沒有關上")
         if abs(collapsed["after"] - collapsed["before"]) > 80:

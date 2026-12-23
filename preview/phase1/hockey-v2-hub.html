@@ -22,6 +22,7 @@
       border-radius: 14px; background: #fff; color: inherit; text-decoration: none;
     }
     .game-link strong { font-size: 18px; }
+    .side-tag { white-space: nowrap; }
     .status-box { padding: 14px; border-radius: 14px; background: #f7f3ea; color: var(--muted); }
     @media (min-width: 900px) { .hub-card { padding: 22px 24px; } }
   </style>
@@ -33,7 +34,7 @@
   <script>
     function renderHub(hub, root) {
       const leagues = hub.leagues || [];
-      const first = leagues.find(l => l.games && l.games.length) || leagues[0] || { name: "北美職冰", games: [] };
+      const first = leagues.find(l => l.games && l.games.length) || leagues[0] || { name: "NHL 北美冰球", games: [] };
       const emptyAll = !leagues.some(l => l.games && l.games.length);
       root.innerHTML = `
         <header class="hero">
@@ -50,7 +51,7 @@
           ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => `
             <a class="game-link" href="hockey-v2-preview.html?game=${encodeURIComponent(g.leagueId + "-" + g.id)}">
               <span class="when">${g.taiwanDate}　${String(g.taiwanTime).slice(11)}　${g.status || ""}</span>
-              <strong>${g.away}（客）對 ${g.home}（主）</strong>
+              <strong><span class="side-tag">${g.away}（客）</span>對 <span class="side-tag">${g.home}（主）</span></strong>
             </a>`).join("")}</div>` : `<div class="status-box">今日暫無開賽${lg.reason ? `。${lg.reason}` : ""}</div>`}
         </section>`).join("")}
       `;
