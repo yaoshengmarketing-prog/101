@@ -169,13 +169,22 @@ def main() -> int:
             if words:
                 print("單場發現英文：", words, url)
                 return 1
-            required = ["兩隊近三年交手", "傷兵名單與近況", "看更多明細", "（客）", "（主）"]
+            required = [
+                "兩隊近三年交手", "傷兵名單與近況", "看更多明細", "（客）", "（主）",
+                "分差、節奏與共同對手", "全季平均得失分", "比賽快慢",
+            ]
             missing = [item for item in required if item not in text]
             if missing:
                 print("單場缺少必要標題：", missing, url)
                 return 1
-            if "過／未" in text or "過 3 未" in text:
-                print("單場出現過／未", url)
+            banned = [
+                "進攻效率", "防守效率", "效率淨值", "近五場碰到不同球隊",
+                "攻守、分差與共同對手", "全季場均", "近五場場均", "比賽節奏",
+                "本站估算", "過／未", "過 3 未",
+            ]
+            hit = [item for item in banned if item in text]
+            if hit:
+                print("單場出現已刪或舊名稱：", hit, url)
                 return 1
             if "倒" not in text and "本聯賽未提供該項公開統計" not in text:
                 print("單場缺少過盤用詞或降級說明", url)

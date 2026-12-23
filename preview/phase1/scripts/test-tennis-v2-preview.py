@@ -60,11 +60,15 @@ try {
   writeFileSync(process.argv[3], text.result.value);
   const opened = await send("Runtime.evaluate", { expression: `(() => {
     document.querySelectorAll('[data-open]').forEach(btn => btn.click());
-    const compact = document.getElementById('compact-toggle');
-    compact.click();
     return document.body.innerText;
   })()`, returnByValue: true });
   writeFileSync(process.argv[4], opened.result.value);
+  const compact = await send("Runtime.evaluate", { expression: `(() => {
+    document.getElementById('compact-toggle').click();
+    document.querySelectorAll('[data-open]').forEach(btn => { if (!btn.hidden) btn.click(); });
+    return document.body.innerText;
+  })()`, returnByValue: true });
+  writeFileSync(process.argv[6], compact.result.value);
   const collapsed = await send("Runtime.evaluate", { expression: `(() => {
     const section = document.getElementById('h2h');
     const before = section.getBoundingClientRect().top + window.scrollY;
@@ -79,6 +83,33 @@ try {
   chrome.kill("SIGKILL");
 }
 """
+
+PLAIN_LABELS = [
+    "常打的對手排名",
+    "平均每場贏幾局",
+    "常見總局數",
+]
+DETAIL_LABELS = [
+    "打兩盤常見總局數",
+    "打三盤常見總局數",
+]
+SERVE_LABELS = [
+    "發球直接得分率",
+    "被發球直接得分率",
+    "雙發失誤率",
+    "守住破發點 配 搶下破發點",
+]
+OLD_LABELS = [
+    "對手排名中位數",
+    "平均淨局",
+    "總局中位數",
+    "兩盤結束總局中位數",
+    "三盤結束總局中位數",
+    "每百個發球分發球直接得分",
+    "每百個發球分被對手發球直接得分",
+    "每百次二發雙發失誤",
+    "救回破發點 配 破發點兌現",
+]
 
 
 def fail(msg: str) -> int:
@@ -100,6 +131,12 @@ def main() -> int:
     assert payload["compareHeader"]["jia"] == "莎芭蓮卡（甲）"
     assert payload["compareHeader"]["yi"] == "基斯（乙）"
     assert "compareHeader.jia" in html and "compareHeader.yi" in html
+    missing_html = [item for item in PLAIN_LABELS + DETAIL_LABELS + SERVE_LABELS if item not in html]
+    if missing_html:
+        return fail("頁面原始碼缺少白話欄位：" + "、".join(missing_html))
+    old_html = [item for item in OLD_LABELS if item in html]
+    if old_html:
+        return fail("頁面原始碼仍有舊欄位：" + "、".join(old_html))
 
     # 搶七不可算成十局：交手美網比分應保留搶七小分，總局仍是各盤局數相加
     uso = next(m for m in payload["h2h"]["meetings"] if "美國網球公開賽" in m["tourney"])
@@ -115,19 +152,21 @@ def main() -> int:
     plain = Path("/tmp/tennis-v2-innertext.txt")
     opened = Path("/tmp/tennis-v2-opened.txt")
     collapsed = Path("/tmp/tennis-v2-collapsed.json")
+    compact = Path("/tmp/tennis-v2-compact.txt")
     try:
         time.sleep(0.4)
         subprocess.check_call(
             [
                 "node", str(helper),
                 "http://127.0.0.1:8768/tennis-v2-preview.html",
-                str(plain), str(opened), str(collapsed),
+                str(plain), str(opened), str(collapsed), str(compact),
             ],
             timeout=40,
         )
         text = plain.read_text(encoding="utf-8")
         opened_text = opened.read_text(encoding="utf-8")
-        both = text + "\n" + opened_text
+        compact_text = compact.read_text(encoding="utf-8")
+        both = text + "\n" + opened_text + "\n" + compact_text
         letters = LETTER.findall(both)
         if letters:
             # 找出含英文字母的片段
@@ -151,6 +190,18 @@ def main() -> int:
         missing = [item for item in required if item not in both]
         if missing:
             return fail("缺少必要標題：" + "、".join(missing))
+        missing_plain = [item for item in PLAIN_LABELS if item not in text or item not in compact_text]
+        if missing_plain:
+            return fail("資料模式或精簡模式缺少白話欄位：" + "、".join(missing_plain))
+        missing_detail = [item for item in DETAIL_LABELS if item not in opened_text or item not in compact_text]
+        if missing_detail:
+            return fail("展開明細缺少白話欄位：" + "、".join(missing_detail))
+        missing_serve = [item for item in SERVE_LABELS if item not in opened_text]
+        if missing_serve:
+            return fail("資料模式缺少發球白話欄位：" + "、".join(missing_serve))
+        old_hit = [item for item in OLD_LABELS if item in both]
+        if old_hit:
+            return fail("出現舊欄位名稱：" + "、".join(old_hit))
         if "過" not in opened_text and "倒" not in opened_text:
             # 過盤整塊隱藏時，頁面仍須出現過／倒用詞說明
             if "過／倒" not in both and "過盤" not in both:
@@ -171,7 +222,7 @@ def main() -> int:
             return fail("收合後明細沒有關上")
         if abs(state["after"] - state["before"]) > 80:
             return fail(f"收合後跳離該區：{state}")
-        print("可見文字沒有英文字母，必要區塊、過盤說明與收合行為都通過。")
+        print("可見文字沒有英文字母，必要區塊、白話欄位、過盤說明與收合行為都通過。")
         return 0
     finally:
         server.terminate()

@@ -349,13 +349,13 @@
           ${compareHead(data)}
           ${metric("世界排名", rankText(data.jia), rankText(data.yi))}
           ${metric("同場地戰績", jd.record, yd.record, sampleNote(data.jia, key))}
-          ${metric("對手排名中位數", ja.oppRankMedian === null ? "未提供" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian === null ? "未提供" : `第 ${n1(ya.oppRankMedian)} 名`)}
+          ${metric("常打的對手排名", ja.oppRankMedian === null ? "未提供" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian === null ? "未提供" : `第 ${n1(ya.oppRankMedian)} 名`)}
           ${metric("本屆戰績", data.jia.ranges.event.display.record, data.yi.ranges.event.display.record)}
           ${holdBlock}
           ${serveBlock}
           ${metric("贏局 配 失局", jd.games, yd.games)}
-          ${metric("平均淨局", signed(ja.avgNet), signed(ya.avgNet))}
-          ${metric("總局中位數", ni(jd.medianTotal) + " 局", ni(yd.medianTotal) + " 局", jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
+          ${metric("平均每場贏幾局", signed(ja.avgNet), signed(ya.avgNet))}
+          ${metric("常見總局數", ni(jd.medianTotal) + " 局", ni(yd.medianTotal) + " 局", jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
           ${metric("本屆已打", `${data.jia.event.matches} 場、${data.jia.event.sets} 盤、${data.jia.event.games} 局、${data.jia.event.minutes} 分`, `${data.yi.event.matches} 場、${data.yi.event.sets} 盤、${data.yi.event.games} 局、${data.yi.event.minutes} 分`)}
           ${metric("上一場耗時", `${data.jia.rest.lastMinutes} 分`, `${data.yi.rest.lastMinutes} 分`, data.jia.rest.restNote)}
         </section>
@@ -434,8 +434,8 @@
           <div class="detail" id="sets-detail" hidden>
             ${compareHead(data)}
             ${metric("決勝盤戰績", `${ja.decidingWins} 勝 ${ja.decidingLosses} 敗`, `${ya.decidingWins} 勝 ${ya.decidingLosses} 敗`)}
-            ${metric("兩盤結束總局中位數", ni(ja.medianTwoSet) + " 局", ni(ya.medianTwoSet) + " 局")}
-            ${metric("三盤結束總局中位數", ni(ja.medianThreeSet) + " 局", ni(ya.medianThreeSet) + " 局")}
+            ${metric("打兩盤常見總局數", ni(ja.medianTwoSet) + " 局", ni(ya.medianTwoSet) + " 局")}
+            ${metric("打三盤常見總局數", ni(ja.medianThreeSet) + " 局", ni(ya.medianThreeSet) + " 局")}
             ${metric("贏球卻輸總局數", `${ja.wonButLostGames} 場`, `${ya.wonButLostGames} 場`)}
             ${metric("先贏第一盤後勝", `${ja.afterFirstWin.win}／${ja.afterFirstWin.n} 場`, `${ya.afterFirstWin.win}／${ya.afterFirstWin.n} 場`)}
             ${metric("先輸第一盤後逆轉", `${ja.afterFirstLoss.win}／${ja.afterFirstLoss.n} 場`, `${ya.afterFirstLoss.win}／${ya.afterFirstLoss.n} 場`)}
@@ -452,10 +452,10 @@
           ${metric("一發進球率", jd.firstServeIn, yd.firstServeIn)}
           ${metric("一發得分率 配 接一發得分率", `${jd.firstServeWon} 配 ${jd.returnFirst}`, `${yd.firstServeWon} 配 ${yd.returnFirst}`)}
           ${metric("二發得分率 配 接二發得分率", `${jd.secondServeWon} 配 ${jd.returnSecond}`, `${yd.secondServeWon} 配 ${yd.returnSecond}`)}
-          ${metric("每百個發球分發球直接得分", ni(jd.acePer100), ni(yd.acePer100))}
-          ${metric("每百個發球分被對手發球直接得分", ni(jd.oppAcePer100), ni(yd.oppAcePer100))}
-          ${metric("每百次二發雙發失誤", ni(jd.dfPer100Second), ni(yd.dfPer100Second))}
-          ${metric("救回破發點 配 破發點兌現", `${jd.bpSaved} 配 ${jd.bpConv}`, `${yd.bpSaved} 配 ${yd.bpConv}`)}
+          ${metric("發球直接得分率", ni(jd.acePer100), ni(yd.acePer100))}
+          ${metric("被發球直接得分率", ni(jd.oppAcePer100), ni(yd.oppAcePer100))}
+          ${metric("雙發失誤率", ni(jd.dfPer100Second), ni(yd.dfPer100Second))}
+          ${metric("守住破發點 配 搶下破發點", `${jd.bpSaved} 配 ${jd.bpConv}`, `${yd.bpSaved} 配 ${yd.bpConv}`)}
           ${metric("每發球局面臨破發點 配 每接發局取得破發點", `${ni(jd.bpFacedPerServeGame)} 配 ${ni(jd.bpEarnedPerReturnGame)}`, `${ni(yd.bpFacedPerServeGame)} 配 ${ni(yd.bpEarnedPerReturnGame)}`)}
           <p class="note">交叉對照：甲發球保發 ${jd.hold}，對 乙接發破發 ${yd.break}。乙發球保發 ${yd.hold}，對 甲接發破發 ${jd.break}。</p>
           <button class="more" type="button" data-open="serve-detail" aria-expanded="false" aria-controls="serve-detail">看更多明細 ▼</button>

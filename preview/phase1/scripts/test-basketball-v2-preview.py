@@ -47,19 +47,127 @@ function cdp(ws) {
 try {
   await waitPort();
   const url = process.argv[2];
+  const width = Number(process.argv[4] || 1200);
   const created = await fetch("http://127.0.0.1:9334/json/new?" + encodeURIComponent(url), { method: "PUT" });
   const target = await created.json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { ws.addEventListener("open", resolve); ws.addEventListener("error", reject); });
   const send = cdp(ws);
   await send("Page.enable"); await send("Runtime.enable");
+  await send("Emulation.setDeviceMetricsOverride", {
+    width, height: 900, deviceScaleFactor: 1, mobile: width <= 640,
+  });
   await send("Page.navigate", { url });
   await delay(1600);
-  const text = await send("Runtime.evaluate", { expression: "document.body.innerText", returnByValue: true });
-  writeFileSync(process.argv[3], text.result.value);
+  const opened = await send("Runtime.evaluate", { expression: `(() => {
+    document.querySelector('[data-more="details"]')?.click();
+    return document.body.innerText;
+  })()`, returnByValue: true });
+  writeFileSync(process.argv[3], opened.result.value);
+  const layout = await send("Runtime.evaluate", { expression: `(() => {
+    const cards = [...document.querySelectorAll(".common-card")];
+    const table = document.querySelector(".common-table");
+    const names = [...document.querySelectorAll(".common-opp")].map((el) => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        text: el.textContent.trim(),
+        width: box.width,
+        height: box.height,
+        writingMode: style.writingMode,
+      };
+    });
+    return JSON.stringify({
+      width: window.innerWidth,
+      cardCount: cards.length,
+      cardsVisible: cards.some((el) => getComputedStyle(el).display !== "none" && el.getClientRects().length),
+      tableVisible: table ? getComputedStyle(table).display !== "none" && table.getClientRects().length > 0 : false,
+      names,
+    });
+  })()`, returnByValue: true });
+  writeFileSync(process.argv[5], layout.result.value);
   ws.close();
 } finally { chrome.kill("SIGKILL"); }
 """
+
+REQUIRED = [
+    "兩隊近三年交手",
+    "傷兵名單與近況",
+    "看更多明細",
+    "分差、節奏與共同對手",
+    "全季平均得失分",
+    "近五場平均得失分",
+    "比賽快慢",
+    "投籃、籃板與失誤",
+    "綜合命中率",
+    "對手綜合命中率",
+    "金塊（客）",
+    "湖人（主）",
+    "各節與上下半場得分",
+    "過",
+    "倒",
+]
+BANNED = [
+    "單雙",
+    "中位數",
+    "自訂分數",
+    "過 7 未",
+    "過 3 未",
+    "過 5 未",
+    "進攻效率",
+    "防守效率",
+    "效率淨值",
+    "近五場碰到不同球隊",
+    "攻守、分差與共同對手",
+    "全季場均",
+    "近五場場均",
+    "比賽節奏",
+    "四要素與投籃",
+    "有效命中率",
+    "本站估算",
+]
+
+
+def render(url: str, text_path: Path, layout_path: Path, width: int) -> tuple[str, dict]:
+    helper = Path("/tmp/bball-v2-innertext.mjs")
+    helper.write_text(CAPTURE, encoding="utf-8")
+    subprocess.check_call(
+        ["node", str(helper), url, str(text_path), str(width), str(layout_path)],
+        timeout=30,
+    )
+    return text_path.read_text(encoding="utf-8"), json.loads(layout_path.read_text(encoding="utf-8"))
+
+
+def check_text(text: str) -> str | None:
+    words = WORD.findall(text)
+    if words:
+        return "發現英文：" + "、".join(words)
+    missing = [item for item in REQUIRED if item not in text]
+    if missing:
+        return "缺少必要標題：" + "、".join(missing)
+    hit = [item for item in BANNED if item in text]
+    if hit:
+        return "出現已刪或舊名稱：" + "、".join(hit)
+    return None
+
+
+def check_mobile_layout(layout: dict) -> str | None:
+    if layout.get("cardCount", 0) < 1:
+        return "手機版沒有共同對手卡片"
+    if not layout.get("cardsVisible"):
+        return "手機版共同對手卡片沒有顯示"
+    if layout.get("tableVisible"):
+        return "手機版仍顯示三欄共同對手表格"
+    for name in layout.get("names") or []:
+        if name.get("writingMode") not in ("horizontal-tb", "horizontal"):
+            return f"對手隊名不是橫排：{name}"
+        if name.get("height", 99) > 40:
+            return f"對手隊名被擠成直排：{name}"
+        if name.get("width", 0) < 120:
+            return f"對手隊名寬度不足：{name}"
+        if "塞爾提克" in (name.get("text") or "") and name.get("height", 99) > 36:
+            return f"塞爾提克隊名被擠字：{name}"
+    return None
 
 
 def main() -> int:
@@ -71,31 +179,46 @@ def main() -> int:
         [sys.executable, "-m", "http.server", "8767", "--directory", str(ROOT)],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
-    helper = Path("/tmp/bball-v2-innertext.mjs")
-    helper.write_text(CAPTURE, encoding="utf-8")
-    out = Path("/tmp/bball-v2-innertext.txt")
     try:
         time.sleep(0.4)
-        subprocess.check_call(
-            ["node", str(helper), "http://127.0.0.1:8767/basketball-v2-preview.html", str(out)],
-            timeout=30,
+        text, _ = render(
+            "http://127.0.0.1:8767/basketball-v2-preview.html",
+            Path("/tmp/bball-v2-innertext.txt"),
+            Path("/tmp/bball-v2-layout-desktop.json"),
+            1200,
         )
-        text = out.read_text(encoding="utf-8")
-        words = WORD.findall(text)
-        if words:
-            print("發現英文：", words)
+        err = check_text(text)
+        if err:
+            print(err)
             return 1
-        required = ["兩隊近三年交手", "傷兵名單與近況", "看更多明細", "進攻效率", "防守效率", "比賽節奏", "金塊（客）", "湖人（主）", "各節與上下半場得分", "過", "倒"]
-        missing = [item for item in required if item not in text]
+        jazz, layout = render(
+            "http://127.0.0.1:8767/basketball-v2-preview.html?league=nba&game=401910178",
+            Path("/tmp/bball-v2-jazz-mobile.txt"),
+            Path("/tmp/bball-v2-layout-mobile.json"),
+            390,
+        )
+        jazz_required = [
+            "爵士（客）", "尼克（主）", "分差、節奏與共同對手", "共同對手", "塞爾提克",
+            "全季平均得失分", "近五場平均得失分", "比賽快慢", "投籃、籃板與失誤",
+            "綜合命中率", "對手綜合命中率", "過", "倒",
+        ]
+        missing = [item for item in jazz_required if item not in jazz]
         if missing:
-            print("缺少必要標題：", missing)
+            print("爵士對尼克缺少必要文字：", missing)
             return 1
-        banned = ["單雙", "中位數", "自訂分數", "過 7 未", "過 3 未", "過 5 未"]
-        hit = [item for item in banned if item in text]
+        words = WORD.findall(jazz)
+        if words:
+            print("爵士對尼克發現英文：", words)
+            return 1
+        hit = [item for item in BANNED if item in jazz]
         if hit:
-            print("出現已刪項目：", hit)
+            print("爵士對尼克出現已刪或舊名稱：", hit)
             return 1
-        print("可見文字沒有英文字，必要區塊都在。")
+        layout_err = check_mobile_layout(layout)
+        if layout_err:
+            print(layout_err)
+            return 1
+        print("可見文字沒有英文字，必要區塊都在，手機共同對手卡片可讀。")
         return 0
     finally:
         server.terminate()

@@ -146,6 +146,61 @@ td.num, th.num { text-align: right; }
 .chip.out { background: #f3ddd4; color: #7a2e16; }
 .chip.dtd { background: #f4e7c8; color: #7a4b12; }
 .scroll { overflow-x: auto; }
+.common-cards { display: none; }
+.common-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 12px;
+}
+.common-opp {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  writing-mode: horizontal-tb;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.common-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.common-side {
+  min-width: 0;
+  border-radius: 12px;
+  padding: 10px;
+}
+.common-side.away { background: var(--away-soft); }
+.common-side.home { background: var(--home-soft); }
+.common-side .who {
+  font-size: 12px;
+  font-weight: 700;
+  writing-mode: horizontal-tb;
+}
+.common-side.away .who { color: var(--away); }
+.common-side.home .who { color: var(--home); }
+.common-side .record {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.common-side .games {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.common-side .game-line {
+  display: grid;
+  gap: 1px;
+  margin-top: 6px;
+}
+.common-side .game-line span {
+  writing-mode: horizontal-tb;
+  white-space: nowrap;
+}
 .compare-head {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -251,6 +306,11 @@ footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
   header.hero, section.block, .hub-card { padding: 22px 24px; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .game { padding: 14px 16px; }
+}
+@media (max-width: 640px) {
+  .common-table { display: none; }
+  .common-cards { display: grid; gap: 10px; }
+  .common-opp { width: 100%; }
 }
 @media (max-width: 420px) {
   .nums b { font-size: 20px; }
