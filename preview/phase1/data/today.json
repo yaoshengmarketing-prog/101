@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "date": "2026-12-23",
-  "tomorrow": "2026-12-24",
+  "date": "2026-12-24",
+  "tomorrow": "2026-12-25",
   "timeZone": "Asia/Taipei",
   "leagues": [
     {
@@ -9,1084 +9,6 @@
       "name": "NBA",
       "sport": "nba",
       "games": [
-        {
-          "id": "401910169",
-          "start": "2026-12-23T00:00Z",
-          "status": "final",
-          "away": {
-            "key": "TOR",
-            "abbreviation": "TOR",
-            "name": "暴龍",
-            "sourceName": "Toronto Raptors"
-          },
-          "home": {
-            "key": "WSH",
-            "abbreviation": "WSH",
-            "name": "巫師",
-            "sourceName": "Washington Wizards"
-          },
-          "score": [
-            102,
-            109
-          ],
-          "espnId": "401910169",
-          "provenance": {
-            "source": "ESPN",
-            "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222"
-          },
-          "currentRecords": [
-            {
-              "value": [
-                12,
-                17
-              ],
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-              }
-            },
-            {
-              "value": [
-                11,
-                19
-              ],
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-              }
-            }
-          ],
-          "rest": {
-            "teams": [
-              {
-                "days": 1
-              },
-              {
-                "days": 1
-              }
-            ]
-          },
-          "lineRates": {
-            "international": [
-              {
-                "spread": {
-                  "samples": 8,
-                  "percent": 63
-                },
-                "total": {
-                  "samples": 8,
-                  "percent": 50
-                }
-              },
-              {
-                "spread": {
-                  "samples": 8,
-                  "percent": 63
-                },
-                "total": {
-                  "samples": 8,
-                  "percent": 50
-                }
-              }
-            ]
-          },
-          "odds": {
-            "international": {
-              "moneyline": {
-                "home": 2.08,
-                "away": 1.85
-              },
-              "spread": 1.5,
-              "spreadPrice": {
-                "home": 1.96,
-                "away": 1.94
-              },
-              "total": 221.5,
-              "totalPrice": {
-                "over": 1.96,
-                "under": 1.93
-              },
-              "source": "pinnacle"
-            }
-          },
-          "pregame": {
-            "locked": true,
-            "lineup": null,
-            "sides": [
-              {
-                "record": {
-                  "value": [
-                    12,
-                    16
-                  ],
-                  "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                  }
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Jakob Poeltl",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Kawhi Leonard",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Scottie Barnes",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Trayce Jackson-Davis",
-                      "status": "缺陣"
-                    }
-                  ],
-                  "provenance": {
-                    "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_06_45PM.pdf",
-                    "publishedAt": "2026-12-22T23:45:00.000Z"
-                  },
-                  "complete": true
-                }
-              },
-              {
-                "record": {
-                  "value": [
-                    10,
-                    19
-                  ],
-                  "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                  }
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Jamir Watkins",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Justin Champagnie",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Tristan Vukcevic",
-                      "status": "缺陣"
-                    }
-                  ],
-                  "provenance": {
-                    "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_06_45PM.pdf",
-                    "publishedAt": "2026-12-22T23:45:00.000Z"
-                  },
-                  "complete": true,
-                  "available": [
-                    "Tre Johnson",
-                    "Will Riley"
-                  ]
-                }
-              }
-            ],
-            "nbaMargins": {
-              "stamp": "2026-12-22T06:02:22.335Z",
-              "teams": [
-                {
-                  "sample": 28,
-                  "quarters": [
-                    [
-                      14,
-                      9,
-                      5
-                    ],
-                    [
-                      11,
-                      9,
-                      8
-                    ],
-                    [
-                      13,
-                      7,
-                      8
-                    ],
-                    [
-                      7,
-                      11,
-                      10
-                    ]
-                  ],
-                  "full": {
-                    "sample": 28,
-                    "home": [
-                      3,
-                      3,
-                      4,
-                      1,
-                      2,
-                      2
-                    ],
-                    "away": [
-                      5,
-                      4,
-                      3,
-                      1,
-                      0,
-                      0
-                    ]
-                  },
-                  "recent": {
-                    "sample": 10,
-                    "home": [
-                      3,
-                      2,
-                      3,
-                      0,
-                      0,
-                      0
-                    ],
-                    "away": [
-                      0,
-                      0,
-                      2,
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "sample": 29,
-                  "quarters": [
-                    [
-                      10,
-                      12,
-                      7
-                    ],
-                    [
-                      16,
-                      8,
-                      5
-                    ],
-                    [
-                      14,
-                      9,
-                      6
-                    ],
-                    [
-                      11,
-                      10,
-                      8
-                    ]
-                  ],
-                  "full": {
-                    "sample": 29,
-                    "home": [
-                      5,
-                      3,
-                      4,
-                      2,
-                      0,
-                      2
-                    ],
-                    "away": [
-                      5,
-                      3,
-                      2,
-                      1,
-                      1,
-                      1
-                    ]
-                  },
-                  "recent": {
-                    "sample": 10,
-                    "home": [
-                      5,
-                      0,
-                      1,
-                      0,
-                      0,
-                      1
-                    ],
-                    "away": [
-                      1,
-                      1,
-                      0,
-                      0,
-                      1,
-                      0
-                    ]
-                  }
-                }
-              ]
-            },
-            "nbaMeetings": {
-              "rows": [
-                {
-                  "id": "401909846",
-                  "start": "2026-10-23T23:00Z",
-                  "teams": [
-                    "TOR",
-                    "WSH"
-                  ],
-                  "score": [
-                    112,
-                    102
-                  ]
-                },
-                {
-                  "id": "401910012",
-                  "start": "2026-11-19T00:30Z",
-                  "teams": [
-                    "WSH",
-                    "TOR"
-                  ],
-                  "score": [
-                    103,
-                    99
-                  ]
-                }
-              ]
-            },
-            "nbaOut": {
-              "names": [
-                [
-                  "史考提・巴恩斯",
-                  "雷納德"
-                ],
-                [
-                  "尚佩尼",
-                  "沃金斯"
-                ]
-              ],
-              "counts": [
-                4,
-                3
-              ]
-            }
-          },
-          "stats": null
-        },
-        {
-          "id": "401910170",
-          "start": "2026-12-23T01:00Z",
-          "status": "final",
-          "away": {
-            "key": "DET",
-            "abbreviation": "DET",
-            "name": "活塞",
-            "sourceName": "Detroit Pistons"
-          },
-          "home": {
-            "key": "OKC",
-            "abbreviation": "OKC",
-            "name": "雷霆",
-            "sourceName": "Oklahoma City Thunder"
-          },
-          "score": [
-            127,
-            117
-          ],
-          "espnId": "401910170",
-          "provenance": {
-            "source": "ESPN",
-            "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222"
-          },
-          "currentRecords": [
-            {
-              "value": [
-                17,
-                12
-              ],
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-              }
-            },
-            {
-              "value": [
-                15,
-                14
-              ],
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-              }
-            }
-          ],
-          "rest": {
-            "teams": [
-              {
-                "days": 1,
-                "streak": 2
-              },
-              {
-                "days": 1
-              }
-            ]
-          },
-          "lineRates": {
-            "international": [
-              {
-                "spread": {
-                  "samples": 8,
-                  "percent": 50
-                },
-                "total": {
-                  "samples": 8,
-                  "percent": 75
-                }
-              },
-              {
-                "spread": {
-                  "samples": 7,
-                  "percent": 43
-                },
-                "total": {
-                  "samples": 7,
-                  "percent": 86
-                }
-              }
-            ]
-          },
-          "odds": {
-            "international": {
-              "moneyline": {
-                "home": 2,
-                "away": 1.93
-              },
-              "spread": 1.5,
-              "spreadPrice": {
-                "home": 1.9,
-                "away": 2.01
-              },
-              "total": 218,
-              "totalPrice": {
-                "over": 1.99,
-                "under": 1.9
-              },
-              "source": "pinnacle"
-            }
-          },
-          "pregame": {
-            "locked": true,
-            "lineup": null,
-            "sides": [
-              {
-                "record": {
-                  "value": [
-                    16,
-                    12
-                  ],
-                  "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                  }
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Cade Cunningham",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Jalen Duren",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Taurean Prince",
-                      "status": "缺陣"
-                    }
-                  ],
-                  "provenance": {
-                    "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_07_45PM.pdf",
-                    "publishedAt": "2026-12-23T00:45:00.000Z"
-                  },
-                  "complete": true,
-                  "available": [
-                    "John Collins"
-                  ]
-                }
-              },
-              {
-                "record": {
-                  "value": [
-                    15,
-                    13
-                  ],
-                  "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                  }
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Ajay Mitchell",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Alex Caruso",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Cason Wallace",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Chet Holmgren",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Jalen Williams",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Jaylin Williams",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Thomas Sorber",
-                      "status": "缺陣"
-                    }
-                  ],
-                  "provenance": {
-                    "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_07_45PM.pdf",
-                    "publishedAt": "2026-12-23T00:45:00.000Z"
-                  },
-                  "complete": true
-                }
-              }
-            ],
-            "nbaMargins": {
-              "stamp": "2026-12-22T06:02:22.335Z",
-              "teams": [
-                {
-                  "sample": 28,
-                  "quarters": [
-                    [
-                      7,
-                      12,
-                      9
-                    ],
-                    [
-                      11,
-                      14,
-                      3
-                    ],
-                    [
-                      10,
-                      8,
-                      10
-                    ],
-                    [
-                      12,
-                      9,
-                      7
-                    ]
-                  ],
-                  "full": {
-                    "sample": 28,
-                    "home": [
-                      1,
-                      5,
-                      5,
-                      1,
-                      0,
-                      0
-                    ],
-                    "away": [
-                      4,
-                      2,
-                      5,
-                      4,
-                      0,
-                      1
-                    ]
-                  },
-                  "recent": {
-                    "sample": 10,
-                    "home": [
-                      1,
-                      2,
-                      2,
-                      0,
-                      0,
-                      0
-                    ],
-                    "away": [
-                      1,
-                      1,
-                      2,
-                      1,
-                      0,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "sample": 28,
-                  "quarters": [
-                    [
-                      12,
-                      10,
-                      6
-                    ],
-                    [
-                      11,
-                      10,
-                      7
-                    ],
-                    [
-                      14,
-                      7,
-                      7
-                    ],
-                    [
-                      10,
-                      12,
-                      6
-                    ]
-                  ],
-                  "full": {
-                    "sample": 28,
-                    "home": [
-                      2,
-                      7,
-                      4,
-                      1,
-                      2,
-                      1
-                    ],
-                    "away": [
-                      3,
-                      4,
-                      1,
-                      1,
-                      1,
-                      1
-                    ]
-                  },
-                  "recent": {
-                    "sample": 10,
-                    "home": [
-                      0,
-                      2,
-                      2,
-                      0,
-                      0,
-                      0
-                    ],
-                    "away": [
-                      1,
-                      4,
-                      0,
-                      1,
-                      0,
-                      0
-                    ]
-                  }
-                }
-              ]
-            },
-            "nbaMeetings": {
-              "rows": []
-            },
-            "nbaOut": {
-              "names": [
-                [
-                  "坎寧安",
-                  "傑倫・杜倫"
-                ],
-                [
-                  "威廉斯",
-                  "切特・霍姆格倫"
-                ]
-              ],
-              "counts": [
-                3,
-                7
-              ]
-            }
-          },
-          "stats": null
-        },
-        {
-          "id": "401910171",
-          "start": "2026-12-23T03:30Z",
-          "status": "final",
-          "away": {
-            "key": "DAL",
-            "abbreviation": "DAL",
-            "name": "獨行俠",
-            "sourceName": "Dallas Mavericks"
-          },
-          "home": {
-            "key": "GS",
-            "abbreviation": "GS",
-            "name": "勇士",
-            "sourceName": "Golden State Warriors"
-          },
-          "score": [
-            128,
-            118
-          ],
-          "espnId": "401910171",
-          "provenance": {
-            "source": "ESPN",
-            "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222"
-          },
-          "currentRecords": [
-            {
-              "value": [
-                17,
-                11
-              ],
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-              }
-            },
-            {
-              "value": [
-                15,
-                14
-              ],
-              "provenance": {
-                "source": "ESPN",
-                "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-              }
-            }
-          ],
-          "rest": {
-            "teams": [
-              {
-                "days": 2
-              },
-              {
-                "days": 1
-              }
-            ],
-            "difference": -1
-          },
-          "lineRates": {
-            "international": [
-              {
-                "spread": {
-                  "samples": 7,
-                  "percent": 86
-                },
-                "total": {
-                  "samples": 7,
-                  "percent": 43
-                }
-              },
-              {
-                "spread": {
-                  "samples": 7,
-                  "percent": 43
-                },
-                "total": {
-                  "samples": 7,
-                  "percent": 57
-                }
-              }
-            ]
-          },
-          "odds": {
-            "international": {
-              "moneyline": {
-                "home": 2.33,
-                "away": 1.69
-              },
-              "spread": 3,
-              "spreadPrice": {
-                "home": 1.95,
-                "away": 1.95
-              },
-              "total": 221.5,
-              "totalPrice": {
-                "over": 1.87,
-                "under": 2.02
-              },
-              "source": "pinnacle"
-            }
-          },
-          "pregame": {
-            "locked": true,
-            "lineup": null,
-            "sides": [
-              {
-                "record": {
-                  "value": [
-                    16,
-                    11
-                  ],
-                  "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                  }
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Dereck Lively II",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Jett Howard",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Kyrie Irving",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "P.J. Washington",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Tarik Biberovic",
-                      "status": "缺陣"
-                    }
-                  ],
-                  "provenance": {
-                    "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_10_15PM.pdf",
-                    "publishedAt": "2026-12-23T03:15:00.000Z"
-                  },
-                  "complete": true,
-                  "available": [
-                    "Caleb Martin",
-                    "Naji Marshall",
-                    "Sergio de Larrea"
-                  ]
-                }
-              },
-              {
-                "record": {
-                  "value": [
-                    15,
-                    13
-                  ],
-                  "provenance": {
-                    "source": "ESPN",
-                    "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                  }
-                },
-                "injuries": {
-                  "value": [
-                    {
-                      "name": "Al Horford",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "De'Anthony Melton",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Draymond Green",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Jimmy Butler III",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Kristaps Porzingis",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Moses Moody",
-                      "status": "缺陣"
-                    },
-                    {
-                      "name": "Stephen Curry",
-                      "status": "缺陣"
-                    }
-                  ],
-                  "provenance": {
-                    "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_10_15PM.pdf",
-                    "publishedAt": "2026-12-23T03:15:00.000Z"
-                  },
-                  "complete": true,
-                  "available": [
-                    "Charles Bassey",
-                    "Gary Payton II"
-                  ]
-                }
-              }
-            ],
-            "nbaMargins": {
-              "stamp": "2026-12-23T02:46:54.088Z",
-              "teams": [
-                {
-                  "sample": 27,
-                  "quarters": [
-                    [
-                      11,
-                      7,
-                      9
-                    ],
-                    [
-                      12,
-                      10,
-                      5
-                    ],
-                    [
-                      13,
-                      9,
-                      5
-                    ],
-                    [
-                      13,
-                      10,
-                      4
-                    ]
-                  ],
-                  "full": {
-                    "sample": 27,
-                    "home": [
-                      4,
-                      2,
-                      2,
-                      1,
-                      3,
-                      4
-                    ],
-                    "away": [
-                      3,
-                      3,
-                      1,
-                      3,
-                      1,
-                      0
-                    ]
-                  },
-                  "recent": {
-                    "sample": 10,
-                    "home": [
-                      1,
-                      0,
-                      1,
-                      0,
-                      1,
-                      1
-                    ],
-                    "away": [
-                      1,
-                      3,
-                      0,
-                      1,
-                      1,
-                      0
-                    ]
-                  }
-                },
-                {
-                  "sample": 28,
-                  "quarters": [
-                    [
-                      18,
-                      8,
-                      2
-                    ],
-                    [
-                      10,
-                      11,
-                      7
-                    ],
-                    [
-                      15,
-                      9,
-                      4
-                    ],
-                    [
-                      14,
-                      7,
-                      7
-                    ]
-                  ],
-                  "full": {
-                    "sample": 28,
-                    "home": [
-                      4,
-                      4,
-                      1,
-                      3,
-                      6,
-                      3
-                    ],
-                    "away": [
-                      4,
-                      1,
-                      1,
-                      1,
-                      0,
-                      0
-                    ]
-                  },
-                  "recent": {
-                    "sample": 10,
-                    "home": [
-                      2,
-                      1,
-                      0,
-                      0,
-                      3,
-                      0
-                    ],
-                    "away": [
-                      2,
-                      1,
-                      1,
-                      0,
-                      0,
-                      0
-                    ]
-                  }
-                }
-              ]
-            },
-            "nbaMeetings": {
-              "rows": [
-                {
-                  "id": "401910016",
-                  "start": "2026-11-19T01:00Z",
-                  "teams": [
-                    "GS",
-                    "DAL"
-                  ],
-                  "score": [
-                    94,
-                    116
-                  ]
-                }
-              ]
-            },
-            "nbaOut": {
-              "names": [
-                [
-                  "凱里・厄文",
-                  "華盛頓"
-                ],
-                [
-                  "史蒂芬・柯瑞",
-                  "卓雷蒙德・格林"
-                ]
-              ],
-              "counts": [
-                5,
-                7
-              ]
-            }
-          },
-          "stats": null
-        },
         {
           "id": "401910172",
           "start": "2026-12-24T00:00Z",
@@ -1264,8 +186,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -1563,8 +485,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -1609,8 +531,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -1865,7 +787,7 @@
               "total": 227.5,
               "totalPrice": {
                 "over": 1.93,
-                "under": 1.95
+                "under": 1.96
               },
               "source": "pinnacle"
             }
@@ -1902,8 +824,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -2246,8 +1168,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -2272,8 +1194,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -2513,18 +1435,18 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 5.02,
+                "home": 5.04,
                 "away": 1.2
               },
               "spread": 12,
               "spreadPrice": {
-                "home": 1.91,
+                "home": 1.92,
                 "away": 1.99
               },
               "total": 216,
               "totalPrice": {
                 "over": 1.99,
-                "under": 1.9
+                "under": 1.89
               },
               "source": "pinnacle"
             }
@@ -2561,8 +1483,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -2591,8 +1513,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -2882,8 +1804,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -2903,8 +1825,8 @@
                   "value": [],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true,
                   "available": [
@@ -3214,8 +2136,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -3256,8 +2178,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -3547,8 +2469,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -3585,8 +2507,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -3942,8 +2864,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -4253,8 +3175,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -4295,8 +3217,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -4559,7 +3481,7 @@
               "spread": 1,
               "spreadPrice": {
                 "home": 1.88,
-                "away": 2.04
+                "away": 2.03
               },
               "total": 227.5,
               "totalPrice": {
@@ -4645,8 +3567,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -4965,8 +3887,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -5007,8 +3929,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -5290,8 +4212,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -5316,8 +4238,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true,
                   "available": [
@@ -5572,13 +4494,13 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 3.4,
-                "away": 1.36
+                "home": 3.46,
+                "away": 1.35
               },
               "spread": 7.5,
               "spreadPrice": {
-                "home": 1.97,
-                "away": 1.92
+                "home": 2,
+                "away": 1.89
               },
               "total": 227.5,
               "totalPrice": {
@@ -5668,8 +4590,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -5936,8 +4858,8 @@
               },
               "total": 227,
               "totalPrice": {
-                "over": 1.92,
-                "under": 1.95
+                "over": 1.85,
+                "under": 2.02
               },
               "source": "pinnacle"
             }
@@ -6026,8 +4948,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                    "publishedAt": "2026-12-23T15:45:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                    "publishedAt": "2026-12-23T16:00:00.000Z"
                   },
                   "complete": true
                 }
@@ -14665,8 +13587,831 @@
       "id": "nfl",
       "name": "美式足球",
       "sport": "nfl",
-      "games": [],
-      "next": null,
+      "games": [
+        {
+          "id": "401873140",
+          "start": "2026-12-25T01:15Z",
+          "status": "scheduled",
+          "away": {
+            "key": "HOU",
+            "id": "34",
+            "abbreviation": "HOU",
+            "name": "休士頓德州人",
+            "short": "德州人"
+          },
+          "home": {
+            "key": "PHI",
+            "id": "21",
+            "abbreviation": "PHI",
+            "name": "費城老鷹",
+            "short": "老鷹"
+          },
+          "score": null,
+          "espnId": "401873140",
+          "sport": "nfl",
+          "season": 2026,
+          "week": 16,
+          "competitionId": "401873140",
+          "nflPeriod": 0,
+          "nflPeriods": {
+            "quarters": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "overtime": null
+          },
+          "liveDetail": "",
+          "nflSituation": null,
+          "records": [
+            "5-9",
+            "4-10"
+          ],
+          "weather": {
+            "celsius": 16,
+            "condition": "陰天"
+          },
+          "neutralSite": false,
+          "provenance": {
+            "source": "ESPN",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261224"
+          },
+          "odds": {
+            "taiwan": {
+              "spread": 7.5,
+              "total": 36.5,
+              "moneyline": {
+                "home": 3.2,
+                "away": 1.16
+              },
+              "spreadPrice": {
+                "home": 1.65,
+                "away": 1.78
+              },
+              "totalPrice": {
+                "over": 1.7,
+                "under": 1.73
+              },
+              "code": "802",
+              "open": {
+                "spread": 7.5,
+                "total": 37.5,
+                "moneyline": {
+                  "home": 3.2,
+                  "away": 1.16
+                },
+                "spreadPrice": {
+                  "home": 1.66,
+                  "away": 1.76
+                },
+                "totalPrice": {
+                  "over": 1.76,
+                  "under": 1.66
+                }
+              },
+              "capturedAt": "2026-12-23T14:05:15.166Z",
+              "markets": [
+                {
+                  "code": "60",
+                  "name": "[上半場]不讓分",
+                  "line": null,
+                  "options": [
+                    {
+                      "side": "home",
+                      "name": "費城老鷹",
+                      "price": 2.7
+                    },
+                    {
+                      "side": "away",
+                      "name": "休士頓德州人",
+                      "price": 1.35
+                    },
+                    {
+                      "side": "draw",
+                      "name": "和局",
+                      "price": 7
+                    }
+                  ]
+                },
+                {
+                  "code": "66",
+                  "name": "[上半場]讓分 3.5",
+                  "line": 3.5,
+                  "options": [
+                    {
+                      "side": "home",
+                      "name": "費城老鷹 +3.5",
+                      "price": 1.8,
+                      "handicap": 3.5
+                    },
+                    {
+                      "side": "away",
+                      "name": "休士頓德州人 -3.5",
+                      "price": 1.63,
+                      "handicap": -3.5
+                    }
+                  ]
+                },
+                {
+                  "code": "68",
+                  "name": "[上半場]大小 18.5",
+                  "line": 18.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 18.5",
+                      "price": 1.72
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 18.5",
+                      "price": 1.72
+                    }
+                  ]
+                },
+                {
+                  "code": "227",
+                  "name": "費城老鷹 大小 13.5",
+                  "line": 13.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 13.5",
+                      "price": 1.73
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 13.5",
+                      "price": 1.7
+                    }
+                  ]
+                },
+                {
+                  "code": "228",
+                  "name": "休士頓德州人 大小 22.5",
+                  "line": 22.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 22.5",
+                      "price": 1.72
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 22.5",
+                      "price": 1.72
+                    }
+                  ]
+                },
+                {
+                  "code": "235",
+                  "name": "[第1節]不讓分",
+                  "line": null,
+                  "options": [
+                    {
+                      "side": "home",
+                      "name": "費城老鷹",
+                      "price": 2.95
+                    },
+                    {
+                      "side": "away",
+                      "name": "休士頓德州人",
+                      "price": 1.7
+                    },
+                    {
+                      "side": "draw",
+                      "name": "和局",
+                      "price": 3.05
+                    }
+                  ]
+                },
+                {
+                  "code": "236",
+                  "name": "[第1節]大小 7.5",
+                  "line": 7.5,
+                  "options": [
+                    {
+                      "side": "over",
+                      "name": "大 7.5",
+                      "price": 2.07
+                    },
+                    {
+                      "side": "under",
+                      "name": "小 7.5",
+                      "price": 1.45
+                    }
+                  ]
+                }
+              ]
+            },
+            "international": {
+              "moneyline": {
+                "home": 3.9,
+                "away": 1.28
+              },
+              "spread": 7.5,
+              "spreadPrice": {
+                "home": 1.86,
+                "away": 2.03
+              },
+              "total": 36.5,
+              "totalPrice": {
+                "over": 1.94,
+                "under": 1.93
+              },
+              "markets": {
+                "half": {
+                  "moneyline": {
+                    "home": 3.13,
+                    "away": 1.4
+                  },
+                  "spread": 4,
+                  "spreadPrice": {
+                    "home": 1.91,
+                    "away": 1.98
+                  },
+                  "total": 19.5,
+                  "totalPrice": {
+                    "over": 2.1,
+                    "under": 1.79
+                  }
+                },
+                "first": {
+                  "moneyline": {
+                    "home": 2.64,
+                    "away": 1.52
+                  },
+                  "spread": 0.5,
+                  "spreadPrice": {
+                    "home": 1.88,
+                    "away": 1.99
+                  },
+                  "total": 7,
+                  "totalPrice": {
+                    "over": 2,
+                    "under": 1.85
+                  }
+                },
+                "awayTotal": {
+                  "total": 22.5,
+                  "totalPrice": {
+                    "over": 1.95,
+                    "under": 1.9
+                  }
+                },
+                "homeTotal": {
+                  "total": 13.5,
+                  "totalPrice": {
+                    "over": 1.88,
+                    "under": 1.98
+                  }
+                }
+              },
+              "source": "pinnacle"
+            }
+          },
+          "pregame": {
+            "locked": false,
+            "lineup": null,
+            "sides": [
+              {
+                "record": {
+                  "overall": "5-9",
+                  "home": "2-5",
+                  "away": "3-4",
+                  "division": "3-2",
+                  "conference": "5-6",
+                  "streak": "L3",
+                  "pointsFor": "23.1",
+                  "pointsAgainst": "21.1"
+                },
+                "injuries": {
+                  "value": [
+                    {
+                      "name": "Dylan Horton",
+                      "status": "長期傷兵名單",
+                      "position": "DE",
+                      "bodyPart": "阿基里斯腱"
+                    },
+                    {
+                      "name": "Ed Ingram",
+                      "status": "出賽機率低",
+                      "position": "G",
+                      "bodyPart": "腳踝"
+                    },
+                    {
+                      "name": "Logan Hall",
+                      "status": "出賽未定",
+                      "position": "DE",
+                      "bodyPart": "膝蓋"
+                    },
+                    {
+                      "name": "Marlin Klein",
+                      "status": "出賽未定",
+                      "position": "TE",
+                      "bodyPart": "腦震盪"
+                    },
+                    {
+                      "name": "Tank Dell",
+                      "status": "出賽未定",
+                      "position": "WR",
+                      "bodyPart": "腹部"
+                    }
+                  ]
+                },
+                "recent": [
+                  {
+                    "id": "401873132",
+                    "date": "2026-12-21",
+                    "home": true,
+                    "score": [
+                      10,
+                      16
+                    ],
+                    "opponent": {
+                      "key": "JAX",
+                      "id": "30",
+                      "abbreviation": "JAX",
+                      "name": "傑克森維爾美洲虎",
+                      "short": "美洲豹"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873113",
+                    "date": "2026-12-14",
+                    "home": false,
+                    "score": [
+                      19,
+                      22
+                    ],
+                    "opponent": {
+                      "key": "WSH",
+                      "id": "28",
+                      "abbreviation": "WSH",
+                      "name": "華盛頓司令",
+                      "short": "司令"
+                    },
+                    "overtime": true
+                  },
+                  {
+                    "id": "401873107",
+                    "date": "2026-12-07",
+                    "home": false,
+                    "score": [
+                      10,
+                      13
+                    ],
+                    "opponent": {
+                      "key": "PIT",
+                      "id": "23",
+                      "abbreviation": "PIT",
+                      "name": "匹茲堡鋼人",
+                      "short": "鋼人"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873085",
+                    "date": "2026-11-30",
+                    "home": true,
+                    "score": [
+                      26,
+                      23
+                    ],
+                    "opponent": {
+                      "key": "BAL",
+                      "id": "33",
+                      "abbreviation": "BAL",
+                      "name": "巴爾的摩烏鴉",
+                      "short": "烏鴉"
+                    },
+                    "overtime": true
+                  },
+                  {
+                    "id": "401873066",
+                    "date": "2026-11-20",
+                    "home": true,
+                    "score": [
+                      26,
+                      3
+                    ],
+                    "opponent": {
+                      "key": "IND",
+                      "id": "11",
+                      "abbreviation": "IND",
+                      "name": "印第安納波利斯小馬",
+                      "short": "小馬"
+                    },
+                    "overtime": false
+                  }
+                ],
+                "rest": {
+                  "days": 3,
+                  "shortWeek": true
+                },
+                "markets": [
+                  {
+                    "first": [
+                      0,
+                      3
+                    ],
+                    "half": [
+                      3,
+                      13
+                    ],
+                    "points": 10,
+                    "allowed": 16
+                  },
+                  {
+                    "first": [
+                      7,
+                      3
+                    ],
+                    "half": [
+                      13,
+                      6
+                    ],
+                    "points": 19,
+                    "allowed": 22
+                  },
+                  {
+                    "first": [
+                      0,
+                      0
+                    ],
+                    "half": [
+                      3,
+                      7
+                    ],
+                    "points": 10,
+                    "allowed": 13
+                  },
+                  {
+                    "first": [
+                      3,
+                      7
+                    ],
+                    "half": [
+                      6,
+                      13
+                    ],
+                    "points": 26,
+                    "allowed": 23
+                  },
+                  {
+                    "first": [
+                      7,
+                      3
+                    ],
+                    "half": [
+                      17,
+                      3
+                    ],
+                    "points": 26,
+                    "allowed": 3
+                  },
+                  {
+                    "first": [
+                      10,
+                      0
+                    ],
+                    "half": [
+                      17,
+                      10
+                    ],
+                    "points": 24,
+                    "allowed": 27
+                  },
+                  {
+                    "first": [
+                      10,
+                      3
+                    ],
+                    "half": [
+                      24,
+                      9
+                    ],
+                    "points": 44,
+                    "allowed": 22
+                  }
+                ],
+                "touchdowns": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    5,
+                    2
+                  ]
+                ]
+              },
+              {
+                "record": {
+                  "overall": "4-10",
+                  "home": "2-6",
+                  "away": "2-4",
+                  "division": "2-3",
+                  "conference": "2-8",
+                  "streak": "L3",
+                  "pointsFor": "18.6",
+                  "pointsAgainst": "26.1"
+                },
+                "injuries": {
+                  "value": [
+                    {
+                      "name": "Joe Milton III",
+                      "status": "出賽機率低",
+                      "position": "QB",
+                      "bodyPart": "腳踝"
+                    },
+                    {
+                      "name": "Byron Young",
+                      "status": "缺陣",
+                      "position": "DT"
+                    },
+                    {
+                      "name": "Darius Cooper",
+                      "status": "出賽未定",
+                      "position": "WR",
+                      "bodyPart": "膝蓋"
+                    },
+                    {
+                      "name": "Eli Stowers",
+                      "status": "出賽未定",
+                      "position": "TE",
+                      "bodyPart": "腳踝"
+                    },
+                    {
+                      "name": "Will Shipley",
+                      "status": "出賽未定",
+                      "position": "RB"
+                    }
+                  ]
+                },
+                "recent": [
+                  {
+                    "id": "401873125",
+                    "date": "2026-12-20",
+                    "home": true,
+                    "score": [
+                      17,
+                      25
+                    ],
+                    "opponent": {
+                      "key": "SEA",
+                      "id": "26",
+                      "abbreviation": "SEA",
+                      "name": "西雅圖海鷹",
+                      "short": "海鷹"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873114",
+                    "date": "2026-12-14",
+                    "home": true,
+                    "score": [
+                      0,
+                      27
+                    ],
+                    "opponent": {
+                      "key": "IND",
+                      "id": "11",
+                      "abbreviation": "IND",
+                      "name": "印第安納波利斯小馬",
+                      "short": "小馬"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873104",
+                    "date": "2026-12-07",
+                    "home": false,
+                    "score": [
+                      38,
+                      39
+                    ],
+                    "opponent": {
+                      "key": "ARI",
+                      "id": "22",
+                      "abbreviation": "ARI",
+                      "name": "亞歷桑那紅雀",
+                      "short": "紅雀"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873080",
+                    "date": "2026-11-27",
+                    "home": false,
+                    "score": [
+                      39,
+                      38
+                    ],
+                    "opponent": {
+                      "key": "DAL",
+                      "id": "6",
+                      "abbreviation": "DAL",
+                      "name": "達拉斯牛仔",
+                      "short": "牛仔"
+                    },
+                    "overtime": false
+                  },
+                  {
+                    "id": "401873076",
+                    "date": "2026-11-23",
+                    "home": true,
+                    "score": [
+                      19,
+                      16
+                    ],
+                    "opponent": {
+                      "key": "PIT",
+                      "id": "23",
+                      "abbreviation": "PIT",
+                      "name": "匹茲堡鋼人",
+                      "short": "鋼人"
+                    },
+                    "overtime": false
+                  }
+                ],
+                "rest": {
+                  "days": 4,
+                  "shortWeek": true
+                },
+                "markets": [
+                  {
+                    "first": [
+                      3,
+                      3
+                    ],
+                    "half": [
+                      10,
+                      6
+                    ],
+                    "points": 17,
+                    "allowed": 25
+                  },
+                  {
+                    "first": [
+                      0,
+                      3
+                    ],
+                    "half": [
+                      0,
+                      17
+                    ],
+                    "points": 0,
+                    "allowed": 27
+                  },
+                  {
+                    "first": [
+                      7,
+                      14
+                    ],
+                    "half": [
+                      28,
+                      17
+                    ],
+                    "points": 38,
+                    "allowed": 39
+                  },
+                  {
+                    "first": [
+                      0,
+                      14
+                    ],
+                    "half": [
+                      10,
+                      28
+                    ],
+                    "points": 39,
+                    "allowed": 38
+                  },
+                  {
+                    "first": [
+                      13,
+                      0
+                    ],
+                    "half": [
+                      13,
+                      3
+                    ],
+                    "points": 19,
+                    "allowed": 16
+                  },
+                  {
+                    "first": [
+                      8,
+                      6
+                    ],
+                    "half": [
+                      8,
+                      6
+                    ],
+                    "points": 11,
+                    "allowed": 19
+                  }
+                ],
+                "touchdowns": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ]
+              }
+            ]
+          },
+          "currentRecords": [
+            {
+              "overall": "5-9",
+              "home": "2-5",
+              "away": "3-4",
+              "division": "3-2",
+              "conference": "5-6",
+              "streak": "L3",
+              "pointsFor": "23.1",
+              "pointsAgainst": "21.1"
+            },
+            {
+              "overall": "4-10",
+              "home": "2-6",
+              "away": "2-4",
+              "division": "2-3",
+              "conference": "2-8",
+              "streak": "L3",
+              "pointsFor": "18.6",
+              "pointsAgainst": "26.1"
+            }
+          ],
+          "nflStats": null,
+          "nflScoring": null
+        }
+      ],
+      "next": {
+        "start": "2026-12-25T01:15Z",
+        "away": {
+          "key": "HOU",
+          "id": "34",
+          "abbreviation": "HOU",
+          "name": "休士頓德州人",
+          "short": "德州人"
+        },
+        "home": {
+          "key": "PHI",
+          "id": "21",
+          "abbreviation": "PHI",
+          "name": "費城老鷹",
+          "short": "老鷹"
+        },
+        "provenance": {
+          "source": "ESPN",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261224"
+        }
+      },
       "standings": {
         "value": [
           {
@@ -15597,791 +15342,6 @@
   "pregame": {
     "nba": [
       {
-        "id": "401910169",
-        "start": "2026-12-23T00:00Z",
-        "teams": "TOR|WSH",
-        "pregame": {
-          "locked": true,
-          "lineup": null,
-          "sides": [
-            {
-              "record": {
-                "value": [
-                  12,
-                  16
-                ],
-                "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                }
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Jakob Poeltl",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Kawhi Leonard",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Scottie Barnes",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Trayce Jackson-Davis",
-                    "status": "缺陣"
-                  }
-                ],
-                "provenance": {
-                  "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_06_45PM.pdf",
-                  "publishedAt": "2026-12-22T23:45:00.000Z"
-                },
-                "complete": true
-              }
-            },
-            {
-              "record": {
-                "value": [
-                  10,
-                  19
-                ],
-                "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                }
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Jamir Watkins",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Justin Champagnie",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Tristan Vukcevic",
-                    "status": "缺陣"
-                  }
-                ],
-                "provenance": {
-                  "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_06_45PM.pdf",
-                  "publishedAt": "2026-12-22T23:45:00.000Z"
-                },
-                "complete": true,
-                "available": [
-                  "Tre Johnson",
-                  "Will Riley"
-                ]
-              }
-            }
-          ],
-          "nbaMargins": {
-            "stamp": "2026-12-22T06:02:22.335Z",
-            "teams": [
-              {
-                "sample": 28,
-                "quarters": [
-                  [
-                    14,
-                    9,
-                    5
-                  ],
-                  [
-                    11,
-                    9,
-                    8
-                  ],
-                  [
-                    13,
-                    7,
-                    8
-                  ],
-                  [
-                    7,
-                    11,
-                    10
-                  ]
-                ],
-                "full": {
-                  "sample": 28,
-                  "home": [
-                    3,
-                    3,
-                    4,
-                    1,
-                    2,
-                    2
-                  ],
-                  "away": [
-                    5,
-                    4,
-                    3,
-                    1,
-                    0,
-                    0
-                  ]
-                },
-                "recent": {
-                  "sample": 10,
-                  "home": [
-                    3,
-                    2,
-                    3,
-                    0,
-                    0,
-                    0
-                  ],
-                  "away": [
-                    0,
-                    0,
-                    2,
-                    0,
-                    0,
-                    0
-                  ]
-                }
-              },
-              {
-                "sample": 29,
-                "quarters": [
-                  [
-                    10,
-                    12,
-                    7
-                  ],
-                  [
-                    16,
-                    8,
-                    5
-                  ],
-                  [
-                    14,
-                    9,
-                    6
-                  ],
-                  [
-                    11,
-                    10,
-                    8
-                  ]
-                ],
-                "full": {
-                  "sample": 29,
-                  "home": [
-                    5,
-                    3,
-                    4,
-                    2,
-                    0,
-                    2
-                  ],
-                  "away": [
-                    5,
-                    3,
-                    2,
-                    1,
-                    1,
-                    1
-                  ]
-                },
-                "recent": {
-                  "sample": 10,
-                  "home": [
-                    5,
-                    0,
-                    1,
-                    0,
-                    0,
-                    1
-                  ],
-                  "away": [
-                    1,
-                    1,
-                    0,
-                    0,
-                    1,
-                    0
-                  ]
-                }
-              }
-            ]
-          },
-          "nbaMeetings": {
-            "rows": [
-              {
-                "id": "401909846",
-                "start": "2026-10-23T23:00Z",
-                "teams": [
-                  "TOR",
-                  "WSH"
-                ],
-                "score": [
-                  112,
-                  102
-                ]
-              },
-              {
-                "id": "401910012",
-                "start": "2026-11-19T00:30Z",
-                "teams": [
-                  "WSH",
-                  "TOR"
-                ],
-                "score": [
-                  103,
-                  99
-                ]
-              }
-            ]
-          },
-          "nbaOut": {
-            "names": [
-              [
-                "史考提・巴恩斯",
-                "雷納德"
-              ],
-              [
-                "尚佩尼",
-                "沃金斯"
-              ]
-            ],
-            "counts": [
-              4,
-              3
-            ]
-          }
-        }
-      },
-      {
-        "id": "401910170",
-        "start": "2026-12-23T01:00Z",
-        "teams": "DET|OKC",
-        "pregame": {
-          "locked": true,
-          "lineup": null,
-          "sides": [
-            {
-              "record": {
-                "value": [
-                  16,
-                  12
-                ],
-                "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                }
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Cade Cunningham",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Jalen Duren",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Taurean Prince",
-                    "status": "缺陣"
-                  }
-                ],
-                "provenance": {
-                  "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_07_45PM.pdf",
-                  "publishedAt": "2026-12-23T00:45:00.000Z"
-                },
-                "complete": true,
-                "available": [
-                  "John Collins"
-                ]
-              }
-            },
-            {
-              "record": {
-                "value": [
-                  15,
-                  13
-                ],
-                "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                }
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Ajay Mitchell",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Alex Caruso",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Cason Wallace",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Chet Holmgren",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Jalen Williams",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Jaylin Williams",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Thomas Sorber",
-                    "status": "缺陣"
-                  }
-                ],
-                "provenance": {
-                  "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_07_45PM.pdf",
-                  "publishedAt": "2026-12-23T00:45:00.000Z"
-                },
-                "complete": true
-              }
-            }
-          ],
-          "nbaMargins": {
-            "stamp": "2026-12-22T06:02:22.335Z",
-            "teams": [
-              {
-                "sample": 28,
-                "quarters": [
-                  [
-                    7,
-                    12,
-                    9
-                  ],
-                  [
-                    11,
-                    14,
-                    3
-                  ],
-                  [
-                    10,
-                    8,
-                    10
-                  ],
-                  [
-                    12,
-                    9,
-                    7
-                  ]
-                ],
-                "full": {
-                  "sample": 28,
-                  "home": [
-                    1,
-                    5,
-                    5,
-                    1,
-                    0,
-                    0
-                  ],
-                  "away": [
-                    4,
-                    2,
-                    5,
-                    4,
-                    0,
-                    1
-                  ]
-                },
-                "recent": {
-                  "sample": 10,
-                  "home": [
-                    1,
-                    2,
-                    2,
-                    0,
-                    0,
-                    0
-                  ],
-                  "away": [
-                    1,
-                    1,
-                    2,
-                    1,
-                    0,
-                    0
-                  ]
-                }
-              },
-              {
-                "sample": 28,
-                "quarters": [
-                  [
-                    12,
-                    10,
-                    6
-                  ],
-                  [
-                    11,
-                    10,
-                    7
-                  ],
-                  [
-                    14,
-                    7,
-                    7
-                  ],
-                  [
-                    10,
-                    12,
-                    6
-                  ]
-                ],
-                "full": {
-                  "sample": 28,
-                  "home": [
-                    2,
-                    7,
-                    4,
-                    1,
-                    2,
-                    1
-                  ],
-                  "away": [
-                    3,
-                    4,
-                    1,
-                    1,
-                    1,
-                    1
-                  ]
-                },
-                "recent": {
-                  "sample": 10,
-                  "home": [
-                    0,
-                    2,
-                    2,
-                    0,
-                    0,
-                    0
-                  ],
-                  "away": [
-                    1,
-                    4,
-                    0,
-                    1,
-                    0,
-                    0
-                  ]
-                }
-              }
-            ]
-          },
-          "nbaMeetings": {
-            "rows": []
-          },
-          "nbaOut": {
-            "names": [
-              [
-                "坎寧安",
-                "傑倫・杜倫"
-              ],
-              [
-                "威廉斯",
-                "切特・霍姆格倫"
-              ]
-            ],
-            "counts": [
-              3,
-              7
-            ]
-          }
-        }
-      },
-      {
-        "id": "401910171",
-        "start": "2026-12-23T03:30Z",
-        "teams": "DAL|GS",
-        "pregame": {
-          "locked": true,
-          "lineup": null,
-          "sides": [
-            {
-              "record": {
-                "value": [
-                  16,
-                  11
-                ],
-                "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                }
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Dereck Lively II",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Jett Howard",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Kyrie Irving",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "P.J. Washington",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Tarik Biberovic",
-                    "status": "缺陣"
-                  }
-                ],
-                "provenance": {
-                  "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_10_15PM.pdf",
-                  "publishedAt": "2026-12-23T03:15:00.000Z"
-                },
-                "complete": true,
-                "available": [
-                  "Caleb Martin",
-                  "Naji Marshall",
-                  "Sergio de Larrea"
-                ]
-              }
-            },
-            {
-              "record": {
-                "value": [
-                  15,
-                  13
-                ],
-                "provenance": {
-                  "source": "ESPN",
-                  "url": "https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"
-                }
-              },
-              "injuries": {
-                "value": [
-                  {
-                    "name": "Al Horford",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "De'Anthony Melton",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Draymond Green",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Jimmy Butler III",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Kristaps Porzingis",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Moses Moody",
-                    "status": "缺陣"
-                  },
-                  {
-                    "name": "Stephen Curry",
-                    "status": "缺陣"
-                  }
-                ],
-                "provenance": {
-                  "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-22_10_15PM.pdf",
-                  "publishedAt": "2026-12-23T03:15:00.000Z"
-                },
-                "complete": true,
-                "available": [
-                  "Charles Bassey",
-                  "Gary Payton II"
-                ]
-              }
-            }
-          ],
-          "nbaMargins": {
-            "stamp": "2026-12-23T02:46:54.088Z",
-            "teams": [
-              {
-                "sample": 27,
-                "quarters": [
-                  [
-                    11,
-                    7,
-                    9
-                  ],
-                  [
-                    12,
-                    10,
-                    5
-                  ],
-                  [
-                    13,
-                    9,
-                    5
-                  ],
-                  [
-                    13,
-                    10,
-                    4
-                  ]
-                ],
-                "full": {
-                  "sample": 27,
-                  "home": [
-                    4,
-                    2,
-                    2,
-                    1,
-                    3,
-                    4
-                  ],
-                  "away": [
-                    3,
-                    3,
-                    1,
-                    3,
-                    1,
-                    0
-                  ]
-                },
-                "recent": {
-                  "sample": 10,
-                  "home": [
-                    1,
-                    0,
-                    1,
-                    0,
-                    1,
-                    1
-                  ],
-                  "away": [
-                    1,
-                    3,
-                    0,
-                    1,
-                    1,
-                    0
-                  ]
-                }
-              },
-              {
-                "sample": 28,
-                "quarters": [
-                  [
-                    18,
-                    8,
-                    2
-                  ],
-                  [
-                    10,
-                    11,
-                    7
-                  ],
-                  [
-                    15,
-                    9,
-                    4
-                  ],
-                  [
-                    14,
-                    7,
-                    7
-                  ]
-                ],
-                "full": {
-                  "sample": 28,
-                  "home": [
-                    4,
-                    4,
-                    1,
-                    3,
-                    6,
-                    3
-                  ],
-                  "away": [
-                    4,
-                    1,
-                    1,
-                    1,
-                    0,
-                    0
-                  ]
-                },
-                "recent": {
-                  "sample": 10,
-                  "home": [
-                    2,
-                    1,
-                    0,
-                    0,
-                    3,
-                    0
-                  ],
-                  "away": [
-                    2,
-                    1,
-                    1,
-                    0,
-                    0,
-                    0
-                  ]
-                }
-              }
-            ]
-          },
-          "nbaMeetings": {
-            "rows": [
-              {
-                "id": "401910016",
-                "start": "2026-11-19T01:00Z",
-                "teams": [
-                  "GS",
-                  "DAL"
-                ],
-                "score": [
-                  94,
-                  116
-                ]
-              }
-            ]
-          },
-          "nbaOut": {
-            "names": [
-              [
-                "凱里・厄文",
-                "華盛頓"
-              ],
-              [
-                "史蒂芬・柯瑞",
-                "卓雷蒙德・格林"
-              ]
-            ],
-            "counts": [
-              5,
-              7
-            ]
-          }
-        }
-      },
-      {
         "id": "401910172",
         "start": "2026-12-24T00:00Z",
         "teams": "DET|ATL",
@@ -16461,8 +15421,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -16665,8 +15625,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -16711,8 +15671,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -16906,8 +15866,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17153,8 +16113,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17179,8 +16139,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17371,8 +16331,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17401,8 +16361,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17595,8 +16555,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17616,8 +16576,8 @@
                 "value": [],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true,
                 "available": [
@@ -17831,8 +16791,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -17873,8 +16833,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -18068,8 +17028,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -18106,8 +17066,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -18365,8 +17325,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -18581,8 +17541,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -18623,8 +17583,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -18875,8 +17835,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -19098,8 +18058,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -19140,8 +18100,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -19327,8 +18287,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -19353,8 +18313,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true,
                 "available": [
@@ -19608,8 +18568,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -19868,8 +18828,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_10_45AM.pdf",
-                  "publishedAt": "2026-12-23T15:45:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-23_11_00AM.pdf",
+                  "publishedAt": "2026-12-23T16:00:00.000Z"
                 },
                 "complete": true
               }
@@ -20062,7 +19022,507 @@
     "uefa.europa": [],
     "jpn.1": [],
     "aus.1": [],
-    "nfl": []
+    "nfl": [
+      {
+        "id": "401873140",
+        "start": "2026-12-25T01:15Z",
+        "teams": "HOU|PHI",
+        "pregame": {
+          "locked": false,
+          "lineup": null,
+          "sides": [
+            {
+              "record": {
+                "overall": "5-9",
+                "home": "2-5",
+                "away": "3-4",
+                "division": "3-2",
+                "conference": "5-6",
+                "streak": "L3",
+                "pointsFor": "23.1",
+                "pointsAgainst": "21.1"
+              },
+              "injuries": {
+                "value": [
+                  {
+                    "name": "Dylan Horton",
+                    "status": "長期傷兵名單",
+                    "position": "DE",
+                    "bodyPart": "阿基里斯腱"
+                  },
+                  {
+                    "name": "Ed Ingram",
+                    "status": "出賽機率低",
+                    "position": "G",
+                    "bodyPart": "腳踝"
+                  },
+                  {
+                    "name": "Logan Hall",
+                    "status": "出賽未定",
+                    "position": "DE",
+                    "bodyPart": "膝蓋"
+                  },
+                  {
+                    "name": "Marlin Klein",
+                    "status": "出賽未定",
+                    "position": "TE",
+                    "bodyPart": "腦震盪"
+                  },
+                  {
+                    "name": "Tank Dell",
+                    "status": "出賽未定",
+                    "position": "WR",
+                    "bodyPart": "腹部"
+                  }
+                ]
+              },
+              "recent": [
+                {
+                  "id": "401873132",
+                  "date": "2026-12-21",
+                  "home": true,
+                  "score": [
+                    10,
+                    16
+                  ],
+                  "opponent": {
+                    "key": "JAX",
+                    "id": "30",
+                    "abbreviation": "JAX",
+                    "name": "傑克森維爾美洲虎",
+                    "short": "美洲豹"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873113",
+                  "date": "2026-12-14",
+                  "home": false,
+                  "score": [
+                    19,
+                    22
+                  ],
+                  "opponent": {
+                    "key": "WSH",
+                    "id": "28",
+                    "abbreviation": "WSH",
+                    "name": "華盛頓司令",
+                    "short": "司令"
+                  },
+                  "overtime": true
+                },
+                {
+                  "id": "401873107",
+                  "date": "2026-12-07",
+                  "home": false,
+                  "score": [
+                    10,
+                    13
+                  ],
+                  "opponent": {
+                    "key": "PIT",
+                    "id": "23",
+                    "abbreviation": "PIT",
+                    "name": "匹茲堡鋼人",
+                    "short": "鋼人"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873085",
+                  "date": "2026-11-30",
+                  "home": true,
+                  "score": [
+                    26,
+                    23
+                  ],
+                  "opponent": {
+                    "key": "BAL",
+                    "id": "33",
+                    "abbreviation": "BAL",
+                    "name": "巴爾的摩烏鴉",
+                    "short": "烏鴉"
+                  },
+                  "overtime": true
+                },
+                {
+                  "id": "401873066",
+                  "date": "2026-11-20",
+                  "home": true,
+                  "score": [
+                    26,
+                    3
+                  ],
+                  "opponent": {
+                    "key": "IND",
+                    "id": "11",
+                    "abbreviation": "IND",
+                    "name": "印第安納波利斯小馬",
+                    "short": "小馬"
+                  },
+                  "overtime": false
+                }
+              ],
+              "rest": {
+                "days": 3,
+                "shortWeek": true
+              },
+              "markets": [
+                {
+                  "first": [
+                    0,
+                    3
+                  ],
+                  "half": [
+                    3,
+                    13
+                  ],
+                  "points": 10,
+                  "allowed": 16
+                },
+                {
+                  "first": [
+                    7,
+                    3
+                  ],
+                  "half": [
+                    13,
+                    6
+                  ],
+                  "points": 19,
+                  "allowed": 22
+                },
+                {
+                  "first": [
+                    0,
+                    0
+                  ],
+                  "half": [
+                    3,
+                    7
+                  ],
+                  "points": 10,
+                  "allowed": 13
+                },
+                {
+                  "first": [
+                    3,
+                    7
+                  ],
+                  "half": [
+                    6,
+                    13
+                  ],
+                  "points": 26,
+                  "allowed": 23
+                },
+                {
+                  "first": [
+                    7,
+                    3
+                  ],
+                  "half": [
+                    17,
+                    3
+                  ],
+                  "points": 26,
+                  "allowed": 3
+                },
+                {
+                  "first": [
+                    10,
+                    0
+                  ],
+                  "half": [
+                    17,
+                    10
+                  ],
+                  "points": 24,
+                  "allowed": 27
+                },
+                {
+                  "first": [
+                    10,
+                    3
+                  ],
+                  "half": [
+                    24,
+                    9
+                  ],
+                  "points": 44,
+                  "allowed": 22
+                }
+              ],
+              "touchdowns": [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  0
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  5,
+                  2
+                ]
+              ]
+            },
+            {
+              "record": {
+                "overall": "4-10",
+                "home": "2-6",
+                "away": "2-4",
+                "division": "2-3",
+                "conference": "2-8",
+                "streak": "L3",
+                "pointsFor": "18.6",
+                "pointsAgainst": "26.1"
+              },
+              "injuries": {
+                "value": [
+                  {
+                    "name": "Joe Milton III",
+                    "status": "出賽機率低",
+                    "position": "QB",
+                    "bodyPart": "腳踝"
+                  },
+                  {
+                    "name": "Byron Young",
+                    "status": "缺陣",
+                    "position": "DT"
+                  },
+                  {
+                    "name": "Darius Cooper",
+                    "status": "出賽未定",
+                    "position": "WR",
+                    "bodyPart": "膝蓋"
+                  },
+                  {
+                    "name": "Eli Stowers",
+                    "status": "出賽未定",
+                    "position": "TE",
+                    "bodyPart": "腳踝"
+                  },
+                  {
+                    "name": "Will Shipley",
+                    "status": "出賽未定",
+                    "position": "RB"
+                  }
+                ]
+              },
+              "recent": [
+                {
+                  "id": "401873125",
+                  "date": "2026-12-20",
+                  "home": true,
+                  "score": [
+                    17,
+                    25
+                  ],
+                  "opponent": {
+                    "key": "SEA",
+                    "id": "26",
+                    "abbreviation": "SEA",
+                    "name": "西雅圖海鷹",
+                    "short": "海鷹"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873114",
+                  "date": "2026-12-14",
+                  "home": true,
+                  "score": [
+                    0,
+                    27
+                  ],
+                  "opponent": {
+                    "key": "IND",
+                    "id": "11",
+                    "abbreviation": "IND",
+                    "name": "印第安納波利斯小馬",
+                    "short": "小馬"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873104",
+                  "date": "2026-12-07",
+                  "home": false,
+                  "score": [
+                    38,
+                    39
+                  ],
+                  "opponent": {
+                    "key": "ARI",
+                    "id": "22",
+                    "abbreviation": "ARI",
+                    "name": "亞歷桑那紅雀",
+                    "short": "紅雀"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873080",
+                  "date": "2026-11-27",
+                  "home": false,
+                  "score": [
+                    39,
+                    38
+                  ],
+                  "opponent": {
+                    "key": "DAL",
+                    "id": "6",
+                    "abbreviation": "DAL",
+                    "name": "達拉斯牛仔",
+                    "short": "牛仔"
+                  },
+                  "overtime": false
+                },
+                {
+                  "id": "401873076",
+                  "date": "2026-11-23",
+                  "home": true,
+                  "score": [
+                    19,
+                    16
+                  ],
+                  "opponent": {
+                    "key": "PIT",
+                    "id": "23",
+                    "abbreviation": "PIT",
+                    "name": "匹茲堡鋼人",
+                    "short": "鋼人"
+                  },
+                  "overtime": false
+                }
+              ],
+              "rest": {
+                "days": 4,
+                "shortWeek": true
+              },
+              "markets": [
+                {
+                  "first": [
+                    3,
+                    3
+                  ],
+                  "half": [
+                    10,
+                    6
+                  ],
+                  "points": 17,
+                  "allowed": 25
+                },
+                {
+                  "first": [
+                    0,
+                    3
+                  ],
+                  "half": [
+                    0,
+                    17
+                  ],
+                  "points": 0,
+                  "allowed": 27
+                },
+                {
+                  "first": [
+                    7,
+                    14
+                  ],
+                  "half": [
+                    28,
+                    17
+                  ],
+                  "points": 38,
+                  "allowed": 39
+                },
+                {
+                  "first": [
+                    0,
+                    14
+                  ],
+                  "half": [
+                    10,
+                    28
+                  ],
+                  "points": 39,
+                  "allowed": 38
+                },
+                {
+                  "first": [
+                    13,
+                    0
+                  ],
+                  "half": [
+                    13,
+                    3
+                  ],
+                  "points": 19,
+                  "allowed": 16
+                },
+                {
+                  "first": [
+                    8,
+                    6
+                  ],
+                  "half": [
+                    8,
+                    6
+                  ],
+                  "points": 11,
+                  "allowed": 19
+                }
+              ],
+              "touchdowns": [
+                [
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  3
+                ],
+                [
+                  5,
+                  4
+                ],
+                [
+                  5,
+                  5
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    ]
   },
   "nbaChanges": [
     {
