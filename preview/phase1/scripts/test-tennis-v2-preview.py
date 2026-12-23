@@ -169,6 +169,8 @@ def main() -> int:
         return fail("北京網賽日期未使用實際比賽日：" + "、".join(dates))
     if any(r["tourney"] in ("寧波網賽", "印地安泉年終賽", "聯合盃") and r["surface"] == "室內硬地" for r in payload["jia"]["recent"] + payload["yi"]["recent"]):
         return fail("室外硬地賽事被標成室內硬地")
+    if not any(r["tourney"] == "美國網球公開賽" and r["round"] == "八強" and r["opp"] == "米拉·安德烈耶娃" for r in payload["jia"]["recent"]):
+        return fail("近況漏掉高芙美網八強，八強不可被當成資格賽濾掉")
     assert payload["match"]["format"] == "三盤兩勝"
     assert payload["match"]["taiwanDate"] == "2027/1/2"
     assert payload["match"]["event"] == "聯合盃"

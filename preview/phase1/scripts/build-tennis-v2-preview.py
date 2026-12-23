@@ -474,7 +474,7 @@ def ta_to_row(player: str, r: list) -> dict | None:
     level = str(r[3] or "")
     rnd = str(r[8] or "")
     tourney = str(r[1] or "").strip()
-    if rnd.startswith("Q"):
+    if rnd in ("Q1", "Q2", "Q3"):
         return None
     if level not in TA_LEVEL_OK:
         return None
@@ -891,7 +891,7 @@ def venue_speed(all_rows: list[dict]) -> dict:
     if not uc_rows:
         for player in (JIA, YI):
             for r in ta_rows_for(player):
-                if str(r[1]).strip() == "United Cup" and str(r[0]).startswith("2026") and not str(r[8]).startswith("Q"):
+                if str(r[1]).strip() == "United Cup" and str(r[0]).startswith("2026") and str(r[8]) not in ("Q1", "Q2", "Q3"):
                     converted = ta_to_row(player, r)
                     if converted:
                         uc_rows.append(converted)
