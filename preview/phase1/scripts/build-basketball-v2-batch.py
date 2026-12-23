@@ -1083,7 +1083,7 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
         "injuryUpdated": tw_time(injury_stamp) if injury_stamp else None,
         "missingNotes": extra_notes,
         "notes": {
-            "estimated": "進攻效率、防守效率、比賽節奏由單場技術統計估算，兩隊同一算法。",
+            "estimated": "比賽快慢由單場技術統計估算，兩隊同一算法。",
             "noPrediction": "本頁只整理已發生的數據，不含預測或投注建議。",
         },
     }

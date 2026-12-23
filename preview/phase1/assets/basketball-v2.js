@@ -143,6 +143,47 @@
     return (data.missingNotes || []).some(x => x.includes(text)) ? `<p class="note">本聯賽未提供該項公開統計</p>` : "";
   }
 
+  function estimatedNote(text) {
+    if (!text) return "";
+    return text
+      .replace("進攻效率、防守效率、比賽節奏", "比賽快慢")
+      .replace("比賽節奏", "比賽快慢");
+  }
+
+  function gameLines(games) {
+    return (games || []).map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`);
+  }
+
+  function commonOpponentsBlock(data) {
+    if (!data.commonOpponents || !data.commonOpponents.length) return "";
+    const awayLabel = data.compareHeader?.away || `${data.away.name}（客）`;
+    const homeLabel = data.compareHeader?.home || `${data.home.name}（主）`;
+    const table = `<div class="scroll common-table"><table>
+      <thead><tr><th>對手</th><th>${awayLabel}</th><th>${homeLabel}</th></tr></thead>
+      <tbody>${data.commonOpponents.map(r => `<tr>
+        <td>${r.oppName}</td>
+        <td>${r.awayTeam.record}<div class="note">${gameLines(r.awayTeam.games).join("；")}</div></td>
+        <td>${r.homeTeam.record}<div class="note">${gameLines(r.homeTeam.games).join("；")}</div></td>
+      </tr>`).join("")}</tbody>
+    </table></div>`;
+    const cards = `<div class="common-cards">${data.commonOpponents.map(r => `<article class="common-card">
+      <h4 class="common-opp">${r.oppName}</h4>
+      <div class="common-sides">
+        <div class="common-side away">
+          <div class="who">${awayLabel}</div>
+          <div class="record">${r.awayTeam.record}</div>
+          <div class="games">${(r.awayTeam.games || []).map(g => `<div class="game-line"><span>${g.taiwanDate}</span><span>${g.side} ${g.scored} 比 ${g.conceded}</span></div>`).join("")}</div>
+        </div>
+        <div class="common-side home">
+          <div class="who">${homeLabel}</div>
+          <div class="record">${r.homeTeam.record}</div>
+          <div class="games">${(r.homeTeam.games || []).map(g => `<div class="game-line"><span>${g.taiwanDate}</span><span>${g.side} ${g.scored} 比 ${g.conceded}</span></div>`).join("")}</div>
+        </div>
+      </div>
+    </article>`).join("")}</div>`;
+    return `<h3>共同對手</h3>${table}${cards}`;
+  }
+
   function renderGame(data, root) {
     const names = { [data.game.away.key]: data.game.away.name, [data.game.home.key]: data.game.home.name };
     const avg = data.leagueAverage || {};
@@ -192,37 +233,25 @@
           </div>
           <div>
             ${compareHead(data)}
-            ${scoredCard("全季場均", data.away.season?.avg, data.home.season?.avg, data.away.name, data.home.name)}
+            ${scoredCard("全季平均得失分", data.away.season?.avg, data.home.season?.avg, data.away.name, data.home.name)}
           </div>
         </div>
         ${scoredCard(`${data.away.name}主場與客場`, data.away.home?.avg, data.away.away?.avg, "主場", "客場")}
         ${scoredCard(`${data.home.name}主場與客場`, data.home.home?.avg, data.home.away?.avg, "主場", "客場")}
         ${compareHead(data)}
-        ${scoredCard("近五場場均", data.away.last5?.avg, data.home.last5?.avg, data.away.name, data.home.name)}
+        ${scoredCard("近五場平均得失分", data.away.last5?.avg, data.home.last5?.avg, data.away.name, data.home.name)}
         ${data.away.recentScores?.length ? `<h3>${data.away.name}近五場比分</h3>${recentList(data.away)}` : ""}
         ${data.home.recentScores?.length ? `<h3>${data.home.name}近五場比分</h3>${recentList(data.home)}` : ""}
         ${restAway || restHome ? `<h3>休息與賽程</h3>${restAway ? `<p>${data.away.name}：${restAway}</p>` : ""}${restHome ? `<p>${data.home.name}：${restHome}</p>` : ""}` : ""}
       </section>
 
       <section class="block" id="core">
-        <h2>攻守、分差與共同對手</h2>
+        <h2>分差、節奏與共同對手</h2>
         ${compareHead(data)}
-        ${metric("進攻效率", n(data.away.ortg), n(data.home.ortg), avg.ortg ? `聯盟平均 ${n(avg.ortg)}　本站估算` : "本站估算")}
-        ${metric("防守效率", n(data.away.drtg), n(data.home.drtg), avg.drtg ? `聯盟平均 ${n(avg.drtg)}　本站估算` : "本站估算")}
-        ${metric("比賽節奏", n(data.away.pace), n(data.home.pace), avg.pace ? `聯盟平均 ${n(avg.pace)}　本站估算` : "本站估算")}
-        ${metric("效率淨值", n(data.away.netRtg), n(data.home.netRtg))}
+        ${metric("比賽快慢", n(data.away.pace), n(data.home.pace), avg.pace ? `聯盟平均 ${n(avg.pace)}` : "")}
         ${metric("贏球平均贏幾分", n(data.away.winMargin), n(data.home.winMargin))}
         ${metric("輸球平均輸幾分", n(data.away.lossMargin), n(data.home.lossMargin))}
-        ${metric("近五場碰到不同球隊", data.away.distinctLast5 !== null && data.away.distinctLast5 !== undefined ? `${data.away.distinctLast5} 支` : null, data.home.distinctLast5 !== null && data.home.distinctLast5 !== undefined ? `${data.home.distinctLast5} 支` : null)}
-        ${data.commonOpponents && data.commonOpponents.length ? `<h3>共同對手</h3>
-        <div class="scroll"><table>
-          <thead><tr><th>對手</th><th>${data.compareHeader?.away || `${data.away.name}（客）`}</th><th>${data.compareHeader?.home || `${data.home.name}（主）`}</th></tr></thead>
-          <tbody>${data.commonOpponents.map(r => `<tr>
-            <td>${r.oppName}</td>
-            <td>${r.awayTeam.record}<div class="note">${r.awayTeam.games.map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`).join("；")}</div></td>
-            <td>${r.homeTeam.record}<div class="note">${r.homeTeam.games.map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`).join("；")}</div></td>
-          </tr>`).join("")}</tbody>
-        </table></div>` : ""}
+        ${commonOpponentsBlock(data)}
         ${data.away.quarters && data.home.quarters ? `<h3>各節與上下半場得分</h3>
         ${compareHead(data)}
         ${data.away.quarters.quarters.map((q, i) => metric(qLabels[i] || `第${i + 1}節`,
@@ -258,10 +287,10 @@
         ${compareHead(data)}
         ${metric("半場領先", `${data.away.quarters.halftime.lead} 場，守住 ${data.away.quarters.halftime.hold} 場`, `${data.home.quarters.halftime.lead} 場，守住 ${data.home.quarters.halftime.hold} 場`)}
         ${metric("半場落後", `${data.away.quarters.halftime.trail} 場，逆轉 ${data.away.quarters.halftime.comeback} 場`, `${data.home.quarters.halftime.trail} 場，逆轉 ${data.home.quarters.halftime.comeback} 場`)}` : ""}
-        ${data.away.factors && data.home.factors ? `<h3>四要素與投籃</h3>
+        ${data.away.factors && data.home.factors ? `<h3>投籃、籃板與失誤</h3>
         ${compareHead(data)}
-        ${metric("有效命中率", data.away.factors.efg !== null ? `${n(data.away.factors.efg)}％` : null, data.home.factors.efg !== null ? `${n(data.home.factors.efg)}％` : null)}
-        ${metric("對手有效命中率", data.away.factors.oppEfg !== null ? `${n(data.away.factors.oppEfg)}％` : null, data.home.factors.oppEfg !== null ? `${n(data.home.factors.oppEfg)}％` : null)}
+        ${metric("綜合命中率", data.away.factors.efg !== null ? `${n(data.away.factors.efg)}％` : null, data.home.factors.efg !== null ? `${n(data.home.factors.efg)}％` : null)}
+        ${metric("對手綜合命中率", data.away.factors.oppEfg !== null ? `${n(data.away.factors.oppEfg)}％` : null, data.home.factors.oppEfg !== null ? `${n(data.home.factors.oppEfg)}％` : null)}
         ${metric("兩分命中率", data.away.factors.twoPct !== null ? `${n(data.away.factors.twoPct)}％` : null, data.home.factors.twoPct !== null ? `${n(data.home.factors.twoPct)}％` : null)}
         ${metric("三分命中率", data.away.factors.threePct !== null ? `${n(data.away.factors.threePct)}％` : null, data.home.factors.threePct !== null ? `${n(data.home.factors.threePct)}％` : null)}
         ${metric("三分出手佔比", data.away.factors.threeShare !== null ? `${n(data.away.factors.threeShare)}％` : null, data.home.factors.threeShare !== null ? `${n(data.home.factors.threeShare)}％` : null)}
@@ -302,7 +331,7 @@
       </section>
 
       <footer class="page">
-        <p>${data.notes?.estimated || ""}</p>
+        <p>${estimatedNote(data.notes?.estimated || "")}</p>
         <p>${data.notes?.noPrediction || ""}</p>
       </footer>
     `;
