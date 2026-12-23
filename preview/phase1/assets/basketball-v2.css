@@ -139,7 +139,20 @@ td.num, th.num { text-align: right; }
 }
 .game .when { color: var(--muted); font-size: 12px; }
 .game .score { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
-.game .score b, .game .when b, td b, .game-line b { font-weight: 800; }
+.score-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f3eee4;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.game .score b, .game .when b, td b, .game-line b, .recent-score b { font-weight: 800; }
 .win-mark { white-space: nowrap; }
 .game .score, .game .when, td, .game-line { word-break: keep-all; }
 .scoreline { font-weight: 700; }
@@ -150,6 +163,29 @@ td.num, th.num { text-align: right; }
 .chip.out { background: #f3ddd4; color: #7a2e16; }
 .chip.dtd { background: #f4e7c8; color: #7a4b12; }
 .scroll { overflow-x: auto; }
+.recent-cards { display: none; }
+.recent-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.recent-meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.recent-score {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .common-cards { display: none; }
 .common-card {
   border: 1px solid var(--line);
@@ -315,6 +351,9 @@ footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
   .common-table { display: none; }
   .common-cards { display: grid; gap: 10px; }
   .common-opp { width: 100%; }
+  .recent-table { display: none; }
+  .recent-cards { display: grid; gap: 8px; }
+  .game .score { font-size: 18px; }
 }
 @media (max-width: 420px) {
   .nums b { font-size: 20px; }

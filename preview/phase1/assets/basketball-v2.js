@@ -75,13 +75,18 @@
 
   function recentList(team) {
     if (!team.recentScores || !team.recentScores.length) return "";
-    return `<div class="scroll"><table>
+    const table = `<div class="scroll recent-table"><table>
       <thead><tr><th>日期</th><th>場地</th><th>對手</th><th>比分</th></tr></thead>
       <tbody>${team.recentScores.map(r => `<tr>
         <td>${r.taiwanDate}</td><td>${r.side}</td><td>${r.opp || ""}</td>
         <td>${namedScore(team.name, r.scored, r.opp || "對手", r.conceded)}${r.overtime ? "，延長" : ""}</td>
       </tr>`).join("")}</tbody>
     </table></div>`;
+    const cards = `<div class="recent-cards">${team.recentScores.map(r => `<article class="recent-card">
+      <div class="recent-meta">${r.taiwanDate}　${r.side}　${r.opp || ""}</div>
+      <div class="recent-score">${namedScore(team.name, r.scored, r.opp || "對手", r.conceded)}${r.overtime ? "，延長" : ""}</div>
+    </article>`).join("")}</div>`;
+    return `${table}${cards}`;
   }
 
   function injuryBlock(team) {
@@ -136,7 +141,7 @@
     const halfH = g.homePeriods && g.homePeriods.length >= 2 ? (g.homePeriods.length >= 4 ? g.homePeriods[0] + g.homePeriods[1] : g.homePeriods[0]) : null;
     return `<article class="game">
       <div class="when">${g.taiwanDate}　${g.season}${g.oldFormat ? "　舊賽制" : ""}</div>
-      <div class="score">${namedScore(away, g.awayScore, home, g.homeScore)}${g.overtime ? "　含延長賽" : "　正規時間結束"}</div>
+      <div class="score">${namedScore(away, g.awayScore, home, g.homeScore)}<span class="score-tag">${g.overtime ? "含延長賽" : "正規時間結束"}</span></div>
       ${g.overtime ? `<div class="when">正規時間 ${namedScore(away, g.regAway, home, g.regHome)}</div>` : ""}
       ${g.awayPeriods && g.awayPeriods.length ? `<div class="when">${away}：${q(g.awayPeriods)}</div>` : ""}
       ${g.homePeriods && g.homePeriods.length ? `<div class="when">${home}：${q(g.homePeriods)}</div>` : ""}
@@ -317,7 +322,6 @@
       </section>
 
       <section class="block detail-panel" id="details" hidden>
-        <h2>展開明細</h2>
         ${data.away.quarters && data.home.quarters ? `<h3>全季勝負分差與延長賽</h3>
         ${compareHead(data)}
         ${metric("全季五分以內場次", ni(data.away.quarters.close5), ni(data.home.quarters.close5))}
