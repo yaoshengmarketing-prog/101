@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>網球今日與明日賽前數據</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --ink: #1b1814;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --card: #fffdf8;
+      --accent: #3d4a2a;
+      --accent-soft: #e8eddf;
+      --shadow: 0 10px 28px rgba(48, 38, 22, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 480px at 10% -10%, #efe4cf 0%, transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, #e4eadc 0%, transparent 50%),
+        var(--paper);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 48px; }
+    header.hero, section.hub-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px 16px 16px;
+    }
+    section.hub-card { margin-top: 16px; }
+    .league { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+    h1 { margin: 10px 0 6px; font-family: "Noto Serif TC", serif; font-size: 28px; }
+    h2 { margin: 0 0 12px; font-family: "Noto Serif TC", serif; font-size: 22px; }
+    .note, .empty { color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tabs button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f7f3ea;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+    .tabs button[aria-selected="true"] { background: var(--accent); color: #f7f4ec; font-weight: 700; }
+    .game-list { display: grid; gap: 8px; }
+    .game-link {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+    }
+    .game-link .when { color: var(--muted); font-size: 12px; }
+    .status-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f7f3ea;
+    }
+    @media (min-width: 900px) {
+      .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
+      header.hero, section.hub-card { padding: 22px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
+  <script>
+    function gameLink(g) {
+      return `<a class="game-link" href="tennis-v2-preview.html?game=${encodeURIComponent(g.game)}">
+        <span class="when">${g.taiwanDate}　${(g.taiwanTime || "").split(" ")[1] || ""}　${g.status || ""}　${g.event || ""}</span>
+        <strong>${g.jia}對 ${g.yi}</strong>
+      </a>`;
+    }
+    function renderHub(hub, root) {
+      const tours = hub.tours || [];
+      const first = tours.find(t => t.games && t.games.length) || tours[0] || { name: "網球", games: [] };
+      const upcoming = hub.upcoming || [];
+      root.innerHTML = `
+        <header class="hero">
+          <div class="league"><span>網球賽前數據</span><span>台灣時間</span></div>
+          <h1>今日與明日網球單打</h1>
+          <p class="note">每個巡迴賽都用同一套賽前數據。沒有公開賽程會直接標明，不補假數字。</p>
+          ${hub.status === "今日暫無開賽" ? `<div class="status-box">今日暫無開賽</div>` : ""}
+          <div class="tabs" role="tablist" aria-label="巡迴賽切換">
+            ${tours.map((tour, i) => `<button type="button" role="tab" aria-selected="${tour === first ? "true" : "false"}" data-tour="${i}">${tour.name}</button>`).join("")}
+          </div>
+        </header>
+        ${tours.map((tour, i) => `<section class="hub-card" role="tabpanel" data-panel="${i}" ${tour === first ? "" : "hidden"}>
+          <h2>${tour.name}</h2>
+          ${tour.games && tour.games.length ? `<div class="game-list">${tour.games.map(gameLink).join("")}</div>` : `<div class="status-box">今日暫無開賽${tour.reason ? `。${tour.reason}` : ""}</div>`}
+        </section>`).join("")}
+        ${upcoming.length ? `<section class="hub-card">
+          <h2>即將開打</h2>
+          <div class="game-list">${upcoming.map(gameLink).join("")}</div>
+        </section>` : ""}
+      `;
+      const tabs = [...root.querySelectorAll("[role=tab]")];
+      const panels = [...root.querySelectorAll("[data-panel]")];
+      tabs.forEach((tab, i) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((item, idx) => item.setAttribute("aria-selected", idx === i ? "true" : "false"));
+          panels.forEach((panel, idx) => { panel.hidden = idx !== i; });
+        });
+      });
+    }
+    fetch("data/tennis-v2/hub.json").then(r => {
+      if (!r.ok) throw new Error("load");
+      return r.json();
+    }).then(data => {
+      renderHub(data, document.getElementById("app"));
+    }).catch(() => {
+      document.getElementById("app").innerHTML = "<p>今日暫無開賽</p>";
+    });
+  </script>
+</body>
+</html>

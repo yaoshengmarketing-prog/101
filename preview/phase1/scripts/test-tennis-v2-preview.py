@@ -12,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "tennis-v2-preview.json"
 HTML = ROOT / "tennis-v2-preview.html"
+HUB = ROOT / "data" / "tennis-v2" / "hub.json"
+GAMES = ROOT / "data" / "tennis-v2" / "games"
+HUB_HTML = ROOT / "tennis-v2-hub.html"
 LETTER = re.compile(r"[A-Za-z]")
 CAPTURE = r"""
 import { spawn } from "node:child_process";
@@ -141,7 +144,98 @@ def fail(msg: str) -> int:
     return 1
 
 
+def walk_strings(node, bag):
+    if isinstance(node, dict):
+        for value in node.values():
+            walk_strings(value, bag)
+    elif isinstance(node, list):
+        for value in node:
+            walk_strings(value, bag)
+    elif isinstance(node, str):
+        bag.append(node)
+
+
+def check_payload_rules(payload: dict, label: str) -> str | None:
+    finished3 = {"2 比 0", "2 比 1", "0 比 2", "1 比 2"}
+    finished5 = {"3 比 0", "3 比 1", "3 比 2", "0 比 3", "1 比 3", "2 比 3"}
+    finished = finished3 | finished5
+    for side in ("jia", "yi"):
+        for key, pack in ((payload.get(side) or {}).get("ranges") or {}).items():
+            bad = [score for score in (pack.get("agg") or {}).get("scorelines") or {} if score not in finished]
+            if bad:
+                return f"{label} {side} {key} 完整盤比分分布含未完成比分：" + "、".join(bad)
+            if "1 比 1" in ((pack.get("agg") or {}).get("scorelines") or {}):
+                return f"{label} {side} {key} 完整盤比分分布出現一比一"
+    blob = json.dumps(payload, ensure_ascii=False)
+    if "過／未" in blob:
+        return f"{label} 出現過／未"
+    visible = []
+    walk_strings({
+        "previewKind": payload.get("previewKind"),
+        "cutoffNote": payload.get("cutoffNote"),
+        "match": {k: v for k, v in (payload.get("match") or {}).items() if k not in {"id", "tourId"}},
+        "compareHeader": payload.get("compareHeader"),
+        "jiaName": (payload.get("jia") or {}).get("name"),
+        "yiName": (payload.get("yi") or {}).get("name"),
+        "notes": payload.get("notes"),
+    }, visible)
+    for text in visible:
+        if LETTER.search(text or ""):
+            return f"{label} 可見欄位出現英文：{text}"
+    return None
+
+
+def check_batch() -> str | None:
+    if not HUB.exists():
+        return "缺少總覽資料 hub.json"
+    if not HUB_HTML.exists():
+        return "缺少 tennis-v2-hub.html"
+    hub = json.loads(HUB.read_text(encoding="utf-8"))
+    html = HUB_HTML.read_text(encoding="utf-8")
+    preview_html = HTML.read_text(encoding="utf-8")
+    if "回賽事總覽" not in preview_html:
+        return "單場頁缺少回賽事總覽"
+    if "總局 ${row.total}" not in preview_html or 'class="nowrap">｜${total}' not in preview_html:
+        return "單場頁沒有把總局數字固定在同一行"
+    if "keepFrac" not in preview_html:
+        return "單場頁沒有避免百分比括號從中間斷行"
+    if "data/tennis-v2/games/" not in preview_html or "tennis-v2-preview.json" not in preview_html:
+        return "單場頁沒有依場次載入或缺少預設資料"
+    if "今日暫無開賽" not in html and "今日暫無開賽" not in json.dumps(hub, ensure_ascii=False):
+        return "總覽缺少今日暫無開賽處理"
+    files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
+    if not files:
+        return "沒有產出單場資料"
+    listed = []
+    for tour in hub.get("tours") or []:
+        listed.extend(tour.get("games") or [])
+    listed.extend(hub.get("upcoming") or [])
+    if hub.get("status") == "今日暫無開賽":
+        if hub.get("tours") and any(tour.get("games") for tour in hub["tours"]):
+            return "今日暫無開賽時仍列出今日明日場次"
+        if not hub.get("upcoming") and not hub.get("featured"):
+            return "今日暫無開賽時沒有保留即將開打場次"
+    for path in files:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        err = check_payload_rules(payload, path.name)
+        if err:
+            return err
+        if not (payload.get("jia") or {}).get("recent") or not (payload.get("yi") or {}).get("recent"):
+            return f"{path.name} 近況空白"
+    preview = json.loads(DATA.read_text(encoding="utf-8"))
+    err = check_payload_rules(preview, "tennis-v2-preview.json")
+    if err:
+        return err
+    featured = hub.get("featured") or {}
+    if featured.get("jia") != "高芙" or featured.get("yi") != "普汀塞娃":
+        return "精選場次不是高芙對普汀塞娃"
+    return None
+
+
 def main() -> int:
+    batch_err = check_batch()
+    if batch_err:
+        return fail(batch_err)
     payload = json.loads(DATA.read_text(encoding="utf-8"))
     html = HTML.read_text(encoding="utf-8")
     assert payload["jia"]["name"] == "高芙"
@@ -329,7 +423,69 @@ def main() -> int:
             return fail("收合後明細沒有關上")
         if abs(state["after"] - state["before"]) > 80:
             return fail(f"收合後跳離該區：{state}")
-        print("可見文字沒有英文字母，範圍標題、退賽規則、比分方向與收合行為都通過。")
+        hub_plain = Path("/tmp/tennis-v2-hub.txt")
+        hub_helper = Path("/tmp/tennis-v2-hub.mjs")
+        hub_helper.write_text(r"""
+import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+const chrome = spawn("google-chrome", [
+  "--headless=new","--disable-gpu","--no-sandbox","--disable-dev-shm-usage",
+  "--remote-debugging-port=9336","--user-data-dir=/tmp/chrome-tennis-hub",
+  "about:blank",
+], { stdio: "ignore" });
+async function waitPort() {
+  for (let i = 0; i < 40; i++) {
+    try { if ((await fetch("http://127.0.0.1:9336/json/version")).ok) return; } catch {}
+    await delay(150);
+  }
+  throw new Error("chrome debug port not ready");
+}
+try {
+  await waitPort();
+  const url = process.argv[2];
+  const created = await fetch("http://127.0.0.1:9336/json/new?" + encodeURIComponent(url), { method: "PUT" });
+  const target = await created.json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.addEventListener("open", resolve); ws.addEventListener("error", reject); });
+  let id = 0; const pending = new Map();
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+      else resolve(msg.result);
+    }
+  });
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
+    const next = ++id; pending.set(next, { resolve, reject });
+    ws.send(JSON.stringify({ id: next, method, params }));
+  });
+  await send("Page.enable"); await send("Runtime.enable");
+  await send("Page.navigate", { url });
+  await delay(1800);
+  const text = await send("Runtime.evaluate", { expression: "document.body.innerText", returnByValue: true });
+  writeFileSync(process.argv[3], text.result.value);
+  ws.close();
+} finally {
+  chrome.kill("SIGKILL");
+}
+""", encoding="utf-8")
+        subprocess.check_call(
+            ["node", str(hub_helper), "http://127.0.0.1:8768/tennis-v2-hub.html", str(hub_plain)],
+            timeout=40,
+        )
+        hub_text = hub_plain.read_text(encoding="utf-8")
+        hub_letters = LETTER.findall(hub_text)
+        if hub_letters:
+            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_text)})
+            return fail("總覽發現英文字母：" + " | ".join(bad[:12]))
+        if "今日暫無開賽" not in hub_text and "今日與明日網球單打" not in hub_text:
+            return fail("總覽缺少賽事標題或無賽說明")
+        if "高芙" not in hub_text or "普汀塞娃" not in hub_text:
+            return fail("總覽沒有保留精選場次")
+        print("可見文字沒有英文字母，範圍標題、退賽規則、比分方向、總覽與收合行為都通過。")
         return 0
     finally:
         server.terminate()

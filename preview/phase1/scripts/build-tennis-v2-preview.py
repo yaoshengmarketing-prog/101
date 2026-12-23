@@ -83,9 +83,26 @@ H2H_DATES = {
 }
 OU_LINE = 21.5
 
-SACKMANN_BASE = "https://raw.githubusercontent.com/Aneeshers/tennis-sackmann-archive/master/wta"
+SACKMANN_ROOT = "https://raw.githubusercontent.com/Aneeshers/tennis-sackmann-archive/master"
+SACKMANN_BASE = f"{SACKMANN_ROOT}/wta"
 TA_BASE = "https://www.tennisabstract.com/jsmatches"
-HF_2026 = "https://huggingface.co/datasets/minmaxxxer/atp-wta-matches-with-odds/resolve/main/wta_matches_2026.csv"
+TA_CLASSIC = "https://www.tennisabstract.com/cgi-bin/player-classic.cgi"
+HF_ROOT = "https://huggingface.co/datasets/minmaxxxer/atp-wta-matches-with-odds/resolve/main"
+HF_2026 = f"{HF_ROOT}/wta_matches_2026.csv"
+RANK_JS = {
+    "wta": "https://www.tennisabstract.com/jsplayers/curr_rank_wta.js",
+    "atp": "https://www.tennisabstract.com/jsplayers/curr_rank_atp.js",
+}
+TOUR = "wta"
+EVENT_KEY = "United Cup"
+EVENT_YEAR = "202701"
+SURFACE_PREF = "outdoorHard"
+BEST_OF = 3
+JIA_ENTRY = "美國隊女單"
+YI_ENTRY = "哈薩克隊女單"
+TA_SLUGS = {JIA: JIA_TA, YI: YI_TA}
+PLAYER_IDS = {JIA: JIA_ID, YI: YI_ID}
+INCLUDE_SACKMANN_2026 = False
 
 FORBIDDEN = (
     "teamrankings.com",
@@ -224,38 +241,95 @@ def fmt_pct(numer, denom, sample_matches):
     return f"{numer / denom * 100:.1f}％（{int(numer)}／{int(denom)}）"
 
 
+def tour_prefix() -> str:
+    return "wta" if TOUR == "wta" else "atp"
+
+
+def ta_slug_for(player: str) -> str:
+    if player in TA_SLUGS:
+        return TA_SLUGS[player]
+    return "".join(ch for ch in player.replace("-", " ") if ch.isalnum() or ch.isspace()).replace(" ", "")
+
+
+def fetch_ta_player(player: str) -> None:
+    slug = ta_slug_for(player)
+    TA_SLUGS[player] = slug
+    dest = TA_CACHE / f"{slug}.js"
+    career = TA_CACHE / f"{slug}Career.js"
+    try:
+        fetch(f"{TA_BASE}/{slug}.js", dest)
+        try:
+            fetch(f"{TA_BASE}/{slug}Career.js", career)
+        except RuntimeError:
+            pass
+        return
+    except RuntimeError:
+        pass
+    classic = TA_CACHE / f"{slug}-classic.html"
+    try:
+        fetch(f"{TA_CLASSIC}?p={slug}", classic)
+    except RuntimeError:
+        pass
+
+
 def ensure_sources():
     CACHE.mkdir(parents=True, exist_ok=True)
     TA_CACHE.mkdir(parents=True, exist_ok=True)
+    prefix = tour_prefix()
+    base = f"{SACKMANN_ROOT}/{prefix}"
     for year in range(2009, 2026):
-        fetch(f"{SACKMANN_BASE}/wta_matches_{year}.csv", CACHE / f"wta_matches_{year}.csv")
-    fetch(f"{SACKMANN_BASE}/wta_matches_2026.csv", CACHE / "wta_matches_2026.csv")
-    fetch(f"{SACKMANN_BASE}/wta_players.csv", CACHE / "wta_players.csv")
-    fetch(f"{SACKMANN_BASE}/wta_rankings_10s.csv", CACHE / "wta_rankings_10s.csv")
-    fetch(f"{SACKMANN_BASE}/wta_rankings_20s.csv", CACHE / "wta_rankings_20s.csv")
+        fetch(f"{base}/{prefix}_matches_{year}.csv", CACHE / f"{prefix}_matches_{year}.csv")
+    fetch(f"{base}/{prefix}_matches_2026.csv", CACHE / f"{prefix}_matches_2026.csv")
+    fetch(f"{base}/{prefix}_players.csv", CACHE / f"{prefix}_players.csv")
+    fetch(f"{base}/{prefix}_rankings_10s.csv", CACHE / f"{prefix}_rankings_10s.csv")
+    fetch(f"{base}/{prefix}_rankings_20s.csv", CACHE / f"{prefix}_rankings_20s.csv")
     try:
-        fetch(f"{SACKMANN_BASE}/wta_rankings_current.csv", CACHE / "wta_rankings_current.csv")
+        fetch(f"{base}/{prefix}_rankings_current.csv", CACHE / f"{prefix}_rankings_current.csv")
     except RuntimeError:
         pass
     try:
-        fetch(HF_2026, CACHE / "hf_wta_matches_2026.csv")
+        fetch(f"{HF_ROOT}/{prefix}_matches_2026.csv", CACHE / f"hf_{prefix}_matches_2026.csv")
     except RuntimeError:
         pass
-    for slug in (JIA_TA, YI_TA):
-        fetch(f"{TA_BASE}/{slug}.js", TA_CACHE / f"{slug}.js")
-        fetch(f"{TA_BASE}/{slug}Career.js", TA_CACHE / f"{slug}Career.js")
+    try:
+        fetch(RANK_JS[prefix], CACHE / f"curr_rank_{prefix}.js")
+    except RuntimeError:
+        pass
+    for player in (JIA, YI):
+        fetch_ta_player(player)
 
 
 def load_all_matches() -> list[dict]:
     rows = []
-    for year in range(2009, 2026):
-        rows.extend(load_csv(CACHE / f"wta_matches_{year}.csv"))
+    prefix = tour_prefix()
+    last_year = 2027 if INCLUDE_SACKMANN_2026 else 2026
+    for year in range(2009, last_year):
+        path = CACHE / f"{prefix}_matches_{year}.csv"
+        if path.exists():
+            rows.extend(load_csv(path))
     return rows
 
 
+def parse_ta_file(path: Path) -> list[list]:
+    if not path.exists() or path.stat().st_size < 20:
+        return []
+    try:
+        return parse_ta(path)
+    except RuntimeError:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        rows = []
+        for pat in (r"var matchmx = (\[.*?\]);", r"var morematchmx = (\[.*?\]);"):
+            m = re.search(pat, text, re.S)
+            if m:
+                rows.extend(ast.literal_eval(m.group(1)))
+        return rows
+
+
 def ta_rows_for(player: str) -> list[list]:
-    slug = JIA_TA if player == JIA else YI_TA
-    rows = parse_ta(TA_CACHE / f"{slug}.js") + parse_ta(TA_CACHE / f"{slug}Career.js")
+    slug = ta_slug_for(player)
+    rows = parse_ta_file(TA_CACHE / f"{slug}.js") + parse_ta_file(TA_CACHE / f"{slug}Career.js")
+    if not rows:
+        rows = parse_ta_file(TA_CACHE / f"{slug}-classic.html")
     seen = set()
     out = []
     for r in rows:
@@ -269,7 +343,7 @@ def ta_rows_for(player: str) -> list[list]:
 
 def load_ta_index() -> dict:
     index = {}
-    for slug, player in ((JIA_TA, JIA), (YI_TA, YI)):
+    for player in (JIA, YI):
         for r in ta_rows_for(player):
             key = (player, str(r[1]).strip(), str(r[8]), str(r[11]).strip(), str(r[9]))
             index[key] = r
@@ -277,10 +351,46 @@ def load_ta_index() -> dict:
 
 
 def ranking_files() -> list[str]:
-    files = ["wta_rankings_10s.csv", "wta_rankings_20s.csv"]
-    if (CACHE / "wta_rankings_current.csv").exists():
-        files.append("wta_rankings_current.csv")
+    prefix = tour_prefix()
+    files = [f"{prefix}_rankings_10s.csv", f"{prefix}_rankings_20s.csv"]
+    if (CACHE / f"{prefix}_rankings_current.csv").exists():
+        files.append(f"{prefix}_rankings_current.csv")
     return files
+
+
+def current_rank_from_js(player: str) -> int | None:
+    path = CACHE / f"curr_rank_{tour_prefix()}.js"
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"var currRank = (\{.*?\});", text, re.S)
+    if not m:
+        return None
+    try:
+        ranks = ast.literal_eval(m.group(1))
+    except (SyntaxError, ValueError):
+        return None
+    raw = ranks.get(player) or ranks.get(player.replace("-", " "))
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def lookup_player_id(name: str) -> str:
+    if name in PLAYER_IDS and PLAYER_IDS[name]:
+        return PLAYER_IDS[name]
+    path = CACHE / f"{tour_prefix()}_players.csv"
+    if not path.exists():
+        return ""
+    target = name.replace("-", " ").lower()
+    for row in load_csv(path):
+        full = f"{row.get('name_first', '')} {row.get('name_last', '')}".strip()
+        if full.replace("-", " ").lower() == target:
+            pid = str(row.get("player_id") or "")
+            PLAYER_IDS[name] = pid
+            return pid
+    return ""
 
 
 def ranking_on(player_id: str, before: str) -> tuple[int | None, int | None]:
@@ -311,9 +421,9 @@ def ranking_on(player_id: str, before: str) -> tuple[int | None, int | None]:
 
 
 def player_side(row: dict, name: str) -> str | None:
-    if row["winner_name"] == name:
+    if names_match(row["winner_name"], name):
         return "winner"
-    if row["loser_name"] == name:
+    if names_match(row["loser_name"], name):
         return "loser"
     return None
 
@@ -352,7 +462,7 @@ def is_before_cutoff(row: dict) -> bool:
 
 def orient_score(row: dict, player: str) -> dict:
     parsed = parse_score(row["score"])
-    won = row["winner_name"] == player
+    won = names_match(row["winner_name"], player)
     sets = []
     for s in parsed["sets"]:
         if won:
@@ -478,7 +588,8 @@ def ta_to_row(player: str, r: list) -> dict | None:
         return None
     if level not in TA_LEVEL_OK:
         return None
-    if str(r[10] or "3") != "3":
+    allowed = {"3", "5"} if TOUR == "atp" else {str(BEST_OF)}
+    if str(r[10] or "3") not in allowed:
         return None
     won = str(r[4]) == "W"
     opp = str(r[11]).strip()
@@ -502,13 +613,13 @@ def ta_to_row(player: str, r: list) -> dict | None:
         "winner_hand": self_hand if won else opp_hand,
         "loser_hand": opp_hand if won else self_hand,
         "score": score,
-        "best_of": "3",
+        "best_of": str(BEST_OF),
         "round": rnd,
         "minutes": "" if minutes is None else str(minutes),
         "winner_rank": self_rank if won else opp_rank,
         "loser_rank": opp_rank if won else self_rank,
-        "winner_id": JIA_ID if (player if won else opp) == JIA else (YI_ID if (player if won else opp) == YI else ""),
-        "loser_id": JIA_ID if (opp if won else player) == JIA else (YI_ID if (opp if won else player) == YI else ""),
+        "winner_id": lookup_player_id(player if won else opp),
+        "loser_id": lookup_player_id(opp if won else player),
     }
     # Tennis Abstract serve columns: 21-29 self, 30-38 opponent
     def put(prefix, start):
@@ -527,21 +638,37 @@ def ta_to_row(player: str, r: list) -> dict | None:
     return row
 
 
+def names_match(left: str, right: str) -> bool:
+    return (left or "").replace("-", " ").strip().lower() == (right or "").replace("-", " ").strip().lower()
+
+
+def row_has_player(row: dict, player: str) -> bool:
+    return names_match(row.get("winner_name"), player) or names_match(row.get("loser_name"), player)
+
+
 def collect_player_matches(all_rows: list[dict], player: str, ta_index: dict | None = None) -> list[dict]:
     out = []
-    source_rows = [row for row in all_rows if player in (row["winner_name"], row["loser_name"])]
-    for raw in ta_rows_for(player):
+    source_rows = [row for row in all_rows if row_has_player(row, player)]
+    ta_rows = ta_rows_for(player)
+    for raw in ta_rows:
         converted = ta_to_row(player, raw)
         week = (converted or {}).get("_tourney_week") or (converted or {}).get("tourney_date") or ""
         if converted and week >= "20260101":
             source_rows.append(converted)
+    if INCLUDE_SACKMANN_2026 or not ta_rows:
+        y2026 = CACHE / f"{tour_prefix()}_matches_2026.csv"
+        if y2026.exists():
+            for row in load_csv(y2026):
+                if row_has_player(row, player):
+                    source_rows.append(row)
     seen = set()
     for row in source_rows:
-        if player not in (row["winner_name"], row["loser_name"]):
+        if not row_has_player(row, player):
             continue
         if not is_before_cutoff(row):
             continue
-        if str(row.get("best_of") or "3") != "3":
+        allowed = {"3", "5"} if TOUR == "atp" else {str(BEST_OF)}
+        if str(row.get("best_of") or "3") not in allowed:
             continue
         ta_play = play_date_from_ta(ta_index, row)
         play = ta_play or match_date_key(row)
@@ -559,9 +686,9 @@ def collect_player_matches(all_rows: list[dict], player: str, ta_index: dict | N
         seen.add(key)
         oriented = orient_score(row, player)
         serve = serve_pack(row, player)
-        opp = row["loser_name"] if row["winner_name"] == player else row["winner_name"]
-        opp_rank = inode(row["loser_rank"] if row["winner_name"] == player else row["winner_rank"])
-        self_rank = inode(row["winner_rank"] if row["winner_name"] == player else row["loser_rank"])
+        opp = row["loser_name"] if names_match(row["winner_name"], player) else row["winner_name"]
+        opp_rank = inode(row["loser_rank"] if names_match(row["winner_name"], player) else row["winner_rank"])
+        self_rank = inode(row["winner_rank"] if names_match(row["winner_name"], player) else row["loser_rank"])
         tourney_name = row["tourney_name"].strip()
         raw_surface = row["surface"] or ("Hard" if tourney_name in ("BJK Cup Relegation", "BJK Cup Finals", "BJK Cup Qualifiers", "United Cup", "Indian Wells Finals") else "")
         indoor = bool(row.get("_force_indoor")) or is_indoor(tourney_name, raw_surface or "Hard")
@@ -580,7 +707,7 @@ def collect_player_matches(all_rows: list[dict], player: str, ta_index: dict | N
             "opp": opp,
             "oppRank": opp_rank,
             "selfRank": self_rank,
-            "oppHand": row["loser_hand"] if row["winner_name"] == player else row["winner_hand"],
+            "oppHand": row["loser_hand"] if names_match(row["winner_name"], player) else row["winner_hand"],
             "minutes": inode(row.get("minutes")),
             "oriented": oriented,
             "serve": serve,
@@ -614,7 +741,7 @@ def filter_range(matches, key: str):
     if key == "last10":
         return recorded(matches)[-10:]
     if key == "event":
-        return [m for m in matches if m["tourney"] == "United Cup" and (m.get("playDate") or m["date"]).startswith("202701")]
+        return [m for m in matches if m["tourney"] == EVENT_KEY and (m.get("playDate") or m["date"]).startswith(EVENT_YEAR)]
     if key == "year":
         return [m for m in matches if (m.get("playDate") or m["date"]) >= YEAR_START]
     if key == "career":
@@ -623,12 +750,20 @@ def filter_range(matches, key: str):
 
 
 def choose_surface_sample(matches):
-    w52 = recorded(filter_range(matches, "w52Outdoor"))
+    if SURFACE_PREF == "indoorHard":
+        keys = ("w52Indoor", "y3Indoor")
+    elif SURFACE_PREF == "clay":
+        keys = ("w52All", "w52All")
+    elif SURFACE_PREF == "grass":
+        keys = ("w52All", "w52All")
+    else:
+        keys = ("w52Outdoor", "y3Outdoor")
+    w52 = recorded(filter_range(matches, keys[0]))
     if len(w52) >= 8:
-        return "w52Outdoor", w52, None
-    y3 = recorded(filter_range(matches, "y3Outdoor"))
+        return keys[0], w52, None
+    y3 = recorded(filter_range(matches, keys[1]))
     if len(y3) >= 5:
-        return "y3Outdoor", y3, None
+        return keys[1], y3, None
     all52 = recorded(filter_range(matches, "w52All"))
     return "w52All", all52, None
 
@@ -830,7 +965,7 @@ def tour_average(all_rows: list[dict]) -> dict:
     holds = svg = breaks = ret = 0
     matches = 0
     rows = list(all_rows)
-    hf = CACHE / "hf_wta_matches_2026.csv"
+    hf = CACHE / f"hf_{tour_prefix()}_matches_2026.csv"
     if hf.exists():
         rows.extend(load_csv(hf))
     for row in rows:
@@ -842,9 +977,13 @@ def tour_average(all_rows: list[dict]) -> dict:
             continue
         name = (row.get("tourney_name") or "").strip()
         indoor = is_indoor(name, "Hard") or surface == "IHard"
-        if indoor:
+        if SURFACE_PREF == "indoorHard":
+            if not indoor:
+                continue
+        elif indoor:
             continue
-        if str(row.get("best_of") or "3") != "3":
+        allowed = {"3", "5"} if TOUR == "atp" else {str(BEST_OF)}
+        if str(row.get("best_of") or "3") not in allowed:
             continue
         parsed = parse_score(row.get("score") or "")
         if not parsed["completed"]:
@@ -875,7 +1014,7 @@ def tour_average(all_rows: list[dict]) -> dict:
         "holdDenom": svg,
         "breakNumer": breaks,
         "breakDenom": ret,
-        "label": "女子巡迴賽室外硬地近五十二週平均",
+        "label": ("男子" if TOUR == "atp" else "女子") + "巡迴賽" + ("室內" if SURFACE_PREF == "indoorHard" else "室外") + "硬地近五十二週平均",
     }
 
 
@@ -885,13 +1024,13 @@ def venue_speed(all_rows: list[dict]) -> dict:
     sets = 0
     matches = 0
     uc_rows = []
-    y2026 = CACHE / "wta_matches_2026.csv"
+    y2026 = CACHE / f"{tour_prefix()}_matches_2026.csv"
     if y2026.exists():
-        uc_rows.extend([r for r in load_csv(y2026) if r.get("tourney_name") == "United Cup"])
+        uc_rows.extend([r for r in load_csv(y2026) if r.get("tourney_name") == EVENT_KEY])
     if not uc_rows:
         for player in (JIA, YI):
             for r in ta_rows_for(player):
-                if str(r[1]).strip() == "United Cup" and str(r[0]).startswith("2026") and str(r[8]) not in ("Q1", "Q2", "Q3"):
+                if str(r[1]).strip() == EVENT_KEY and str(r[0]).startswith("2026") and str(r[8]) not in ("Q1", "Q2", "Q3"):
                     converted = ta_to_row(player, r)
                     if converted:
                         uc_rows.append(converted)
@@ -916,7 +1055,7 @@ def venue_speed(all_rows: list[dict]) -> dict:
         "avgGamesPerSet": mean(games),
         "tiebreakRateNumer": tb,
         "tiebreakRateDenom": sets,
-        "years": "最近一屆已完成的聯合盃女單，不含本屆",
+        "years": "最近一屆已完成的本項賽事單打，不含本屆",
     }
 
 
@@ -1004,12 +1143,14 @@ def recent_list(matches, ta_index, player, n=10):
 def h2h_block(all_rows, ta_index):
     meetings = []
     for row in all_rows:
-        if {row["winner_name"], row["loser_name"]} != {JIA, YI}:
+        pair = {row["winner_name"].replace("-", " "), row["loser_name"].replace("-", " ")}
+        want = {JIA.replace("-", " "), YI.replace("-", " ")}
+        if pair != want:
             continue
         if not is_before_cutoff(row):
             continue
         parsed = parse_score(row["score"])
-        jia_won = row["winner_name"] == JIA
+        jia_won = names_match(row["winner_name"], JIA)
         sets = []
         for s in parsed["sets"]:
             if jia_won:
@@ -1084,7 +1225,7 @@ def h2h_block(all_rows, ta_index):
 
 
 def event_path(matches):
-    rows = [m for m in matches if m["tourney"] == "United Cup" and (m.get("playDate") or m["date"]).startswith("202701")]
+    rows = [m for m in matches if m["tourney"] == EVENT_KEY and (m.get("playDate") or m["date"]).startswith(EVENT_YEAR)]
     rows.sort(key=lambda m: ROUND_ORDER.get(m["round"], 99))
     out = []
     cum_min = 0
@@ -1222,11 +1363,15 @@ def display_pack(agg: dict) -> dict:
 
 
 def player_profile(name, pid, matches, ta_index):
-    _, peak_calc = ranking_on(pid, CUTOFF)
-    rank = OFFICIAL_RANK[name]
-    peak = OFFICIAL_PEAK[name]
-    if peak_calc is not None:
+    current_calc, peak_calc = ranking_on(pid, CUTOFF)
+    rank = OFFICIAL_RANK.get(name) or current_rank_from_js(name) or current_calc
+    peak = OFFICIAL_PEAK.get(name) or peak_calc or rank
+    if peak_calc is not None and peak is not None:
         peak = min(peak, peak_calc)
+    if rank is None:
+        rank = 0
+    if peak is None:
+        peak = rank
     sample_key, sample, note = choose_surface_sample(matches)
     ranges = {}
     for key, label in RANGE_LABELS.items():
@@ -1247,7 +1392,7 @@ def player_profile(name, pid, matches, ta_index):
         "rank": rank,
         "peak": peak,
         "seed": None,
-        "entry": "美國隊女單" if name == JIA else "哈薩克隊女單",
+        "entry": JIA_ENTRY if name == JIA else YI_ENTRY,
         "defaultSampleKey": sample_key,
         "defaultSampleNote": note,
         "ranges": ranges,
@@ -1262,47 +1407,91 @@ def player_profile(name, pid, matches, ta_index):
     }
 
 
-def main() -> int:
+def configure_fixture(spec: dict) -> None:
+    global CUTOFF, WINDOW_52, WINDOW_3Y, WINDOW_7, WINDOW_14, YEAR_START
+    global JIA, YI, JIA_ID, YI_ID, JIA_TA, YI_TA, TOUR, EVENT_KEY, EVENT_YEAR
+    global SURFACE_PREF, BEST_OF, JIA_ENTRY, YI_ENTRY, INCLUDE_SACKMANN_2026
+    global SACKMANN_BASE, HF_2026, OFFICIAL_RANK, OFFICIAL_PEAK
+    JIA = spec["jia"]
+    YI = spec["yi"]
+    TOUR = spec.get("tour") or "wta"
+    CUTOFF = spec["cutoff"]
+    day = datetime.strptime(CUTOFF, "%Y%m%d")
+    WINDOW_52 = (day - timedelta(days=365)).strftime("%Y%m%d")
+    WINDOW_3Y = (day - timedelta(days=365 * 3)).strftime("%Y%m%d")
+    WINDOW_7 = (day - timedelta(days=7)).strftime("%Y%m%d")
+    WINDOW_14 = (day - timedelta(days=14)).strftime("%Y%m%d")
+    YEAR_START = f"{CUTOFF[:4]}0101" if CUTOFF[:4] != "2027" else "20260101"
+    EVENT_KEY = spec.get("eventKey") or "United Cup"
+    EVENT_YEAR = spec.get("eventYear") or CUTOFF[:6]
+    SURFACE_PREF = spec.get("surfacePref") or "outdoorHard"
+    BEST_OF = int(spec.get("bestOf") or 3)
+    JIA_ENTRY = spec.get("jiaEntry") or "直接參賽"
+    YI_ENTRY = spec.get("yiEntry") or "直接參賽"
+    INCLUDE_SACKMANN_2026 = bool(spec.get("includeSackmann2026"))
+    JIA_ID = spec.get("jiaId") or lookup_player_id(JIA)
+    YI_ID = spec.get("yiId") or lookup_player_id(YI)
+    JIA_TA = spec.get("jiaTa") or ta_slug_for(JIA)
+    YI_TA = spec.get("yiTa") or ta_slug_for(YI)
+    TA_SLUGS[JIA] = JIA_TA
+    TA_SLUGS[YI] = YI_TA
+    PLAYER_IDS[JIA] = JIA_ID
+    PLAYER_IDS[YI] = YI_ID
+    prefix = tour_prefix()
+    SACKMANN_BASE = f"{SACKMANN_ROOT}/{prefix}"
+    HF_2026 = f"{HF_ROOT}/{prefix}_matches_2026.csv"
+    if spec.get("jiaRank") is not None:
+        OFFICIAL_RANK[JIA] = spec["jiaRank"]
+    if spec.get("yiRank") is not None:
+        OFFICIAL_RANK[YI] = spec["yiRank"]
+    if spec.get("jiaPeak") is not None:
+        OFFICIAL_PEAK[JIA] = spec["jiaPeak"]
+    if spec.get("yiPeak") is not None:
+        OFFICIAL_PEAK[YI] = spec["yiPeak"]
+
+
+def build_snapshot(spec: dict | None = None) -> dict:
+    if spec:
+        configure_fixture(spec)
     ensure_sources()
     all_rows = load_all_matches()
     ta_index = load_ta_index()
+    jia_id = JIA_ID or lookup_player_id(JIA)
+    yi_id = YI_ID or lookup_player_id(YI)
     jia_matches = collect_player_matches(all_rows, JIA, ta_index)
     yi_matches = collect_player_matches(all_rows, YI, ta_index)
-    jia = player_profile(JIA, JIA_ID, jia_matches, ta_index)
-    yi = player_profile(YI, YI_ID, yi_matches, ta_index)
+    jia = player_profile(JIA, jia_id, jia_matches, ta_index)
+    yi = player_profile(YI, yi_id, yi_matches, ta_index)
     h2h = h2h_block(all_rows, ta_index)
     tour = tour_average(all_rows)
     venue = venue_speed(all_rows)
-
-    assert h2h["career"]["matches"] == 4, h2h["career"]
-    assert h2h["career"]["jia"] == 3 and h2h["career"]["yi"] == 1
-    assert jia["rank"] == 4 and yi["rank"] == 61
-    assert jia["peak"] == 2 and yi["peak"] == 20
-    assert jia["recent"], "甲近況不可空白"
-    assert yi["recent"], "乙近況不可空白"
-
+    jia_zh = zh_player(JIA)
+    yi_zh = zh_player(YI)
+    meta = spec or {}
     payload = {
         "schema": 2,
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "previewKind": "聯合盃女單賽前數據",
-        "cutoffNote": "本屆尚未開打，以下只列開打前的公開數據。",
+        "previewKind": meta.get("previewKind") or ("聯合盃男單賽前數據" if TOUR == "atp" else "聯合盃女單賽前數據"),
+        "cutoffNote": meta.get("cutoffNote") or "本屆尚未開打，以下只列開打前的公開數據。",
         "match": {
-            "title": "高芙對普汀塞娃",
-            "event": "聯合盃",
-            "level": "國家隊團體賽",
-            "round": "珀斯站甲組循環賽",
-            "taiwanTime": "2027/1/2 17:00",
-            "taiwanDate": "2027/1/2",
-            "venue": "珀斯賽場",
-            "city": "珀斯",
-            "surface": "室外硬地",
-            "roof": "室外硬地",
-            "format": "三盤兩勝",
+            "id": meta.get("id") or "",
+            "title": meta.get("title") or f"{jia_zh}對{yi_zh}",
+            "event": meta.get("event") or zh_tourney(EVENT_KEY),
+            "level": meta.get("level") or "巡迴賽",
+            "round": meta.get("round") or "主戰表",
+            "taiwanTime": meta.get("taiwanTime") or "",
+            "taiwanDate": meta.get("taiwanDate") or "",
+            "venue": meta.get("venue") or "未提供",
+            "city": meta.get("city") or "未提供",
+            "surface": meta.get("surface") or ("室內硬地" if SURFACE_PREF == "indoorHard" else "室外硬地"),
+            "roof": meta.get("roof") or meta.get("surface") or "室外硬地",
+            "format": "五盤三勝" if BEST_OF == 5 else "三盤兩勝",
             "decider": "決勝盤六比六後搶七",
-            "tour": "女子職業網球巡迴賽",
-            "sessionNote": "",
+            "tour": "男子職業網球巡迴賽" if TOUR == "atp" else "女子職業網球巡迴賽",
+            "sessionNote": meta.get("sessionNote") or "",
+            "tourId": TOUR,
         },
-        "compareHeader": {"jia": "高芙（甲）", "yi": "普汀塞娃（乙）"},
+        "compareHeader": {"jia": f"{jia_zh}（甲）", "yi": f"{yi_zh}（乙）"},
         "jia": jia,
         "yi": yi,
         "h2h": h2h,
@@ -1320,39 +1509,107 @@ def main() -> int:
         },
         "sources": [
             {
-                "name": "聯合盃官方賽程與交手紀錄",
-                "use": "核對開賽日期、對戰組合、場館與生涯交手四場",
+                "name": "官方賽程與交手紀錄",
+                "use": "核對開賽日期、對戰組合與場館",
                 "where": "官方賽程頁",
             },
             {
-                "name": "女子職業網球巡迴賽官方排名與球員頁",
-                "use": "核對目前排名、生涯最高排名與公開年終勝負",
-                "where": "官方排名與球員資料",
+                "name": "職業網球巡迴賽公開排名",
+                "use": "核對目前排名與生涯最高排名",
+                "where": "公開排名資料",
             },
             {
-                "name": "傑夫·薩克曼女子巡迴賽公開對戰檔",
-                "use": "二〇二五年以前的勝負、盤局、發球與破發點原始次數",
+                "name": "傑夫·薩克曼巡迴賽公開對戰檔",
+                "use": "勝負、盤局、發球與破發點原始次數",
                 "where": "公開典藏鏡像的年度表格",
             },
             {
                 "name": "網球資料站公開對戰紀錄",
-                "use": "補上二〇二六年巡迴賽主戰表比分、耗時與發球次數",
+                "use": "補上近期主戰表比分、耗時與發球次數",
                 "where": "公開球員對戰腳本",
-            },
-            {
-                "name": "公開百科與公開新聞",
-                "use": "交叉核對譯名、輪次與台灣時間",
-                "where": "公開百科與新聞",
             },
         ],
         "notes": {
             "noPrediction": "本頁只整理賽前數字，不提供勝負或比分猜測，也不建議投注方向。",
             "serveRule": "接發得分計入對手雙發失誤。自己發球局守住比例與破掉對手發球局比例不含搶七局。百分比一律用累計分子除以累計分母。",
             "retireRule": "中途退賽計入勝負，但不計入局數、盤數與發球統計。棄權計入勝負，不計入局數。近況表會標示對手退賽・勝或退賽・敗。",
-            "scopeRule": "上方範圍按鈕會同步更改戰績標題。同場地指室外硬地；近五十二週全場地、最近十場與生涯皆不分場地。",
+            "scopeRule": "上方範圍按鈕會同步更改戰績標題。同場地指本場場地；近五十二週全場地、最近十場與生涯皆不分場地。",
         },
         "rangeHeadings": RECORD_HEADINGS,
+        "rangeKeys": [
+            ["w52Outdoor", "近五十二週室外硬地"],
+            ["y3Outdoor", "近三年室外硬地"],
+            ["w52All", "近五十二週全場地"],
+            ["last5", "最近五場"],
+            ["last10", "最近十場"],
+            ["year", "本季至今"],
+            ["career", "生涯"],
+        ],
     }
+    return payload
+
+
+def main() -> int:
+    payload = build_snapshot()
+    jia = payload["jia"]
+    yi = payload["yi"]
+    h2h = payload["h2h"]
+    tour = payload["tourAverage"]
+
+    assert h2h["career"]["matches"] == 4, h2h["career"]
+    assert h2h["career"]["jia"] == 3 and h2h["career"]["yi"] == 1
+    assert jia["rank"] == 4 and yi["rank"] == 61
+    assert jia["peak"] == 2 and yi["peak"] == 20
+    assert jia["recent"], "甲近況不可空白"
+    assert yi["recent"], "乙近況不可空白"
+
+    payload["previewKind"] = "聯合盃女單賽前數據"
+    payload["cutoffNote"] = "本屆尚未開打，以下只列開打前的公開數據。"
+    payload["match"].update({
+        "title": "高芙對普汀塞娃",
+        "event": "聯合盃",
+        "level": "國家隊團體賽",
+        "round": "珀斯站甲組循環賽",
+        "taiwanTime": "2027/1/2 17:00",
+        "taiwanDate": "2027/1/2",
+        "venue": "珀斯賽場",
+        "city": "珀斯",
+        "surface": "室外硬地",
+        "roof": "室外硬地",
+        "format": "三盤兩勝",
+        "decider": "決勝盤六比六後搶七",
+        "tour": "女子職業網球巡迴賽",
+        "sessionNote": "",
+    })
+    payload["compareHeader"] = {"jia": "高芙（甲）", "yi": "普汀塞娃（乙）"}
+    payload["sources"] = [
+        {
+            "name": "聯合盃官方賽程與交手紀錄",
+            "use": "核對開賽日期、對戰組合、場館與生涯交手四場",
+            "where": "官方賽程頁",
+        },
+        {
+            "name": "女子職業網球巡迴賽官方排名與球員頁",
+            "use": "核對目前排名、生涯最高排名與公開年終勝負",
+            "where": "官方排名與球員資料",
+        },
+        {
+            "name": "傑夫·薩克曼女子巡迴賽公開對戰檔",
+            "use": "二〇二五年以前的勝負、盤局、發球與破發點原始次數",
+            "where": "公開典藏鏡像的年度表格",
+        },
+        {
+            "name": "網球資料站公開對戰紀錄",
+            "use": "補上二〇二六年巡迴賽主戰表比分、耗時與發球次數",
+            "where": "公開球員對戰腳本",
+        },
+        {
+            "name": "公開百科與公開新聞",
+            "use": "交叉核對譯名、輪次與台灣時間",
+            "where": "公開百科與新聞",
+        },
+    ]
+    payload["notes"]["scopeRule"] = "上方範圍按鈕會同步更改戰績標題。同場地指室外硬地；近五十二週全場地、最近十場與生涯皆不分場地。"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"wrote {OUT}")
