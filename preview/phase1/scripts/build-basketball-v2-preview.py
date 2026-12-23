@@ -21,7 +21,7 @@ DATA = ROOT / "data"
 OUT = DATA / "basketball-v2-preview.json"
 CACHE = Path(os.environ.get("BBALL_V2_CACHE", "/tmp/bball-v2"))
 TW = timezone(timedelta(hours=8))
-UA = "Mozilla/5.0 (compatible; preview-builder/1.0)"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
 GAME_ID = "401910184"
 AWAY_KEY, HOME_KEY = "DEN", "LAL"
