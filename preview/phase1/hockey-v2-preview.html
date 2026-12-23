@@ -9,7 +9,12 @@
 <body>
   <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
   <script>
-    const DATA_URL = "data/hockey-v2-preview.json";
+    const params = new URLSearchParams(location.search);
+    const game = params.get("game");
+    const DATA_URL = game
+      ? `data/hockey-v2/games/${game.includes("-") ? game : `nhl-${game}`}.json`
+      : "data/hockey-v2-preview.json";
+    const FALLBACK_URL = "data/hockey-v2-preview.json";
     const n = (v, d = 2) => {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "未提供";
       const num = Number(v);
@@ -177,7 +182,9 @@
       const hS = data.form.home.season;
       const awayName = data.match.away.name;
       const homeName = data.match.home.name;
+      document.title = `${awayName}對${homeName}｜北美職冰賽前預覽`;
       app.innerHTML = `
+        <p class="note"><a href="hockey-v2-hub.html">回聯賽總覽</a></p>
         <header class="hero">
           <div class="banner">真實北美職冰單場賽前預覽</div>
           <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.phase}</span><span>${homeName}主場</span></div>
@@ -416,10 +423,13 @@
       });
     }
 
-    fetch(DATA_URL).then(r => {
-      if (!r.ok) throw new Error("load");
-      return r.json();
-    }).then(render).catch(() => {
+    function load(url) {
+      return fetch(url).then(r => {
+        if (!r.ok) throw new Error("load");
+        return r.json();
+      });
+    }
+    load(DATA_URL).catch(() => game ? load(FALLBACK_URL) : Promise.reject(new Error("load"))).then(render).catch(() => {
       document.getElementById("app").innerHTML = "<p>暫無資料</p>";
     });
   </script>

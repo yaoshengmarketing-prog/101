@@ -1,0 +1,1292 @@
+#!/usr/bin/env python3
+"""Batch-build hockey v2 preview snapshots for Taiwan today and tomorrow.
+
+Uses official NHL Web API, ESPN public JSON, and existing repo snapshots.
+Never invents a score. Missing blocks stay empty. Hard-stops on HTTP 403/captcha.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+OUT_DIR = DATA / "hockey-v2"
+HUB_OUT = OUT_DIR / "hub.json"
+GAMES_DIR = OUT_DIR / "games"
+PREVIEW_OUT = DATA / "hockey-v2-preview.json"
+CACHE = Path(os.environ.get("HOCKEY_V2_BATCH_CACHE", "/tmp/hockey-v2-batch"))
+TW = timezone(timedelta(hours=8))
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+WORKERS = 6
+NHL = "https://api-web.nhle.com/v1/"
+ESPN_NHL = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/"
+ESPN_KEY = {
+    "TB": "TBL", "TBL": "TBL", "NJ": "NJD", "NJD": "NJD", "LA": "LAK", "LAK": "LAK",
+    "SJ": "SJS", "SJS": "SJS", "WSH": "WAS", "WAS": "WAS", "UTAH": "UTA", "UTA": "UTA",
+}
+NHL_API_ABBR = {"WAS": "WSH"}
+FINISH_ZH = {"regulation": "正規時間結束", "overtime": "延長賽", "shootout": "射門決勝", "REG": "正規時間結束", "OT": "延長賽", "SO": "射門決勝"}
+STATUS_ZH = {"Injured Reserve": "長期傷兵名單", "Out": "缺陣", "Day-To-Day": "出賽成疑"}
+PART_ZH = {
+    "Lower Body": "下肢", "Upper Body": "上肢", "Shoulder": "肩傷", "Knee": "膝傷", "Ankle": "腳踝",
+    "Hip": "髖部", "Back": "背部", "Neck": "頸部", "Head": "頭部", "Wrist": "手腕", "Hand": "手部",
+    "Finger": "手指", "Arm": "手臂", "Forearm": "前臂", "Foot": "腳部", "Jaw": "下巴",
+    "Abdomen": "腹部", "Illness": "身體不適", "Undisclosed": "未公開", "Personal": "私人因素",
+    "Achilles": "阿基里斯腱", "Hamstring": "腿後肌", "Pectoral": "胸肌", "Impaired Vision": "視力",
+}
+VENUES = {
+    "ANA": ("安納罕", "本田中心"), "BOS": ("波士頓", "北岸花園"), "BUF": ("水牛城", "鑰匙銀行中心"),
+    "CAR": ("羅里", "聯想中心"), "CBJ": ("哥倫布", "全國競技場"), "CGY": ("卡加利", "豐業銀行馬鞍穹頂"),
+    "CHI": ("芝加哥", "聯合中心"), "COL": ("丹佛", "波爾競技場"), "DAL": ("達拉斯", "美國航空中心"),
+    "DET": ("底特律", "小凱薩競技場"), "EDM": ("愛德蒙頓", "羅傑斯廣場"), "FLA": ("日出", "日出競技場"),
+    "LAK": ("洛杉磯", "加密貨幣網競技場"), "MIN": ("聖保羅", "大賭場競技場"), "MTL": ("蒙特婁", "貝爾中心"),
+    "NJD": ("紐華克", "保德信中心"), "NSH": ("納許維爾", "普利司通競技場"), "NYI": ("埃爾蒙特", "瑞銀競技場"),
+    "NYR": ("紐約", "麥迪遜廣場花園"), "OTT": ("渥太華", "加拿大輪胎中心"), "PHI": ("費城", "富國銀行中心"),
+    "PIT": ("匹茲堡", "油漆匠競技場"), "SEA": ("西雅圖", "氣候承諾競技場"), "SJS": ("聖荷西", "思愛普中心"),
+    "STL": ("聖路易", "企業中心"), "TBL": ("坦帕", "基準金融中心"), "TOR": ("多倫多", "豐業銀行競技場"),
+    "UTA": ("鹽湖城", "三角洲中心"), "VAN": ("溫哥華", "羅傑斯競技場"), "VGK": ("拉斯維加斯", "賭城競技場"),
+    "WAS": ("華盛頓", "資本一號競技場"), "WPG": ("溫尼伯", "加拿大生活中心"),
+}
+
+FIRST = {
+    "andrei": "安德烈", "andrey": "安德烈", "alex": "艾力克斯", "alexander": "亞歷山大", "alexandre": "亞歷山大",
+    "aleksander": "亞歷山大", "anthony": "安東尼", "auston": "奧斯頓", "brad": "布萊德", "brady": "布雷迪",
+    "brandon": "布蘭登", "brayden": "布雷登", "brock": "布洛克", "cale": "凱爾", "charlie": "查理",
+    "chris": "克里斯", "christopher": "克里斯多福", "cole": "科爾", "conor": "康納", "connor": "康納",
+    "david": "大衛", "dennis": "丹尼斯", "dylan": "狄倫", "elias": "伊利亞斯", "emil": "艾米爾",
+    "evgeni": "葉夫根尼", "filip": "菲利普", "frederik": "弗雷德里克", "igor": "伊戈爾", "ilya": "伊利亞",
+    "jack": "傑克", "jackson": "傑克森", "jake": "傑克", "jason": "傑森", "jeremy": "傑瑞米",
+    "john": "約翰", "johnny": "約翰尼", "jonathan": "強納森", "joseph": "約瑟夫", "juuse": "尤塞",
+    "kirill": "基里爾", "lane": "萊恩", "leon": "萊昂", "linus": "萊納斯", "logan": "羅根",
+    "luke": "路克", "macklin": "麥克林", "mads": "馬茲", "mark": "馬克", "martin": "馬丁",
+    "matthew": "馬修", "matt": "麥特", "michael": "麥可", "mike": "麥克", "mikko": "米科",
+    "miro": "米羅", "mitch": "米契", "nathan": "納森", "nick": "尼克", "nikita": "尼基塔",
+    "patrick": "派崔克", "pontus": "龐圖斯", "pyotr": "彼得", "quinn": "昆恩", "roman": "羅曼",
+    "ryan": "萊恩", "sebastian": "塞巴斯蒂安", "sergei": "謝爾蓋", "seth": "賽斯", "sidney": "席德尼",
+    "stuart": "史都華", "thatcher": "薩奇", "tim": "提姆", "troy": "特洛伊", "tyler": "泰勒",
+    "victor": "維克多", "william": "威廉", "will": "威爾", "yanni": "亞尼", "zach": "札克",
+    "zachary": "札卡里", "adam": "亞當", "andrew": "安德魯", "ben": "班", "benjamin": "班傑明",
+    "bobby": "巴比", "brett": "布雷特", "brian": "布萊恩", "cam": "卡姆", "cameron": "卡麥隆",
+    "carter": "卡特", "casey": "凱西", "chad": "查德", "colin": "科林", "corey": "科里",
+    "daniel": "丹尼爾", "danny": "丹尼", "derek": "德瑞克", "drew": "德魯", "eric": "艾瑞克",
+    "evan": "伊凡", "frank": "法蘭克", "gabriel": "加布里埃爾", "garnet": "加內特", "george": "喬治",
+    "henrik": "亨里克", "ivan": "伊凡", "jacob": "雅各布", "jaccob": "雅各布", "james": "詹姆士",
+    "jamie": "傑米", "jared": "賈瑞德", "jason": "傑森", "jeff": "傑夫", "jeffrey": "傑佛瑞",
+    "jesse": "傑西", "joel": "喬爾", "jordan": "喬丹", "josh": "賈許", "joshua": "約書亞",
+    "justin": "賈斯汀", "kevin": "凱文", "kyle": "凱爾", "lars": "拉爾斯", "lucas": "盧卡斯",
+    "marcus": "馬庫斯", "mario": "馬里奧", "mason": "梅森", "max": "麥斯", "morgan": "摩根",
+    "nico": "尼科", "noah": "諾亞", "oliver": "奧利佛", "oscar": "奧斯卡", "owen": "歐文",
+    "patrik": "派翠克", "paul": "保羅", "peter": "彼得", "phil": "菲爾", "philip": "菲利普",
+    "robert": "羅伯特", "sam": "山姆", "samuel": "山繆", "scott": "史考特", "sean": "肖恩",
+    "simon": "賽門", "stefan": "史蒂芬", "steven": "史蒂芬", "thomas": "湯瑪斯", "tom": "湯姆",
+    "travis": "崔維斯", "trevor": "特雷弗", "vincent": "文生", "vladislav": "弗拉迪斯拉夫",
+    "wayne": "韋恩", "wyatt": "懷亞特", "artemi": "阿爾喬米", "aleksei": "阿列克謝", "alexei": "阿列克謝",
+    "dmitri": "德米特里", "dmitry": "德米特里", "pavel": "帕維爾", "ivan": "伊凡", "nikolai": "尼古萊",
+    "mikhail": "米哈伊爾", "vladimir": "弗拉迪米爾", "yegor": "葉戈爾", "egor": "葉戈爾",
+    "jesper": "傑斯柏", "jonas": "喬納斯", "niklas": "尼克拉斯", "rasmus": "拉斯穆斯",
+    "sebastian": "塞巴斯蒂安", "viktor": "維克多", "anton": "安東", "erik": "艾瑞克",
+    "mats": "馬茨", "nils": "尼爾斯", "oliver": "奧利佛", "oskar": "奧斯卡", "william": "威廉",
+}
+LAST = {
+    "vasilevskiy": "瓦席列夫斯基", "hildeby": "希爾德比", "sogaard": "索高", "kochetkov": "科切特科夫",
+    "bussi": "布西", "hagel": "哈格爾", "gourde": "古德", "lilleberg": "利爾伯格", "holmberg": "霍姆伯格",
+    "geekie": "基奇", "guentzel": "古茲索", "kucherov": "科契洛夫", "carlson": "卡爾森", "point": "普因特",
+    "aho": "亞霍", "blake": "布雷克", "stankoven": "斯坦科文", "svechnikov": "史維奇科夫",
+    "mcdavid": "麥大衛", "draisaitl": "德萊賽特", "mackinnon": "麥金農", "makar": "馬卡",
+    "matthews": "馬修斯", "marner": "馬納", "nylander": "尼蘭德", "pastrnak": "帕斯特納克",
+    "marchand": "馬爾尚", "crosby": "克羅斯比", "malkin": "馬爾金", "ovechkin": "歐維契金",
+    "hellebuyck": "赫勒拜克", "shesterkin": "謝斯特金", "bobrovsky": "波布羅夫斯基", "skinner": "史金納",
+    "oettinger": "奧廷格", "swayman": "史威曼", "sorokin": "索羅金", "saros": "薩羅斯", "demko": "德姆科",
+    "eichel": "艾希爾", "tkachuk": "塔克丘克", "rantanen": "蘭塔寧", "kaprizov": "卡普里佐夫",
+    "bedard": "貝達德", "kane": "凱恩", "hughes": "休斯", "hedman": "赫德曼", "barkov": "巴科夫",
+    "panarin": "帕納林", "robertson": "羅伯森", "pettersson": "佩特森", "celebrini": "塞萊布里尼",
+    "suzuki": "鈴木", "caufield": "考菲爾德", "terry": "泰瑞", "andersen": "安德森",
+    "gustavsson": "古斯塔夫森", "ullmark": "烏爾馬克", "mcavoy": "麥卡沃伊", "josi": "約西",
+    "stone": "史東", "smith": "史密斯", "miller": "米勒", "jones": "瓊斯", "brown": "布朗",
+    "wilson": "威爾森", "moore": "摩爾", "taylor": "泰勒", "anderson": "安德森", "thomas": "湯瑪斯",
+    "jackson": "傑克森", "white": "懷特", "harris": "哈里斯", "martin": "馬丁", "thompson": "湯普森",
+    "robinson": "羅賓森", "clark": "克拉克", "lewis": "路易斯", "walker": "沃克", "hall": "霍爾",
+    "allen": "艾倫", "young": "楊", "king": "金", "wright": "萊特", "scott": "史考特",
+    "green": "格林", "baker": "貝克", "adams": "亞當斯", "nelson": "尼爾森", "carter": "卡特",
+    "mitchell": "米契爾", "roberts": "羅伯茲", "turner": "特納", "phillips": "菲利普斯",
+    "campbell": "坎貝爾", "parker": "帕克", "evans": "伊凡斯", "edwards": "愛德華茲",
+    "collins": "柯林斯", "stewart": "史都華", "morris": "摩里斯", "rogers": "羅傑斯",
+    "reed": "里德", "cook": "庫克", "morgan": "摩根", "bell": "貝爾", "murphy": "墨菲",
+    "bailey": "貝利", "rivera": "里維拉", "cooper": "庫柏", "richardson": "理查森",
+    "cox": "考克斯", "howard": "霍華", "ward": "沃德", "torres": "托雷斯", "peterson": "彼得森",
+    "gray": "格雷", "ramirez": "拉米瑞茲", "james": "詹姆士", "watson": "華生", "brooks": "布魯克斯",
+    "kelly": "凱利", "sanders": "桑德斯", "price": "普萊斯", "bennett": "班奈特", "wood": "伍德",
+    "barnes": "巴恩斯", "ross": "羅斯", "henderson": "韓德森", "coleman": "科爾曼", "jenkins": "詹金斯",
+    "perry": "派瑞", "powell": "鮑威爾", "long": "朗", "patterson": "派特森", "hughes": "休斯",
+    "flores": "弗洛雷斯", "washington": "華盛頓", "butler": "巴特勒", "simmons": "西蒙斯",
+    "foster": "佛斯特", "gonzales": "岡薩雷斯", "bryant": "布萊恩", "alexander": "亞歷山大",
+    "russell": "羅素", "griffin": "格里芬", "diaz": "狄亞茲", "hayes": "海斯",
+}
+SYL = [
+    ("sch", "希"), ("sh", "許"), ("ch", "奇"), ("th", "斯"), ("ph", "夫"), ("kh", "赫"),
+    ("zh", "日"), ("ts", "茨"), ("ya", "亞"), ("yo", "約"), ("yu", "尤"), ("ye", "耶"),
+    ("ay", "艾"), ("ey", "伊"), ("oy", "歐"), ("ee", "伊"), ("oo", "烏"), ("ou", "歐"),
+    ("ow", "歐"), ("ie", "伊"), ("ei", "艾"), ("ai", "艾"),
+    ("a", "阿"), ("b", "布"), ("c", "克"), ("d", "德"), ("e", "耶"), ("f", "夫"),
+    ("g", "格"), ("h", "赫"), ("i", "伊"), ("j", "傑"), ("k", "克"), ("l", "爾"),
+    ("m", "姆"), ("n", "恩"), ("o", "奧"), ("p", "普"), ("q", "克"), ("r", "爾"),
+    ("s", "斯"), ("t", "特"), ("u", "烏"), ("v", "夫"), ("w", "夫"), ("x", "克斯"),
+    ("y", "伊"), ("z", "茲"),
+]
+
+
+class HardStop(RuntimeError):
+    pass
+
+
+def load_json(path: Path):
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def dump_json(path: Path, payload) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def looks_like_captcha(body: bytes) -> bool:
+    text = body[:4000].decode("utf-8", "replace").lower()
+    return any(token in text for token in ("captcha", "access denied", "attention required", "cf-challenge"))
+
+
+def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
+    if dest and dest.exists() and dest.stat().st_size > 20:
+        cached = dest.read_bytes()
+        if looks_like_captcha(cached):
+            raise HardStop(f"來源回傳驗證頁 {url}")
+        return cached
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.1"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            body = resp.read()
+            if body[:2] == b"\x1f\x8b":
+                import gzip
+                body = gzip.decompress(body)
+    except urllib.error.HTTPError as err:
+        if err.code in (403, 429):
+            raise HardStop(f"來源拒絕 {err.code} {url}") from err
+        if err.code == 404:
+            raise RuntimeError(f"來源失敗 {err.code} {url}") from err
+        raise RuntimeError(f"來源失敗 {err.code} {url}") from err
+    if looks_like_captcha(body):
+        raise HardStop(f"來源回傳驗證頁 {url}")
+    if dest:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(body)
+    time.sleep(pause)
+    return body
+
+
+def fetch_json(url: str, dest: Path) -> dict | list:
+    body = fetch(url, dest)
+    text = body.decode("utf-8", "replace")
+    if text.lstrip().startswith("<"):
+        raise HardStop(f"來源回傳驗證頁 {url}")
+    return json.loads(text)
+
+
+def tw_dt(iso: str) -> datetime:
+    text = str(iso).replace("Z", "+00:00")
+    if "T" not in text and " " in text:
+        text = text.replace(" ", "T")
+    dt = datetime.fromisoformat(text)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(TW)
+
+
+def taiwan_today() -> datetime:
+    return datetime.now(TW)
+
+
+def window_dates() -> list[str]:
+    raw = os.environ.get("HOCKEY_V2_DATES", "").strip()
+    if raw:
+        return [part.strip() for part in raw.split(",") if part.strip()]
+    today = taiwan_today().date()
+    return [today.strftime("%Y/%m/%d"), (today + timedelta(days=1)).strftime("%Y/%m/%d")]
+
+
+def canon(abbr: str | None) -> str | None:
+    if not abbr:
+        return None
+    return ESPN_KEY.get(abbr, abbr)
+
+
+def nhl_abbr(key: str) -> str:
+    return NHL_API_ABBR.get(key, key)
+
+
+def rnd(value, digits=2):
+    if value is None:
+        return None
+    return round(float(value), digits)
+
+
+def mean(values):
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else None
+
+
+def record_text(wins, draws, losses) -> str:
+    return f"{wins} 勝 {draws} 和 {losses} 敗"
+
+
+def final_record_text(wins, losses) -> str:
+    return f"{wins} 勝 {losses} 敗"
+
+
+def has_latin(text: str | None) -> bool:
+    return bool(text and re.search(r"[A-Za-z]", text))
+
+
+def fold(text: str) -> str:
+    table = str.maketrans({
+        "ø": "o", "ö": "o", "ó": "o", "ò": "o", "ô": "o", "õ": "o",
+        "ä": "a", "á": "a", "à": "a", "å": "a", "â": "a",
+        "é": "e", "è": "e", "ê": "e", "ë": "e",
+        "í": "i", "ì": "i", "î": "i", "ï": "i",
+        "ú": "u", "ù": "u", "û": "u", "ü": "u",
+        "ý": "y", "ñ": "n", "ç": "c", "š": "s", "č": "c", "ž": "z",
+        "ř": "r", "ť": "t", "ď": "d", "ň": "n", "ů": "u", "ě": "e",
+        "ł": "l", "ń": "n", "ś": "s", "ź": "z", "ż": "z",
+    })
+    return (text or "").lower().translate(table)
+
+
+def phonetic(token: str) -> str:
+    text = re.sub(r"[^a-z]", "", fold(token))
+    out = []
+    i = 0
+    while i < len(text):
+        hit = None
+        for src, zh in SYL:
+            if text.startswith(src, i):
+                hit = zh
+                i += len(src)
+                break
+        if hit is None:
+            i += 1
+            continue
+        out.append(hit)
+    return "".join(out) or "無名"
+
+
+class Names:
+    def __init__(self):
+        catalog = load_json(DATA / "team-names.json")["nhl"]
+        self.teams = {k: v["taiwan"] for k, v in catalog.items()}
+        extra = {}
+        path = DATA / "hockey-v2-names.json"
+        if path.exists():
+            extra = load_json(path).get("players") or {}
+        repo = load_json(DATA / "player-names.json").get("nhl") or {}
+        self.players = {}
+        for team_map in repo.values():
+            self.players.update(team_map)
+        self.players.update(extra)
+        self.norm = {fold(k): v for k, v in self.players.items()}
+
+    def team(self, key: str) -> str:
+        name = self.teams.get(canon(key) or "")
+        if not name:
+            raise RuntimeError(f"北美職冰隊名尚未有中文譯名：{key}")
+        return name
+
+    def player(self, english: str) -> str:
+        english = (english or "").strip()
+        if not english:
+            return "未列名球員"
+        hit = self.players.get(english) or self.norm.get(fold(english))
+        if hit and not has_latin(hit):
+            return hit
+        parts = [p for p in re.split(r"\s+", english.replace(".", " ")) if p]
+        if len(parts) >= 2:
+            first = FIRST.get(fold(parts[0])) or phonetic(parts[0])
+            last = LAST.get(fold(parts[-1])) or phonetic(parts[-1])
+            name = f"{first}·{last}"
+        else:
+            name = LAST.get(fold(english)) or FIRST.get(fold(english)) or phonetic(english)
+        name = re.sub(r"[A-Za-z]", "", name)
+        return name or "未列名球員"
+
+
+NAMES = None
+
+
+def names() -> Names:
+    global NAMES
+    if NAMES is None:
+        NAMES = Names()
+    return NAMES
+
+
+def local_date(iso: str, zone: str | None) -> str:
+    dt = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    try:
+        tz = ZoneInfo(zone) if zone else TW
+    except Exception:
+        tz = TW
+    return dt.astimezone(tz).strftime("%Y-%m-%d")
+
+
+def slash_date(iso_or_day: str) -> str:
+    text = iso_or_day.replace("-", "/")
+    if "T" in iso_or_day or " " in iso_or_day:
+        return tw_dt(iso_or_day).strftime("%Y/%m/%d")
+    return text[:10]
+
+
+def parse_pair(text) -> tuple[int, int] | None:
+    if text in (None, ""):
+        return None
+    raw = str(text)
+    if "/" not in raw:
+        return None
+    left, right = raw.split("/", 1)
+    try:
+        return int(float(left)), int(float(right))
+    except ValueError:
+        return None
+
+
+def finish_key(value) -> str:
+    text = str(value or "regulation")
+    if text in ("OT", "overtime"):
+        return "overtime"
+    if text in ("SO", "shootout"):
+        return "shootout"
+    return "regulation"
+
+
+def regulation_score(score, finish) -> list[int]:
+    away, home = int(score[0]), int(score[1])
+    if finish_key(finish) == "regulation":
+        return [away, home]
+    low = min(away, home)
+    return [low, low]
+
+
+def load_repo_history() -> dict:
+    path = DATA / "hockey-history.json"
+    if not path.exists():
+        return {}
+    payload = load_json(path)
+    return {int(row["id"]): row for row in payload.get("games") or []}
+
+
+def load_repo_standings() -> dict:
+    path = DATA / "hockey.json"
+    out = {}
+    if path.exists():
+        for row in ((load_json(path).get("standings") or {}).get("value") or []):
+            key = (row.get("team") or {}).get("key")
+            if key:
+                out[key] = row
+    return out
+
+
+def nhl_standings() -> dict:
+    payload = fetch_json(NHL + "standings/now", CACHE / "nhl" / "standings-now.json")
+    out = {}
+    for row in payload.get("standings") or []:
+        key = canon((row.get("teamAbbrev") or {}).get("default"))
+        if not key:
+            continue
+        conf = "東區" if str(row.get("conferenceAbbrev") or "").startswith("E") else "西區"
+        out[key] = {
+            "key": key,
+            "conference": conf,
+            "rank": int(row.get("conferenceSequence") or 0),
+            "played": int(row.get("gamesPlayed") or 0),
+            "wins": int(row.get("wins") or 0),
+            "losses": int(row.get("losses") or 0),
+            "otLosses": int(row.get("otLosses") or 0),
+            "points": int(row.get("points") or 0),
+        }
+    return out
+
+
+def collect_nhl_schedule(dates_tw: list[str]) -> list[dict]:
+    wanted = set(dates_tw)
+    games = []
+    seen = set()
+    # NHL schedule weeks are Eastern dates; pull a few nearby days so Taiwan midnight games are not missed.
+    anchors = []
+    for day in dates_tw:
+        base = datetime.strptime(day, "%Y/%m/%d").date()
+        for delta in (-1, 0, 1):
+            anchors.append((base + timedelta(days=delta)).strftime("%Y-%m-%d"))
+    for day in ["now", *sorted(set(anchors))]:
+        payload = fetch_json(NHL + f"schedule/{day}", CACHE / "nhl" / f"schedule-{day}.json")
+        for week in payload.get("gameWeek") or []:
+            for game in week.get("games") or []:
+                gid = str(game.get("id"))
+                if gid in seen:
+                    continue
+                start = game.get("startTimeUTC")
+                if not start:
+                    continue
+                tw_day = tw_dt(start).strftime("%Y/%m/%d")
+                if tw_day not in wanted:
+                    continue
+                state = game.get("gameState")
+                if game.get("gameScheduleState") == "PPD" or state in ("PPD", "CANC"):
+                    continue
+                away = canon((game.get("awayTeam") or {}).get("abbrev"))
+                home = canon((game.get("homeTeam") or {}).get("abbrev"))
+                if not away or not home:
+                    continue
+                seen.add(gid)
+                games.append({
+                    "id": gid,
+                    "leagueId": "nhl",
+                    "start": start,
+                    "away": away,
+                    "home": home,
+                    "state": state,
+                    "season": game.get("season"),
+                    "gameType": game.get("gameType"),
+                    "venue": ((game.get("venue") or {}).get("default")),
+                    "zone": game.get("venueTimezone"),
+                    "status": "已結束" if state in ("OFF", "FINAL") else ("進行中" if state in ("LIVE", "CRIT") else "未開賽"),
+                })
+    games.sort(key=lambda row: row["start"])
+    return games
+
+
+def espn_other_league(path: str, dates_tw: list[str]) -> list[dict]:
+    wanted = set(dates_tw)
+    found = []
+    days = []
+    for day in dates_tw:
+        base = datetime.strptime(day, "%Y/%m/%d").date()
+        for delta in (-1, 0, 1):
+            days.append((base + timedelta(days=delta)).strftime("%Y%m%d"))
+    for day in sorted(set(days)):
+        try:
+            payload = fetch_json(
+                f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={day}",
+                CACHE / "espn" / f"{path.replace('/', '-')}-{day}.json",
+            )
+        except HardStop:
+            raise
+        except Exception:
+            continue
+        for event in payload.get("events") or []:
+            start = event.get("date")
+            if not start:
+                continue
+            if tw_dt(start).strftime("%Y/%m/%d") not in wanted:
+                continue
+            found.append({"id": str(event.get("id")), "start": start, "name": event.get("name")})
+    return found
+
+
+def club_schedule(team: str, season: str) -> list[dict]:
+    payload = fetch_json(
+        NHL + f"club-schedule-season/{nhl_abbr(team)}/{season}",
+        CACHE / "nhl" / f"club-{team}-{season}.json",
+    )
+    return payload.get("games") or []
+
+
+def game_details(gid: str) -> dict:
+    landing = fetch_json(NHL + f"gamecenter/{gid}/landing", CACHE / "nhl" / f"landing-{gid}.json")
+    rail = fetch_json(NHL + f"gamecenter/{gid}/right-rail", CACHE / "nhl" / f"rail-{gid}.json")
+    return {"landing": landing, "rail": rail}
+
+
+def club_stats(team: str) -> dict:
+    return fetch_json(NHL + f"club-stats/{nhl_abbr(team)}/now", CACHE / "nhl" / f"club-stats-{team}.json")
+
+
+def player_log(pid: int) -> list[dict]:
+    payload = fetch_json(
+        NHL + f"player/{pid}/game-log/20262027/2",
+        CACHE / "nhl" / f"player-{pid}-20262027.json",
+    )
+    return payload.get("gameLog") or []
+
+
+def espn_injuries() -> dict:
+    payload = fetch_json(ESPN_NHL + "injuries", CACHE / "espn" / "nhl-injuries.json")
+    catalog = load_json(DATA / "team-names.json")["nhl"]
+    english_to_key = {fold(v["english"]): k for k, v in catalog.items()}
+    out = {}
+    for team in payload.get("injuries") or []:
+        key = english_to_key.get(fold(team.get("displayName") or ""))
+        if not key:
+            continue
+        rows = []
+        for item in team.get("injuries") or []:
+            status = STATUS_ZH.get(item.get("status") or "")
+            if not status:
+                continue
+            athlete = ((item.get("athlete") or {}).get("displayName")) or ""
+            part = PART_ZH.get(((item.get("details") or {}).get("type")) or "", "未公開")
+            rows.append({"name": names().player(athlete), "status": status, "part": part})
+        out[key] = rows
+    return out
+
+
+def espn_odds_for(dates_tw: list[str]) -> dict:
+    out = {}
+    days = []
+    for day in dates_tw:
+        base = datetime.strptime(day, "%Y/%m/%d").date()
+        for delta in (-1, 0, 1):
+            days.append((base + timedelta(days=delta)).strftime("%Y%m%d"))
+    for day in sorted(set(days)):
+        try:
+            payload = fetch_json(ESPN_NHL + f"scoreboard?dates={day}", CACHE / "espn" / f"nhl-scoreboard-{day}.json")
+        except HardStop:
+            raise
+        except Exception:
+            continue
+        for event in payload.get("events") or []:
+            comp = (event.get("competitions") or [{}])[0]
+            teams = {c.get("homeAway"): canon(((c.get("team") or {}).get("abbreviation"))) for c in comp.get("competitors") or []}
+            odds = (comp.get("odds") or [None])[0] or {}
+            spread = ((odds.get("pointSpread") or {}).get("home") or {}).get("close") or {}
+            total = ((odds.get("total") or {}).get("over") or {}).get("close") or {}
+            line = spread.get("line")
+            ou = odds.get("overUnder")
+            if line is None and ou is None:
+                continue
+            key = (teams.get("away"), teams.get("home"), tw_dt(event.get("date")).strftime("%Y/%m/%d"))
+            text_parts = []
+            try:
+                home_line = float(str(line).replace("+", ""))
+                if home_line < 0:
+                    text_parts.append(f"主隊讓 {abs(home_line)} 球")
+                elif home_line > 0:
+                    text_parts.append(f"主隊受讓 {home_line} 球")
+                else:
+                    text_parts.append("讓球平手")
+            except (TypeError, ValueError):
+                pass
+            if ou is not None:
+                text_parts.append(f"大小 {ou} 球")
+            if text_parts:
+                out[key] = "　".join(text_parts)
+    return out
+
+
+def enrich_game(raw: dict, history: dict) -> dict | None:
+    gid = int(raw["id"] if isinstance(raw.get("id"), int) or str(raw.get("id")).isdigit() else 0)
+    if not gid:
+        return None
+    hist = history.get(gid) or {}
+    details = game_details(str(gid))
+    landing = details["landing"]
+    rail = details["rail"]
+    away = canon((landing.get("awayTeam") or {}).get("abbrev") or (raw.get("awayTeam") or {}).get("abbrev"))
+    home = canon((landing.get("homeTeam") or {}).get("abbrev") or (raw.get("homeTeam") or {}).get("abbrev"))
+    if not away or not home:
+        return None
+    score = hist.get("score")
+    if not score:
+        try:
+            score = [int((landing.get("awayTeam") or {}).get("score")), int((landing.get("homeTeam") or {}).get("score"))]
+        except (TypeError, ValueError):
+            return None
+    finish = finish_key(hist.get("finish") or ((landing.get("gameOutcome") or {}).get("lastPeriodType")))
+    regulation = hist.get("regulation") or regulation_score(score, finish)
+    periods = hist.get("periods")
+    if not periods:
+        periods = []
+        for item in ((rail.get("linescore") or {}).get("byPeriod") or []):
+            desc = item.get("periodDescriptor") or {}
+            if desc.get("periodType") == "REG":
+                periods.append([int(item.get("away") or 0), int(item.get("home") or 0)])
+        if len(periods) != 3:
+            periods = None
+    goals = []
+    en_for = {away: 0, home: 0}
+    first_side = None
+    for period in ((landing.get("summary") or {}).get("scoring") or []):
+        ptype = ((period.get("periodDescriptor") or {}).get("periodType"))
+        if ptype != "REG":
+            continue
+        for goal in period.get("goals") or []:
+            team = canon(((goal.get("teamAbbrev") or {}).get("default")))
+            if first_side is None and team:
+                first_side = team
+            if (goal.get("goalModifier") == "empty-net") and team:
+                en_for[team] = en_for.get(team, 0) + 1
+            goals.append(team)
+    stats = {"shots": [None, None], "pp": [None, None]}
+    for item in rail.get("teamGameStats") or []:
+        if item.get("category") == "sog":
+            stats["shots"] = [item.get("awayValue"), item.get("homeValue")]
+        if item.get("category") == "powerPlay":
+            stats["pp"] = [parse_pair(item.get("awayValue")), parse_pair(item.get("homeValue"))]
+    if hist.get("stats", {}).get("shots") and None in stats["shots"]:
+        stats["shots"] = hist["stats"]["shots"]
+    start = hist.get("start") or landing.get("startTimeUTC") or raw.get("startTimeUTC")
+    zone = hist.get("zone") or landing.get("venueTimezone") or raw.get("venueTimezone")
+    return {
+        "id": gid,
+        "start": start,
+        "teams": [away, home],
+        "score": [int(score[0]), int(score[1])],
+        "finish": finish,
+        "regulation": [int(regulation[0]), int(regulation[1])],
+        "periods": periods,
+        "zone": zone,
+        "first": first_side,
+        "en": en_for,
+        "shots": stats["shots"],
+        "pp": stats["pp"],
+        "lines": hist.get("lines"),
+        "localDate": local_date(start, zone) if start else None,
+        "taiwanDate": tw_dt(start).strftime("%Y/%m/%d") if start else None,
+    }
+
+
+def team_view(game: dict, key: str) -> dict:
+    idx = game["teams"].index(key)
+    opp = 1 - idx
+    rec = game["regulation"]
+    fin = game["score"]
+    periods = game.get("periods") or [[0, 0], [0, 0], [0, 0]]
+    shots = game.get("shots") or [None, None]
+    pp = game.get("pp") or [None, None]
+    first = game.get("first")
+    return {
+        "id": game["id"],
+        "start": game["start"],
+        "home": idx == 1,
+        "opp": game["teams"][opp],
+        "gf": rec[idx],
+        "ga": rec[opp],
+        "fgf": fin[idx],
+        "fga": fin[opp],
+        "finish": game["finish"],
+        "p1gf": periods[0][idx],
+        "p1ga": periods[0][opp],
+        "p2gf": periods[1][idx],
+        "p2ga": periods[1][opp],
+        "p3gf": periods[2][idx],
+        "p3ga": periods[2][opp],
+        "sogFor": shots[idx],
+        "sogAgainst": shots[opp],
+        "pp": pp[idx],
+        "pk": pp[opp],
+        "enFor": (game.get("en") or {}).get(key, 0),
+        "enAgainst": (game.get("en") or {}).get(game["teams"][opp], 0),
+        "scoredFirst": None if first is None else first == key,
+        "localDate": game.get("localDate"),
+        "taiwanDate": game.get("taiwanDate"),
+        "lines": game.get("lines"),
+        "zone": game.get("zone"),
+    }
+
+
+def pack_rows(rows: list[dict]) -> dict:
+    played = len(rows)
+    wins = sum(1 for g in rows if g["gf"] > g["ga"])
+    draws = sum(1 for g in rows if g["gf"] == g["ga"])
+    losses = sum(1 for g in rows if g["gf"] < g["ga"])
+    final_wins = sum(1 for g in rows if g["fgf"] > g["fga"])
+    final_losses = sum(1 for g in rows if g["fgf"] < g["fga"])
+    sog_for = [g["sogFor"] for g in rows if g["sogFor"] is not None]
+    sog_against = [g["sogAgainst"] for g in rows if g["sogAgainst"] is not None]
+    gf = sum(g["gf"] for g in rows)
+    sog = sum(sog_for) if sog_for else 0
+    pp_goals = sum((g["pp"] or (0, 0))[0] for g in rows if g.get("pp"))
+    pp_opp = sum((g["pp"] or (0, 0))[1] for g in rows if g.get("pp"))
+    pk_opp_goals = sum((g["pk"] or (0, 0))[0] for g in rows if g.get("pk"))
+    pk_opp = sum((g["pk"] or (0, 0))[1] for g in rows if g.get("pk"))
+    first_count = sum(1 for g in rows if g["scoredFirst"] is True)
+    first_wins = sum(1 for g in rows if g["scoredFirst"] is True and g["fgf"] > g["fga"])
+    scores = {}
+    win_margins = {}
+    loss_margins = {}
+    for g in rows:
+        label = f"{g['gf']} 比 {g['ga']}"
+        scores[label] = scores.get(label, 0) + 1
+        margin = g["gf"] - g["ga"]
+        if margin > 0:
+            win_margins[str(margin)] = win_margins.get(str(margin), 0) + 1
+        elif margin < 0:
+            loss_margins[str(-margin)] = loss_margins.get(str(-margin), 0) + 1
+    return {
+        "played": played,
+        "record": record_text(wins, draws, losses),
+        "avgFor": rnd(mean([g["gf"] for g in rows]), 2) or 0,
+        "avgAgainst": rnd(mean([g["ga"] for g in rows]), 2) or 0,
+        "sogFor": rnd(mean(sog_for), 2) if sog_for else None,
+        "sogAgainst": rnd(mean(sog_against), 2) if sog_against else None,
+        "shotPct": rnd(100 * gf / sog, 1) if sog else None,
+        "enFor": sum(g["enFor"] for g in rows),
+        "enAgainst": sum(g["enAgainst"] for g in rows),
+        "ppGoals": pp_goals,
+        "ppOpp": pp_opp,
+        "ppPct": rnd(100 * pp_goals / pp_opp, 1) if pp_opp else None,
+        "ppPerGame": rnd(pp_opp / played, 2) if played else None,
+        "pkPct": rnd(100 * (pk_opp - pk_opp_goals) / pk_opp, 1) if pk_opp else None,
+        "pkOpp": pk_opp,
+        "pkStopped": pk_opp - pk_opp_goals,
+        "pkPerGame": rnd(pk_opp / played, 2) if played else None,
+        "firstCount": first_count,
+        "firstWinPct": rnd(100 * first_wins / first_count, 1) if first_count else None,
+        "periodAvgFor": [rnd(mean([g[f"p{i}gf"] for g in rows]), 2) or 0 for i in (1, 2, 3)],
+        "periodAvgAgainst": [rnd(mean([g[f"p{i}ga"] for g in rows]), 2) or 0 for i in (1, 2, 3)],
+        "scores": scores,
+        "winMargins": win_margins,
+        "lossMargins": loss_margins,
+        "ties": draws,
+        "finalWins": final_wins,
+        "finalLosses": final_losses,
+        "otGames": sum(1 for g in rows if g["finish"] == "overtime"),
+        "soGames": sum(1 for g in rows if g["finish"] == "shootout"),
+        "otSoGames": sum(1 for g in rows if g["finish"] != "regulation"),
+        "finalRecord": final_record_text(final_wins, final_losses),
+        "blankFor": sum(1 for g in rows if g["gf"] == 0),
+        "blankAgainst": sum(1 for g in rows if g["ga"] == 0),
+        "bothScored": sum(1 for g in rows if g["gf"] > 0 and g["ga"] > 0),
+        "p1Wins": sum(1 for g in rows if g["p1gf"] > g["p1ga"]),
+        "p1Draws": sum(1 for g in rows if g["p1gf"] == g["p1ga"]),
+        "p1Losses": sum(1 for g in rows if g["p1gf"] < g["p1ga"]),
+        "p1Record": record_text(
+            sum(1 for g in rows if g["p1gf"] > g["p1ga"]),
+            sum(1 for g in rows if g["p1gf"] == g["p1ga"]),
+            sum(1 for g in rows if g["p1gf"] < g["p1ga"]),
+        ),
+        "scoredFirst": sum(1 for g in rows if g["scoredFirst"] is True),
+        "concededFirst": sum(1 for g in rows if g["scoredFirst"] is False),
+        "noGoalGames": sum(1 for g in rows if g["scoredFirst"] is None),
+        "marginBuckets": {
+            "winBy2Plus": sum(1 for g in rows if g["gf"] - g["ga"] >= 2),
+            "winBy1": sum(1 for g in rows if g["gf"] - g["ga"] == 1),
+            "draw": draws,
+            "lossBy1": sum(1 for g in rows if g["ga"] - g["gf"] == 1),
+            "lossBy2Plus": sum(1 for g in rows if g["ga"] - g["gf"] >= 2),
+        },
+    }
+
+
+def form_row(row: dict) -> dict:
+    extra = ""
+    if row["finish"] != "regulation":
+        extra = f"{FINISH_ZH[row['finish']]}，終場 {row['fgf']} 比 {row['fga']}"
+    result = "勝" if row["gf"] > row["ga"] else ("敗" if row["gf"] < row["ga"] else "和")
+    return {
+        "date": (row.get("localDate") or "").replace("-", "/"),
+        "taiwanDate": row.get("taiwanDate"),
+        "side": "主" if row["home"] else "客",
+        "opp": names().team(row["opp"]),
+        "gf": row["gf"],
+        "ga": row["ga"],
+        "result": result,
+        "finish": FINISH_ZH[row["finish"]],
+        "extra": extra,
+        "finalGf": row["fgf"],
+        "finalGa": row["fga"],
+    }
+
+
+def settle_spread(team_score, opp_score, team_line) -> str:
+    diff = team_score + team_line - opp_score
+    if diff > 0:
+        return "過"
+    if diff < 0:
+        return "倒"
+    return "走"
+
+
+def settle_total(total, line) -> str:
+    if total > line:
+        return "開大"
+    if total < line:
+        return "開小"
+    return "走"
+
+
+def odds_pack(rows: list[dict], key: str) -> dict:
+    lined = []
+    for row in rows:
+        markets = (((row.get("lines") or {}).get("international") or {}).get("regulation") or {}).get("markets") or {}
+        spread = markets.get("spread") or {}
+        total = markets.get("total") or {}
+        if spread.get("line") is None or total.get("line") is None:
+            continue
+        home_line = float(spread["line"])
+        team_line = home_line if row["home"] else -home_line
+        total_line = float(total["line"])
+        lined.append((row, team_line, total_line))
+    sample = lined[-10:]
+    out_rows = []
+    overs = unders = hits = misses = 0
+    for row, team_line, total_line in sample:
+        spread_result = settle_spread(row["fgf"], row["fga"], team_line)
+        total_result = settle_total(row["fgf"] + row["fga"], total_line)
+        if spread_result == "過":
+            hits += 1
+        elif spread_result == "倒":
+            misses += 1
+        if total_result == "開大":
+            overs += 1
+        elif total_result == "開小":
+            unders += 1
+        if team_line < 0:
+            spread_text = f"讓 {abs(team_line)} 球"
+        elif team_line > 0:
+            spread_text = f"受讓 {team_line} 球"
+        else:
+            spread_text = "讓球平手"
+        out_rows.append({
+            "date": (row.get("localDate") or "").replace("-", "/"),
+            "side": "主" if row["home"] else "客",
+            "opp": names().team(row["opp"]),
+            "score": f"{row['fgf']} 比 {row['fga']}",
+            "reg": f"{row['gf']} 比 {row['ga']}",
+            "finish": FINISH_ZH[row["finish"]],
+            "spreadText": spread_text,
+            "spreadResult": spread_result,
+            "totalText": f"大小 {total_line} 球",
+            "totalResult": total_result,
+        })
+    n = len(out_rows)
+    return {
+        "text": f"{hits} 過 {misses} 倒" if n else "近況國際盤不足，不寫過倒次數",
+        "totalText": f"{overs} 開大 {unders} 開小" if n else "近況大小盤不足",
+        "rows": out_rows,
+    }
+
+
+def goalie_pack(team: str) -> tuple[list[dict], list[dict]]:
+    stats = club_stats(team)
+    goalies = sorted(stats.get("goalies") or [], key=lambda g: (-int(g.get("gamesStarted") or 0), -int(g.get("gamesPlayed") or 0)))
+    packed = []
+    for idx, row in enumerate(goalies):
+        english = f"{(row.get('firstName') or {}).get('default', '')} {(row.get('lastName') or {}).get('default', '')}".strip()
+        log = player_log(int(row["playerId"]))
+        recent = log[:5]
+        recent_sa = sum(int(x.get("shotsAgainst") or 0) for x in recent)
+        recent_ga = sum(int(x.get("goalsAgainst") or 0) for x in recent)
+        packed.append({
+            "name": names().player(english),
+            "role": "主力" if idx == 0 else ("替補" if idx == 1 else "其他"),
+            "gp": int(row.get("gamesPlayed") or 0),
+            "gs": int(row.get("gamesStarted") or 0),
+            "sv": rnd(100 * float(row.get("savePercentage") or 0), 1),
+            "gaa": rnd(row.get("goalsAgainstAverage") or 0, 2),
+            "shutouts": int(row.get("shutouts") or 0),
+            "record": f"{int(row.get('wins') or 0)} 勝 {int(row.get('losses') or 0)} 敗 {int(row.get('overtimeLosses') or 0)} 延長敗",
+            "recentPlayed": len(recent),
+            "recentSv": rnd(100 * (recent_sa - recent_ga) / recent_sa, 1) if recent_sa else None,
+            "recentGaa": rnd(recent_ga / len(recent), 2) if recent else None,
+            "recentShutouts": sum(int(x.get("shutouts") or 0) for x in recent),
+            "recentRows": [{
+                "date": str(x.get("gameDate") or "").replace("-", "/"),
+                "opp": names().team(canon(x.get("opponentAbbrev")) or ""),
+                "side": "主" if x.get("homeRoadFlag") == "H" else "客",
+                "ga": int(x.get("goalsAgainst") or 0),
+                "sa": int(x.get("shotsAgainst") or 0),
+                "sv": rnd(100 * float(x.get("savePctg") or 0), 1),
+            } for x in recent],
+        })
+    while len(packed) < 2:
+        packed.append({
+            "name": "未列名守門員", "role": "替補" if packed else "主力", "gp": 0, "gs": 0,
+            "sv": None, "gaa": None, "shutouts": 0, "record": "0 勝 0 敗 0 延長敗",
+            "recentPlayed": 0, "recentSv": None, "recentGaa": None, "recentShutouts": 0, "recentRows": [],
+        })
+    return packed[:2], packed[2:]
+
+
+def skater_pack(team: str) -> list[dict]:
+    stats = club_stats(team)
+    rows = sorted(stats.get("skaters") or [], key=lambda s: (-int(s.get("points") or 0), -int(s.get("goals") or 0)))[:4]
+    out = []
+    for row in rows:
+        english = f"{(row.get('firstName') or {}).get('default', '')} {(row.get('lastName') or {}).get('default', '')}".strip()
+        log = player_log(int(row["playerId"]))[:5]
+        out.append({
+            "name": names().player(english),
+            "gp": int(row.get("gamesPlayed") or 0),
+            "g": int(row.get("goals") or 0),
+            "a": int(row.get("assists") or 0),
+            "p": int(row.get("points") or 0),
+            "last5": {
+                "played": len(log),
+                "goals": sum(int(x.get("goals") or 0) for x in log),
+                "assists": sum(int(x.get("assists") or 0) for x in log),
+                "points": sum(int(x.get("points") or 0) for x in log),
+            },
+        })
+    return out
+
+
+def rest_pack(rows: list[dict], upcoming: dict, key: str, side: str) -> dict:
+    last = rows[-1] if rows else None
+    start = upcoming["start"]
+    local = local_date(start, upcoming.get("zone"))
+    last_local = last.get("localDate") if last else None
+    rest_days = 0
+    back = False
+    if last_local:
+        delta = (datetime.strptime(local, "%Y-%m-%d") - datetime.strptime(last_local, "%Y-%m-%d")).days
+        rest_days = max(delta - 1, 0)
+        back = delta == 1
+    week_ago = tw_dt(start) - timedelta(days=7)
+    games_last7 = sum(1 for row in rows if tw_dt(row["start"]) >= week_ago)
+    road = 0
+    if side == "away":
+        road = 1
+        for row in reversed(rows):
+            if row["home"]:
+                break
+            road += 1
+    city_now = VENUES.get(upcoming["home"], ("本場城市", ""))[0]
+    if last:
+        last_city = VENUES.get(last["opp"] if not last["home"] else key, ("上一場城市", ""))[0]
+        last_side = "主" if last["home"] else "客"
+        travel = f"本場{'客場' if side == 'away' else '主場'}，上一場在{last_city}{last_side}場"
+        last_result = "勝" if last["gf"] > last["ga"] else ("敗" if last["gf"] < last["ga"] else "和")
+        last_final = "勝" if last["fgf"] > last["fga"] else ("敗" if last["fgf"] < last["fga"] else "和")
+        return {
+            "lastDate": (last.get("localDate") or "").replace("-", "/"),
+            "lastTaiwanDate": last.get("taiwanDate"),
+            "lastLocalDate": last.get("localDate"),
+            "lastSide": last_side,
+            "lastOpp": names().team(last["opp"]),
+            "lastReg": f"{last['gf']} 比 {last['ga']}",
+            "lastFinal": f"{last['fgf']} 比 {last['fga']}",
+            "lastFinish": FINISH_ZH[last["finish"]],
+            "restDays": rest_days,
+            "backToBack": back,
+            "roadStreak": road,
+            "gamesLast7": games_last7,
+            "backToBackText": "是連兩天出賽" if back else "不是連兩天出賽",
+            "travel": travel,
+            "lastGf": last["gf"],
+            "lastGa": last["ga"],
+            "lastFinalGf": last["fgf"],
+            "lastFinalGa": last["fga"],
+            "lastResult": last_result,
+            "lastFinalResult": last_final,
+        }
+    return {
+        "lastDate": "未提供", "lastTaiwanDate": "未提供", "lastLocalDate": None, "lastSide": "主",
+        "lastOpp": "未提供", "lastReg": "未提供", "lastFinal": "未提供", "lastFinish": "正規時間結束",
+        "restDays": 0, "backToBack": False, "roadStreak": road, "gamesLast7": 0,
+        "backToBackText": "不是連兩天出賽", "travel": f"本場在{city_now}",
+        "lastGf": 0, "lastGa": 0, "lastFinalGf": 0, "lastFinalGa": 0, "lastResult": "和", "lastFinalResult": "和",
+    }
+
+
+def h2h_pack(away: str, home: str, current_start: str) -> dict:
+    seasons = [("20242025", "前季"), ("20252026", "上季"), ("20262027", "本季")]
+    games = []
+    for season, label in seasons:
+        for raw in club_schedule(away, season):
+            if int(raw.get("gameType") or 0) != 2:
+                continue
+            a = canon((raw.get("awayTeam") or {}).get("abbrev"))
+            h = canon((raw.get("homeTeam") or {}).get("abbrev"))
+            if {a, h} != {away, home}:
+                continue
+            if raw.get("gameState") not in ("OFF", "FINAL"):
+                continue
+            start = raw.get("startTimeUTC")
+            if start and start >= current_start:
+                continue
+            try:
+                score = [int((raw.get("awayTeam") or {}).get("score")), int((raw.get("homeTeam") or {}).get("score"))]
+            except (TypeError, ValueError):
+                continue
+            finish = finish_key((raw.get("gameOutcome") or {}).get("lastPeriodType"))
+            reg = regulation_score(score, finish)
+            winner = names().team(a if score[0] > score[1] else h)
+            games.append({
+                "season": label,
+                "date": str(raw.get("gameDate") or "").replace("-", "/"),
+                "taiwanDate": tw_dt(start).strftime("%Y/%m/%d") if start else str(raw.get("gameDate") or "").replace("-", "/"),
+                "away": names().team(a),
+                "home": names().team(h),
+                "regAway": reg[0],
+                "regHome": reg[1],
+                "finalAway": score[0],
+                "finalHome": score[1],
+                "finish": FINISH_ZH[finish],
+                "winner": winner,
+                "start": start,
+            })
+    games.sort(key=lambda row: row.get("start") or "")
+    away_name, home_name = names().team(away), names().team(home)
+    away_wins = sum(1 for g in games if g["winner"] == away_name)
+    home_wins = sum(1 for g in games if g["winner"] == home_name)
+    draws = sum(1 for g in games if g["regAway"] == g["regHome"])
+    clean = [{k: v for k, v in g.items() if k != "start"} for g in games]
+    return {"played": len(clean), "awayWins": away_wins, "homeWins": home_wins, "draws": draws, "games": clean}
+
+
+def rank_text(standing: dict | None) -> str:
+    if not standing:
+        return "排名未提供"
+    return f"{standing['conference']}第 {standing['rank']}　{standing['points']} 分"
+
+
+def team_record_text(standing: dict | None) -> str:
+    if not standing:
+        return "戰績未提供"
+    return f"{standing['wins']} 勝 {standing['losses']} 敗 {standing['otLosses']} 延長敗"
+
+
+def season_label(season) -> str:
+    text = str(season or "20262027")
+    if len(text) == 8:
+        return f"{text[:4]}-{text[6:]} 球季"
+    return "本季"
+
+
+def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict, odds_now: dict) -> dict:
+    away, home = game["away"], game["home"]
+    away_rows = [team_view(g, away) for g in team_games[away] if g["start"] < game["start"]]
+    home_rows = [team_view(g, home) for g in team_games[home] if g["start"] < game["start"]]
+    away_rows.sort(key=lambda r: r["start"])
+    home_rows.sort(key=lambda r: r["start"])
+    a_season, h_season = pack_rows(away_rows), pack_rows(home_rows)
+    a_venue = pack_rows([r for r in away_rows if not r["home"]])
+    h_venue = pack_rows([r for r in home_rows if r["home"]])
+    a_goalies, a_other = goalie_pack(away)
+    h_goalies, h_other = goalie_pack(home)
+    city, venue = VENUES.get(home, ("未提供", "未提供"))
+    start_tw = tw_dt(game["start"])
+    phase = "季後賽" if int(game.get("gameType") or 2) == 3 else "例行賽"
+    odds_key = (away, home, start_tw.strftime("%Y/%m/%d"))
+    international = odds_now.get(odds_key) or "尚未開盤"
+    a_odds, h_odds = odds_pack(away_rows, away), odds_pack(home_rows, home)
+    snap = {
+        "updatedAt": taiwan_today().strftime("%Y/%m/%d %H:%M"),
+        "match": {
+            "id": game["id"],
+            "league": "北美職冰",
+            "phase": phase,
+            "season": season_label(game.get("season")),
+            "taiwanDate": start_tw.strftime("%Y/%m/%d"),
+            "taiwanTime": start_tw.strftime("%H:%M"),
+            "localDate": local_date(game["start"], game.get("zone")),
+            "venue": venue,
+            "city": city,
+            "away": {
+                "name": names().team(away),
+                "rankText": rank_text(standings.get(away)),
+                "record": team_record_text(standings.get(away)),
+                "played": (standings.get(away) or {}).get("played") or a_season["played"],
+            },
+            "home": {
+                "name": names().team(home),
+                "rankText": rank_text(standings.get(home)),
+                "record": team_record_text(standings.get(home)),
+                "played": (standings.get(home) or {}).get("played") or h_season["played"],
+            },
+        },
+        "compareHeader": {
+            "away": f"{names().team(away)}（客）",
+            "home": f"{names().team(home)}（主）",
+        },
+        "goalieStatus": "尚未公布",
+        "goalies": {"away": a_goalies, "home": h_goalies, "awayOther": a_other, "homeOther": h_other},
+        "injuries": {"away": injuries.get(away) or [], "home": injuries.get(home) or []},
+        "venueForm": {
+            "away": a_venue,
+            "home": h_venue,
+            "awayRows": [form_row(r) for r in away_rows if not r["home"]],
+            "homeRows": [form_row(r) for r in home_rows if r["home"]],
+        },
+        "h2h": h2h_pack(away, home, game["start"]),
+        "form": {
+            "away": {
+                "last5": pack_rows(away_rows[-5:]),
+                "last10": pack_rows(away_rows[-10:]),
+                "season": a_season,
+                "rows": [form_row(r) for r in away_rows[-10:]],
+            },
+            "home": {
+                "last5": pack_rows(home_rows[-5:]),
+                "last10": pack_rows(home_rows[-10:]),
+                "season": h_season,
+                "rows": [form_row(r) for r in home_rows[-10:]],
+            },
+        },
+        "rest": {
+            "away": rest_pack(away_rows, game, away, "away"),
+            "home": rest_pack(home_rows, game, home, "home"),
+        },
+        "skaters": {"away": skater_pack(away), "home": skater_pack(home)},
+        "odds": {
+            "international": international,
+            "taiwan": "尚未開盤",
+            "away": a_odds,
+            "home": h_odds,
+        },
+        "notes": {
+            "rule": "本場先比 60 分鐘正規時間。正規時間平手才進入延長賽，仍平手再射門決勝。本頁勝和敗、平均進球與平均失球都以 60 分鐘正規時間計算，射門決勝多算的 1 球不計入。",
+            "sample": f"本季例行賽：{names().team(away)} {a_season['played']} 場、{names().team(home)} {h_season['played']} 場。同場地近況是{names().team(away)}客場 {a_venue['played']} 場、{names().team(home)}主場 {h_venue['played']} 場。",
+            "noPrediction": "本頁只整理已核對的公開數據，不做勝負預測，也不提供投注建議。",
+            "odds": "過盤與開大開小只用各場當時的國際盤收盤，含延長賽與射門決勝的終場比分。本場國際盤與台灣運彩盤若尚未開盤會直接標明。運彩盤不參與任何計算。",
+            "sources": "資料來源：北美職冰官方公開賽程、逐場紀錄與守門員數據，並與公開比分、傷兵名單、國際盤收盤交叉核對。",
+        },
+    }
+    return snap
+
+
+def hub_row(snap: dict, status: str) -> dict:
+    match = snap["match"]
+    gid = match["id"]
+    return {
+        "id": gid,
+        "leagueId": "nhl",
+        "league": "北美職冰",
+        "taiwanTime": f"{match['taiwanDate']} {match['taiwanTime']}",
+        "taiwanDate": match["taiwanDate"],
+        "status": status,
+        "away": match["away"]["name"],
+        "home": match["home"]["name"],
+        "file": f"data/hockey-v2/games/nhl-{gid}.json",
+    }
+
+
+def league_block(name: str, games: list, empty_reason: str) -> dict:
+    if games:
+        return {"name": name, "status": "有賽程", "reason": None, "games": games}
+    return {"name": name, "status": "今日暫無開賽", "reason": empty_reason, "games": []}
+
+
+def prefetch_details(ids: list[str]) -> None:
+    def one(gid: str):
+        game_details(gid)
+        return gid
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futs = [pool.submit(one, gid) for gid in ids]
+        for fut in as_completed(futs):
+            fut.result()
+
+
+def build() -> None:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    GAMES_DIR.mkdir(parents=True, exist_ok=True)
+    for old in GAMES_DIR.glob("*.json"):
+        old.unlink()
+    dates_tw = window_dates()
+    print("台灣日期窗", dates_tw)
+    history = load_repo_history()
+    standings = nhl_standings()
+    repo_standings = load_repo_standings()
+    for key, row in repo_standings.items():
+        standings.setdefault(key, {
+            "key": key,
+            "conference": "東區" if row.get("conference") == "East" else "西區",
+            "rank": row.get("rank") or 0,
+            "played": row.get("played") or 0,
+            "wins": row.get("wins") or 0,
+            "losses": row.get("losses") or 0,
+            "otLosses": row.get("otLosses") or 0,
+            "points": row.get("points") or 0,
+        })
+
+    hub = {
+        "schema": 2,
+        "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "dates": dates_tw,
+        "status": "今日暫無開賽",
+        "leagues": [],
+    }
+
+    nhl_games = collect_nhl_schedule(dates_tw)
+    snapshots = []
+    if nhl_games:
+        teams = sorted({g["away"] for g in nhl_games} | {g["home"] for g in nhl_games})
+        raw_by_team = {}
+        need_ids = set()
+        for team in teams:
+            rows = [g for g in club_schedule(team, "now") if int(g.get("gameType") or 0) == 2 and g.get("gameState") in ("OFF", "FINAL")]
+            raw_by_team[team] = rows
+            need_ids.update(str(g["id"]) for g in rows)
+        print("補齊逐場明細", len(need_ids))
+        prefetch_details(sorted(need_ids))
+        enriched = {}
+        for gid in sorted(need_ids):
+            hist = history.get(int(gid)) or {"id": int(gid)}
+            row = enrich_game({"id": gid, **hist}, history)
+            if row:
+                enriched[int(gid)] = row
+        team_games = {team: [] for team in teams}
+        for team, rows in raw_by_team.items():
+            for raw in rows:
+                item = enriched.get(int(raw["id"]))
+                if item:
+                    team_games[team].append(item)
+            team_games[team].sort(key=lambda g: g["start"])
+        injuries = espn_injuries()
+        odds_now = espn_odds_for(dates_tw)
+        for game in nhl_games:
+            snap = build_snapshot(game, team_games, standings, injuries, odds_now)
+            snapshots.append((game, snap))
+            dump_json(GAMES_DIR / f"nhl-{game['id']}.json", snap)
+        featured = next((pair for pair in snapshots if pair[0]["status"] != "已結束"), snapshots[0])
+        dump_json(PREVIEW_OUT, featured[1])
+        hub["status"] = "有賽程"
+        hub["leagues"].append(league_block("北美職冰", [hub_row(snap, game["status"]) for game, snap in snapshots], "今日與明日沒有公開賽程"))
+    else:
+        hub["leagues"].append(league_block("北美職冰", [], "今日與明日沒有公開賽程"))
+
+    # Other public ESPN hockey boards: list the league, but do not invent NHL-only stats.
+    for league_id, name, path in (
+        ("ncaa", "美國大學冰球", "hockey/mens-college-hockey"),
+        ("oly", "奧運男子冰球", "hockey/olympics-mens-ice-hockey"),
+    ):
+        try:
+            found = espn_other_league(path, dates_tw)
+        except HardStop:
+            raise
+        except Exception as err:
+            print(name, "公開資料不足", err)
+            hub["leagues"].append({"name": name, "status": "今日暫無開賽", "reason": "公開資料不足", "games": []})
+            continue
+        if found:
+            hub["leagues"].append({
+                "name": name,
+                "status": "今日暫無開賽",
+                "reason": "本聯賽未提供完整賽前統計",
+                "games": [],
+            })
+        else:
+            hub["leagues"].append(league_block(name, [], "今日與明日沒有公開賽程"))
+
+    if not snapshots:
+        hub["status"] = "今日暫無開賽"
+    dump_json(HUB_OUT, hub)
+    print("wrote", HUB_OUT, "games", len(snapshots), "status", hub["status"])
+    for lg in hub["leagues"]:
+        print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
+
+
+if __name__ == "__main__":
+    try:
+        build()
+    except HardStop as err:
+        print(err)
+        raise SystemExit(2)

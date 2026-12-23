@@ -12,6 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "hockey-v2-preview.json"
 HTML = ROOT / "hockey-v2-preview.html"
+HUB_HTML = ROOT / "hockey-v2-hub.html"
+HUB = ROOT / "data" / "hockey-v2" / "hub.json"
+GAMES = ROOT / "data" / "hockey-v2" / "games"
 HISTORY = ROOT / "data" / "hockey-history.json"
 STANDINGS = ROOT / "data" / "hockey.json"
 LETTER = re.compile(r"[A-Za-z]")
@@ -97,8 +100,7 @@ try {
 """
 
 REQUIRED = [
-    "坦帕灣閃電（客）",
-    "卡羅萊納颶風（主）",
+    "回聯賽總覽",
     "台灣時間",
     "北美職冰",
     "全季先發守門員",
@@ -106,8 +108,6 @@ REQUIRED = [
     "傷停與回歸摘要",
     "長期傷兵名單",
     "同場地近況",
-    "坦帕灣閃電 客場",
-    "卡羅萊納颶風 主場",
     "上一場",
     "平均進球",
     "平均失球",
@@ -147,15 +147,10 @@ REQUIRED = [
     "過",
     "倒",
     "看更多明細",
-    "尚未開盤",
-    "安德烈·瓦席列夫斯基",
-    "彼得·科切特科夫",
     "贏 2 球以上",
     "只贏 1 球",
     "只輸 1 球",
     "輸 2 球以上",
-    "坦帕灣閃電 0 比 4 渥太華參議員",
-    "坦帕灣閃電 1 比 1 聖路易藍調",
 ]
 BANNED = [
     "過／未",
@@ -177,6 +172,76 @@ BANNED = [
 def fail(msg: str) -> int:
     print(msg)
     return 1
+
+
+HUB_CAPTURE = r"""
+import { spawn } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { setTimeout as delay } from "node:timers/promises";
+const chrome = spawn("google-chrome", [
+  "--headless=new","--disable-gpu","--no-sandbox","--disable-dev-shm-usage",
+  "--remote-debugging-port=9338","--user-data-dir=/tmp/chrome-hockey-hub",
+  "about:blank",
+], { stdio: "ignore" });
+async function waitPort() {
+  for (let i = 0; i < 40; i++) {
+    try { if ((await fetch("http://127.0.0.1:9338/json/version")).ok) return; } catch {}
+    await delay(150);
+  }
+  throw new Error("chrome debug port not ready");
+}
+function cdp(ws) {
+  let id = 0; const pending = new Map();
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+      else resolve(msg.result);
+    }
+  });
+  return (method, params = {}) => new Promise((resolve, reject) => {
+    const next = ++id; pending.set(next, { resolve, reject });
+    ws.send(JSON.stringify({ id: next, method, params }));
+  });
+}
+try {
+  await waitPort();
+  const url = process.argv[2];
+  const created = await fetch("http://127.0.0.1:9338/json/new?" + encodeURIComponent(url), { method: "PUT" });
+  const target = await created.json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => { ws.addEventListener("open", resolve); ws.addEventListener("error", reject); });
+  const send = cdp(ws);
+  await send("Page.enable"); await send("Runtime.enable");
+  await send("Page.navigate", { url });
+  await delay(1600);
+  const text = await send("Runtime.evaluate", { expression: `(() => {
+    const tabs = [...document.querySelectorAll("[role=tab]")];
+    const chunks = [document.body.innerText];
+    for (const tab of tabs) { tab.click(); chunks.push(document.body.innerText); }
+    return chunks.join("\\n");
+  })()`, returnByValue: true });
+  writeFileSync(process.argv[3], text.result.value);
+  const layout = await send("Runtime.evaluate", { expression: `(() => {
+    const overflow = document.documentElement.scrollWidth > window.innerWidth + 1
+      || document.body.scrollWidth > window.innerWidth + 1;
+    return JSON.stringify({ overflow, width: window.innerWidth });
+  })()`, returnByValue: true });
+  writeFileSync(process.argv[4], layout.result.value);
+  ws.close();
+} finally {
+  chrome.kill("SIGKILL");
+}
+"""
+
+
+def render_hub(url: str, plain: Path, layout: Path):
+    helper = Path("/tmp/hockey-v2-hub-innertext.mjs")
+    helper.write_text(HUB_CAPTURE, encoding="utf-8")
+    subprocess.check_call(["node", str(helper), url, str(plain), str(layout)], timeout=40)
+    return plain.read_text(encoding="utf-8"), json.loads(layout.read_text(encoding="utf-8"))
 
 
 def render(url: str, plain: Path, opened: Path, layout: Path, collapsed: Path, width: int):
@@ -214,12 +279,86 @@ def check_named_scores(text: str) -> str | None:
     return None
 
 
-def check_text(text: str) -> str | None:
+def visible_strings(obj, skip_keys=None):
+    skip_keys = skip_keys or {"id", "leagueId", "file", "builtAt", "schema", "dates"}
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key in skip_keys:
+                continue
+            yield from visible_strings(value, skip_keys)
+    elif isinstance(obj, list):
+        for item in obj:
+            yield from visible_strings(item, skip_keys)
+    elif isinstance(obj, str):
+        yield obj
+
+
+def check_payload(payload: dict, label: str) -> str | None:
+    for key in ("match", "compareHeader", "goalies", "injuries", "venueForm", "h2h", "form", "rest", "skaters", "odds", "notes"):
+        if key not in payload:
+            return f"{label} 缺少 {key}"
+    if "（客）" not in payload["compareHeader"].get("away", "") or "（主）" not in payload["compareHeader"].get("home", ""):
+        return f"{label} 缺少主客標頭"
+    blob = "\n".join(visible_strings(payload))
+    if LETTER.search(blob):
+        bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", blob)})
+        return f"{label} 可見欄位有英文字母：" + " | ".join(bad[:8])
+    if "過／未" in blob or "過/未" in blob:
+        return f"{label} 出現過／未"
+    season = payload["form"]["away"]["season"]
+    if sum((season.get("marginBuckets") or {}).values()) != season.get("played"):
+        return f"{label} 五檔勝負分布與場次不符"
+    return None
+
+
+def check_hub() -> str | None:
+    if not HUB.exists():
+        return "缺少總覽資料"
+    hub = json.loads(HUB.read_text(encoding="utf-8"))
+    leagues = hub.get("leagues") or []
+    if not leagues:
+        return "總覽缺少聯賽"
+    listed = sum(len(lg.get("games") or []) for lg in leagues)
+    files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
+    if listed != len(files):
+        return f"總覽場次與檔案數不一致 {listed} {len(files)}"
+    if listed == 0:
+        if hub.get("status") != "今日暫無開賽" and not any(lg.get("status") == "今日暫無開賽" for lg in leagues):
+            return "零場時總覽未標今日暫無開賽"
+        blob = "\n".join(visible_strings(hub))
+        if "今日暫無開賽" not in blob and hub.get("status") != "今日暫無開賽":
+            return "零場時總覽未標今日暫無開賽"
+    for path in files:
+        err = check_payload(json.loads(path.read_text(encoding="utf-8")), path.name)
+        if err:
+            return err
+    blob = "\n".join(visible_strings(hub))
+    if LETTER.search(blob):
+        return "總覽可見欄位有英文字母"
+    if "過／未" in blob:
+        return "總覽出現過／未"
+    return None
+
+
+def check_text(text: str, payload: dict | None = None) -> str | None:
     letters = LETTER.findall(text)
     if letters:
         bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", text)})
         return "發現英文字母：" + " | ".join(bad[:12])
-    missing = [item for item in REQUIRED if item not in text]
+    needed = list(REQUIRED)
+    if payload:
+        needed.extend([
+            payload["compareHeader"]["away"],
+            payload["compareHeader"]["home"],
+            f"{payload['match']['away']['name']} 客場",
+            f"{payload['match']['home']['name']} 主場",
+        ])
+        for side in ("away", "home"):
+            for goalie in (payload.get("goalies") or {}).get(side) or []:
+                if goalie.get("name"):
+                    needed.append(goalie["name"])
+                    break
+    missing = [item for item in needed if item not in text]
     if missing:
         return "缺少必要標題：" + "、".join(missing)
     hit = [item for item in BANNED if item in text]
@@ -361,26 +500,49 @@ def check_math(payload: dict) -> None:
 def main() -> int:
     payload = json.loads(DATA.read_text(encoding="utf-8"))
     html = HTML.read_text(encoding="utf-8")
-    assert payload["match"]["away"]["name"] == "坦帕灣閃電"
-    assert payload["match"]["home"]["name"] == "卡羅萊納颶風"
-    assert payload["match"]["taiwanTime"] == "08:00"
-    assert payload["h2h"]["played"] == 7
-    assert payload["venueForm"]["away"]["played"] == 18
-    assert payload["venueForm"]["home"]["played"] == 17
+    hub_html = HUB_HTML.read_text(encoding="utf-8")
+    err = check_payload(payload, "hockey-v2-preview.json")
+    if err:
+        return fail(err)
+    err = check_hub()
+    if err:
+        return fail(err)
     assert "compareHeader.away" in html
-    check_math(payload)
+    assert "hockey-v2-hub.html" in html
+    assert "data/hockey-v2/games/" in html
+    assert "data/hockey-v2/hub.json" in hub_html
+    if payload["match"]["away"]["name"] == "坦帕灣閃電" and payload["match"]["home"]["name"] == "卡羅萊納颶風":
+        assert payload["match"]["taiwanTime"] == "08:00"
+        assert payload["h2h"]["played"] == 7
+        assert payload["venueForm"]["away"]["played"] == 18
+        assert payload["venueForm"]["home"]["played"] == 17
+        check_math(payload)
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", "8771", "--directory", str(ROOT)],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
         time.sleep(0.4)
+        hub_text, hub_layout = render_hub(
+            "http://127.0.0.1:8771/hockey-v2-hub.html",
+            Path("/tmp/hockey-v2-hub.txt"), Path("/tmp/hockey-v2-hub-layout.json"),
+        )
+        if LETTER.search(hub_text):
+            return fail("總覽發現英文字母")
+        if "今日暫無開賽" not in hub_text and "有賽程" not in hub_text and "對" not in hub_text:
+            return fail("總覽缺少賽程或暫無開賽標示")
+        hub = json.loads(HUB.read_text(encoding="utf-8"))
+        listed = sum(len(lg.get("games") or []) for lg in hub.get("leagues") or [])
+        if listed == 0 and "今日暫無開賽" not in hub_text:
+            return fail("零場時總覽頁未標今日暫無開賽")
+        if hub_layout.get("overflow"):
+            return fail(f"總覽出現水平溢出：{hub_layout}")
         url = "http://127.0.0.1:8771/hockey-v2-preview.html"
         text, opened, layout, collapsed = render(
             url, Path("/tmp/hockey-v2-plain.txt"), Path("/tmp/hockey-v2-opened.txt"),
             Path("/tmp/hockey-v2-layout-desktop.json"), Path("/tmp/hockey-v2-collapsed.json"), 1200,
         )
-        err = check_text(text + "\n" + opened)
+        err = check_text(text + "\n" + opened, payload)
         if err:
             return fail(err)
         if layout.get("overflow"):
@@ -389,7 +551,7 @@ def main() -> int:
             url, Path("/tmp/hockey-v2-plain-m.txt"), Path("/tmp/hockey-v2-opened-m.txt"),
             Path("/tmp/hockey-v2-layout-mobile.json"), Path("/tmp/hockey-v2-collapsed-m.json"), 390,
         )
-        err = check_text(mobile_text + "\n" + mobile_opened)
+        err = check_text(mobile_text + "\n" + mobile_opened, payload)
         if err:
             return fail("手機版" + err)
         if mobile_layout.get("overflow"):
@@ -398,9 +560,23 @@ def main() -> int:
             url, Path("/tmp/hockey-v2-plain-mid.txt"), Path("/tmp/hockey-v2-opened-mid.txt"),
             Path("/tmp/hockey-v2-layout-mid.json"), Path("/tmp/hockey-v2-collapsed-mid.json"), 430,
         )
-        err = check_text(mid_text + "\n" + mid_opened)
+        err = check_text(mid_text + "\n" + mid_opened, payload)
         if err:
             return fail("中寬版" + err)
+        files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
+        if files:
+            game_id = files[0].stem
+            game_payload = json.loads(files[0].read_text(encoding="utf-8"))
+            game_text, game_opened, game_layout, _ = render(
+                f"http://127.0.0.1:8771/hockey-v2-preview.html?game={game_id}",
+                Path("/tmp/hockey-v2-game.txt"), Path("/tmp/hockey-v2-game-opened.txt"),
+                Path("/tmp/hockey-v2-game-layout.json"), Path("/tmp/hockey-v2-game-collapsed.json"), 1200,
+            )
+            err = check_text(game_text + "\n" + game_opened, game_payload)
+            if err:
+                return fail("單場頁" + err)
+            if game_layout.get("overflow"):
+                return fail(f"單場頁出現水平溢出：{game_layout}")
         if mid_layout.get("overflow"):
             return fail(f"中寬畫面出現水平溢出：{mid_layout}")
         if not collapsed.get("hidden"):
