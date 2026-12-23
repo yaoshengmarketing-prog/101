@@ -7,12 +7,20 @@ import re
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HUB = ROOT / "data" / "basketball-v2" / "hub.json"
 GAMES = ROOT / "data" / "basketball-v2" / "games"
 WORD = re.compile(r"[A-Za-z]{2,}")
+SCORE = re.compile(r"\d+\s*比\s*\d+")
+NAMED_SCORE = re.compile(r"[\u4e00-\u9fff·]+\s+\d+\s*比\s*\d+\s+[\u4e00-\u9fff·]+")
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+ESPN_KEY = {
+    "GS": "GS", "GSW": "GS", "NO": "NO", "NOP": "NO", "NY": "NY", "NYK": "NY",
+    "SA": "SA", "SAS": "SA", "UTAH": "UTAH", "UTA": "UTAH", "WSH": "WSH", "WAS": "WSH",
+}
 CAPTURE = r"""
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -83,6 +91,8 @@ def check_snapshot(path: Path) -> list[str]:
     blob = json.dumps(data, ensure_ascii=False)
     if "過 3 未" in blob or "過／未" in blob:
         errors.append(f"{path.name} 出現過／未")
+    if len(data.get("commonOpponents") or []) > 5:
+        errors.append(f"{path.name} 共同對手超過五隊")
     for side in ("away", "home"):
         team = data.get(side) or {}
         if not team.get("name") or WORD.search(team.get("name") or ""):
@@ -94,9 +104,98 @@ def check_snapshot(path: Path) -> list[str]:
     return errors
 
 
+def fetch_json(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def nba_standings_games() -> dict[str, int]:
+    payload = fetch_json("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings")
+    out = {}
+    for conf in payload.get("children") or []:
+        for entry in ((conf.get("standings") or {}).get("entries")) or []:
+            stats = {s.get("name"): s for s in entry.get("stats") or []}
+            abbr = ESPN_KEY.get(entry.get("team", {}).get("abbreviation"), entry.get("team", {}).get("abbreviation"))
+            wins = stats.get("wins", {}).get("value")
+            losses = stats.get("losses", {}).get("value")
+            if abbr and wins is not None and losses is not None:
+                out[abbr] = int(float(wins)) + int(float(losses))
+    return out
+
+
+def nba_completed_before(team_espn_id: str, start: str) -> int:
+    payload = fetch_json(
+        f"https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{team_espn_id}/schedule?season=2027"
+    )
+    count = 0
+    for ev in payload.get("events") or []:
+        comp = (ev.get("competitions") or [{}])[0]
+        done = ((comp.get("status") or {}).get("type") or {}).get("completed")
+        ev_start = ev.get("date") or ""
+        if done and ev_start < start:
+            count += 1
+    return count
+
+
+def check_nba_season_counts(path: Path, standings: dict[str, int]) -> list[str]:
+    errors = []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    game = data.get("game") or {}
+    if game.get("leagueId") != "nba":
+        return errors
+    start = None
+    # snapshots store Taiwan time, recover ISO from h2h or skip if missing
+    # Use game id schedule via team keys stored on snapshot.
+    for side in ("away", "home"):
+        team = data.get(side) or {}
+        key = team.get("key")
+        games = (team.get("season") or {}).get("games")
+        official = standings.get(key)
+        prior = team.get("priorSeasonH2hGames") or 0
+        if official is None:
+            errors.append(f"{path.name} {key} 沒有官方戰績場次")
+            continue
+        if games != official:
+            errors.append(f"{path.name} {team.get('name')} 全季 {games} 場，官方戰績 {official} 場")
+        if prior and games == official + prior:
+            errors.append(f"{path.name} {team.get('name')} 全季場次混入前季交手 {prior} 場")
+        if games and official and games > official:
+            errors.append(f"{path.name} {team.get('name')} 全季場次多於官方戰績")
+    return errors
+
+
+def check_visible_scores(text: str) -> str | None:
+    bare = []
+    for line in text.splitlines():
+        if SCORE.search(line) and not NAMED_SCORE.search(line):
+            bare.append(line.strip())
+    if bare:
+        return "出現沒寫隊名的比分：" + "、".join(bare[:8])
+    if "比" in text and not NAMED_SCORE.search(text):
+        return "頁面有比分但沒寫左右隊名"
+    return None
+
+
 def render(url: str, out: Path) -> str:
     helper = Path("/tmp/bball-v2-batch-innertext.mjs")
     helper.write_text(CAPTURE, encoding="utf-8")
+    subprocess.check_call(["node", str(helper), url, str(out)], timeout=40)
+    return out.read_text(encoding="utf-8")
+
+
+def render_hub_all_tabs(url: str) -> str:
+    helper = Path("/tmp/bball-v2-batch-hub-tabs.mjs")
+    helper.write_text(CAPTURE.replace(
+        'const text = await send("Runtime.evaluate", { expression: "document.body.innerText", returnByValue: true });',
+        '''const text = await send("Runtime.evaluate", { expression: `(() => {
+    const tabs = [...document.querySelectorAll("[role=tab]")];
+    const chunks = [document.body.innerText];
+    for (const tab of tabs) { tab.click(); chunks.push(document.body.innerText); }
+    return chunks.join("\\\\n");
+  })()`, returnByValue: true });'''
+    ), encoding="utf-8")
+    out = Path("/tmp/bball-v2-hub-all.txt")
     subprocess.check_call(["node", str(helper), url, str(out)], timeout=40)
     return out.read_text(encoding="utf-8")
 
@@ -121,6 +220,30 @@ def main() -> int:
     errors = []
     for path in files:
         errors.extend(check_snapshot(path))
+    try:
+        standings = nba_standings_games()
+    except Exception as err:
+        print("無法讀取官方戰績表", err)
+        return 1
+    if len(standings) < 30:
+        print("官方戰績表球隊不足")
+        return 1
+    saved = ROOT / "data" / "basketball-v2" / "standings.json"
+    if saved.exists():
+        saved_teams = (json.loads(saved.read_text(encoding="utf-8")).get("teams") or {})
+        for key, row in saved_teams.items():
+            if standings.get(key) != row.get("games"):
+                errors.append(f"存檔戰績與官方戰績不一致 {key}")
+    for path in files:
+        errors.extend(check_nba_season_counts(path, standings))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if (data.get("game") or {}).get("leagueId") != "nba":
+            for side in ("away", "home"):
+                team = data.get(side) or {}
+                games = (team.get("season") or {}).get("games")
+                scheduled = team.get("scheduleSeasonGames")
+                if games is not None and scheduled is not None and games != scheduled:
+                    errors.append(f"{path.name} {team.get('name')} 全季 {games} 場，本季賽程已賽 {scheduled} 場")
     if errors:
         print("\n".join(errors[:30]))
         return 1
@@ -144,9 +267,15 @@ def main() -> int:
             if name not in hub_text:
                 print("總覽缺少聯賽名稱", name)
                 return 1
-        if empty and "今日無開賽或公開資料不足" not in hub_text:
-            print("無賽程聯賽未標註")
-            return 1
+        if empty:
+            hub_all = render_hub_all_tabs("http://127.0.0.1:8768/basketball-v2-hub.html")
+            if "今日無開賽或公開資料不足" not in hub_all:
+                print("無賽程聯賽未標註")
+                return 1
+            words = visible_english(hub_all)
+            if words:
+                print("總覽切換聯賽後發現英文：", words)
+                return 1
 
         samples = []
         for lg in leagues:
@@ -171,7 +300,8 @@ def main() -> int:
                 return 1
             required = [
                 "兩隊近三年交手", "傷兵名單與近況", "看更多明細", "（客）", "（主）",
-                "分差、節奏與共同對手", "全季平均得失分", "比賽快慢",
+                "分差、節奏與共同對手", "全季平均得失分", "近十場平均得失分",
+                "全季進攻節奏快慢", "全季勝分差分布",
             ]
             missing = [item for item in required if item not in text]
             if missing:
@@ -180,7 +310,9 @@ def main() -> int:
             banned = [
                 "進攻效率", "防守效率", "效率淨值", "近五場碰到不同球隊",
                 "攻守、分差與共同對手", "全季場均", "近五場場均", "比賽節奏",
-                "本站估算", "過／未", "過 3 未",
+                "比賽快慢", "本站估算", "過／未", "過 3 未", "綜合命中率",
+                "主力近三場與前三場出手", "先發調整", "對勝率五成以上",
+                "近五場與前五場淨勝分", "半場領先守住",
             ]
             hit = [item for item in banned if item in text]
             if hit:
@@ -188,6 +320,10 @@ def main() -> int:
                 return 1
             if "倒" not in text and "本聯賽未提供該項公開統計" not in text:
                 print("單場缺少過盤用詞或降級說明", url)
+                return 1
+            score_err = check_visible_scores(text)
+            if score_err:
+                print(score_err, url)
                 return 1
         print(f"檢查通過：聯賽 {len(leagues)}，場次 {len(files)}。")
         return 0

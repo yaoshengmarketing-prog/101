@@ -139,6 +139,10 @@ td.num, th.num { text-align: right; }
 }
 .game .when { color: var(--muted); font-size: 12px; }
 .game .score { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+.game .score b, .game .when b, td b, .game-line b { font-weight: 800; }
+.win-mark { white-space: nowrap; }
+.game .score, .game .when, td, .game-line { word-break: keep-all; }
+.scoreline { font-weight: 700; }
 .game .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -199,7 +203,7 @@ td.num, th.num { text-align: right; }
 }
 .common-side .game-line span {
   writing-mode: horizontal-tb;
-  white-space: nowrap;
+  white-space: normal;
 }
 .compare-head {
   display: grid;

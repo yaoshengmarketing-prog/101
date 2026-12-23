@@ -1272,7 +1272,7 @@ def build():
         "home": home,
         "commonOpponents": common_opponents(den_games, lal_games, team_names),
         "leagueAverage": league.get("avg"),
-        "leagueAverageNote": "本站估算",
+        "leagueAverageNote": "聯盟平均",
         "referee": referee,
         "injuryUpdated": tw_time(injury_stamp) if injury_stamp else None,
         "sourcesChecked": [
@@ -1283,7 +1283,7 @@ def build():
             "運彩公開清單（本次遭拒，台灣運彩盤列待公布）",
         ],
         "notes": {
-            "estimated": "比賽快慢由單場技術統計估算，兩隊同一算法。",
+            "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
             "noPrediction": "本頁只整理已發生的數據，不含預測或投注建議。",
         },
     }

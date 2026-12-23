@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "basketball-v2-preview.json"
 WORD = re.compile(r"[A-Za-z]{2,}")
+SCORE = re.compile(r"\d+\s*比\s*\d+")
+NAMED_SCORE = re.compile(r"[\u4e00-\u9fff·]+\s+\d+\s*比\s*\d+\s+[\u4e00-\u9fff·]+")
 CAPTURE = r"""
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -59,11 +61,14 @@ try {
   });
   await send("Page.navigate", { url });
   await delay(1600);
+  const collapsed = await send("Runtime.evaluate", { expression: "document.body.innerText", returnByValue: true });
   const opened = await send("Runtime.evaluate", { expression: `(() => {
     document.querySelector('[data-more="details"]')?.click();
+    document.querySelector('[data-more="h2h-detail"]')?.click();
+    document.querySelector('[data-more="form-detail"]')?.click();
     return document.body.innerText;
   })()`, returnByValue: true });
-  writeFileSync(process.argv[3], opened.result.value);
+  writeFileSync(process.argv[3], collapsed.result.value + "\\n" + opened.result.value);
   const layout = await send("Runtime.evaluate", { expression: `(() => {
     const cards = [...document.querySelectorAll(".common-card")];
     const table = document.querySelector(".common-table");
@@ -97,13 +102,16 @@ REQUIRED = [
     "分差、節奏與共同對手",
     "全季平均得失分",
     "近五場平均得失分",
-    "比賽快慢",
-    "投籃、籃板與失誤",
-    "綜合命中率",
-    "對手綜合命中率",
+    "近十場平均得失分",
+    "全季進攻節奏快慢",
+    "全季勝分差分布",
+    "贏 1–5 分",
+    "全季投籃、籃板與失誤",
+    "全季投籃命中（三分加權）",
+    "三分命中",
     "金塊（客）",
     "湖人（主）",
-    "各節與上下半場得分",
+    "全季各節與上下半場得分",
     "過",
     "倒",
 ]
@@ -114,6 +122,7 @@ BANNED = [
     "過 7 未",
     "過 3 未",
     "過 5 未",
+    "過／未",
     "進攻效率",
     "防守效率",
     "效率淨值",
@@ -122,9 +131,22 @@ BANNED = [
     "全季場均",
     "近五場場均",
     "比賽節奏",
+    "比賽快慢",
     "四要素與投籃",
     "有效命中率",
+    "綜合命中率",
+    "進攻籃板率",
+    "防守籃板率",
+    "助攻率",
+    "三分出手佔比",
+    "淨勝分",
     "本站估算",
+    "主力近三場與前三場出手",
+    "先發調整",
+    "對勝率五成以上",
+    "近五場與前五場淨勝分",
+    "半場領先守住",
+    "半場領先後守住",
 ]
 
 
@@ -138,6 +160,18 @@ def render(url: str, text_path: Path, layout_path: Path, width: int) -> tuple[st
     return text_path.read_text(encoding="utf-8"), json.loads(layout_path.read_text(encoding="utf-8"))
 
 
+def check_scores(text: str) -> str | None:
+    bare = []
+    for line in text.splitlines():
+        if SCORE.search(line) and not NAMED_SCORE.search(line):
+            bare.append(line.strip())
+    if bare:
+        return "出現沒寫隊名的比分：" + "、".join(bare[:8])
+    if "比" in text and not NAMED_SCORE.search(text):
+        return "頁面有比分但沒寫左右隊名"
+    return None
+
+
 def check_text(text: str) -> str | None:
     words = WORD.findall(text)
     if words:
@@ -148,12 +182,14 @@ def check_text(text: str) -> str | None:
     hit = [item for item in BANNED if item in text]
     if hit:
         return "出現已刪或舊名稱：" + "、".join(hit)
-    return None
+    return check_scores(text)
 
 
 def check_mobile_layout(layout: dict) -> str | None:
     if layout.get("cardCount", 0) < 1:
         return "手機版沒有共同對手卡片"
+    if layout.get("cardCount", 0) > 5:
+        return "共同對手超過五隊"
     if not layout.get("cardsVisible"):
         return "手機版共同對手卡片沒有顯示"
     if layout.get("tableVisible"):
@@ -174,6 +210,16 @@ def main() -> int:
     payload = json.loads(DATA.read_text(encoding="utf-8"))
     assert payload["game"]["away"]["name"] == "金塊"
     assert payload["game"]["home"]["name"] == "湖人"
+    assert payload["away"]["season"]["games"] == 27
+    assert payload["home"]["season"]["games"] == 29
+    assert payload["away"]["season"]["record"] == "15 勝 12 敗"
+    assert payload["home"]["season"]["record"] == "23 勝 6 敗"
+    jokic = next(p for p in payload["away"]["players"] if "約基奇" in p["name"])
+    assert jokic["games"] == 27
+    assert payload["away"].get("last10", {}).get("avg", {}).get("scored") is not None
+    assert payload["away"].get("marginDist")
+    assert any(p.get("tpm") is not None for p in payload["home"]["players"])
+    assert len(payload.get("commonOpponents") or []) <= 5
     assert len(payload["h2h"]) >= 3
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", "8767", "--directory", str(ROOT)],
@@ -191,6 +237,9 @@ def main() -> int:
         if err:
             print(err)
             return 1
+        if "已打 27 場" not in text or "已打 29 場" not in text:
+            print("金塊或湖人全季場次不是本季官方場次")
+            return 1
         jazz, layout = render(
             "http://127.0.0.1:8767/basketball-v2-preview.html?league=nba&game=401910178",
             Path("/tmp/bball-v2-jazz-mobile.txt"),
@@ -198,9 +247,10 @@ def main() -> int:
             390,
         )
         jazz_required = [
-            "爵士（客）", "尼克（主）", "分差、節奏與共同對手", "共同對手", "塞爾提克",
-            "全季平均得失分", "近五場平均得失分", "比賽快慢", "投籃、籃板與失誤",
-            "綜合命中率", "對手綜合命中率", "過", "倒",
+            "爵士（客）", "尼克（主）", "分差、節奏與共同對手", "共同對手",
+            "全季平均得失分", "近五場平均得失分", "近十場平均得失分",
+            "全季進攻節奏快慢", "全季投籃、籃板與失誤",
+            "全季投籃命中（三分加權）", "過", "倒",
         ]
         missing = [item for item in jazz_required if item not in jazz]
         if missing:
@@ -214,11 +264,15 @@ def main() -> int:
         if hit:
             print("爵士對尼克出現已刪或舊名稱：", hit)
             return 1
+        score_err = check_scores(jazz)
+        if score_err:
+            print("爵士對尼克", score_err)
+            return 1
         layout_err = check_mobile_layout(layout)
         if layout_err:
             print(layout_err)
             return 1
-        print("可見文字沒有英文字，必要區塊都在，手機共同對手卡片可讀。")
+        print("可見文字沒有英文字，必要區塊都在，比分有隊名，手機共同對手卡片可讀。")
         return 0
     finally:
         server.terminate()
