@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the hockey v2 preview and assert published copy rules."""
+"""Render the hockey v2 preview and assert published copy, scores, and math."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "hockey-v2-preview.json"
 HTML = ROOT / "hockey-v2-preview.html"
+HISTORY = ROOT / "data" / "hockey-history.json"
+STANDINGS = ROOT / "data" / "hockey.json"
 LETTER = re.compile(r"[A-Za-z]")
+SCORE = re.compile(r"(\d+)\s*比\s*(\d+)")
+TEAMISH = re.compile(r"[\u4e00-\u9fff]{2,}")
 CAPTURE = r"""
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -97,27 +101,48 @@ REQUIRED = [
     "卡羅萊納颶風（主）",
     "台灣時間",
     "北美職冰",
-    "先發守門員對戰",
+    "全季先發守門員",
     "尚未公布",
     "傷停與回歸摘要",
+    "長期傷兵名單",
     "同場地近況",
+    "坦帕灣閃電 客場",
+    "卡羅萊納颶風 主場",
+    "上一場",
     "平均進球",
     "平均失球",
     "本季、上季、前季交手",
-    "守門員細分",
+    "全季守門員細分",
+    "全季擋下射門比例",
+    "全季平均每場失球",
+    "全季沒讓對手進球場數",
     "整體近況",
-    "空門進球",
-    "空門失球",
-    "第一節平均進球",
-    "第二節平均進球",
-    "第三節平均進球",
+    "全季正規時間勝和敗",
+    "全季含延長與射門決勝總勝敗",
+    "全季正規時間平手",
+    "全季打進延長賽場數",
+    "全季打進射門決勝場數",
+    "全季空門進球",
+    "全季空門失球",
+    "落後時撤下守門員多換一名前鋒所產生的進球與失球",
+    "全季沒進球場數",
+    "全季沒失球場數",
+    "全季兩隊都有進球場數",
+    "全季第一節勝和敗",
+    "全季第一節平均進球",
+    "全季第二節平均進球",
+    "全季第三節平均進球",
+    "全季先進球場數",
+    "全季先失球場數",
     "先得分勝率",
+    "全季射正與被射正",
     "場均射正",
     "場均被射正",
-    "多打少得分率",
-    "少打多守門率",
+    "全季多一人時進球比例",
+    "全季少一人時守住比例",
     "是否連兩天出賽",
-    "主要得分球員",
+    "近七天出賽場數",
+    "全季主要得分球員",
     "本場盤口與近十場過倒",
     "過",
     "倒",
@@ -125,8 +150,28 @@ REQUIRED = [
     "尚未開盤",
     "安德烈·瓦席列夫斯基",
     "彼得·科切特科夫",
+    "贏 2 球以上",
+    "只贏 1 球",
+    "只輸 1 球",
+    "輸 2 球以上",
+    "坦帕灣閃電 0 比 4 渥太華參議員",
+    "坦帕灣閃電 1 比 1 聖路易藍調",
 ]
-BANNED = ["過／未", "過/未", "NHL", "OT", "SO"]
+BANNED = [
+    "過／未",
+    "過/未",
+    "NHL",
+    "OT",
+    "SO",
+    "撲救率",
+    "傷兵保留",
+    "少打多守門率",
+    "多打少得分率",
+    "完封",
+    "常見比分",
+    "射門轉化率",
+    "客隊看客場、主隊看主場",
+]
 
 
 def fail(msg: str) -> int:
@@ -149,6 +194,26 @@ def render(url: str, plain: Path, opened: Path, layout: Path, collapsed: Path, w
     )
 
 
+def check_named_scores(text: str) -> str | None:
+    for raw in text.splitlines():
+        line = raw.strip()
+        if "比" not in line:
+            continue
+        for match in SCORE.finditer(line):
+            left = line[: match.start()]
+            right = line[match.end() :]
+            right_head = right.split("・", 1)[0]
+            if not TEAMISH.search(left) or not TEAMISH.search(right_head):
+                return "出現沒有兩側隊名的比分：" + line
+            if re.search(r"(正規|終場)\s*$", left) and not TEAMISH.search(left.replace("正規時間：", "").replace("終場：", "")):
+                return "出現沒有兩側隊名的比分：" + line
+    if re.search(r"對\s+\S+\s+\d+\s*比\s*\d+", text):
+        return "出現「對 隊名 比分」的舊寫法"
+    if re.search(r"(正規|終場)\s+\d+\s*比\s*\d+(?!\s*[\u4e00-\u9fff])", text):
+        return "出現沒有隊名的正規或終場比分"
+    return None
+
+
 def check_text(text: str) -> str | None:
     letters = LETTER.findall(text)
     if letters:
@@ -162,7 +227,135 @@ def check_text(text: str) -> str | None:
         return "出現禁用寫法：" + "、".join(hit)
     if "過／未" in text or "過/未" in text:
         return "出現過／未"
-    return None
+    if "全季" not in text:
+        return "缺少全季標示"
+    return check_named_scores(text)
+
+
+def patched_history() -> list[dict]:
+    games = json.loads(HISTORY.read_text(encoding="utf-8"))["games"]
+    for game in games:
+        if game["id"] == 2026020416:
+            game["regulation"] = [2, 1]
+            game["periods"] = [[1, 0], [1, 1], [0, 0]]
+            game["goals60"] = [[1, 0, 982], [2, 1, 467], [2, 0, 808]]
+    return games
+
+
+def team_games(games: list[dict], key: str) -> list[dict]:
+    rows = []
+    for game in games:
+        if key not in game["teams"] or not game.get("regulation") or not game.get("score"):
+            continue
+        idx = game["teams"].index(key)
+        opp = 1 - idx
+        rec, fin = game["regulation"], game["score"]
+        p1 = game["periods"][0]
+        goals = game.get("goals60") or []
+        first = None if not goals else goals[0][1]
+        rows.append({
+            "home": idx == 1,
+            "gf": rec[idx],
+            "ga": rec[opp],
+            "fgf": fin[idx],
+            "fga": fin[opp],
+            "finish": game["finish"],
+            "p1gf": p1[idx],
+            "p1ga": p1[opp],
+            "scored_first": None if first is None else first == idx,
+        })
+    return rows
+
+
+def extras(rows: list[dict]) -> dict:
+    def count(pred) -> int:
+        return sum(1 for row in rows if pred(row))
+
+    win1 = count(lambda g: g["gf"] - g["ga"] == 1)
+    loss1 = count(lambda g: g["ga"] - g["gf"] == 1)
+    return {
+        "played": len(rows),
+        "record": (
+            count(lambda g: g["gf"] > g["ga"]),
+            count(lambda g: g["gf"] == g["ga"]),
+            count(lambda g: g["gf"] < g["ga"]),
+        ),
+        "finalWins": count(lambda g: g["fgf"] > g["fga"]),
+        "finalLosses": count(lambda g: g["fgf"] < g["fga"]),
+        "otGames": count(lambda g: g["finish"] == "overtime"),
+        "soGames": count(lambda g: g["finish"] == "shootout"),
+        "ties": count(lambda g: g["gf"] == g["ga"]),
+        "blankFor": count(lambda g: g["gf"] == 0),
+        "blankAgainst": count(lambda g: g["ga"] == 0),
+        "bothScored": count(lambda g: g["gf"] > 0 and g["ga"] > 0),
+        "p1Wins": count(lambda g: g["p1gf"] > g["p1ga"]),
+        "p1Draws": count(lambda g: g["p1gf"] == g["p1ga"]),
+        "p1Losses": count(lambda g: g["p1gf"] < g["p1ga"]),
+        "scoredFirst": count(lambda g: g["scored_first"] is True),
+        "concededFirst": count(lambda g: g["scored_first"] is False),
+        "noGoalGames": count(lambda g: g["scored_first"] is None),
+        "marginBuckets": {
+            "winBy2Plus": count(lambda g: g["gf"] - g["ga"] >= 2),
+            "winBy1": win1,
+            "draw": count(lambda g: g["gf"] == g["ga"]),
+            "lossBy1": loss1,
+            "lossBy2Plus": count(lambda g: g["ga"] - g["gf"] >= 2),
+        },
+    }
+
+
+def assert_pack(pack: dict, got: dict, label: str) -> None:
+    wins, draws, losses = got["record"]
+    assert pack["played"] == got["played"], label
+    assert pack["record"] == f"{wins} 勝 {draws} 和 {losses} 敗", label
+    for key in (
+        "finalWins", "finalLosses", "otGames", "soGames", "ties",
+        "blankFor", "blankAgainst", "bothScored",
+        "p1Wins", "p1Draws", "p1Losses",
+        "scoredFirst", "concededFirst", "noGoalGames",
+    ):
+        assert pack[key] == got[key], f"{label} {key}: {pack[key]} != {got[key]}"
+    assert pack["marginBuckets"] == got["marginBuckets"], label
+    assert pack["p1Wins"] + pack["p1Draws"] + pack["p1Losses"] == pack["played"], label
+    assert pack["scoredFirst"] + pack["concededFirst"] + pack["noGoalGames"] == pack["played"], label
+    assert sum(pack["marginBuckets"].values()) == pack["played"], label
+    scoreless = pack["played"] - pack["bothScored"]
+    assert pack["blankFor"] + pack["blankAgainst"] - pack["noGoalGames"] == scoreless, label
+
+
+def check_math(payload: dict) -> None:
+    standings = {
+        row["team"]["key"]: row
+        for row in json.loads(STANDINGS.read_text(encoding="utf-8"))["standings"]["value"]
+    }
+    games = patched_history()
+    mapping = {"away": ("TBL", payload["form"]["away"]["season"], False), "home": ("CAR", payload["form"]["home"]["season"], True)}
+    for side, (key, pack, want_home) in mapping.items():
+        table = standings[key]
+        rows = team_games(games, key)
+        got = extras(rows)
+        assert table["played"] == pack["played"] == got["played"]
+        assert table["wins"] == pack["finalWins"] == got["finalWins"]
+        assert table["losses"] + table["otLosses"] == pack["finalLosses"] == got["finalLosses"]
+        assert table["points"] == table["wins"] * 2 + table["otLosses"]
+        assert payload["match"][side]["played"] == table["played"]
+        assert_pack(pack, got, key)
+        venue_rows = [row for row in rows if row["home"] is want_home]
+        venue_got = extras(venue_rows)
+        venue_pack = payload["venueForm"][side]
+        assert_pack(venue_pack, venue_got, key + "-venue")
+        assert venue_pack["played"] == payload["venueForm"][side]["played"]
+
+    assert payload["h2h"]["played"] == 7
+    assert payload["rest"]["away"]["gamesLast7"] == 1
+    assert payload["rest"]["home"]["gamesLast7"] == 1
+    away_ats = payload["odds"]["away"]["rows"]
+    home_ats = payload["odds"]["home"]["rows"]
+    assert payload["odds"]["away"]["text"] == f"{sum(r['spreadResult']=='過' for r in away_ats)} 過 {sum(r['spreadResult']=='倒' for r in away_ats)} 倒"
+    assert payload["odds"]["home"]["text"] == f"{sum(r['spreadResult']=='過' for r in home_ats)} 過 {sum(r['spreadResult']=='倒' for r in home_ats)} 倒"
+    for game in payload["h2h"]["games"]:
+        winner = game["away"] if game["finalAway"] > game["finalHome"] else game["home"]
+        assert game["winner"] == winner
 
 
 def main() -> int:
@@ -175,6 +368,7 @@ def main() -> int:
     assert payload["venueForm"]["away"]["played"] == 18
     assert payload["venueForm"]["home"]["played"] == 17
     assert "compareHeader.away" in html
+    check_math(payload)
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", "8771", "--directory", str(ROOT)],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -200,11 +394,20 @@ def main() -> int:
             return fail("手機版" + err)
         if mobile_layout.get("overflow"):
             return fail(f"手機出現水平溢出：{mobile_layout}")
+        mid_text, mid_opened, mid_layout, _ = render(
+            url, Path("/tmp/hockey-v2-plain-mid.txt"), Path("/tmp/hockey-v2-opened-mid.txt"),
+            Path("/tmp/hockey-v2-layout-mid.json"), Path("/tmp/hockey-v2-collapsed-mid.json"), 430,
+        )
+        err = check_text(mid_text + "\n" + mid_opened)
+        if err:
+            return fail("中寬版" + err)
+        if mid_layout.get("overflow"):
+            return fail(f"中寬畫面出現水平溢出：{mid_layout}")
         if not collapsed.get("hidden"):
             return fail("收合後明細沒有關上")
         if abs(collapsed["after"] - collapsed["before"]) > 80:
             return fail(f"收合後跳離該區：{collapsed}")
-        print("可見文字沒有英文字母，必要區塊、過／倒、手機與桌機排版、收合行為都通過。")
+        print("可見文字沒有英文字母，比分都帶隊名，全季與主客場標示、數學核對、過／倒、手機與桌機排版、收合行為都通過。")
         return 0
     finally:
         server.terminate()
