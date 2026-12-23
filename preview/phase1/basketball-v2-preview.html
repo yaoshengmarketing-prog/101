@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>金塊對湖人｜賽前數據</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --ink: #1b1814;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --card: #fffdf8;
+      --away: #1f4e79;
+      --away-soft: #e7eef5;
+      --home: #8a3b12;
+      --home-soft: #f6ebe3;
+      --accent: #3d4a2a;
+      --accent-soft: #e8eddf;
+      --warn: #7a4b12;
+      --shadow: 0 10px 28px rgba(48, 38, 22, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 480px at 10% -10%, #efe4cf 0%, transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, #e4eadc 0%, transparent 50%),
+        var(--paper);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums lining-nums;
+      line-height: 1.55;
+    }
+    ::selection { background: #d9c7a4; color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 48px; }
+    header.hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px 16px 16px;
+    }
+    .league {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .match {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .team { min-width: 0; }
+    .team.home { text-align: right; }
+    .team .role { color: var(--muted); font-size: 12px; }
+    .team h1 {
+      margin: 2px 0 6px;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: clamp(28px, 7vw, 42px);
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+    }
+    .team.away h1 { color: var(--away); }
+    .team.home h1 { color: var(--home); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tip {
+      text-align: center;
+      min-width: 92px;
+    }
+    .tip strong { display: block; font-size: 15px; }
+    .tip span { display: block; color: var(--muted); font-size: 12px; }
+    .meta, .lines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .lines b { color: var(--ink); font-weight: 700; }
+    section.block {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 14px 14px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-family: "Noto Serif TC", serif;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+    }
+    h3 { margin: 16px 0 8px; font-size: 16px; }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .side {
+      border-radius: 14px;
+      padding: 10px;
+      background: #f7f3ea;
+    }
+    .side.away { background: var(--away-soft); }
+    .side.home { background: var(--home-soft); }
+    .side .who { font-size: 12px; color: var(--muted); }
+    .nums {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .nums div { flex: 1; }
+    .nums small { display: block; color: var(--muted); font-size: 11px; }
+    .nums b { font-size: 22px; }
+    .mid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.2em;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; background: #f7f3ea; }
+    td.num, th.num { text-align: right; }
+    .h2h { display: grid; gap: 8px; }
+    .game {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .game .when { color: var(--muted); font-size: 12px; }
+    .game .score { font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+    .game .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: #f3eee4;
+      font-size: 13px;
+    }
+    .chip.out { background: #f3ddd4; color: #7a2e16; }
+    .chip.dtd { background: #f4e7c8; color: #7a4b12; }
+    .scroll { overflow-x: auto; }
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+    .metric .lab { text-align: center; font-size: 13px; }
+    .metric .lab small { display: block; color: var(--muted); font-size: 11px; }
+    .metric .val { font-size: 18px; font-weight: 700; }
+    .metric .away { color: var(--away); }
+    .metric .home { color: var(--home); text-align: right; }
+    .footline {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7f3ea;
+      font-size: 13px;
+    }
+    .more {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--accent);
+      color: #f7f4ec;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .more[aria-expanded="true"] { background: #efe8da; color: var(--ink); }
+    .more[hidden] { display: none; }
+    #details[hidden] { display: none; }
+    .empty { color: var(--muted); }
+    footer.page {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (min-width: 900px) {
+      .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
+      header.hero, section.block { padding: 22px 24px; }
+      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .game { padding: 14px 16px; }
+    }
+    @media (max-width: 420px) {
+      .nums b { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <p class="empty">資料載入中</p>
+  </div>
+  <script>
+    const DATA_URL = "data/basketball-v2-preview.json";
+
+    const $ = (html) => html;
+    const n = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? "暫無資料" : Number(v).toFixed(d).replace(/\.0$/, d === 0 ? "" : "");
+    const ni = (v) => (v === null || v === undefined) ? "暫無資料" : String(v);
+    const score = (a, b) => `${a} 比 ${b}`;
+    const pair = (obj) => obj ? `得 ${n(obj.scored)}、失 ${n(obj.conceded)}` : "暫無資料";
+
+    function teamHead(team, side) {
+      return `<div class="team ${side}">
+        <div class="role">${side === "away" ? "客隊" : "主隊"}</div>
+        <h1>${team.name}</h1>
+        <span class="badge">${team.badge || ""}</span>
+      </div>`;
+    }
+
+    function scoredCard(title, awayAvg, homeAvg, awayName, homeName) {
+      return `<h3>${title}</h3>
+        <div class="pair">
+          <div class="side away"><div class="who">${awayName}</div>
+            <div class="nums"><div><small>得分</small><b>${n(awayAvg?.scored)}</b></div><div><small>失分</small><b>${n(awayAvg?.conceded)}</b></div></div>
+          </div>
+          <div class="mid">對照</div>
+          <div class="side home"><div class="who">${homeName}</div>
+            <div class="nums"><div><small>得分</small><b>${n(homeAvg?.scored)}</b></div><div><small>失分</small><b>${n(homeAvg?.conceded)}</b></div></div>
+          </div>
+        </div>`;
+    }
+
+    function metric(label, away, home, note) {
+      return `<div class="metric">
+        <div class="val away">${away}</div>
+        <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
+        <div class="val home">${home}</div>
+      </div>`;
+    }
+
+    function h2hCard(g, names) {
+      const away = names[g.awayKey], home = names[g.homeKey];
+      const ot = g.overtime ? `　延長賽，四節 ${score(g.regAway, g.regHome)}` : "";
+      return `<article class="game">
+        <div class="row"><span class="when">${g.taiwanDate}　${g.season}</span><span class="when">${g.winner === g.awayKey ? away : home}勝</span></div>
+        <div class="when">${away} 客場　${home} 主場</div>
+        <div class="score">${away} ${g.awayScore} 比 ${g.homeScore} ${home}</div>
+        <div class="when">合計 ${g.total} 分，分差 ${g.margin} 分${ot}</div>
+      </article>`;
+    }
+
+    function recentList(team) {
+      return `<div class="scroll"><table>
+        <thead><tr><th>日期</th><th>場地</th><th>對手</th><th class="num">得分</th><th class="num">失分</th><th>結果</th></tr></thead>
+        <tbody>${team.recentScores.map(r => `<tr>
+          <td>${r.taiwanDate}</td><td>${r.side}</td><td>${r.opp}</td>
+          <td class="num">${r.scored}</td><td class="num">${r.conceded}</td>
+          <td>${r.result}${r.overtime ? "，延長" : ""}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>`;
+    }
+
+    function injuryBlock(team) {
+      if (!team.injuries.length) return `<p class="empty">${team.name}目前沒有列上傷兵名單的球員</p>`;
+      return `<div class="chips">${team.injuries.map(i =>
+        `<span class="chip ${i.status === "缺陣" ? "out" : "dtd"}">${i.name}　${i.status}</span>`
+      ).join("")}</div>`;
+    }
+
+    function restText(team) {
+      const r = team.rest;
+      if (!r) return "暫無資料";
+      const b2b = r.backToBack ? "是連兩天出賽" : "不是連兩天出賽";
+      return `休息完整 ${r.restDays} 天，距上一場 ${n(r.hoursSince)} 小時，${b2b}，近 7 天 ${r.gamesLast7} 場，近 10 天 ${r.gamesLast10} 場。上一場 ${r.lastTaiwanDate} ${r.lastSide} 對 ${r.lastOpp}，在${r.lastCity}。`;
+    }
+
+    function atsText(team) {
+      const a = team.ats;
+      const s = a.spread, t = a.total;
+      const pushS = s.push ? `、讓分走 ${s.push}` : "";
+      const pushT = t.push ? `、大小走 ${t.push}` : "";
+      return `${team.name}近 ${a.sample} 場國際盤讓分 ${s.over} 過 ${s.under} 未${pushS}、大小分 ${t.over} 大 ${t.under} 小${pushT}`;
+    }
+
+    function playerTable(team) {
+      return `<div class="scroll"><table>
+        <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">近三場分鐘</th></tr></thead>
+        <tbody>${team.players.map(p => `<tr>
+          <td>${p.name}</td><td class="num">${p.games}</td><td class="num">${p.starts}</td>
+          <td class="num">${n(p.mpg)}</td><td class="num">${n(p.ppg)}</td><td class="num">${n(p.rpg)}</td>
+          <td class="num">${n(p.apg)}</td><td class="num">${n(p.last3Minutes)}</td>
+        </tr>`).join("")}</tbody>
+      </table></div>`;
+    }
+
+    function h2hDetail(g, names) {
+      const away = names[g.awayKey], home = names[g.homeKey];
+      const q = (arr) => arr.map((v, i) => `第${["一","二","三","四","五","六"][i] || (i+1)}節 ${v}`).join("、");
+      const halfA = g.awayPeriods.length >= 4 ? g.awayPeriods[0] + g.awayPeriods[1] : null;
+      const halfH = g.homePeriods.length >= 4 ? g.homePeriods[0] + g.homePeriods[1] : null;
+      return `<article class="game">
+        <div class="when">${g.taiwanDate}　${g.season}</div>
+        <div class="score">${away} ${g.awayScore} 比 ${g.homeScore} ${home}${g.overtime ? "　含延長賽" : "　四節結束"}</div>
+        <div class="when">${away}：${q(g.awayPeriods)}</div>
+        <div class="when">${home}：${q(g.homePeriods)}</div>
+        <div class="when">上半場 ${halfA} 比 ${halfH}　合計 ${g.total} 分　分差 ${g.margin} 分</div>
+      </article>`;
+    }
+
+    function render(data) {
+      const names = { [data.away.key]: data.away.name, [data.home.key]: data.home.name };
+      const line = data.lines.international || {};
+      const spread = line.spreadHome;
+      let lineText = "國際盤暫無資料";
+      if (spread !== null && spread !== undefined && line.total) {
+        const side = spread < 0 ? `${data.home.name}讓 ${Math.abs(spread)} 分` : spread > 0 ? `${data.away.name}讓 ${spread} 分` : "讓分平手";
+        lineText = `國際盤 ${side}、大小 ${line.total} 分`;
+      }
+      const avg = data.leagueAverage || {};
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <header class="hero">
+          <div class="league"><span>${data.game.league}　${data.game.season} 例行賽</span><span>${data.game.format}</span></div>
+          <div class="match">
+            ${teamHead(data.game.away, "away")}
+            <div class="tip"><strong>${data.game.taiwanTime.slice(11)}</strong><span>台灣時間<br>${data.game.taiwanDate}</span></div>
+            ${teamHead(data.game.home, "home")}
+          </div>
+          <div class="meta"><span>場館　${data.game.venue}</span><span>城市　${data.game.city}</span></div>
+          <div class="lines"><span><b>${lineText}</b></span><span>運彩盤　${data.lines.taiwan.status}</span></div>
+        </header>
+
+        <section class="block" id="h2h">
+          <h2>兩隊近三年交手</h2>
+          <p class="note">含今年、去年、前年。比分以終場為準，有延長賽會另標四節比分。三年都是每節十二分鐘。</p>
+          <div class="h2h">${data.h2h.map(g => h2hCard(g, names)).join("")}</div>
+          <p class="note">這 ${data.h2h.length} 場合計分平均 ${n(data.h2hAverageTotal)} 分。</p>
+        </section>
+
+        <section class="block" id="form">
+          <h2>傷兵名單與近況</h2>
+          <h3>${data.away.name}傷兵</h3>
+          ${injuryBlock(data.away)}
+          <h3>${data.home.name}傷兵</h3>
+          ${injuryBlock(data.home)}
+          <p class="note">傷兵更新時間　${data.injuryUpdated || "暫無資料"}。美國職籃沒有外籍球員每節人次限制。</p>
+          <div class="split">
+            <div>
+              <h3>${data.away.name}戰績</h3>
+              <p>本季 ${data.away.season.record}，已打 ${data.away.season.games} 場。${data.away.sameVenueLabel} ${data.away.sameVenue.record}。</p>
+              <h3>${data.home.name}戰績</h3>
+              <p>本季 ${data.home.season.record}，已打 ${data.home.season.games} 場。${data.home.sameVenueLabel} ${data.home.sameVenue.record}。</p>
+            </div>
+            <div>
+              ${scoredCard("全季場均", data.away.season.avg, data.home.season.avg, data.away.name, data.home.name)}
+            </div>
+          </div>
+          ${scoredCard(`${data.away.name}主場`, data.away.home.avg, data.away.away.avg, "主場", "客場")}
+          ${scoredCard(`${data.home.name}主場`, data.home.home.avg, data.home.away.avg, "主場", "客場")}
+          ${scoredCard("近五場場均", data.away.last5.avg, data.home.last5.avg, data.away.name, data.home.name)}
+          <h3>${data.away.name}近五場比分</h3>
+          ${recentList(data.away)}
+          <h3>${data.home.name}近五場比分</h3>
+          ${recentList(data.home)}
+          <h3>休息與賽程</h3>
+          <p>${data.away.name}：${restText(data.away)}</p>
+          <p>${data.home.name}：${restText(data.home)}</p>
+        </section>
+
+        <section class="block" id="core">
+          <h2>攻守、分差與共同對手</h2>
+          ${metric("進攻效率", n(data.away.ortg), n(data.home.ortg), `聯盟平均 ${n(avg.ortg)}　本站估算`)}
+          ${metric("防守效率", n(data.away.drtg), n(data.home.drtg), `聯盟平均 ${n(avg.drtg)}　本站估算`)}
+          ${metric("比賽節奏", n(data.away.pace), n(data.home.pace), `聯盟平均 ${n(avg.pace)}　本站估算`)}
+          ${metric("效率淨值", n(data.away.netRtg), n(data.home.netRtg))}
+          ${metric("贏球平均贏幾分", n(data.away.winMargin), n(data.home.winMargin))}
+          ${metric("輸球平均輸幾分", n(data.away.lossMargin), n(data.home.lossMargin))}
+          ${metric("近五場碰到不同球隊", `${data.away.distinctLast5} 支`, `${data.home.distinctLast5} 支`)}
+          <h3>共同對手</h3>
+          <div class="scroll"><table>
+            <thead><tr><th>對手</th><th>${data.away.name}</th><th>${data.home.name}</th></tr></thead>
+            <tbody>${data.commonOpponents.map(r => `<tr>
+              <td>${r.oppName}</td>
+              <td>${r.awayTeam.record}<div class="note">${r.awayTeam.games.map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`).join("；")}</div></td>
+              <td>${r.homeTeam.record}<div class="note">${r.homeTeam.games.map(g => `${g.taiwanDate} ${g.side} ${g.scored} 比 ${g.conceded}`).join("；")}</div></td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+          <h3>各節與上下半場場均</h3>
+          ${[0,1,2,3].map(i => metric(`第${["一","二","三","四"][i]}節`,
+            `得 ${n(data.away.quarters.quarters[i].scored)}、失 ${n(data.away.quarters.quarters[i].conceded)}`,
+            `得 ${n(data.home.quarters.quarters[i].scored)}、失 ${n(data.home.quarters.quarters[i].conceded)}`)).join("")}
+          ${metric("上半場", `得 ${n(data.away.quarters.firstHalf.scored)}、失 ${n(data.away.quarters.firstHalf.conceded)}`, `得 ${n(data.home.quarters.firstHalf.scored)}、失 ${n(data.home.quarters.firstHalf.conceded)}`)}
+          ${metric("下半場", `得 ${n(data.away.quarters.secondHalf.scored)}、失 ${n(data.away.quarters.secondHalf.conceded)}`, `得 ${n(data.home.quarters.secondHalf.scored)}、失 ${n(data.home.quarters.secondHalf.conceded)}`)}
+          <h3>主力近況</h3>
+          <p class="note">${data.away.name}</p>
+          ${playerTable(data.away)}
+          <p class="note">${data.home.name}</p>
+          ${playerTable(data.home)}
+          <div class="footline">${atsText(data.away)}。<br>${atsText(data.home)}。<br>只用國際盤，不含走地盤。</div>
+          <button class="more" id="more" type="button" aria-expanded="false" aria-controls="details">看更多明細 ▼</button>
+        </section>
+
+        <section class="block" id="details" hidden>
+          <h2>展開明細</h2>
+          <h3>交手逐場各節</h3>
+          <div class="h2h">${data.h2h.map(g => h2hDetail(g, names)).join("")}</div>
+          <h3>勝負分差與延長賽</h3>
+          ${metric("五分以內場次", ni(data.away.quarters.close5), ni(data.home.quarters.close5))}
+          ${metric("十分以上場次", ni(data.away.quarters.blow10), ni(data.home.quarters.blow10))}
+          ${metric("延長賽場次", ni(data.away.quarters.overtime), ni(data.home.quarters.overtime))}
+          ${metric("四節場均", `得 ${n(data.away.quarters.regAvg.scored)}、失 ${n(data.away.quarters.regAvg.conceded)}`, `得 ${n(data.home.quarters.regAvg.scored)}、失 ${n(data.home.quarters.regAvg.conceded)}`)}
+          ${metric("含延長場均", `得 ${n(data.away.quarters.fullAvg.scored)}、失 ${n(data.away.quarters.fullAvg.conceded)}`, `得 ${n(data.home.quarters.fullAvg.scored)}、失 ${n(data.home.quarters.fullAvg.conceded)}`)}
+          <h3>近五場與前五場淨勝分</h3>
+          ${metric("近五場淨勝分", n(data.away.last5.net), n(data.home.last5.net))}
+          ${metric("前五場淨勝分", n(data.away.prev5?.net), n(data.home.prev5?.net))}
+          <h3>第一節領先、平手、落後</h3>
+          ${metric("第一節", `領先 ${data.away.quarters.q1.lead}、平手 ${data.away.quarters.q1.tie}、落後 ${data.away.quarters.q1.trail}`, `領先 ${data.home.quarters.q1.lead}、平手 ${data.home.quarters.q1.tie}、落後 ${data.home.quarters.q1.trail}`)}
+          <h3>近十場各節贏分</h3>
+          ${[0,1,2,3].map(i => metric(`第${["一","二","三","四"][i]}節近十場`,
+            `${data.away.last10Quarters.quarters[i].wins} 勝 ${data.away.last10Quarters.quarters[i].losses} 敗 ${data.away.last10Quarters.quarters[i].ties} 平`,
+            `${data.home.last10Quarters.quarters[i].wins} 勝 ${data.home.last10Quarters.quarters[i].losses} 敗 ${data.home.last10Quarters.quarters[i].ties} 平`)).join("")}
+          <h3>半場領先後守住、半場落後後逆轉</h3>
+          ${metric("半場領先", `${data.away.quarters.halftime.lead} 場，守住 ${data.away.quarters.halftime.hold} 場`, `${data.home.quarters.halftime.lead} 場，守住 ${data.home.quarters.halftime.hold} 場`)}
+          ${metric("半場落後", `${data.away.quarters.halftime.trail} 場，逆轉 ${data.away.quarters.halftime.comeback} 場`, `${data.home.quarters.halftime.trail} 場，逆轉 ${data.home.quarters.halftime.comeback} 場`)}
+          <h3>四要素與投籃</h3>
+          ${metric("有效命中率", `${n(data.away.factors.efg)}％`, `${n(data.home.factors.efg)}％`)}
+          ${metric("對手有效命中率", `${n(data.away.factors.oppEfg)}％`, `${n(data.home.factors.oppEfg)}％`)}
+          ${metric("兩分命中率", `${n(data.away.factors.twoPct)}％`, `${n(data.home.factors.twoPct)}％`)}
+          ${metric("三分命中率", `${n(data.away.factors.threePct)}％`, `${n(data.home.factors.threePct)}％`)}
+          ${metric("三分出手佔比", `${n(data.away.factors.threeShare)}％`, `${n(data.home.factors.threeShare)}％`)}
+          ${metric("罰球命中率", `${n(data.away.factors.ftPct)}％`, `${n(data.home.factors.ftPct)}％`)}
+          ${metric("場均罰球出手", n(data.away.factors.ftaPerGame), n(data.home.factors.ftaPerGame))}
+          ${metric("進攻籃板率", `${n(data.away.factors.orbRate)}％`, `${n(data.home.factors.orbRate)}％`)}
+          ${metric("防守籃板率", `${n(data.away.factors.drbRate)}％`, `${n(data.home.factors.drbRate)}％`)}
+          ${metric("場均失誤", n(data.away.factors.tovPerGame), n(data.home.factors.tovPerGame))}
+          ${metric("讓對手失誤", n(data.away.factors.oppTovPerGame), n(data.home.factors.oppTovPerGame))}
+          ${metric("場均犯規", n(data.away.factors.foulsPerGame), n(data.home.factors.foulsPerGame))}
+          ${metric("助攻率", `${n(data.away.factors.astRate)}％`, `${n(data.home.factors.astRate)}％`)}
+          <h3>禁區、快攻、失誤後得分</h3>
+          ${metric("禁區得分", `得 ${n(data.away.factors.paint)}、失 ${n(data.away.factors.oppPaint)}`, `得 ${n(data.home.factors.paint)}、失 ${n(data.home.factors.oppPaint)}`)}
+          ${metric("快攻得分", `得 ${n(data.away.factors.fast)}、失 ${n(data.away.factors.oppFast)}`, `得 ${n(data.home.factors.fast)}、失 ${n(data.home.factors.oppFast)}`)}
+          ${metric("失誤後得分", `得 ${n(data.away.factors.ptsOffTov)}、失 ${n(data.away.factors.oppPtsOffTov)}`, `得 ${n(data.home.factors.ptsOffTov)}、失 ${n(data.home.factors.oppPtsOffTov)}`)}
+          <p class="note">二次進攻得分這次沒有乾淨欄位，整列不列。</p>
+          <h3>得分主力有打與沒打</h3>
+          <p>${data.away.name}${data.away.scoreLead}有打 ${data.away.scoreLeadWithWithout.with.record}，場均${pair(data.away.scoreLeadWithWithout.with.avg)}，樣本 ${data.away.scoreLeadWithWithout.with.games} 場；沒打 ${data.away.scoreLeadWithWithout.without.record}，場均${pair(data.away.scoreLeadWithWithout.without.avg)}，樣本 ${data.away.scoreLeadWithWithout.without.games} 場。</p>
+          <p>${data.home.name}${data.home.scoreLead}有打 ${data.home.scoreLeadWithWithout.with.record}，場均${pair(data.home.scoreLeadWithWithout.with.avg)}，樣本 ${data.home.scoreLeadWithWithout.with.games} 場；沒打 ${data.home.scoreLeadWithWithout.without.record}，場均${pair(data.home.scoreLeadWithWithout.without.avg)}，樣本 ${data.home.scoreLeadWithWithout.without.games} 場。</p>
+          <h3>替補得分</h3>
+          ${metric("替補場均得分", n(data.away.bench.bench), n(data.home.bench.bench))}
+          ${metric("替補得分佔比", `${n(data.away.bench.share)}％`, `${n(data.home.bench.share)}％`)}
+          <h3>主力近三場與前三場出手</h3>
+          <div class="split">
+            <div>${data.away.players.slice(0,3).map(p => `<p>${p.name}　近三場 ${ni(p.last3Fga)} 投、前三場 ${ni(p.prev3Fga)} 投</p>`).join("")}</div>
+            <div>${data.home.players.slice(0,3).map(p => `<p>${p.name}　近三場 ${ni(p.last3Fga)} 投、前三場 ${ni(p.prev3Fga)} 投</p>`).join("")}</div>
+          </div>
+          <h3>先發調整</h3>
+          <p>${data.away.name}：${data.away.starters.changed ? `上一場新先發 ${data.away.starters.entered.join("、") || "無"}，改坐板凳 ${data.away.starters.left.join("、") || "無"}` : data.away.starters.text}</p>
+          <p>${data.home.name}：${data.home.starters.changed ? `上一場新先發 ${data.home.starters.entered.join("、") || "無"}，改坐板凳 ${data.home.starters.left.join("、") || "無"}` : data.home.starters.text}</p>
+          <h3>客場連戰與上一場</h3>
+          <p>${data.away.name}本場是連續第 ${data.away.rest.venueStreak} 個${data.away.rest.thisSide}。上一場${data.away.rest.lastOvertime ? "有" : "沒有"}延長。主力上一場上場時間：${data.away.players.slice(0,3).map(p => `${p.name} ${n(p.lastGameMinutes)} 分鐘`).join("、")}。</p>
+          <p>${data.home.name}本場是連續第 ${data.home.rest.venueStreak} 個${data.home.rest.thisSide}。上一場${data.home.rest.lastOvertime ? "有" : "沒有"}延長。主力上一場上場時間：${data.home.players.slice(0,3).map(p => `${p.name} ${n(p.lastGameMinutes)} 分鐘`).join("、")}。</p>
+          <p class="note">海拔與長途只在有可靠行程資料時才列。本場兩隊上一場都在洛杉磯一帶，這裡不另做疲勞指數。</p>
+          <h3>對勝率五成以上、以下球隊</h3>
+          <p>${data.away.name}對勝率五成以上 ${data.away.quality.above.record}，場均${pair(data.away.quality.above.avg)}；對五成以下 ${data.away.quality.below.record}，場均${pair(data.away.quality.below.avg)}。對手戰績用開打前的紀錄。</p>
+          <p>${data.home.name}對勝率五成以上 ${data.home.quality.above.record}，場均${pair(data.home.quality.above.avg)}；對五成以下 ${data.home.quality.below.record}，場均${pair(data.home.quality.below.avg)}。對手戰績用開打前的紀錄。</p>
+          <h3>裁判組</h3>
+          <p>本場裁判組${data.referee.status}。</p>
+          <button class="more" id="less" type="button" aria-expanded="true" aria-controls="details">收合 ▲</button>
+        </section>
+
+        <footer class="page">
+          <p>${data.notes.estimated}</p>
+          <p>${data.notes.noPrediction}</p>
+        </footer>
+      `;
+
+      const more = document.getElementById("more");
+      const less = document.getElementById("less");
+      const details = document.getElementById("details");
+      more.addEventListener("click", () => {
+        details.hidden = false;
+        more.hidden = true;
+        more.setAttribute("aria-expanded", "true");
+        details.scrollIntoView({ block: "start" });
+      });
+      less.addEventListener("click", () => {
+        const y = window.scrollY;
+        details.hidden = true;
+        more.hidden = false;
+        more.setAttribute("aria-expanded", "false");
+        window.scrollTo(0, y);
+      });
+    }
+
+    fetch(DATA_URL).then(r => {
+      if (!r.ok) throw new Error("load");
+      return r.json();
+    }).then(data => {
+      render(data);
+      if (new URLSearchParams(location.search).get("open") === "1") {
+        document.getElementById("more")?.click();
+      }
+    }).catch(() => {
+      document.getElementById("app").innerHTML = "<p>暫無資料</p>";
+    });
+  </script>
+</body>
+</html>
