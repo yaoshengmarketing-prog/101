@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-23",
   "tomorrow": "2026-12-24",
-  "updatedAt": "2026-12-23T05:17:04.413Z",
+  "updatedAt": "2026-12-23T05:26:18.257Z",
   "games": [
     {
       "id": "nhl-2026020590",
@@ -173,7 +173,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -1969,7 +1969,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -3737,7 +3737,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -5589,7 +5589,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -7380,7 +7380,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -9172,7 +9172,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -10954,7 +10954,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -12736,7 +12736,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -14499,7 +14499,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -16286,7 +16286,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -17933,7 +17933,7 @@
     {
       "id": "nhl-2026020599",
       "start": "2026-12-23T02:40:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "SJS",
@@ -17944,16 +17944,39 @@
         "name": "西雅圖海怪"
       },
       "score": [
-        4,
+        5,
         2
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ],
+          "regulation": [
+            5,
+            2
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
-              18,
+              19,
               18,
               3
             ],
@@ -17963,25 +17986,25 @@
               1
             ],
             "away": [
-              8,
+              9,
               11,
               2
             ],
             "lastTen": [
-              6,
-              3,
+              7,
+              2,
               1
             ]
           },
           {
             "overall": [
               15,
-              13,
+              14,
               7
             ],
             "home": [
               9,
-              7,
+              8,
               2
             ],
             "away": [
@@ -17990,14 +18013,31 @@
               5
             ],
             "lastTen": [
-              3,
               2,
+              3,
               5
             ]
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            22,
+            27
+          ],
+          "penaltyMinutes": [
+            10,
+            8
+          ],
+          "powerPlay": [
+            "2/2",
+            "1/3"
+          ],
+          "faceoffs": [
+            46.3,
+            53.7
+          ]
+        },
         "taiwan": null,
         "international": {
           "regulation": {
@@ -18054,7 +18094,8 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T05:17:04.413Z",
+        "updatedAt": "2026-12-23T05:26:18.257Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 2,
@@ -20048,21 +20089,21 @@
       },
       {
         "team": {
-          "key": "ANA",
-          "name": "安納罕鴨"
+          "key": "SJS",
+          "name": "聖荷西鯊魚"
         },
         "conference": "West",
         "rank": 10,
-        "played": 39,
-        "wins": 18,
+        "played": 40,
+        "wins": 19,
         "losses": 18,
         "otLosses": 3,
-        "points": 39
+        "points": 41
       },
       {
         "team": {
-          "key": "SJS",
-          "name": "聖荷西鯊魚"
+          "key": "ANA",
+          "name": "安納罕鴨"
         },
         "conference": "West",
         "rank": 11,
@@ -20079,9 +20120,9 @@
         },
         "conference": "West",
         "rank": 12,
-        "played": 35,
+        "played": 36,
         "wins": 15,
-        "losses": 13,
+        "losses": 14,
         "otLosses": 7,
         "points": 37
       },
@@ -20138,6 +20179,6 @@
         "points": 18
       }
     ],
-    "updatedAt": "2026-12-23T05:17:04.413Z"
+    "updatedAt": "2026-12-23T05:26:18.257Z"
   }
 }
