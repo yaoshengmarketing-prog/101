@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>籃球今日與明日賽前數據</title>
+  <link rel="stylesheet" href="assets/basketball-v2.css">
+</head>
+<body>
+  <div class="wrap" id="app">
+    <p class="empty">資料載入中</p>
+  </div>
+  <script src="assets/basketball-v2.js"></script>
+  <script>
+    fetch("data/basketball-v2/hub.json").then(r => {
+      if (!r.ok) throw new Error("load");
+      return r.json();
+    }).then(data => {
+      BasketballV2.renderHub(data, document.getElementById("app"));
+    }).catch(() => {
+      document.getElementById("app").innerHTML = "<p>今日無開賽或公開資料不足</p>";
+    });
+  </script>
+</body>
+</html>
