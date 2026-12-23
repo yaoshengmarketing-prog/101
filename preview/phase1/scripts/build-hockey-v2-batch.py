@@ -14,11 +14,15 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-import zhconv
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+try:
+    import zhconv
+except ImportError:
+    zhconv = None
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -397,14 +401,17 @@ def phonetic(token: str) -> str:
                 mapped += CODA_ZH.get(hit, ONSET_ZH.get(hit, ""))
                 k += len(hit)
             parts.append(mapped)
-    return collapse_zh("".join(parts) + suffix) or "無名"
+    name = collapse_zh("".join(parts) + suffix) or "無名"
+    for src, dst in (("爾伊", "里"), ("阿恩", "安"), ("伊阿", "亞"), ("克卡", "卡"), ("烏烏", "烏"), ("盧溫", "倫")):
+        name = name.replace(src, dst)
+    return name
 
 
 def zh_label(text: str | None) -> str | None:
     if not text:
         return None
     cleaned = re.sub(r"\s*[\(（].*?[\)）]\s*", "", text).strip()
-    converted = zhconv.convert(cleaned, "zh-tw")
+    converted = zhconv.convert(cleaned, "zh-tw") if zhconv else cleaned
     converted = converted.replace("·", "·")
     if not converted or has_latin(converted):
         return None
@@ -487,9 +494,8 @@ class Names:
         hit = self.players.get(english) or self.norm.get(fold(english))
         if hit and not has_latin(hit):
             return hit
-        wiki = wiki_lookup(english)
-        if wiki:
-            return wiki
+        # Runtime stays catalog-only. Missing names use the readable mapper below,
+        # never a letter-by-letter fallback.
         parts = [p for p in re.split(r"\s+", english.replace(".", " ")) if p]
         merged = []
         buf = ""

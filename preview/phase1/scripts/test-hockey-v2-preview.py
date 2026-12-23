@@ -15,10 +15,16 @@ HTML = ROOT / "hockey-v2-preview.html"
 HUB_HTML = ROOT / "hockey-v2-hub.html"
 HUB = ROOT / "data" / "hockey-v2" / "hub.json"
 GAMES = ROOT / "data" / "hockey-v2" / "games"
+NAMES = ROOT / "data" / "hockey-v2-names.json"
+BUILDER = ROOT / "scripts" / "build-hockey-v2-batch.py"
+GIBBERISH = re.compile(
+    r"(爾伊|克卡|赫納|烏克科|夫阿|爾爾|拉特伊|伊阿|阿恩|克奧|澤阿|巴埃|喬恩|蒂埃|"
+    r"恩德|盧溫|維因|基因德|布姆普|塞恩內克|烏克科佩克|喬赫納|古爾拉|澤耶夫|爾伊恩|庫姆佩|拉特伊)"
+)
 HISTORY = ROOT / "data" / "hockey-history.json"
 STANDINGS = ROOT / "data" / "hockey.json"
 LETTER = re.compile(r"[A-Za-z]")
-STUTTER = re.compile(r"(爾爾|夫夫|克克|特特|姆姆|斯斯)|([爾夫克特姆斯]奧夫)")
+STUTTER = re.compile(r"(爾爾|夫夫|克克|特特|姆姆|斯斯)|((爾爾|夫夫|克克|特特)奧夫)")
 LEAGUE_ALLOW = ("NHL 北美冰球", "NCAA 美國大學冰球")
 DATE_SLASH = re.compile(r"^\d{4}/\d{2}/\d{2}$")
 SCORE = re.compile(r"(\d+)\s*比\s*(\d+)")
@@ -344,6 +350,49 @@ def check_payload(payload: dict, label: str) -> str | None:
     return None
 
 
+def check_names_catalog() -> str | None:
+    payload = json.loads(NAMES.read_text(encoding="utf-8"))
+    players = payload.get("players") or {}
+    if len(players) < 900:
+        return "球員譯名表數量不足"
+    expected = {
+        "Ukko-Pekka Luukkonen": "烏科-佩卡·盧科寧",
+        "Johnathan Kovacevic": "強納森·科瓦切維奇",
+        "Zeev Buium": "澤夫·布尤姆",
+        "Sam Reinhart": "山姆·萊因哈特",
+        "Guillaume Brisebois": "吉約姆·布里斯布瓦",
+        "Beckett Sennecke": "貝克特·塞內克",
+        "Darcy Kuemper": "達西·坎珀",
+        "Yaroslav Askarov": "雅羅斯拉夫·阿斯卡羅夫",
+        "Aatu Räty": "阿圖·拉蒂",
+    }
+    for english, chinese in expected.items():
+        if players.get(english) != chinese:
+            return f"球員譯名未改正：{english} -> {players.get(english)}"
+    bad = [f"{k}={v}" for k, v in players.items() if GIBBERISH.search(v) or LETTER.search(v)]
+    if bad:
+        return "譯名表仍有音譯亂碼：" + "、".join(bad[:8])
+    return None
+
+
+def check_stdlib_builder() -> str | None:
+    source = BUILDER.read_text(encoding="utf-8")
+    if "import zhconv" in source and "except ImportError" not in source:
+        return "建置腳本仍強制依賴 zhconv"
+    probe = subprocess.run(
+        [sys.executable, "-S", "-c",
+         "import importlib.util; spec=importlib.util.spec_from_file_location('hockey_batch', r'%s'); "
+         "mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); "
+         "assert mod.zhconv is None; print(mod.names().player('Sam Reinhart'))" % BUILDER],
+        capture_output=True, text=True,
+    )
+    if probe.returncode != 0:
+        return "純標準庫載入建置腳本失敗：" + (probe.stderr or probe.stdout)
+    if "山姆·萊因哈特" not in (probe.stdout or ""):
+        return "純標準庫未能讀出正確球員譯名"
+    return None
+
+
 def check_hub() -> str | None:
     if not HUB.exists():
         return "缺少總覽資料"
@@ -544,6 +593,12 @@ def main() -> int:
     if err:
         return fail(err)
     err = check_hub()
+    if err:
+        return fail(err)
+    err = check_names_catalog()
+    if err:
+        return fail(err)
+    err = check_stdlib_builder()
     if err:
         return fail(err)
     assert "compareHeader.away" in html
