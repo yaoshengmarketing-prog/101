@@ -23,7 +23,7 @@
       if (!Number.isFinite(v)) return "未提供";
       return `大小 ${String(v).replace(/\.0$/, "")} 球`;
     };
-    const bareName = (name) => String(name).replace(/（主）|（客）/g, "");
+    const bareName = (name) => String(name).replace(/（主）|（客）|（全季）/g, "");
     const winnerMark = (left, lg, rg, right) => {
       if (lg > rg) return `（${bareName(left)}勝）`;
       if (rg > lg) return `（${bareName(right)}勝）`;
@@ -42,6 +42,15 @@
         <div class="mid" aria-hidden="true"></div>
         <div class="home">${right || data.compareHeader.home}</div>
       </div>`;
+    }
+    function seasonHead(data) {
+      return compareHead(data, `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`);
+    }
+    function formTitle(range) {
+      if (range === "all") return "全季近況";
+      if (range === "last5") return "近 5 場近況";
+      if (range === "last10") return "近 10 場近況";
+      return "主客場近況";
     }
     function metric(label, left, right, note) {
       return `<div class="metric">
@@ -134,23 +143,39 @@
         <td class="num">${p.yellow}</td><td class="num">${p.red}</td>
       </tr>`).join("");
     }
-    function playerTable(pack, name, players) {
-      return `<h3>${name}</h3>
-        <div class="scroll"><table>
+    function playerCards(players) {
+      return `<div class="player-cards">${players.map(p => `<article class="player-card">
+        <div class="player-name">${p.name}</div>
+        <div class="player-stats">
+          <span>出場 ${p.apps}</span><span>先發 ${p.starts}</span>
+          <span>進球 ${p.goals}</span><span>助攻 ${p.assists}</span>
+          <span>射門 ${p.shots}</span><span>射正 ${p.sot}</span>
+          <span>黃牌 ${p.yellow}</span><span>紅牌 ${p.red}</span>
+        </div>
+      </article>`).join("")}</div>`;
+    }
+    function playerBlock(players) {
+      return `<div class="player-table"><div class="scroll"><table>
           <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
           <tbody>${playerRows(players)}</tbody>
-        </table></div>
+        </table></div></div>
+        ${playerCards(players)}`;
+    }
+    function playerTable(pack, name, players) {
+      return `<h3>${name}</h3>
+        ${playerBlock(players)}
         <p class="note">前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。${pack.ownGoalNote ? pack.ownGoalNote + "。" : ""}</p>`;
     }
-    function distBlock(dist, name) {
+    function distBlock(dist, name, team) {
+      const who = team || name;
       const wins = Object.entries(dist.winMargins).map(([k,v]) => [`贏 ${k} 球`, v]);
       const losses = Object.entries(dist.lossMargins).map(([k,v]) => [`輸 ${k} 球`, v]);
       return `<div class="dist-card">
         <h3>${name}</h3>
         <h4>常見比分</h4>
-        ${scoreChips(topEntries(dist.scores, 5), name, "沒有比分樣本")}
+        ${scoreChips(topEntries(dist.scores, 5), who, "沒有比分樣本")}
         <h4>上半場常見比分</h4>
-        ${scoreChips(topEntries(dist.htScores, 3), name, "沒有上半場比分樣本")}
+        ${scoreChips(topEntries(dist.htScores, 3), who, "沒有上半場比分樣本")}
         <h4>贏幾球／輸幾球分布</h4>
         ${chipRow([...wins, ...losses], "沒有勝負樣本")}
         <h4>半全場分布</h4>
@@ -183,7 +208,8 @@
       return scoreLine(`${m.home}（主）`, m.ftHome, m.ftAway, `${m.away}（客）`);
     }
     function h2hHalf(m) {
-      return `上半場 ${m.home}（主） ${m.htHome} 比 ${m.htAway} ${m.away}（客）`;
+      const lead = m.htHome > m.htAway ? `${m.home}領先` : m.htAway > m.htHome ? `${m.away}領先` : "平手";
+      return `上半場 ${m.home}（主） ${m.htHome} 比 ${m.htAway} ${m.away}（客）・<span class="winner">${lead}</span>`;
     }
 
     function render(data, state) {
@@ -229,7 +255,7 @@
         </section>
 
         <section class="block" id="form">
-          <h2>主客場近況</h2>
+          <h2>${formTitle(state.range)}</h2>
           <div class="toolbar" id="venue-bar">
             <button type="button" data-range="split" aria-pressed="${pressed("split")}">主客場</button>
             <button type="button" data-range="all" aria-pressed="${pressed("all")}">全季</button>
@@ -273,7 +299,7 @@
 
         <section class="block" id="half">
           <h2>全季上下半場與先進球</h2>
-          ${compareHead(data)}
+          ${seasonHead(data)}
           ${metric("上半場平均進球", avg(seasonA.htAvgFor, "全季 16 場"), avg(seasonH.htAvgFor, "全季 16 場"))}
           ${metric("上半場平均失球", avg(seasonA.htAvgAgainst, "全季 16 場"), avg(seasonH.htAvgAgainst, "全季 16 場"))}
           ${metric("下半場平均進球", avg(seasonA.shAvgFor, "全季 16 場"), avg(seasonH.shAvgFor, "全季 16 場"))}
@@ -319,21 +345,22 @@
 
         <section class="block" id="shots">
           <h2>全季射門與射正</h2>
-          ${pairCard("場均射門與被射門", data.compareHeader.away, data.compareHeader.home, seasonA.shots, seasonA.shotsAgainst, seasonH.shots, seasonH.shotsAgainst, "場均射門", "場均被射門")}
-          ${pairCard("場均射正與被射正", data.compareHeader.away, data.compareHeader.home, seasonA.sot, seasonA.sotAgainst, seasonH.sot, seasonH.sotAgainst, "場均射正", "場均被射正")}
+          ${pairCard("場均射門與被射門", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.shots, seasonA.shotsAgainst, seasonH.shots, seasonH.shotsAgainst, "場均射門", "場均被射門")}
+          ${pairCard("場均射正與被射正", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.sot, seasonA.sotAgainst, seasonH.sot, seasonH.sotAgainst, "場均射正", "場均被射正")}
           <p class="note">樣本都是本季英超全季 16 場。</p>
         </section>
 
         <section class="block" id="minutes">
           <h2>全季進球時段</h2>
-          ${compareHead(data)}
+          ${seasonHead(data)}
           ${data.periods.labels.map((lab, i) => metric(lab, `進 ${data.periods.away.for[i]}、失 ${data.periods.away.against[i]}`, `進 ${data.periods.home.for[i]}、失 ${data.periods.home.against[i]}`)).join("")}
           <p class="note">16 場都有進球分鐘，含十二碼與烏龍球。</p>
         </section>
 
         <section class="block" id="corners">
           <h2>全季角球統計</h2>
-          ${pairCard("場均角球與被對手拿到的角球", data.compareHeader.away, data.compareHeader.home, seasonA.corners, seasonA.cornersAgainst, seasonH.corners, seasonH.cornersAgainst, "場均角球", "被對手拿到的角球")}
+          ${seasonHead(data)}
+          ${pairCard("場均角球與被對手拿到的角球", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.corners, seasonA.cornersAgainst, seasonH.corners, seasonH.cornersAgainst, "場均角球", "被對手拿到的角球")}
           ${metric("平均總角球", avg(data.corners.away.avgTotal, "全季 16 場"), avg(data.corners.home.avgTotal, "全季 16 場"))}
           ${metric("上半場平均總角球", avg(data.corners.away.avgHtTotal, "全季 16 場"), avg(data.corners.home.avgHtTotal, "全季 16 場"))}
           ${metric("下半場平均總角球", avg(data.corners.away.avgShTotal, "全季 16 場"), avg(data.corners.home.avgShTotal, "全季 16 場"))}
@@ -344,7 +371,7 @@
 
         <section class="block" id="cards">
           <h2>全季黃紅牌與十二碼</h2>
-          ${compareHead(data)}
+          ${seasonHead(data)}
           ${metric("平均黃牌", avg(seasonA.yellow, "全季 16 場"), avg(seasonH.yellow, "全季 16 場"))}
           ${metric("對手黃牌", avg(seasonA.yellowAgainst, "全季 16 場"), avg(seasonH.yellowAgainst, "全季 16 場"))}
           ${metric("紅牌", `${seasonA.red} 張`, `${seasonH.red} 張`)}
@@ -370,15 +397,9 @@
           <button class="more" type="button" data-open="players-detail" aria-expanded="false" aria-controls="players-detail">看更多明細 ▼</button>
           <div class="detail" id="players-detail" hidden>
             <h3>${data.match.away.name}其餘上場球員</h3>
-            <div class="scroll"><table>
-              <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
-              <tbody>${playerRows(data.players.away.otherPlayers)}</tbody>
-            </table></div>
+            ${playerBlock(data.players.away.otherPlayers)}
             <h3>${data.match.home.name}其餘上場球員</h3>
-            <div class="scroll"><table>
-              <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
-              <tbody>${playerRows(data.players.home.otherPlayers)}</tbody>
-            </table></div>
+            ${playerBlock(data.players.home.otherPlayers)}
             <p class="note">出場、先發、進球、助攻、射門、射正與吃牌都只計本季英超。沒有上場的球員不列入。</p>
             <button class="more" type="button" data-close="players-detail" aria-expanded="true">收合 ▲</button>
           </div>
@@ -387,8 +408,8 @@
         <section class="block" id="dist">
           <h2>全季比分分布與半全場</h2>
           <div class="split dist-split">
-            ${distBlock(data.dist.away, data.match.away.name)}
-            ${distBlock(data.dist.home, data.match.home.name)}
+            ${distBlock(data.dist.away, `${data.match.away.name}（全季）`, data.match.away.name)}
+            ${distBlock(data.dist.home, `${data.match.home.name}（全季）`, data.match.home.name)}
           </div>
         </section>
 

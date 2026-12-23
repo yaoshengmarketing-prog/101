@@ -70,10 +70,26 @@ try {
   const layout = await send("Runtime.evaluate", { expression: `(() => {
     const overflow = document.documentElement.scrollWidth > window.innerWidth + 1
       || document.body.scrollWidth > window.innerWidth + 1;
+    const players = document.getElementById('players');
+    const cards = players.querySelector('.player-cards');
+    const table = players.querySelector('.player-table');
+    const cardVisible = cards && getComputedStyle(cards).display !== 'none';
+    const tableVisible = table && getComputedStyle(table).display !== 'none';
+    const playerOverflow = players.scrollWidth > players.clientWidth + 1
+      || [...players.querySelectorAll('.player-cards, .player-table, .scroll')].some(el => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'none');
+    const titles = {};
+    for (const key of ['all', 'last5', 'last10', 'split']) {
+      document.querySelector('[data-range="' + key + '"]').click();
+      titles[key] = document.querySelector('#form h2').textContent;
+    }
     return JSON.stringify({
       width: window.innerWidth,
       scrollWidth: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
       overflow,
+      cardVisible,
+      tableVisible,
+      playerOverflow,
+      titles,
     });
   })()`, returnByValue: true });
   writeFileSync(process.argv[6], layout.result.value);
@@ -100,6 +116,8 @@ REQUIRED = [
     "主客場近況",
     "曼城 客場",
     "紐卡索聯 主場",
+    "曼城（全季）",
+    "紐卡索聯（全季）",
     "近 5 場",
     "近 10 場",
     "全季",
@@ -152,7 +170,7 @@ REQUIRED = [
     "曼城 2 比 1 赫爾城",
     "紐卡索聯 4 比 1 布倫特福德",
     "曼城 3 比 2 伊普斯維奇",
-    "上半場 紐卡索聯（主）",
+    "上半場 紐卡索聯（主） 2 比 1 曼城（客）・紐卡索聯領先",
     "曼城 1 比 0 對手",
     "含補時",
 ]
@@ -264,6 +282,10 @@ def main() -> int:
             return fail("常見比分仍列出單場冷門比分")
         if layout.get("overflow"):
             return fail(f"桌機出現水平溢出：{layout}")
+        if layout.get("titles") != {"all": "全季近況", "last5": "近 5 場近況", "last10": "近 10 場近況", "split": "主客場近況"}:
+            return fail(f"近況標題沒有跟著範圍切換：{layout.get('titles')}")
+        if not layout.get("tableVisible") or layout.get("cardVisible"):
+            return fail("桌機球員區應顯示表格")
         mobile_text, mobile_opened, mobile_layout, _ = render(
             url, Path("/tmp/football-v2-plain-m.txt"), Path("/tmp/football-v2-opened-m.txt"),
             Path("/tmp/football-v2-layout-mobile.json"), Path("/tmp/football-v2-collapsed-m.json"), 390,
@@ -275,8 +297,18 @@ def main() -> int:
             return fail("手機展開過盤明細缺少讓球線")
         if "近 5 場" not in mobile_text or "近 10 場" not in mobile_text:
             return fail("手機缺少近況範圍切換")
+        if "助攻" not in mobile_text or "射門" not in mobile_text or "射正" not in mobile_text:
+            return fail("手機球員卡缺少助攻、射門或射正")
+        if "黃牌" not in mobile_text or "紅牌" not in mobile_text:
+            return fail("手機球員卡缺少黃牌或紅牌")
         if mobile_layout.get("overflow"):
             return fail(f"手機出現水平溢出：{mobile_layout}")
+        if mobile_layout.get("titles") != {"all": "全季近況", "last5": "近 5 場近況", "last10": "近 10 場近況", "split": "主客場近況"}:
+            return fail(f"手機近況標題沒有跟著範圍切換：{mobile_layout.get('titles')}")
+        if not mobile_layout.get("cardVisible") or mobile_layout.get("tableVisible"):
+            return fail("手機球員區應改用卡片，不要橫向捲動表格")
+        if mobile_layout.get("playerOverflow"):
+            return fail(f"手機球員區出現水平捲動：{mobile_layout}")
         if not collapsed.get("hidden"):
             return fail("收合後明細沒有關上")
         if abs(collapsed["after"] - collapsed["before"]) > 80:

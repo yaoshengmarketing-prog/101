@@ -237,6 +237,22 @@ table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13p
 th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; white-space: nowrap; }
 th { color: var(--muted); font-weight: 500; background: #f7f3ea; }
 td.num, th.num { text-align: right; }
+.player-cards { display: none; }
+.player-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px 12px;
+}
+.player-name { font-weight: 700; margin-bottom: 6px; }
+.player-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.player-stats span { white-space: nowrap; }
 .empty { color: var(--muted); }
 footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
 .split { display: grid; gap: 16px; }
@@ -245,6 +261,11 @@ footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
   header.hero, section.block { padding: 22px 24px; }
   .split { grid-template-columns: 1fr 1fr; }
   .h2h-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 639px) {
+  .player-table { display: none; }
+  .player-cards { display: grid; gap: 8px; }
+  table { min-width: 0; }
 }
 @media (max-width: 420px) {
   .metric .val { font-size: 13px; }
