@@ -18,12 +18,13 @@
     };
     const pct = (v) => (v === null || v === undefined) ? "未提供" : `${Number(v).toFixed(1)}％`;
     const sample = (played) => `${played} 場`;
+    const bold = (text) => `<strong>${text}</strong>`;
 
-    function compareHead(data) {
+    function compareHead(data, left, right) {
       return `<div class="compare-head">
-        <div class="away">${data.compareHeader.away}</div>
+        <div class="away">${left || data.compareHeader.away}</div>
         <div class="mid" aria-hidden="true"></div>
-        <div class="home">${data.compareHeader.home}</div>
+        <div class="home">${right || data.compareHeader.home}</div>
       </div>`;
     }
     function metric(label, left, right, note) {
@@ -45,74 +46,127 @@
           </div>
         </div>`;
     }
-    function chipRow(entries, emptyText) {
-      if (!entries.length) return `<p class="note">${emptyText}</p>`;
-      return `<div class="chips">${entries.map(([label, count]) => `<span class="chip">${label}　${count} 場</span>`).join("")}</div>`;
+    function scoreLine(leftName, leftScore, rightName, rightScore, tail) {
+      const leftWin = Number(leftScore) > Number(rightScore);
+      const rightWin = Number(rightScore) > Number(leftScore);
+      const left = leftWin ? bold(leftName) : leftName;
+      const right = rightWin ? bold(rightName) : rightName;
+      const ls = leftWin ? bold(leftScore) : leftScore;
+      const rs = rightWin ? bold(rightScore) : rightScore;
+      const end = tail ? `・${(leftWin || rightWin) ? bold(tail) : tail}` : "";
+      return `<span class="score-line">${left} ${ls} 比 ${rs} ${right}${end}</span>`;
     }
-    function formRows(rows) {
+    function finishLabel(finish) {
+      if (finish === "延長賽") return "延長賽";
+      if (finish === "射門決勝") return "射門決勝";
+      return "";
+    }
+    function teamGameLines(team, row) {
+      const lines = [scoreLine(team, row.gf, row.opp, row.ga, row.result)];
+      if (row.finish && row.finish !== "正規時間結束") {
+        const finalResult = row.finalGf > row.finalGa ? "勝" : row.finalGf < row.finalGa ? "敗" : "和";
+        lines.push(`${finishLabel(row.finish)}後：${scoreLine(team, row.finalGf, row.opp, row.finalGa, finalResult)}`);
+      }
+      return lines.join("<br>");
+    }
+    function formRows(rows, team) {
       return `<div class="stack recent-grid">${rows.map(r => `<article class="mini match-row">
         <div class="match-main">
           <div class="when">${r.date}　${r.side}場</div>
-          <div>對 ${r.opp}${r.extra ? `　${r.extra}` : ""}</div>
+          <div class="score-block">${teamGameLines(team, r)}</div>
         </div>
-        <div class="match-score"><span class="score-text">${r.gf} 比 ${r.ga}</span><span class="pill">${r.result}</span></div>
       </article>`).join("")}</div>`;
     }
     function goalieCard(g, sideName) {
       return `<article class="goalie-card">
         <div class="who">${sideName}　${g.role}</div>
         <h3>${g.name}</h3>
-        <p>本季先發 ${g.gs} 場　撲救率 ${pct(g.sv)}　場均失球 ${n(g.gaa)}　完封 ${g.shutouts} 場</p>
-        <p class="note">近 ${g.recentPlayed} 場　撲救率 ${pct(g.recentSv)}　場均失球 ${n(g.recentGaa)}　完封 ${g.recentShutouts} 場</p>
+        <p>全季先發 ${g.gs} 場　全季擋下射門比例 ${pct(g.sv)}　全季平均每場失球 ${n(g.gaa)}　全季沒讓對手進球場數 ${g.shutouts} 場</p>
+        <p class="note">近 ${g.recentPlayed} 場　擋下射門比例 ${pct(g.recentSv)}　平均每場失球 ${n(g.recentGaa)}　沒讓對手進球場數 ${g.recentShutouts} 場</p>
       </article>`;
     }
     function goalieDetail(g) {
       return `<h3>${g.name}　${g.role}</h3>
-        <p>本季出賽 ${g.gp} 場、先發 ${g.gs} 場，戰績 ${g.record}。撲救率 ${pct(g.sv)}，場均失球 ${n(g.gaa)}，完封 ${g.shutouts} 場。</p>
-        <div class="stack">${g.recentRows.map(r => `<article class="mini match-row">
-          <div class="match-main">
-            <div class="when">${r.date}　${r.side}場</div>
-            <div>對 ${r.opp}　被射正 ${r.sa}　失球 ${r.ga}</div>
-          </div>
-          <div class="match-score"><span class="score-text">撲救率 ${pct(r.sv)}</span></div>
-        </article>`).join("")}</div>`;
+        <p>全季出賽 ${g.gp} 場、先發 ${g.gs} 場，戰績 ${g.record}。全季擋下射門比例 ${pct(g.sv)}，全季平均每場失球 ${n(g.gaa)}，全季沒讓對手進球場數 ${g.shutouts} 場。</p>`;
     }
     function injuryBlock(list, name) {
       if (!list.length) return `<p>${name}目前沒有列上傷兵名單的球員</p>`;
       return `<div class="chips">${list.map(i => `<span class="chip ${i.status === "缺陣" ? "out" : "dtd"}">${i.name}　${i.status}　${i.part}</span>`).join("")}</div>`;
     }
     function distBlock(pack, name) {
-      const wins = Object.entries(pack.winMargins).map(([k, v]) => [`贏 ${k} 球`, v]);
-      const losses = Object.entries(pack.lossMargins).map(([k, v]) => [`輸 ${k} 球`, v]);
-      const ties = pack.ties ? [["正規時間平手", pack.ties]] : [];
+      const b = pack.marginBuckets;
+      const rows = [
+        ["贏 2 球以上", b.winBy2Plus],
+        ["只贏 1 球", b.winBy1],
+        ["正規時間平手", b.draw],
+        ["只輸 1 球", b.lossBy1],
+        ["輸 2 球以上", b.lossBy2Plus],
+      ];
       return `<div class="dist-card">
-        <h3>${name}</h3>
-        <h4>常見比分</h4>
-        ${chipRow(Object.entries(pack.scores), "沒有比分樣本")}
-        <h4>贏幾球／輸幾球分布</h4>
-        ${chipRow([...wins, ...losses, ...ties], "沒有勝負樣本")}
+        <h3>${name}　全季</h3>
+        <h4>全季贏幾球／輸幾球分布</h4>
+        <div class="chips">${rows.map(([label, count]) => `<span class="chip">${label}　${count} 場</span>`).join("")}</div>
       </div>`;
     }
     function skaterTable(rows, name) {
-      return `<h3>${name}</h3>
+      return `<h3>${name}　全季</h3>
         <div class="stack">${rows.map(p => `<article class="mini match-row">
           <div class="match-main">
-            <div class="when">出賽 ${p.gp} 場</div>
+            <div class="when">全季出賽 ${p.gp} 場</div>
             <div>${p.name}</div>
           </div>
           <div class="match-score"><span class="score-text">${p.g} 球 ${p.a} 助攻</span><span class="pill">${p.p} 分</span></div>
-        </article>`).join("")}</div>
-        <p class="note">近 5 場：${rows.map(p => `${p.name} ${p.last5.goals} 球 ${p.last5.assists} 助攻 ${p.last5.points} 分`).join("；")}</p>`;
+        </article>`).join("")}</div>`;
     }
-    function oddsRows(rows) {
+    function oddsScoreLines(team, row) {
+      const [regFor, regAgainst] = String(row.reg).split("比").map(v => Number(v.trim()));
+      const [finFor, finAgainst] = String(row.score).split("比").map(v => Number(v.trim()));
+      const regResult = regFor > regAgainst ? "勝" : regFor < regAgainst ? "敗" : "和";
+      if (row.finish && row.finish !== "正規時間結束") {
+        const finalResult = finFor > finAgainst ? "勝" : finFor < finAgainst ? "敗" : "和";
+        return `正規時間：${scoreLine(team, regFor, row.opp, regAgainst, regResult)}<br>${finishLabel(row.finish)}後：${scoreLine(team, finFor, row.opp, finAgainst, finalResult)}`;
+      }
+      return scoreLine(team, finFor, row.opp, finAgainst, finFor > finAgainst ? "勝" : finFor < finAgainst ? "敗" : "和");
+    }
+    function oddsRows(rows, team) {
       return `<div class="stack">${rows.map(r => `<article class="mini match-row">
         <div class="match-main">
           <div class="when">${r.date}　${r.side}場</div>
-          <div>對 ${r.opp}　正規 ${r.reg}　終場 ${r.score}　${r.finish}</div>
+          <div class="score-block">${oddsScoreLines(team, r)}</div>
         </div>
         <div class="match-score"><span class="score-text">${r.spreadText}</span><span class="pill">${r.spreadResult}</span></div>
         <div class="match-score"><span class="score-text">${r.totalText}</span><span class="pill">${r.totalResult}</span></div>
       </article>`).join("")}</div>`;
+    }
+    function lastGameCard(team, rest) {
+      const oppSide = rest.lastSide === "主" ? "客" : "主";
+      const teamLabel = `${team}（${rest.lastSide}）`;
+      const oppLabel = `${rest.lastOpp}（${oppSide}）`;
+      const lines = [scoreLine(teamLabel, rest.lastGf, oppLabel, rest.lastGa, rest.lastResult)];
+      if (rest.lastFinish && rest.lastFinish !== "正規時間結束") {
+        lines.push(`${finishLabel(rest.lastFinish)}後：${scoreLine(team, rest.lastFinalGf, rest.lastOpp, rest.lastFinalGa, rest.lastFinalResult)}`);
+      }
+      return `<article class="mini">
+        <div class="when">${team}　上一場　${rest.lastDate}　${rest.lastSide}場</div>
+        <div class="score-block">${lines.join("<br>")}</div>
+      </article>`;
+    }
+    function h2hCard(m) {
+      const awayLabel = `${m.away}（客）`;
+      const homeLabel = `${m.home}（主）`;
+      const lines = [];
+      if (m.finish !== "正規時間結束") {
+        lines.push(`正規時間：${scoreLine(awayLabel, m.regAway, homeLabel, m.regHome, "平手")}`);
+        const finalWinner = m.finalAway > m.finalHome ? m.away : m.home;
+        lines.push(`${finishLabel(m.finish)}後：${scoreLine(awayLabel, m.finalAway, homeLabel, m.finalHome, `${finalWinner}勝`)}`);
+      } else {
+        lines.push(scoreLine(awayLabel, m.regAway, homeLabel, m.regHome, `${m.winner}勝`));
+      }
+      return `<article class="game">
+        <div class="when">${m.season}　${m.date}　台灣時間 ${m.taiwanDate}</div>
+        <div class="when">${m.away} 客場　${m.home} 主場</div>
+        <div class="score">${lines.join("<br>")}</div>
+      </article>`;
     }
 
     function render(data) {
@@ -121,20 +175,22 @@
       const hForm = data.venueForm.home;
       const aS = data.form.away.season;
       const hS = data.form.home.season;
+      const awayName = data.match.away.name;
+      const homeName = data.match.home.name;
       app.innerHTML = `
         <header class="hero">
           <div class="banner">真實北美職冰單場賽前預覽</div>
-          <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.phase}</span><span>${data.match.home.name}主場</span></div>
+          <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.phase}</span><span>${homeName}主場</span></div>
           <div class="match">
             <div class="team away">
               <div class="role">客隊</div>
-              <h1>${data.match.away.name}</h1>
+              <h1>${awayName}</h1>
               <span class="badge">${data.match.away.rankText}</span>
             </div>
             <div class="tip"><strong>${data.match.taiwanTime}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
             <div class="team home">
               <div class="role">主隊</div>
-              <h1>${data.match.home.name}</h1>
+              <h1>${homeName}</h1>
               <span class="badge">${data.match.home.rankText}</span>
             </div>
           </div>
@@ -147,37 +203,41 @@
         </header>
 
         <section class="block" id="goalies">
-          <h2>先發守門員對戰</h2>
-          <p><span class="status-pill">${data.goalieStatus}</span>　本場先發尚未公布，下面先列兩隊本季主力與替補。</p>
+          <h2>全季先發守門員</h2>
+          <p><span class="status-pill">${data.goalieStatus}</span>　本場先發尚未公布，下面先列兩隊全季主力與替補。</p>
           ${compareHead(data)}
           <div class="split">
-            <div class="stack">${data.goalies.away.map(g => goalieCard(g, data.match.away.name)).join("")}</div>
-            <div class="stack">${data.goalies.home.map(g => goalieCard(g, data.match.home.name)).join("")}</div>
+            <div class="stack">${data.goalies.away.map(g => goalieCard(g, awayName)).join("")}</div>
+            <div class="stack">${data.goalies.home.map(g => goalieCard(g, homeName)).join("")}</div>
           </div>
         </section>
 
         <section class="block" id="injuries">
           <h2>傷停與回歸摘要</h2>
           ${compareHead(data)}
-          <h3>${data.match.away.name}傷停</h3>
-          ${injuryBlock(data.injuries.away, data.match.away.name)}
-          <h3>${data.match.home.name}傷停</h3>
-          ${injuryBlock(data.injuries.home, data.match.home.name)}
-          <p class="note">傷兵保留與缺陣都先列上，回歸與否以公開名單為準，尚未確認的不寫成已回歸。</p>
+          <h3>${awayName}傷停</h3>
+          ${injuryBlock(data.injuries.away, awayName)}
+          <h3>${homeName}傷停</h3>
+          ${injuryBlock(data.injuries.home, homeName)}
+          <p class="note">長期傷兵名單與缺陣都先列上，回歸與否以公開名單為準，尚未確認的不寫成已回歸。</p>
         </section>
 
         <section class="block" id="venue">
           <h2>同場地近況</h2>
-          <p class="note">客隊看客場、主隊看主場。勝和敗以 60 分鐘正規時間計算。閃電客場 ${sample(aForm.played)}，颶風主場 ${sample(hForm.played)}。</p>
-          ${compareHead(data)}
+          <p class="note">${awayName} 客場 ${sample(aForm.played)}，${homeName} 主場 ${sample(hForm.played)}。勝和敗以 60 分鐘正規時間計算。</p>
+          ${compareHead(data, `${awayName} 客場`, `${homeName} 主場`)}
           ${metric("勝和敗", aForm.record, hForm.record)}
+          ${metric("含延長與射門決勝總勝敗", `${aForm.finalRecord}`, `${hForm.finalRecord}`)}
+          ${metric("正規時間平手", `${aForm.ties} 場`, `${hForm.ties} 場`)}
+          ${metric("打進延長賽場數", `${aForm.otGames} 場`, `${hForm.otGames} 場`)}
+          ${metric("打進射門決勝場數", `${aForm.soGames} 場`, `${hForm.soGames} 場`)}
           ${metric("平均進球", `${n(aForm.avgFor)}（${sample(aForm.played)}）`, `${n(hForm.avgFor)}（${sample(hForm.played)}）`)}
           ${metric("平均失球", `${n(aForm.avgAgainst)}（${sample(aForm.played)}）`, `${n(hForm.avgAgainst)}（${sample(hForm.played)}）`)}
           <button class="more" type="button" data-open="venue-detail" aria-expanded="false" aria-controls="venue-detail">看更多明細 ▼</button>
           <div class="detail" id="venue-detail" hidden>
             <div class="split">
-              <div><h3>${data.match.away.name}客場逐場</h3>${formRows(data.venueForm.awayRows)}</div>
-              <div><h3>${data.match.home.name}主場逐場</h3>${formRows(data.venueForm.homeRows)}</div>
+              <div><h3>${awayName} 客場逐場</h3>${formRows(data.venueForm.awayRows, awayName)}</div>
+              <div><h3>${homeName} 主場逐場</h3>${formRows(data.venueForm.homeRows, homeName)}</div>
             </div>
             <button class="more" type="button" data-close="venue-detail" aria-expanded="true">收合 ▲</button>
           </div>
@@ -185,23 +245,18 @@
 
         <section class="block" id="h2h">
           <h2>本季、上季、前季交手</h2>
-          <p>三季例行賽交手 ${data.h2h.played} 場：${data.match.away.name} ${data.h2h.awayWins} 勝，${data.match.home.name} ${data.h2h.homeWins} 勝。正規時間平手 ${data.h2h.draws} 場。</p>
-          <div class="h2h h2h-grid">${data.h2h.games.map(m => `<article class="game">
-            <div class="when">${m.season}　${m.date}　台灣時間 ${m.taiwanDate}</div>
-            <div class="when">${m.away} 客場　${m.home} 主場</div>
-            <div class="score">正規 ${m.regAway} 比 ${m.regHome}</div>
-            <div class="when">${m.finish}　終場 ${m.finalAway} 比 ${m.finalHome}　${m.winner}勝</div>
-          </article>`).join("")}</div>
+          <p>三季例行賽交手 ${data.h2h.played} 場：${awayName} ${data.h2h.awayWins} 勝，${homeName} ${data.h2h.homeWins} 勝。正規時間平手 ${data.h2h.draws} 場。</p>
+          <div class="h2h h2h-grid">${data.h2h.games.map(h2hCard).join("")}</div>
         </section>
 
         <section class="block" id="goalie-splits">
-          <h2>守門員細分</h2>
+          <h2>全季守門員細分</h2>
           ${compareHead(data)}
-          ${metric("主力撲救率", pct(data.goalies.away[0].sv), pct(data.goalies.home[0].sv))}
-          ${metric("主力場均失球", n(data.goalies.away[0].gaa), n(data.goalies.home[0].gaa))}
-          ${metric("主力完封場次", `${data.goalies.away[0].shutouts} 場`, `${data.goalies.home[0].shutouts} 場`)}
-          ${metric("替補撲救率", pct(data.goalies.away[1].sv), pct(data.goalies.home[1].sv))}
-          ${metric("替補場均失球", n(data.goalies.away[1].gaa), n(data.goalies.home[1].gaa))}
+          ${metric("全季擋下射門比例", pct(data.goalies.away[0].sv), pct(data.goalies.home[0].sv), "主力")}
+          ${metric("全季平均每場失球", n(data.goalies.away[0].gaa), n(data.goalies.home[0].gaa), "主力")}
+          ${metric("全季沒讓對手進球場數", `${data.goalies.away[0].shutouts} 場`, `${data.goalies.home[0].shutouts} 場`, "主力")}
+          ${metric("全季擋下射門比例", pct(data.goalies.away[1].sv), pct(data.goalies.home[1].sv), "替補")}
+          ${metric("全季平均每場失球", n(data.goalies.away[1].gaa), n(data.goalies.home[1].gaa), "替補")}
           <button class="more" type="button" data-open="goalie-detail" aria-expanded="false" aria-controls="goalie-detail">看更多明細 ▼</button>
           <div class="detail" id="goalie-detail" hidden>
             <div class="split">
@@ -221,60 +276,69 @@
           ${metric("近 10 場", data.form.away.last10.record, data.form.home.last10.record)}
           ${metric("近 10 場平均進球", n(data.form.away.last10.avgFor), n(data.form.home.last10.avgFor))}
           ${metric("近 10 場平均失球", n(data.form.away.last10.avgAgainst), n(data.form.home.last10.avgAgainst))}
-          ${metric("本季", aS.record, hS.record)}
-          ${metric("本季平均進球", `${n(aS.avgFor)}（${sample(aS.played)}）`, `${n(hS.avgFor)}（${sample(hS.played)}）`)}
-          ${metric("本季平均失球", `${n(aS.avgAgainst)}（${sample(aS.played)}）`, `${n(hS.avgAgainst)}（${sample(hS.played)}）`)}
+          ${metric("全季正規時間勝和敗", aS.record, hS.record)}
+          ${metric("全季含延長與射門決勝總勝敗", aS.finalRecord, hS.finalRecord)}
+          ${metric("全季正規時間平手", `${aS.ties} 場`, `${hS.ties} 場`)}
+          ${metric("全季打進延長賽場數", `${aS.otGames} 場`, `${hS.otGames} 場`)}
+          ${metric("全季打進射門決勝場數", `${aS.soGames} 場`, `${hS.soGames} 場`)}
+          ${metric("全季平均進球", `${n(aS.avgFor)}（${sample(aS.played)}）`, `${n(hS.avgFor)}（${sample(hS.played)}）`)}
+          ${metric("全季平均失球", `${n(aS.avgAgainst)}（${sample(aS.played)}）`, `${n(hS.avgAgainst)}（${sample(hS.played)}）`)}
           <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
           <div class="detail" id="form-detail" hidden>
             <div class="split">
-              <div><h3>${data.match.away.name}近 10 場</h3>${formRows(data.form.away.rows)}</div>
-              <div><h3>${data.match.home.name}近 10 場</h3>${formRows(data.form.home.rows)}</div>
+              <div><h3>${awayName}近 10 場</h3>${formRows(data.form.away.rows, awayName)}</div>
+              <div><h3>${homeName}近 10 場</h3>${formRows(data.form.home.rows, homeName)}</div>
             </div>
             <button class="more" type="button" data-close="form-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="goals">
-          <h2>進失球、比分分布與空門</h2>
-          ${pairCard("本季平均進球與平均失球", data.compareHeader.away, data.compareHeader.home, n(aS.avgFor), n(aS.avgAgainst), n(hS.avgFor), n(hS.avgAgainst), "平均進球", "平均失球")}
+          <h2>全季進失球、勝負分布與空門</h2>
+          ${pairCard("全季平均進球與平均失球", data.compareHeader.away, data.compareHeader.home, n(aS.avgFor), n(aS.avgAgainst), n(hS.avgFor), n(hS.avgAgainst), "平均進球", "平均失球")}
           ${compareHead(data)}
-          ${metric("空門進球", `${aS.enFor} 球`, `${hS.enFor} 球`)}
-          ${metric("空門失球", `${aS.enAgainst} 球`, `${hS.enAgainst} 球`)}
+          ${metric("全季沒進球場數", `${aS.blankFor} 場`, `${hS.blankFor} 場`)}
+          ${metric("全季沒失球場數", `${aS.blankAgainst} 場`, `${hS.blankAgainst} 場`)}
+          ${metric("全季兩隊都有進球場數", `${aS.bothScored} 場`, `${hS.bothScored} 場`)}
+          ${metric("全季空門進球", `${aS.enFor} 球`, `${hS.enFor} 球`)}
+          ${metric("全季空門失球", `${aS.enAgainst} 球`, `${hS.enAgainst} 球`)}
+          <p class="note">全季空門進球與失球：落後時撤下守門員多換一名前鋒所產生的進球與失球。</p>
           <div class="split dist-split">
-            ${distBlock(aS, data.match.away.name)}
-            ${distBlock(hS, data.match.home.name)}
+            ${distBlock(aS, awayName)}
+            ${distBlock(hS, homeName)}
           </div>
-          <p class="note">比分與勝負分布都用 60 分鐘正規時間。空門進球與空門失球取自逐場比賽紀錄，不含射門決勝。</p>
+          <p class="note">勝負分布都用 60 分鐘正規時間。空門進球與空門失球取自逐場比賽紀錄，不含射門決勝。</p>
         </section>
 
         <section class="block" id="periods">
-          <h2>各節得失球</h2>
+          <h2>全季各節得失球</h2>
           ${compareHead(data)}
-          ${metric("第一節平均進球", n(aS.periodAvgFor[0]), n(hS.periodAvgFor[0]))}
-          ${metric("第一節平均失球", n(aS.periodAvgAgainst[0]), n(hS.periodAvgAgainst[0]))}
-          ${metric("第二節平均進球", n(aS.periodAvgFor[1]), n(hS.periodAvgFor[1]))}
-          ${metric("第二節平均失球", n(aS.periodAvgAgainst[1]), n(hS.periodAvgAgainst[1]))}
-          ${metric("第三節平均進球", n(aS.periodAvgFor[2]), n(hS.periodAvgFor[2]))}
-          ${metric("第三節平均失球", n(aS.periodAvgAgainst[2]), n(hS.periodAvgAgainst[2]))}
-          ${metric("先得分勝率", `${pct(aS.firstWinPct)}（${aS.firstCount} 場）`, `${pct(hS.firstWinPct)}（${hS.firstCount} 場）`)}
-          <p class="note">先得分勝率是正規時間先得分後，終場獲勝的比例，含延長賽與射門決勝。</p>
+          ${metric("全季第一節勝和敗", aS.p1Record, hS.p1Record)}
+          ${metric("全季第一節平均進球", n(aS.periodAvgFor[0]), n(hS.periodAvgFor[0]))}
+          ${metric("全季第一節平均失球", n(aS.periodAvgAgainst[0]), n(hS.periodAvgAgainst[0]))}
+          ${metric("全季第二節平均進球", n(aS.periodAvgFor[1]), n(hS.periodAvgFor[1]))}
+          ${metric("全季第二節平均失球", n(aS.periodAvgAgainst[1]), n(hS.periodAvgAgainst[1]))}
+          ${metric("全季第三節平均進球", n(aS.periodAvgFor[2]), n(hS.periodAvgFor[2]))}
+          ${metric("全季第三節平均失球", n(aS.periodAvgAgainst[2]), n(hS.periodAvgAgainst[2]))}
+          ${metric("全季先進球場數", `${aS.scoredFirst} 場`, `${hS.scoredFirst} 場`)}
+          ${metric("全季先失球場數", `${aS.concededFirst} 場`, `${hS.concededFirst} 場`)}
+          ${metric("全季先得分勝率", `${pct(aS.firstWinPct)}（${aS.firstCount} 場）`, `${pct(hS.firstWinPct)}（${hS.firstCount} 場）`)}
+          <p class="note">先得分勝率是正規時間先得分後，終場獲勝的比例，含延長賽與射門決勝。正規時間雙方都沒進球的場次，不列入先進球或先失球。</p>
         </section>
 
         <section class="block" id="shots">
-          <h2>射正與被射正</h2>
-          ${pairCard("場均射正與場均被射正", data.compareHeader.away, data.compareHeader.home, n(aS.sogFor), n(aS.sogAgainst), n(hS.sogFor), n(hS.sogAgainst), "場均射正", "場均被射正")}
-          ${compareHead(data)}
-          ${metric("射門轉化率", pct(aS.shotPct), pct(hS.shotPct))}
-          <p class="note">射門轉化率是正規時間進球除以射正次數。樣本都是本季例行賽。</p>
+          <h2>全季射正與被射正</h2>
+          ${pairCard("全季場均射正與場均被射正", data.compareHeader.away, data.compareHeader.home, n(aS.sogFor), n(aS.sogAgainst), n(hS.sogFor), n(hS.sogAgainst), "場均射正", "場均被射正")}
+          <p class="note">樣本都是本季例行賽全季場次。</p>
         </section>
 
         <section class="block" id="special">
-          <h2>多打少與少打多</h2>
+          <h2>全季多打少與少打多</h2>
           ${compareHead(data)}
-          ${metric("多打少得分率", `${pct(aS.ppPct)}（${aS.ppGoals}／${aS.ppOpp}）`, `${pct(hS.ppPct)}（${hS.ppGoals}／${hS.ppOpp}）`)}
-          ${metric("場均多打少次數", n(aS.ppPerGame), n(hS.ppPerGame))}
-          ${metric("少打多守門率", `${pct(aS.pkPct)}（${aS.pkStopped}／${aS.pkOpp}）`, `${pct(hS.pkPct)}（${hS.pkStopped}／${hS.pkOpp}）`)}
-          ${metric("場均少打多次數", n(aS.pkPerGame), n(hS.pkPerGame))}
+          ${metric("全季多一人時進球比例", `${pct(aS.ppPct)}（${aS.ppGoals}／${aS.ppOpp}）`, `${pct(hS.ppPct)}（${hS.ppGoals}／${hS.ppOpp}）`)}
+          ${metric("全季場均多打少次數", n(aS.ppPerGame), n(hS.ppPerGame))}
+          ${metric("全季少一人時守住比例", `${pct(aS.pkPct)}（${aS.pkStopped}／${aS.pkOpp}）`, `${pct(hS.pkPct)}（${hS.pkStopped}／${hS.pkOpp}）`)}
+          ${metric("全季場均少打多次數", n(aS.pkPerGame), n(hS.pkPerGame))}
           <p class="note">多打少與少打多次數依逐場人數優勢計算，不用受罰分鐘代替。</p>
         </section>
 
@@ -283,17 +347,21 @@
           ${compareHead(data)}
           ${metric("是否連兩天出賽", data.rest.away.backToBackText, data.rest.home.backToBackText)}
           ${metric("休息天數", `${data.rest.away.restDays} 天`, `${data.rest.home.restDays} 天`)}
-          ${metric("上一場", `${data.rest.away.lastDate}<br>${data.rest.away.lastSide}場對 ${data.rest.away.lastOpp}`, `${data.rest.home.lastDate}<br>${data.rest.home.lastSide}場對 ${data.rest.home.lastOpp}`)}
-          ${metric("上一場正規比分", data.rest.away.lastReg, data.rest.home.lastReg)}
+          ${metric("近七天出賽場數", `${data.rest.away.gamesLast7} 場`, `${data.rest.home.gamesLast7} 場`)}
           ${metric("客場連戰", data.rest.away.roadStreak ? `連續客場第 ${data.rest.away.roadStreak} 場` : "不是連續客場", data.rest.home.roadStreak ? `連續客場第 ${data.rest.home.roadStreak} 場` : "不是連續客場")}
+          <h3>上一場</h3>
+          <div class="split">
+            ${lastGameCard(awayName, data.rest.away)}
+            ${lastGameCard(homeName, data.rest.home)}
+          </div>
           <p class="note">${data.rest.away.travel}。${data.rest.home.travel}。連兩天出賽以比賽當地日期判斷，不以台灣日期判斷。</p>
         </section>
 
         <section class="block" id="skaters">
-          <h2>主要得分球員</h2>
+          <h2>全季主要得分球員</h2>
           <div class="split">
-            <div>${skaterTable(data.skaters.away, data.match.away.name)}</div>
-            <div>${skaterTable(data.skaters.home, data.match.home.name)}</div>
+            <div>${skaterTable(data.skaters.away, awayName)}</div>
+            <div>${skaterTable(data.skaters.home, homeName)}</div>
           </div>
         </section>
 
@@ -302,15 +370,15 @@
           <div class="footline">
             本場國際盤　${data.odds.international}<br>
             台灣運彩盤　${data.odds.taiwan}。運彩盤不參與任何計算。<br>
-            ${data.match.away.name}近 10 場國際盤 ${data.odds.away.text}，大小 ${data.odds.away.totalText}<br>
-            ${data.match.home.name}近 10 場國際盤 ${data.odds.home.text}，大小 ${data.odds.home.totalText}
+            ${awayName}近 10 場國際盤 ${data.odds.away.text}，大小 ${data.odds.away.totalText}<br>
+            ${homeName}近 10 場國際盤 ${data.odds.home.text}，大小 ${data.odds.home.totalText}
           </div>
           <button class="more" type="button" data-open="odds-detail" aria-expanded="false" aria-controls="odds-detail">看更多明細 ▼</button>
           <div class="detail" id="odds-detail" hidden>
-            <h3>${data.match.away.name}近十場</h3>
-            ${oddsRows(data.odds.away.rows)}
-            <h3>${data.match.home.name}近十場</h3>
-            ${oddsRows(data.odds.home.rows)}
+            <h3>${awayName}近十場</h3>
+            ${oddsRows(data.odds.away.rows, awayName)}
+            <h3>${homeName}近十場</h3>
+            ${oddsRows(data.odds.home.rows, homeName)}
             <p class="note">${data.notes.odds}</p>
             <button class="more" type="button" data-close="odds-detail" aria-expanded="true">收合 ▲</button>
           </div>

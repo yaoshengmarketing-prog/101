@@ -178,22 +178,31 @@ h4 { margin: 12px 0 6px; font-size: 13px; color: var(--muted); font-weight: 700;
   background: #fff;
 }
 .game .when, .mini .when { color: var(--muted); font-size: 12px; }
-.game .score { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.game .score { font-size: 16px; font-weight: 500; white-space: normal; }
 .match-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
 }
 .match-main { min-width: 0; }
 .match-score {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.score-text, .nums b, .tip strong, .pill {
   white-space: nowrap;
 }
-.score-text, .nums b, .game .score, .tip strong, .pill {
-  white-space: nowrap;
+.score-line, .score-block, .game .score, .metric .val {
+  overflow-wrap: break-word;
+  word-break: keep-all;
+  white-space: normal;
+}
+.score-line { display: inline; line-height: 1.45; }
+.score-line strong, .game .score strong, .metric .val strong {
+  font-weight: 800;
 }
 .metric .val {
   overflow-wrap: anywhere;
@@ -266,13 +275,19 @@ footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
   .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
   header.hero, section.block { padding: 22px 24px; }
   .split { grid-template-columns: 1fr 1fr; }
-  .h2h-grid, .recent-grid, .goalie-grid { grid-template-columns: 1fr 1fr; }
+  .h2h-grid, .goalie-grid { grid-template-columns: 1fr 1fr; }
+  .recent-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 420px) {
+@media (max-width: 720px) {
   .metric .val { font-size: 14px; }
   .league { flex-wrap: wrap; }
   .nums b { font-size: 20px; }
-  .team h1 { font-size: 18px; letter-spacing: 0; white-space: nowrap; }
+  .team h1 {
+    font-size: clamp(16px, 4.6vw, 22px);
+    letter-spacing: 0;
+    white-space: normal;
+  }
   .tip { min-width: 72px; }
   .tip strong { font-size: 14px; }
+  .match { gap: 8px; }
 }
