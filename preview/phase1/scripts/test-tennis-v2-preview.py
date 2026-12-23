@@ -60,15 +60,24 @@ try {
   writeFileSync(process.argv[3], text.result.value);
   const opened = await send("Runtime.evaluate", { expression: `(() => {
     document.querySelectorAll('[data-open]').forEach(btn => btn.click());
-    return document.body.innerText;
+    const openBtn = document.querySelector('[data-open="h2h-detail"]');
+    const closeBtn = document.querySelector('[data-close="h2h-detail"]');
+    const openHidden = !openBtn || openBtn.hidden || getComputedStyle(openBtn).display === 'none';
+    const closeVisible = !!closeBtn && getComputedStyle(closeBtn).display !== 'none';
+    return JSON.stringify({ text: document.body.innerText, openHidden, closeVisible });
   })()`, returnByValue: true });
   writeFileSync(process.argv[4], opened.result.value);
-  const compact = await send("Runtime.evaluate", { expression: `(() => {
-    document.getElementById('compact-toggle').click();
-    document.querySelectorAll('[data-open]').forEach(btn => { if (!btn.hidden) btn.click(); });
-    return document.body.innerText;
+  const tabs = await send("Runtime.evaluate", { expression: `(() => {
+    const labels = {};
+    for (const key of ['w52All', 'last10', 'career', 'w52Outdoor', 'y3Outdoor']) {
+      const btn = document.querySelector('[data-range="' + key + '"]');
+      btn.click();
+      const heading = [...document.querySelectorAll('#first .metric .lab')].map(n => n.childNodes[0].textContent.trim());
+      labels[key] = heading.find(t => t.includes('戰績')) || heading.join('|');
+    }
+    return JSON.stringify(labels);
   })()`, returnByValue: true });
-  writeFileSync(process.argv[6], compact.result.value);
+  writeFileSync(process.argv[6], tabs.result.value);
   const collapsed = await send("Runtime.evaluate", { expression: `(() => {
     const section = document.getElementById('h2h');
     const before = section.getBoundingClientRect().top + window.scrollY;
@@ -86,8 +95,17 @@ try {
 
 PLAIN_LABELS = [
     "常打的對手排名",
-    "平均每場贏幾局",
+    "平均每場贏局 配 平均每場輸局",
     "常見總局數",
+    "第一盤平均總局數",
+    "近況大小局參考",
+    "最近七日",
+    "最近十四日",
+    "自己發球局守住比例",
+    "破掉對手發球局比例",
+    "第一次發球進界比例",
+    "接發球得分比例",
+    "平均每場多贏／少贏幾局",
 ]
 DETAIL_LABELS = [
     "打兩盤常見總局數",
@@ -109,6 +127,12 @@ OLD_LABELS = [
     "每百個發球分被對手發球直接得分",
     "每百次二發雙發失誤",
     "救回破發點 配 破發點兌現",
+    "保發率",
+    "破發率",
+    "一發進球率",
+    "接發得分率",
+    "淨局",
+    "搶十",
 ]
 
 
@@ -120,28 +144,71 @@ def fail(msg: str) -> int:
 def main() -> int:
     payload = json.loads(DATA.read_text(encoding="utf-8"))
     html = HTML.read_text(encoding="utf-8")
-    assert payload["jia"]["name"] == "莎芭蓮卡"
-    assert payload["yi"]["name"] == "基斯"
-    assert payload["h2h"]["career"]["matches"] == 5
-    assert payload["h2h"]["last3y"]["matches"] == 3
+    assert payload["jia"]["name"] == "高芙"
+    assert payload["yi"]["name"] == "普汀塞娃"
+    assert payload["h2h"]["career"]["matches"] == 4
+    assert payload["h2h"]["career"]["jia"] == 3
+    assert payload["h2h"]["career"]["yi"] == 1
     assert payload["match"]["surface"] == "室外硬地"
+    assert payload["jia"]["defaultSampleKey"] == "w52Outdoor"
+    assert payload["yi"]["defaultSampleKey"] == "w52Outdoor"
+    finished = {"2 比 0", "2 比 1", "0 比 2", "1 比 2"}
+    for side in ("jia", "yi"):
+        for key, pack in payload[side]["ranges"].items():
+            bad = [score for score in pack["agg"]["scorelines"] if score not in finished]
+            if bad:
+                return fail(f"{side} {key} 完整盤比分分布含未完成比分：" + "、".join(bad))
+            if "1 比 1" in pack["agg"]["scorelines"]:
+                return fail(f"{side} {key} 完整盤比分分布出現一比一")
+    beijing = [r for r in payload["jia"]["recent"] if r["tourney"] == "北京網賽"]
+    rounds = [r["round"] for r in beijing]
+    dates = [r["date"] for r in beijing]
+    if rounds != ["第四輪", "第三輪", "第二輪"]:
+        return fail("北京網賽輪次未依九十六人籤表由近到遠標成第四／三／二輪：" + "、".join(rounds))
+    if dates != ["2026/10/7", "2026/10/5", "2026/10/3"]:
+        return fail("北京網賽日期未使用實際比賽日：" + "、".join(dates))
+    if any(r["tourney"] in ("寧波網賽", "印地安泉年終賽", "聯合盃") and r["surface"] == "室內硬地" for r in payload["jia"]["recent"] + payload["yi"]["recent"]):
+        return fail("室外硬地賽事被標成室內硬地")
+    if not any(r["tourney"] == "美國網球公開賽" and r["round"] == "八強" and r["opp"] == "米拉·安德烈耶娃" for r in payload["jia"]["recent"]):
+        return fail("近況漏掉高芙美網八強，八強不可被當成資格賽濾掉")
     assert payload["match"]["format"] == "三盤兩勝"
+    assert payload["match"]["taiwanDate"] == "2027/1/2"
+    assert payload["match"]["event"] == "聯合盃"
     assert payload["sources"] and len(payload["sources"]) >= 4
     assert payload["odds"]["historySpreadAvailable"] is False
-    assert payload["compareHeader"]["jia"] == "莎芭蓮卡（甲）"
-    assert payload["compareHeader"]["yi"] == "基斯（乙）"
+    assert payload["compareHeader"]["jia"] == "高芙（甲）"
+    assert payload["compareHeader"]["yi"] == "普汀塞娃（乙）"
     assert "compareHeader.jia" in html and "compareHeader.yi" in html
     missing_html = [item for item in PLAIN_LABELS + DETAIL_LABELS + SERVE_LABELS if item not in html]
     if missing_html:
         return fail("頁面原始碼缺少白話欄位：" + "、".join(missing_html))
-    old_html = [item for item in OLD_LABELS if item in html]
+    html_wo_new = html.replace("決勝局搶十分", "")
+    old_html = [item for item in OLD_LABELS if item in html_wo_new]
     if old_html:
         return fail("頁面原始碼仍有舊欄位：" + "、".join(old_html))
 
-    # 搶七不可算成十局：交手美網比分應保留搶七小分，總局仍是各盤局數相加
-    uso = next(m for m in payload["h2h"]["meetings"] if "美國網球公開賽" in m["tourney"])
-    assert uso["gamesJia"] + uso["gamesYi"] == 32, uso
-    assert any(s.get("tb") is not None for s in uso["sets"])
+    # 退賽規則與最近十場勝負必須一致
+    for side in ("jia", "yi"):
+        rec = payload[side]["ranges"]["last10"]["agg"]
+        recent = payload[side]["recent"]
+        assert rec["matches"] == len(recent) == 10
+        assert rec["wins"] + rec["losses"] == rec["matches"]
+        assert rec["wins"] == sum(1 for row in recent if row["won"])
+        for row in recent:
+            if row["retired"] and row["won"] and row["result"] != "對手退賽・勝":
+                return fail("對手退賽未標成對手退賽・勝")
+            if row["retired"] and (not row["won"]) and row["result"] != "退賽・敗":
+                return fail("本人退賽未標成退賽・敗")
+            if row["player"] not in row.get("player", ""):
+                return fail("近況缺少選手名")
+            if row["player"] not in (payload["jia"]["name"], payload["yi"]["name"]):
+                return fail("近況選手名不正確")
+
+    uso_ok = True
+    for m in payload["h2h"]["meetings"]:
+        if m["gamesJia"] + m["gamesYi"] <= 0:
+            uso_ok = False
+    assert uso_ok
 
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", "8768", "--directory", str(ROOT)],
@@ -152,77 +219,117 @@ def main() -> int:
     plain = Path("/tmp/tennis-v2-innertext.txt")
     opened = Path("/tmp/tennis-v2-opened.txt")
     collapsed = Path("/tmp/tennis-v2-collapsed.json")
-    compact = Path("/tmp/tennis-v2-compact.txt")
+    tabs = Path("/tmp/tennis-v2-tabs.json")
     try:
         time.sleep(0.4)
         subprocess.check_call(
             [
                 "node", str(helper),
                 "http://127.0.0.1:8768/tennis-v2-preview.html",
-                str(plain), str(opened), str(collapsed), str(compact),
+                str(plain), str(opened), str(collapsed), str(tabs),
             ],
             timeout=40,
         )
         text = plain.read_text(encoding="utf-8")
-        opened_text = opened.read_text(encoding="utf-8")
-        compact_text = compact.read_text(encoding="utf-8")
-        both = text + "\n" + opened_text + "\n" + compact_text
+        opened_blob = opened.read_text(encoding="utf-8")
+        opened_state = json.loads(opened_blob)
+        opened_text = opened_state["text"]
+        if not opened_state.get("openHidden"):
+            return fail("展開後看更多明細按鈕沒有隱藏")
+        if not opened_state.get("closeVisible"):
+            return fail("展開後收合按鈕沒有出現")
+        both = text + "\n" + opened_text
         letters = LETTER.findall(both)
         if letters:
-            # 找出含英文字母的片段
             bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", both)})
             return fail("發現英文字母：" + " | ".join(bad[:12]))
+        if "過／未" in both:
+            return fail("出現過／未")
         required = [
-            "真實歷史大滿貫賽前實算預覽",
-            "莎芭蓮卡（甲）",
-            "基斯（乙）",
+            "聯合盃女單賽前數據",
+            "高芙（甲）",
+            "普汀塞娃（乙）",
             "室外硬地",
             "三盤兩勝",
-            "雙方交手",
-            "近三年逐場交手",
+            "生涯交手",
+            "生涯逐場交手",
             "看更多明細",
             "生涯最高第",
-            "資料精簡模式",
-            "國際盤",
-            "當熱門",
-            "當冷門",
+            "國際盤參考",
+            "過／倒",
+            "2027/1/2",
+            "對手退賽・勝" if any(r["retired"] and r["won"] for r in payload["jia"]["recent"] + payload["yi"]["recent"]) else "中途退賽計入勝負",
+            "退賽・敗" if any(r["retired"] and not r["won"] for r in payload["jia"]["recent"] + payload["yi"]["recent"]) else "退賽・敗",
         ]
+        # 高芙近十二個月有本人退賽，展開明細必須看得到退賽・敗
         missing = [item for item in required if item not in both]
         if missing:
             return fail("缺少必要標題：" + "、".join(missing))
-        missing_plain = [item for item in PLAIN_LABELS if item not in text or item not in compact_text]
+        missing_plain = [item for item in PLAIN_LABELS if item not in text]
         if missing_plain:
-            return fail("資料模式或精簡模式缺少白話欄位：" + "、".join(missing_plain))
-        missing_detail = [item for item in DETAIL_LABELS if item not in opened_text or item not in compact_text]
+            return fail("缺少白話欄位：" + "、".join(missing_plain))
+        missing_detail = [item for item in DETAIL_LABELS if item not in opened_text]
         if missing_detail:
             return fail("展開明細缺少白話欄位：" + "、".join(missing_detail))
-        missing_serve = [item for item in SERVE_LABELS if item not in opened_text]
+        missing_serve = [item for item in SERVE_LABELS if item not in text and item not in opened_text]
         if missing_serve:
-            return fail("資料模式缺少發球白話欄位：" + "、".join(missing_serve))
-        old_hit = [item for item in OLD_LABELS if item in both]
+            return fail("缺少發球白話欄位：" + "、".join(missing_serve))
+        both_wo_new = both.replace("決勝局搶十分", "")
+        old_hit = [item for item in OLD_LABELS if item in both_wo_new]
         if old_hit:
             return fail("出現舊欄位名稱：" + "、".join(old_hit))
-        if "過" not in opened_text and "倒" not in opened_text:
-            # 過盤整塊隱藏時，頁面仍須出現過／倒用詞說明
-            if "過／倒" not in both and "過盤" not in both:
-                return fail("缺少過／倒或過盤說明")
         banned = [
             "致勝球", "非受迫失誤", "上網成功", "球速指數", "單雙",
             "預測比分", "推薦投注", "生涯獎金",
+            "真實歷史大滿貫賽前實算預覽", "資料精簡模式", "實算預覽",
+            "當熱門", "當冷門", "對左手", "對右手", "年齡與身高", "持拍",
+            "每發球局面臨破發點",
         ]
         hit = [item for item in banned if item in both]
         if hit:
-            return fail("出現已刪項目：" + "、".join(hit))
-        if "搶十" in both and "沒有取代決勝盤的搶十" not in both:
-            return fail("搶十說明不完整")
-        if "10 局" in both and "搶十" in both:
-            return fail("疑似把搶十算成十局")
+            return fail("出現已刪或內部用語：" + "、".join(hit))
+        if "高芙 3 勝 比 1 勝 普汀塞娃" not in both:
+            return fail("交手總計沒有把選手名放在數字旁")
+        if "高芙" not in text or "普汀塞娃" not in text:
+            return fail("缺少選手名")
+        # 近況比分不可只剩裸局數
+        if "高芙 6 比" not in both and "高芙 3 比" not in both and "高芙 7 比" not in both:
+            return fail("近況比分沒有標出選手方向")
+        tab_state = json.loads(tabs.read_text(encoding="utf-8"))
+        expect = {
+            "w52All": "近五十二週全場地戰績",
+            "last10": "最近十場戰績",
+            "career": "生涯戰績",
+            "w52Outdoor": "同場地（室外硬地）戰績",
+            "y3Outdoor": "近三年同場地（室外硬地）戰績",
+        }
+        for key, label in expect.items():
+            if tab_state.get(key) != label:
+                return fail(f"切換範圍後標題未更新：{key} -> {tab_state.get(key)}")
+        if "搶十" in both.replace("決勝局搶十分", ""):
+            return fail("仍出現搶十簡稱")
+        if "決勝局搶十分" not in both:
+            return fail("缺少決勝局搶十分說明")
+        if "目前範圍：高芙 " not in text or "普汀塞娃 " not in text:
+            return fail("目前範圍沒有寫出雙方姓名")
+        if "改列近三年" in both:
+            return fail("仍出現改列近三年說明")
+        if "格林威治" in both:
+            return fail("仍出現時區說明")
+        if "高芙 2 比 6、0 比 2 艾拉" not in opened_text:
+            return fail("退賽明細沒有把選手名放在比分旁")
+        if "1 比 1" in both:
+            return fail("頁面出現不可能的一比一盤分")
+        if "北京網賽｜室外硬地｜第二輪" not in both or "北京網賽｜室外硬地｜第四輪" not in both:
+            return fail("北京網賽輪次標示不正確")
+        if "2026/10/7" not in both or "2026/10/3" not in both:
+            return fail("北京網賽沒有顯示實際比賽日")
         state = json.loads(collapsed.read_text(encoding="utf-8"))
         if not state.get("hidden"):
             return fail("收合後明細沒有關上")
         if abs(state["after"] - state["before"]) > 80:
             return fail(f"收合後跳離該區：{state}")
-        print("可見文字沒有英文字母，必要區塊、白話欄位、過盤說明與收合行為都通過。")
+        print("可見文字沒有英文字母，範圍標題、退賽規則、比分方向與收合行為都通過。")
         return 0
     finally:
         server.terminate()

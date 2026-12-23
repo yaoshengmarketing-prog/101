@@ -3,8 +3,9 @@
 
 Sources:
 - Jeff Sackmann WTA match files, via the public archival mirror
-- Tennis Abstract public match logs (serve counts and published closing prices)
-- Wikipedia / WTA official match notes / Central News Agency for cross-checks
+- Tennis Abstract public match logs (2026 tour-level results and serve counts)
+- Hugging Face weekly Sackmann-format 2026 file, used only for tour averages
+- WTA / United Cup official pages for fixture, ranking, and head-to-head checks
 
 Never invents a number. Missing fields stay marked 未提供.
 Does not fetch forbidden live-score sites. Stops on HTTP 403.
@@ -14,7 +15,6 @@ from __future__ import annotations
 import ast
 import csv
 import json
-import math
 import os
 import re
 import statistics
@@ -42,24 +42,50 @@ TA_CACHE = Path(os.environ.get("TENNIS_V2_TA", "/tmp/tennis-v2/ta"))
 TW = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (compatible; preview-builder/1.0)"
 
-CUTOFF = "20250125"  # 決賽開打日，當日與之後一律排除
-WINDOW_52 = "20240125"
-WINDOW_3Y = "20220125"
-JIA = "Aryna Sabalenka"
-YI = "Madison Keys"
-H2H_DATES = {
-    ("Cincinnati", "20180813"): "20180817",
-    ("Berlin", "20210614"): "20210616",
-    ("Wimbledon", "20230703"): "20230712",
-    ("Us Open", "20230828"): "20230907",
-    ("US Open", "20230828"): "20230907",
-    ("Beijing", "20240925"): "20241002",
+CUTOFF = "20270102"  # 聯合盃開打日，當日與之後一律排除
+WINDOW_52 = "20260102"
+WINDOW_3Y = "20240102"
+WINDOW_7 = "20261226"
+WINDOW_14 = "20261219"
+YEAR_START = "20260101"
+JIA = "Coco Gauff"
+YI = "Yulia Putintseva"
+JIA_ID = "221103"
+YI_ID = "201709"
+JIA_TA = "CocoGauff"
+YI_TA = "YuliaPutintseva"
+OFFICIAL_RANK = {JIA: 4, YI: 61}
+OFFICIAL_PEAK = {JIA: 2, YI: 20}
+# 公開賽果頁核對過的實際比賽日；只補資料站沒寫比賽日的近況與退賽場次。
+MATCH_DATES = {
+    ("Coco Gauff", "Beijing", "R64", "Camila Osorio"): "20261003",
+    ("Coco Gauff", "Beijing", "R32", "Xinran Sun"): "20261005",
+    ("Coco Gauff", "Beijing", "R16", "Elise Mertens"): "20261007",
+    ("Coco Gauff", "US Open", "R64", "Paula Badosa"): "20260903",
+    ("Coco Gauff", "US Open", "SF", "Elena Rybakina"): "20260911",
+    ("Coco Gauff", "Indian Wells", "R32", "Alexandra Eala"): "20260309",
+    ("Coco Gauff", "BJK Cup Relegation", "RR", "Dalma Galfi"): "20261121",
+    ("Yulia Putintseva", "Tokyo", "R16", "Elena Rybakina"): "20261029",
+    ("Yulia Putintseva", "Tokyo", "R32", "Maria Sakkari"): "20261027",
+    ("Yulia Putintseva", "Ningbo", "R32", "Diana Shnaider"): "20261020",
+    ("Yulia Putintseva", "Wuhan", "R32", "Diana Shnaider"): "20261014",
+    ("Yulia Putintseva", "Wuhan", "R64", "Zeynep Sonmez"): "20261013",
+    ("Yulia Putintseva", "US Open", "R128", "Belinda Bencic"): "20260901",
+    ("Yulia Putintseva", "Cincinnati", "R128", "Liudmila Samsonova"): "20260814",
+    ("Yulia Putintseva", "Toronto", "R128", "Shuai Zhang"): "20260803",
+    ("Yulia Putintseva", "BJK Cup Finals", "RR", "Cristina Bucsa"): "20260923",
 }
-JIA_ID = "214544"
-YI_ID = "201619"
+H2H_DATES = {
+    ("Rome", "20210510"): "20210510",
+    ("Madrid", "20220428"): "20220430",
+    ("Rome", "20230508"): "20230511",
+    ("Cincinnati", "20240812"): "20240815",
+}
+OU_LINE = 21.5
 
 SACKMANN_BASE = "https://raw.githubusercontent.com/Aneeshers/tennis-sackmann-archive/master/wta"
 TA_BASE = "https://www.tennisabstract.com/jsmatches"
+HF_2026 = "https://huggingface.co/datasets/minmaxxxer/atp-wta-matches-with-odds/resolve/main/wta_matches_2026.csv"
 
 FORBIDDEN = (
     "teamrankings.com",
@@ -71,6 +97,8 @@ FORBIDDEN = (
     "sofascore",
 )
 
+TA_LEVEL_OK = {"G", "PM", "P", "I", "F", "D", "A"}
+
 
 def fetch(url: str, dest: Path) -> bytes:
     low = url.lower()
@@ -80,9 +108,8 @@ def fetch(url: str, dest: Path) -> bytes:
         return dest.read_bytes()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     try:
-        with urllib.request.urlopen(req, timeout=40) as resp:
+        with urllib.request.urlopen(req, timeout=60) as resp:
             body = resp.read()
-            status = getattr(resp, "status", 200)
     except urllib.error.HTTPError as err:
         if err.code in (403, 429) or err.code >= 400:
             raise RuntimeError(f"來源拒絕或失敗 {err.code} {url}") from err
@@ -103,10 +130,14 @@ def load_csv(path: Path) -> list[dict]:
 
 def parse_ta(path: Path) -> list[list]:
     text = path.read_text(encoding="utf-8")
-    m = re.search(r"var (?:more)?matchmx = (\[.*?\]);", text, re.S)
-    if not m:
+    rows = []
+    for pat in (r"var matchmx = (\[.*?\]);", r"var morematchmx = (\[.*?\]);"):
+        m = re.search(pat, text, re.S)
+        if m:
+            rows.extend(ast.literal_eval(m.group(1)))
+    if not rows:
         raise RuntimeError(f"無法解析公開對戰檔 {path}")
-    return ast.literal_eval(m.group(1))
+    return rows
 
 
 def ymd(value: str) -> str:
@@ -119,8 +150,8 @@ def tw_date(yyyymmdd: str) -> str:
 
 def parse_score(score: str) -> dict:
     raw = (score or "").strip()
-    retired = bool(re.search(r"\b(RET|DEF|W/O|WO|Walkover)\b", raw, re.I))
     walkover = bool(re.search(r"\b(W/O|WO|Walkover)\b", raw, re.I))
+    retired = bool(re.search(r"\b(RET|DEF)\b", raw, re.I)) and not walkover
     cleaned = re.sub(r"\b(RET|DEF|W/O|WO|Walkover)\b", "", raw, flags=re.I).strip()
     sets = []
     for token in cleaned.split():
@@ -129,7 +160,6 @@ def parse_score(score: str) -> dict:
             continue
         a, b = int(m.group(1)), int(m.group(2))
         tb = int(m.group(3)) if m.group(3) is not None else None
-        # 搶七小分不計入局數；7 比 6 永遠是 13 局
         sets.append({"jia": a, "yi": b, "tb": tb, "games": a + b})
     games_jia = sum(s["jia"] for s in sets)
     games_yi = sum(s["yi"] for s in sets)
@@ -138,7 +168,7 @@ def parse_score(score: str) -> dict:
     tb_sets = [s for s in sets if s["tb"] is not None or {s["jia"], s["yi"]} == {7, 6}]
     return {
         "raw": raw,
-        "retired": retired and not walkover,
+        "retired": retired,
         "walkover": walkover,
         "sets": sets,
         "gamesJia": games_jia,
@@ -147,7 +177,7 @@ def parse_score(score: str) -> dict:
         "setsYi": sets_yi,
         "totalGames": games_jia + games_yi,
         "tiebreaks": len(tb_sets),
-        "completed": (not retired) and (not walkover) and len(sets) >= 2,
+        "completed": (not retired) and (not walkover) and max(sets_jia, sets_yi) >= 2 and sets_jia != sets_yi,
     }
 
 
@@ -182,12 +212,6 @@ def mean(values):
     return sum(vals) / len(vals)
 
 
-def pct(numer, denom):
-    if numer is None or denom in (None, 0):
-        return None
-    return numer / denom
-
-
 def record_text(wins, losses):
     return f"{wins} 勝 {losses} 敗"
 
@@ -205,10 +229,19 @@ def ensure_sources():
     TA_CACHE.mkdir(parents=True, exist_ok=True)
     for year in range(2009, 2026):
         fetch(f"{SACKMANN_BASE}/wta_matches_{year}.csv", CACHE / f"wta_matches_{year}.csv")
+    fetch(f"{SACKMANN_BASE}/wta_matches_2026.csv", CACHE / "wta_matches_2026.csv")
     fetch(f"{SACKMANN_BASE}/wta_players.csv", CACHE / "wta_players.csv")
     fetch(f"{SACKMANN_BASE}/wta_rankings_10s.csv", CACHE / "wta_rankings_10s.csv")
     fetch(f"{SACKMANN_BASE}/wta_rankings_20s.csv", CACHE / "wta_rankings_20s.csv")
-    for slug in ("ArynaSabalenka", "MadisonKeys"):
+    try:
+        fetch(f"{SACKMANN_BASE}/wta_rankings_current.csv", CACHE / "wta_rankings_current.csv")
+    except RuntimeError:
+        pass
+    try:
+        fetch(HF_2026, CACHE / "hf_wta_matches_2026.csv")
+    except RuntimeError:
+        pass
+    for slug in (JIA_TA, YI_TA):
         fetch(f"{TA_BASE}/{slug}.js", TA_CACHE / f"{slug}.js")
         fetch(f"{TA_BASE}/{slug}Career.js", TA_CACHE / f"{slug}Career.js")
 
@@ -220,30 +253,54 @@ def load_all_matches() -> list[dict]:
     return rows
 
 
+def ta_rows_for(player: str) -> list[list]:
+    slug = JIA_TA if player == JIA else YI_TA
+    rows = parse_ta(TA_CACHE / f"{slug}.js") + parse_ta(TA_CACHE / f"{slug}Career.js")
+    seen = set()
+    out = []
+    for r in rows:
+        key = (str(r[0]), str(r[1]).strip(), str(r[8]), str(r[11]).strip(), str(r[9]))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
+    return out
+
+
 def load_ta_index() -> dict:
     index = {}
-    for slug, player in (("ArynaSabalenka", JIA), ("MadisonKeys", YI)):
-        rows = parse_ta(TA_CACHE / f"{slug}.js") + parse_ta(TA_CACHE / f"{slug}Career.js")
-        for r in rows:
-            key = (player, r[1], r[8], r[11], r[9])
+    for slug, player in ((JIA_TA, JIA), (YI_TA, YI)):
+        for r in ta_rows_for(player):
+            key = (player, str(r[1]).strip(), str(r[8]), str(r[11]).strip(), str(r[9]))
             index[key] = r
     return index
+
+
+def ranking_files() -> list[str]:
+    files = ["wta_rankings_10s.csv", "wta_rankings_20s.csv"]
+    if (CACHE / "wta_rankings_current.csv").exists():
+        files.append("wta_rankings_current.csv")
+    return files
 
 
 def ranking_on(player_id: str, before: str) -> tuple[int | None, int | None]:
     best = None
     current = None
     current_date = ""
-    for fn in ("wta_rankings_10s.csv", "wta_rankings_20s.csv"):
-        for r in load_csv(CACHE / fn):
-            if r.get("player") != player_id:
+    for fn in ranking_files():
+        path = CACHE / fn
+        if not path.exists():
+            continue
+        for r in load_csv(path):
+            pid = r.get("player") or r.get("player_id")
+            if pid != player_id:
                 continue
-            date = r["ranking_date"]
+            date = r.get("ranking_date") or ""
             if date >= before:
                 continue
             try:
-                rank = int(r["rank"])
-            except ValueError:
+                rank = int(r.get("rank") or r.get("ranking"))
+            except (TypeError, ValueError):
                 continue
             if best is None or rank < best:
                 best = rank
@@ -265,6 +322,23 @@ def match_date_key(row: dict) -> str:
     return ymd(row["tourney_date"])
 
 
+def play_date_from_ta(ta_index, row: dict) -> str | None:
+    if not ta_index:
+        return None
+    for player in (row["winner_name"], row["loser_name"]):
+        opp = row["loser_name"] if player == row["winner_name"] else row["winner_name"]
+        ta = ta_index.get((player, row["tourney_name"].strip(), row["round"], opp, row["score"]))
+        if ta:
+            if len(ta) > 40 and ta[40]:
+                stamp = str(ta[40])[:8]
+                if stamp.isdigit():
+                    return stamp
+            stamp = str(ta[0])[:8]
+            if stamp.isdigit():
+                return stamp
+    return None
+
+
 def h2h_play_date(ta_index, row: dict) -> str:
     found = play_date_from_ta(ta_index, row)
     if found and found != match_date_key(row):
@@ -272,35 +346,8 @@ def h2h_play_date(ta_index, row: dict) -> str:
     return H2H_DATES.get((row["tourney_name"], match_date_key(row))) or found or match_date_key(row)
 
 
-def play_date_from_ta(ta_index, row: dict) -> str | None:
-    if not ta_index:
-        return None
-    for player in (row["winner_name"], row["loser_name"]):
-        opp = row["loser_name"] if player == row["winner_name"] else row["winner_name"]
-        ta = ta_index.get((player, row["tourney_name"], row["round"], opp, row["score"]))
-        if ta and len(ta) > 40 and ta[40]:
-            stamp = str(ta[40])[:8]
-            if stamp.isdigit():
-                return stamp
-    return None
-
-
-def is_before_final(row: dict) -> bool:
-    date = match_date_key(row)
-    if date > CUTOFF:
-        return False
-    if date == CUTOFF:
-        return False
-    if row["tourney_name"] == "Australian Open" and date.startswith("202501") and row["round"] == "F":
-        return False
-    # 澳網決賽列在賽事起始日 20250113，必須排除
-    if (
-        row["tourney_name"] == "Australian Open"
-        and date.startswith("202501")
-        and {row["winner_name"], row["loser_name"]} == {JIA, YI}
-    ):
-        return False
-    return True
+def is_before_cutoff(row: dict) -> bool:
+    return match_date_key(row) < CUTOFF
 
 
 def orient_score(row: dict, player: str) -> dict:
@@ -331,6 +378,8 @@ def orient_score(row: dict, player: str) -> dict:
         "firstWon": None if not first else first["self"] > first["opp"],
         "wentDistance": len(sets) == 3,
         "straight": len(sets) == 2,
+        "countsInRecord": (not parsed["walkover"]) and (parsed["completed"] or parsed["retired"]),
+        "countsInGames": parsed["completed"],
     }
 
 
@@ -361,7 +410,6 @@ def serve_pack(row: dict, player: str) -> dict | None:
     opp_bp_saved = inode(row.get(f"{opp}_bpSaved"))
     opp_bp_faced = inode(row.get(f"{opp}_bpFaced"))
     serve_won = first_won + second_won
-    # 接發得分計入對手雙發失誤
     return_won = None if opp_svpt is None else opp_svpt - (opp_first_won + opp_second_won)
     holds = None
     breaks = None
@@ -402,39 +450,131 @@ def serve_pack(row: dict, player: str) -> dict | None:
 
 
 def surface_key(row: dict) -> str:
-    indoor = is_indoor(row["tourney_name"], row["surface"])
-    if row["surface"] == "Hard":
+    indoor = is_indoor(row["tourney_name"].strip(), row["surface"]) or row["surface"] in ("IHard", "Indoor Hard")
+    surface = "Hard" if row["surface"] in ("Hard", "IHard", "Indoor Hard") else row["surface"]
+    if surface == "Hard":
         return "indoorHard" if indoor else "outdoorHard"
-    if row["surface"] == "Clay":
+    if surface == "Clay":
         return "clay"
-    if row["surface"] == "Grass":
+    if surface == "Grass":
         return "grass"
     return "other"
 
 
+def ta_to_row(player: str, r: list) -> dict | None:
+    week = str(r[0])[:8]
+    match_date = None
+    if len(r) > 40 and r[40]:
+        stamp = str(r[40])[:8]
+        if stamp.isdigit():
+            match_date = stamp
+    date = match_date or week
+    if not date.isdigit() or date >= CUTOFF:
+        return None
+    level = str(r[3] or "")
+    rnd = str(r[8] or "")
+    tourney = str(r[1] or "").strip()
+    if rnd in ("Q1", "Q2", "Q3"):
+        return None
+    if level not in TA_LEVEL_OK:
+        return None
+    if str(r[10] or "3") != "3":
+        return None
+    won = str(r[4]) == "W"
+    opp = str(r[11]).strip()
+    score = str(r[9] or "").strip()
+    surface = str(r[2] or "")
+    minutes = inode(r[20]) if len(r) > 20 else None
+    self_rank = inode(r[5])
+    opp_rank = inode(r[12]) if len(r) > 12 else None
+    self_hand = "R"
+    opp_hand = str(r[15]).strip() if len(r) > 15 and r[15] else ""
+    row = {
+        "tourney_name": tourney,
+        "surface": "Hard" if surface in ("Hard", "IHard") else surface,
+        "draw_size": "",
+        "tourney_level": level,
+        "tourney_date": date,
+        "_date_exact": bool(match_date),
+        "_tourney_week": week,
+        "winner_name": player if won else opp,
+        "loser_name": opp if won else player,
+        "winner_hand": self_hand if won else opp_hand,
+        "loser_hand": opp_hand if won else self_hand,
+        "score": score,
+        "best_of": "3",
+        "round": rnd,
+        "minutes": "" if minutes is None else str(minutes),
+        "winner_rank": self_rank if won else opp_rank,
+        "loser_rank": opp_rank if won else self_rank,
+        "winner_id": JIA_ID if (player if won else opp) == JIA else (YI_ID if (player if won else opp) == YI else ""),
+        "loser_id": JIA_ID if (opp if won else player) == JIA else (YI_ID if (opp if won else player) == YI else ""),
+    }
+    # Tennis Abstract serve columns: 21-29 self, 30-38 opponent
+    def put(prefix, start):
+        keys = ("ace", "df", "svpt", "1stIn", "1stWon", "2ndWon", "SvGms", "bpSaved", "bpFaced")
+        for i, key in enumerate(keys):
+            idx = start + i
+            row[f"{prefix}_{key}"] = "" if len(r) <= idx or r[idx] in ("", None) else r[idx]
+    if won:
+        put("w", 21)
+        put("l", 30)
+    else:
+        put("l", 21)
+        put("w", 30)
+    if surface == "IHard":
+        row["_force_indoor"] = True
+    return row
+
+
 def collect_player_matches(all_rows: list[dict], player: str, ta_index: dict | None = None) -> list[dict]:
     out = []
-    for row in all_rows:
+    source_rows = [row for row in all_rows if player in (row["winner_name"], row["loser_name"])]
+    for raw in ta_rows_for(player):
+        converted = ta_to_row(player, raw)
+        week = (converted or {}).get("_tourney_week") or (converted or {}).get("tourney_date") or ""
+        if converted and week >= "20260101":
+            source_rows.append(converted)
+    seen = set()
+    for row in source_rows:
         if player not in (row["winner_name"], row["loser_name"]):
             continue
-        if not is_before_final(row):
+        if not is_before_cutoff(row):
             continue
         if str(row.get("best_of") or "3") != "3":
             continue
+        ta_play = play_date_from_ta(ta_index, row)
+        play = ta_play or match_date_key(row)
+        date_exact = bool(row.get("_date_exact"))
+        if not date_exact and ta_play:
+            week = row.get("_tourney_week") or match_date_key(row)
+            date_exact = ta_play != week
+        override = MATCH_DATES.get((player, row["tourney_name"].strip(), row["round"], row["loser_name"] if row["winner_name"] == player else row["winner_name"]))
+        if override:
+            play = override
+            date_exact = True
+        key = (play, row["tourney_name"].strip(), row["round"], row["winner_name"], row["loser_name"], row["score"])
+        if key in seen:
+            continue
+        seen.add(key)
         oriented = orient_score(row, player)
         serve = serve_pack(row, player)
         opp = row["loser_name"] if row["winner_name"] == player else row["winner_name"]
         opp_rank = inode(row["loser_rank"] if row["winner_name"] == player else row["winner_rank"])
         self_rank = inode(row["winner_rank"] if row["winner_name"] == player else row["loser_rank"])
-        indoor = is_indoor(row["tourney_name"], row["surface"])
+        tourney_name = row["tourney_name"].strip()
+        raw_surface = row["surface"] or ("Hard" if tourney_name in ("BJK Cup Relegation", "BJK Cup Finals", "BJK Cup Qualifiers", "United Cup", "Indian Wells Finals") else "")
+        indoor = bool(row.get("_force_indoor")) or is_indoor(tourney_name, raw_surface or "Hard")
+        surface = "Hard" if raw_surface in ("Hard", "IHard", "") else raw_surface
         out.append({
             "row": row,
             "date": match_date_key(row),
-            "playDate": play_date_from_ta(ta_index, row) or match_date_key(row),
-            "tourney": row["tourney_name"],
-            "surface": row["surface"],
+            "playDate": play,
+            "dateExact": date_exact,
+            "tourney": tourney_name,
+            "surface": surface,
             "indoor": indoor,
-            "surfaceKey": surface_key(row),
+            "surfaceKey": "indoorHard" if indoor and surface == "Hard" else surface_key({**row, "surface": surface or row["surface"], "tourney_name": tourney_name}),
             "round": row["round"],
             "level": row.get("tourney_level"),
             "opp": opp,
@@ -450,48 +590,82 @@ def collect_player_matches(all_rows: list[dict], player: str, ta_index: dict | N
     return out
 
 
+def recorded(matches):
+    return [m for m in matches if m["oriented"]["countsInRecord"]]
+
+
 def completed(matches):
-    return [m for m in matches if m["oriented"]["completed"]]
+    return [m for m in matches if m["oriented"]["countsInGames"]]
 
 
 def filter_range(matches, key: str):
+    if key == "w52Indoor":
+        return [m for m in matches if (m.get("playDate") or m["date"]) >= WINDOW_52 and m["surfaceKey"] == "indoorHard"]
     if key == "w52Outdoor":
-        return [m for m in matches if m["date"] >= WINDOW_52 and m["surfaceKey"] == "outdoorHard"]
+        return [m for m in matches if (m.get("playDate") or m["date"]) >= WINDOW_52 and m["surfaceKey"] == "outdoorHard"]
+    if key == "y3Indoor":
+        return [m for m in matches if (m.get("playDate") or m["date"]) >= WINDOW_3Y and m["surfaceKey"] == "indoorHard"]
     if key == "y3Outdoor":
-        return [m for m in matches if m["date"] >= WINDOW_3Y and m["surfaceKey"] == "outdoorHard"]
+        return [m for m in matches if (m.get("playDate") or m["date"]) >= WINDOW_3Y and m["surfaceKey"] == "outdoorHard"]
     if key == "w52All":
-        return [m for m in matches if m["date"] >= WINDOW_52]
+        return [m for m in matches if (m.get("playDate") or m["date"]) >= WINDOW_52]
     if key == "last5":
-        return completed(matches)[-5:]
+        return recorded(matches)[-5:]
     if key == "last10":
-        return completed(matches)[-10:]
+        return recorded(matches)[-10:]
     if key == "event":
-        return [m for m in matches if m["tourney"] == "Australian Open" and m["date"].startswith("202501")]
+        return [m for m in matches if m["tourney"] == "United Cup" and (m.get("playDate") or m["date"]).startswith("202701")]
     if key == "year":
-        return [m for m in matches if m["date"] >= "20241230"]
+        return [m for m in matches if (m.get("playDate") or m["date"]) >= YEAR_START]
     if key == "career":
         return matches
-    if key == "w52HardAll":
-        return [m for m in matches if m["date"] >= WINDOW_52 and m["surface"] == "Hard"]
     return matches
 
 
 def choose_surface_sample(matches):
-    w52 = completed(filter_range(matches, "w52Outdoor"))
+    w52 = recorded(filter_range(matches, "w52Outdoor"))
     if len(w52) >= 8:
         return "w52Outdoor", w52, None
-    y3 = completed(filter_range(matches, "y3Outdoor"))
+    y3 = recorded(filter_range(matches, "y3Outdoor"))
     if len(y3) >= 5:
-        return "y3Outdoor", y3, "近五十二週室外硬地不足八場，改列近三年室外硬地"
-    all52 = completed(filter_range(matches, "w52All"))
-    return "w52All", all52, "室外硬地樣本不足，改列近一年全場地參考"
+        return "y3Outdoor", y3, None
+    all52 = recorded(filter_range(matches, "w52All"))
+    return "w52All", all52, None
+
+
+RANGE_LABELS = {
+    "w52Outdoor": "近五十二週室外硬地",
+    "y3Outdoor": "近三年室外硬地",
+    "w52Indoor": "近五十二週室內硬地",
+    "y3Indoor": "近三年室內硬地",
+    "w52All": "近五十二週全場地",
+    "last5": "最近五場",
+    "last10": "最近十場",
+    "event": "本屆",
+    "year": "本季至今",
+    "career": "生涯",
+}
+
+RECORD_HEADINGS = {
+    "w52Outdoor": "同場地（室外硬地）戰績",
+    "y3Outdoor": "近三年同場地（室外硬地）戰績",
+    "w52Indoor": "同場地（室內硬地）戰績",
+    "y3Indoor": "近三年同場地（室內硬地）戰績",
+    "w52All": "近五十二週全場地戰績",
+    "last5": "最近五場戰績",
+    "last10": "最近十場戰績",
+    "event": "本屆戰績",
+    "year": "本季至今戰績",
+    "career": "生涯戰績",
+}
 
 
 def aggregate(matches: list[dict]) -> dict:
     done = completed(matches)
+    rec = recorded(matches)
     rets = [m for m in matches if m["oriented"]["retired"]]
-    wins = sum(1 for m in done if m["oriented"]["won"])
-    losses = len(done) - wins
+    wins = sum(1 for m in rec if m["oriented"]["won"])
+    losses = len(rec) - wins
     games_won = sum(m["oriented"]["gamesSelf"] for m in done)
     games_lost = sum(m["oriented"]["gamesOpp"] for m in done)
     sets_won = sum(m["oriented"]["setsSelf"] for m in done)
@@ -511,6 +685,7 @@ def aggregate(matches: list[dict]) -> dict:
     first_games_won = 0
     first_games_lost = 0
     first_tb = 0
+    first_totals = []
     won_but_lost_games = 0
     scorelines = defaultdict(int)
     two_set_totals = []
@@ -522,9 +697,15 @@ def aggregate(matches: list[dict]) -> dict:
     sets_played = 0
     per_set_games = []
     deciding_w = deciding_l = 0
+    over = under = 0
     for m in done:
         o = m["oriented"]
-        scorelines[f"{o['setsSelf']} 比 {o['setsOpp']}"] += 1
+        if max(o["setsSelf"], o["setsOpp"]) >= 2 and o["setsSelf"] != o["setsOpp"]:
+            scorelines[f"{o['setsSelf']} 比 {o['setsOpp']}"] += 1
+        if o["totalGames"] > OU_LINE:
+            over += 1
+        elif o["totalGames"] < OU_LINE:
+            under += 1
         if o["straight"]:
             two_set_totals.append(o["totalGames"])
         if o["wentDistance"]:
@@ -546,6 +727,7 @@ def aggregate(matches: list[dict]) -> dict:
         if o["firstSelf"] is not None:
             first_games_won += o["firstSelf"]
             first_games_lost += o["firstOpp"]
+            first_totals.append(o["firstSelf"] + o["firstOpp"])
             if o["setsOriented"][0]["tb"] is not None or {o["firstSelf"], o["firstOpp"]} == {7, 6}:
                 first_tb += 1
         for s in o["setsOriented"]:
@@ -569,13 +751,11 @@ def aggregate(matches: list[dict]) -> dict:
             if isinstance(v, int):
                 acc[k] += v
     n_serve = len(serve_matches)
-    opp_ranks = [m["oppRank"] for m in done if m["oppRank"]]
-    vs_left = [m for m in done if m["oppHand"] == "L"]
-    vs_right = [m for m in done if m["oppHand"] == "R"]
+    opp_ranks = [m["oppRank"] for m in rec if m["oppRank"]]
 
     def group_rank(lo, hi=None):
         rows = []
-        for m in done:
+        for m in rec:
             rk = m["oppRank"]
             if rk is None:
                 continue
@@ -587,15 +767,19 @@ def aggregate(matches: list[dict]) -> dict:
         w = sum(1 for m in rows if m["oriented"]["won"])
         return {"wins": w, "losses": len(rows) - w, "matches": len(rows)}
 
+    n_done = len(done)
     return {
-        "matches": len(done),
+        "matches": len(rec),
+        "completedMatches": n_done,
         "wins": wins,
         "losses": losses,
-        "retirementsExcluded": len(rets),
+        "retirementsCounted": len(rets),
         "setsWon": sets_won,
         "setsLost": sets_lost,
         "gamesWon": games_won,
         "gamesLost": games_lost,
+        "avgGamesWon": None if not n_done else games_won / n_done,
+        "avgGamesLost": None if not n_done else games_lost / n_done,
         "avgNet": mean(nets),
         "medianNet": median(nets),
         "avgTotal": mean(totals),
@@ -607,6 +791,7 @@ def aggregate(matches: list[dict]) -> dict:
         "firstLosses": first_l,
         "firstGamesWon": first_games_won,
         "firstGamesLost": first_games_lost,
+        "avgFirstSetTotal": mean(first_totals),
         "firstTiebreaks": first_tb,
         "straight": straight,
         "distance": distance,
@@ -627,6 +812,9 @@ def aggregate(matches: list[dict]) -> dict:
         "avgGamesPerSet": mean(per_set_games),
         "decidingWins": deciding_w,
         "decidingLosses": deciding_l,
+        "over": over,
+        "under": under,
+        "ouLine": OU_LINE,
         "serveMatches": n_serve,
         "serve": dict(acc),
         "oppRankMedian": median(opp_ranks),
@@ -634,46 +822,47 @@ def aggregate(matches: list[dict]) -> dict:
         "vsTop20": group_rank(1, 20),
         "vs21to50": group_rank(21, 50),
         "vs51plus": group_rank(51, None),
-        "vsLeft": {
-            "wins": sum(1 for m in vs_left if m["oriented"]["won"]),
-            "losses": sum(1 for m in vs_left if not m["oriented"]["won"]),
-            "matches": len(vs_left),
-        },
-        "vsRight": {
-            "wins": sum(1 for m in vs_right if m["oriented"]["won"]),
-            "losses": sum(1 for m in vs_right if not m["oriented"]["won"]),
-            "matches": len(vs_right),
-        },
-        "sampleSmall": 1 <= len(done) <= 4,
+        "sampleSmall": 1 <= len(rec) <= 4,
     }
 
 
 def tour_average(all_rows: list[dict]) -> dict:
     holds = svg = breaks = ret = 0
     matches = 0
-    for row in all_rows:
-        if not is_before_final(row):
+    rows = list(all_rows)
+    hf = CACHE / "hf_wta_matches_2026.csv"
+    if hf.exists():
+        rows.extend(load_csv(hf))
+    for row in rows:
+        date = match_date_key(row)
+        if date >= CUTOFF or date < WINDOW_52:
             continue
-        if match_date_key(row) < WINDOW_52:
+        surface = row.get("surface") or ""
+        if surface not in ("Hard", "IHard"):
             continue
-        if row["surface"] != "Hard":
-            continue
-        if is_indoor(row["tourney_name"], row["surface"]):
+        name = (row.get("tourney_name") or "").strip()
+        indoor = is_indoor(name, "Hard") or surface == "IHard"
+        if indoor:
             continue
         if str(row.get("best_of") or "3") != "3":
             continue
-        parsed = parse_score(row["score"])
+        parsed = parse_score(row.get("score") or "")
         if not parsed["completed"]:
             continue
-        pack = serve_pack(row, row["winner_name"])
+        winner = row.get("winner_name") or "winner"
+        loser = row.get("loser_name") or "loser"
+        # HF uses abbreviated names; serve_pack only needs winner/loser side fields.
+        fake = dict(row)
+        fake["winner_name"] = winner
+        fake["loser_name"] = loser
+        pack = serve_pack(fake, winner)
         if not pack or pack["holds"] is None or pack["breaks"] is None:
             continue
         holds += pack["holds"]
         svg += pack["svg"] or 0
         breaks += pack["breaks"]
         ret += pack["oppSvg"] or 0
-        # also add loser side so average is per player-match
-        pack_l = serve_pack(row, row["loser_name"])
+        pack_l = serve_pack(fake, loser)
         if pack_l and pack_l["holds"] is not None and pack_l["breaks"] is not None:
             holds += pack_l["holds"]
             svg += pack_l["svg"] or 0
@@ -686,7 +875,7 @@ def tour_average(all_rows: list[dict]) -> dict:
         "holdDenom": svg,
         "breakNumer": breaks,
         "breakDenom": ret,
-        "label": "女子職業網球巡迴賽室外硬地近一年平均",
+        "label": "女子巡迴賽室外硬地近五十二週平均",
     }
 
 
@@ -695,14 +884,24 @@ def venue_speed(all_rows: list[dict]) -> dict:
     tb = 0
     sets = 0
     matches = 0
-    holds = svg = 0
-    for row in all_rows:
-        if row["tourney_name"] != "Australian Open":
+    uc_rows = []
+    y2026 = CACHE / "wta_matches_2026.csv"
+    if y2026.exists():
+        uc_rows.extend([r for r in load_csv(y2026) if r.get("tourney_name") == "United Cup"])
+    if not uc_rows:
+        for player in (JIA, YI):
+            for r in ta_rows_for(player):
+                if str(r[1]).strip() == "United Cup" and str(r[0]).startswith("2026") and str(r[8]) not in ("Q1", "Q2", "Q3"):
+                    converted = ta_to_row(player, r)
+                    if converted:
+                        uc_rows.append(converted)
+    seen = set()
+    for row in uc_rows:
+        key = (row.get("winner_name"), row.get("loser_name"), row.get("score"), row.get("round"))
+        if key in seen:
             continue
-        date = match_date_key(row)
-        if date < "20220101" or date >= "20250113":
-            continue
-        parsed = parse_score(row["score"])
+        seen.add(key)
+        parsed = parse_score(row.get("score") or "")
         if not parsed["completed"]:
             continue
         matches += 1
@@ -711,89 +910,95 @@ def venue_speed(all_rows: list[dict]) -> dict:
             games.append(s["games"])
             if s["tb"] is not None or {s["jia"], s["yi"]} == {7, 6}:
                 tb += 1
-        pack = serve_pack(row, row["winner_name"])
-        if pack and pack["holds"] is not None:
-            holds += pack["holds"]
-            svg += pack["svg"] or 0
-            pack_l = serve_pack(row, row["loser_name"])
-            if pack_l and pack_l["holds"] is not None:
-                holds += pack_l["holds"]
-                svg += pack_l["svg"] or 0
     return {
         "matches": matches,
         "sets": sets,
         "avgGamesPerSet": mean(games),
         "tiebreakRateNumer": tb,
         "tiebreakRateDenom": sets,
-        "holdNumer": holds,
-        "holdDenom": svg,
-        "years": "近三屆已完成的女單比賽，不含本屆",
+        "years": "最近一屆已完成的聯合盃女單，不含本屆",
     }
+
+
+def result_label(oriented: dict) -> str:
+    if oriented["walkover"]:
+        return "棄權・勝" if oriented["won"] else "棄權・敗"
+    if oriented["retired"]:
+        return "對手退賽・勝" if oriented["won"] else "退賽・敗"
+    return "勝" if oriented["won"] else "敗"
+
+
+def score_text_oriented(oriented: dict) -> str:
+    if oriented["walkover"]:
+        return "棄權"
+    text = "、".join(
+        f"{s['self']} 比 {s['opp']}" + (f"（搶七 {s['tb']}）" if s["tb"] is not None else "")
+        for s in oriented["setsOriented"]
+    )
+    return text or "比分未完整"
+
+
+def draw_size_for(match: dict):
+    raw = match["row"].get("draw_size")
+    if raw not in (None, ""):
+        return raw
+    tourney = match.get("tourney") or ""
+    if tourney in ("Wuhan", "Doha", "Dubai"):
+        return 56
+    if tourney in ("Indian Wells", "Miami", "Beijing", "Madrid", "Rome", "Toronto", "Montreal", "Cincinnati"):
+        return 96
+    level = str(match.get("level") or "")
+    if level == "G":
+        return 128
+    if tourney == "Ningbo":
+        return 28
+    if level in ("P", "I", "F", "D"):
+        return 32
+    if level == "PM":
+        return 96
+    return None
 
 
 def recent_list(matches, ta_index, player, n=10):
     rows = []
+    for m in reversed(recorded(matches) + [x for x in matches if x["oriented"]["walkover"]]):
+        # recorded already excludes walkovers; add walkovers separately if needed
+        pass
+    pool = []
+    seen = set()
     for m in reversed(matches):
+        if not (m["oriented"]["countsInRecord"] or m["oriented"]["walkover"]):
+            continue
+        key = (m["playDate"], m["opp"], m["row"]["score"])
+        if key in seen:
+            continue
+        seen.add(key)
+        pool.append(m)
+        if len(pool) >= n:
+            break
+    for m in pool:
         o = m["oriented"]
-        score = "、".join(
-            f"{s['self']} 比 {s['opp']}" + (f"（搶七 {s['tb']}）" if s["tb"] is not None else "")
-            for s in o["setsOriented"]
-        )
-        ta = ta_index.get((player, m["tourney"], m["round"], m["opp"], m["row"]["score"]))
-        odds_self = odds_opp = None
-        if ta and ta[4] == ("W" if o["won"] else "L"):
-            # TA score is winner-loser from player perspective already in r[9]
-            try:
-                odds_self = float(ta[52]) if ta[52] else None
-                odds_opp = float(ta[53]) if ta[53] else None
-            except (TypeError, ValueError, IndexError):
-                odds_self = odds_opp = None
         rows.append({
-            "date": tw_date(m.get("playDate") or m["date"]),
+            "date": (tw_date(m.get("playDate") or m["date"]) + ("" if m.get("dateExact") else " 賽事週")),
+            "dateExact": bool(m.get("dateExact")),
             "tourney": zh_tourney(m["tourney"]),
-            "surface": surface_label(m["surface"], m["indoor"]),
-            "round": zh_round(m["round"], m["row"].get("draw_size")),
+            "surface": surface_label(m["surface"] or "Hard", m["indoor"]),
+            "round": zh_round(m["round"], draw_size_for(m)),
             "opp": zh_player(m["opp"]),
             "oppRank": m["oppRank"],
             "won": o["won"],
             "retired": o["retired"],
-            "score": score or "比分未完整",
+            "walkover": o["walkover"],
+            "result": result_label(o),
+            "score": score_text_oriented(o),
             "gamesSelf": o["gamesSelf"],
             "gamesOpp": o["gamesOpp"],
             "net": o["net"],
-            "total": o["totalGames"],
+            "total": o["totalGames"] if o["countsInGames"] else None,
             "minutes": m["minutes"],
-            "oddsSelf": odds_self,
-            "oddsOpp": odds_opp,
+            "player": zh_player(player),
         })
-        if len(rows) >= n:
-            break
     return rows
-
-
-def favorite_record(recent_rows):
-    fav_w = fav_l = dog_w = dog_l = 0
-    known = 0
-    for r in recent_rows:
-        if r["retired"] or not r["oddsSelf"] or not r["oddsOpp"]:
-            continue
-        known += 1
-        favorite = r["oddsSelf"] < r["oddsOpp"]
-        if favorite and r["won"]:
-            fav_w += 1
-        elif favorite and not r["won"]:
-            fav_l += 1
-        elif (not favorite) and r["won"]:
-            dog_w += 1
-        else:
-            dog_l += 1
-    return {
-        "known": known,
-        "favoriteWins": fav_w,
-        "favoriteLosses": fav_l,
-        "underdogWins": dog_w,
-        "underdogLosses": dog_l,
-    }
 
 
 def h2h_block(all_rows, ta_index):
@@ -801,7 +1006,7 @@ def h2h_block(all_rows, ta_index):
     for row in all_rows:
         if {row["winner_name"], row["loser_name"]} != {JIA, YI}:
             continue
-        if not is_before_final(row):
+        if not is_before_cutoff(row):
             continue
         parsed = parse_score(row["score"])
         jia_won = row["winner_name"] == JIA
@@ -812,10 +1017,11 @@ def h2h_block(all_rows, ta_index):
             else:
                 sets.append({"jia": s["yi"], "yi": s["jia"], "tb": s["tb"]})
         indoor = is_indoor(row["tourney_name"], row["surface"])
+        play = h2h_play_date(ta_index, row)
         meetings.append({
-            "date": tw_date(h2h_play_date(ta_index, row)),
-            "dateKey": h2h_play_date(ta_index, row),
-            "year": h2h_play_date(ta_index, row)[:4],
+            "date": tw_date(play),
+            "dateKey": play,
+            "year": play[:4],
             "tourney": zh_tourney(row["tourney_name"]),
             "surface": surface_label(row["surface"], indoor),
             "surfaceKey": surface_key(row),
@@ -833,8 +1039,6 @@ def h2h_block(all_rows, ta_index):
                 f"{s['jia']} 比 {s['yi']}" + (f"（搶七 {s['tb']}）" if s["tb"] is not None else "")
                 for s in sets
             ),
-            "serveJia": serve_pack(row, JIA),
-            "serveYi": serve_pack(row, YI),
             "rankJia": inode(row["winner_rank"] if jia_won else row["loser_rank"]),
             "rankYi": inode(row["loser_rank"] if jia_won else row["winner_rank"]),
         })
@@ -842,7 +1046,7 @@ def h2h_block(all_rows, ta_index):
     done = [m for m in meetings if not m["retired"]]
     last3 = [m for m in done if m["dateKey"] >= WINDOW_3Y]
     hard = [m for m in done if m["surfaceKey"] in ("outdoorHard", "indoorHard")]
-    outdoor = [m for m in done if m["surfaceKey"] == "outdoorHard"]
+    indoor = [m for m in done if m["surfaceKey"] == "indoorHard"]
 
     def tally(rows):
         return {
@@ -864,7 +1068,7 @@ def h2h_block(all_rows, ta_index):
         "career": tally(done),
         "last3y": tally(last3),
         "hard": tally(hard),
-        "outdoorHard": tally(outdoor),
+        "indoorHard": tally(indoor),
         "setsJia": sum(m["setsJia"] for m in done),
         "setsYi": sum(m["setsYi"] for m in done),
         "gamesJia": sum(m["gamesJia"] for m in done),
@@ -880,8 +1084,7 @@ def h2h_block(all_rows, ta_index):
 
 
 def event_path(matches):
-    rows = [m for m in matches if m["tourney"] == "Australian Open" and m["date"].startswith("202501")]
-    rows = [m for m in rows if m["round"] != "F"]
+    rows = [m for m in matches if m["tourney"] == "United Cup" and (m.get("playDate") or m["date"]).startswith("202701")]
     rows.sort(key=lambda m: ROUND_ORDER.get(m["round"], 99))
     out = []
     cum_min = 0
@@ -893,13 +1096,10 @@ def event_path(matches):
         cum_games += o["totalGames"]
         cum_sets += len(o["setsOriented"])
         out.append({
-            "round": zh_round(m["round"], m["row"].get("draw_size")),
+            "round": zh_round(m["round"], draw_size_for(m)),
             "opp": zh_player(m["opp"]),
             "oppRank": m["oppRank"],
-            "score": "、".join(
-                f"{s['self']} 比 {s['opp']}" + (f"（搶七 {s['tb']}）" if s["tb"] is not None else "")
-                for s in o["setsOriented"]
-            ),
+            "score": score_text_oriented(o),
             "games": o["totalGames"],
             "net": o["net"],
             "minutes": m["minutes"],
@@ -913,41 +1113,71 @@ def event_path(matches):
         "games": cum_games,
         "minutes": cum_min,
         "path": out,
+        "started": False,
+    }
+
+
+def load_window(matches, start: str) -> dict:
+    rows = [m for m in matches if (m.get("playDate") or m["date"]) >= start and (m["oriented"]["countsInRecord"] or m["oriented"]["walkover"])]
+    minutes = [m["minutes"] for m in rows if m["minutes"] is not None]
+    return {
+        "matches": len(rows),
+        "minutes": sum(minutes) if minutes else 0,
+        "minutesKnown": len(minutes),
     }
 
 
 def rest_block(matches):
-    done = [m for m in matches if m["oriented"]["completed"] or m["oriented"]["retired"]]
+    done = [m for m in matches if m["oriented"]["countsInRecord"] or m["oriented"]["walkover"]]
     if not done:
         return {}
     last = done[-1]
     last3 = done[-3:]
-    # 上一場是澳網四強，台灣時間約 1/24 凌晨；決賽 1/25 16:30
+    last_play = last.get("playDate") or last["date"]
+    rest_days = (
+        datetime.strptime(CUTOFF, "%Y%m%d") - datetime.strptime(last_play, "%Y%m%d")
+    ).days
     return {
-        "lastDate": tw_date(last.get("playDate") or last["date"]),
+        "lastDate": tw_date(last_play),
         "lastTourney": zh_tourney(last["tourney"]),
-        "lastRound": zh_round(last["round"], last["row"].get("draw_size")),
+        "lastRound": zh_round(last["round"], draw_size_for(last)),
         "lastOpp": zh_player(last["opp"]),
         "lastMinutes": last["minutes"],
         "last3Minutes": sum(m["minutes"] or 0 for m in last3),
-        "last3Games": sum(m["oriented"]["totalGames"] for m in last3),
-        "longestMinutes": max((m["minutes"] or 0) for m in done[-10:]),
-        "restNote": "四強在一月二十三日，決賽在一月二十五日，中間完整空白一天",
-        "prevStop": "本屆之前一站",
+        "last3Games": sum(m["oriented"]["totalGames"] for m in last3 if m["oriented"]["countsInGames"]),
+        "restDays": rest_days,
+        "restNote": f"距本場開打 {rest_days} 天",
+        "last7": load_window(matches, WINDOW_7),
+        "last14": load_window(matches, WINDOW_14),
     }
 
 
-def retirement_block(matches):
-    year = [m for m in matches if m["date"] >= "20240125"]
+def retirement_block(matches, player):
+    year = [m for m in matches if (m.get("playDate") or m["date"]) >= WINDOW_52]
     self_ret = [m for m in year if m["oriented"]["retired"] and not m["oriented"]["won"]]
     opp_ret = [m for m in year if m["oriented"]["retired"] and m["oriented"]["won"]]
+    pname = zh_player(player)
+
     def pack(rows):
-        return [{
-            "date": tw_date(m["date"]),
-            "tourney": zh_tourney(m["tourney"]),
-            "opp": zh_player(m["opp"]),
-            "score": m["row"]["score"],
-        } for m in rows]
+        out = []
+        for m in rows:
+            result = result_label(m["oriented"])
+            if result == "退賽・敗":
+                tagged = f"{pname}退賽・敗"
+            elif result == "對手退賽・勝":
+                tagged = f"{pname}勝・對手退賽"
+            else:
+                tagged = result
+            out.append({
+                "date": (tw_date(m.get("playDate") or m["date"]) + ("" if m.get("dateExact") else " 賽事週")),
+                "tourney": zh_tourney(m["tourney"]),
+                "player": pname,
+                "opp": zh_player(m["opp"]),
+                "score": score_text_oriented(m["oriented"]),
+                "result": tagged,
+            })
+        return out
+
     return {
         "selfCount": len(self_ret),
         "oppCount": len(opp_ret),
@@ -959,7 +1189,6 @@ def retirement_block(matches):
 def display_pack(agg: dict) -> dict:
     n = agg["matches"]
     s = agg["serve"]
-    small = agg["sampleSmall"]
     hold = fmt_pct(s.get("holds"), s.get("svg"), n) if s else "未提供"
     brk = fmt_pct(s.get("breaks"), s.get("oppSvg"), n) if s else "未提供"
     spw = fmt_pct(s.get("serveWon"), s.get("svpt"), n) if s else "未提供"
@@ -973,91 +1202,63 @@ def display_pack(agg: dict) -> dict:
         "games": f"贏局 {agg['gamesWon']} 配 失局 {agg['gamesLost']}",
         "sets": f"贏盤 {agg['setsWon']} 配 失盤 {agg['setsLost']}",
         "avgNet": None if agg["avgNet"] is None else f"{agg['avgNet']:+.2f}",
+        "avgGamesWon": None if agg["avgGamesWon"] is None else round(agg["avgGamesWon"], 2),
+        "avgGamesLost": None if agg["avgGamesLost"] is None else round(agg["avgGamesLost"], 2),
+        "avgFirstSetTotal": None if agg["avgFirstSetTotal"] is None else round(agg["avgFirstSetTotal"], 2),
         "medianNet": agg["medianNet"],
         "medianTotal": agg["medianTotal"],
         "avgTotal": None if agg["avgTotal"] is None else round(agg["avgTotal"], 2),
         "totalRange": None if agg["minTotal"] is None else f"{agg['minTotal']} 至 {agg['maxTotal']} 局",
+        "overUnder": f"過 {agg['over']} 場、倒 {agg['under']} 場",
         "firstServeIn": fmt_pct(s.get("firstIn"), s.get("svpt"), n) if s else "未提供",
-        "firstServeWon": fmt_pct(s.get("firstWon"), s.get("firstIn"), n) if s else "未提供",
-        "secondServeWon": fmt_pct(s.get("secondWon"), s.get("secondPts"), n) if s else "未提供",
-        "returnFirst": fmt_pct(
-            None if not s or s.get("oppFirstIn") is None else s.get("oppFirstIn") - s.get("oppFirstWon"),
-            s.get("oppFirstIn") if s else None,
-            n,
-        ) if s else "未提供",
-        "returnSecond": fmt_pct(
-            None if not s or s.get("oppSecondPts") is None else s.get("oppSecondPts") - s.get("oppSecondWon"),
-            s.get("oppSecondPts") if s else None,
-            n,
-        ) if s else "未提供",
         "acePer100": None if not s or not s.get("svpt") else round(s["ace"] * 100 / s["svpt"], 1),
         "dfPer100Second": None if not s or not s.get("secondPts") else round(s["df"] * 100 / s["secondPts"], 1),
         "oppAcePer100": None if not s or not s.get("oppSvpt") else round(s["oppAce"] * 100 / s["oppSvpt"], 1),
-        "oppDfPer100Second": None if not s or not s.get("oppSecondPts") else round(s["oppDf"] * 100 / s["oppSecondPts"], 1),
         "bpSaved": fmt_pct(s.get("bpSaved"), s.get("bpFaced"), n) if s else "未提供",
         "bpConv": fmt_pct(s.get("bpConverted"), s.get("bpOppFaced"), n) if s else "未提供",
-        "bpFacedPerServeGame": None if not s or not s.get("svg") else round(s["bpFaced"] / s["svg"], 2),
-        "bpEarnedPerReturnGame": None if not s or not s.get("oppSvg") else round(s["oppBpFaced"] / s["oppSvg"], 2),
-        "holds": s.get("holds") if s else None,
-        "breaksConceded": None if not s or s.get("svg") is None or s.get("holds") is None else s["svg"] - s["holds"],
-        "breaks": s.get("breaks") if s else None,
-        "returnGamesHeldByOpp": None if not s or s.get("oppSvg") is None or s.get("breaks") is None else s["oppSvg"] - s["breaks"],
-        "pointsWon": None if not s or s.get("serveWon") is None or s.get("returnWon") is None else s["serveWon"] + s["returnWon"],
-        "pointsLost": None if not s or s.get("svpt") is None or s.get("oppSvpt") is None or s.get("serveWon") is None or s.get("returnWon") is None else (s["svpt"] - s["serveWon"]) + (s["oppSvpt"] - s["returnWon"]),
-        "small": small,
+        "small": agg["sampleSmall"],
         "hasServe": bool(s),
     }
 
 
 def player_profile(name, pid, matches, ta_index):
-    rank, peak = ranking_on(pid, CUTOFF)
-    seed = 1 if name == JIA else 19
-    bio = {
-        JIA: {"age": 26, "height": 182, "hand": "右手", "backhand": "雙手反拍", "birth": "1998/5/5"},
-        YI: {"age": 29, "height": 178, "hand": "右手", "backhand": "雙手反拍", "birth": "1995/2/17"},
-    }[name]
+    _, peak_calc = ranking_on(pid, CUTOFF)
+    rank = OFFICIAL_RANK[name]
+    peak = OFFICIAL_PEAK[name]
+    if peak_calc is not None:
+        peak = min(peak, peak_calc)
     sample_key, sample, note = choose_surface_sample(matches)
     ranges = {}
-    for key, label in (
-        ("w52Outdoor", "近五十二週室外硬地"),
-        ("y3Outdoor", "近三年室外硬地"),
-        ("w52All", "近五十二週全場地"),
-        ("last5", "最近五場"),
-        ("last10", "最近十場"),
-        ("event", "本屆"),
-        ("year", "本季至今"),
-        ("career", "生涯全部三盤兩勝"),
-    ):
+    for key, label in RANGE_LABELS.items():
         rows = filter_range(matches, key)
         agg = aggregate(rows)
         ranges[key] = {
             "label": label,
+            "recordHeading": RECORD_HEADINGS[key],
             "agg": agg,
             "display": display_pack(agg),
         }
     recent = recent_list(matches, ta_index, name, 10)
-    last5 = completed(matches)[-5:]
+    last10 = recorded(matches)[-10:]
+    last10_done = [m for m in last10 if m["oriented"]["countsInGames"]]
     return {
         "key": "jia" if name == JIA else "yi",
         "name": zh_player(name),
         "rank": rank,
         "peak": peak,
-        "seed": seed,
-        "entry": f"第 {seed} 種子",
-        **bio,
+        "seed": None,
+        "entry": "美國隊女單" if name == JIA else "哈薩克隊女單",
         "defaultSampleKey": sample_key,
         "defaultSampleNote": note,
         "ranges": ranges,
         "recent": recent,
-        "last5Net": sum(m["oriented"]["net"] for m in last5),
+        "last5Net": sum(m["oriented"]["net"] for m in completed(matches)[-5:]),
+        "last10Over": sum(1 for m in last10_done if m["oriented"]["totalGames"] > OU_LINE),
+        "last10Under": sum(1 for m in last10_done if m["oriented"]["totalGames"] < OU_LINE),
         "event": event_path(matches),
         "rest": rest_block(matches),
-        "retirements": retirement_block(matches),
-        "favorite": favorite_record(recent_list(matches, ta_index, name, 20)),
-        "careerHard": display_pack(aggregate([m for m in matches if m["surface"] == "Hard"])),
-        "careerSlam": display_pack(aggregate([m for m in matches if m["level"] == "G"])),
-        "careerAo": display_pack(aggregate([m for m in matches if m["tourney"] == "Australian Open"])),
-        "yearHard": display_pack(aggregate([m for m in matches if m["date"] >= "20241230" and m["surface"] == "Hard"])),
+        "retirements": retirement_block(matches, name),
+        "yearHard": display_pack(aggregate([m for m in matches if (m.get("playDate") or m["date"]) >= YEAR_START and m["surface"] == "Hard"])),
     }
 
 
@@ -1073,93 +1274,92 @@ def main() -> int:
     tour = tour_average(all_rows)
     venue = venue_speed(all_rows)
 
-    # 交叉核對：澳網本屆六場保發率應與逐場回算一致；生涯交手五場
-    assert h2h["career"]["matches"] == 5, h2h["career"]
-    assert h2h["career"]["jia"] == 4 and h2h["career"]["yi"] == 1
-    assert h2h["last3y"]["jia"] == 3 and h2h["last3y"]["yi"] == 0
-    assert jia["rank"] == 1 and yi["rank"] == 14
-    assert jia["peak"] == 1 and yi["peak"] == 7
-    assert jia["event"]["matches"] == 6 and yi["event"]["matches"] == 6
+    assert h2h["career"]["matches"] == 4, h2h["career"]
+    assert h2h["career"]["jia"] == 3 and h2h["career"]["yi"] == 1
+    assert jia["rank"] == 4 and yi["rank"] == 61
+    assert jia["peak"] == 2 and yi["peak"] == 20
+    assert jia["recent"], "甲近況不可空白"
+    assert yi["recent"], "乙近況不可空白"
 
     payload = {
-        "schema": 1,
+        "schema": 2,
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "previewKind": "真實歷史大滿貫賽前實算預覽",
-        "cutoffNote": "所有賽前數據只計算決賽開打之前，不含決賽結果。",
+        "previewKind": "聯合盃女單賽前數據",
+        "cutoffNote": "本屆尚未開打，以下只列開打前的公開數據。",
         "match": {
-            "title": "莎芭蓮卡對基斯",
-            "event": "澳洲網球公開賽",
-            "level": "大滿貫",
-            "round": "女單決賽",
-            "taiwanTime": "2025/1/25 16:30",
-            "taiwanDate": "2025/1/25",
-            "venue": "拉沃球場",
-            "city": "墨爾本",
+            "title": "高芙對普汀塞娃",
+            "event": "聯合盃",
+            "level": "國家隊團體賽",
+            "round": "珀斯站甲組循環賽",
+            "taiwanTime": "2027/1/2 17:00",
+            "taiwanDate": "2027/1/2",
+            "venue": "珀斯賽場",
+            "city": "珀斯",
             "surface": "室外硬地",
-            "roof": "有可開閉屋頂，賽前預報當日開啟",
-            "altitudeNote": "墨爾本公園公開海拔資料不一，明細不寫死單一時速指數",
+            "roof": "室外硬地",
             "format": "三盤兩勝",
             "decider": "決勝盤六比六後搶七",
             "tour": "女子職業網球巡迴賽",
+            "sessionNote": "",
         },
-        "compareHeader": {"jia": "莎芭蓮卡（甲）", "yi": "基斯（乙）"},
+        "compareHeader": {"jia": "高芙（甲）", "yi": "普汀塞娃（乙）"},
         "jia": jia,
         "yi": yi,
         "h2h": h2h,
         "tourAverage": tour,
         "venueSpeed": venue,
         "odds": {
-            "jia": 1.26,
-            "yi": 3.99,
-            "spreadJia": -4.5,
-            "total": 21.5,
-            "source": "賽前公開收盤獨贏，以及賽前公開讓局與大小局",
+            "jia": None,
+            "yi": None,
+            "spreadJia": None,
+            "total": OU_LINE,
+            "source": "本場公開賽前盤口尚未穩定公布",
             "taiwan": "待公布",
             "historySpreadAvailable": False,
-            "historyNote": "近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏，改列當熱門與當冷門戰績。",
+            "historyNote": "近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏。大小局參考線採二十一點五局。",
         },
         "sources": [
             {
+                "name": "聯合盃官方賽程與交手紀錄",
+                "use": "核對開賽日期、對戰組合、場館與生涯交手四場",
+                "where": "官方賽程頁",
+            },
+            {
+                "name": "女子職業網球巡迴賽官方排名與球員頁",
+                "use": "核對目前排名、生涯最高排名與公開年終勝負",
+                "where": "官方排名與球員資料",
+            },
+            {
                 "name": "傑夫·薩克曼女子巡迴賽公開對戰檔",
-                "use": "勝負、盤局、發球與破發點原始次數、排名",
+                "use": "二〇二五年以前的勝負、盤局、發球與破發點原始次數",
                 "where": "公開典藏鏡像的年度表格",
             },
             {
                 "name": "網球資料站公開對戰紀錄",
-                "use": "交叉核對澳網保發率、補上公開收盤獨贏",
+                "use": "補上二〇二六年巡迴賽主戰表比分、耗時與發球次數",
                 "where": "公開球員對戰腳本",
             },
             {
-                "name": "女子職業網球巡迴賽官方決賽前瞻",
-                "use": "交叉核對排名、種子、交手五場、本屆上場時間",
-                "where": "官方賽前資料",
-            },
-            {
-                "name": "維基百科公開賽程",
-                "use": "交叉核對輪次、比分、場地",
-                "where": "公開百科",
-            },
-            {
-                "name": "中央社公開報導",
-                "use": "交叉核對台灣時間、譯名、交手紀錄",
-                "where": "公開新聞",
-            },
-            {
-                "name": "公開賽前盤口報導",
-                "use": "交叉核對讓局四點五、大小局二十一點五",
-                "where": "公開賽前報導",
+                "name": "公開百科與公開新聞",
+                "use": "交叉核對譯名、輪次與台灣時間",
+                "where": "公開百科與新聞",
             },
         ],
         "notes": {
             "noPrediction": "本頁只整理賽前數字，不提供勝負或比分猜測，也不建議投注方向。",
-            "serveRule": "接發得分計入對手雙發失誤。保發與破發不含搶七局。百分比一律用累計分子除以累計分母。",
-            "retireRule": "中途退賽不計入正常勝負、局數與過盤。",
-            "compact": "資料精簡模式會隱藏一發二發細項，改以贏局失局、平均每場贏幾局與常見總局數撐起版面，不留空框。",
+            "serveRule": "接發得分計入對手雙發失誤。自己發球局守住比例與破掉對手發球局比例不含搶七局。百分比一律用累計分子除以累計分母。",
+            "retireRule": "中途退賽計入勝負，但不計入局數、盤數與發球統計。棄權計入勝負，不計入局數。近況表會標示對手退賽・勝或退賽・敗。",
+            "scopeRule": "上方範圍按鈕會同步更改戰績標題。同場地指室外硬地；近五十二週全場地、最近十場與生涯皆不分場地。",
         },
+        "rangeHeadings": RECORD_HEADINGS,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"wrote {OUT}")
+    print("jia last", jia["recent"][0]["date"], jia["recent"][0]["opp"], jia["recent"][0]["result"], jia["ranges"]["year"]["display"]["record"])
+    print("yi last", yi["recent"][0]["date"], yi["recent"][0]["opp"], yi["recent"][0]["result"], yi["ranges"]["year"]["display"]["record"])
+    print("h2h", h2h["career"])
+    print("sample", jia["defaultSampleKey"], yi["defaultSampleKey"], "tour matches", tour["matches"])
     return 0
 
 

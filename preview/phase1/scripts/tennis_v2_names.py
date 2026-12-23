@@ -2,6 +2,8 @@
 """台灣慣用譯名與賽事中文名。頁面可見文字不得出現英文字母。"""
 
 PLAYERS = {
+    "Coco Gauff": "高芙",
+    "Yulia Putintseva": "普汀塞娃",
     "Aryna Sabalenka": "莎芭蓮卡",
     "Madison Keys": "基斯",
 }
@@ -257,6 +259,31 @@ OPPONENTS = {
     "Yue Yuan": "袁悅",
     "Yulia Putintseva": "普汀塞娃",
     "Zarina Diyas": "迪雅絲",
+    "Alexandra Eala": "艾拉",
+    "Alina Charaeva": "查拉耶娃",
+    "Alina Korneeva": "科爾涅娃",
+    "Alycia Parks": "帕克斯",
+    "Claire Liu": "劉婧文",
+    "Cristina Bucsa": "布克薩",
+    "Dalma Galfi": "加爾菲",
+    "Elina Avanesyan": "阿瓦涅斯揚",
+    "Elsa Jacquemot": "雅克莫",
+    "Iva Jovic": "約維奇",
+    "Janice Tjen": "曾珍妮",
+    "Kayla Cross": "凱拉·克羅斯",
+    "Leolia Jeanjean": "讓讓",
+    "Lulu Sun": "孫璐璐",
+    "Olga Danilovic": "達尼洛維奇",
+    "Sara Bejlek": "貝勒克",
+    "Solana Sierra": "謝拉",
+    "Talia Gibson": "吉布森",
+    "Tamara Korpatsch": "柯帕特許",
+    "Taylor Townsend": "湯森德",
+    "Tereza Valentova": "瓦倫托娃",
+    "Victoria Jimenez Kasintseva": "希門尼斯·卡辛塞娃",
+    "Xinran Sun": "孫心然",
+    "Zeynep Sonmez": "瑟梅茲",
+    "Coco Gauff": "高芙",
 }
 
 TOURNEYS = {
@@ -366,6 +393,11 @@ TOURNEYS = {
     "Buenos Aires": "布宜諾斯艾利斯網賽",
     "Bogota 125": "波哥大挑戰賽",
     "United Cup": "聯合盃",
+    "Indian Wells Finals": "印地安泉年終賽",
+    "Iasi": "雅西網賽",
+    "BJK Cup Qualifiers": "聯邦盃資格賽",
+    "BJK Cup Relegation": "聯邦盃升降賽",
+    "BJK Cup Finals": "聯邦盃總決賽",
     "Billie Jean King Cup": "聯邦盃",
     "Fed Cup": "聯邦盃",
     "BJK Cup Finals": "聯邦盃總決賽",
@@ -519,7 +551,8 @@ TOURNEYS = {
 INDOOR_HARD = {
     "Linz", "Ostrava", "Luxembourg", "Cluj-Napoca", "Cluj Napoca", "Lyon",
     "Singapore", "WTA Finals", "Riyadh Finals", "Zhuhai", "Zhengzhou",
-    "Ningbo", "Guangzhou", "WTA Elite Trophy", "Zhuhai Elite Trophy",
+    "BJK Cup Finals",
+    "WTA Elite Trophy", "Zhuhai Elite Trophy",
     "St. Petersburg", "St Petersburg", "Moscow", "Kremlin Cup",
     "Quebec City", "Quebec", "Tournoi de Quebec", "Limoges",
     "Open de Limoges", "Chicago", "Chicago Fall Tennis Classic",
@@ -528,7 +561,7 @@ INDOOR_HARD = {
     "Akron WTA Finals", "WTA Finals Singapore", "BNP Paribas WTA Finals Singapore",
     "Upper Austria Ladies Linz", "Generali Ladies Linz",
     "J&T Banka Ostrava Open", "BGL Luxembourg Open", "Transylvania Open",
-    "Open 6eme Sens", "Ningbo Open", "Guangzhou Open", "Zhengzhou Open",
+    "Open 6eme Sens", "Zhengzhou Open",
     "St Petersburg Ladies Trophy", "Ladies Trophy St Petersburg",
     "VTB Kremlin Cup", "WTA Elite Trophy Zhuhai", "Tournoi de Quebec",
     "Bell Challenge", "Challenge Bell", "Luxembourg Open",
@@ -552,6 +585,7 @@ ROUNDS = {
 
 
 def zh_player(name: str) -> str:
+    name = (name or "").strip()
     if name in PLAYERS:
         return PLAYERS[name]
     if name in OPPONENTS:
@@ -560,6 +594,7 @@ def zh_player(name: str) -> str:
 
 
 def zh_tourney(name: str) -> str:
+    name = (name or "").strip()
     if name in TOURNEYS:
         return TOURNEYS[name]
     # 去掉常見後綴再試
@@ -576,8 +611,11 @@ def zh_round(code: str, draw_size: str | int | None = None) -> str:
         size = None
     slamish = {
         128: {"R128": "第一輪", "R64": "第二輪", "R32": "第三輪", "R16": "第四輪"},
+        96: {"R128": "第一輪", "R64": "第二輪", "R32": "第三輪", "R16": "第四輪"},
         64: {"R64": "第一輪", "R32": "第二輪", "R16": "第三輪"},
+        56: {"R64": "第一輪", "R32": "第二輪", "R16": "第三輪"},
         32: {"R32": "第一輪", "R16": "第二輪"},
+        28: {"R32": "第一輪", "R16": "第二輪"},
         16: {"R16": "第一輪"},
     }
     if size in slamish and code in slamish[size]:
