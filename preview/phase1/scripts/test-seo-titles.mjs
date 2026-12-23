@@ -25,10 +25,12 @@ const PAGE_TITLES = {
   "bundesliga-standings-v2.html": "德甲積分榜｜最新排名、主客場進失球與近況｜運彩101",
   "nhl-standings-v2.html": "NHL 北美冰球戰績排名｜東西區積分與主客場｜運彩101",
   "tennis-rankings-v2.html": "ATP／WTA 世界排名｜男女單最新官方週榜｜運彩101",
-  "basketball-v2-preview.html": "12/24 金塊對湖人 運彩分析｜NBA 美國職籃｜運彩101",
-  "football-v2-preview.html": "12/27 曼城對紐卡索聯 運彩分析｜英超 交手與傷兵｜運彩101",
-  "hockey-v2-preview.html": "12/29 坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球 運彩分析｜運彩101",
-  "tennis-v2-preview.html": "1/2 高芙對普汀塞娃 運彩分析｜聯合盃 WTA 女子職網｜運彩101",
+};
+const FEATURED_GAMES = {
+  "basketball-v2-preview.html": ["data/basketball-v2-preview.json", (data) => C.basketballSeo(data)],
+  "football-v2-preview.html": ["data/football-v2-preview.json", (data) => C.footballSeo(data)],
+  "hockey-v2-preview.html": ["data/hockey-v2-preview.json", (data) => C.hockeySeo(data)],
+  "tennis-v2-preview.html": ["data/tennis-v2-preview.json", (data) => C.tennisSeo(data)],
 };
 const PAGE_DESCRIPTIONS = {
   "index-v2.html": "運彩101 整理 NBA 美國職籃、英超、網球與 NHL 北美冰球的今日賽程、比分與每場運彩分析數據：三年交手、主客場平均得分失分與傷兵。",
@@ -77,7 +79,7 @@ function assertSeoClean(title, description, extra = "") {
 
 const C = loadCommon();
 
-test("21 preview pages lock approved titles, descriptions, and h1", () => {
+test("17 fixed preview pages lock approved titles, descriptions, and h1", () => {
   for (const [file, title] of Object.entries(PAGE_TITLES)) {
     const meta = htmlMeta(file);
     assert.equal(meta.title, title, file);
@@ -88,6 +90,29 @@ test("21 preview pages lock approved titles, descriptions, and h1", () => {
     if (file !== "analysis-v2.html") {
       assert.equal(meta.title.includes("賽前數據"), false, `${file} title 含賽前數據`);
     }
+  }
+});
+
+test("featured single-game pages follow the live snapshot title formula", () => {
+  for (const [file, [jsonPath, build]] of Object.entries(FEATURED_GAMES)) {
+    const data = JSON.parse(readFileSync(join(ROOT, jsonPath), "utf8"));
+    const expected = build(data);
+    const meta = htmlMeta(file);
+    assert.equal(meta.title, expected.title, file);
+    assert.equal(meta.h1, expected.heading, file);
+    assert.equal(meta.description, expected.description, file);
+    assert.match(meta.title, /^\d{1,2}\/\d{1,2} /, `${file} title`);
+    assert.equal(meta.title.includes("賽前數據"), false, file);
+    assert.equal(meta.h1.includes("賽前數據"), false, file);
+    assert.equal(meta.h1, C.headingFromTitle(meta.title), `${file} h1`);
+    assert.match(meta.description, /^\d{4}-\d{2}-\d{2}/, `${file} description`);
+    if (expected.title.includes("運彩分析")) {
+      assert.equal(meta.title.includes("運彩分析"), true, `${file} 缺少運彩分析`);
+    }
+    if (expected.title.endsWith("｜運彩101")) {
+      assert.equal(meta.title.endsWith("｜運彩101"), true, `${file} 未以｜運彩101結束`);
+    }
+    assertSeoClean(meta.title, meta.description, meta.h1);
   }
 });
 

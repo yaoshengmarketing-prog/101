@@ -60,10 +60,6 @@ H1S = {
     "bundesliga-standings-v2.html": "德甲積分榜｜最新排名、主客場進失球與近況",
     "nhl-standings-v2.html": "NHL 北美冰球戰績排名｜東西區積分與主客場",
     "tennis-rankings-v2.html": "ATP／WTA 世界排名｜男女單最新官方週榜",
-    "basketball-v2-preview.html": "12/24 金塊對湖人 運彩分析｜NBA 美國職籃",
-    "football-v2-preview.html": "12/27 曼城對紐卡索聯 運彩分析｜英超 交手與傷兵",
-    "hockey-v2-preview.html": "12/29 坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球 運彩分析",
-    "tennis-v2-preview.html": "1/2 高芙對普汀塞娃 運彩分析｜聯合盃 WTA 女子職網",
 }
 HUBS = [
     "basketball-v2-hub.html",
@@ -81,11 +77,11 @@ HUB_TITLES = {
     "hockey-v2-hub.html": "冰球運彩分析數據｜NHL 北美冰球今日賽程與門將｜運彩101",
     "tennis-v2-hub.html": "網球運彩分析數據｜ATP 男子職網、WTA 女子職網｜運彩101",
 }
-GAME_TITLES = {
-    "basketball-v2-preview.html": "12/24 金塊對湖人 運彩分析｜NBA 美國職籃｜運彩101",
-    "football-v2-preview.html": "12/27 曼城對紐卡索聯 運彩分析｜英超 交手與傷兵｜運彩101",
-    "hockey-v2-preview.html": "12/29 坦帕灣閃電對卡羅萊納颶風｜NHL 北美冰球 運彩分析｜運彩101",
-    "tennis-v2-preview.html": "1/2 高芙對普汀塞娃 運彩分析｜聯合盃 WTA 女子職網｜運彩101",
+FEATURED_GAMES = {
+    "basketball-v2-preview.html": ("data/basketball-v2-preview.json", "basketballSeo"),
+    "football-v2-preview.html": ("data/football-v2-preview.json", "footballSeo"),
+    "hockey-v2-preview.html": ("data/hockey-v2-preview.json", "hockeySeo"),
+    "tennis-v2-preview.html": ("data/tennis-v2-preview.json", "tennisSeo"),
 }
 FORBIDDEN_SEO = ("預測", "推薦", "主推", "看好", "必勝", "勝率", "AI預測", "待公布", "尚未開盤", "過／未")
 NO_PREGAME_TITLE_PAGES = [
@@ -110,6 +106,29 @@ SITE = "https://yaoshengmarketing-prog.github.io/101/preview/phase1/"
 def fail(msg: str) -> int:
     print(msg)
     return 1
+
+
+def featured_seo() -> dict:
+    script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const ctx = { console, globalThis: {} };
+ctx.window = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('assets/v2-common.js','utf8'), ctx);
+const C = ctx.V2Common;
+const featured = {
+  'basketball-v2-preview.html': C.basketballSeo(JSON.parse(fs.readFileSync('data/basketball-v2-preview.json','utf8'))),
+  'football-v2-preview.html': C.footballSeo(JSON.parse(fs.readFileSync('data/football-v2-preview.json','utf8'))),
+  'hockey-v2-preview.html': C.hockeySeo(JSON.parse(fs.readFileSync('data/hockey-v2-preview.json','utf8'))),
+  'tennis-v2-preview.html': C.tennisSeo(JSON.parse(fs.readFileSync('data/tennis-v2-preview.json','utf8'))),
+};
+process.stdout.write(JSON.stringify(featured));
+"""
+    built = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True)
+    if built.returncode != 0:
+        raise RuntimeError(built.stderr.strip() or built.stdout.strip() or "無法從精選場次計算 SEO")
+    return json.loads(built.stdout)
 
 
 def local_target(href: str) -> Path | None:
@@ -211,7 +230,12 @@ def main() -> int:
         if phrase not in methodology:
             return fail("方法頁缺少 " + phrase)
 
-    for name, expected_title in {**HUB_TITLES, **GAME_TITLES}.items():
+    try:
+        featured = featured_seo()
+    except (RuntimeError, json.JSONDecodeError) as exc:
+        return fail(str(exc))
+
+    for name, expected_title in HUB_TITLES.items():
         html = (ROOT / name).read_text(encoding="utf-8")
         htmls[name] = html
         title = re.search(r"<title>(.*?)</title>", html)
@@ -225,20 +249,43 @@ def main() -> int:
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html)
         if not h1 or h1.group(1) != H1S[name]:
             return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
-        if name in GAME_TITLES:
-            if not re.match(r"\d{1,2}/\d{1,2} ", title.group(1)):
-                return fail(f"{name} 單場 title 未以 M/D 開頭")
-            if "賽前數據" in title.group(1) or "賽前數據" in h1.group(1):
-                return fail(f"{name} 單場 title 或 h1 仍含賽前數據")
-            if not re.match(r"\d{4}-\d{2}-\d{2}", desc.group(1)):
-                return fail(f"{name} 單場 description 未以台灣日期開頭")
-            if h1.group(1) != title.group(1).removesuffix("｜運彩101"):
-                return fail(f"{name} 單場 h1 未對齊 title")
         seo_blob = f"{title.group(1)}\n{desc.group(1)}"
         for word in FORBIDDEN_SEO:
             if word in seo_blob:
                 return fail(f"{name} title 或 description 含禁用詞：{word}")
         if name in NO_PREGAME_TITLE_PAGES and "賽前數據" in title.group(1):
+            return fail(f"{name} title 仍含賽前數據")
+
+    for name in FEATURED_GAMES:
+        html = (ROOT / name).read_text(encoding="utf-8")
+        htmls[name] = html
+        expected = featured.get(name) or {}
+        title = re.search(r"<title>(.*?)</title>", html)
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html)
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html)
+        if not title or title.group(1) != expected.get("title"):
+            return fail(f"{name} title 不符：{title.group(1) if title else '無'}")
+        if not h1 or h1.group(1) != expected.get("heading"):
+            return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
+        if not desc or desc.group(1) != expected.get("description"):
+            return fail(f"{name} description 不符：{desc.group(1) if desc else '無'}")
+        if not re.match(r"\d{1,2}/\d{1,2} ", title.group(1)):
+            return fail(f"{name} 單場 title 未以 M/D 開頭")
+        if "賽前數據" in title.group(1) or "賽前數據" in h1.group(1):
+            return fail(f"{name} 單場 title 或 h1 仍含賽前數據")
+        if "運彩分析" in expected.get("title", "") and "運彩分析" not in title.group(1):
+            return fail(f"{name} 單場 title 缺少運彩分析")
+        if str(expected.get("title", "")).endswith("｜運彩101") and not title.group(1).endswith("｜運彩101"):
+            return fail(f"{name} 單場 title 未以｜運彩101結束")
+        if not re.match(r"\d{4}-\d{2}-\d{2}", desc.group(1)):
+            return fail(f"{name} 單場 description 未以台灣日期開頭")
+        if h1.group(1) != title.group(1).removesuffix("｜運彩101"):
+            return fail(f"{name} 單場 h1 未對齊 title")
+        seo_blob = f"{title.group(1)}\n{desc.group(1)}"
+        for word in FORBIDDEN_SEO:
+            if word in seo_blob:
+                return fail(f"{name} title 或 description 含禁用詞：{word}")
+        if "賽前數據" in title.group(1):
             return fail(f"{name} title 仍含賽前數據")
 
     for name in list(PAGES) + HUBS:
