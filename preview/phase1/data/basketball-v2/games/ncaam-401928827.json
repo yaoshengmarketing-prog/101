@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-23T14:20:31Z",
+  "builtAt": "2026-12-23T17:45:05Z",
   "game": {
     "id": "401928827",
     "leagueId": "ncaam",
@@ -173,6 +173,14 @@
     ],
     "winMargin": 15.1,
     "lossMargin": 9.7,
+    "marginDist": {
+      "win1to5": 2,
+      "win6to10": 3,
+      "win11plus": 3,
+      "loss1to5": 1,
+      "loss6to10": 1,
+      "loss11plus": 1
+    },
     "pace": 71.0,
     "ortg": 116.6,
     "drtg": 104.8,
@@ -330,30 +338,33 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": false,
+    "scheduleSeasonGames": 11,
     "quality": {
       "above": {
-        "games": 4,
-        "wins": 3,
+        "games": 1,
+        "wins": 0,
         "losses": 1,
-        "record": "3 勝 1 敗",
+        "record": "0 勝 1 敗",
         "avg": {
-          "scored": 84.0,
-          "conceded": 76.5
+          "scored": 82.0,
+          "conceded": 85.0
         },
-        "net": 7.5
+        "net": -3.0
       },
       "below": {
-        "games": 5,
+        "games": 3,
         "wins": 3,
-        "losses": 2,
-        "record": "3 勝 2 敗",
+        "losses": 0,
+        "record": "3 勝 0 敗",
         "avg": {
-          "scored": 75.0,
-          "conceded": 76.8
+          "scored": 79.7,
+          "conceded": 72.7
         },
-        "net": -1.8
+        "net": 7.0
       }
-    }
+    },
+    "officialSeasonGames": null,
+    "priorSeasonH2hGames": 0
   },
   "home": {
     "key": "2523",
@@ -486,6 +497,14 @@
     ],
     "winMargin": 24.3,
     "lossMargin": 19.5,
+    "marginDist": {
+      "win1to5": 1,
+      "win6to10": 0,
+      "win11plus": 2,
+      "loss1to5": 1,
+      "loss6to10": 1,
+      "loss11plus": 8
+    },
     "pace": 66.8,
     "ortg": 94.5,
     "drtg": 108.5,
@@ -643,6 +662,7 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": false,
+    "scheduleSeasonGames": 13,
     "quality": {
       "above": {
         "games": 2,
@@ -650,51 +670,27 @@
         "losses": 2,
         "record": "0 勝 2 敗",
         "avg": {
-          "scored": 48.0,
-          "conceded": 71.0
+          "scored": 66.5,
+          "conceded": 76.0
         },
-        "net": -23.0
+        "net": -9.5
       },
       "below": {
-        "games": 8,
-        "wins": 2,
-        "losses": 6,
-        "record": "2 勝 6 敗",
+        "games": 1,
+        "wins": 1,
+        "losses": 0,
+        "record": "1 勝 0 敗",
         "avg": {
-          "scored": 65.6,
-          "conceded": 73.8
+          "scored": 76.0,
+          "conceded": 57.0
         },
-        "net": -8.1
-      }
-    }
-  },
-  "commonOpponents": [
-    {
-      "oppKey": "166",
-      "oppName": "新墨西哥州立大學農校生",
-      "awayTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/25",
-            "side": "客場",
-            "scored": 69,
-            "conceded": 68
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/23",
-            "side": "客場",
-            "scored": 84,
-            "conceded": 79
-          }
-        ]
+        "net": 19.0
       }
     },
+    "officialSeasonGames": null,
+    "priorSeasonH2hGames": 0
+  },
+  "commonOpponents": [
     {
       "oppKey": "2649",
       "oppName": "托萊多大學火箭",
@@ -705,7 +701,10 @@
             "taiwanDate": "2026/12/03",
             "side": "主場",
             "scored": 82,
-            "conceded": 85
+            "conceded": 85,
+            "team": "俄亥俄大學山貓",
+            "opp": "托萊多大學火箭",
+            "result": "敗"
           }
         ]
       },
@@ -716,14 +715,49 @@
             "taiwanDate": "2026/11/20",
             "side": "客場",
             "scored": 76,
-            "conceded": 83
+            "conceded": 83,
+            "team": "羅伯特-莫里斯大學殖民者",
+            "opp": "托萊多大學火箭",
+            "result": "敗"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "166",
+      "oppName": "新墨西哥州立大學農校生",
+      "awayTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/25",
+            "side": "客場",
+            "scored": 69,
+            "conceded": 68,
+            "team": "俄亥俄大學山貓",
+            "opp": "新墨西哥州立大學農校生",
+            "result": "勝"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/23",
+            "side": "客場",
+            "scored": 84,
+            "conceded": 79,
+            "team": "羅伯特-莫里斯大學殖民者",
+            "opp": "新墨西哥州立大學農校生",
+            "result": "勝"
           }
         ]
       }
     }
   ],
   "leagueAverage": null,
-  "leagueAverageNote": "本站估算",
+  "leagueAverageNote": "聯盟平均",
   "referee": {
     "status": "待公布",
     "crew": []
@@ -734,7 +768,7 @@
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {
-    "estimated": "進攻效率、防守效率、比賽節奏由單場技術統計估算，兩隊同一算法。",
+    "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
     "noPrediction": "本頁只整理已發生的數據，不含預測或投注建議。"
   }
 }

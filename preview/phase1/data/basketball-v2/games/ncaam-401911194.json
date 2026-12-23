@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-23T14:20:31Z",
+  "builtAt": "2026-12-23T17:45:05Z",
   "game": {
     "id": "401911194",
     "leagueId": "ncaam",
@@ -173,6 +173,14 @@
     ],
     "winMargin": 7.3,
     "lossMargin": 28.2,
+    "marginDist": {
+      "win1to5": 3,
+      "win6to10": 2,
+      "win11plus": 1,
+      "loss1to5": 0,
+      "loss6to10": 0,
+      "loss11plus": 8
+    },
     "pace": 67.5,
     "ortg": 100.0,
     "drtg": 119.3,
@@ -330,30 +338,30 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": false,
+    "scheduleSeasonGames": 14,
     "quality": {
       "above": {
-        "games": 7,
-        "wins": 2,
-        "losses": 5,
-        "record": "2 勝 5 敗",
-        "avg": {
-          "scored": 65.0,
-          "conceded": 82.4
-        },
-        "net": -17.4
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
       },
       "below": {
-        "games": 5,
-        "wins": 4,
-        "losses": 1,
-        "record": "4 勝 1 敗",
+        "games": 2,
+        "wins": 2,
+        "losses": 0,
+        "record": "2 勝 0 敗",
         "avg": {
-          "scored": 74.4,
-          "conceded": 72.4
+          "scored": 83.0,
+          "conceded": 69.5
         },
-        "net": 2.0
+        "net": 13.5
       }
-    }
+    },
+    "officialSeasonGames": null,
+    "priorSeasonH2hGames": 0
   },
   "home": {
     "key": "2168",
@@ -486,6 +494,14 @@
     ],
     "winMargin": 22.8,
     "lossMargin": 12.0,
+    "marginDist": {
+      "win1to5": 0,
+      "win6to10": 1,
+      "win11plus": 5,
+      "loss1to5": 3,
+      "loss6to10": 1,
+      "loss11plus": 3
+    },
     "pace": 67.9,
     "ortg": 113.7,
     "drtg": 107.7,
@@ -643,34 +659,34 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": false,
+    "scheduleSeasonGames": 13,
     "quality": {
       "above": {
-        "games": 9,
-        "wins": 3,
-        "losses": 6,
-        "record": "3 勝 6 敗",
-        "avg": {
-          "scored": 76.0,
-          "conceded": 79.2
-        },
-        "net": -3.2
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
       },
       "below": {
-        "games": 2,
-        "wins": 2,
+        "games": 1,
+        "wins": 1,
         "losses": 0,
-        "record": "2 勝 0 敗",
+        "record": "1 勝 0 敗",
         "avg": {
-          "scored": 77.0,
-          "conceded": 49.0
+          "scored": 87.0,
+          "conceded": 43.0
         },
-        "net": 28.0
+        "net": 44.0
       }
-    }
+    },
+    "officialSeasonGames": null,
+    "priorSeasonH2hGames": 0
   },
   "commonOpponents": [],
   "leagueAverage": null,
-  "leagueAverageNote": "本站估算",
+  "leagueAverageNote": "聯盟平均",
   "referee": {
     "status": "待公布",
     "crew": []
@@ -681,7 +697,7 @@
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {
-    "estimated": "進攻效率、防守效率、比賽節奏由單場技術統計估算，兩隊同一算法。",
+    "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
     "noPrediction": "本頁只整理已發生的數據，不含預測或投注建議。"
   }
 }

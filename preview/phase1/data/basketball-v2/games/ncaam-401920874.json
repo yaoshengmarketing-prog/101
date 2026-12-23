@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-23T14:20:31Z",
+  "builtAt": "2026-12-23T17:45:05Z",
   "game": {
     "id": "401920874",
     "leagueId": "ncaam",
@@ -173,6 +173,14 @@
     ],
     "winMargin": 7.0,
     "lossMargin": 20.8,
+    "marginDist": {
+      "win1to5": 2,
+      "win6to10": 0,
+      "win11plus": 1,
+      "loss1to5": 2,
+      "loss6to10": 0,
+      "loss11plus": 9
+    },
     "pace": 68.2,
     "ortg": 89.3,
     "drtg": 111.1,
@@ -330,30 +338,33 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": false,
+    "scheduleSeasonGames": 14,
     "quality": {
       "above": {
-        "games": 4,
+        "games": 2,
         "wins": 0,
-        "losses": 4,
-        "record": "0 勝 4 敗",
+        "losses": 2,
+        "record": "0 勝 2 敗",
         "avg": {
-          "scored": 50.2,
-          "conceded": 74.8
+          "scored": 46.0,
+          "conceded": 74.5
         },
-        "net": -24.5
+        "net": -28.5
       },
       "below": {
-        "games": 7,
-        "wins": 3,
-        "losses": 4,
-        "record": "3 勝 4 敗",
+        "games": 3,
+        "wins": 2,
+        "losses": 1,
+        "record": "2 勝 1 敗",
         "avg": {
-          "scored": 68.6,
-          "conceded": 71.3
+          "scored": 64.7,
+          "conceded": 62.7
         },
-        "net": -2.7
+        "net": 2.0
       }
-    }
+    },
+    "officialSeasonGames": null,
+    "priorSeasonH2hGames": 0
   },
   "home": {
     "key": "2681",
@@ -486,6 +497,14 @@
     ],
     "winMargin": 43.0,
     "lossMargin": 25.4,
+    "marginDist": {
+      "win1to5": 0,
+      "win6to10": 0,
+      "win11plus": 3,
+      "loss1to5": 0,
+      "loss6to10": 1,
+      "loss11plus": 8
+    },
     "pace": 67.6,
     "ortg": 92.6,
     "drtg": 105.0,
@@ -643,58 +662,35 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": false,
+    "scheduleSeasonGames": 12,
     "quality": {
       "above": {
-        "games": 5,
+        "games": 4,
         "wins": 0,
-        "losses": 5,
-        "record": "0 勝 5 敗",
+        "losses": 4,
+        "record": "0 勝 4 敗",
         "avg": {
-          "scored": 50.8,
-          "conceded": 80.8
+          "scored": 53.5,
+          "conceded": 80.5
         },
-        "net": -30.0
+        "net": -27.0
       },
       "below": {
-        "games": 3,
-        "wins": 1,
-        "losses": 2,
-        "record": "1 勝 2 敗",
+        "games": 1,
+        "wins": 0,
+        "losses": 1,
+        "record": "0 勝 1 敗",
         "avg": {
-          "scored": 59.3,
-          "conceded": 64.7
+          "scored": 45.0,
+          "conceded": 62.0
         },
-        "net": -5.3
-      }
-    }
-  },
-  "commonOpponents": [
-    {
-      "oppKey": "103",
-      "oppName": "波士頓學院鷹",
-      "awayTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/23",
-            "side": "客場",
-            "scored": 59,
-            "conceded": 79
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/04",
-            "side": "客場",
-            "scored": 50,
-            "conceded": 76
-          }
-        ]
+        "net": -17.0
       }
     },
+    "officialSeasonGames": null,
+    "priorSeasonH2hGames": 0
+  },
+  "commonOpponents": [
     {
       "oppKey": "2363",
       "oppName": "曼哈頓學院賈斯珀",
@@ -705,7 +701,10 @@
             "taiwanDate": "2026/11/26",
             "side": "主場",
             "scored": 70,
-            "conceded": 81
+            "conceded": 81,
+            "team": "新澤西理工大學高地人",
+            "opp": "曼哈頓學院賈斯珀",
+            "result": "敗"
           }
         ]
       },
@@ -716,16 +715,51 @@
             "taiwanDate": "2026/12/18",
             "side": "主場",
             "scored": 71,
-            "conceded": 81
+            "conceded": 81,
+            "team": "華格納學院海鷹",
+            "opp": "曼哈頓學院賈斯珀",
+            "result": "敗"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "103",
+      "oppName": "波士頓學院鷹",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/23",
+            "side": "客場",
+            "scored": 59,
+            "conceded": 79,
+            "team": "新澤西理工大學高地人",
+            "opp": "波士頓學院鷹",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/04",
+            "side": "客場",
+            "scored": 50,
+            "conceded": 76,
+            "team": "華格納學院海鷹",
+            "opp": "波士頓學院鷹",
+            "result": "敗"
           }
         ]
       }
     }
   ],
   "leagueAverage": null,
-  "leagueAverageNote": "本站估算",
+  "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
+    "status": "已公布",
     "crew": []
   },
   "injuryUpdated": null,
@@ -734,7 +768,7 @@
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {
-    "estimated": "進攻效率、防守效率、比賽節奏由單場技術統計估算，兩隊同一算法。",
+    "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
     "noPrediction": "本頁只整理已發生的數據，不含預測或投注建議。"
   }
 }
