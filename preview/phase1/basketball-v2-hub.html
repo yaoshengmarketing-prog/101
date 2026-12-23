@@ -3,23 +3,349 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>籃球今日與明日賽前數據</title>
+  <title>籃球賽前數據｜運彩101</title>
+  <meta name="description" content="籃球今日與明日賽前數據，含 NBA 美國職籃、NCAA 美國大學籃球與 CBA 中國職籃台灣時間賽程。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/basketball-v2-hub.html">
   <link rel="stylesheet" href="assets/basketball-v2.css">
+  <script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json").then(r=>r.json()).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{});});</script>
 </head>
 <body>
   <div class="wrap" id="app">
-    <p class="empty">資料載入中</p>
-  </div>
+      <header class="hero">
+        <div class="league"><span>籃球賽前數據</span><span>台灣時間</span></div>
+        <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">今日與明日主力籃球</h1>
+        <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
+        <div class="tabs" role="tablist" aria-label="聯賽切換">
+          <a role="tab" href="basketball-v2-hub.html" aria-selected="true">全部</a>
+          <a role="tab" href="basketball-v2-hub.html?league=NBA%20%E7%BE%8E%E5%9C%8B%E8%81%B7%E7%B1%83" aria-selected="false">NBA 美國職籃</a><a role="tab" href="basketball-v2-hub.html?league=NCAA%20%E7%BE%8E%E5%9C%8B%E5%A4%A7%E5%AD%B8%E7%B1%83%E7%90%83" aria-selected="false">NCAA 美國大學籃球</a><a role="tab" href="basketball-v2-hub.html?league=%E6%AD%90%E6%B4%B2%E7%B1%83%E7%90%83%E8%81%AF%E8%B3%BD" aria-selected="false">歐洲籃球聯賽</a><a role="tab" href="basketball-v2-hub.html?league=CBA%20%E4%B8%AD%E5%9C%8B%E8%81%B7%E7%B1%83" aria-selected="false">CBA 中國職籃</a><a role="tab" href="basketball-v2-hub.html?league=%E6%9D%B1%E4%BA%9E%E8%B6%85%E7%B4%9A%E8%81%AF%E8%B3%BD" aria-selected="false">東亞超級聯賽</a>
+        </div>
+      </header>
+      <section class="hub-card" role="tabpanel" data-panel="all" >
+        <h2>全部</h2>
+        <div class="game-list">
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-187">
+            <span class="when">2026/12/24　00:00　未開賽　歐洲籃球聯賽</span>
+            <strong>帕納辛奈科斯（客）對 杜拜（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920874">
+            <span class="when">2026/12/24　02:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>新澤西理工大學高地人（客）對 華格納學院海鷹（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-188">
+            <span class="when">2026/12/24　02:00　未開賽　歐洲籃球聯賽</span>
+            <strong>瓦倫西亞（客）對 札爾吉里斯（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401928827">
+            <span class="when">2026/12/24　03:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>俄亥俄大學山貓（客）對 羅伯特-莫里斯大學殖民者（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-186">
+            <span class="when">2026/12/24　03:00　未開賽　歐洲籃球聯賽</span>
+            <strong>巴斯柯尼亞（客）對 貝爾格勒紅星（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-189">
+            <span class="when">2026/12/24　03:05　未開賽　歐洲籃球聯賽</span>
+            <strong>伊斯坦堡艾菲斯（客）對 台拉維夫馬卡比（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-190">
+            <span class="when">2026/12/24　03:30　未開賽　歐洲籃球聯賽</span>
+            <strong>巴黎籃球（客）對 米蘭奧林匹亞（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920578">
+            <span class="when">2026/12/24　04:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>喬治城大學驚嘆（客）對 康乃狄克大學愛斯基摩犬（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401929173">
+            <span class="when">2026/12/24　04:30　未開賽　NCAA 美國大學籃球</span>
+            <strong>新墨西哥大學林狼（客）對 博伊西州立大學野馬（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920576">
+            <span class="when">2026/12/24　07:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>馬奎特大學金鷹（客）對 巴特勒大學鬥牛犬（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401917589">
+            <span class="when">2026/12/24　07:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>聖克拉拉大學野馬（客）對 俄勒岡州立大學海狸（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910172">
+            <span class="when">2026/12/24　08:00　未開賽　NBA 美國職籃</span>
+            <strong>活塞（客）對 老鷹（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910173">
+            <span class="when">2026/12/24　08:00　未開賽　NBA 美國職籃</span>
+            <strong>黃蜂（客）對 魔術（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910174">
+            <span class="when">2026/12/24　08:00　未開賽　NBA 美國職籃</span>
+            <strong>騎士（客）對 巫師（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920863">
+            <span class="when">2026/12/24　08:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>西維吉尼亞理工大學金熊（客）對 馬歇爾大學雷獸（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401911194">
+            <span class="when">2026/12/24　08:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>東南路易斯安那大學雄獅（客）對 戴頓大學飛人（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910175">
+            <span class="when">2026/12/24　08:30　未開賽　NBA 美國職籃</span>
+            <strong>拓荒者（客）對 塞爾提克（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910176">
+            <span class="when">2026/12/24　08:30　未開賽　NBA 美國職籃</span>
+            <strong>馬刺（客）對 籃網（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910177">
+            <span class="when">2026/12/24　08:30　未開賽　NBA 美國職籃</span>
+            <strong>公牛（客）對 熱火（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910178">
+            <span class="when">2026/12/24　08:30　未開賽　NBA 美國職籃</span>
+            <strong>爵士（客）對 尼克（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910179">
+            <span class="when">2026/12/24　08:30　未開賽　NBA 美國職籃</span>
+            <strong>火箭（客）對 76人（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910180">
+            <span class="when">2026/12/24　09:00　未開賽　NBA 美國職籃</span>
+            <strong>暴龍（客）對 灰熊（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910181">
+            <span class="when">2026/12/24　09:00　未開賽　NBA 美國職籃</span>
+            <strong>灰狼（客）對 公鹿（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910182">
+            <span class="when">2026/12/24　09:00　未開賽　NBA 美國職籃</span>
+            <strong>雷霆（客）對 鵜鶘（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920577">
+            <span class="when">2026/12/24　09:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>聖約翰大學紅色風暴（客）對 西頓霍爾大學海盜（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401921738">
+            <span class="when">2026/12/24　09:00　未開賽　NCAA 美國大學籃球</span>
+            <strong>愛達荷大學汪達爾人（客）對 亞利桑那州立大學太陽魔（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910183">
+            <span class="when">2026/12/24　10:00　未開賽　NBA 美國職籃</span>
+            <strong>溜馬（客）對 太陽（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910184">
+            <span class="when">2026/12/24　11:00　未開賽　NBA 美國職籃</span>
+            <strong>金塊（客）對 湖人（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910185">
+            <span class="when">2026/12/24　11:00　未開賽　NBA 美國職籃</span>
+            <strong>獨行俠（客）對 國王（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910186">
+            <span class="when">2026/12/24　11:30　未開賽　NBA 美國職籃</span>
+            <strong>勇士（客）對 快艇（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110875">
+            <span class="when">2026/12/24　19:35　未開賽　CBA 中國職籃</span>
+            <strong>青島嶗山啤酒（客）對 北京控股（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110886">
+            <span class="when">2026/12/25　19:35　未開賽　CBA 中國職籃</span>
+            <strong>浙江稠州金租（客）對 南京同曦宙光（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110890">
+            <span class="when">2026/12/25　19:35　未開賽　CBA 中國職籃</span>
+            <strong>江蘇肯帝亞（客）對 寧波町渥（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110893">
+            <span class="when">2026/12/25　19:35　未開賽　CBA 中國職籃</span>
+            <strong>山東高速（客）對 上海久事（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110896">
+            <span class="when">2026/12/25　19:35　未開賽　CBA 中國職籃</span>
+            <strong>浙江浙商證券（客）對 深圳馬可波羅（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110898">
+            <span class="when">2026/12/25　19:35　未開賽　CBA 中國職籃</span>
+            <strong>廣州智都集團（客）對 四川錦城（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110882">
+            <span class="when">2026/12/25　20:00　未開賽　CBA 中國職籃</span>
+            <strong>天津先行者（客）對 遼寧本鋼（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110900">
+            <span class="when">2026/12/25　20:00　未開賽　CBA 中國職籃</span>
+            <strong>福建晉江文旅（客）對 新疆廣匯能源（主）</strong>
+          </a></div>
+      </section>
+      <section class="hub-card" role="tabpanel" data-panel="NBA 美國職籃" hidden>
+        <h2>NBA 美國職籃</h2>
+        <div class="game-list">
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910172">
+            <span class="when">2026/12/24　08:00　未開賽</span>
+            <strong>活塞（客）對 老鷹（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910173">
+            <span class="when">2026/12/24　08:00　未開賽</span>
+            <strong>黃蜂（客）對 魔術（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910174">
+            <span class="when">2026/12/24　08:00　未開賽</span>
+            <strong>騎士（客）對 巫師（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910175">
+            <span class="when">2026/12/24　08:30　未開賽</span>
+            <strong>拓荒者（客）對 塞爾提克（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910176">
+            <span class="when">2026/12/24　08:30　未開賽</span>
+            <strong>馬刺（客）對 籃網（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910177">
+            <span class="when">2026/12/24　08:30　未開賽</span>
+            <strong>公牛（客）對 熱火（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910178">
+            <span class="when">2026/12/24　08:30　未開賽</span>
+            <strong>爵士（客）對 尼克（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910179">
+            <span class="when">2026/12/24　08:30　未開賽</span>
+            <strong>火箭（客）對 76人（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910180">
+            <span class="when">2026/12/24　09:00　未開賽</span>
+            <strong>暴龍（客）對 灰熊（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910181">
+            <span class="when">2026/12/24　09:00　未開賽</span>
+            <strong>灰狼（客）對 公鹿（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910182">
+            <span class="when">2026/12/24　09:00　未開賽</span>
+            <strong>雷霆（客）對 鵜鶘（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910183">
+            <span class="when">2026/12/24　10:00　未開賽</span>
+            <strong>溜馬（客）對 太陽（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910184">
+            <span class="when">2026/12/24　11:00　未開賽</span>
+            <strong>金塊（客）對 湖人（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910185">
+            <span class="when">2026/12/24　11:00　未開賽</span>
+            <strong>獨行俠（客）對 國王（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910186">
+            <span class="when">2026/12/24　11:30　未開賽</span>
+            <strong>勇士（客）對 快艇（主）</strong>
+          </a></div>
+      </section><section class="hub-card" role="tabpanel" data-panel="NCAA 美國大學籃球" hidden>
+        <h2>NCAA 美國大學籃球</h2>
+        <div class="game-list">
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920874">
+            <span class="when">2026/12/24　02:00　未開賽</span>
+            <strong>新澤西理工大學高地人（客）對 華格納學院海鷹（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401928827">
+            <span class="when">2026/12/24　03:00　未開賽</span>
+            <strong>俄亥俄大學山貓（客）對 羅伯特-莫里斯大學殖民者（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920578">
+            <span class="when">2026/12/24　04:00　未開賽</span>
+            <strong>喬治城大學驚嘆（客）對 康乃狄克大學愛斯基摩犬（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401929173">
+            <span class="when">2026/12/24　04:30　未開賽</span>
+            <strong>新墨西哥大學林狼（客）對 博伊西州立大學野馬（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920576">
+            <span class="when">2026/12/24　07:00　未開賽</span>
+            <strong>馬奎特大學金鷹（客）對 巴特勒大學鬥牛犬（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401917589">
+            <span class="when">2026/12/24　07:00　未開賽</span>
+            <strong>聖克拉拉大學野馬（客）對 俄勒岡州立大學海狸（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920863">
+            <span class="when">2026/12/24　08:00　未開賽</span>
+            <strong>西維吉尼亞理工大學金熊（客）對 馬歇爾大學雷獸（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401911194">
+            <span class="when">2026/12/24　08:00　未開賽</span>
+            <strong>東南路易斯安那大學雄獅（客）對 戴頓大學飛人（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401920577">
+            <span class="when">2026/12/24　09:00　未開賽</span>
+            <strong>聖約翰大學紅色風暴（客）對 西頓霍爾大學海盜（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=ncaam&game=401921738">
+            <span class="when">2026/12/24　09:00　未開賽</span>
+            <strong>愛達荷大學汪達爾人（客）對 亞利桑那州立大學太陽魔（主）</strong>
+          </a></div>
+      </section><section class="hub-card" role="tabpanel" data-panel="歐洲籃球聯賽" hidden>
+        <h2>歐洲籃球聯賽</h2>
+        <div class="game-list">
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-190">
+            <span class="when">2026/12/24　03:30　未開賽</span>
+            <strong>巴黎籃球（客）對 米蘭奧林匹亞（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-189">
+            <span class="when">2026/12/24　03:05　未開賽</span>
+            <strong>伊斯坦堡艾菲斯（客）對 台拉維夫馬卡比（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-186">
+            <span class="when">2026/12/24　03:00　未開賽</span>
+            <strong>巴斯柯尼亞（客）對 貝爾格勒紅星（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-188">
+            <span class="when">2026/12/24　02:00　未開賽</span>
+            <strong>瓦倫西亞（客）對 札爾吉里斯（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=euroleague&game=E2026-187">
+            <span class="when">2026/12/24　00:00　未開賽</span>
+            <strong>帕納辛奈科斯（客）對 杜拜（主）</strong>
+          </a></div>
+      </section><section class="hub-card" role="tabpanel" data-panel="CBA 中國職籃" hidden>
+        <h2>CBA 中國職籃</h2>
+        <div class="game-list">
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110875">
+            <span class="when">2026/12/24　19:35　未開賽</span>
+            <strong>青島嶗山啤酒（客）對 北京控股（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110886">
+            <span class="when">2026/12/25　19:35　未開賽</span>
+            <strong>浙江稠州金租（客）對 南京同曦宙光（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110890">
+            <span class="when">2026/12/25　19:35　未開賽</span>
+            <strong>江蘇肯帝亞（客）對 寧波町渥（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110893">
+            <span class="when">2026/12/25　19:35　未開賽</span>
+            <strong>山東高速（客）對 上海久事（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110896">
+            <span class="when">2026/12/25　19:35　未開賽</span>
+            <strong>浙江浙商證券（客）對 深圳馬可波羅（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110898">
+            <span class="when">2026/12/25　19:35　未開賽</span>
+            <strong>廣州智都集團（客）對 四川錦城（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110882">
+            <span class="when">2026/12/25　20:00　未開賽</span>
+            <strong>天津先行者（客）對 遼寧本鋼（主）</strong>
+          </a>
+          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110900">
+            <span class="when">2026/12/25　20:00　未開賽</span>
+            <strong>福建晉江文旅（客）對 新疆廣匯能源（主）</strong>
+          </a></div>
+      </section><section class="hub-card" role="tabpanel" data-panel="東亞超級聯賽" hidden>
+        <h2>東亞超級聯賽</h2>
+        <div class="status-box">今日無賽事。暫無此項資料。</div>
+      </section>
+    </div>
+  <script src="assets/v2-common.js"></script>
   <script src="assets/basketball-v2.js"></script>
-  <script>
-    fetch("data/basketball-v2/hub.json").then(r => {
-      if (!r.ok) throw new Error("load");
-      return r.json();
-    }).then(data => {
-      BasketballV2.renderHub(data, document.getElementById("app"));
-    }).catch(() => {
-      document.getElementById("app").innerHTML = "<p>今日無開賽或公開資料不足</p>";
-    });
-  </script>
 </body>
 </html>

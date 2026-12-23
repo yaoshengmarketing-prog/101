@@ -1327,9 +1327,9 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
 
 def league_status(name, games, error=None):
     if error:
-        return {"name": name, "status": "今日暫無開賽", "reason": "公開資料不足", "games": []}
+        return {"name": name, "status": "暫無此項資料", "reason": "來源未提供", "games": []}
     if not games:
-        return {"name": name, "status": "今日暫無開賽", "reason": "今日與明日沒有公開賽程", "games": []}
+        return {"name": name, "status": "今日無賽事", "reason": "今日與明日沒有公開賽程", "games": []}
     return {"name": name, "status": "有賽程", "reason": None, "games": games}
 
 
@@ -1493,6 +1493,11 @@ def build():
     print("wrote", HUB_OUT, "games", len(snapshots))
     for lg in hub["leagues"]:
         print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
+    import subprocess
+    import sys
+    here = Path(__file__).resolve().parent
+    subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
+    subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 
 
 if __name__ == "__main__":

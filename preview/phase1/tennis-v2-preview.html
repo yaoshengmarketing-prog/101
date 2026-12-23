@@ -3,584 +3,600 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E">
-  <title>高芙對普汀塞娃｜聯合盃女單賽前數據</title>
-  <style>
-    :root {
-      --paper: #f3efe6;
-      --ink: #1b1814;
-      --muted: #5c564c;
-      --line: #ddd4c4;
-      --card: #fffdf8;
-      --away: #1f4e79;
-      --away-soft: #e7eef5;
-      --home: #8a3b12;
-      --home-soft: #f6ebe3;
-      --accent: #3d4a2a;
-      --accent-soft: #e8eddf;
-      --shadow: 0 10px 28px rgba(48, 38, 22, 0.08);
-      --radius: 18px;
-    }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    .nowrap, .keep { white-space: nowrap; }
-    .backlink { display: inline-block; margin-bottom: 12px; color: var(--accent); font-weight: 700; text-decoration: none; }
-    html { scroll-behavior: auto; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background:
-        radial-gradient(1200px 480px at 10% -10%, #efe4cf 0%, transparent 55%),
-        radial-gradient(900px 420px at 100% 0%, #e4eadc 0%, transparent 50%),
-        var(--paper);
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      font-variant-numeric: tabular-nums lining-nums;
-      line-height: 1.55;
-    }
-    ::selection { background: #d9c7a4; color: var(--ink); }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 48px; }
-    header.hero, section.block {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      padding: 18px 16px 16px;
-    }
-    section.block { margin-top: 16px; border-radius: var(--radius); }
-    .banner {
-      display: inline-block;
-      margin-bottom: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .league {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .match {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 10px;
-      align-items: center;
-      margin-top: 12px;
-    }
-    .team { min-width: 0; }
-    .team.home { text-align: right; }
-    .team .role { color: var(--muted); font-size: 12px; }
-    .team h1 {
-      margin: 2px 0 6px;
-      font-family: "Noto Serif TC", "Noto Sans TC", serif;
-      font-size: clamp(22px, 5.6vw, 40px);
-      line-height: 1.15;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-    .team.away h1 { color: var(--away); }
-    .team.home h1 { color: var(--home); }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    .tip { text-align: center; min-width: 92px; }
-    .tip strong { display: block; font-size: 15px; }
-    .tip span { display: block; color: var(--muted); font-size: 12px; }
-    .meta, .lines {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-    .toolbar button, .more {
-      min-height: 44px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #f7f3ea;
-      color: var(--ink);
-      font: inherit;
-      cursor: pointer;
-      padding: 8px 12px;
-    }
-    .toolbar button[aria-pressed="true"] {
-      background: var(--accent);
-      color: #f7f4ec;
-      font-weight: 700;
-      box-shadow: inset 0 -3px 0 #f7f4ec;
-    }
-    h2 {
-      margin: 0 0 12px;
-      font-family: "Noto Serif TC", serif;
-      font-size: 22px;
-      letter-spacing: 0.03em;
-    }
-    h3 { margin: 16px 0 8px; font-size: 16px; }
-    .compare-head {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 0 10px;
-      margin: 4px 0 2px;
-      border-bottom: 1px solid var(--line);
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .compare-head .away { color: var(--away); }
-    .compare-head .home { color: var(--home); text-align: right; }
-    .compare-head .mid { width: 1px; height: 18px; background: var(--line); }
-    .metric {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(8.6em, 34%) minmax(0, 1fr);
-      gap: 8px;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--line);
-      align-items: center;
-    }
-    .metric .lab { text-align: center; font-size: 13px; min-width: 8.6em; overflow-wrap: anywhere; }
-    .metric .lab small { display: block; color: var(--muted); font-size: 11px; }
-    .metric .val { font-size: 16px; font-weight: 700; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
-    @media (min-width: 721px) {
-      .metric .val .nowrap { white-space: nowrap; }
-    }
-    @media (max-width: 720px) {
-      .metric .val .nowrap { white-space: normal; }
-    }
-    .metric .away { color: var(--away); }
-    .metric .home { color: var(--home); text-align: right; }
-    .h2h { display: grid; gap: 8px; }
-    .game {
-      display: grid;
-      gap: 4px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fff;
-    }
-    .game .when { color: var(--muted); font-size: 12px; }
-    .game .score { font-size: 18px; font-weight: 700; }
-    .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
-    .gray { color: #6d665c; font-size: 13px; }
-    .footline {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #f7f3ea;
-      font-size: 13px;
-    }
-    .more {
-      display: block;
-      width: 100%;
-      margin-top: 16px;
-      min-height: 48px;
-      background: var(--accent);
-      color: #f7f4ec;
-      font-weight: 700;
-    }
-    .more[aria-expanded="true"] { background: #efe8da; color: var(--ink); }
-    .detail[hidden] { display: none; }
-    .scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .recent-table td.score { min-width: 16em; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-weight: 500; background: #f7f3ea; }
-    td.num, th.num { text-align: right; }
-    .empty { color: var(--muted); }
-    footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
-    @media (min-width: 900px) {
-      .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
-      header.hero, section.block { padding: 22px 24px; }
-      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    }
-    @media (max-width: 720px) {
-      .recent-table thead { display: none; }
-      .recent-table table, .recent-table tbody, .recent-table tr, .recent-table td {
-        display: block;
-        width: 100%;
-      }
-      .recent-table tr {
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        margin: 0 0 8px;
-        padding: 10px;
-        background: #fff;
-      }
-      .recent-table td {
-        border: 0;
-        padding: 2px 0;
-        text-align: left;
-      }
-      .recent-table td.num { text-align: left; }
-      .recent-table td.score { font-weight: 700; }
-    }
-    @media (max-width: 420px) {
-      .metric .val { font-size: 14px; }
-      .league { flex-wrap: wrap; }
-      .badge { font-size: 11px; }
-    }
-  </style>
+  <title>高芙對普汀塞娃｜1/2 WTA 女子職網賽前數據｜運彩101</title>
+  <meta name="description" content="高芙對普汀塞娃，台灣時間 2027-01-02 17:00，WTA 女子職網賽前數據。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/tennis-v2-preview.html?game=wta-uc20270102-cocogauff-yuliaputintseva">
+  <link rel="stylesheet" href="assets/tennis-v2.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E"><script>document.addEventListener("DOMContentLoaded",()=>TennisV2.bootPreview());</script>
 </head>
 <body>
-  <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
-  <script>
-    const params = new URLSearchParams(location.search);
-    const game = params.get("game");
-    const DATA_URL = game ? `data/tennis-v2/games/${game}.json` : "data/tennis-v2-preview.json";
-    const FALLBACK_URL = "data/tennis-v2-preview.json";
-    const DEFAULT_RANGE_KEYS = [
-      ["w52Outdoor", "近五十二週室外硬地"],
-      ["y3Outdoor", "近三年室外硬地"],
-      ["w52All", "近五十二週全場地"],
-      ["last5", "最近五場"],
-      ["last10", "最近十場"],
-      ["year", "本季至今"],
-      ["career", "生涯"]
-    ];
-    let RANGE_KEYS = DEFAULT_RANGE_KEYS;
-
-    const n1 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(1).replace(/\.0$/, "");
-    const n2 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(2).replace(/\.00$/, "");
-    const ni = (v) => (v === null || v === undefined || v === "") ? "未提供" : String(v);
-    const minutesText = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) ? "未提供" : `${v} 分`;
-    const signed = (v) => (v === null || v === undefined) ? "未提供" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2).replace(/\.00$/, "")}`;
-
-    function compareHead(data) {
-      return `<div class="compare-head">
-        <div class="away">${data.compareHeader.jia}</div>
-        <div class="mid" aria-hidden="true"></div>
-        <div class="home">${data.compareHeader.yi}</div>
-      </div>`;
-    }
-    function keepFrac(text) {
-      return String(text ?? "").replace(/（[^）]*）/g, m => `<span class="nowrap">${m}</span>`);
-    }
-    function metric(label, left, right, note) {
-      return `<div class="metric">
-        <div class="val away">${keepFrac(left)}</div>
-        <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
-        <div class="val home">${keepFrac(right)}</div>
-      </div>`;
-    }
-    function rankText(p) {
-      return `第 ${p.rank} 名（生涯最高第 ${p.peak} 名）`;
-    }
-    function rangeOf(player, key) {
-      return player.ranges[key] || player.ranges[player.defaultSampleKey];
-    }
-    function sampleNote(player, key) {
-      const pack = rangeOf(player, key);
-      const n = pack.agg.matches;
-      const bits = [`${player.name} ${pack.label}共 ${n} 場`];
-      if (n >= 1 && n <= 4) bits.push("樣本只有一至四場，只寫次數不寫百分比");
-      return bits.join("，");
-    }
-    function tourHold(data) {
-      const t = data.tourAverage;
-      if (!t.holdDenom) return "未提供";
-      return `自己發球局守住比例 ${(t.holdNumer / t.holdDenom * 100).toFixed(1)}％ 配 破掉對手發球局比例 ${(t.breakNumer / t.breakDenom * 100).toFixed(1)}％`;
-    }
-    function namedWins(jiaName, jia, yiName, yi) {
-      return `${jiaName} ${jia} 勝 比 ${yi} 勝 ${yiName}`;
-    }
-    function h2hLine(data) {
-      const h = data.h2h;
-      return [
-        `生涯交手：${namedWins(data.jia.name, h.career.jia, data.yi.name, h.career.yi)}`,
-        `近三年：${namedWins(data.jia.name, h.last3y.jia, data.yi.name, h.last3y.yi)}`,
-        `硬地：${namedWins(data.jia.name, h.hard.jia, data.yi.name, h.hard.yi)}`
-      ].join("｜");
-    }
-    function h2hScore(data, m) {
-      const winner = m.jiaWon ? data.jia.name : data.yi.name;
-      const retire = m.retired ? (m.jiaWon ? "，對手退賽" : "，退賽") : "";
-      const score = String(m.scoreText || "").replace(/、?0 比 0/g, "").replace(/^、/, "") || (m.retired ? "退賽" : "比分未完整");
-      return `${data.jia.name} ${score} ${data.yi.name}<span class="nowrap">（<strong>${winner}</strong>勝${retire}）</span>`;
-    }
-    function recentScore(row) {
-      const total = row.total === null || row.total === undefined ? "總局未完整" : `總局 ${row.total}`;
-      return `${row.player} ${row.score} ${row.opp}<span class="nowrap">（${row.result}）</span><span class="nowrap">｜${total}</span>`;
-    }
-    function recentTable(rows, name) {
-      return `<h3>${name}近期逐場（近十場，不分場地）</h3>
-        <div class="scroll recent-table"><table>
-          <thead><tr><th>日期</th><th>賽事與場地</th><th>對手</th><th>比分</th><th>結果</th><th class="num">耗時</th></tr></thead>
-          <tbody>${rows.map(r => `<tr>
-            <td>${r.date}</td>
-            <td>${r.tourney}｜${r.surface}｜${r.round}</td>
-            <td>${r.opp}${r.oppRank ? `（當時第 ${r.oppRank} 名）` : ""}</td>
-            <td class="score">${recentScore(r)}</td>
-            <td>${r.result}</td>
-            <td class="num">${r.minutes ? r.minutes + " 分" : "未提供"}</td>
-          </tr>`).join("")}</tbody>
-        </table></div>`;
-    }
-    function moreButtons(id) {
-      return `<button class="more" type="button" data-open="${id}" aria-expanded="false" aria-controls="${id}">看更多明細 ▼</button>
-        <div class="detail" id="${id}" hidden></div>`;
-    }
-    function recordHeading(data, key) {
-      return (data.rangeHeadings && data.rangeHeadings[key]) || rangeOf(data.jia, key).recordHeading || "戰績";
-    }
-
-    function render(data, state) {
-      const key = state.range;
-      const j = rangeOf(data.jia, key);
-      const y = rangeOf(data.yi, key);
-      const jd = j.display, yd = y.display;
-      const ja = j.agg, ya = y.agg;
-      const app = document.getElementById("app");
-      const heading = recordHeading(data, key);
-
-      document.title = `${data.jia.name}對${data.yi.name}｜${data.match.event}賽前數據`;
-      RANGE_KEYS = data.rangeKeys || DEFAULT_RANGE_KEYS;
-      app.innerHTML = `
+  <div class="wrap" id="app">
         <a class="backlink" href="tennis-v2-hub.html">回聯賽總覽</a>
-        ${state.missingGame ? `<p class="banner" id="missing-game">找不到指定場次，目前顯示預設代表場次。<a href="tennis-v2-hub.html">回聯賽總覽</a></p>` : ""}
+        
         <header class="hero">
-          <div class="banner">${data.previewKind}</div>
-          <div class="league"><span>${data.match.tour}　${data.match.event}</span><span>${data.match.level}　${data.match.round}</span></div>
+          <div class="banner">聯合盃女單賽前數據</div>
+          <div class="league"><span>WTA 女子職網　聯合盃</span><span>國家隊團體賽　珀斯站甲組循環賽</span></div>
+          <h1>高芙對普汀塞娃｜1/2 WTA 女子職網賽前數據</h1>
           <div class="match">
             <div class="team away">
               <div class="role">選手甲</div>
-              <h1>${data.jia.name}</h1>
-              <span class="badge">${rankText(data.jia)}</span>
+              <p class="team-name">高芙</p>
+              <span class="badge">第 4 名（生涯最高第 2 名）</span>
             </div>
-            <div class="tip"><strong>${data.match.taiwanTime.split(" ")[1]}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
+            <div class="tip"><strong>17:00</strong><span>台灣時間<br>2027/1/2</span></div>
             <div class="team home">
               <div class="role">選手乙</div>
-              <h1>${data.yi.name}</h1>
-              <span class="badge">${rankText(data.yi)}</span>
+              <p class="team-name">普汀塞娃</p>
+              <span class="badge">第 61 名（生涯最高第 20 名）</span>
             </div>
           </div>
           <div class="meta">
-            <span>${data.match.surface}</span>
-            <span>${data.match.format}｜${data.match.decider}</span>
-            <span>${data.match.venue}　${data.match.city}</span>
-            <span>甲：${data.jia.entry}｜乙：${data.yi.entry}</span>
+            <span>室外硬地</span>
+            <span>三盤兩勝｜決勝盤六比六後搶七</span>
+            <span>珀斯賽場　珀斯</span>
+            <span>甲：美國隊女單｜乙：哈薩克隊女單</span>
           </div>
-          <p class="note">${data.cutoffNote}</p>
+          <p class="note">本屆尚未開打，以下只列開打前的公開數據。</p>
           <div class="toolbar" id="range-bar" role="tablist" aria-label="數據範圍">
-            ${RANGE_KEYS.map(([k, lab]) => `<button type="button" data-range="${k}" aria-pressed="${k === key}">${lab}</button>`).join("")}
+            <button type="button" data-range="w52Outdoor" aria-pressed="true">近五十二週室外硬地</button><button type="button" data-range="y3Outdoor" aria-pressed="false">近三年室外硬地</button><button type="button" data-range="w52All" aria-pressed="false">近五十二週全場地</button><button type="button" data-range="last5" aria-pressed="false">最近五場</button><button type="button" data-range="last10" aria-pressed="false">最近十場</button><button type="button" data-range="year" aria-pressed="false">本季至今</button><button type="button" data-range="career" aria-pressed="false">生涯</button>
           </div>
-          <p class="gray">目前範圍：${sampleNote(data.jia, key)}；${sampleNote(data.yi, key)}</p>
+          <p class="gray">目前範圍：高芙 近五十二週室外硬地共 45 場；普汀塞娃 近五十二週室外硬地共 24 場</p>
+          <p class="note">上方範圍切換會更新標示「隨範圍更新」的區塊。標示「固定比較」的區塊不隨近況範圍改變。</p>
         </header>
 
         <section class="block" id="first">
           <h2>第一眼必看</h2>
-          <p>${h2hLine(data)}</p>
-          ${compareHead(data)}
-          ${metric("世界排名", rankText(data.jia), rankText(data.yi))}
-          ${metric(heading, jd.record, yd.record, sampleNote(data.jia, key))}
-          ${metric("常打的對手排名", ja.oppRankMedian === null ? "未提供" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian === null ? "未提供" : `第 ${n1(ya.oppRankMedian)} 名`)}
-          ${metric("自己發球局守住比例 配 破掉對手發球局比例", `${jd.hold} 配 ${jd.break}`, `${yd.hold} 配 ${yd.break}`, `${data.tourAverage.label} ${tourHold(data)}`)}
-          ${metric("發球得分比例 配 接發球得分比例", `${jd.serveWon} 配 ${jd.returnWon}`, `${yd.serveWon} 配 ${yd.returnWon}`, "接發球得分計入對手雙發失誤")}
-          ${metric("贏局 配 失局", jd.games, yd.games)}
-          ${metric("平均每場贏局 配 平均每場輸局", `${n2(jd.avgGamesWon)} 配 ${n2(jd.avgGamesLost)}`, `${n2(yd.avgGamesWon)} 配 ${n2(yd.avgGamesLost)}`)}
-          ${metric("平均每場多贏／少贏幾局", signed(ja.avgNet), signed(ya.avgNet))}
-          ${metric("常見總局數", ni(jd.medianTotal) + " 局", ni(yd.medianTotal) + " 局", jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
-          ${metric("近況大小局參考", `過 ${data.jia.last10Over} 場、倒 ${data.jia.last10Under} 場`, `過 ${data.yi.last10Over} 場、倒 ${data.yi.last10Under} 場`, "以最近十場完整比賽對參考線二十一點五局")}
-          ${metric("最近七日", `${data.jia.rest.last7.matches} 場、${data.jia.rest.last7.minutes} 分`, `${data.yi.rest.last7.matches} 場、${data.yi.rest.last7.minutes} 分`)}
-          ${metric("最近十四日", `${data.jia.rest.last14.matches} 場、${data.jia.rest.last14.minutes} 分`, `${data.yi.rest.last14.matches} 場、${data.yi.rest.last14.minutes} 分`)}
-          ${metric("上一場耗時", minutesText(data.jia.rest.lastMinutes), minutesText(data.yi.rest.lastMinutes), `${data.jia.name}${data.jia.rest.restNote}；${data.yi.name}${data.yi.rest.restNote}`)}
+          <p class="note">隨範圍更新</p>
+          <p>生涯交手：高芙 3 勝 比 1 勝 普汀塞娃｜近三年：高芙 0 勝 比 1 勝 普汀塞娃｜硬地：高芙 0 勝 比 1 勝 普汀塞娃</p>
+          <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">第 4 名<span class="nowrap">（生涯最高第 2 名）</span></div>
+        <div class="lab">世界排名</div>
+        <div class="val home">第 61 名<span class="nowrap">（生涯最高第 20 名）</span></div>
+      </div>
+          <div class="metric">
+        <div class="val away">35 勝 10 敗，共 45 場</div>
+        <div class="lab">同場地（室外硬地）戰績<small>高芙 近五十二週室外硬地共 45 場</small></div>
+        <div class="val home">12 勝 12 敗，共 24 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">第 33 名</div>
+        <div class="lab">常打的對手排名</div>
+        <div class="val home">第 51 名</div>
+      </div>
+          <div class="metric">
+        <div class="val away">71.5％<span class="nowrap">（333／466）</span> 配 43.2％<span class="nowrap">（198／458）</span></div>
+        <div class="lab">自己發球局守住比例 配 破掉對手發球局比例<small>女子巡迴賽室外硬地近五十二週平均 自己發球局守住比例 66.4％ 配 破掉對手發球局比例 33.6％</small></div>
+        <div class="val home">64.6％<span class="nowrap">（179／277）</span> 配 32.0％<span class="nowrap">（90／281）</span></div>
+      </div>
+          <div class="metric">
+        <div class="val away">59.5％<span class="nowrap">（1796／3020）</span> 配 47.2％<span class="nowrap">（1518／3218）</span></div>
+        <div class="lab">發球得分比例 配 接發球得分比例<small>接發球得分計入對手雙發失誤</small></div>
+        <div class="val home">57.3％<span class="nowrap">（1028／1795）</span> 配 43.4％<span class="nowrap">（835／1926）</span></div>
+      </div>
+          <div class="metric">
+        <div class="val away">贏局 541 配 失局 394</div>
+        <div class="lab">贏局 配 失局</div>
+        <div class="val home">贏局 274 配 失局 292</div>
+      </div>
+          <div class="metric">
+        <div class="val away">12.30 配 8.95</div>
+        <div class="lab">平均每場贏局 配 平均每場輸局</div>
+        <div class="val home">11.42 配 12.17</div>
+      </div>
+          <div class="metric">
+        <div class="val away">+3.34</div>
+        <div class="lab">平均每場多贏／少贏幾局</div>
+        <div class="val home">-0.75</div>
+      </div>
+          <div class="metric">
+        <div class="val away">19.5 局</div>
+        <div class="lab">常見總局數<small>甲區間 14 至 33 局</small></div>
+        <div class="val home">23 局</div>
+      </div>
+          <div class="metric">
+        <div class="val away">14 局 1 場、17 局 1 場、18 局 2 場、19 局 1 場、22 局 1 場、29 局 2 場、31 局 2 場</div>
+        <div class="lab">總局數分布<small>依實際完賽總局數統計</small></div>
+        <div class="val home">16 局 1 場、17 局 2 場、24 局 1 場、25 局 2 場、26 局 1 場、31 局 1 場、34 局 1 場、37 局 1 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0 場、0 分</div>
+        <div class="lab">最近七日</div>
+        <div class="val home">0 場、0 分</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0 場、0 分</div>
+        <div class="lab">最近十四日</div>
+        <div class="val home">0 場、0 分</div>
+      </div>
+          <div class="metric">
+        <div class="val away">68 分</div>
+        <div class="lab">上一場耗時<small>高芙距本場開打 42 天；普汀塞娃距本場開打 65 天</small></div>
+        <div class="val home">70 分</div>
+      </div>
         </section>
 
         <section class="block" id="h2h">
           <h2>生涯逐場交手</h2>
-          <p class="note">固定${data.jia.name}在左、${data.yi.name}在右。比分以甲的局數在前。搶七小分不計入局數。</p>
-          <div class="h2h">${data.h2h.meetings.map(m => `<article class="game">
-            <div class="when">${m.year}　${m.date}　${m.tourney}　${m.surface}　${m.round}</div>
-            <div class="score">${h2hScore(data, m)}</div>
-            <div class="when">盤數 ${namedWins(data.jia.name, m.setsJia, data.yi.name, m.setsYi)}　局數 ${data.jia.name} ${m.gamesJia} 局 比 ${m.gamesYi} 局 ${data.yi.name}　${minutesText(m.minutes)}</div>
-          </article>`).join("")}</div>
-          <p class="note">生涯交手累計贏盤：${namedWins(data.jia.name, data.h2h.setsJia, data.yi.name, data.h2h.setsYi)}｜累計贏局：${data.jia.name} ${data.h2h.gamesJia} 局 比 ${data.h2h.gamesYi} 局 ${data.yi.name}</p>
+          <p class="note">固定比較</p>
+          <p class="note">固定高芙在左、普汀塞娃在右。比分以甲的局數在前。搶七小分不計入局數。</p>
+          <div class="h2h"><article class="game">
+            <div class="when">2021　2021/5/10　羅馬網賽　紅土　第一輪</div>
+            <div class="score">高芙 7 比 5、4 比 6、6 比 4 普汀塞娃<span class="nowrap">（<strong>高芙</strong>勝）</span></div>
+            <div class="when">盤數 高芙 2 勝 比 1 勝 普汀塞娃　局數 高芙 17 局 比 15 局 普汀塞娃　177 分</div>
+          </article><article class="game">
+            <div class="when">2022　2022/4/30　馬德里網賽　紅土　第二輪</div>
+            <div class="score">高芙 6 比 1、2 比 6、6 比 4 普汀塞娃<span class="nowrap">（<strong>高芙</strong>勝）</span></div>
+            <div class="when">盤數 高芙 2 勝 比 1 勝 普汀塞娃　局數 高芙 14 局 比 11 局 普汀塞娃　141 分</div>
+          </article><article class="game">
+            <div class="when">2023　2023/5/11　羅馬網賽　紅土　第二輪</div>
+            <div class="score">高芙 6 比 0、6 比 1 普汀塞娃<span class="nowrap">（<strong>高芙</strong>勝）</span></div>
+            <div class="when">盤數 高芙 2 勝 比 0 勝 普汀塞娃　局數 高芙 12 局 比 1 局 普汀塞娃　59 分</div>
+          </article><article class="game">
+            <div class="when">2024　2024/8/15　辛辛那提網賽　室外硬地　第二輪</div>
+            <div class="score">高芙 4 比 6、6 比 2、4 比 6 普汀塞娃<span class="nowrap">（<strong>普汀塞娃</strong>勝）</span></div>
+            <div class="when">盤數 高芙 1 勝 比 2 勝 普汀塞娃　局數 高芙 14 局 比 14 局 普汀塞娃　114 分</div>
+          </article></div>
+          <p class="note">生涯交手累計贏盤：高芙 7 勝 比 4 勝 普汀塞娃｜累計贏局：高芙 57 局 比 41 局 普汀塞娃</p>
           <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
           <div class="detail" id="h2h-detail" hidden>
-            ${compareHead(data)}
-            ${metric("交手第一盤", `${data.h2h.firstSetJia} 勝 ${data.h2h.firstSetYi} 敗`, `${data.h2h.firstSetYi} 勝 ${data.h2h.firstSetJia} 敗`)}
-            ${metric("交手搶七", `${data.h2h.tbJia} 勝 ${data.h2h.tbYi} 敗`, `${data.h2h.tbYi} 勝 ${data.h2h.tbJia} 敗`)}
-            ${metric("交手平均總局", n1(data.h2h.avgTotal) + " 局", n1(data.h2h.avgTotal) + " 局")}
+            <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+            <div class="metric">
+        <div class="val away">3 勝 1 敗</div>
+        <div class="lab">交手第一盤</div>
+        <div class="val home">1 勝 3 敗</div>
+      </div>
+            <div class="metric">
+        <div class="val away">0 勝 0 敗</div>
+        <div class="lab">交手搶七</div>
+        <div class="val home">0 勝 0 敗</div>
+      </div>
+            <div class="metric">
+        <div class="val away">24.5 局</div>
+        <div class="lab">交手平均總局</div>
+        <div class="val home">24.5 局</div>
+      </div>
             <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="form">
           <h2>近期戰績（最近十場，不分場地）</h2>
-          ${compareHead(data)}
-          ${metric("最近五場合計多贏／少贏幾局", signed(data.jia.last5Net) + " 局", signed(data.yi.last5Net) + " 局")}
-          ${metric("最近十場戰績", data.jia.ranges.last10.display.record, data.yi.ranges.last10.display.record, "不分場地")}
-          ${metric("本季至今硬地", data.jia.yearHard.record, data.yi.yearHard.record, "含室內與室外硬地")}
-          ${recentTable(data.jia.recent, data.jia.name)}
-          ${recentTable(data.yi.recent, data.yi.name)}
+          <p class="note">固定比較</p>
+          <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">+7 局</div>
+        <div class="lab">最近五場合計多贏／少贏幾局</div>
+        <div class="val home">-10 局</div>
+      </div>
+          <div class="metric">
+        <div class="val away">7 勝 3 敗，共 10 場</div>
+        <div class="lab">最近十場戰績<small>不分場地</small></div>
+        <div class="val home">4 勝 6 敗，共 10 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">35 勝 10 敗，共 45 場</div>
+        <div class="lab">本季至今硬地<small>含室內與室外硬地</small></div>
+        <div class="val home">13 勝 12 敗，共 25 場</div>
+      </div>
+          <h3>高芙近期逐場（近十場，不分場地）</h3>
+        <div class="scroll recent-table"><table>
+          <thead><tr><th>日期</th><th>賽事與場地</th><th>對手</th><th>比分</th><th>結果</th><th class="num">耗時</th></tr></thead>
+          <tbody><tr>
+            <td>2026/11/21</td>
+            <td>聯邦盃升降賽｜室外硬地｜循環賽</td>
+            <td>加爾菲（當時第 155 名）</td>
+            <td class="score">高芙 6 比 1、6 比 1 加爾菲<span class="nowrap">（勝）</span><span class="nowrap">｜總局 14</span></td>
+            <td>勝</td>
+            <td class="num">68 分</td>
+          </tr><tr>
+            <td>2026/11/12</td>
+            <td>印地安泉年終賽｜室外硬地｜循環賽</td>
+            <td>柯絲堤雅克（當時第 10 名）</td>
+            <td class="score">高芙 6 比 4、7 比 5 柯絲堤雅克<span class="nowrap">（勝）</span><span class="nowrap">｜總局 22</span></td>
+            <td>勝</td>
+            <td class="num">99 分</td>
+          </tr><tr>
+            <td>2026/11/10</td>
+            <td>印地安泉年終賽｜室外硬地｜循環賽</td>
+            <td>諾斯科娃（當時第 8 名）</td>
+            <td class="score">高芙 3 比 6、3 比 6 諾斯科娃<span class="nowrap">（敗）</span><span class="nowrap">｜總局 18</span></td>
+            <td>敗</td>
+            <td class="num">75 分</td>
+          </tr><tr>
+            <td>2026/11/8</td>
+            <td>印地安泉年終賽｜室外硬地｜循環賽</td>
+            <td>佩古拉（當時第 5 名）</td>
+            <td class="score">高芙 6 比 4、6 比 7（搶七 5）、6 比 2 佩古拉<span class="nowrap">（勝）</span><span class="nowrap">｜總局 31</span></td>
+            <td>勝</td>
+            <td class="num">159 分</td>
+          </tr><tr>
+            <td>2026/10/7</td>
+            <td>北京網賽｜室外硬地｜第四輪</td>
+            <td>梅丹斯（當時第 19 名）</td>
+            <td class="score">高芙 3 比 6、3 比 6 梅丹斯<span class="nowrap">（敗）</span><span class="nowrap">｜總局 18</span></td>
+            <td>敗</td>
+            <td class="num">78 分</td>
+          </tr><tr>
+            <td>2026/10/5</td>
+            <td>北京網賽｜室外硬地｜第三輪</td>
+            <td>孫心然（當時第 582 名）</td>
+            <td class="score">高芙 7 比 5、6 比 1 孫心然<span class="nowrap">（勝）</span><span class="nowrap">｜總局 19</span></td>
+            <td>勝</td>
+            <td class="num">89 分</td>
+          </tr><tr>
+            <td>2026/10/3</td>
+            <td>北京網賽｜室外硬地｜第二輪</td>
+            <td>奧索里奧（當時第 66 名）</td>
+            <td class="score">高芙 7 比 6（搶七 4）、4 比 6、6 比 2 奧索里奧<span class="nowrap">（勝）</span><span class="nowrap">｜總局 31</span></td>
+            <td>勝</td>
+            <td class="num">138 分</td>
+          </tr><tr>
+            <td>2026/9/11</td>
+            <td>美國網球公開賽｜室外硬地｜四強</td>
+            <td>芮芭奇娜（當時第 2 名）</td>
+            <td class="score">高芙 6 比 3、4 比 6、4 比 6 芮芭奇娜<span class="nowrap">（敗）</span><span class="nowrap">｜總局 29</span></td>
+            <td>敗</td>
+            <td class="num">129 分</td>
+          </tr><tr>
+            <td>2026/9/9</td>
+            <td>美國網球公開賽｜室外硬地｜八強</td>
+            <td>米拉·安德烈耶娃（當時第 5 名）</td>
+            <td class="score">高芙 2 比 6、7 比 6（搶七 7）、6 比 2 米拉·安德烈耶娃<span class="nowrap">（勝）</span><span class="nowrap">｜總局 29</span></td>
+            <td>勝</td>
+            <td class="num">139 分</td>
+          </tr><tr>
+            <td>2026/9/7</td>
+            <td>美國網球公開賽｜室外硬地｜第四輪</td>
+            <td>約維奇（當時第 14 名）</td>
+            <td class="score">高芙 6 比 1、6 比 4 約維奇<span class="nowrap">（勝）</span><span class="nowrap">｜總局 17</span></td>
+            <td>勝</td>
+            <td class="num">93 分</td>
+          </tr></tbody>
+        </table></div>
+          <h3>普汀塞娃近期逐場（近十場，不分場地）</h3>
+        <div class="scroll recent-table"><table>
+          <thead><tr><th>日期</th><th>賽事與場地</th><th>對手</th><th>比分</th><th>結果</th><th class="num">耗時</th></tr></thead>
+          <tbody><tr>
+            <td>2026/10/29</td>
+            <td>東京網賽｜室外硬地｜第二輪</td>
+            <td>芮芭奇娜（當時第 1 名）</td>
+            <td class="score">普汀塞娃 2 比 6、3 比 6 芮芭奇娜<span class="nowrap">（敗）</span><span class="nowrap">｜總局 17</span></td>
+            <td>敗</td>
+            <td class="num">70 分</td>
+          </tr><tr>
+            <td>2026/10/27</td>
+            <td>東京網賽｜室外硬地｜第一輪</td>
+            <td>莎卡瑞（當時第 30 名）</td>
+            <td class="score">普汀塞娃 6 比 4、3 比 6、6 比 1 莎卡瑞<span class="nowrap">（勝）</span><span class="nowrap">｜總局 26</span></td>
+            <td>勝</td>
+            <td class="num">146 分</td>
+          </tr><tr>
+            <td>2026/10/20</td>
+            <td>寧波網賽｜室外硬地｜第一輪</td>
+            <td>施耐德（當時第 13 名）</td>
+            <td class="score">普汀塞娃 5 比 7、6 比 7（搶七 4） 施耐德<span class="nowrap">（敗）</span><span class="nowrap">｜總局 25</span></td>
+            <td>敗</td>
+            <td class="num">146 分</td>
+          </tr><tr>
+            <td>2026/10/14</td>
+            <td>武漢網賽｜室外硬地｜第二輪</td>
+            <td>施耐德（當時第 13 名）</td>
+            <td class="score">普汀塞娃 2 比 6、2 比 6 施耐德<span class="nowrap">（敗）</span><span class="nowrap">｜總局 16</span></td>
+            <td>敗</td>
+            <td class="num">80 分</td>
+          </tr><tr>
+            <td>2026/10/13</td>
+            <td>武漢網賽｜室外硬地｜第一輪</td>
+            <td>瑟梅茲（當時第 59 名）</td>
+            <td class="score">普汀塞娃 6 比 7（搶七 1）、6 比 3、7 比 5 瑟梅茲<span class="nowrap">（勝）</span><span class="nowrap">｜總局 34</span></td>
+            <td>勝</td>
+            <td class="num">171 分</td>
+          </tr><tr>
+            <td>2026/9/23</td>
+            <td>聯邦盃總決賽｜室內硬地｜循環賽</td>
+            <td>布克薩（當時第 35 名）</td>
+            <td class="score">普汀塞娃 6 比 2、3 比 6、6 比 1 布克薩<span class="nowrap">（勝）</span><span class="nowrap">｜總局 24</span></td>
+            <td>勝</td>
+            <td class="num">113 分</td>
+          </tr><tr>
+            <td>2026/9/3</td>
+            <td>美國網球公開賽｜室外硬地｜第二輪</td>
+            <td>鄭欽文（當時第 121 名）</td>
+            <td class="score">普汀塞娃 4 比 6、6 比 2、1 比 6 鄭欽文<span class="nowrap">（敗）</span><span class="nowrap">｜總局 25</span></td>
+            <td>敗</td>
+            <td class="num">157 分</td>
+          </tr><tr>
+            <td>2026/9/1</td>
+            <td>美國網球公開賽｜室外硬地｜第一輪</td>
+            <td>班西琪（當時第 12 名）</td>
+            <td class="score">普汀塞娃 4 比 6、7 比 5、6 比 3 班西琪<span class="nowrap">（勝）</span><span class="nowrap">｜總局 31</span></td>
+            <td>勝</td>
+            <td class="num">171 分</td>
+          </tr><tr>
+            <td>2026/8/14</td>
+            <td>辛辛那提網賽｜室外硬地｜第一輪</td>
+            <td>薩姆索諾娃（當時第 43 名）</td>
+            <td class="score">普汀塞娃 6 比 7（搶七 5）、7 比 5、5 比 7 薩姆索諾娃<span class="nowrap">（敗）</span><span class="nowrap">｜總局 37</span></td>
+            <td>敗</td>
+            <td class="num">189 分</td>
+          </tr><tr>
+            <td>2026/8/3</td>
+            <td>多倫多網賽｜室外硬地｜第一輪</td>
+            <td>張帥（當時第 62 名）</td>
+            <td class="score">普汀塞娃 4 比 6、1 比 6 張帥<span class="nowrap">（敗）</span><span class="nowrap">｜總局 17</span></td>
+            <td>敗</td>
+            <td class="num">71 分</td>
+          </tr></tbody>
+        </table></div>
           <div class="footline">
-            近況國際盤讓局（局數讓分）過盤：歷史讓局線不足十場，整塊隱藏，不寫過／倒次數。大小局參考見上方近況大小局參考。
+            近況國際盤讓局（局數讓分）：歷史讓局線不足，整塊隱藏。總局數見上方總局數分布。
           </div>
           <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
           <div class="detail" id="form-detail" hidden>
-            ${compareHead(data)}
-            ${metric("對前二十名", `${ja.vsTop20.wins} 勝 ${ja.vsTop20.losses} 敗`, `${ya.vsTop20.wins} 勝 ${ya.vsTop20.losses} 敗`, heading)}
-            ${metric("對第二十一至五十名", `${ja.vs21to50.wins} 勝 ${ja.vs21to50.losses} 敗`, `${ya.vs21to50.wins} 勝 ${ya.vs21to50.losses} 敗`)}
-            ${metric("對第五十一名以後", `${ja.vs51plus.wins} 勝 ${ja.vs51plus.losses} 敗`, `${ya.vs51plus.wins} 勝 ${ya.vs51plus.losses} 敗`)}
-            <p class="note">${data.jia.event && data.jia.event.started ? "本屆已有公開場次。" : "本屆尚未開打，兩人都還沒有本屆場次。"}</p>
+            <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+            <div class="metric">
+        <div class="val away">10 勝 7 敗</div>
+        <div class="lab">對前二十名<small>同場地（室外硬地）戰績</small></div>
+        <div class="val home">1 勝 6 敗</div>
+      </div>
+            <div class="metric">
+        <div class="val away">11 勝 2 敗</div>
+        <div class="lab">對第二十一至五十名</div>
+        <div class="val home">2 勝 3 敗</div>
+      </div>
+            <div class="metric">
+        <div class="val away">14 勝 1 敗</div>
+        <div class="lab">對第五十一名以後</div>
+        <div class="val home">9 勝 3 敗</div>
+      </div>
+            <p class="note">本屆尚未開打，兩人都還沒有本屆場次。</p>
             <button class="more" type="button" data-close="form-detail">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="sets">
-          <h2>盤局結構與搶七紀錄（${j.label}）</h2>
-          <p class="note">${data.venueSpeed.years}：每盤平均 ${n1(data.venueSpeed.avgGamesPerSet)} 局｜搶七率 ${data.venueSpeed.tiebreakRateDenom ? (data.venueSpeed.tiebreakRateNumer / data.venueSpeed.tiebreakRateDenom * 100).toFixed(1) : "未提供"}％（${data.venueSpeed.tiebreakRateNumer}／${data.venueSpeed.tiebreakRateDenom} 盤）</p>
-          ${compareHead(data)}
-          ${metric("贏盤 配 失盤", jd.sets, yd.sets)}
-          ${metric("每盤平均局數", n1(ja.avgGamesPerSet), n1(ya.avgGamesPerSet))}
-          ${metric("第一盤平均總局數", n2(jd.avgFirstSetTotal) + " 局", n2(yd.avgFirstSetTotal) + " 局")}
-          ${metric("直落二盤 配 打滿三盤", `${ja.straight}／${ja.completedMatches} 場 配 ${ja.distance}／${ja.completedMatches} 場`, `${ya.straight}／${ya.completedMatches} 場 配 ${ya.distance}／${ya.completedMatches} 場`)}
-          ${metric("第一盤戰績", `${ja.firstWins} 勝 ${ja.firstLosses} 敗`, `${ya.firstWins} 勝 ${ya.firstLosses} 敗`)}
-          ${metric("第一盤贏局 配 失局", `${ja.firstGamesWon} 配 ${ja.firstGamesLost}`, `${ya.firstGamesWon} 配 ${ya.firstGamesLost}`)}
-          ${metric("有搶七的比賽", `${ja.tbMatches}／${ja.completedMatches} 場`, `${ya.tbMatches}／${ya.completedMatches} 場`)}
-          ${metric("搶七勝敗", `${ja.tbWon} 勝 ${ja.tbLost} 敗`, `${ya.tbWon} 勝 ${ya.tbLost} 敗`, (ja.matches <= 4 || ya.matches <= 4) ? "小樣本只寫次數" : "")}
+          <h2>盤局結構與搶七紀錄（近五十二週室外硬地）</h2>
+          <p class="note">隨範圍更新</p>
+          <p class="note">最近一屆已完成的本項賽事單打，不含本屆：每盤平均 8.8 局｜搶七率 6.8％（4／59 盤）</p>
+          <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">贏盤 75 配 失盤 29</div>
+        <div class="lab">贏盤 配 失盤</div>
+        <div class="val home">贏盤 28 配 失盤 31</div>
+      </div>
+          <div class="metric">
+        <div class="val away">9</div>
+        <div class="lab">每盤平均局數</div>
+        <div class="val home">9.6</div>
+      </div>
+          <div class="metric">
+        <div class="val away">8.75 局</div>
+        <div class="lab">第一盤平均總局數</div>
+        <div class="val home">9.83 局</div>
+      </div>
+          <div class="metric">
+        <div class="val away">28／44 場 配 16／44 場</div>
+        <div class="lab">直落二盤 配 打滿三盤</div>
+        <div class="val home">13／24 場 配 11／24 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">31 勝 13 敗</div>
+        <div class="lab">第一盤戰績</div>
+        <div class="val home">9 勝 15 敗</div>
+      </div>
+          <div class="metric">
+        <div class="val away">222 配 163</div>
+        <div class="lab">第一盤贏局 配 失局</div>
+        <div class="val home">109 配 127</div>
+      </div>
+          <div class="metric">
+        <div class="val away">9／44 場</div>
+        <div class="lab">有搶七的比賽</div>
+        <div class="val home">7／24 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">8 勝 1 敗</div>
+        <div class="lab">搶七勝敗</div>
+        <div class="val home">3 勝 5 敗</div>
+      </div>
           <h3>完整盤比分分布</h3>
           <div class="split">
-            <div>${Object.entries(ja.scorelines).map(([k,v]) => `<p>${data.jia.name} ${k}　${v} 場</p>`).join("")}</div>
-            <div>${Object.entries(ya.scorelines).map(([k,v]) => `<p>${data.yi.name} ${k}　${v} 場</p>`).join("")}</div>
+            <div><p>高芙 2 比 0　24 場</p><p>高芙 1 比 2　5 場</p><p>高芙 2 比 1　11 場</p><p>高芙 0 比 2　4 場</p></div>
+            <div><p>普汀塞娃 2 比 0　5 場</p><p>普汀塞娃 1 比 2　4 場</p><p>普汀塞娃 0 比 2　8 場</p><p>普汀塞娃 2 比 1　7 場</p></div>
           </div>
           <button class="more" type="button" data-open="sets-detail" aria-expanded="false" aria-controls="sets-detail">看更多明細 ▼</button>
           <div class="detail" id="sets-detail" hidden>
-            ${compareHead(data)}
-            ${metric("決勝盤戰績", `${ja.decidingWins} 勝 ${ja.decidingLosses} 敗`, `${ya.decidingWins} 勝 ${ya.decidingLosses} 敗`)}
-            ${metric("打兩盤常見總局數", ni(ja.medianTwoSet) + " 局", ni(ya.medianTwoSet) + " 局")}
-            ${metric("打三盤常見總局數", ni(ja.medianThreeSet) + " 局", ni(ya.medianThreeSet) + " 局")}
-            ${metric("贏球卻輸總局數", `${ja.wonButLostGames} 場`, `${ya.wonButLostGames} 場`)}
-            ${metric("先贏第一盤後勝", `${ja.afterFirstWin.win}／${ja.afterFirstWin.n} 場`, `${ya.afterFirstWin.win}／${ya.afterFirstWin.n} 場`)}
-            ${metric("先輸第一盤後逆轉", `${ja.afterFirstLoss.win}／${ja.afterFirstLoss.n} 場`, `${ya.afterFirstLoss.win}／${ya.afterFirstLoss.n} 場`)}
+            <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+            <div class="metric">
+        <div class="val away">11 勝 5 敗</div>
+        <div class="lab">決勝盤戰績</div>
+        <div class="val home">7 勝 4 敗</div>
+      </div>
+            <div class="metric">
+        <div class="val away">17.5 局</div>
+        <div class="lab">打兩盤常見總局數</div>
+        <div class="val home">18 局</div>
+      </div>
+            <div class="metric">
+        <div class="val away">27.5 局</div>
+        <div class="lab">打三盤常見總局數</div>
+        <div class="val home">30 局</div>
+      </div>
+            <div class="metric">
+        <div class="val away">0 場</div>
+        <div class="lab">贏球卻輸總局數</div>
+        <div class="val home">1 場</div>
+      </div>
+            <div class="metric">
+        <div class="val away">29／31 場</div>
+        <div class="lab">先贏第一盤後勝</div>
+        <div class="val home">8／9 場</div>
+      </div>
+            <div class="metric">
+        <div class="val away">6／13 場</div>
+        <div class="lab">先輸第一盤後逆轉</div>
+        <div class="val home">4／15 場</div>
+      </div>
             <p class="note">搶七小分不算進局數，七比六永遠是十三局。本場三盤兩勝，沒有取代決勝盤的決勝局搶十分。</p>
             <button class="more" type="button" data-close="sets-detail">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="serve">
-          <h2>發球與接發球（${j.label}）</h2>
-          ${compareHead(data)}
-          ${metric("第一次發球進界比例", jd.firstServeIn, yd.firstServeIn)}
-          ${metric("發球直接得分率", ni(jd.acePer100), ni(yd.acePer100))}
-          ${metric("被發球直接得分率", ni(jd.oppAcePer100), ni(yd.oppAcePer100))}
-          ${metric("雙發失誤率", ni(jd.dfPer100Second), ni(yd.dfPer100Second))}
-          ${metric("守住破發點 配 搶下破發點", `${jd.bpSaved} 配 ${jd.bpConv}`, `${yd.bpSaved} 配 ${yd.bpConv}`)}
-          <p class="note">${keepFrac(`交叉對照：甲自己發球局守住 ${jd.hold}，對 乙破掉對手發球局 ${yd.break}。乙自己發球局守住 ${yd.hold}，對 甲破掉對手發球局 ${jd.break}。`)}</p>
+          <h2>發球與接發球（近五十二週室外硬地）</h2>
+          <p class="note">隨範圍更新</p>
+          <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">61.1％<span class="nowrap">（1844／3020）</span></div>
+        <div class="lab">第一次發球進界比例</div>
+        <div class="val home">70.8％<span class="nowrap">（1270／1795）</span></div>
+      </div>
+          <div class="metric">
+        <div class="val away">4.3</div>
+        <div class="lab">發球直接得分率</div>
+        <div class="val home">1.8</div>
+      </div>
+          <div class="metric">
+        <div class="val away">2.8</div>
+        <div class="lab">被發球直接得分率</div>
+        <div class="val home">3.7</div>
+      </div>
+          <div class="metric">
+        <div class="val away">23.5</div>
+        <div class="lab">雙發失誤率</div>
+        <div class="val home">8.4</div>
+      </div>
+          <div class="metric">
+        <div class="val away">55.5％<span class="nowrap">（166／299）</span> 配 48.8％<span class="nowrap">（198／406）</span></div>
+        <div class="lab">守住破發點 配 搶下破發點</div>
+        <div class="val home">53.3％<span class="nowrap">（112／210）</span> 配 45.9％<span class="nowrap">（90／196）</span></div>
+      </div>
+          <p class="note">交叉對照：甲自己發球局守住 71.5％<span class="nowrap">（333／466）</span>，對 乙破掉對手發球局 32.0％<span class="nowrap">（90／281）</span>。乙自己發球局守住 64.6％<span class="nowrap">（179／277）</span>，對 甲破掉對手發球局 43.2％<span class="nowrap">（198／458）</span>。</p>
           <button class="more" type="button" data-open="serve-detail" aria-expanded="false" aria-controls="serve-detail">看更多明細 ▼</button>
           <div class="detail" id="serve-detail" hidden>
-            ${compareHead(data)}
-            ${metric("自己發球局守住比例", jd.hold, yd.hold)}
-            ${metric("破掉對手發球局比例", jd.break, yd.break)}
-            ${metric("接發球得分比例", jd.returnWon, yd.returnWon)}
+            <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+            <div class="metric">
+        <div class="val away">71.5％<span class="nowrap">（333／466）</span></div>
+        <div class="lab">自己發球局守住比例</div>
+        <div class="val home">64.6％<span class="nowrap">（179／277）</span></div>
+      </div>
+            <div class="metric">
+        <div class="val away">43.2％<span class="nowrap">（198／458）</span></div>
+        <div class="lab">破掉對手發球局比例</div>
+        <div class="val home">32.0％<span class="nowrap">（90／281）</span></div>
+      </div>
+            <div class="metric">
+        <div class="val away">47.2％<span class="nowrap">（1518／3218）</span></div>
+        <div class="lab">接發球得分比例</div>
+        <div class="val home">43.4％<span class="nowrap">（835／1926）</span></div>
+      </div>
             <button class="more" type="button" data-close="serve-detail">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="load">
           <h2>體能與賽程休息</h2>
-          ${compareHead(data)}
-          ${metric("最近七日場數與耗時", `${data.jia.rest.last7.matches} 場、${data.jia.rest.last7.minutes} 分`, `${data.yi.rest.last7.matches} 場、${data.yi.rest.last7.minutes} 分`)}
-          ${metric("最近十四日場數與耗時", `${data.jia.rest.last14.matches} 場、${data.jia.rest.last14.minutes} 分`, `${data.yi.rest.last14.matches} 場、${data.yi.rest.last14.minutes} 分`)}
-          ${metric("最近三場總時間", `${data.jia.rest.last3Minutes} 分`, `${data.yi.rest.last3Minutes} 分`)}
-          ${metric("最近三場總局", `${data.jia.rest.last3Games} 局`, `${data.yi.rest.last3Games} 局`)}
-          ${metric("近十二個月本人退賽", `${data.jia.retirements.selfCount} 次`, `${data.yi.retirements.selfCount} 次`)}
-          ${metric("近十二個月對手退賽", `${data.jia.retirements.oppCount} 次`, `${data.yi.retirements.oppCount} 次`)}
-          <p>${data.jia.name}上一場 ${data.jia.rest.lastDate} ${data.jia.rest.lastTourney}${data.jia.rest.lastRound}，對 ${data.jia.rest.lastOpp}。</p>
-          <p>${data.yi.name}上一場 ${data.yi.rest.lastDate} ${data.yi.rest.lastTourney}${data.yi.rest.lastRound}，對 ${data.yi.rest.lastOpp}。</p>
+          <p class="note">固定比較</p>
+          <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0 場、0 分</div>
+        <div class="lab">最近七日場數與耗時</div>
+        <div class="val home">0 場、0 分</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0 場、0 分</div>
+        <div class="lab">最近十四日場數與耗時</div>
+        <div class="val home">0 場、0 分</div>
+      </div>
+          <div class="metric">
+        <div class="val away">242 分</div>
+        <div class="lab">最近三場總時間</div>
+        <div class="val home">362 分</div>
+      </div>
+          <div class="metric">
+        <div class="val away">54 局</div>
+        <div class="lab">最近三場總局</div>
+        <div class="val home">68 局</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1 次</div>
+        <div class="lab">近十二個月本人退賽</div>
+        <div class="val home">0 次</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0 次</div>
+        <div class="lab">近十二個月對手退賽</div>
+        <div class="val home">0 次</div>
+      </div>
+          <p>高芙上一場 2026/11/21 聯邦盃升降賽循環賽，對 加爾菲。</p>
+          <p>普汀塞娃上一場 2026/10/29 東京網賽第二輪，對 芮芭奇娜。</p>
           <button class="more" type="button" data-open="load-detail" aria-expanded="false" aria-controls="load-detail">看更多明細 ▼</button>
           <div class="detail" id="load-detail" hidden>
             <h3>退賽明細</h3>
-            <p>${data.jia.name}本人退賽：${data.jia.retirements.self.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有本人退賽"}</p>
-            <p>${data.yi.name}本人退賽：${data.yi.retirements.self.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有本人退賽"}</p>
-            <p>${data.jia.name}對手退賽：${data.jia.retirements.opp.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有對手退賽"}</p>
-            <p>${data.yi.name}對手退賽：${data.yi.retirements.opp.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有對手退賽"}</p>
-            <p class="note">${data.notes.retireRule}</p>
+            <p>高芙本人退賽：2026/3/9 印地安泉網賽 高芙 2 比 6、0 比 2 艾拉<span class="nowrap">（高芙退賽・敗）</span></p>
+            <p>普汀塞娃本人退賽：近十二個月沒有本人退賽</p>
+            <p>高芙對手退賽：近十二個月沒有對手退賽</p>
+            <p>普汀塞娃對手退賽：近十二個月沒有對手退賽</p>
+            <p class="note">中途退賽計入勝負，但不計入局數、盤數與發球統計。棄權計入勝負，不計入局數。近況表會標示對手退賽・勝或退賽・敗。</p>
             <button class="more" type="button" data-close="load-detail">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="odds">
           <h2>國際盤參考</h2>
-          <p>國際盤：獨贏尚未公布｜讓局（局數讓分）尚未公布｜大小局參考線二十一點五局</p>
-          <p class="note">本場運彩盤　${data.odds.taiwan}。運彩盤不參與任何計算。</p>
-          <p class="note">${data.odds.historyNote}</p>
+          <p class="note">固定比較</p>
+          <p>國際盤：獨贏尚未公布｜讓局（局數讓分）尚未公布｜大小局尚未公布</p>
+          <p class="note">本場運彩盤　待公布。運彩盤不參與任何計算。</p>
+          <p class="note">近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏。</p>
+          <p class="note">國際盤與台灣運彩結算口徑不同</p>
         </section>
 
         <footer class="page">
-          <p>${data.notes.noPrediction}</p>
-          <p>${data.notes.serveRule}</p>
-          <p>${data.notes.retireRule}</p>
-          <p>${data.notes.scopeRule}</p>
-          <p>資料範圍：${data.match.tour}主戰表｜本頁提供比分、交手、近況與發球明細。來源包括公開對戰檔、官方賽程與排名、公開百科與公開新聞，關鍵數字已交叉核對。</p>
+          <p>本頁只整理賽前數字，不提供勝負或比分猜測，也不建議投注方向。</p>
+          <p>接發得分計入對手雙發失誤。自己發球局守住比例與破掉對手發球局比例不含搶七局。百分比一律用累計分子除以累計分母。</p>
+          <p>中途退賽計入勝負，但不計入局數、盤數與發球統計。棄權計入勝負，不計入局數。近況表會標示對手退賽・勝或退賽・敗。</p>
+          <p>上方範圍按鈕會同步更改戰績標題。同場地指室外硬地；近五十二週全場地、最近十場與生涯皆不分場地。</p>
+          <p>資料範圍：WTA 女子職網主戰表｜本頁提供比分、交手、近況與發球明細。來源包括公開對戰檔、官方賽程與排名、公開百科與公開新聞，關鍵數字已交叉核對。</p>
         </footer>
-      `;
-
-      document.querySelectorAll("[data-range]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.range = btn.getAttribute("data-range");
-          render(data, state);
-        });
-      });
-
-      document.querySelectorAll("[data-open]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-open");
-          const box = document.getElementById(id);
-          box.hidden = false;
-          btn.hidden = true;
-          btn.setAttribute("aria-expanded", "true");
-        });
-      });
-      document.querySelectorAll("[data-close]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-close");
-          const box = document.getElementById(id);
-          const section = box.closest("section");
-          const y = section.getBoundingClientRect().top + window.scrollY;
-          box.hidden = true;
-          const openBtn = section.querySelector(`[data-open="${id}"]`);
-          if (openBtn) {
-            openBtn.hidden = false;
-            openBtn.setAttribute("aria-expanded", "false");
-          }
-          window.scrollTo(0, y);
-        });
-      });
-    }
-
-    function load(url) {
-      return fetch(url).then(r => {
-        if (!r.ok) throw new Error("load");
-        return r.json();
-      });
-    }
-    let missingGame = false;
-    load(DATA_URL).catch(() => {
-      if (!game) return Promise.reject(new Error("load"));
-      missingGame = true;
-      return load(FALLBACK_URL);
-    }).then(data => {
-      render(data, { range: data.jia.defaultSampleKey, missingGame });
-    }).catch(() => {
-      document.getElementById("app").innerHTML = "<p>暫無資料</p>";
-    });
-  </script>
+      </div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/tennis-v2.js"></script>
 </body>
 </html>

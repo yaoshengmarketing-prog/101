@@ -3,304 +3,198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>曼城對紐卡索聯｜英超賽前預覽</title>
+  <title>曼城對紐卡索聯｜12/27 英超賽前數據｜運彩101</title>
+  <meta name="description" content="曼城對紐卡索聯，台灣時間 2026-12-27 04:00，英超賽前數據。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/football-v2-preview.html?game=eng.1-401878732">
   <link rel="stylesheet" href="assets/football-v2.css">
+  <script>document.addEventListener("DOMContentLoaded",()=>FootballV2.bootPreview());</script>
 </head>
 <body>
-  <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
-  <script>
-    const FALLBACK_URL = "data/football-v2-preview.json";
-    const params = new URLSearchParams(location.search);
-    const gameParam = params.get("game");
-    async function loadJson(url) {
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error("load");
-      return resp.json();
-    }
-    async function resolveData() {
-      if (gameParam) {
-        try { return await loadJson(`data/football-v2/games/${gameParam}.json`); } catch {}
-        try {
-          const hub = await loadJson("data/football-v2/hub.json");
-          for (const lg of hub.leagues || []) {
-            for (const g of lg.games || []) {
-              if (String(g.id) === String(gameParam) || String(g.fileId) === String(gameParam)) {
-                return await loadJson(g.file);
-              }
-            }
-          }
-        } catch {}
-      }
-      return loadJson(FALLBACK_URL);
-    }
-    const rankText = (team) => (team.rank == null || team.points == null) ? "排名未提供" : `第 ${team.rank} 名　${team.points} 分`;
-    const listOrMissing = (rows) => (rows && rows.length) ? rows : ["未提供"];
-    const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "未提供" : String(v);
-    const avg = (v, sample) => v === null || v === undefined ? "未提供" : `${n(v)}（${sample}）`;
-    const lineText = (line) => {
-      const v = Number(line);
-      if (!Number.isFinite(v) || Math.abs(v) < 1e-9) return "平手";
-      const shown = String(Math.abs(v)).replace(/\.0$/, "");
-      return v < 0 ? `讓 ${shown} 球` : `受讓 ${shown} 球`;
-    };
-    const totalLineText = (line) => {
-      const v = Number(line);
-      if (!Number.isFinite(v)) return "未提供";
-      return `大小 ${String(v).replace(/\.0$/, "")} 球`;
-    };
-    const bareName = (name) => String(name).replace(/（主）|（客）|（全季）/g, "");
-    const winnerMark = (left, lg, rg, right) => {
-      if (lg > rg) return `（${bareName(left)}勝）`;
-      if (rg > lg) return `（${bareName(right)}勝）`;
-      return "（和局）";
-    };
-    const scoreLine = (left, lg, rg, right, withWinner = true) => {
-      const leftHtml = lg > rg ? `<b>${left}</b>` : left;
-      const rightHtml = rg > lg ? `<b>${right}</b>` : right;
-      return `${leftHtml} ${lg} 比 ${rg} ${rightHtml}${withWinner ? `<span class="winner">${winnerMark(left, lg, rg, right)}</span>` : ""}`;
-    };
-    const teamScore = (team, gf, ga, opp) => scoreLine(team, gf, ga, opp);
-
-    function compareHead(data, left, right) {
-      return `<div class="compare-head">
-        <div class="away">${left || data.compareHeader.away}</div>
-        <div class="mid" aria-hidden="true"></div>
-        <div class="home">${right || data.compareHeader.home}</div>
-      </div>`;
-    }
-    function seasonHead(data) {
-      return compareHead(data, `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`);
-    }
-    function formTitle(range) {
-      if (range === "all") return "全季近況";
-      if (range === "last5") return "近 5 場近況";
-      if (range === "last10") return "近 10 場近況";
-      return "主客場近況";
-    }
-    function metric(label, left, right, note) {
-      return `<div class="metric">
-        <div class="val away">${left}</div>
-        <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
-        <div class="val home">${right}</div>
-      </div>`;
-    }
-    function pairCard(title, leftName, rightName, leftA, leftB, rightA, rightB, labA, labB) {
-      return `<h3>${title}</h3>
-        <div class="pair">
-          <div class="side away"><div class="who">${leftName}</div>
-            <div class="nums"><div><small>${labA}</small><b>${n(leftA)}</b></div><div><small>${labB}</small><b>${n(leftB)}</b></div></div>
-          </div>
-          <div class="midlabel">對照</div>
-          <div class="side home"><div class="who">${rightName}</div>
-            <div class="nums"><div><small>${labA}</small><b>${n(rightA)}</b></div><div><small>${labB}</small><b>${n(rightB)}</b></div></div>
-          </div>
-        </div>`;
-    }
-    function moreButtons(id) {
-      return `<button class="more" type="button" data-open="${id}" aria-expanded="false" aria-controls="${id}">看更多明細 ▼</button>
-        <div class="detail" id="${id}" hidden></div>`;
-    }
-    function formPack(data, state) {
-      if (state.range === "all") {
-        return {
-          away: data.forms.away.all, home: data.forms.home.all,
-          left: `${data.match.away.name} 全季`, right: `${data.match.home.name} 全季`,
-          sampleA: `全季 ${data.forms.away.all.played} 場`, sampleH: `全季 ${data.forms.home.all.played} 場`,
-        };
-      }
-      if (state.range === "last5") {
-        return {
-          away: data.forms.away.last5, home: data.forms.home.last5,
-          left: `${data.match.away.name} 近 5 場`, right: `${data.match.home.name} 近 5 場`,
-          sampleA: "近 5 場", sampleH: "近 5 場",
-        };
-      }
-      if (state.range === "last10") {
-        return {
-          away: data.forms.away.last10, home: data.forms.home.last10,
-          left: `${data.match.away.name} 近 10 場`, right: `${data.match.home.name} 近 10 場`,
-          sampleA: "近 10 場", sampleH: "近 10 場",
-        };
-      }
-      return {
-        away: data.forms.away.away, home: data.forms.home.home,
-        left: `${data.match.away.name} 客場`, right: `${data.match.home.name} 主場`,
-        sampleA: `客場 ${data.forms.away.away.played} 場`, sampleH: `主場 ${data.forms.home.home.played} 場`,
-      };
-    }
-    function recentTable(rows, name) {
-      return `<h3>${name}最近比賽</h3>
-        <div class="stack recent-grid">${rows.map(r => `<article class="mini match-row">
-          <div class="match-main">
-            <div class="when">${r.date}　${r.league}　${r.side}場</div>
-            <div class="score-line">${teamScore(name, r.gf, r.ga, r.opp)}</div>
-            ${r.extra ? `<div class="when">${r.extra}</div>` : ""}
-          </div>
-        </article>`).join("")}</div>`;
-    }
-    function formRows(rows, name) {
-      return `<div class="stack">${rows.map(r => `<article class="mini match-row">
-        <div class="match-main">
-          <div class="when">${r.date}　${r.side}場</div>
-          <div class="score-line">${teamScore(name, r.gf, r.ga, r.opp)}</div>
-        </div>
-      </article>`).join("")}</div>`;
-    }
-    function topEntries(obj, limit) {
-      return Object.entries(obj).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant")).slice(0, limit);
-    }
-    function scoreChips(entries, team, emptyText) {
-      if (!entries.length) return `<p class="note">${emptyText}</p>`;
-      return `<div class="chips">${entries.map(([label, count]) => {
-        const [gf, ga] = label.split(" 比 ").map(Number);
-        return `<span class="chip">${scoreLine(team, gf, ga, "對手")}　${count} 場</span>`;
-      }).join("")}</div>`;
-    }
-    function chipRow(entries, emptyText) {
-      if (!entries.length) return `<p class="note">${emptyText}</p>`;
-      return `<div class="chips">${entries.map(([label, count]) => `<span class="chip">${label}　${count} 場</span>`).join("")}</div>`;
-    }
-    function playerRows(list) {
-      return list.map(p => `<tr>
-        <td>${p.name}</td><td class="num">${p.apps}</td><td class="num">${p.starts}</td>
-        <td class="num">${p.goals}</td><td class="num">${p.assists}</td>
-        <td class="num">${p.shots}</td><td class="num">${p.sot}</td>
-        <td class="num">${p.yellow}</td><td class="num">${p.red}</td>
-      </tr>`).join("");
-    }
-    function playerCards(players) {
-      return `<div class="player-cards">${players.map(p => `<article class="player-card">
-        <div class="player-name">${p.name}</div>
-        <div class="player-stats">
-          <span>出場 ${p.apps}</span><span>先發 ${p.starts}</span>
-          <span>進球 ${p.goals}</span><span>助攻 ${p.assists}</span>
-          <span>射門 ${p.shots}</span><span>射正 ${p.sot}</span>
-          <span>黃牌 ${p.yellow}</span><span>紅牌 ${p.red}</span>
-        </div>
-      </article>`).join("")}</div>`;
-    }
-    function playerBlock(players) {
-      return `<div class="player-table"><div class="scroll"><table>
-          <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
-          <tbody>${playerRows(players)}</tbody>
-        </table></div></div>
-        ${playerCards(players)}`;
-    }
-    function playerTable(pack, name, players) {
-      return `<h3>${name}</h3>
-        ${playerBlock(players)}
-        <p class="note">${(pack.top2 || []).length ? `前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。` : "未提供"}${pack.ownGoalNote ? pack.ownGoalNote + "。" : ""}</p>`;
-    }
-    function distBlock(dist, name, team) {
-      const who = team || name;
-      const wins = Object.entries(dist.winMargins).map(([k,v]) => [`贏 ${k} 球`, v]);
-      const losses = Object.entries(dist.lossMargins).map(([k,v]) => [`輸 ${k} 球`, v]);
-      return `<div class="dist-card">
-        <h3>${name}</h3>
-        <h4>常見比分</h4>
-        ${scoreChips(topEntries(dist.scores, 5), who, "沒有比分樣本")}
-        <h4>上半場常見比分</h4>
-        ${scoreChips(topEntries(dist.htScores, 3), who, "沒有上半場比分樣本")}
-        <h4>贏幾球／輸幾球分布</h4>
-        ${chipRow([...wins, ...losses], "沒有勝負樣本")}
-        <h4>半全場分布</h4>
-        ${chipRow(Object.entries(dist.htft), "沒有半全場樣本")}
-      </div>`;
-    }
-    function atsRows(rows, name) {
-      return `<div class="stack">${rows.map(r => {
-        const gf = Number(String(r.score).split(" 比 ")[0]);
-        const ga = Number(String(r.score).split(" 比 ")[1]);
-        return `<article class="mini match-row">
-          <div class="match-main">
-            <div class="when">${r.date}　${r.side}場</div>
-            <div class="score-line">${scoreLine(name, gf, ga, r.opp)}</div>
-          </div>
-          <div class="match-score"><span class="score-text">${lineText(r.line)}</span><span class="pill">${r.result}</span></div>
-        </article>`;
-      }).join("")}</div>`;
-    }
-    function ouRows(rows) {
-      return `<div class="stack">${rows.map(r => `<article class="mini match-row">
-        <div class="match-main">
-          <div class="when">${r.date}　${r.side}場</div>
-          <div class="score-line">${scoreLine(r.scoreText.split(" ")[0], r.gf, r.ga, r.opp)}</div>
-        </div>
-        <div class="match-score"><span class="score-text">${totalLineText(r.line)}</span><span class="pill">${r.result}</span></div>
-      </article>`).join("")}</div>`;
-    }
-    function h2hScore(m) {
-      return scoreLine(`${m.home}（主）`, m.ftHome, m.ftAway, `${m.away}（客）`);
-    }
-    function h2hHalf(m) {
-      const lead = m.htHome > m.htAway ? `${m.home}領先` : m.htAway > m.htHome ? `${m.away}領先` : "平手";
-      return `上半場 ${m.home}（主） ${m.htHome} 比 ${m.htAway} ${m.away}（客）・<span class="winner">${lead}</span>`;
-    }
-
-    function render(data, state) {
-      const app = document.getElementById("app");
-      const form = formPack(data, state);
-      const a = form.away, h = form.home;
-      const seasonA = data.forms.away.all, seasonH = data.forms.home.all;
-      const pressed = (key) => state.range === key ? "true" : "false";
-      app.innerHTML = `
+  <div class="wrap" id="app">
         <header class="hero">
           <p class="note"><a href="football-v2-hub.html">回聯賽總覽</a></p>
-          <div class="banner">真實${data.match.league}單場賽前預覽</div>
-          <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.round}</span><span>${data.match.home.name}主場</span></div>
+          <div class="banner">真實英超單場賽前預覽</div>
+          <div class="league"><span>英超　2026-27　第 17 輪</span><span>紐卡索聯主場</span></div>
+          <h1>曼城對紐卡索聯｜12/27 英超賽前數據</h1>
           <div class="match">
             <div class="team away">
               <div class="role">客隊</div>
-              <h1>${data.match.away.name}</h1>
-              <span class="badge">${rankText(data.match.away)}</span>
+              <p class="team-name">曼城</p>
+              <span class="badge">第 2 名　31 分</span>
             </div>
-            <div class="tip"><strong>${data.match.taiwanTime}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
+            <div class="tip"><strong>04:00</strong><span>台灣時間<br>2026/12/27</span></div>
             <div class="team home">
               <div class="role">主隊</div>
-              <h1>${data.match.home.name}</h1>
-              <span class="badge">${rankText(data.match.home)}</span>
+              <p class="team-name">紐卡索聯</p>
+              <span class="badge">第 8 名　25 分</span>
             </div>
           </div>
           <div class="meta">
-            <span>${data.match.venue}　${data.match.city}</span>
+            <span>聖詹姆斯公園　紐卡索</span>
             <span>本場 90 分鐘含補時</span>
           </div>
         </header>
 
         <section class="block" id="coach">
           <h2>傷停與先發變動摘要</h2>
-          ${compareHead(data)}
-          ${metric("目前主帥", data.coaches.away.name, data.coaches.home.name)}
-          ${metric("換帥", data.coaches.away.changed ? "開季前換帥" : "沒有換帥", data.coaches.home.changed ? "開季前換帥" : "沒有換帥")}
-          ${metric("上季主帥", data.coaches.away.previous, data.coaches.home.previous)}
-          <h3>${data.match.away.name}傷停</h3>
-          <div class="chips">${(data.injuries.away || []).length ? data.injuries.away.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("") : `<span class="chip">未提供</span>`}</div>
-          <h3>${data.match.home.name}傷停</h3>
-          <div class="chips">${(data.injuries.home || []).length ? data.injuries.home.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("") : `<span class="chip">未提供</span>`}</div>
-          <p class="note">本場先發尚未公布，下面先發區會列出上一場名單。</p>
+          <div class="compare-head">
+        <div class="away">曼城（客）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯（主）</div>
+      </div>
+          <h3>先發名單</h3>
+          <p>曼城：多納魯馬、馬克·格伊、迪亞斯、格瓦迪奧爾、胡薩諾夫、謝爾基、艾略特·安德森、恩佐·費南德斯、哈蘭德、多庫、恩迪亞耶</p>
+          <p>紐卡索聯：盧卡斯·霍尼切克、丹·伯恩、馬利克·蒂亞烏、路易斯·霍爾、路易斯·邁利、喬林頓、雅各布·拉姆齊、尼科·岡薩雷斯、費南德斯-帕爾多、哈維·巴恩斯、雅各布·墨菲</p>
+          <p class="note">本場先發尚未公布，先列上一場名單。</p>
+          <h3>曼城傷停</h3>
+          <div class="chips"><span class="chip out">科瓦契奇　傷缺</span></div>
+          <h3>紐卡索聯傷停</h3>
+          <div class="chips"><span class="chip out">雅烏恩　傷缺</span><span class="chip dtd">斯文·博特曼　出賽未定</span><span class="chip dtd">丹·伯恩　出賽未定</span><span class="chip out">蒂諾·利夫拉門托　傷缺</span><span class="chip dtd">阿馬爾·德迪奇　出賽未定</span></div>
+          <h3>曼城停賽</h3>
+          <div class="chips"><span class="chip">來源未提供</span></div>
+          <h3>紐卡索聯停賽</h3>
+          <div class="chips"><span class="chip out">約安·維薩　停賽</span></div>
+          <div class="metric">
+        <div class="val away">安佐・馬雷斯卡</div>
+        <div class="lab">目前主帥</div>
+        <div class="val home">馬蒂亞斯・賈斯勒</div>
+      </div>
+          <div class="metric">
+        <div class="val away">開季前換帥</div>
+        <div class="lab">換帥</div>
+        <div class="val home">開季前換帥</div>
+      </div>
+          <div class="metric">
+        <div class="val away">佩普・瓜迪奧拉</div>
+        <div class="lab">上季主帥</div>
+        <div class="val home">埃迪・豪</div>
+      </div>
         </section>
 
         <section class="block" id="form">
-          <h2>${formTitle(state.range)}</h2>
+          <h2>主客場近況</h2>
           <div class="toolbar" id="venue-bar">
-            <button type="button" data-range="split" aria-pressed="${pressed("split")}">主客場</button>
-            <button type="button" data-range="all" aria-pressed="${pressed("all")}">全季</button>
-            <button type="button" data-range="last5" aria-pressed="${pressed("last5")}">近 5 場</button>
-            <button type="button" data-range="last10" aria-pressed="${pressed("last10")}">近 10 場</button>
+            <button type="button" data-range="split" aria-pressed="true">主客場</button>
+            <button type="button" data-range="all" aria-pressed="false">全季</button>
+            <button type="button" data-range="last5" aria-pressed="false">近 5 場</button>
+            <button type="button" data-range="last10" aria-pressed="false">近 10 場</button>
           </div>
-          ${compareHead(data, form.left, form.right)}
-          ${metric("勝和敗", a.record, h.record)}
-          ${metric("平均進球", avg(a.avgFor, form.sampleA), avg(h.avgFor, form.sampleH))}
-          ${metric("平均失球", avg(a.avgAgainst, form.sampleA), avg(h.avgAgainst, form.sampleH))}
-          ${metric("沒進球場數", `${a.failToScore}／${a.played} 場`, `${h.failToScore}／${h.played} 場`)}
-          ${metric("沒失球場數", `${a.cleanSheet}／${a.played} 場`, `${h.cleanSheet}／${h.played} 場`)}
-          ${metric("兩隊都有進球", `${a.btts}／${a.played} 場`, `${h.btts}／${h.played} 場`)}
+          <div class="compare-head">
+        <div class="away">曼城 客場</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯 主場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">3 勝 2 和 2 敗</div>
+        <div class="lab">勝和敗</div>
+        <div class="val home">2 勝 3 和 3 敗</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1.86（客場 7 場）</div>
+        <div class="lab">平均進球</div>
+        <div class="val home">1.25（主場 8 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1.29（客場 7 場）</div>
+        <div class="lab">平均失球</div>
+        <div class="val home">1.38（主場 8 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0／7 場</div>
+        <div class="lab">沒進球場數</div>
+        <div class="val home">3／8 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">2／7 場</div>
+        <div class="lab">沒失球場數</div>
+        <div class="val home">0／8 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">5／7 場</div>
+        <div class="lab">兩隊都有進球</div>
+        <div class="val home">5／8 場</div>
+      </div>
           <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
           <div class="detail" id="form-detail" hidden>
             <h3>逐場比分</h3>
             <div class="split">
-              <div><p class="note">${form.left}</p>${formRows(a.rows, data.match.away.name)}</div>
-              <div><p class="note">${form.right}</p>${formRows(h.rows, data.match.home.name)}</div>
+              <div><p class="note">曼城 客場</p><div class="stack"><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/08/29　客場</div>
+          <div class="score-line"><b>曼城</b> 4 比 1 水晶宮<span class="winner">（曼城勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/09/13　客場</div>
+          <div class="score-line"><b>曼城</b> 1 比 0 曼聯<span class="winner">（曼城勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/11　客場</div>
+          <div class="score-line"><b>曼城</b> 3 比 0 利物浦<span class="winner">（曼城勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/24　客場</div>
+          <div class="score-line">曼城 1 比 2 <b>阿斯頓維拉</b><span class="winner">（阿斯頓維拉勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/08　客場</div>
+          <div class="score-line">曼城 1 比 3 <b>諾丁漢森林</b><span class="winner">（諾丁漢森林勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/30　客場</div>
+          <div class="score-line">曼城 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/06　客場</div>
+          <div class="score-line">曼城 1 比 1 布倫特福德<span class="winner">（和局）</span></div>
+        </div>
+      </article></div></div>
+              <div><p class="note">紐卡索聯 主場</p><div class="stack"><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/08/23　主場</div>
+          <div class="score-line">紐卡索聯 2 比 2 利物浦<span class="winner">（和局）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/09/05　主場</div>
+          <div class="score-line">紐卡索聯 2 比 2 伯恩茅斯<span class="winner">（和局）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/09/19　主場</div>
+          <div class="score-line"><b>紐卡索聯</b> 2 比 1 赫爾城<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/18　主場</div>
+          <div class="score-line">紐卡索聯 0 比 1 <b>阿斯頓維拉</b><span class="winner">（阿斯頓維拉勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/03　主場</div>
+          <div class="score-line">紐卡索聯 0 比 1 <b>艾佛頓</b><span class="winner">（艾佛頓勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/22　主場</div>
+          <div class="score-line">紐卡索聯 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/03　主場</div>
+          <div class="score-line"><b>紐卡索聯</b> 2 比 1 曼聯<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/06　主場</div>
+          <div class="score-line">紐卡索聯 0 比 1 <b>桑德蘭</b><span class="winner">（桑德蘭勝）</span></div>
+        </div>
+      </article></div></div>
             </div>
             <button class="more" type="button" data-close="form-detail" aria-expanded="true">收合 ▲</button>
           </div>
@@ -308,46 +202,199 @@
 
         <section class="block" id="h2h">
           <h2>兩隊近三年交手</h2>
-          <p>近三年交手 ${data.h2h.matches.length} 場：${data.match.away.name} ${data.h2h.awayWins ?? data.h2h.cityWins} 勝 ${data.h2h.draws} 和，${data.match.home.name} ${data.h2h.homeWins ?? data.h2h.newcastleWins} 勝。比分都是 90 分鐘含補時。</p>
-          <div class="h2h h2h-grid">${data.h2h.matches.map(m => `<article class="game">
-            <div class="when">${m.year}　${m.date}　${m.league}</div>
-            <div class="score">${h2hScore(m)}</div>
-            <div class="when">${h2hHalf(m)}</div>
-            <div class="when">紅牌 主 ${m.redHome}、客 ${m.redAway}${m.extra ? `　${m.extra}` : ""}</div>
-          </article>`).join("")}</div>
+          <p>近三年交手 8 場：曼城 6 勝 1 和，紐卡索聯 1 勝。比分都是 90 分鐘含補時。</p>
+          <div class="h2h h2h-grid"><article class="game">
+            <div class="when">2024　2024/01/14　英超</div>
+            <div class="score">紐卡索聯（主） 2 比 3 <b>曼城（客）</b><span class="winner">（曼城勝）</span></div>
+            <div class="when">上半場 紐卡索聯（主） 2 比 1 曼城（客）・<span class="winner">紐卡索聯領先</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2024　2024/09/28　英超</div>
+            <div class="score">紐卡索聯（主） 1 比 1 曼城（客）<span class="winner">（和局）</span></div>
+            <div class="when">上半場 紐卡索聯（主） 0 比 1 曼城（客）・<span class="winner">曼城領先</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2025　2025/02/15　英超</div>
+            <div class="score"><b>曼城（主）</b> 4 比 0 紐卡索聯（客）<span class="winner">（曼城勝）</span></div>
+            <div class="when">上半場 曼城（主） 3 比 0 紐卡索聯（客）・<span class="winner">曼城領先</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2025　2025/11/23　英超</div>
+            <div class="score"><b>紐卡索聯（主）</b> 2 比 1 曼城（客）<span class="winner">（紐卡索聯勝）</span></div>
+            <div class="when">上半場 紐卡索聯（主） 0 比 0 曼城（客）・<span class="winner">平手</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2026　2026/01/14　英格蘭聯賽盃</div>
+            <div class="score">紐卡索聯（主） 0 比 2 <b>曼城（客）</b><span class="winner">（曼城勝）</span></div>
+            <div class="when">上半場 紐卡索聯（主） 0 比 0 曼城（客）・<span class="winner">平手</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2026　2026/02/05　英格蘭聯賽盃</div>
+            <div class="score"><b>曼城（主）</b> 3 比 1 紐卡索聯（客）<span class="winner">（曼城勝）</span></div>
+            <div class="when">上半場 曼城（主） 3 比 0 紐卡索聯（客）・<span class="winner">曼城領先</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2026　2026/02/22　英超</div>
+            <div class="score"><b>曼城（主）</b> 2 比 1 紐卡索聯（客）<span class="winner">（曼城勝）</span></div>
+            <div class="when">上半場 曼城（主） 2 比 1 紐卡索聯（客）・<span class="winner">曼城領先</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article><article class="game">
+            <div class="when">2026　2026/03/08　英格蘭足總盃</div>
+            <div class="score">紐卡索聯（主） 1 比 3 <b>曼城（客）</b><span class="winner">（曼城勝）</span></div>
+            <div class="when">上半場 紐卡索聯（主） 1 比 1 曼城（客）・<span class="winner">平手</span></div>
+            <div class="when">紅牌 主 0、客 0</div>
+          </article></div>
           <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
           <div class="detail" id="h2h-detail" hidden>
-            <p>${data.h2h.detail || `這 ${data.h2h.matches.length} 場都在 90 分鐘含補時內結束，沒有延長賽或十二碼。`}</p>
-            <p>${data.h2h.compNote || "每場上半場比分與紅牌已列在上方。"}</p>
+            <p>這 8 場都在 90 分鐘含補時內結束，沒有延長賽或十二碼。</p>
+            <p>每場上半場比分與紅牌已列在上方。</p>
             <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
 
         <section class="block" id="half">
           <h2>全季上下半場與先進球</h2>
-          ${seasonHead(data)}
-          ${metric("上半場平均進球", avg(seasonA.htAvgFor, `全季 ${seasonA.played} 場`), avg(seasonH.htAvgFor, `全季 ${seasonH.played} 場`))}
-          ${metric("上半場平均失球", avg(seasonA.htAvgAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.htAvgAgainst, `全季 ${seasonH.played} 場`))}
-          ${metric("下半場平均進球", avg(seasonA.shAvgFor, `全季 ${seasonA.played} 場`), avg(seasonH.shAvgFor, `全季 ${seasonH.played} 場`))}
-          ${metric("下半場平均失球", avg(seasonA.shAvgAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.shAvgAgainst, `全季 ${seasonH.played} 場`))}
-          ${metric("先進球場數", `${seasonA.firstFor}／${seasonA.played} 場`, `${seasonH.firstFor}／${seasonH.played} 場`)}
-          ${metric("先失球場數", `${seasonA.firstAgainst}／${seasonA.played} 場`, `${seasonH.firstAgainst}／${seasonH.played} 場`)}
+          <div class="compare-head">
+        <div class="away">曼城（全季）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯（全季）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0.75（全季 16 場）</div>
+        <div class="lab">上半場平均進球</div>
+        <div class="val home">0.62（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0.69（全季 16 場）</div>
+        <div class="lab">上半場平均失球</div>
+        <div class="val home">0.62（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1.25（全季 16 場）</div>
+        <div class="lab">下半場平均進球</div>
+        <div class="val home">0.94（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">0.62（全季 16 場）</div>
+        <div class="lab">下半場平均失球</div>
+        <div class="val home">0.69（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">10／16 場</div>
+        <div class="lab">先進球場數</div>
+        <div class="val home">8／16 場</div>
+      </div>
+          <div class="metric">
+        <div class="val away">6／16 場</div>
+        <div class="lab">先失球場數</div>
+        <div class="val home">8／16 場</div>
+      </div>
         </section>
 
         <section class="block" id="schedule">
           <h2>最近比賽與休息天數</h2>
-          ${compareHead(data)}
-          ${metric("上一場", `${data.rest.away.lastDate}<br>${data.rest.away.lastScoreText.replace(/（([^）]+)勝）/, '<span class="winner">（$1勝）</span>')}`, `${data.rest.home.lastDate}<br>${data.rest.home.lastScoreText.replace(/（([^）]+)勝）/, '<span class="winner">（$1勝）</span>')}`)}
-          ${metric("距本場相隔", `${data.rest.away.restDays} 天`, `${data.rest.home.restDays} 天`)}
-          ${metric("最近 14 天踢幾場", `${data.rest.away.matchesLast14} 場`, `${data.rest.home.matchesLast14} 場`, data.rest.window)}
+          <div class="compare-head">
+        <div class="away">曼城（客）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯（主）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">2026/12/19<br>曼城 2 比 1 赫爾城<span class="winner">（曼城勝）</span></div>
+        <div class="lab">上一場</div>
+        <div class="val home">2026/12/19<br>紐卡索聯 4 比 1 布倫特福德<span class="winner">（紐卡索聯勝）</span></div>
+      </div>
+          <div class="metric">
+        <div class="val away">7 天</div>
+        <div class="lab">距本場相隔</div>
+        <div class="val home">7 天</div>
+      </div>
+          <div class="metric">
+        <div class="val away">3 場</div>
+        <div class="lab">最近 14 天踢幾場<small>本場前 14 天</small></div>
+        <div class="val home">1 場</div>
+      </div>
           <div class="split">
-            <div>${recentTable(data.recent.away, data.match.away.name)}</div>
-            <div>${recentTable(data.recent.home, data.match.home.name)}</div>
+            <div><h3>曼城最近比賽</h3>
+        <div class="stack recent-grid"><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/19　英超　主場</div>
+            <div class="score-line"><b>曼城</b> 2 比 1 赫爾城<span class="winner">（曼城勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/16　英格蘭聯賽盃　主場</div>
+            <div class="score-line"><b>曼城</b> 5 比 0 布拉德福德<span class="winner">（曼城勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/13　英超　主場</div>
+            <div class="score-line">曼城 3 比 3 切爾西<span class="winner">（和局）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/09　歐冠　客場</div>
+            <div class="score-line">曼城 1 比 2 <b>巴塞隆納</b><span class="winner">（巴塞隆納勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/06　英超　客場</div>
+            <div class="score-line">曼城 1 比 1 布倫特福德<span class="winner">（和局）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/03　英超　主場</div>
+            <div class="score-line"><b>曼城</b> 2 比 0 里茲聯<span class="winner">（曼城勝）</span></div>
+            
+          </div>
+        </article></div></div>
+            <div><h3>紐卡索聯最近比賽</h3>
+        <div class="stack recent-grid"><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/19　英超　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 4 比 1 布倫特福德<span class="winner">（紐卡索聯勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/12　英超　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 3 比 0 伊普斯維奇<span class="winner">（紐卡索聯勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/06　英超　主場</div>
+            <div class="score-line">紐卡索聯 0 比 1 <b>桑德蘭</b><span class="winner">（桑德蘭勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/03　英超　主場</div>
+            <div class="score-line"><b>紐卡索聯</b> 2 比 1 曼聯<span class="winner">（紐卡索聯勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/29　英超　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 1 比 0 布萊頓<span class="winner">（紐卡索聯勝）</span></div>
+            
+          </div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/22　英超　主場</div>
+            <div class="score-line">紐卡索聯 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+            
+          </div>
+        </article></div></div>
           </div>
           <h3>接下來賽程</h3>
-          <p>${data.match.away.name}：${(data.next.away || []).length ? data.next.away.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；") : "未提供"}</p>
-          <p>${data.match.home.name}：${(data.next.home || []).length ? data.next.home.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；") : "未提供"}</p>
-          <p class="note">${data.notes.cup}</p>
+          <p>曼城：2026/12/30 04:15　英超　客場對 艾佛頓；2027/01/04 00:30　英超　主場對 托特納姆熱刺；2027/01/07 04:15　英超　客場對 里茲聯</p>
+          <p>紐卡索聯：2026/12/31 03:30　英超　主場對 諾丁漢森林；2027/01/03 22:00　英超　客場對 切爾西；2027/01/08 04:00　英超　客場對 曼聯</p>
+          <p class="note">2026/10/29 英格蘭聯賽盃：曼城 2 比 2 布萊頓，延長賽後仍是曼城 2 比 2 布萊頓，十二碼曼城 4 比 3 布萊頓（曼城勝）。該場不列入上面英超近況平均。</p>
         </section>
 
         <section class="block" id="lineup">
@@ -355,78 +402,803 @@
           <p class="note">本場先發尚未公布。以下是上一場先發。</p>
           <div class="split">
             <div>
-              <h3>${data.match.away.name}　${data.lineups.away.date}</h3>
-              <p>${listOrMissing(data.lineups.away.starters).join("、")}</p>
+              <h3>曼城　2026/12/19</h3>
+              <p>多納魯馬、馬克·格伊、迪亞斯、格瓦迪奧爾、胡薩諾夫、謝爾基、艾略特·安德森、恩佐·費南德斯、哈蘭德、多庫、恩迪亞耶</p>
             </div>
             <div>
-              <h3>${data.match.home.name}　${data.lineups.home.date}</h3>
-              <p>${listOrMissing(data.lineups.home.starters).join("、")}</p>
+              <h3>紐卡索聯　2026/12/19</h3>
+              <p>盧卡斯·霍尼切克、丹·伯恩、馬利克·蒂亞烏、路易斯·霍爾、路易斯·邁利、喬林頓、雅各布·拉姆齊、尼科·岡薩雷斯、費南德斯-帕爾多、哈維·巴恩斯、雅各布·墨菲</p>
             </div>
           </div>
-          <h3>${data.match.away.name}缺席與未定</h3>
-          ${(data.injuries.away || []).length ? data.injuries.away.map(i => `<p>${i.name}　${i.status}${i.note || ""}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("") : "<p>未提供</p>"}
-          <h3>${data.match.home.name}缺席與未定</h3>
-          ${(data.injuries.home || []).length ? data.injuries.home.map(i => `<p>${i.name}　${i.status}${i.note || ""}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("") : "<p>未提供</p>"}
+          <h3>曼城缺席與未定</h3>
+          <p>科瓦契奇　傷缺　出場 6、先發 2、進球 0</p>
+          <h3>紐卡索聯缺席與未定</h3>
+          <p>雅烏恩　傷缺　出場 0、先發 0、進球 0</p><p>斯文·博特曼　出賽未定，公開名單寫七成半機會上場　出場 10、先發 7、進球 1</p><p>丹·伯恩　出賽未定，公開名單寫一半機會上場　出場 11、先發 9、進球 0</p><p>蒂諾·利夫拉門托　傷缺　出場 6、先發 2、進球 0</p><p>約安·維薩　停賽，停賽到 12 月 30 日　出場 15、先發 8、進球 1</p><p>阿馬爾·德迪奇　出賽未定，公開名單寫七成半機會上場　出場 12、先發 9、進球 0</p>
         </section>
 
         <section class="block" id="shots">
           <h2>全季射門與射正</h2>
-          ${pairCard("場均射門與被射門", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.shots, seasonA.shotsAgainst, seasonH.shots, seasonH.shotsAgainst, "場均射門", "場均被射門")}
-          ${pairCard("場均射正與被射正", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.sot, seasonA.sotAgainst, seasonH.sot, seasonH.sotAgainst, "場均射正", "場均被射正")}
-          <p class="note">樣本都是本季${data.match.league}全季 ${seasonA.played} 場與 ${seasonH.played} 場。</p>
+          <h3>場均射門與被射門</h3>
+        <div class="pair">
+          <div class="side away"><div class="who">曼城（全季）</div>
+            <div class="nums"><div><small>場均射門</small><b>15.5</b></div><div><small>場均被射門</small><b>10</b></div></div>
+          </div>
+          <div class="midlabel">對照</div>
+          <div class="side home"><div class="who">紐卡索聯（全季）</div>
+            <div class="nums"><div><small>場均射門</small><b>12.69</b></div><div><small>場均被射門</small><b>15.62</b></div></div>
+          </div>
+        </div>
+          <h3>場均射正與被射正</h3>
+        <div class="pair">
+          <div class="side away"><div class="who">曼城（全季）</div>
+            <div class="nums"><div><small>場均射正</small><b>5.19</b></div><div><small>場均被射正</small><b>3.75</b></div></div>
+          </div>
+          <div class="midlabel">對照</div>
+          <div class="side home"><div class="who">紐卡索聯（全季）</div>
+            <div class="nums"><div><small>場均射正</small><b>3.81</b></div><div><small>場均被射正</small><b>4.62</b></div></div>
+          </div>
+        </div>
+          <p class="note">樣本都是本季英超全季 16 場與 16 場。</p>
         </section>
 
         <section class="block" id="minutes">
           <h2>全季進球時段</h2>
-          ${seasonHead(data)}
-          ${data.periods.labels.map((lab, i) => metric(lab, `進 ${data.periods.away.for[i]}、失 ${data.periods.away.against[i]}`, `進 ${data.periods.home.for[i]}、失 ${data.periods.home.against[i]}`)).join("")}
-          <p class="note">${seasonA.played} 場與 ${seasonH.played} 場的進球分鐘，含十二碼與烏龍球。</p>
+          <div class="compare-head">
+        <div class="away">曼城（全季）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯（全季）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">進 1、失 4</div>
+        <div class="lab">1 至 15 分</div>
+        <div class="val home">進 7、失 3</div>
+      </div><div class="metric">
+        <div class="val away">進 5、失 5</div>
+        <div class="lab">16 至 30 分</div>
+        <div class="val home">進 1、失 0</div>
+      </div><div class="metric">
+        <div class="val away">進 6、失 2</div>
+        <div class="lab">31 分至上半場結束</div>
+        <div class="val home">進 2、失 7</div>
+      </div><div class="metric">
+        <div class="val away">進 9、失 3</div>
+        <div class="lab">46 至 60 分</div>
+        <div class="val home">進 7、失 4</div>
+      </div><div class="metric">
+        <div class="val away">進 4、失 2</div>
+        <div class="lab">61 至 75 分</div>
+        <div class="val home">進 4、失 1</div>
+      </div><div class="metric">
+        <div class="val away">進 7、失 5</div>
+        <div class="lab">76 分至全場結束</div>
+        <div class="val home">進 4、失 6</div>
+      </div>
+          <p class="note">16 場與 16 場的進球分鐘，含十二碼與烏龍球。</p>
         </section>
 
         <section class="block" id="corners">
           <h2>全季角球統計</h2>
-          ${seasonHead(data)}
-          ${pairCard("場均角球與被對手拿到的角球", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.corners, seasonA.cornersAgainst, seasonH.corners, seasonH.cornersAgainst, "場均角球", "被對手拿到的角球")}
-          ${metric("平均總角球", avg(data.corners.away.avgTotal, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgTotal, `全季 ${seasonH.played} 場`))}
-          ${metric("上半場平均總角球", avg(data.corners.away.avgHtTotal, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgHtTotal, `全季 ${seasonH.played} 場`))}
-          ${metric("下半場平均總角球", avg(data.corners.away.avgShTotal, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgShTotal, `全季 ${seasonH.played} 場`))}
-          ${metric("上半場平均角球", avg(data.corners.away.avgHtFor, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgHtFor, `全季 ${seasonH.played} 場`))}
-          ${metric("下半場平均角球", avg(data.corners.away.avgShFor, `全季 ${seasonA.played} 場`), avg(data.corners.home.avgShFor, `全季 ${seasonH.played} 場`))}
-          <p class="note">樣本都是本季${data.match.league}全季場次。</p>
+          <div class="compare-head">
+        <div class="away">曼城（全季）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯（全季）</div>
+      </div>
+          <h3>場均角球與被對手拿到的角球</h3>
+        <div class="pair">
+          <div class="side away"><div class="who">曼城（全季）</div>
+            <div class="nums"><div><small>場均角球</small><b>6.19</b></div><div><small>被對手拿到的角球</small><b>4.44</b></div></div>
+          </div>
+          <div class="midlabel">對照</div>
+          <div class="side home"><div class="who">紐卡索聯（全季）</div>
+            <div class="nums"><div><small>場均角球</small><b>5.38</b></div><div><small>被對手拿到的角球</small><b>4.31</b></div></div>
+          </div>
+        </div>
+          <div class="metric">
+        <div class="val away">10.62（全季 16 場）</div>
+        <div class="lab">平均總角球</div>
+        <div class="val home">9.69（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">5.06（全季 16 場）</div>
+        <div class="lab">上半場平均總角球</div>
+        <div class="val home">4.12（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">5.56（全季 16 場）</div>
+        <div class="lab">下半場平均總角球</div>
+        <div class="val home">5.56（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">2.94（全季 16 場）</div>
+        <div class="lab">上半場平均角球</div>
+        <div class="val home">2.44（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">3.25（全季 16 場）</div>
+        <div class="lab">下半場平均角球</div>
+        <div class="val home">2.94（全季 16 場）</div>
+      </div>
+          <p class="note">樣本都是本季英超全季場次。</p>
         </section>
 
         <section class="block" id="cards">
           <h2>全季黃紅牌與十二碼</h2>
-          ${seasonHead(data)}
-          ${metric("平均黃牌", avg(seasonA.yellow, `全季 ${seasonA.played} 場`), avg(seasonH.yellow, `全季 ${seasonH.played} 場`))}
-          ${metric("對手黃牌", avg(seasonA.yellowAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.yellowAgainst, `全季 ${seasonH.played} 場`))}
-          ${metric("紅牌", `${seasonA.red} 張`, `${seasonH.red} 張`)}
-          ${metric("被罰紅牌", `${seasonA.redAgainst} 張`, `${seasonH.redAgainst} 張`)}
-          ${metric("十二碼罰進", `${seasonA.penFor} 球`, `${seasonH.penFor} 球`)}
-          ${metric("被罰進十二碼", `${seasonA.penAgainst} 球`, `${seasonH.penAgainst} 球`)}
+          <div class="compare-head">
+        <div class="away">曼城（全季）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">紐卡索聯（全季）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1.38（全季 16 場）</div>
+        <div class="lab">平均黃牌</div>
+        <div class="val home">2.69（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">2.38（全季 16 場）</div>
+        <div class="lab">對手黃牌</div>
+        <div class="val home">2.25（全季 16 場）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1 張</div>
+        <div class="lab">紅牌</div>
+        <div class="val home">2 張</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1 張</div>
+        <div class="lab">被罰紅牌</div>
+        <div class="val home">1 張</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1 球</div>
+        <div class="lab">十二碼罰進</div>
+        <div class="val home">1 球</div>
+      </div>
+          <div class="metric">
+        <div class="val away">1 球</div>
+        <div class="lab">被罰進十二碼</div>
+        <div class="val home">3 球</div>
+      </div>
           <p class="note">黃牌與紅牌分開列，不合成總牌數。</p>
         </section>
 
         <section class="block" id="referee">
           <h2>主裁判紀錄</h2>
-          <p>${data.referee.status}。</p>
-          <p>國際賽事　${data.referee.detail}</p>
-          <p>國內聯賽　${data.referee.detail}</p>
-          <p>國內盃賽　${data.referee.detail}</p>
+          <p>本場主裁判尚未公布。</p>
+          <p>國際賽事　未提供</p>
+          <p>國內聯賽　未提供</p>
+          <p>國內盃賽　未提供</p>
           <p class="note">裁判未公布時只標未提供，不拿聯賽平均代替個人紀錄。</p>
         </section>
 
         <section class="block" id="players">
           <h2>全季主力球員數據</h2>
-          ${playerTable(data.players.away, data.match.away.name, data.players.away.keyPlayers)}
-          ${playerTable(data.players.home, data.match.home.name, data.players.home.keyPlayers)}
+          <h3>曼城</h3>
+        <div class="player-table"><div class="scroll"><table>
+          <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
+          <tbody><tr>
+        <td>哈蘭德</td><td class="num">16</td><td class="num">16</td>
+        <td class="num">15</td><td class="num">0</td>
+        <td class="num">59</td><td class="num">28</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>謝爾基</td><td class="num">13</td><td class="num">8</td>
+        <td class="num">5</td><td class="num">2</td>
+        <td class="num">22</td><td class="num">8</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>恩佐·費南德斯</td><td class="num">14</td><td class="num">12</td>
+        <td class="num">3</td><td class="num">1</td>
+        <td class="num">23</td><td class="num">6</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>塞門約</td><td class="num">11</td><td class="num">8</td>
+        <td class="num">2</td><td class="num">3</td>
+        <td class="num">18</td><td class="num">7</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>艾略特·安德森</td><td class="num">16</td><td class="num">15</td>
+        <td class="num">1</td><td class="num">2</td>
+        <td class="num">17</td><td class="num">3</td>
+        <td class="num">3</td><td class="num">0</td>
+      </tr><tr>
+        <td>格瓦迪奧爾</td><td class="num">16</td><td class="num">12</td>
+        <td class="num">1</td><td class="num">7</td>
+        <td class="num">14</td><td class="num">4</td>
+        <td class="num">3</td><td class="num">0</td>
+      </tr><tr>
+        <td>恩迪亞耶</td><td class="num">14</td><td class="num">12</td>
+        <td class="num">1</td><td class="num">5</td>
+        <td class="num">27</td><td class="num">9</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>多庫</td><td class="num">12</td><td class="num">9</td>
+        <td class="num">1</td><td class="num">4</td>
+        <td class="num">16</td><td class="num">5</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr></tbody>
+        </table></div></div>
+        <div class="player-cards"><article class="player-card">
+        <div class="player-name">哈蘭德</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 16</span>
+          <span>進球 15</span><span>助攻 0</span>
+          <span>射門 59</span><span>射正 28</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">謝爾基</div>
+        <div class="player-stats">
+          <span>出場 13</span><span>先發 8</span>
+          <span>進球 5</span><span>助攻 2</span>
+          <span>射門 22</span><span>射正 8</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">恩佐·費南德斯</div>
+        <div class="player-stats">
+          <span>出場 14</span><span>先發 12</span>
+          <span>進球 3</span><span>助攻 1</span>
+          <span>射門 23</span><span>射正 6</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">塞門約</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 8</span>
+          <span>進球 2</span><span>助攻 3</span>
+          <span>射門 18</span><span>射正 7</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">艾略特·安德森</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 15</span>
+          <span>進球 1</span><span>助攻 2</span>
+          <span>射門 17</span><span>射正 3</span>
+          <span>黃牌 3</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">格瓦迪奧爾</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 12</span>
+          <span>進球 1</span><span>助攻 7</span>
+          <span>射門 14</span><span>射正 4</span>
+          <span>黃牌 3</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">恩迪亞耶</div>
+        <div class="player-stats">
+          <span>出場 14</span><span>先發 12</span>
+          <span>進球 1</span><span>助攻 5</span>
+          <span>射門 27</span><span>射正 9</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">多庫</div>
+        <div class="player-stats">
+          <span>出場 12</span><span>先發 9</span>
+          <span>進球 1</span><span>助攻 4</span>
+          <span>射門 16</span><span>射正 5</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article></div>
+        <p class="note">前兩名射手 哈蘭德 15 球、謝爾基 5 球，合計 20 球，佔全隊 32 球的 62.5％。含對手烏龍球 1 球。</p>
+          <h3>紐卡索聯</h3>
+        <div class="player-table"><div class="scroll"><table>
+          <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
+          <tbody><tr>
+        <td>哈維·巴恩斯</td><td class="num">16</td><td class="num">16</td>
+        <td class="num">8</td><td class="num">4</td>
+        <td class="num">41</td><td class="num">17</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>費南德斯-帕爾多</td><td class="num">9</td><td class="num">6</td>
+        <td class="num">3</td><td class="num">0</td>
+        <td class="num">9</td><td class="num">4</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>喬·威洛克</td><td class="num">15</td><td class="num">11</td>
+        <td class="num">2</td><td class="num">2</td>
+        <td class="num">28</td><td class="num">6</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>安東尼·埃蘭加</td><td class="num">11</td><td class="num">7</td>
+        <td class="num">2</td><td class="num">1</td>
+        <td class="num">11</td><td class="num">5</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>路易斯·霍爾</td><td class="num">16</td><td class="num">16</td>
+        <td class="num">1</td><td class="num">2</td>
+        <td class="num">11</td><td class="num">5</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>雅各布·墨菲</td><td class="num">15</td><td class="num">8</td>
+        <td class="num">1</td><td class="num">4</td>
+        <td class="num">13</td><td class="num">3</td>
+        <td class="num">3</td><td class="num">0</td>
+      </tr><tr>
+        <td>約安·維薩</td><td class="num">15</td><td class="num">8</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">23</td><td class="num">7</td>
+        <td class="num">5</td><td class="num">0</td>
+      </tr><tr>
+        <td>威廉·奧蘇拉</td><td class="num">11</td><td class="num">8</td>
+        <td class="num">1</td><td class="num">2</td>
+        <td class="num">10</td><td class="num">1</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr></tbody>
+        </table></div></div>
+        <div class="player-cards"><article class="player-card">
+        <div class="player-name">哈維·巴恩斯</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 16</span>
+          <span>進球 8</span><span>助攻 4</span>
+          <span>射門 41</span><span>射正 17</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">費南德斯-帕爾多</div>
+        <div class="player-stats">
+          <span>出場 9</span><span>先發 6</span>
+          <span>進球 3</span><span>助攻 0</span>
+          <span>射門 9</span><span>射正 4</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">喬·威洛克</div>
+        <div class="player-stats">
+          <span>出場 15</span><span>先發 11</span>
+          <span>進球 2</span><span>助攻 2</span>
+          <span>射門 28</span><span>射正 6</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">安東尼·埃蘭加</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 7</span>
+          <span>進球 2</span><span>助攻 1</span>
+          <span>射門 11</span><span>射正 5</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">路易斯·霍爾</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 16</span>
+          <span>進球 1</span><span>助攻 2</span>
+          <span>射門 11</span><span>射正 5</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">雅各布·墨菲</div>
+        <div class="player-stats">
+          <span>出場 15</span><span>先發 8</span>
+          <span>進球 1</span><span>助攻 4</span>
+          <span>射門 13</span><span>射正 3</span>
+          <span>黃牌 3</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">約安·維薩</div>
+        <div class="player-stats">
+          <span>出場 15</span><span>先發 8</span>
+          <span>進球 1</span><span>助攻 1</span>
+          <span>射門 23</span><span>射正 7</span>
+          <span>黃牌 5</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">威廉·奧蘇拉</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 8</span>
+          <span>進球 1</span><span>助攻 2</span>
+          <span>射門 10</span><span>射正 1</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article></div>
+        <p class="note">前兩名射手 哈維·巴恩斯 8 球、費南德斯-帕爾多 3 球，合計 11 球，佔全隊 25 球的 44％。含對手烏龍球 1 球。</p>
           <button class="more" type="button" data-open="players-detail" aria-expanded="false" aria-controls="players-detail">看更多明細 ▼</button>
           <div class="detail" id="players-detail" hidden>
-            <h3>${data.match.away.name}其餘上場球員</h3>
-            ${playerBlock(data.players.away.otherPlayers)}
-            <h3>${data.match.home.name}其餘上場球員</h3>
-            ${playerBlock(data.players.home.otherPlayers)}
-            <p class="note">出場、先發、進球、助攻、射門、射正與吃牌都只計本季${data.match.league}。沒有上場的球員不列入。</p>
+            <h3>曼城其餘上場球員</h3>
+            <div class="player-table"><div class="scroll"><table>
+          <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
+          <tbody><tr>
+        <td>馬克·格伊</td><td class="num">15</td><td class="num">15</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">3</td><td class="num">1</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>福登</td><td class="num">12</td><td class="num">5</td>
+        <td class="num">1</td><td class="num">2</td>
+        <td class="num">15</td><td class="num">2</td>
+        <td class="num">1</td><td class="num">1</td>
+      </tr><tr>
+        <td>多納魯馬</td><td class="num">16</td><td class="num">16</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>迪亞斯</td><td class="num">14</td><td class="num">14</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">7</td><td class="num">3</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>胡薩諾夫</td><td class="num">12</td><td class="num">11</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">4</td><td class="num">2</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>馬特烏斯·努內斯</td><td class="num">11</td><td class="num">8</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>尼克·奧賴利</td><td class="num">13</td><td class="num">6</td>
+        <td class="num">0</td><td class="num">1</td>
+        <td class="num">9</td><td class="num">1</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>阿尤布·布阿迪</td><td class="num">11</td><td class="num">6</td>
+        <td class="num">0</td><td class="num">1</td>
+        <td class="num">8</td><td class="num">1</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>科瓦契奇</td><td class="num">6</td><td class="num">2</td>
+        <td class="num">0</td><td class="num">1</td>
+        <td class="num">2</td><td class="num">1</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>里科·路易斯</td><td class="num">2</td><td class="num">1</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>阿蘭·埃利亞斯</td><td class="num">4</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>萊恩·麥艾杜</td><td class="num">3</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>格拉利什</td><td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>卡登·布雷思韋特</td><td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>維托爾·雷斯</td><td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr></tbody>
+        </table></div></div>
+        <div class="player-cards"><article class="player-card">
+        <div class="player-name">馬克·格伊</div>
+        <div class="player-stats">
+          <span>出場 15</span><span>先發 15</span>
+          <span>進球 1</span><span>助攻 1</span>
+          <span>射門 3</span><span>射正 1</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">福登</div>
+        <div class="player-stats">
+          <span>出場 12</span><span>先發 5</span>
+          <span>進球 1</span><span>助攻 2</span>
+          <span>射門 15</span><span>射正 2</span>
+          <span>黃牌 1</span><span>紅牌 1</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">多納魯馬</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 16</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 0</span><span>射正 0</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">迪亞斯</div>
+        <div class="player-stats">
+          <span>出場 14</span><span>先發 14</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 7</span><span>射正 3</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">胡薩諾夫</div>
+        <div class="player-stats">
+          <span>出場 12</span><span>先發 11</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 4</span><span>射正 2</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">馬特烏斯·努內斯</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 8</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 1</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">尼克·奧賴利</div>
+        <div class="player-stats">
+          <span>出場 13</span><span>先發 6</span>
+          <span>進球 0</span><span>助攻 1</span>
+          <span>射門 9</span><span>射正 1</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">阿尤布·布阿迪</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 6</span>
+          <span>進球 0</span><span>助攻 1</span>
+          <span>射門 8</span><span>射正 1</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">科瓦契奇</div>
+        <div class="player-stats">
+          <span>出場 6</span><span>先發 2</span>
+          <span>進球 0</span><span>助攻 1</span>
+          <span>射門 2</span><span>射正 1</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">里科·路易斯</div>
+        <div class="player-stats">
+          <span>出場 2</span><span>先發 1</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 1</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">阿蘭·埃利亞斯</div>
+        <div class="player-stats">
+          <span>出場 4</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 0</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">萊恩·麥艾杜</div>
+        <div class="player-stats">
+          <span>出場 3</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 0</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">格拉利什</div>
+        <div class="player-stats">
+          <span>出場 1</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 0</span><span>射正 0</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">卡登·布雷思韋特</div>
+        <div class="player-stats">
+          <span>出場 1</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 0</span><span>射正 0</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">維托爾·雷斯</div>
+        <div class="player-stats">
+          <span>出場 1</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 0</span><span>射正 0</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article></div>
+            <h3>紐卡索聯其餘上場球員</h3>
+            <div class="player-table"><div class="scroll"><table>
+          <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">助攻</th><th class="num">射門</th><th class="num">射正</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
+          <tbody><tr>
+        <td>馬利克·蒂亞烏</td><td class="num">15</td><td class="num">14</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">4</td><td class="num">2</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>斯文·博特曼</td><td class="num">10</td><td class="num">7</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">6</td><td class="num">3</td>
+        <td class="num">2</td><td class="num">0</td>
+      </tr><tr>
+        <td>雅各布·拉姆齊</td><td class="num">11</td><td class="num">5</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">8</td><td class="num">2</td>
+        <td class="num">4</td><td class="num">1</td>
+      </tr><tr>
+        <td>喬林頓</td><td class="num">7</td><td class="num">5</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">6</td><td class="num">1</td>
+        <td class="num">3</td><td class="num">0</td>
+      </tr><tr>
+        <td>巴祖馬納·圖雷</td><td class="num">7</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">3</td><td class="num">2</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>盧卡斯·霍尼切克</td><td class="num">16</td><td class="num">16</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>路易斯·邁利</td><td class="num">14</td><td class="num">13</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">7</td><td class="num">2</td>
+        <td class="num">3</td><td class="num">0</td>
+      </tr><tr>
+        <td>尼科·岡薩雷斯</td><td class="num">12</td><td class="num">10</td>
+        <td class="num">0</td><td class="num">1</td>
+        <td class="num">2</td><td class="num">0</td>
+        <td class="num">4</td><td class="num">0</td>
+      </tr><tr>
+        <td>阿馬爾·德迪奇</td><td class="num">12</td><td class="num">9</td>
+        <td class="num">0</td><td class="num">2</td>
+        <td class="num">5</td><td class="num">0</td>
+        <td class="num">2</td><td class="num">1</td>
+      </tr><tr>
+        <td>丹·伯恩</td><td class="num">11</td><td class="num">9</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">7</td><td class="num">0</td>
+        <td class="num">4</td><td class="num">0</td>
+      </tr><tr>
+        <td>斯特爾</td><td class="num">9</td><td class="num">4</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>蒂諾·利夫拉門托</td><td class="num">6</td><td class="num">2</td>
+        <td class="num">0</td><td class="num">1</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">0</td>
+      </tr><tr>
+        <td>法比安·舍爾</td><td class="num">5</td><td class="num">2</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">4</td><td class="num">0</td>
+        <td class="num">3</td><td class="num">0</td>
+      </tr><tr>
+        <td>阿拉吉·巴姆巴</td><td class="num">7</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+        <td class="num">1</td><td class="num">1</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr><tr>
+        <td>尼克·沃爾特馬德</td><td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">1</td>
+        <td class="num">1</td><td class="num">0</td>
+        <td class="num">0</td><td class="num">0</td>
+      </tr></tbody>
+        </table></div></div>
+        <div class="player-cards"><article class="player-card">
+        <div class="player-name">馬利克·蒂亞烏</div>
+        <div class="player-stats">
+          <span>出場 15</span><span>先發 14</span>
+          <span>進球 1</span><span>助攻 1</span>
+          <span>射門 4</span><span>射正 2</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">斯文·博特曼</div>
+        <div class="player-stats">
+          <span>出場 10</span><span>先發 7</span>
+          <span>進球 1</span><span>助攻 0</span>
+          <span>射門 6</span><span>射正 3</span>
+          <span>黃牌 2</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">雅各布·拉姆齊</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 5</span>
+          <span>進球 1</span><span>助攻 1</span>
+          <span>射門 8</span><span>射正 2</span>
+          <span>黃牌 4</span><span>紅牌 1</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">喬林頓</div>
+        <div class="player-stats">
+          <span>出場 7</span><span>先發 5</span>
+          <span>進球 1</span><span>助攻 1</span>
+          <span>射門 6</span><span>射正 1</span>
+          <span>黃牌 3</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">巴祖馬納·圖雷</div>
+        <div class="player-stats">
+          <span>出場 7</span><span>先發 0</span>
+          <span>進球 1</span><span>助攻 0</span>
+          <span>射門 3</span><span>射正 2</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">盧卡斯·霍尼切克</div>
+        <div class="player-stats">
+          <span>出場 16</span><span>先發 16</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 0</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">路易斯·邁利</div>
+        <div class="player-stats">
+          <span>出場 14</span><span>先發 13</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 7</span><span>射正 2</span>
+          <span>黃牌 3</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">尼科·岡薩雷斯</div>
+        <div class="player-stats">
+          <span>出場 12</span><span>先發 10</span>
+          <span>進球 0</span><span>助攻 1</span>
+          <span>射門 2</span><span>射正 0</span>
+          <span>黃牌 4</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">阿馬爾·德迪奇</div>
+        <div class="player-stats">
+          <span>出場 12</span><span>先發 9</span>
+          <span>進球 0</span><span>助攻 2</span>
+          <span>射門 5</span><span>射正 0</span>
+          <span>黃牌 2</span><span>紅牌 1</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">丹·伯恩</div>
+        <div class="player-stats">
+          <span>出場 11</span><span>先發 9</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 7</span><span>射正 0</span>
+          <span>黃牌 4</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">斯特爾</div>
+        <div class="player-stats">
+          <span>出場 9</span><span>先發 4</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 0</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">蒂諾·利夫拉門托</div>
+        <div class="player-stats">
+          <span>出場 6</span><span>先發 2</span>
+          <span>進球 0</span><span>助攻 1</span>
+          <span>射門 1</span><span>射正 0</span>
+          <span>黃牌 1</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">法比安·舍爾</div>
+        <div class="player-stats">
+          <span>出場 5</span><span>先發 2</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 4</span><span>射正 0</span>
+          <span>黃牌 3</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">阿拉吉·巴姆巴</div>
+        <div class="player-stats">
+          <span>出場 7</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 0</span>
+          <span>射門 1</span><span>射正 1</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article><article class="player-card">
+        <div class="player-name">尼克·沃爾特馬德</div>
+        <div class="player-stats">
+          <span>出場 1</span><span>先發 0</span>
+          <span>進球 0</span><span>助攻 1</span>
+          <span>射門 1</span><span>射正 0</span>
+          <span>黃牌 0</span><span>紅牌 0</span>
+        </div>
+      </article></div>
+            <p class="note">出場、先發、進球、助攻、射門、射正與吃牌都只計本季英超。沒有上場的球員不列入。</p>
             <button class="more" type="button" data-close="players-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
@@ -434,80 +1206,304 @@
         <section class="block" id="dist">
           <h2>全季比分分布與半全場</h2>
           <div class="split dist-split">
-            ${distBlock(data.dist.away, `${data.match.away.name}（全季）`, data.match.away.name)}
-            ${distBlock(data.dist.home, `${data.match.home.name}（全季）`, data.match.home.name)}
+            <div class="dist-card">
+        <h3>曼城（全季）</h3>
+        <h4>常見比分</h4>
+        <div class="chips"><span class="chip"><b>曼城</b> 1 比 0 對手<span class="winner">（曼城勝）</span>　2 場</span><span class="chip">曼城 1 比 1 對手<span class="winner">（和局）</span>　2 場</span><span class="chip"><b>曼城</b> 2 比 1 對手<span class="winner">（曼城勝）</span>　2 場</span><span class="chip">曼城 0 比 1 <b>對手</b><span class="winner">（對手勝）</span>　1 場</span><span class="chip">曼城 1 比 2 <b>對手</b><span class="winner">（對手勝）</span>　1 場</span></div>
+        <h4>上半場常見比分</h4>
+        <div class="chips"><span class="chip">曼城 0 比 1 <b>對手</b><span class="winner">（對手勝）</span>　5 場</span><span class="chip"><b>曼城</b> 1 比 0 對手<span class="winner">（曼城勝）</span>　4 場</span><span class="chip">曼城 0 比 0 對手<span class="winner">（和局）</span>　2 場</span></div>
+        <h4>贏幾球／輸幾球分布</h4>
+        <div class="chips"><span class="chip">贏 1 球　5 場</span><span class="chip">贏 2 球　2 場</span><span class="chip">贏 3 球　2 場</span><span class="chip">輸 1 球　2 場</span><span class="chip">輸 2 球　1 場</span></div>
+        <h4>半全場分布</h4>
+        <div class="chips"><span class="chip">勝／勝　6 場</span><span class="chip">敗／敗　3 場</span><span class="chip">和／勝　2 場</span><span class="chip">敗／和　2 場</span><span class="chip">勝／和　1 場</span><span class="chip">和／和　1 場</span><span class="chip">敗／勝　1 場</span></div>
+      </div>
+            <div class="dist-card">
+        <h3>紐卡索聯（全季）</h3>
+        <h4>常見比分</h4>
+        <div class="chips"><span class="chip">紐卡索聯 0 比 1 <b>對手</b><span class="winner">（對手勝）</span>　3 場</span><span class="chip">紐卡索聯 2 比 2 對手<span class="winner">（和局）</span>　3 場</span><span class="chip">紐卡索聯 1 比 4 <b>對手</b><span class="winner">（對手勝）</span>　2 場</span><span class="chip"><b>紐卡索聯</b> 2 比 0 對手<span class="winner">（紐卡索聯勝）</span>　2 場</span><span class="chip"><b>紐卡索聯</b> 2 比 1 對手<span class="winner">（紐卡索聯勝）</span>　2 場</span></div>
+        <h4>上半場常見比分</h4>
+        <div class="chips"><span class="chip">紐卡索聯 0 比 0 對手<span class="winner">（和局）</span>　4 場</span><span class="chip">紐卡索聯 0 比 1 <b>對手</b><span class="winner">（對手勝）</span>　4 場</span><span class="chip"><b>紐卡索聯</b> 1 比 0 對手<span class="winner">（紐卡索聯勝）</span>　3 場</span></div>
+        <h4>贏幾球／輸幾球分布</h4>
+        <div class="chips"><span class="chip">贏 1 球　3 場</span><span class="chip">贏 2 球　2 場</span><span class="chip">贏 3 球　2 場</span><span class="chip">輸 1 球　3 場</span><span class="chip">輸 3 球　2 場</span></div>
+        <h4>半全場分布</h4>
+        <div class="chips"><span class="chip">勝／勝　4 場</span><span class="chip">敗／敗　4 場</span><span class="chip">和／勝　3 場</span><span class="chip">敗／和　2 場</span><span class="chip">勝／和　1 場</span><span class="chip">和／和　1 場</span><span class="chip">和／敗　1 場</span></div>
+      </div>
           </div>
         </section>
 
         <section class="block" id="odds">
           <h2>本場盤口與近十場過盤</h2>
           <div class="footline">
-            本場國際盤　${data.odds.international}<br>
-            運彩盤參考　${data.odds.taiwan}。運彩盤不參與任何計算。<br>
-            ${data.match.away.name}近 10 場國際盤讓球 ${data.ats.away.text}<br>
-            ${data.match.home.name}近 10 場國際盤讓球 ${data.ats.home.text}<br>
-            ${data.match.away.name}近 10 場國際盤大小 ${data.ou.away.text}<br>
-            ${data.match.home.name}近 10 場國際盤大小 ${data.ou.home.text}
+            本場國際盤　曼城讓半球、大小 3.5 球；獨贏 曼城 1.83、和局 4.00、紐卡索聯 4.00<br>
+            運彩盤參考　待公布。運彩盤不參與任何計算。<br>
+            國際盤與台灣運彩結算口徑不同<br>
+            曼城近 10 場國際盤讓球 2 過 8 倒<br>
+            紐卡索聯近 10 場國際盤讓球 7 過 3 倒<br>
+            曼城近 10 場國際盤大小 4 開大 6 開小<br>
+            紐卡索聯近 10 場國際盤大小 2 開大 1 半開大 1 走 6 開小
           </div>
           <button class="more" type="button" data-open="odds-detail" aria-expanded="false" aria-controls="odds-detail">看更多明細 ▼</button>
           <div class="detail" id="odds-detail" hidden>
-            <h3>${data.match.away.name}近十場讓球</h3>
-            ${atsRows(data.ats.away.rows, data.match.away.name)}
-            <h3>${data.match.home.name}近十場讓球</h3>
-            ${atsRows(data.ats.home.rows, data.match.home.name)}
-            <h3>${data.match.away.name}近十場大小</h3>
-            ${ouRows(data.ou.away.rows)}
-            <h3>${data.match.home.name}近十場大小</h3>
-            ${ouRows(data.ou.home.rows)}
+            <h3>曼城近十場讓球</h3>
+            <div class="stack"><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/10/17　主場</div>
+            <div class="score-line"><b>曼城</b> 3 比 2 伊普斯維奇<span class="winner">（曼城勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 1.75 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/10/24　客場</div>
+            <div class="score-line">曼城 1 比 2 <b>阿斯頓維拉</b><span class="winner">（阿斯頓維拉勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 1 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/10/31　主場</div>
+            <div class="score-line">曼城 0 比 1 <b>布萊頓</b><span class="winner">（布萊頓勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.75 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/08　客場</div>
+            <div class="score-line">曼城 1 比 3 <b>諾丁漢森林</b><span class="winner">（諾丁漢森林勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.75 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/21　主場</div>
+            <div class="score-line">曼城 1 比 1 富勒姆<span class="winner">（和局）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 1.5 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/30　客場</div>
+            <div class="score-line">曼城 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">受讓 0.5 球</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/03　主場</div>
+            <div class="score-line"><b>曼城</b> 2 比 0 里茲聯<span class="winner">（曼城勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 1 球</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/06　客場</div>
+            <div class="score-line">曼城 1 比 1 布倫特福德<span class="winner">（和局）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.5 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/13　主場</div>
+            <div class="score-line">曼城 3 比 3 切爾西<span class="winner">（和局）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.75 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/19　主場</div>
+            <div class="score-line"><b>曼城</b> 2 比 1 赫爾城<span class="winner">（曼城勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 2 球</span><span class="pill">倒</span></div>
+        </article></div>
+            <h3>紐卡索聯近十場讓球</h3>
+            <div class="stack"><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/10/18　主場</div>
+            <div class="score-line">紐卡索聯 0 比 1 <b>阿斯頓維拉</b><span class="winner">（阿斯頓維拉勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.25 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/10/25　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 2 比 0 水晶宮<span class="winner">（紐卡索聯勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">平手</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/03　主場</div>
+            <div class="score-line">紐卡索聯 0 比 1 <b>艾佛頓</b><span class="winner">（艾佛頓勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.25 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/07　客場</div>
+            <div class="score-line">紐卡索聯 1 比 1 富勒姆<span class="winner">（和局）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">受讓 0.5 球</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/22　主場</div>
+            <div class="score-line">紐卡索聯 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">受讓 1 球</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/11/29　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 1 比 0 布萊頓<span class="winner">（紐卡索聯勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">受讓 1 球</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/03　主場</div>
+            <div class="score-line"><b>紐卡索聯</b> 2 比 1 曼聯<span class="winner">（紐卡索聯勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">平手</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/06　主場</div>
+            <div class="score-line">紐卡索聯 0 比 1 <b>桑德蘭</b><span class="winner">（桑德蘭勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.75 球</span><span class="pill">倒</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/12　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 3 比 0 伊普斯維奇<span class="winner">（紐卡索聯勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">讓 0.5 球</span><span class="pill">過</span></div>
+        </article><article class="mini match-row">
+          <div class="match-main">
+            <div class="when">2026/12/19　客場</div>
+            <div class="score-line"><b>紐卡索聯</b> 4 比 1 布倫特福德<span class="winner">（紐卡索聯勝）</span></div>
+          </div>
+          <div class="match-score"><span class="score-text">受讓 0.5 球</span><span class="pill">過</span></div>
+        </article></div>
+            <h3>曼城近十場大小</h3>
+            <div class="stack"><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/17　主場</div>
+          <div class="score-line"><b>曼城</b> 3 比 2 伊普斯維奇<span class="winner">（曼城勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3.5 球</span><span class="pill">開大</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/24　客場</div>
+          <div class="score-line">曼城 1 比 2 <b>阿斯頓維拉</b><span class="winner">（阿斯頓維拉勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3.5 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/31　主場</div>
+          <div class="score-line">曼城 0 比 1 <b>布萊頓</b><span class="winner">（布萊頓勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/08　客場</div>
+          <div class="score-line">曼城 1 比 3 <b>諾丁漢森林</b><span class="winner">（諾丁漢森林勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">開大</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/21　主場</div>
+          <div class="score-line">曼城 1 比 1 富勒姆<span class="winner">（和局）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3.25 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/30　客場</div>
+          <div class="score-line">曼城 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.75 球</span><span class="pill">開大</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/03　主場</div>
+          <div class="score-line"><b>曼城</b> 2 比 0 里茲聯<span class="winner">（曼城勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.75 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/06　客場</div>
+          <div class="score-line">曼城 1 比 1 布倫特福德<span class="winner">（和局）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/13　主場</div>
+          <div class="score-line">曼城 3 比 3 切爾西<span class="winner">（和局）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3.25 球</span><span class="pill">開大</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/19　主場</div>
+          <div class="score-line"><b>曼城</b> 2 比 1 赫爾城<span class="winner">（曼城勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3.5 球</span><span class="pill">開小</span></div>
+      </article></div>
+            <h3>紐卡索聯近十場大小</h3>
+            <div class="stack"><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/18　主場</div>
+          <div class="score-line">紐卡索聯 0 比 1 <b>阿斯頓維拉</b><span class="winner">（阿斯頓維拉勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/10/25　客場</div>
+          <div class="score-line"><b>紐卡索聯</b> 2 比 0 水晶宮<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.75 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/03　主場</div>
+          <div class="score-line">紐卡索聯 0 比 1 <b>艾佛頓</b><span class="winner">（艾佛頓勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.75 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/07　客場</div>
+          <div class="score-line">紐卡索聯 1 比 1 富勒姆<span class="winner">（和局）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/22　主場</div>
+          <div class="score-line">紐卡索聯 2 比 2 兵工廠<span class="winner">（和局）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.75 球</span><span class="pill">開大</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/11/29　客場</div>
+          <div class="score-line"><b>紐卡索聯</b> 1 比 0 布萊頓<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3.25 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/03　主場</div>
+          <div class="score-line"><b>紐卡索聯</b> 2 比 1 曼聯<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">走</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/06　主場</div>
+          <div class="score-line">紐卡索聯 0 比 1 <b>桑德蘭</b><span class="winner">（桑德蘭勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.25 球</span><span class="pill">開小</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/12　客場</div>
+          <div class="score-line"><b>紐卡索聯</b> 3 比 0 伊普斯維奇<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 2.75 球</span><span class="pill">半開大</span></div>
+      </article><article class="mini match-row">
+        <div class="match-main">
+          <div class="when">2026/12/19　客場</div>
+          <div class="score-line"><b>紐卡索聯</b> 4 比 1 布倫特福德<span class="winner">（紐卡索聯勝）</span></div>
+        </div>
+        <div class="match-score"><span class="score-text">大小 3 球</span><span class="pill">開大</span></div>
+      </article></div>
             <p class="note">過盤與大小只用賽前國際盤收盤，不含走地盤。</p>
             <button class="more" type="button" data-close="odds-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
 
         <footer class="page">
-          <p>${data.notes.sample}</p>
-          <p>${data.notes.noPrediction}</p>
-          <p>資料來源：公開賽事紀錄、公開歷史盤口、公開傷停名單與公開球季頁。更新時間：台灣時間 ${data.updatedAt}</p>
+          <p>近況、射門、角球、牌數與球員數據都用本季英超已賽 16 場，只計 90 分鐘含補時。</p>
+          <p>本頁只整理已核對的公開數字，不做勝負預測。</p>
+          <p>資料來源：公開賽事紀錄、公開歷史盤口、公開傷停名單與公開球季頁。更新時間：台灣時間 2026/12/23 23:55</p>
         </footer>
-      `;
-
-      document.querySelectorAll("[data-range]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.range = btn.getAttribute("data-range");
-          render(data, state);
-        });
-      });
-      document.querySelectorAll("[data-open]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-open");
-          const box = document.getElementById(id);
-          box.hidden = false;
-          btn.hidden = true;
-          btn.setAttribute("aria-expanded", "true");
-        });
-      });
-      document.querySelectorAll("[data-close]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-close");
-          const box = document.getElementById(id);
-          const section = box.closest("section");
-          box.hidden = true;
-          const openBtn = section.querySelector(`[data-open="${id}"]`);
-          if (openBtn) {
-            openBtn.hidden = false;
-            openBtn.setAttribute("aria-expanded", "false");
-          }
-          section.scrollIntoView({ block: "start" });
-        });
-      });
-    }
-
-    resolveData().then(data => {
-      document.title = `${data.match.away.name}對${data.match.home.name}｜${data.match.league}賽前預覽`;
-      render(data, { range: "split" });
-    }).catch(() => {
-      document.getElementById("app").innerHTML = "<p>暫無資料</p>";
-    });
-  </script>
+      </div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/football-v2.js"></script>
 </body>
 </html>

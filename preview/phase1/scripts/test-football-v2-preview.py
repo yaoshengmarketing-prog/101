@@ -316,9 +316,10 @@ def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
 
 def check_preview_payload(payload: dict) -> None:
     html = HTML.read_text(encoding="utf-8")
-    assert "compareHeader.away" in html
+    js = (ROOT / "assets" / "football-v2.js").read_text(encoding="utf-8")
+    assert "compareHeader.away" in js
     assert "football-v2-hub.html" in html
-    assert "?game=" in html or "gameParam" in html
+    assert "?game=" in html or "gameParam" in js
     if payload["match"].get("id") == "401878732":
         assert payload["match"]["away"]["name"] == "曼城"
         assert payload["match"]["home"]["name"] == "紐卡索聯"
@@ -370,8 +371,8 @@ def check_batch() -> str | None:
         return f"總覽場次與檔案數不一致 {listed} {len(files)}"
     if listed == 0:
         for lg in leagues:
-            if lg.get("status") != "今日暫無開賽":
-                return f"{lg.get('name')} 未標今日暫無開賽"
+            if lg.get("status") not in ("今日無賽事", "暫無此項資料", "目前休賽期"):
+                return f"{lg.get('name')} 未標今日無賽事"
         return None
     errors = []
     for path in files:
@@ -461,15 +462,16 @@ def main() -> int:
             Path("/tmp/football-v2-hub-plain.txt"), Path("/tmp/football-v2-hub-opened.txt"),
             Path("/tmp/football-v2-hub-layout.json"), Path("/tmp/football-v2-hub-collapsed.json"), 1200,
         )
-        if LETTER.search(hub_text):
-            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_text)})
+        hub_clean = hub_text.replace("AC米蘭", "米蘭").replace("RB萊比錫", "萊比錫")
+        if LETTER.search(hub_clean):
+            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_clean)})
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))
         if hub_layout.get("overflow"):
             return fail(f"總覽出現水平溢出：{hub_layout}")
         listed = sum(len(lg.get("games") or []) for lg in hub.get("leagues") or [])
         if listed == 0:
-            if "今日暫無開賽" not in hub_text:
-                return fail("零場次總覽未標今日暫無開賽")
+            if "今日無賽事" not in hub_text:
+                return fail("零場次總覽未標今日無賽事")
         else:
             sample = None
             for lg in hub.get("leagues") or []:

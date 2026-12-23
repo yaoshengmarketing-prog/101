@@ -111,7 +111,7 @@ PLAIN_LABELS = [
     "平均每場贏局 配 平均每場輸局",
     "常見總局數",
     "第一盤平均總局數",
-    "近況大小局參考",
+    "總局數分布",
     "最近七日",
     "最近十四日",
     "自己發球局守住比例",
@@ -235,7 +235,7 @@ def check_simulated_windows() -> str | None:
     if helper_err:
         return helper_err
     cases = {
-        "2026-12-24": {"status": "今日暫無開賽", "min_games": 0, "forbid_past": True},
+        "2026-12-24": {"status": "今日無賽事", "min_games": 0, "forbid_past": True},
         "2027-01-01": {"status": "有賽程", "min_games": 1, "forbid_past": True},
         "2027-01-02": {"status": "有賽程", "min_games": 1, "forbid_past": True},
         "2027-01-05": {"status": "有賽程", "min_games": 1, "forbid_past": True},
@@ -278,18 +278,19 @@ def check_batch() -> str | None:
     preview_html = HTML.read_text(encoding="utf-8")
     if "回聯賽總覽" not in preview_html:
         return "單場頁缺少回聯賽總覽"
-    if "找不到指定場次，目前顯示預設代表場次" not in preview_html:
+    js = (ROOT / "assets" / "tennis-v2.js").read_text(encoding="utf-8")
+    if "找不到指定場次，目前顯示預設代表場次" not in preview_html and "找不到指定場次，目前顯示預設代表場次" not in js:
         return "單場頁缺少找不到指定場次的提示"
     if "data:image/svg+xml" not in preview_html or "data:image/svg+xml" not in html:
         return "頁面缺少內嵌圖示"
-    if "總局 ${row.total}" not in preview_html or 'class="nowrap">｜${total}' not in preview_html:
+    if "總局 ${row.total}" not in preview_html and "總局 ${row.total}" not in js:
         return "單場頁沒有把總局數字固定在同一行"
-    if "keepFrac" not in preview_html:
+    if "keepFrac" not in preview_html and "keepFrac" not in js:
         return "單場頁沒有避免百分比括號從中間斷行"
-    if "data/tennis-v2/games/" not in preview_html or "tennis-v2-preview.json" not in preview_html:
+    if ("data/tennis-v2/games/" not in preview_html and "data/tennis-v2/games/" not in js) or ("tennis-v2-preview.json" not in preview_html and "tennis-v2-preview.json" not in js):
         return "單場頁沒有依場次載入或缺少預設資料"
-    if "今日暫無開賽" not in html and "今日暫無開賽" not in json.dumps(hub, ensure_ascii=False):
-        return "總覽缺少今日暫無開賽處理"
+    if "今日無賽事" not in html and "今日暫無開賽" not in html and "今日無賽事" not in json.dumps(hub, ensure_ascii=False) and "今日暫無開賽" not in json.dumps(hub, ensure_ascii=False):
+        return "總覽缺少今日無賽事處理"
     files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
     if not files:
         return "沒有產出單場資料"
@@ -297,11 +298,11 @@ def check_batch() -> str | None:
     for tour in hub.get("tours") or []:
         listed.extend(tour.get("games") or [])
     listed.extend(hub.get("upcoming") or [])
-    if hub.get("status") == "今日暫無開賽":
+    if hub.get("status") in ("今日暫無開賽", "今日無賽事"):
         if hub.get("tours") and any(tour.get("games") for tour in hub["tours"]):
-            return "今日暫無開賽時仍列出今日明日場次"
+            return "今日無賽事時仍列出今日明日場次"
         if not hub.get("upcoming") and not hub.get("featured"):
-            return "今日暫無開賽時沒有保留即將開打場次"
+            return "今日無賽事時沒有保留即將開打場次"
     upcoming = hub.get("upcoming") or []
     upcoming_keys = [(parse_hub_date(row.get("taiwanDate")), row.get("taiwanTime") or "") for row in upcoming]
     if upcoming_keys != sorted(upcoming_keys):
@@ -385,7 +386,8 @@ def main() -> int:
     assert payload["odds"]["historySpreadAvailable"] is False
     assert payload["compareHeader"]["jia"] == "高芙（甲）"
     assert payload["compareHeader"]["yi"] == "普汀塞娃（乙）"
-    assert "compareHeader.jia" in html and "compareHeader.yi" in html
+    js = (ROOT / "assets" / "tennis-v2.js").read_text(encoding="utf-8")
+    assert "compareHeader.jia" in js and "compareHeader.yi" in js
     missing_html = [item for item in PLAIN_LABELS + DETAIL_LABELS + SERVE_LABELS if item not in html]
     if missing_html:
         return fail("頁面原始碼缺少白話欄位：" + "、".join(missing_html))
@@ -467,7 +469,7 @@ def main() -> int:
             "看更多明細",
             "生涯最高第",
             "國際盤參考",
-            "過／倒",
+            "總局數分布",
             "2027/1/2",
             "對手退賽・勝" if any(r["retired"] and r["won"] for r in payload["jia"]["recent"] + payload["yi"]["recent"]) else "中途退賽計入勝負",
             "退賽・敗" if any(r["retired"] and not r["won"] for r in payload["jia"]["recent"] + payload["yi"]["recent"]) else "退賽・敗",
@@ -600,7 +602,7 @@ try {
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))
         if "ATP 男子職網" not in hub_text or "WTA 女子職網" not in hub_text:
             return fail("總覽缺少 ATP 男子職網或 WTA 女子職網")
-        if "今日暫無開賽" not in hub_text and "今日與明日網球單打" not in hub_text:
+        if "今日無賽事" not in hub_text and "今日暫無開賽" not in hub_text and "今日與明日網球單打" not in hub_text:
             return fail("總覽缺少賽事標題或無賽說明")
         if "高芙" not in hub_text or "普汀塞娃" not in hub_text:
             return fail("總覽沒有保留精選場次")

@@ -64,15 +64,15 @@ header.hero, section.block, .hub-card {
 .team { min-width: 0; }
 .team.home { text-align: right; }
 .team .role { color: var(--muted); font-size: 12px; }
-.team h1 {
+.team h1, .team-name {
   margin: 2px 0 6px;
   font-family: "Noto Serif TC", "Noto Sans TC", serif;
   font-size: clamp(28px, 7vw, 42px);
   line-height: 1.1;
   letter-spacing: 0.04em;
 }
-.team.away h1 { color: var(--away); }
-.team.home h1 { color: var(--home); }
+.team.away h1, .team.away .team-name { color: var(--away); }
+.team.home h1, .team.home .team-name { color: var(--home); }
 .badge {
   display: inline-block;
   padding: 2px 8px;
@@ -300,8 +300,11 @@ footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
   padding: 4px 0 8px;
   scroll-snap-type: inline proximity;
 }
-.tabs button {
+.tabs a, .tabs button {
   flex: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -313,11 +316,11 @@ footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
   scroll-snap-align: start;
   position: relative;
 }
-.tabs button[aria-selected="true"] {
+.tabs a[aria-selected="true"], .tabs button[aria-selected="true"] {
   color: var(--accent);
   background: var(--accent-soft);
 }
-.tabs button[aria-selected="true"]::after {
+.tabs a[aria-selected="true"]::after, .tabs button[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 12px 4px;

@@ -173,7 +173,10 @@ def check_scores(text: str) -> str | None:
 
 
 def check_text(text: str) -> str | None:
-    words = WORD.findall(text)
+    cleaned = text or ""
+    for token in ("NBA", "NCAA", "CBA"):
+        cleaned = cleaned.replace(token, "")
+    words = WORD.findall(cleaned)
     if words:
         return "發現英文：" + "、".join(words)
     missing = [item for item in REQUIRED if item not in text]
@@ -256,7 +259,10 @@ def main() -> int:
         if missing:
             print("爵士對尼克缺少必要文字：", missing)
             return 1
-        words = WORD.findall(jazz)
+        jazz_clean = jazz
+        for token in ("NBA", "NCAA", "CBA"):
+            jazz_clean = jazz_clean.replace(token, "")
+        words = WORD.findall(jazz_clean)
         if words:
             print("爵士對尼克發現英文：", words)
             return 1

@@ -3,67 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>足球今日與明日賽前數據</title>
+  <title>足球賽前數據｜運彩101</title>
+  <meta name="description" content="足球今日與明日賽前數據，含英超等主力聯賽台灣時間賽程。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/football-v2-hub.html">
   <link rel="stylesheet" href="assets/football-v2.css">
-  <style>
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
-    .tabs button {
-      flex: none; min-height: 44px; border: 1px solid var(--line); border-radius: 999px;
-      background: #fff; color: var(--ink); font: inherit; padding: 8px 14px; cursor: pointer;
-    }
-    .tabs button[aria-selected="true"] { color: var(--accent); background: var(--accent-soft); }
-    .hub-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 16px 16px; margin-top: 16px; }
-    .game-list { display: grid; gap: 10px; }
-    .game-link {
-      display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line);
-      border-radius: 14px; background: #fff; color: inherit; text-decoration: none;
-    }
-    .game-link strong { font-size: 18px; }
-    .status-box { padding: 14px; border-radius: 14px; background: #f7f3ea; color: var(--muted); }
-  </style>
+  <script>document.addEventListener("DOMContentLoaded",()=>FootballV2.bootHub());</script>
 </head>
 <body>
   <div class="wrap" id="app">
-    <p class="empty">資料載入中</p>
-  </div>
-  <script>
-    function renderHub(hub, root) {
-      const leagues = hub.leagues || [];
-      const first = leagues.find(l => l.games && l.games.length) || leagues[0];
-      root.innerHTML = `
         <header class="hero">
           <div class="league"><span>足球賽前數據</span><span>台灣時間</span></div>
-          <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">今日與明日主力足球</h1>
+          <h1>今日與明日主力足球</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程的聯賽會直接標明，不補假數字。</p>
           <div class="tabs" role="tablist" aria-label="聯賽切換">
-            ${leagues.map((lg, i) => `<button type="button" role="tab" id="tab-${i}" aria-selected="${lg === first ? "true" : "false"}" data-league="${i}">${lg.name}</button>`).join("")}
+            <a role="tab" href="football-v2-hub.html" aria-selected="true">全部</a><a role="tab" href="football-v2-hub.html?league=%E8%8B%B1%E8%B6%85" aria-selected="false">英超</a><a role="tab" href="football-v2-hub.html?league=%E8%A5%BF%E7%94%B2" aria-selected="false">西甲</a><a role="tab" href="football-v2-hub.html?league=%E7%BE%A9%E7%94%B2" aria-selected="false">義甲</a><a role="tab" href="football-v2-hub.html?league=%E5%BE%B7%E7%94%B2" aria-selected="false">德甲</a><a role="tab" href="football-v2-hub.html?league=%E6%B3%95%E7%94%B2" aria-selected="false">法甲</a><a role="tab" href="football-v2-hub.html?league=%E6%AD%90%E5%86%A0" aria-selected="false">歐冠</a><a role="tab" href="football-v2-hub.html?league=%E6%AD%90%E9%9C%B8" aria-selected="false">歐霸</a><a role="tab" href="football-v2-hub.html?league=%E6%AD%90%E5%8D%94" aria-selected="false">歐協</a><a role="tab" href="football-v2-hub.html?league=%E6%97%A5%E6%9C%AC%E8%81%B7%E6%A5%AD%E8%81%AF%E8%B3%BD" aria-selected="false">日本職業聯賽</a><a role="tab" href="football-v2-hub.html?league=%E6%BE%B3%E6%B4%B2%E8%81%B7%E6%A5%AD%E8%81%AF%E8%B3%BD" aria-selected="false">澳洲職業聯賽</a>
           </div>
         </header>
-        ${leagues.map((lg, i) => `<section class="hub-card" role="tabpanel" data-panel="${i}" ${lg === first ? "" : "hidden"}>
-          <h2>${lg.name}</h2>
-          ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => `
-            <a class="game-link" href="football-v2-preview.html?game=${encodeURIComponent(g.fileId || g.id)}">
-              <span class="when">${g.taiwanDate}　${g.taiwanTime}　${g.status || ""}</span>
-              <strong>${g.away}（客）對 ${g.home}（主）</strong>
-            </a>`).join("")}</div>` : `<div class="status-box">今日暫無開賽${lg.reason ? `。${lg.reason}` : ""}</div>`}
-        </section>`).join("")}
-      `;
-      const tabs = [...root.querySelectorAll("[role=tab]")];
-      const panels = [...root.querySelectorAll("[data-panel]")];
-      function select(idx) {
-        tabs.forEach((tab, i) => tab.setAttribute("aria-selected", i === idx ? "true" : "false"));
-        panels.forEach((panel, i) => { panel.hidden = i !== idx; });
-      }
-      tabs.forEach((tab, i) => tab.addEventListener("click", () => select(i)));
-    }
-    fetch("data/football-v2/hub.json").then(r => {
-      if (!r.ok) throw new Error("load");
-      return r.json();
-    }).then(data => {
-      renderHub(data, document.getElementById("app"));
-    }).catch(() => {
-      document.getElementById("app").innerHTML = "<p>今日暫無開賽</p>";
-    });
-  </script>
+        <section class="hub-card" data-panel="all" >
+          <h2>全部</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/22　04:00</span><strong><b>阿斯頓維拉</b> 2 比 0 切爾西<span class="winner">（阿斯頓維拉勝）</span></strong></article><article class="game-link"><span class="when">2026/12/21　00:30</span><strong>曼聯 2 比 3 <b>兵工廠</b><span class="winner">（兵工廠勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>伊普斯維奇 0 比 4 <b>布萊頓</b><span class="winner">（布萊頓勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>艾佛頓 1 比 2 <b>諾丁漢森林</b><span class="winner">（諾丁漢森林勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>水晶宮 2 比 2 桑德蘭<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/20　01:30</span><strong>托特納姆熱刺 1 比 2 <b>利物浦</b><span class="winner">（利物浦勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　23:00</span><strong>科芬特里城 1 比 1 伯恩茅斯<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　23:00</span><strong>赫爾城 1 比 2 <b>曼城</b><span class="winner">（曼城勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　兵工廠　37 分　11 勝 4 和 1 敗</span><span class="chip">第 2 名　曼城　31 分　9 勝 4 和 3 敗</span><span class="chip">第 3 名　布萊頓　30 分　9 勝 3 和 4 敗</span><span class="chip">第 4 名　利物浦　29 分　8 勝 5 和 3 敗</span><span class="chip">第 5 名　里茲聯　27 分　7 勝 6 和 3 敗</span><span class="chip">第 6 名　布倫特福德　25 分　6 勝 7 和 3 敗</span><span class="chip">第 7 名　阿斯頓維拉　25 分　6 勝 7 和 3 敗</span><span class="chip">第 8 名　紐卡索聯　25 分　7 勝 4 和 5 敗</span></div>
+        </section>
+        <section class="hub-card" data-panel="英超" hidden>
+          <h2>英超</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/22　04:00</span><strong><b>阿斯頓維拉</b> 2 比 0 切爾西<span class="winner">（阿斯頓維拉勝）</span></strong></article><article class="game-link"><span class="when">2026/12/21　00:30</span><strong>曼聯 2 比 3 <b>兵工廠</b><span class="winner">（兵工廠勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>伊普斯維奇 0 比 4 <b>布萊頓</b><span class="winner">（布萊頓勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>艾佛頓 1 比 2 <b>諾丁漢森林</b><span class="winner">（諾丁漢森林勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>水晶宮 2 比 2 桑德蘭<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/20　01:30</span><strong>托特納姆熱刺 1 比 2 <b>利物浦</b><span class="winner">（利物浦勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　23:00</span><strong>科芬特里城 1 比 1 伯恩茅斯<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　23:00</span><strong>赫爾城 1 比 2 <b>曼城</b><span class="winner">（曼城勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　兵工廠　37 分　11 勝 4 和 1 敗</span><span class="chip">第 2 名　曼城　31 分　9 勝 4 和 3 敗</span><span class="chip">第 3 名　布萊頓　30 分　9 勝 3 和 4 敗</span><span class="chip">第 4 名　利物浦　29 分　8 勝 5 和 3 敗</span><span class="chip">第 5 名　里茲聯　27 分　7 勝 6 和 3 敗</span><span class="chip">第 6 名　布倫特福德　25 分　6 勝 7 和 3 敗</span><span class="chip">第 7 名　阿斯頓維拉　25 分　6 勝 7 和 3 敗</span><span class="chip">第 8 名　紐卡索聯　25 分　7 勝 4 和 5 敗</span></div>
+        </section><section class="hub-card" data-panel="西甲" hidden>
+          <h2>西甲</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/22　04:00</span><strong>皇家貝提斯 1 比 2 <b>畢爾包</b><span class="winner">（畢爾包勝）</span></strong></article><article class="game-link"><span class="when">2026/12/21　04:00</span><strong><b>皇家馬德里</b> 3 比 0 拉科魯尼亞<span class="winner">（皇家馬德里勝）</span></strong></article><article class="game-link"><span class="when">2026/12/21　01:30</span><strong>艾爾切 0 比 2 <b>阿拉維斯</b><span class="winner">（阿拉維斯勝）</span></strong></article><article class="game-link"><span class="when">2026/12/21　01:30</span><strong>萊萬特 0 比 1 <b>赫塔菲</b><span class="winner">（赫塔菲勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　23:15</span><strong><b>馬德里競技</b> 2 比 0 塞爾塔維戈<span class="winner">（馬德里競技勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　21:00</span><strong>馬拉加 2 比 3 <b>巴列卡諾閃電</b><span class="winner">（巴列卡諾閃電勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　04:00</span><strong>皇家社會 0 比 3 <b>巴塞隆納</b><span class="winner">（巴塞隆納勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　01:30</span><strong><b>比亞雷亞爾</b> 3 比 1 奧薩蘇納<span class="winner">（比亞雷亞爾勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　巴塞隆納　51 分　17 勝 0 和 1 敗</span><span class="chip">第 2 名　皇家馬德里　43 分　14 勝 1 和 3 敗</span><span class="chip">第 3 名　馬德里競技　38 分　12 勝 2 和 4 敗</span><span class="chip">第 4 名　皇家貝提斯　31 分　9 勝 4 和 4 敗</span><span class="chip">第 5 名　塞維亞　29 分　8 勝 5 和 4 敗</span><span class="chip">第 6 名　畢爾包　27 分　7 勝 6 和 4 敗</span><span class="chip">第 7 名　比亞雷亞爾　27 分　8 勝 3 和 6 敗</span><span class="chip">第 8 名　皇家社會　25 分　8 勝 1 和 9 敗</span></div>
+        </section><section class="hub-card" data-panel="義甲" hidden>
+          <h2>義甲</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/21　03:45</span><strong>拿坡里 2 比 2 亞特蘭大<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/21　01:00</span><strong><b>烏迪內斯</b> 2 比 0 熱那亞<span class="winner">（烏迪內斯勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong>卡利亞里 0 比 1 <b>杜里諾</b><span class="winner">（杜里諾勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:00</span><strong><b>蒙札</b> 2 比 1 威尼斯<span class="winner">（蒙札勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　19:30</span><strong><b>波隆那</b> 3 比 1 佛倫提那<span class="winner">（波隆那勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　03:45</span><strong><b>尤文圖斯</b> 3 比 0 羅馬<span class="winner">（尤文圖斯勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　01:00</span><strong>科莫 1 比 1 AC米蘭<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　22:00</span><strong>帕爾馬 1 比 4 <b>薩索羅</b><span class="winner">（薩索羅勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　拉齊歐　42 分　13 勝 3 和 0 敗</span><span class="chip">第 2 名　國際米蘭　37 分　11 勝 4 和 1 敗</span><span class="chip">第 3 名　AC米蘭　35 分　10 勝 5 和 1 敗</span><span class="chip">第 4 名　羅馬　33 分　10 勝 3 和 3 敗</span><span class="chip">第 5 名　科莫　33 分　10 勝 3 和 3 敗</span><span class="chip">第 6 名　尤文圖斯　27 分　8 勝 3 和 5 敗</span><span class="chip">第 7 名　弗羅西諾內　27 分　8 勝 3 和 5 敗</span><span class="chip">第 8 名　波隆那　25 分　7 勝 4 和 5 敗</span></div>
+        </section><section class="hub-card" data-panel="德甲" hidden>
+          <h2>德甲</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/21　02:30</span><strong>門興格拉德巴赫 1 比 2 <b>沙爾克04</b><span class="winner">（沙爾克04勝）</span></strong></article><article class="game-link"><span class="when">2026/12/21　00:30</span><strong><b>霍芬海姆</b> 5 比 1 柏林聯<span class="winner">（霍芬海姆勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　22:30</span><strong>斯圖加特 1 比 2 <b>弗萊堡</b><span class="winner">（弗萊堡勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　01:30</span><strong>多特蒙德 0 比 2 <b>RB萊比錫</b><span class="winner">（RB萊比錫勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　22:30</span><strong>帕德博恩 2 比 3 <b>奧格斯堡</b><span class="winner">（奧格斯堡勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　22:30</span><strong>科隆 2 比 2 美因茨<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　22:30</span><strong>漢堡 1 比 1 艾佛斯堡<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　22:30</span><strong>法蘭克福 1 比 4 <b>勒沃庫森</b><span class="winner">（勒沃庫森勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　勒沃庫森　31 分　10 勝 1 和 3 敗</span><span class="chip">第 2 名　弗萊堡　30 分　9 勝 3 和 2 敗</span><span class="chip">第 3 名　多特蒙德　30 分　9 勝 3 和 2 敗</span><span class="chip">第 4 名　拜仁慕尼黑　29 分　8 勝 5 和 1 敗</span><span class="chip">第 5 名　RB萊比錫　25 分　8 勝 1 和 5 敗</span><span class="chip">第 6 名　奧格斯堡　21 分　6 勝 3 和 5 敗</span><span class="chip">第 7 名　艾佛斯堡　20 分　6 勝 2 和 6 敗</span><span class="chip">第 8 名　法蘭克福　20 分　5 勝 5 和 4 敗</span></div>
+        </section><section class="hub-card" data-panel="法甲" hidden>
+          <h2>法甲</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/14　03:45</span><strong><b>馬賽</b> 2 比 1 里昂<span class="winner">（馬賽勝）</span></strong></article><article class="game-link"><span class="when">2026/12/14　00:15</span><strong>摩納哥 2 比 4 <b>雷恩</b><span class="winner">（雷恩勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　22:00</span><strong>里爾 0 比 2 <b>洛里昂</b><span class="winner">（洛里昂勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　03:45</span><strong>史特拉斯堡 0 比 1 <b>昂傑</b><span class="winner">（昂傑勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　03:45</span><strong><b>特魯瓦</b> 1 比 0 布雷斯特<span class="winner">（特魯瓦勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　03:45</span><strong>勒芒 0 比 2 <b>勒哈佛爾</b><span class="winner">（勒哈佛爾勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　03:45</span><strong><b>朗斯</b> 2 比 1 尼斯<span class="winner">（朗斯勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　00:15</span><strong>巴黎FC 0 比 2 <b>巴黎聖日耳曼</b><span class="winner">（巴黎聖日耳曼勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　巴黎聖日耳曼　35 分　11 勝 2 和 1 敗</span><span class="chip">第 2 名　馬賽　27 分　9 勝 0 和 5 敗</span><span class="chip">第 3 名　巴黎FC　24 分　7 勝 3 和 4 敗</span><span class="chip">第 4 名　里昂　23 分　7 勝 2 和 5 敗</span><span class="chip">第 5 名　摩納哥　23 分　6 勝 5 和 3 敗</span><span class="chip">第 6 名　雷恩　23 分　7 勝 2 和 5 敗</span><span class="chip">第 7 名　里爾　22 分　6 勝 4 和 4 敗</span><span class="chip">第 8 名　洛里昂　22 分　6 勝 4 和 4 敗</span></div>
+        </section><section class="hub-card" data-panel="歐冠" hidden>
+          <h2>歐冠</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/10　04:00</span><strong><b>皇家馬德里</b> 4 比 2 兵工廠<span class="winner">（皇家馬德里勝）</span></strong></article><article class="game-link"><span class="when">2026/12/10　04:00</span><strong>國際米蘭 1 比 2 <b>多特蒙德</b><span class="winner">（多特蒙德勝）</span></strong></article><article class="game-link"><span class="when">2026/12/10　04:00</span><strong>費內巴切 2 比 2 林茨競技<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/10　04:00</span><strong>博德閃耀 0 比 4 <b>朗斯</b><span class="winner">（朗斯勝）</span></strong></article><article class="game-link"><span class="when">2026/12/10　04:00</span><strong><b>波多</b> 2 比 1 利物浦<span class="winner">（波多勝）</span></strong></article><article class="game-link"><span class="when">2026/12/10　04:00</span><strong>馬德里競技 1 比 1 PSV恩荷芬<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/10　04:00</span><strong><b>里爾</b> 1 比 0 斯圖加特<span class="winner">（里爾勝）</span></strong></article><article class="game-link"><span class="when">2026/12/10　01:45</span><strong>科莫 0 比 0 皇家貝提斯<span class="winner">（和局）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　皇家馬德里　18 分　6 勝 0 和 0 敗</span><span class="chip">第 2 名　巴塞隆納　15 分　5 勝 0 和 1 敗</span><span class="chip">第 3 名　巴黎聖日耳曼　14 分　4 勝 2 和 0 敗</span><span class="chip">第 4 名　科莫　13 分　4 勝 1 和 1 敗</span><span class="chip">第 5 名　皇家貝提斯　13 分　4 勝 1 和 1 敗</span><span class="chip">第 6 名　多特蒙德　13 分　4 勝 1 和 1 敗</span><span class="chip">第 7 名　利物浦　12 分　4 勝 0 和 2 敗</span><span class="chip">第 8 名　里斯本體育　11 分　3 勝 2 和 1 敗</span></div>
+        </section><section class="hub-card" data-panel="歐霸" hidden>
+          <h2>歐霸</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>桑德蘭 0 比 3 <b>AC米蘭</b><span class="winner">（AC米蘭勝）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>OFI克里特 1 比 6 <b>本菲卡</b><span class="winner">（本菲卡勝）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>費倫茨瓦羅斯 1 比 2 <b>萊赫波茲南</b><span class="winner">（萊赫波茲南勝）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>利勒斯特羅姆 3 比 3 列夫斯基<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>聖吉爾聯 2 比 2 里昂<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>布拉格斯巴達 0 比 1 <b>薩爾斯堡紅牛</b><span class="winner">（薩爾斯堡紅牛勝）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong>杜連斯聯盟 2 比 3 <b>皇家社會</b><span class="winner">（皇家社會勝）</span></strong></article><article class="game-link"><span class="when">2026/12/11　04:00</span><strong><b>皮爾森勝利</b> 3 比 2 伯恩茅斯<span class="winner">（皮爾森勝利勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　尤文圖斯　16 分　5 勝 1 和 0 敗</span><span class="chip">第 2 名　勒沃庫森　15 分　5 勝 0 和 1 敗</span><span class="chip">第 3 名　本菲卡　15 分　5 勝 0 和 1 敗</span><span class="chip">第 4 名　伯恩茅斯　15 分　5 勝 0 和 1 敗</span><span class="chip">第 5 名　費倫茨瓦羅斯　13 分　4 勝 1 和 1 敗</span><span class="chip">第 6 名　NEC尼美根　13 分　4 勝 1 和 1 敗</span><span class="chip">第 7 名　聖吉爾聯　12 分　3 勝 3 和 0 敗</span><span class="chip">第 8 名　阿爾克馬爾　12 分　4 勝 0 和 2 敗</span></div>
+        </section><section class="hub-card" data-panel="歐協" hidden>
+          <h2>歐協</h2>
+          <div class="status-box">今日無賽事。暫無此項資料。</div>
+        </section><section class="hub-card" data-panel="日本職業聯賽" hidden>
+          <h2>日本職業聯賽</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/19　15:00</span><strong>町田澤維亞 0 比 1 <b>大阪飛腳</b><span class="winner">（大阪飛腳勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　15:00</span><strong>柏雷素爾 0 比 4 <b>川崎前鋒</b><span class="winner">（川崎前鋒勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　14:00</span><strong>東京綠茵 1 比 2 <b>鹿島鹿角</b><span class="winner">（鹿島鹿角勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　14:00</span><strong>橫濱水手 1 比 2 <b>神戶勝利船</b><span class="winner">（神戶勝利船勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　13:30</span><strong>清水心跳 1 比 1 福岡黃蜂<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　13:30</span><strong>浦和紅鑽 1 比 1 長崎成功丸<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　13:00</span><strong>FC東京 0 比 0 水戶蜀葵<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　13:00</span><strong><b>廣島三箭</b> 4 比 0 名古屋鯨魚<span class="winner">（廣島三箭勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　FC東京　45 分　13 勝 6 和 1 敗</span><span class="chip">第 2 名　廣島三箭　38 分　11 勝 5 和 4 敗</span><span class="chip">第 3 名　柏雷素爾　38 分　12 勝 2 和 6 敗</span><span class="chip">第 4 名　町田澤維亞　37 分　10 勝 7 和 3 敗</span><span class="chip">第 5 名　神戶勝利船　36 分　11 勝 3 和 5 敗</span><span class="chip">第 6 名　川崎前鋒　34 分　10 勝 4 和 6 敗</span><span class="chip">第 7 名　橫濱水手　31 分　7 勝 10 和 3 敗</span><span class="chip">第 8 名　鹿島鹿角　31 分　9 勝 4 和 7 敗</span></div>
+        </section><section class="hub-card" data-panel="澳洲職業聯賽" hidden>
+          <h2>澳洲職業聯賽</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/21　16:00</span><strong><b>中央海岸水手</b> 3 比 2 麥克阿瑟FC<span class="winner">（中央海岸水手勝）</span></strong></article><article class="game-link"><span class="when">2026/12/20　16:00</span><strong>紐卡索噴射機 1 比 1 阿德雷德聯<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　16:40</span><strong>墨爾本勝利 0 比 0 墨爾本城<span class="winner">（和局）</span></strong></article><article class="game-link"><span class="when">2026/12/19　14:00</span><strong><b>西雪梨流浪者</b> 3 比 0 布里斯班獅吼<span class="winner">（西雪梨流浪者勝）</span></strong></article><article class="game-link"><span class="when">2026/12/19　12:00</span><strong><b>奧克蘭FC</b> 3 比 1 威靈頓鳳凰<span class="winner">（奧克蘭FC勝）</span></strong></article><article class="game-link"><span class="when">2026/12/18　16:40</span><strong>伯斯光榮 1 比 2 <b>雪梨FC</b><span class="winner">（雪梨FC勝）</span></strong></article><article class="game-link"><span class="when">2026/12/15　16:30</span><strong><b>布里斯班獅吼</b> 1 比 0 阿德雷德聯<span class="winner">（布里斯班獅吼勝）</span></strong></article><article class="game-link"><span class="when">2026/12/13　16:00</span><strong><b>威靈頓鳳凰</b> 6 比 1 西雪梨流浪者<span class="winner">（威靈頓鳳凰勝）</span></strong></article></div>
+        <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　威靈頓鳳凰　16 分　5 勝 1 和 2 敗</span><span class="chip">第 2 名　雪梨FC　15 分　4 勝 3 和 1 敗</span><span class="chip">第 3 名　西雪梨流浪者　14 分　4 勝 2 和 2 敗</span><span class="chip">第 4 名　麥克阿瑟FC　14 分　4 勝 2 和 2 敗</span><span class="chip">第 5 名　布里斯班獅吼　14 分　4 勝 2 和 1 敗</span><span class="chip">第 6 名　奧克蘭FC　12 分　3 勝 3 和 2 敗</span><span class="chip">第 7 名　墨爾本城　11 分　3 勝 2 和 2 敗</span><span class="chip">第 8 名　墨爾本勝利　9 分　1 勝 6 和 1 敗</span></div>
+        </section>
+      </div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/football-v2.js"></script>
 </body>
 </html>

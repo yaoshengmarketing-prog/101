@@ -1366,7 +1366,7 @@ def hub_row(snap: dict, status: str) -> dict:
 def league_block(name: str, games: list, empty_reason: str) -> dict:
     if games:
         return {"name": name, "status": "有賽程", "reason": None, "games": games}
-    return {"name": name, "status": "今日暫無開賽", "reason": empty_reason, "games": []}
+    return {"name": name, "status": "今日無賽事", "reason": empty_reason, "games": []}
 
 
 def prefetch_details(ids: list[str]) -> None:
@@ -1472,11 +1472,16 @@ def build() -> None:
             hub["leagues"].append(league_block(name, [], "今日與明日沒有公開賽程"))
 
     if not snapshots:
-        hub["status"] = "今日暫無開賽"
+        hub["status"] = "今日無賽事"
     dump_json(HUB_OUT, hub)
     print("wrote", HUB_OUT, "games", len(snapshots), "status", hub["status"])
     for lg in hub["leagues"]:
         print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
+    import subprocess
+    import sys
+    here = Path(__file__).resolve().parent
+    subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
+    subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 
 
 if __name__ == "__main__":

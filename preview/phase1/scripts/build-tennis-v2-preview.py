@@ -1511,7 +1511,7 @@ def build_snapshot(spec: dict | None = None) -> dict:
             "source": "本場公開賽前盤口尚未穩定公布",
             "taiwan": "待公布",
             "historySpreadAvailable": False,
-            "historyNote": "近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏。大小局參考線採二十一點五局。",
+            "historyNote": "近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏。",
         },
         "sources": [
             {
