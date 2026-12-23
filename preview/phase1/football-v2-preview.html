@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>曼城對紐卡索聯｜英超賽前預覽</title>
+  <link rel="stylesheet" href="assets/football-v2.css">
+</head>
+<body>
+  <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
+  <script>
+    const DATA_URL = "data/football-v2-preview.json";
+    const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "未提供" : String(v);
+    const avg = (v, sample) => v === null || v === undefined ? "未提供" : `${n(v)}（${sample}）`;
+
+    function compareHead(data) {
+      return `<div class="compare-head">
+        <div class="away">${data.compareHeader.away}</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">${data.compareHeader.home}</div>
+      </div>`;
+    }
+    function metric(label, left, right, note) {
+      return `<div class="metric">
+        <div class="val away">${left}</div>
+        <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
+        <div class="val home">${right}</div>
+      </div>`;
+    }
+    function pairCard(title, leftName, rightName, leftA, leftB, rightA, rightB, labA, labB) {
+      return `<h3>${title}</h3>
+        <div class="pair">
+          <div class="side away"><div class="who">${leftName}</div>
+            <div class="nums"><div><small>${labA}</small><b>${n(leftA)}</b></div><div><small>${labB}</small><b>${n(leftB)}</b></div></div>
+          </div>
+          <div class="midlabel">對照</div>
+          <div class="side home"><div class="who">${rightName}</div>
+            <div class="nums"><div><small>${labA}</small><b>${n(rightA)}</b></div><div><small>${labB}</small><b>${n(rightB)}</b></div></div>
+          </div>
+        </div>`;
+    }
+    function moreButtons(id) {
+      return `<button class="more" type="button" data-open="${id}" aria-expanded="false" aria-controls="${id}">看更多明細 ▼</button>
+        <div class="detail" id="${id}" hidden></div>`;
+    }
+    function formPack(data, state) {
+      if (state.venue === "all") return { away: data.forms.away.all, home: data.forms.home.all, label: "全部場次" };
+      return { away: data.forms.away.away, home: data.forms.home.home, label: "客隊看客場、主隊看主場" };
+    }
+    function recentTable(rows, name) {
+      return `<h3>${name}最近比賽</h3>
+        <div class="stack">${rows.map(r => `<article class="mini">
+          <div class="when">${r.date}　${r.league}　${r.side}場</div>
+          <div>對 ${r.opp}　${r.gf} 比 ${r.ga}　${r.result}${r.extra ? `　${r.extra}` : ""}</div>
+        </article>`).join("")}</div>`;
+    }
+    function playerTable(pack, name) {
+      return `<h3>${name}</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>球員</th><th class="num">出場</th><th class="num">先發</th><th class="num">進球</th><th class="num">黃牌</th><th class="num">紅牌</th></tr></thead>
+          <tbody>${pack.players.map(p => `<tr>
+            <td>${p.name}</td><td class="num">${p.apps}</td><td class="num">${p.starts}</td>
+            <td class="num">${p.goals}</td><td class="num">${p.yellow}</td><td class="num">${p.red}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>
+        <p class="note">前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。</p>`;
+    }
+    function distBlock(dist, name) {
+      const scores = Object.entries(dist.scores).map(([k,v]) => `${k}　${v} 場`).join("；");
+      const wins = Object.entries(dist.winMargins).map(([k,v]) => `贏 ${k} 球 ${v} 場`).join("、") || "沒有勝場";
+      const losses = Object.entries(dist.lossMargins).map(([k,v]) => `輸 ${k} 球 ${v} 場`).join("、") || "沒有敗場";
+      const htft = Object.entries(dist.htft).map(([k,v]) => `${k} ${v} 場`).join("、");
+      return `<h3>${name}</h3>
+        <p>比分：${scores}</p>
+        <p>贏球：${wins}</p>
+        <p>輸球：${losses}</p>
+        <p>半全場：${htft}</p>`;
+    }
+
+    function render(data, state) {
+      const app = document.getElementById("app");
+      const form = formPack(data, state);
+      const a = form.away, h = form.home;
+      const sampleA = `${a.played}/${a.played} 場`;
+      const sampleH = `${h.played}/${h.played} 場`;
+      const seasonA = data.forms.away.all, seasonH = data.forms.home.all;
+      app.innerHTML = `
+        <header class="hero">
+          <div class="banner">真實英超單場賽前預覽</div>
+          <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.round}</span><span>${data.match.home.name}主場</span></div>
+          <div class="match">
+            <div class="team away">
+              <div class="role">客隊</div>
+              <h1>${data.match.away.name}</h1>
+              <span class="badge">第 ${data.match.away.rank} 名　${data.match.away.points} 分</span>
+            </div>
+            <div class="tip"><strong>${data.match.taiwanTime}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
+            <div class="team home">
+              <div class="role">主隊</div>
+              <h1>${data.match.home.name}</h1>
+              <span class="badge">第 ${data.match.home.rank} 名　${data.match.home.points} 分</span>
+            </div>
+          </div>
+          <div class="meta">
+            <span>${data.match.venue}　${data.match.city}</span>
+            <span>本場 90 分鐘加傷停補時</span>
+          </div>
+        </header>
+
+        <section class="block" id="coach">
+          <h2>傷停與先發變動摘要</h2>
+          ${compareHead(data)}
+          ${metric("目前主帥", data.coaches.away.name, data.coaches.home.name)}
+          ${metric("換帥", data.coaches.away.changed ? "本季開季前換帥" : "沒有換帥", data.coaches.home.changed ? "本季開季前換帥" : "沒有換帥")}
+          <p>${data.match.away.name}：${data.coaches.away.note}。</p>
+          <p>${data.match.home.name}：${data.coaches.home.note}。</p>
+          <h3>${data.match.away.name}傷停</h3>
+          <div class="chips">${data.injuries.away.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("")}</div>
+          <h3>${data.match.home.name}傷停</h3>
+          <div class="chips">${data.injuries.home.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("")}</div>
+          <p class="note">本場先發尚未公布，下面先發區會列出上一場名單。</p>
+        </section>
+
+        <section class="block" id="form">
+          <h2>主客場近況</h2>
+          <div class="toolbar" id="venue-bar">
+            <button type="button" data-venue="split" aria-pressed="${state.venue !== "all"}">主客場</button>
+            <button type="button" data-venue="all" aria-pressed="${state.venue === "all"}">全部</button>
+          </div>
+          <p class="note">目前範圍：${form.label}。平均數旁附場數。</p>
+          ${compareHead(data)}
+          ${metric("勝和敗", a.record, h.record, `${sampleA}　${sampleH}`)}
+          ${metric("平均進球", avg(a.avgFor, sampleA), avg(h.avgFor, sampleH))}
+          ${metric("平均失球", avg(a.avgAgainst, sampleA), avg(h.avgAgainst, sampleH))}
+          ${metric("沒進球場數", `${a.failToScore}／${a.played} 場`, `${h.failToScore}／${h.played} 場`)}
+          ${metric("沒失球場數", `${a.cleanSheet}／${a.played} 場`, `${h.cleanSheet}／${h.played} 場`)}
+          ${metric("雙方都有進球場數", `${a.btts}／${a.played} 場`, `${h.btts}／${h.played} 場`)}
+          <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
+          <div class="detail" id="form-detail" hidden>
+            <h3>逐場比分</h3>
+            <div class="split">
+              <div>${a.rows.map(r => `<p>${data.match.away.name}　${r.date}　${r.side}　對 ${r.opp}　${r.gf} 比 ${r.ga}　${r.result}</p>`).join("")}</div>
+              <div>${h.rows.map(r => `<p>${data.match.home.name}　${r.date}　${r.side}　對 ${r.opp}　${r.gf} 比 ${r.ga}　${r.result}</p>`).join("")}</div>
+            </div>
+            <button class="more" type="button" data-close="form-detail" aria-expanded="true">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="h2h">
+          <h2>兩隊近三年交手</h2>
+          <p>近三年交手 ${data.h2h.matches.length} 場：曼城 ${data.h2h.cityWins} 勝 ${data.h2h.draws} 和，紐卡索聯 ${data.h2h.newcastleWins} 勝。比分都是 90 分鐘加傷停補時。</p>
+          <div class="h2h">${data.h2h.matches.map(m => `<article class="game">
+            <div class="when">${m.year}　${m.date}　${m.league}</div>
+            <div class="when">${m.away} 客場　${m.home} 主場</div>
+            <div class="score">${m.home} ${m.ftHome} 比 ${m.ftAway} ${m.away}</div>
+            <div class="when">半場 ${m.ht}　紅牌 主 ${m.redHome}、客 ${m.redAway}${m.extra ? `　${m.extra}` : ""}</div>
+          </article>`).join("")}</div>
+          <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
+          <div class="detail" id="h2h-detail" hidden>
+            <p>這 8 場都在 90 分鐘加傷停補時內結束，沒有延長賽或十二碼。</p>
+            <p>其中英超 5 場、聯賽盃 2 場、足總盃 1 場。每場半場比分與紅牌已列在上方。</p>
+            <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="half">
+          <h2>上下半場與先進球</h2>
+          ${compareHead(data)}
+          ${metric("上半場平均進球", avg(seasonA.htAvgFor, "16/16 場"), avg(seasonH.htAvgFor, "16/16 場"))}
+          ${metric("上半場平均失球", avg(seasonA.htAvgAgainst, "16/16 場"), avg(seasonH.htAvgAgainst, "16/16 場"))}
+          ${metric("下半場平均進球", avg(seasonA.shAvgFor, "16/16 場"), avg(seasonH.shAvgFor, "16/16 場"))}
+          ${metric("下半場平均失球", avg(seasonA.shAvgAgainst, "16/16 場"), avg(seasonH.shAvgAgainst, "16/16 場"))}
+          ${metric("先進球場數", `${seasonA.firstFor}／16 場`, `${seasonH.firstFor}／16 場`)}
+          ${metric("先失球場數", `${seasonA.firstAgainst}／16 場`, `${seasonH.firstAgainst}／16 場`)}
+        </section>
+
+        <section class="block" id="schedule">
+          <h2>最近比賽與休息天數</h2>
+          ${compareHead(data)}
+          ${metric("上一場", `${data.rest.away.lastDate}　${data.rest.away.lastScore}`, `${data.rest.home.lastDate}　${data.rest.home.lastScore}`)}
+          ${metric("距本場相隔", `${data.rest.away.restDays} 天`, `${data.rest.home.restDays} 天`)}
+          ${recentTable(data.recent.away, data.match.away.name)}
+          ${recentTable(data.recent.home, data.match.home.name)}
+          <h3>接下來賽程</h3>
+          <p>${data.match.away.name}：${data.next.away.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；")}</p>
+          <p>${data.match.home.name}：${data.next.home.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；")}</p>
+          <p class="note">曼城 10 月聯賽盃對布萊頓，90 分鐘與延長賽都是 2 比 2，十二碼 4 比 3 勝出，該場不列入上面英超近況平均。</p>
+        </section>
+
+        <section class="block" id="lineup">
+          <h2>先發名單與傷停明細</h2>
+          <p class="note">本場先發尚未公布。以下是上一場先發。</p>
+          <div class="split">
+            <div>
+              <h3>${data.match.away.name}　${data.lineups.away.date}</h3>
+              <p>${data.lineups.away.starters.join("、")}</p>
+            </div>
+            <div>
+              <h3>${data.match.home.name}　${data.lineups.home.date}</h3>
+              <p>${data.lineups.home.starters.join("、")}</p>
+            </div>
+          </div>
+          <h3>${data.match.away.name}缺席與未定</h3>
+          ${data.injuries.away.map(i => `<p>${i.name}　${i.status}${i.note}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("")}
+          <h3>${data.match.home.name}缺席與未定</h3>
+          ${data.injuries.home.map(i => `<p>${i.name}　${i.status}${i.note}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("")}
+        </section>
+
+        <section class="block" id="shots">
+          <h2>射門與射正</h2>
+          ${pairCard("場均射門與被射門", data.compareHeader.away, data.compareHeader.home, seasonA.shots, seasonA.shotsAgainst, seasonH.shots, seasonH.shotsAgainst, "場均射門", "場均被射門")}
+          ${pairCard("場均射正與被射正", data.compareHeader.away, data.compareHeader.home, seasonA.sot, seasonA.sotAgainst, seasonH.sot, seasonH.sotAgainst, "場均射正", "場均被射正")}
+          <p class="note">樣本都是本季英超 16/16 場。</p>
+        </section>
+
+        <section class="block" id="minutes">
+          <h2>進球時段</h2>
+          ${compareHead(data)}
+          ${data.periods.labels.map((lab, i) => metric(lab, `進 ${data.periods.away.for[i]}、失 ${data.periods.away.against[i]}`, `進 ${data.periods.home.for[i]}、失 ${data.periods.home.against[i]}`)).join("")}
+          <p class="note">16 場都有進球分鐘，含十二碼與烏龍球。</p>
+        </section>
+
+        <section class="block" id="corners">
+          <h2>角球與失角</h2>
+          ${pairCard("場均角球與失角", data.compareHeader.away, data.compareHeader.home, seasonA.corners, seasonA.cornersAgainst, seasonH.corners, seasonH.cornersAgainst, "場均角球", "場均失角")}
+          <p class="note">樣本都是本季英超 16/16 場。</p>
+        </section>
+
+        <section class="block" id="cards">
+          <h2>黃牌、紅牌與十二碼</h2>
+          ${compareHead(data)}
+          ${metric("平均黃牌", avg(seasonA.yellow, "16/16 場"), avg(seasonH.yellow, "16/16 場"))}
+          ${metric("對手黃牌", avg(seasonA.yellowAgainst, "16/16 場"), avg(seasonH.yellowAgainst, "16/16 場"))}
+          ${metric("紅牌", `${seasonA.red} 張`, `${seasonH.red} 張`)}
+          ${metric("被罰紅牌", `${seasonA.redAgainst} 張`, `${seasonH.redAgainst} 張`)}
+          ${metric("十二碼罰進", `${seasonA.penFor} 球`, `${seasonH.penFor} 球`)}
+          ${metric("被罰進十二碼", `${seasonA.penAgainst} 球`, `${seasonH.penAgainst} 球`)}
+          <p class="note">黃牌與紅牌分開列，不合成總牌數。</p>
+        </section>
+
+        <section class="block" id="referee">
+          <h2>主裁判紀錄</h2>
+          <p>${data.referee.status}。</p>
+          <p>國際賽事　${data.referee.detail}</p>
+          <p>國內聯賽　${data.referee.detail}</p>
+          <p>國內盃賽　${data.referee.detail}</p>
+          <p class="note">裁判未公布時只標未提供，不拿聯賽平均代替個人紀錄。</p>
+        </section>
+
+        <section class="block" id="players">
+          <h2>球員個人數據</h2>
+          ${playerTable(data.players.away, data.match.away.name)}
+          ${playerTable(data.players.home, data.match.home.name)}
+          <button class="more" type="button" data-open="players-detail" aria-expanded="false" aria-controls="players-detail">看更多明細 ▼</button>
+          <div class="detail" id="players-detail" hidden>
+            <p class="note">出場、先發、進球與吃牌都只計本季英超。沒有上場的球員不列入。</p>
+            <button class="more" type="button" data-close="players-detail" aria-expanded="true">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="dist">
+          <h2>比分、贏輸球數與半全場</h2>
+          ${distBlock(data.dist.away, data.match.away.name)}
+          ${distBlock(data.dist.home, data.match.home.name)}
+        </section>
+
+        <section class="block" id="odds">
+          <h2>本場盤口與近十場過盤</h2>
+          <div class="footline">
+            本場國際盤　${data.odds.international}<br>
+            運彩盤參考　${data.odds.taiwan}。運彩盤不參與任何計算。<br>
+            ${data.match.away.name}近 10 場國際盤 ${data.ats.away.text}<br>
+            ${data.match.home.name}近 10 場國際盤 ${data.ats.home.text}
+          </div>
+          <button class="more" type="button" data-open="odds-detail" aria-expanded="false" aria-controls="odds-detail">看更多明細 ▼</button>
+          <div class="detail" id="odds-detail" hidden>
+            <h3>${data.match.away.name}近十場</h3>
+            ${data.ats.away.rows.map(r => `<p>${r.date}　${r.side}　對 ${r.opp}　${r.score}　${r.result}</p>`).join("")}
+            <h3>${data.match.home.name}近十場</h3>
+            ${data.ats.home.rows.map(r => `<p>${r.date}　${r.side}　對 ${r.opp}　${r.score}　${r.result}</p>`).join("")}
+            <p class="note">過盤只用賽前國際讓球收盤，不含走地盤。</p>
+            <button class="more" type="button" data-close="odds-detail" aria-expanded="true">收合 ▲</button>
+          </div>
+        </section>
+
+        <footer class="page">
+          <p>${data.notes.sample}</p>
+          <p>${data.notes.noPrediction}</p>
+          <p>資料來源：公開賽事紀錄、公開歷史盤口、公開傷停名單與公開球季頁。更新時間：台灣時間 ${data.updatedAt}</p>
+        </footer>
+      `;
+
+      document.querySelectorAll("[data-venue]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.venue = btn.getAttribute("data-venue") === "all" ? "all" : "split";
+          render(data, state);
+        });
+      });
+      document.querySelectorAll("[data-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-open");
+          const box = document.getElementById(id);
+          box.hidden = false;
+          btn.hidden = true;
+          btn.setAttribute("aria-expanded", "true");
+        });
+      });
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-close");
+          const box = document.getElementById(id);
+          const section = box.closest("section");
+          box.hidden = true;
+          const openBtn = section.querySelector(`[data-open="${id}"]`);
+          if (openBtn) {
+            openBtn.hidden = false;
+            openBtn.setAttribute("aria-expanded", "false");
+          }
+          section.scrollIntoView({ block: "start" });
+        });
+      });
+    }
+
+    fetch(DATA_URL).then(r => {
+      if (!r.ok) throw new Error("load");
+      return r.json();
+    }).then(data => {
+      render(data, { venue: "split" });
+    }).catch(() => {
+      document.getElementById("app").innerHTML = "<p>暫無資料</p>";
+    });
+  </script>
+</body>
+</html>
