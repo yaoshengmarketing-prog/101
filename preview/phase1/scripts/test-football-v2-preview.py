@@ -98,44 +98,76 @@ REQUIRED = [
     "台灣時間",
     "傷停與先發變動摘要",
     "主客場近況",
+    "曼城 客場",
+    "紐卡索聯 主場",
+    "近 5 場",
+    "近 10 場",
+    "全季",
     "平均進球",
     "平均失球",
+    "兩隊都有進球",
     "兩隊近三年交手",
-    "上下半場與先進球",
+    "全季上下半場與先進球",
     "最近比賽與休息天數",
+    "最近 14 天踢幾場",
     "先發名單與傷停明細",
-    "射門與射正",
+    "全季射門與射正",
     "場均射門",
     "場均被射門",
     "場均射正",
     "場均被射正",
-    "進球時段",
-    "角球與失角",
+    "全季進球時段",
+    "全季角球統計",
     "場均角球",
-    "場均失角",
+    "被對手拿到的角球",
+    "平均總角球",
+    "上半場平均總角球",
+    "全季黃紅牌與十二碼",
     "平均黃牌",
     "對手黃牌",
     "主裁判紀錄",
-    "球員個人數據",
-    "比分、贏輸球數與半全場",
+    "全季主力球員數據",
+    "助攻",
+    "射門",
+    "射正",
+    "含對手烏龍球 1 球",
+    "全季比分分布與半全場",
     "本場盤口與近十場過盤",
     "過",
     "倒",
+    "開大",
+    "開小",
     "看更多明細",
     "未提供",
     "上季主帥",
     "佩普・瓜迪奧拉",
     "埃迪・豪",
     "常見比分",
+    "上半場常見比分",
     "贏幾球／輸幾球分布",
     "半全場分布",
     "客場 7 場",
     "主場 8 場",
+    "曼城 4 比 1 水晶宮",
+    "曼城 2 比 1 赫爾城",
+    "紐卡索聯 4 比 1 布倫特福德",
+    "曼城 3 比 2 伊普斯維奇",
+    "上半場 紐卡索聯（主）",
+    "曼城 1 比 0 對手",
+    "含補時",
 ]
 BANNED = [
     "車路士", "紐卡素", "阿仙奴", "過／未", "過 未",
     "7/7 場", "8/8 場",
     "本季開季前換帥，上季主帥是",
+    "目前範圍：客隊看客場、主隊看主場。",
+    "目前範圍：",
+    "失角",
+    "傷停補時",
+    "雙方都有進球場數",
+    "對 水晶宮 4 比 1",
+    "角球與失角",
+    "場均失角",
 ]
 
 
@@ -185,6 +217,30 @@ def main() -> int:
     assert payload["forms"]["away"]["all"]["played"] == 16
     assert payload["players"]["away"]["teamGoals"] == 32
     assert payload["players"]["home"]["teamGoals"] == 25
+    assert payload["match"]["away"]["points"] == 31
+    assert payload["match"]["home"]["points"] == 25
+    assert payload["forms"]["away"]["all"]["record"] == "9 勝 4 和 3 敗"
+    assert payload["forms"]["home"]["all"]["record"] == "7 勝 4 和 5 敗"
+    assert payload["forms"]["away"]["last5"]["record"] == "2 勝 3 和 0 敗"
+    assert payload["forms"]["home"]["last5"]["record"] == "4 勝 0 和 1 敗"
+    assert payload["forms"]["away"]["last10"]["record"] == "3 勝 4 和 3 敗"
+    assert payload["forms"]["home"]["last10"]["record"] == "5 勝 2 和 3 敗"
+    assert payload["ou"]["away"]["text"] == "4 開大 6 開小"
+    assert payload["ou"]["home"]["text"] == "2 開大 1 半開大 1 走 6 開小"
+    assert payload["rest"]["away"]["matchesLast14"] == 3
+    assert payload["rest"]["home"]["matchesLast14"] == 1
+    assert payload["players"]["away"]["ownGoalsFor"] == 1
+    assert payload["players"]["home"]["ownGoalsFor"] == 1
+    assert payload["players"]["away"]["players"][0]["assists"] == 0
+    assert payload["players"]["away"]["players"][0]["shots"] == 59
+    assert payload["players"]["home"]["players"][0]["assists"] == 4
+    assert len(payload["players"]["away"]["keyPlayers"]) == 8
+    assert len(payload["players"]["home"]["keyPlayers"]) == 8
+    assert payload["corners"]["away"]["avgTotal"] == 10.62
+    assert payload["corners"]["home"]["avgHtTotal"] == 4.12
+    assert list(payload["dist"]["away"]["htScores"].items())[:3] == [("0 比 1", 5), ("1 比 0", 4), ("0 比 0", 2)]
+    assert payload["h2h"]["matches"][0]["htHome"] == 2
+    assert payload["h2h"]["matches"][0]["htAway"] == 1
     assert "compareHeader.away" in html
     server = subprocess.Popen(
         [sys.executable, "-m", "http.server", "8769", "--directory", str(ROOT)],
@@ -202,6 +258,10 @@ def main() -> int:
             return fail(err)
         if "讓" not in opened and "受讓" not in opened and "平手" not in opened:
             return fail("展開過盤明細缺少讓球線")
+        if "大小" not in opened:
+            return fail("展開大小明細缺少國際盤大小線")
+        if "曼城 5 比 3 對手" in text or "紐卡索聯 3 比 0 對手" in text:
+            return fail("常見比分仍列出單場冷門比分")
         if layout.get("overflow"):
             return fail(f"桌機出現水平溢出：{layout}")
         mobile_text, mobile_opened, mobile_layout, _ = render(
@@ -213,6 +273,8 @@ def main() -> int:
             return fail("手機版" + err)
         if "讓" not in mobile_opened and "受讓" not in mobile_opened and "平手" not in mobile_opened:
             return fail("手機展開過盤明細缺少讓球線")
+        if "近 5 場" not in mobile_text or "近 10 場" not in mobile_text:
+            return fail("手機缺少近況範圍切換")
         if mobile_layout.get("overflow"):
             return fail(f"手機出現水平溢出：{mobile_layout}")
         if not collapsed.get("hidden"):
