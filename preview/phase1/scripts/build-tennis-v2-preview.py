@@ -176,6 +176,8 @@ def parse_score(score: str) -> dict:
         if not m:
             continue
         a, b = int(m.group(1)), int(m.group(2))
+        if a == 0 and b == 0:
+            continue
         tb = int(m.group(3)) if m.group(3) is not None else None
         sets.append({"jia": a, "yi": b, "tb": tb, "games": a + b})
     games_jia = sum(s["jia"] for s in sets)
@@ -1073,6 +1075,7 @@ def score_text_oriented(oriented: dict) -> str:
     text = "、".join(
         f"{s['self']} 比 {s['opp']}" + (f"（搶七 {s['tb']}）" if s["tb"] is not None else "")
         for s in oriented["setsOriented"]
+        if not (s["self"] == 0 and s["opp"] == 0)
     )
     return text or "比分未完整"
 
@@ -1153,6 +1156,8 @@ def h2h_block(all_rows, ta_index):
         jia_won = names_match(row["winner_name"], JIA)
         sets = []
         for s in parsed["sets"]:
+            if s["jia"] == 0 and s["yi"] == 0:
+                continue
             if jia_won:
                 sets.append({"jia": s["jia"], "yi": s["yi"], "tb": s["tb"]})
             else:
@@ -1179,15 +1184,16 @@ def h2h_block(all_rows, ta_index):
             "scoreText": "、".join(
                 f"{s['jia']} 比 {s['yi']}" + (f"（搶七 {s['tb']}）" if s["tb"] is not None else "")
                 for s in sets
-            ),
+            ) or ("退賽" if parsed["retired"] else "比分未完整"),
             "rankJia": inode(row["winner_rank"] if jia_won else row["loser_rank"]),
             "rankYi": inode(row["loser_rank"] if jia_won else row["winner_rank"]),
         })
     meetings.sort(key=lambda m: m["dateKey"])
+    recorded_h2h = [m for m in meetings if not m.get("walkover")]
     done = [m for m in meetings if not m["retired"]]
-    last3 = [m for m in done if m["dateKey"] >= WINDOW_3Y]
-    hard = [m for m in done if m["surfaceKey"] in ("outdoorHard", "indoorHard")]
-    indoor = [m for m in done if m["surfaceKey"] == "indoorHard"]
+    last3 = [m for m in recorded_h2h if m["dateKey"] >= WINDOW_3Y]
+    hard = [m for m in recorded_h2h if m["surfaceKey"] in ("outdoorHard", "indoorHard")]
+    indoor = [m for m in recorded_h2h if m["surfaceKey"] == "indoorHard"]
 
     def tally(rows):
         return {
@@ -1206,7 +1212,7 @@ def h2h_block(all_rows, ta_index):
                 else:
                     tb_yi += 1
     return {
-        "career": tally(done),
+        "career": tally(recorded_h2h),
         "last3y": tally(last3),
         "hard": tally(hard),
         "indoorHard": tally(indoor),
@@ -1487,7 +1493,7 @@ def build_snapshot(spec: dict | None = None) -> dict:
             "roof": meta.get("roof") or meta.get("surface") or "室外硬地",
             "format": "五盤三勝" if BEST_OF == 5 else "三盤兩勝",
             "decider": "決勝盤六比六後搶七",
-            "tour": "男子職業網球巡迴賽" if TOUR == "atp" else "女子職業網球巡迴賽",
+            "tour": "ATP 男子職網" if TOUR == "atp" else "WTA 女子職網",
             "sessionNote": meta.get("sessionNote") or "",
             "tourId": TOUR,
         },
@@ -1578,7 +1584,7 @@ def main() -> int:
         "roof": "室外硬地",
         "format": "三盤兩勝",
         "decider": "決勝盤六比六後搶七",
-        "tour": "女子職業網球巡迴賽",
+        "tour": "WTA 女子職網",
         "sessionNote": "",
     })
     payload["compareHeader"] = {"jia": "高芙（甲）", "yi": "普汀塞娃（乙）"}

@@ -9,10 +9,11 @@ Hard-stops on HTTP 403 or captcha. Does not fetch forbidden live-score sites.
 from __future__ import annotations
 
 import json
+import os
 import re
 import urllib.error
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -80,17 +81,40 @@ def fetch_json(url: str, dest: Path) -> dict:
     return json.loads(fetch(url, dest).decode("utf-8"))
 
 
+def taiwan_today() -> date:
+    raw = (os.environ.get("TENNIS_V2_TODAY") or "").strip()
+    if raw:
+        return datetime.strptime(raw, "%Y-%m-%d").date()
+    return datetime.now(TW).date()
+
+
 def taiwan_now() -> datetime:
-    return datetime.now(TW)
+    today = taiwan_today()
+    now = datetime.now(TW)
+    return datetime(today.year, today.month, today.day, now.hour, now.minute, now.second, tzinfo=TW)
 
 
-def tw_dates(days: int = 2) -> list[str]:
-    start = taiwan_now().date()
-    return [(start + timedelta(days=i)).strftime("%Y/%m/%d") for i in range(days)]
+def parse_tw_date(value: str | date) -> date:
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return value
+    text = str(value or "").strip().replace("-", "/")
+    parts = [int(p) for p in text.split("/")[:3]]
+    return date(parts[0], parts[1], parts[2])
 
 
-def ymd_compact(day: str) -> str:
-    return day.replace("/", "")
+def display_tw_date(value: str | date) -> str:
+    day = parse_tw_date(value)
+    return f"{day.year}/{day.month}/{day.day}"
+
+
+def tw_dates(days: int = 2) -> list[date]:
+    start = taiwan_today()
+    return [start + timedelta(days=i) for i in range(days)]
+
+
+def ymd_compact(day: str | date) -> str:
+    parsed = parse_tw_date(day)
+    return parsed.strftime("%Y%m%d")
 
 
 def parse_iso_tw(value: str) -> datetime | None:
@@ -297,7 +321,7 @@ def discover_espn(dates: list[str]) -> list[dict]:
                     if not tw:
                         continue
                     taiwan_date = f"{tw.year}/{tw.month}/{tw.day}"
-                    if taiwan_date not in dates:
+                    if parse_tw_date(taiwan_date) not in {parse_tw_date(d) for d in dates}:
                         continue
                     jia, yi = names[0], names[1]
                     mid = str(comp.get("id") or f"{slug_id(jia)}-{slug_id(yi)}")
@@ -332,15 +356,14 @@ def discover_espn(dates: list[str]) -> list[dict]:
     return found
 
 
-def next_window_dates(max_ahead: int = 16) -> list[str]:
-    start = taiwan_now().date() + timedelta(days=2)
+def next_window_dates(max_ahead: int = 16) -> list[date]:
+    start = taiwan_today() + timedelta(days=2)
     found = []
     for i in range(max_ahead):
         day = start + timedelta(days=i)
-        label = f"{day.year}/{day.month}/{day.day}"
-        espn = discover_espn([label])
+        espn = discover_espn([day])
         if espn:
-            found.append(label)
+            found.append(day)
             if len(found) >= 2:
                 break
     return found
@@ -386,7 +409,7 @@ def hub_row(spec: dict, status: str) -> dict:
     return {
         "id": spec["id"],
         "tourId": spec["tour"],
-        "tour": "男子職業網球巡迴賽" if spec["tour"] == "atp" else "女子職業網球巡迴賽",
+        "tour": "ATP 男子職網" if spec["tour"] == "atp" else "WTA 女子職網",
         "taiwanTime": spec["taiwanTime"],
         "taiwanDate": spec["taiwanDate"],
         "status": status,
@@ -432,30 +455,46 @@ def main() -> int:
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     GAMES_DIR.mkdir(parents=True, exist_ok=True)
-    for old in GAMES_DIR.glob("*.json"):
-        old.unlink()
+    reuse_games = os.environ.get("TENNIS_V2_REUSE_GAMES") == "1"
+    if not reuse_games:
+        for old in GAMES_DIR.glob("*.json"):
+            old.unlink()
 
     today_tomorrow = tw_dates(2)
-    print("台灣日期窗", today_tomorrow)
+    window_set = set(today_tomorrow)
+    today = today_tomorrow[0]
+    print("台灣日期窗", [display_tw_date(d) for d in today_tomorrow])
     window_matches = discover_espn(today_tomorrow)
     united = discover_united_cup()
     for row in united:
-        if row["taiwanDate"] in today_tomorrow:
+        if parse_tw_date(row["taiwanDate"]) in window_set:
             window_matches.append(row)
 
     zero_today = len(window_matches) == 0
     upcoming = []
     if zero_today:
-        upcoming = [row for row in united if row["taiwanDate"] not in today_tomorrow]
+        upcoming = [
+            row for row in united
+            if parse_tw_date(row["taiwanDate"]) >= today and parse_tw_date(row["taiwanDate"]) not in window_set
+        ]
         if not upcoming:
             ahead = next_window_dates()
-            print("下一個賽事窗", ahead)
+            print("下一個賽事窗", [display_tw_date(d) for d in ahead])
             upcoming = discover_espn(ahead)
+        upcoming = [
+            row for row in upcoming
+            if parse_tw_date(row["taiwanDate"]) >= today
+        ]
         # Always keep the known featured United Cup match available.
         if not any({row["jia"], row["yi"]} == FEATURED_PAIR for row in upcoming):
-            upcoming.insert(0, featured_spec())
+            featured_day = parse_tw_date(featured_spec()["taiwanDate"])
+            if featured_day >= today:
+                upcoming.insert(0, featured_spec())
     else:
-        upcoming = []
+        upcoming = [
+            row for row in united
+            if parse_tw_date(row["taiwanDate"]) > today_tomorrow[-1]
+        ]
 
     featured = None
     for row in window_matches + upcoming:
@@ -467,7 +506,7 @@ def main() -> int:
 
     built = []
     errors = []
-    targets = window_matches if window_matches else upcoming
+    targets = window_matches + upcoming
     # Build featured first so preview.json stays intact even if later matches fail.
     ordered = [featured] + [row for row in targets if {row["jia"], row["yi"]} != FEATURED_PAIR]
     seen = set()
@@ -479,9 +518,13 @@ def main() -> int:
         try:
             if {spec["jia"], spec["yi"]} == FEATURED_PAIR:
                 spec = featured_spec()
-            payload = build_one(spec)
             file_id = f"{spec['tour']}-{spec['id']}"
-            dump(GAMES_DIR / f"{file_id}.json", payload)
+            game_path = GAMES_DIR / f"{file_id}.json"
+            if reuse_games and game_path.exists():
+                payload = json.loads(game_path.read_text(encoding="utf-8"))
+            else:
+                payload = build_one(spec)
+                dump(game_path, payload)
             built.append((spec, payload))
             print("wrote", file_id, payload["jia"]["name"], payload["yi"]["name"])
         except Exception as err:
@@ -501,8 +544,13 @@ def main() -> int:
     dump(PREVIEW_OUT, featured_payload)
 
     tours = []
-    for tour, name in (("atp", "男子職業網球巡迴賽"), ("wta", "女子職業網球巡迴賽")):
-        games = [hub_row(spec, "未開賽") for spec, _ in built if spec["tour"] == tour and spec["taiwanDate"] in today_tomorrow]
+    for tour, name in (("atp", "ATP 男子職網"), ("wta", "WTA 女子職網")):
+        games = [
+            hub_row(spec, "未開賽")
+            for spec, _ in built
+            if spec["tour"] == tour and parse_tw_date(spec["taiwanDate"]) in window_set
+        ]
+        games.sort(key=lambda g: (parse_tw_date(g["taiwanDate"]), g.get("taiwanTime") or ""))
         if games:
             tours.append({"id": tour, "name": name, "status": "有賽程", "reason": None, "games": games})
         else:
@@ -515,15 +563,17 @@ def main() -> int:
             })
 
     upcoming_rows = []
-    if zero_today:
-        for spec, _ in built:
-            if spec["taiwanDate"] not in today_tomorrow:
-                upcoming_rows.append(hub_row(spec, "即將開打"))
+    for spec, _ in built:
+        match_day = parse_tw_date(spec["taiwanDate"])
+        if match_day < today or match_day in window_set:
+            continue
+        upcoming_rows.append(hub_row(spec, "即將開打"))
+    upcoming_rows.sort(key=lambda g: (parse_tw_date(g["taiwanDate"]), g.get("taiwanTime") or "", g.get("jia") or ""))
 
     hub = {
         "schema": 2,
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "dates": today_tomorrow,
+        "dates": [display_tw_date(d) for d in today_tomorrow],
         "status": "今日暫無開賽" if zero_today else "有賽程",
         "reason": "今日與明日沒有公開賽程" if zero_today else None,
         "tours": tours,

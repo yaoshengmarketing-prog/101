@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +18,14 @@ HUB = ROOT / "data" / "tennis-v2" / "hub.json"
 GAMES = ROOT / "data" / "tennis-v2" / "games"
 HUB_HTML = ROOT / "tennis-v2-hub.html"
 LETTER = re.compile(r"[A-Za-z]")
+ALLOWED_LEAGUES = ("ATP 男子職網", "WTA 女子職網")
+
+
+def strip_allowed_english(text: str) -> str:
+    cleaned = text or ""
+    for label in ALLOWED_LEAGUES:
+        cleaned = cleaned.replace(label, "")
+    return cleaned
 CAPTURE = r"""
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -180,8 +190,81 @@ def check_payload_rules(payload: dict, label: str) -> str | None:
         "notes": payload.get("notes"),
     }, visible)
     for text in visible:
-        if LETTER.search(text or ""):
+        if LETTER.search(strip_allowed_english(text or "")):
             return f"{label} 可見欄位出現英文：{text}"
+    tour = (payload.get("match") or {}).get("tour")
+    if tour not in ALLOWED_LEAGUES:
+        return f"{label} 聯賽名稱不是 ATP 男子職網或 WTA 女子職網：{tour}"
+    return None
+
+
+def parse_hub_date(value: str) -> date:
+    parts = [int(p) for p in str(value or "").replace("-", "/").split("/")[:3]]
+    return date(parts[0], parts[1], parts[2])
+
+
+def check_date_helpers() -> str | None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "build_tennis_v2_batch",
+        Path(__file__).resolve().parent / "build-tennis-v2-batch.py",
+    )
+    batch = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(batch)
+    if batch.parse_tw_date("2027/01/01") != batch.parse_tw_date("2027/1/1"):
+        return "日期正規化沒有把 2027/01/01 與 2027/1/1 視為同一天"
+    if batch.display_tw_date("2027-01-05") != "2027/1/5":
+        return "日期顯示沒有轉成未補零格式"
+    return None
+
+
+def run_batch(today: str) -> None:
+    env = os.environ.copy()
+    env["TENNIS_V2_TODAY"] = today
+    env["TENNIS_V2_REUSE_GAMES"] = "1"
+    subprocess.check_call(
+        [sys.executable, str(Path(__file__).resolve().parent / "build-tennis-v2-batch.py")],
+        env=env,
+    )
+
+
+def check_simulated_windows() -> str | None:
+    helper_err = check_date_helpers()
+    if helper_err:
+        return helper_err
+    cases = {
+        "2026-12-24": {"status": "今日暫無開賽", "min_games": 0, "forbid_past": True},
+        "2027-01-01": {"status": "有賽程", "min_games": 1, "forbid_past": True},
+        "2027-01-02": {"status": "有賽程", "min_games": 1, "forbid_past": True},
+        "2027-01-05": {"status": "有賽程", "min_games": 1, "forbid_past": True},
+    }
+    try:
+        for today, expect in cases.items():
+            run_batch(today)
+            hub = json.loads(HUB.read_text(encoding="utf-8"))
+            if hub.get("status") != expect["status"]:
+                return f"{today} 總覽狀態應為 {expect['status']}，實際 {hub.get('status')}"
+            games = []
+            for tour in hub.get("tours") or []:
+                games.extend(tour.get("games") or [])
+            if len(games) < expect["min_games"]:
+                return f"{today} 今日明日場次不足：{len(games)}"
+            window = {parse_hub_date(d) for d in hub.get("dates") or []}
+            if any(parse_hub_date(g.get("taiwanDate")) not in window for g in games):
+                return f"{today} 今日明日列表混入窗外場次"
+            upcoming = hub.get("upcoming") or []
+            keys = [(parse_hub_date(r.get("taiwanDate")), r.get("taiwanTime") or "") for r in upcoming]
+            if keys != sorted(keys):
+                return f"{today} 即將開打未依時間排序"
+            today_date = parse_hub_date(today.replace("-", "/"))
+            if any(parse_hub_date(r.get("taiwanDate")) < today_date for r in upcoming):
+                return f"{today} 即將開打列出已過期場次"
+            if any(parse_hub_date(r.get("taiwanDate")) in window for r in upcoming):
+                return f"{today} 今日明日場次被放進即將開打"
+    finally:
+        run_batch("2026-12-24")
     return None
 
 
@@ -193,8 +276,12 @@ def check_batch() -> str | None:
     hub = json.loads(HUB.read_text(encoding="utf-8"))
     html = HUB_HTML.read_text(encoding="utf-8")
     preview_html = HTML.read_text(encoding="utf-8")
-    if "回賽事總覽" not in preview_html:
-        return "單場頁缺少回賽事總覽"
+    if "回聯賽總覽" not in preview_html:
+        return "單場頁缺少回聯賽總覽"
+    if "找不到指定場次，目前顯示預設代表場次" not in preview_html:
+        return "單場頁缺少找不到指定場次的提示"
+    if "data:image/svg+xml" not in preview_html or "data:image/svg+xml" not in html:
+        return "頁面缺少內嵌圖示"
     if "總局 ${row.total}" not in preview_html or 'class="nowrap">｜${total}' not in preview_html:
         return "單場頁沒有把總局數字固定在同一行"
     if "keepFrac" not in preview_html:
@@ -215,6 +302,16 @@ def check_batch() -> str | None:
             return "今日暫無開賽時仍列出今日明日場次"
         if not hub.get("upcoming") and not hub.get("featured"):
             return "今日暫無開賽時沒有保留即將開打場次"
+    upcoming = hub.get("upcoming") or []
+    upcoming_keys = [(parse_hub_date(row.get("taiwanDate")), row.get("taiwanTime") or "") for row in upcoming]
+    if upcoming_keys != sorted(upcoming_keys):
+        return "即將開打沒有依台灣日期與開賽時間排序"
+    today = parse_hub_date((hub.get("dates") or ["2026/12/24"])[0])
+    if any(parse_hub_date(row.get("taiwanDate")) < today for row in upcoming):
+        return "即將開打列出已過期場次"
+    for tour in hub.get("tours") or []:
+        if tour.get("name") not in ALLOWED_LEAGUES:
+            return f"總覽聯賽名稱不正確：{tour.get('name')}"
     for path in files:
         payload = json.loads(path.read_text(encoding="utf-8"))
         err = check_payload_rules(payload, path.name)
@@ -222,6 +319,19 @@ def check_batch() -> str | None:
             return err
         if not (payload.get("jia") or {}).get("recent") or not (payload.get("yi") or {}).get("recent"):
             return f"{path.name} 近況空白"
+        for meeting in (payload.get("h2h") or {}).get("meetings") or []:
+            if "0 比 0" in (meeting.get("scoreText") or ""):
+                return f"{path.name} 交手比分出現 0 比 0"
+            if meeting.get("retired") and meeting.get("jiaWon") is None:
+                return f"{path.name} 退賽交手缺少勝負"
+        career = (payload.get("h2h") or {}).get("career") or {}
+        meetings = (payload.get("h2h") or {}).get("meetings") or []
+        if meetings and career.get("matches") != len(meetings):
+            return f"{path.name} 生涯交手勝負場次與列出場次不一致"
+        for side in ("jia", "yi"):
+            minutes = ((payload.get(side) or {}).get("rest") or {}).get("lastMinutes")
+            if minutes is None:
+                continue
     preview = json.loads(DATA.read_text(encoding="utf-8"))
     err = check_payload_rules(preview, "tennis-v2-preview.json")
     if err:
@@ -233,6 +343,9 @@ def check_batch() -> str | None:
 
 
 def main() -> int:
+    date_err = check_simulated_windows()
+    if date_err:
+        return fail(date_err)
     batch_err = check_batch()
     if batch_err:
         return fail(batch_err)
@@ -333,10 +446,14 @@ def main() -> int:
         if not opened_state.get("closeVisible"):
             return fail("展開後收合按鈕沒有出現")
         both = text + "\n" + opened_text
-        letters = LETTER.findall(both)
+        letters = LETTER.findall(strip_allowed_english(both))
         if letters:
-            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", both)})
+            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", strip_allowed_english(both))})
             return fail("發現英文字母：" + " | ".join(bad[:12]))
+        if "WTA 女子職網" not in both:
+            return fail("單場頁缺少 WTA 女子職網")
+        if "null 分" in both:
+            return fail("頁面出現 null 分")
         if "過／未" in both:
             return fail("出現過／未")
         required = [
@@ -477,10 +594,12 @@ try {
             timeout=40,
         )
         hub_text = hub_plain.read_text(encoding="utf-8")
-        hub_letters = LETTER.findall(hub_text)
+        hub_letters = LETTER.findall(strip_allowed_english(hub_text))
         if hub_letters:
-            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_text)})
+            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", strip_allowed_english(hub_text))})
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))
+        if "ATP 男子職網" not in hub_text or "WTA 女子職網" not in hub_text:
+            return fail("總覽缺少 ATP 男子職網或 WTA 女子職網")
         if "今日暫無開賽" not in hub_text and "今日與明日網球單打" not in hub_text:
             return fail("總覽缺少賽事標題或無賽說明")
         if "高芙" not in hub_text or "普汀塞娃" not in hub_text:

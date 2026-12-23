@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E">
   <title>高芙對普汀塞娃｜聯合盃女單賽前數據</title>
   <style>
     :root {
@@ -148,15 +149,21 @@
     .compare-head .mid { width: 1px; height: 18px; background: var(--line); }
     .metric {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(8.6em, 34%) minmax(0, 1fr);
       gap: 8px;
       padding: 9px 0;
       border-bottom: 1px solid var(--line);
       align-items: center;
     }
-    .metric .lab { text-align: center; font-size: 13px; }
+    .metric .lab { text-align: center; font-size: 13px; min-width: 8.6em; overflow-wrap: anywhere; }
     .metric .lab small { display: block; color: var(--muted); font-size: 11px; }
-    .metric .val { font-size: 16px; font-weight: 700; line-height: 1.35; }
+    .metric .val { font-size: 16px; font-weight: 700; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+    @media (min-width: 721px) {
+      .metric .val .nowrap { white-space: nowrap; }
+    }
+    @media (max-width: 720px) {
+      .metric .val .nowrap { white-space: normal; }
+    }
     .metric .away { color: var(--away); }
     .metric .home { color: var(--home); text-align: right; }
     .h2h { display: grid; gap: 8px; }
@@ -251,7 +258,8 @@
 
     const n1 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(1).replace(/\.0$/, "");
     const n2 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(2).replace(/\.00$/, "");
-    const ni = (v) => (v === null || v === undefined) ? "未提供" : String(v);
+    const ni = (v) => (v === null || v === undefined || v === "") ? "未提供" : String(v);
+    const minutesText = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) ? "未提供" : `${v} 分`;
     const signed = (v) => (v === null || v === undefined) ? "未提供" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2).replace(/\.00$/, "")}`;
 
     function compareHead(data) {
@@ -302,7 +310,9 @@
     }
     function h2hScore(data, m) {
       const winner = m.jiaWon ? data.jia.name : data.yi.name;
-      return `${data.jia.name} ${m.scoreText} ${data.yi.name}<span class="nowrap">（<strong>${winner}</strong>勝）</span>`;
+      const retire = m.retired ? (m.jiaWon ? "，對手退賽" : "，退賽") : "";
+      const score = String(m.scoreText || "").replace(/、?0 比 0/g, "").replace(/^、/, "") || (m.retired ? "退賽" : "比分未完整");
+      return `${data.jia.name} ${score} ${data.yi.name}<span class="nowrap">（<strong>${winner}</strong>勝${retire}）</span>`;
     }
     function recentScore(row) {
       const total = row.total === null || row.total === undefined ? "總局未完整" : `總局 ${row.total}`;
@@ -342,7 +352,8 @@
       document.title = `${data.jia.name}對${data.yi.name}｜${data.match.event}賽前數據`;
       RANGE_KEYS = data.rangeKeys || DEFAULT_RANGE_KEYS;
       app.innerHTML = `
-        <a class="backlink" href="tennis-v2-hub.html">回賽事總覽</a>
+        <a class="backlink" href="tennis-v2-hub.html">回聯賽總覽</a>
+        ${state.missingGame ? `<p class="banner" id="missing-game">找不到指定場次，目前顯示預設代表場次。<a href="tennis-v2-hub.html">回聯賽總覽</a></p>` : ""}
         <header class="hero">
           <div class="banner">${data.previewKind}</div>
           <div class="league"><span>${data.match.tour}　${data.match.event}</span><span>${data.match.level}　${data.match.round}</span></div>
@@ -388,7 +399,7 @@
           ${metric("近況大小局參考", `過 ${data.jia.last10Over} 場、倒 ${data.jia.last10Under} 場`, `過 ${data.yi.last10Over} 場、倒 ${data.yi.last10Under} 場`, "以最近十場完整比賽對參考線二十一點五局")}
           ${metric("最近七日", `${data.jia.rest.last7.matches} 場、${data.jia.rest.last7.minutes} 分`, `${data.yi.rest.last7.matches} 場、${data.yi.rest.last7.minutes} 分`)}
           ${metric("最近十四日", `${data.jia.rest.last14.matches} 場、${data.jia.rest.last14.minutes} 分`, `${data.yi.rest.last14.matches} 場、${data.yi.rest.last14.minutes} 分`)}
-          ${metric("上一場耗時", `${data.jia.rest.lastMinutes} 分`, `${data.yi.rest.lastMinutes} 分`, `${data.jia.name}${data.jia.rest.restNote}；${data.yi.name}${data.yi.rest.restNote}`)}
+          ${metric("上一場耗時", minutesText(data.jia.rest.lastMinutes), minutesText(data.yi.rest.lastMinutes), `${data.jia.name}${data.jia.rest.restNote}；${data.yi.name}${data.yi.rest.restNote}`)}
         </section>
 
         <section class="block" id="h2h">
@@ -397,7 +408,7 @@
           <div class="h2h">${data.h2h.meetings.map(m => `<article class="game">
             <div class="when">${m.year}　${m.date}　${m.tourney}　${m.surface}　${m.round}</div>
             <div class="score">${h2hScore(data, m)}</div>
-            <div class="when">盤數 ${namedWins(data.jia.name, m.setsJia, data.yi.name, m.setsYi)}　局數 ${data.jia.name} ${m.gamesJia} 局 比 ${m.gamesYi} 局 ${data.yi.name}　${m.minutes == null ? "耗時未提供" : m.minutes + " 分"}</div>
+            <div class="when">盤數 ${namedWins(data.jia.name, m.setsJia, data.yi.name, m.setsYi)}　局數 ${data.jia.name} ${m.gamesJia} 局 比 ${m.gamesYi} 局 ${data.yi.name}　${minutesText(m.minutes)}</div>
           </article>`).join("")}</div>
           <p class="note">生涯交手累計贏盤：${namedWins(data.jia.name, data.h2h.setsJia, data.yi.name, data.h2h.setsYi)}｜累計贏局：${data.jia.name} ${data.h2h.gamesJia} 局 比 ${data.h2h.gamesYi} 局 ${data.yi.name}</p>
           <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
@@ -560,8 +571,13 @@
         return r.json();
       });
     }
-    load(DATA_URL).catch(() => game ? load(FALLBACK_URL) : Promise.reject(new Error("load"))).then(data => {
-      render(data, { range: data.jia.defaultSampleKey });
+    let missingGame = false;
+    load(DATA_URL).catch(() => {
+      if (!game) return Promise.reject(new Error("load"));
+      missingGame = true;
+      return load(FALLBACK_URL);
+    }).then(data => {
+      render(data, { range: data.jia.defaultSampleKey, missingGame });
     }).catch(() => {
       document.getElementById("app").innerHTML = "<p>暫無資料</p>";
     });
