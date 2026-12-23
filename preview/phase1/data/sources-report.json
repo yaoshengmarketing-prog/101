@@ -769,15 +769,12 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
+      "httpStatus": 200,
+      "error": "找不到有效開獎紀錄",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -802,16 +799,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1200,7 +1194,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1409,
+      "count": 1401,
       "attempts": [
         {
           "httpStatus": 200
@@ -1214,7 +1208,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 486,
+      "count": 483,
       "attempts": [
         {
           "httpStatus": 200
