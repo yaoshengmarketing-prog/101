@@ -71,8 +71,14 @@ try {
 """
 
 
+ALLOWED_ENGLISH = ("NBA", "NCAA", "CBA")
+
+
 def visible_english(text: str) -> list[str]:
-    return WORD.findall(text)
+    cleaned = text or ""
+    for token in ALLOWED_ENGLISH:
+        cleaned = cleaned.replace(token, "")
+    return WORD.findall(cleaned)
 
 
 def check_snapshot(path: Path) -> list[str]:
@@ -269,7 +275,7 @@ def main() -> int:
                 return 1
         if empty:
             hub_all = render_hub_all_tabs("http://127.0.0.1:8768/basketball-v2-hub.html")
-            if "今日無開賽或公開資料不足" not in hub_all:
+            if "今日無賽事" not in hub_all and "暫無此項資料" not in hub_all:
                 print("無賽程聯賽未標註")
                 return 1
             words = visible_english(hub_all)

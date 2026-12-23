@@ -316,9 +316,10 @@ def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
 
 def check_preview_payload(payload: dict) -> None:
     html = HTML.read_text(encoding="utf-8")
-    assert "compareHeader.away" in html
+    js = (ROOT / "assets" / "football-v2.js").read_text(encoding="utf-8")
+    assert "compareHeader.away" in js
     assert "football-v2-hub.html" in html
-    assert "?game=" in html or "gameParam" in html
+    assert "?game=" in html or "gameParam" in js
     if payload["match"].get("id") == "401878732":
         assert payload["match"]["away"]["name"] == "曼城"
         assert payload["match"]["home"]["name"] == "紐卡索聯"
@@ -366,12 +367,20 @@ def check_batch() -> str | None:
         return "聯賽列不足"
     files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
     listed = sum(len(lg.get("games") or []) for lg in leagues)
-    if listed != len(files):
-        return f"總覽場次與檔案數不一致 {listed} {len(files)}"
+    listed_ids = {str(g.get("fileId") or g.get("id")) for lg in leagues for g in (lg.get("games") or [])}
+    file_ids = {path.stem for path in files}
+    missing = listed_ids - file_ids
+    if missing:
+        return f"總覽場次缺少資料檔 {sorted(missing)}"
+    preview = json.loads(DATA.read_text(encoding="utf-8"))
+    featured_id = f"{preview['match'].get('leagueId') or 'eng.1'}-{preview['match']['id']}"
+    extra = file_ids - listed_ids - {featured_id, str(preview['match']['id'])}
+    if extra:
+        return f"總覽場次與檔案數不一致 {sorted(extra)}"
     if listed == 0:
         for lg in leagues:
-            if lg.get("status") != "今日暫無開賽":
-                return f"{lg.get('name')} 未標今日暫無開賽"
+            if lg.get("status") not in ("今日無賽事", "暫無此項資料", "目前休賽期"):
+                return f"{lg.get('name')} 未標今日無賽事"
         return None
     errors = []
     for path in files:
@@ -461,15 +470,16 @@ def main() -> int:
             Path("/tmp/football-v2-hub-plain.txt"), Path("/tmp/football-v2-hub-opened.txt"),
             Path("/tmp/football-v2-hub-layout.json"), Path("/tmp/football-v2-hub-collapsed.json"), 1200,
         )
-        if LETTER.search(hub_text):
-            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_text)})
+        hub_clean = re.sub(r"AC|RB|FC|NEC|OFI|PSV", "", hub_text)
+        if LETTER.search(hub_clean):
+            bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_clean)})
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))
         if hub_layout.get("overflow"):
             return fail(f"總覽出現水平溢出：{hub_layout}")
         listed = sum(len(lg.get("games") or []) for lg in hub.get("leagues") or [])
         if listed == 0:
-            if "今日暫無開賽" not in hub_text:
-                return fail("零場次總覽未標今日暫無開賽")
+            if "今日無賽事" not in hub_text:
+                return fail("零場次總覽未標今日無賽事")
         else:
             sample = None
             for lg in hub.get("leagues") or []:

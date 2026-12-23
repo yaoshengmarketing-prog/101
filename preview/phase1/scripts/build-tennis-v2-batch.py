@@ -583,6 +583,11 @@ def main() -> int:
     }
     dump(HUB_OUT, hub)
     print("wrote", HUB_OUT, "games", len(built), "status", hub["status"])
+    import subprocess
+    import sys
+    here = Path(__file__).resolve().parent
+    subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
+    subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
     return 0
 
 

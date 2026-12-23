@@ -428,15 +428,23 @@ def check_hub() -> str | None:
     if not leagues:
         return "總覽缺少聯賽"
     listed = sum(len(lg.get("games") or []) for lg in leagues)
+    listed_ids = {f"{g.get('leagueId') or 'nhl'}-{g.get('id')}" for lg in leagues for g in (lg.get("games") or [])}
     files = sorted(GAMES.glob("*.json")) if GAMES.exists() else []
-    if listed != len(files):
-        return f"總覽場次與檔案數不一致 {listed} {len(files)}"
+    file_ids = {path.stem for path in files}
+    missing = listed_ids - file_ids
+    if missing:
+        return f"總覽場次缺少資料檔 {sorted(missing)}"
+    preview = json.loads(DATA.read_text(encoding="utf-8"))
+    featured_id = f"nhl-{preview['match'].get('id')}"
+    extra = file_ids - listed_ids - {featured_id}
+    if extra:
+        return f"總覽場次與檔案數不一致 {sorted(extra)}"
     if listed == 0:
-        if hub.get("status") != "今日暫無開賽" and not any(lg.get("status") == "今日暫無開賽" for lg in leagues):
-            return "零場時總覽未標今日暫無開賽"
+        if hub.get("status") not in ("今日無賽事", "今日暫無開賽") and not any(lg.get("status") in ("今日無賽事", "暫無此項資料", "今日暫無開賽") for lg in leagues):
+            return "零場時總覽未標今日無賽事"
         blob = "\n".join(visible_strings(hub))
-        if "今日暫無開賽" not in blob and hub.get("status") != "今日暫無開賽":
-            return "零場時總覽未標今日暫無開賽"
+        if "今日無賽事" not in blob and "今日暫無開賽" not in blob and hub.get("status") not in ("今日無賽事", "今日暫無開賽"):
+            return "零場時總覽未標今日無賽事"
     for path in files:
         err = check_payload(json.loads(path.read_text(encoding="utf-8")), path.name)
         if err:
@@ -628,10 +636,11 @@ def main() -> int:
     err = check_stdlib_builder()
     if err:
         return fail(err)
-    assert "compareHeader.away" in html
+    js = (ROOT / "assets" / "hockey-v2.js").read_text(encoding="utf-8")
+    assert "compareHeader.away" in js
     assert "hockey-v2-hub.html" in html
-    assert "data/hockey-v2/games/" in html
-    assert "data/hockey-v2/hub.json" in hub_html
+    assert "data/hockey-v2/games/" in js
+    assert "data/hockey-v2/hub.json" in js
     if payload["match"]["away"]["name"] == "坦帕灣閃電" and payload["match"]["home"]["name"] == "卡羅萊納颶風":
         assert payload["match"]["taiwanTime"] == "08:00"
         assert payload["h2h"]["played"] == 7
@@ -652,12 +661,12 @@ def main() -> int:
             return fail("總覽發現英文字母")
         if "NHL 北美冰球" not in hub_text:
             return fail("總覽缺少 NHL 北美冰球")
-        if "今日暫無開賽" not in hub_text and "有賽程" not in hub_text and "對" not in hub_text:
+        if "今日無賽事" not in hub_text and "今日暫無開賽" not in hub_text and "有賽程" not in hub_text and "對" not in hub_text:
             return fail("總覽缺少賽程或暫無開賽標示")
         hub = json.loads(HUB.read_text(encoding="utf-8"))
         listed = sum(len(lg.get("games") or []) for lg in hub.get("leagues") or [])
-        if listed == 0 and "今日暫無開賽" not in hub_text:
-            return fail("零場時總覽頁未標今日暫無開賽")
+        if listed == 0 and "今日無賽事" not in hub_text and "今日暫無開賽" not in hub_text:
+            return fail("零場時總覽頁未標今日無賽事")
         if hub_layout.get("overflow"):
             return fail(f"總覽出現水平溢出：{hub_layout}")
         url = "http://127.0.0.1:8771/hockey-v2-preview.html"
@@ -717,7 +726,9 @@ def main() -> int:
         )
         if mobile_hub_layout.get("overflow"):
             return fail(f"手機總覽出現水平溢出：{mobile_hub_layout}")
-        if "white-space: nowrap" not in hub_html or "side-tag" not in hub_html:
+        hub_css = (ROOT / "assets" / "hockey-v2.css").read_text(encoding="utf-8")
+        hub_js = (ROOT / "assets" / "hockey-v2.js").read_text(encoding="utf-8")
+        if ("white-space: nowrap" not in hub_html and "white-space: nowrap" not in hub_css) or ("side-tag" not in hub_html and "side-tag" not in hub_js):
             return fail("總覽未防止主客標記單獨換行")
         if not collapsed.get("hidden"):
             return fail("收合後明細沒有關上")

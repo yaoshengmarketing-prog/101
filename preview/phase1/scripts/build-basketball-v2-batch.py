@@ -48,10 +48,10 @@ ESPN_KEY = {
     "SA": "SA", "SAS": "SA", "UTAH": "UTAH", "UTA": "UTAH", "WSH": "WSH", "WAS": "WSH",
 }
 LEAGUES = [
-    {"id": "nba", "name": "美國職籃", "format": "每節 12 分鐘、共 4 節", "quarterMinutes": 12},
-    {"id": "ncaam", "name": "美國大學男籃", "format": "每節 20 分鐘、共 2 節", "quarterMinutes": 20},
+    {"id": "nba", "name": "NBA 美國職籃", "format": "每節 12 分鐘、共 4 節", "quarterMinutes": 12},
+    {"id": "ncaam", "name": "NCAA 美國大學籃球", "format": "每節 20 分鐘、共 2 節", "quarterMinutes": 20},
     {"id": "euroleague", "name": "歐洲籃球聯賽", "format": "每節 10 分鐘、共 4 節", "quarterMinutes": 10},
-    {"id": "cba", "name": "中職籃", "format": "每節 12 分鐘、共 4 節", "quarterMinutes": 12},
+    {"id": "cba", "name": "CBA 中國職籃", "format": "每節 12 分鐘、共 4 節", "quarterMinutes": 12},
     {"id": "easl", "name": "東亞超級聯賽", "format": "每節 10 分鐘、共 4 節", "quarterMinutes": 10},
 ]
 
@@ -2148,9 +2148,9 @@ def build_easl(dates_tw):
 
 def league_status(name, games, error=None):
     if error:
-        return {"name": name, "status": "今日無開賽或公開資料不足", "reason": "公開資料不足", "games": []}
+        return {"name": name, "status": "暫無此項資料", "reason": "來源未提供", "games": []}
     if not games:
-        return {"name": name, "status": "今日無開賽或公開資料不足", "reason": "今日與明日沒有公開賽程", "games": []}
+        return {"name": name, "status": "今日無賽事", "reason": "今日與明日沒有公開賽程", "games": []}
     return {"name": name, "status": "有賽程", "reason": None, "games": games}
 
 
@@ -2205,10 +2205,10 @@ def build():
             standings_games=standings_games,
         )
         snapshots.extend(snaps)
-        hub["leagues"].append(league_status("美國職籃", [hub_game_row(s) for s in snaps]))
+        hub["leagues"].append(league_status("NBA 美國職籃", [hub_game_row(s) for s in snaps]))
     except Exception as err:
         print("美國職籃失敗", err)
-        hub["leagues"].append(league_status("美國職籃", [], err))
+        hub["leagues"].append(league_status("NBA 美國職籃", [], err))
 
     # NCAA
     try:
@@ -2252,10 +2252,10 @@ def build():
             league_avg=None,
         )
         snapshots.extend(snaps)
-        hub["leagues"].append(league_status("美國大學男籃", [hub_game_row(s) for s in snaps]))
+        hub["leagues"].append(league_status("NCAA 美國大學籃球", [hub_game_row(s) for s in snaps]))
     except Exception as err:
         print("美國大學男籃失敗", err)
-        hub["leagues"].append(league_status("美國大學男籃", [], err))
+        hub["leagues"].append(league_status("NCAA 美國大學籃球", [], err))
 
     # EuroLeague
     try:
@@ -2270,10 +2270,10 @@ def build():
     try:
         snaps = build_cba(dates_tw)
         snapshots.extend(snaps)
-        hub["leagues"].append(league_status("中職籃", [hub_game_row(s) for s in snaps]))
+        hub["leagues"].append(league_status("CBA 中國職籃", [hub_game_row(s) for s in snaps]))
     except Exception as err:
         print("中職籃失敗", err)
-        hub["leagues"].append(league_status("中職籃", [], err))
+        hub["leagues"].append(league_status("CBA 中國職籃", [], err))
 
     # EASL
     try:
@@ -2295,6 +2295,15 @@ def build():
     print("wrote", HUB_OUT, "games", len(snapshots))
     for lg in hub["leagues"]:
         print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
+    publish_preview_pages()
+
+
+def publish_preview_pages():
+    import subprocess
+    import sys
+    here = Path(__file__).resolve().parent
+    subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
+    subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 
 
 if __name__ == "__main__":

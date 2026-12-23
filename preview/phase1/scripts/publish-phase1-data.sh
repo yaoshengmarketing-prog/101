@@ -4,7 +4,14 @@ set -euo pipefail
 data_dir=preview/phase1/data
 status_file=$data_dir/status.json
 case "${COMMIT_PLAN:?}" in
-  full) git add -- "$data_dir" ;;
+  full)
+    git add -- "$data_dir"
+    htmls=()
+    for html in preview/phase1/basketball-v2-hub.html preview/phase1/basketball-v2-preview.html preview/phase1/football-v2-hub.html preview/phase1/football-v2-preview.html preview/phase1/hockey-v2-hub.html preview/phase1/hockey-v2-preview.html preview/phase1/tennis-v2-hub.html preview/phase1/tennis-v2-preview.html; do
+      if [ -f "$html" ]; then htmls+=("$html"); fi
+    done
+    if [ "${#htmls[@]}" -gt 0 ]; then git add -- "${htmls[@]}"; fi
+    ;;
   heartbeat) git add -- "$status_file" ;;
   *) exit 1 ;;
 esac

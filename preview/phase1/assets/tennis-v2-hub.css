@@ -1,0 +1,68 @@
+:root {
+      --paper: #f3efe6;
+      --ink: #1b1814;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --card: #fffdf8;
+      --accent: #3d4a2a;
+      --accent-soft: #e8eddf;
+      --shadow: 0 10px 28px rgba(48, 38, 22, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 480px at 10% -10%, #efe4cf 0%, transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, #e4eadc 0%, transparent 50%),
+        var(--paper);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+    }
+    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 48px; }
+    header.hero, section.hub-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px 16px 16px;
+    }
+    section.hub-card { margin-top: 16px; }
+    .league { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+    h1 { margin: 10px 0 6px; font-family: "Noto Serif TC", serif; font-size: 28px; }
+    h2 { margin: 0 0 12px; font-family: "Noto Serif TC", serif; font-size: 22px; }
+    .note, .empty { color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tabs a, .tabs button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f7f3ea;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+    .tabs a { text-decoration: none; display: inline-flex; align-items: center; }
+    .tabs a[aria-selected="true"], .tabs button[aria-selected="true"] { background: var(--accent); color: #f7f4ec; font-weight: 700; }
+    .game-list { display: grid; gap: 8px; }
+    .game-link {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+    }
+    .game-link .when { color: var(--muted); font-size: 12px; }
+    .status-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: #f7f3ea;
+    }
+    @media (min-width: 900px) {
+      .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
+      header.hero, section.hub-card { padding: 22px 24px; }
+    }

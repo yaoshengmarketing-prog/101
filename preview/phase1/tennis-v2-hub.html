@@ -3,127 +3,256 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E">
-  <title>網球今日與明日賽前數據</title>
-  <style>
-    :root {
-      --paper: #f3efe6;
-      --ink: #1b1814;
-      --muted: #5c564c;
-      --line: #ddd4c4;
-      --card: #fffdf8;
-      --accent: #3d4a2a;
-      --accent-soft: #e8eddf;
-      --shadow: 0 10px 28px rgba(48, 38, 22, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background:
-        radial-gradient(1200px 480px at 10% -10%, #efe4cf 0%, transparent 55%),
-        radial-gradient(900px 420px at 100% 0%, #e4eadc 0%, transparent 50%),
-        var(--paper);
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      line-height: 1.55;
-    }
-    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 48px; }
-    header.hero, section.hub-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
-      padding: 18px 16px 16px;
-    }
-    section.hub-card { margin-top: 16px; }
-    .league { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
-    h1 { margin: 10px 0 6px; font-family: "Noto Serif TC", serif; font-size: 28px; }
-    h2 { margin: 0 0 12px; font-family: "Noto Serif TC", serif; font-size: 22px; }
-    .note, .empty { color: var(--muted); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .tabs button {
-      min-height: 44px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #f7f3ea;
-      color: var(--ink);
-      font: inherit;
-      cursor: pointer;
-      padding: 8px 12px;
-    }
-    .tabs button[aria-selected="true"] { background: var(--accent); color: #f7f4ec; font-weight: 700; }
-    .game-list { display: grid; gap: 8px; }
-    .game-link {
-      display: grid;
-      gap: 4px;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fff;
-      color: inherit;
-      text-decoration: none;
-    }
-    .game-link .when { color: var(--muted); font-size: 12px; }
-    .status-box {
-      padding: 12px;
-      border-radius: 12px;
-      background: #f7f3ea;
-    }
-    @media (min-width: 900px) {
-      .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
-      header.hero, section.hub-card { padding: 22px 24px; }
-    }
-  </style>
+  <title>網球賽前數據｜運彩101</title>
+  <meta name="description" content="網球今日與明日賽前數據，含 ATP 男子職網與 WTA 女子職網台灣時間賽程。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/tennis-v2-hub.html">
+  <link rel="stylesheet" href="assets/tennis-v2-hub.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E"><script>document.addEventListener("DOMContentLoaded",()=>TennisV2.bootHub());</script>
 </head>
 <body>
-  <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
-  <script>
-    function gameLink(g) {
-      return `<a class="game-link" href="tennis-v2-preview.html?game=${encodeURIComponent(g.game)}">
-        <span class="when">${g.taiwanDate}　${(g.taiwanTime || "").split(" ")[1] || ""}　${g.status || ""}　${g.event || ""}</span>
-        <strong>${g.jia}對 ${g.yi}</strong>
-      </a>`;
-    }
-    function renderHub(hub, root) {
-      const tours = hub.tours || [];
-      const first = tours.find(t => t.games && t.games.length) || tours[0] || { name: "網球", games: [] };
-      const upcoming = hub.upcoming || [];
-      root.innerHTML = `
+  <div class="wrap" id="app">
         <header class="hero">
           <div class="league"><span>網球賽前數據</span><span>台灣時間</span></div>
           <h1>今日與明日網球單打</h1>
           <p class="note">每個巡迴賽都用同一套賽前數據。沒有公開賽程會直接標明，不補假數字。</p>
-          ${hub.status === "今日暫無開賽" ? `<div class="status-box">今日暫無開賽</div>` : ""}
+          <div class="status-box">今日無賽事。以下列出即將開打場次與目前排名。</div>
           <div class="tabs" role="tablist" aria-label="巡迴賽切換">
-            ${tours.map((tour, i) => `<button type="button" role="tab" aria-selected="${tour === first ? "true" : "false"}" data-tour="${i}">${tour.name}</button>`).join("")}
+            <a role="tab" href="tennis-v2-hub.html" aria-selected="true">全部</a>
+            <a role="tab" href="tennis-v2-hub.html?tour=atp" aria-selected="false">ATP 男子職網</a><a role="tab" href="tennis-v2-hub.html?tour=wta" aria-selected="false">WTA 女子職網</a>
           </div>
         </header>
-        ${tours.map((tour, i) => `<section class="hub-card" role="tabpanel" data-panel="${i}" ${tour === first ? "" : "hidden"}>
-          <h2>${tour.name}</h2>
-          ${tour.games && tour.games.length ? `<div class="game-list">${tour.games.map(gameLink).join("")}</div>` : `<div class="status-box">今日暫無開賽${tour.reason ? `。${tour.reason}` : ""}</div>`}
-        </section>`).join("")}
-        ${upcoming.length ? `<section class="hub-card">
-          <h2>即將開打</h2>
-          <div class="game-list">${upcoming.map(gameLink).join("")}</div>
-        </section>` : ""}
-      `;
-      const tabs = [...root.querySelectorAll("[role=tab]")];
-      const panels = [...root.querySelectorAll("[data-panel]")];
-      tabs.forEach((tab, i) => {
-        tab.addEventListener("click", () => {
-          tabs.forEach((item, idx) => item.setAttribute("aria-selected", idx === i ? "true" : "false"));
-          panels.forEach((panel, idx) => { panel.hidden = idx !== i; });
-        });
-      });
-    }
-    fetch("data/tennis-v2/hub.json").then(r => {
-      if (!r.ok) throw new Error("load");
-      return r.json();
-    }).then(data => {
-      renderHub(data, document.getElementById("app"));
-    }).catch(() => {
-      document.getElementById("app").innerHTML = "<p>今日暫無開賽</p>";
-    });
-  </script>
+        <section class="hub-card" data-panel="all" >
+          <h2>全部</h2>
+          <div class="game-list"><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270101-dinoprizmic-alexandershevchenko">
+        <span class="when">2027/1/1　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>普里茲米奇對 謝甫琴科</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270101-donnavekic-yuliaputintseva">
+        <span class="when">2027/1/1　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>維基奇對 普汀塞娃</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270101-huberthurkacz-jeromekym">
+        <span class="when">2027/1/1　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>胡卡奇對 基姆</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270101-majachwalinska-belindabencic">
+        <span class="when">2027/1/1　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>赫瓦林斯卡對 班西琪</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-arthurfils-arthurfery">
+        <span class="when">2027/1/2　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>菲爾斯對 費里</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-dianeparry-emmaraducanu">
+        <span class="when">2027/1/2　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>黛安·佩里對 拉杜卡努</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-flaviocobolli-holgerrune">
+        <span class="when">2027/1/2　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>科博利對 魯內</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-elisabettacocciaretto-claratauson">
+        <span class="when">2027/1/2　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>科恰雷托對 陶森</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-jirilehecka-stefanostsitsipas">
+        <span class="when">2027/1/2　14:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>萊赫奇卡對 西西帕斯</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-lindanoskova-mariasakkari">
+        <span class="when">2027/1/2　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>諾斯科娃對 莎卡瑞</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-benshelton-alexandershevchenko">
+        <span class="when">2027/1/2　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>謝爾頓對 謝甫琴科</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-cocogauff-yuliaputintseva">
+        <span class="when">2027/1/2　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>高芙對 普汀塞娃</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-alexanderblockx-tomasmartinetcheverry">
+        <span class="when">2027/1/3　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>布洛克斯對 澤維利</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-elisemertens-solanasierra">
+        <span class="when">2027/1/3　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>梅丹斯對 謝拉</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-tamarakorpatsch-belindabencic">
+        <span class="when">2027/1/3　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>柯帕奇對 班西琪</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-yannickhanfmann-jeromekym">
+        <span class="when">2027/1/3　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>漢夫曼對 基姆</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-taliagibson-emmaraducanu">
+        <span class="when">2027/1/3　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>吉布森對 拉杜卡努</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-rinkyhijikata-arthurfery">
+        <span class="when">2027/1/3　16:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>希吉卡塔對 費里</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-victoriamboko-elisabettacocciaretto">
+        <span class="when">2027/1/3　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>姆博科對 科恰雷托</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-felixaugeraliassime-flaviocobolli">
+        <span class="when">2027/1/3　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>阿利亞辛對 科博利</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-jirilehecka-fabianmarozsan">
+        <span class="when">2027/1/4　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>萊赫奇卡對 馬羅贊</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-lindanoskova-annabondar">
+        <span class="when">2027/1/4　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>諾斯科娃對 邦達爾</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-huberthurkacz-yannickhanfmann">
+        <span class="when">2027/1/4　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>胡卡奇對 漢夫曼</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-majachwalinska-tamarakorpatsch">
+        <span class="when">2027/1/4　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>赫瓦林斯卡對 柯帕奇</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-paulabadosa-solanasierra">
+        <span class="when">2027/1/4　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>巴多薩對 謝拉</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-rafaeljodar-tomasmartinetcheverry">
+        <span class="when">2027/1/4　14:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>霍達爾對 澤維利</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-benshelton-dinoprizmic">
+        <span class="when">2027/1/4　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>謝爾頓對 普里茲米奇</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-cocogauff-donnavekic">
+        <span class="when">2027/1/4　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>高芙對 維基奇</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270105-mariasakkari-annabondar">
+        <span class="when">2027/1/5　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>莎卡瑞對 邦達爾</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270105-stefanostsitsipas-fabianmarozsan">
+        <span class="when">2027/1/5　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>西西帕斯對 馬羅贊</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270105-victoriamboko-claratauson">
+        <span class="when">2027/1/5　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>姆博科對 陶森</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270105-felixaugeraliassime-holgerrune">
+        <span class="when">2027/1/5　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>阿利亞辛對 魯內</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270105-dianeparry-taliagibson">
+        <span class="when">2027/1/5　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>黛安·佩里對 吉布森</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270105-arthurfils-rinkyhijikata">
+        <span class="when">2027/1/5　16:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>菲爾斯對 希吉卡塔</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270106-alexanderblockx-rafaeljodar">
+        <span class="when">2027/1/6　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>布洛克斯對 霍達爾</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270106-elisemertens-paulabadosa">
+        <span class="when">2027/1/6　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>梅丹斯對 巴多薩</strong>
+      </a></div>
+          <h3>ATP 男子職網　目前排名</h3><div class="chips"><span class="chip">第 4 名　謝爾頓</span><span class="chip">第 6 名　菲爾斯</span><span class="chip">第 7 名　科博利</span><span class="chip">第 10 名　霍達爾</span><span class="chip">第 14 名　萊赫奇卡</span><span class="chip">第 17 名　阿利亞辛</span><span class="chip">第 28 名　布洛克斯</span><span class="chip">第 29 名　澤維利</span></div><h3>WTA 女子職網　目前排名</h3><div class="chips"><span class="chip">第 4 名　高芙</span><span class="chip">第 7 名　諾斯科娃</span><span class="chip">第 12 名　赫瓦林斯卡</span><span class="chip">第 14 名　梅丹斯</span><span class="chip">第 20 名　班西琪</span><span class="chip">第 21 名　姆博科</span><span class="chip">第 29 名　莎卡瑞</span><span class="chip">第 34 名　黛安·佩里</span></div>
+        </section>
+        <section class="hub-card" data-panel="atp" hidden>
+          <h2>ATP 男子職網</h2>
+          <div class="game-list"><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270101-dinoprizmic-alexandershevchenko">
+        <span class="when">2027/1/1　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>普里茲米奇對 謝甫琴科</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270101-huberthurkacz-jeromekym">
+        <span class="when">2027/1/1　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>胡卡奇對 基姆</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-arthurfils-arthurfery">
+        <span class="when">2027/1/2　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>菲爾斯對 費里</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-flaviocobolli-holgerrune">
+        <span class="when">2027/1/2　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>科博利對 魯內</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-jirilehecka-stefanostsitsipas">
+        <span class="when">2027/1/2　14:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>萊赫奇卡對 西西帕斯</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270102-benshelton-alexandershevchenko">
+        <span class="when">2027/1/2　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>謝爾頓對 謝甫琴科</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-alexanderblockx-tomasmartinetcheverry">
+        <span class="when">2027/1/3　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>布洛克斯對 澤維利</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-yannickhanfmann-jeromekym">
+        <span class="when">2027/1/3　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>漢夫曼對 基姆</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-rinkyhijikata-arthurfery">
+        <span class="when">2027/1/3　16:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>希吉卡塔對 費里</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270103-felixaugeraliassime-flaviocobolli">
+        <span class="when">2027/1/3　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>阿利亞辛對 科博利</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-jirilehecka-fabianmarozsan">
+        <span class="when">2027/1/4　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>萊赫奇卡對 馬羅贊</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-huberthurkacz-yannickhanfmann">
+        <span class="when">2027/1/4　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>胡卡奇對 漢夫曼</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-rafaeljodar-tomasmartinetcheverry">
+        <span class="when">2027/1/4　14:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>霍達爾對 澤維利</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270104-benshelton-dinoprizmic">
+        <span class="when">2027/1/4　17:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>謝爾頓對 普里茲米奇</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270105-stefanostsitsipas-fabianmarozsan">
+        <span class="when">2027/1/5　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>西西帕斯對 馬羅贊</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270105-felixaugeraliassime-holgerrune">
+        <span class="when">2027/1/5　10:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>阿利亞辛對 魯內</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270105-arthurfils-rinkyhijikata">
+        <span class="when">2027/1/5　16:00　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>菲爾斯對 希吉卡塔</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=atp-uc20270106-alexanderblockx-rafaeljodar">
+        <span class="when">2027/1/6　07:30　即將開打　聯合盃　ATP 男子職網</span>
+        <strong>布洛克斯對 霍達爾</strong>
+      </a></div>
+          <h3>目前排名</h3><div class="chips"><span class="chip">第 4 名　謝爾頓</span><span class="chip">第 6 名　菲爾斯</span><span class="chip">第 7 名　科博利</span><span class="chip">第 10 名　霍達爾</span><span class="chip">第 14 名　萊赫奇卡</span><span class="chip">第 17 名　阿利亞辛</span><span class="chip">第 28 名　布洛克斯</span><span class="chip">第 29 名　澤維利</span></div>
+        </section><section class="hub-card" data-panel="wta" hidden>
+          <h2>WTA 女子職網</h2>
+          <div class="game-list"><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270101-donnavekic-yuliaputintseva">
+        <span class="when">2027/1/1　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>維基奇對 普汀塞娃</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270101-majachwalinska-belindabencic">
+        <span class="when">2027/1/1　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>赫瓦林斯卡對 班西琪</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-dianeparry-emmaraducanu">
+        <span class="when">2027/1/2　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>黛安·佩里對 拉杜卡努</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-elisabettacocciaretto-claratauson">
+        <span class="when">2027/1/2　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>科恰雷托對 陶森</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-lindanoskova-mariasakkari">
+        <span class="when">2027/1/2　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>諾斯科娃對 莎卡瑞</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270102-cocogauff-yuliaputintseva">
+        <span class="when">2027/1/2　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>高芙對 普汀塞娃</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-elisemertens-solanasierra">
+        <span class="when">2027/1/3　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>梅丹斯對 謝拉</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-tamarakorpatsch-belindabencic">
+        <span class="when">2027/1/3　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>柯帕奇對 班西琪</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-taliagibson-emmaraducanu">
+        <span class="when">2027/1/3　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>吉布森對 拉杜卡努</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270103-victoriamboko-elisabettacocciaretto">
+        <span class="when">2027/1/3　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>姆博科對 科恰雷托</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-lindanoskova-annabondar">
+        <span class="when">2027/1/4　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>諾斯科娃對 邦達爾</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-majachwalinska-tamarakorpatsch">
+        <span class="when">2027/1/4　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>赫瓦林斯卡對 柯帕奇</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-paulabadosa-solanasierra">
+        <span class="when">2027/1/4　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>巴多薩對 謝拉</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270104-cocogauff-donnavekic">
+        <span class="when">2027/1/4　17:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>高芙對 維基奇</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270105-mariasakkari-annabondar">
+        <span class="when">2027/1/5　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>莎卡瑞對 邦達爾</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270105-victoriamboko-claratauson">
+        <span class="when">2027/1/5　10:00　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>姆博科對 陶森</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270105-dianeparry-taliagibson">
+        <span class="when">2027/1/5　14:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>黛安·佩里對 吉布森</strong>
+      </a><a class="game-link" href="tennis-v2-preview.html?game=wta-uc20270106-elisemertens-paulabadosa">
+        <span class="when">2027/1/6　07:30　即將開打　聯合盃　WTA 女子職網</span>
+        <strong>梅丹斯對 巴多薩</strong>
+      </a></div>
+          <h3>目前排名</h3><div class="chips"><span class="chip">第 4 名　高芙</span><span class="chip">第 7 名　諾斯科娃</span><span class="chip">第 12 名　赫瓦林斯卡</span><span class="chip">第 14 名　梅丹斯</span><span class="chip">第 20 名　班西琪</span><span class="chip">第 21 名　姆博科</span><span class="chip">第 29 名　莎卡瑞</span><span class="chip">第 34 名　黛安·佩里</span></div>
+        </section>
+      </div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/tennis-v2.js"></script>
 </body>
 </html>

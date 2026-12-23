@@ -3,74 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>冰球今日與明日賽前數據</title>
+  <title>冰球賽前數據｜運彩101</title>
+  <meta name="description" content="冰球今日與明日賽前數據，含 NHL 北美冰球台灣時間賽程。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/hockey-v2-hub.html">
   <link rel="stylesheet" href="assets/hockey-v2.css">
-  <style>
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
-    .tabs button {
-      flex: none; min-height: 44px; border: 1px solid var(--line); border-radius: 999px;
-      background: #fff; color: var(--ink); font: inherit; padding: 8px 14px; cursor: pointer;
-    }
-    .tabs button[aria-selected="true"] { color: var(--accent); background: var(--accent-soft); }
-    .hub-card {
-      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      box-shadow: var(--shadow); padding: 18px 16px 16px; margin-top: 16px;
-    }
-    .game-list { display: grid; gap: 10px; }
-    .game-link {
-      display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line);
-      border-radius: 14px; background: #fff; color: inherit; text-decoration: none;
-    }
-    .game-link strong { font-size: 18px; }
-    .side-tag { white-space: nowrap; }
-    .status-box { padding: 14px; border-radius: 14px; background: #f7f3ea; color: var(--muted); }
-    @media (min-width: 900px) { .hub-card { padding: 22px 24px; } }
-  </style>
+  <script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootHub());</script>
 </head>
 <body>
   <div class="wrap" id="app">
-    <p class="empty">資料載入中</p>
-  </div>
-  <script>
-    function renderHub(hub, root) {
-      const leagues = hub.leagues || [];
-      const first = leagues.find(l => l.games && l.games.length) || leagues[0] || { name: "NHL 北美冰球", games: [] };
-      const emptyAll = !leagues.some(l => l.games && l.games.length);
-      root.innerHTML = `
         <header class="hero">
           <div class="league"><span>冰球賽前數據</span><span>台灣時間</span></div>
-          <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">今日與明日冰球</h1>
+          <h1>今日與明日冰球</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
-          ${emptyAll ? `<div class="status-box">今日暫無開賽</div>` : ""}
           <div class="tabs" role="tablist" aria-label="聯賽切換">
-            ${leagues.map((lg, i) => `<button type="button" role="tab" id="tab-${i}" aria-selected="${lg === first ? "true" : "false"}" data-league="${i}">${lg.name}</button>`).join("")}
+            <a role="tab" href="hockey-v2-hub.html" aria-selected="true">全部</a>
+            <a role="tab" href="hockey-v2-hub.html?league=NHL%20%E5%8C%97%E7%BE%8E%E5%86%B0%E7%90%83" aria-selected="false">NHL 北美冰球</a><a role="tab" href="hockey-v2-hub.html?league=NCAA%20%E7%BE%8E%E5%9C%8B%E5%A4%A7%E5%AD%B8%E5%86%B0%E7%90%83" aria-selected="false">NCAA 美國大學冰球</a><a role="tab" href="hockey-v2-hub.html?league=%E5%A5%A7%E9%81%8B%E7%94%B7%E5%AD%90%E5%86%B0%E7%90%83" aria-selected="false">奧運男子冰球</a>
           </div>
         </header>
-        ${leagues.map((lg, i) => `<section class="hub-card" role="tabpanel" data-panel="${i}" ${lg === first ? "" : "hidden"}>
-          <h2>${lg.name}</h2>
-          ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => `
-            <a class="game-link" href="hockey-v2-preview.html?game=${encodeURIComponent(g.leagueId + "-" + g.id)}">
-              <span class="when">${g.taiwanDate}　${String(g.taiwanTime).slice(11)}　${g.status || ""}</span>
-              <strong><span class="side-tag">${g.away}（客）</span>對 <span class="side-tag">${g.home}（主）</span></strong>
-            </a>`).join("")}</div>` : `<div class="status-box">今日暫無開賽${lg.reason ? `。${lg.reason}` : ""}</div>`}
-        </section>`).join("")}
-      `;
-      const tabs = [...root.querySelectorAll("[role=tab]")];
-      const panels = [...root.querySelectorAll("[data-panel]")];
-      function select(idx) {
-        tabs.forEach((tab, i) => tab.setAttribute("aria-selected", i === idx ? "true" : "false"));
-        panels.forEach((panel, i) => { panel.hidden = i !== idx; });
-      }
-      tabs.forEach((tab, i) => tab.addEventListener("click", () => select(i)));
-    }
-    fetch("data/hockey-v2/hub.json").then(r => {
-      if (!r.ok) throw new Error("load");
-      return r.json();
-    }).then(data => {
-      renderHub(data, document.getElementById("app"));
-    }).catch(() => {
-      document.getElementById("app").innerHTML = "<p>今日暫無開賽</p>";
-    });
-  </script>
+        <section class="hub-card" data-panel="all" >
+          <h2>全部</h2>
+          <div class="status-box">今日無賽事。以下為各聯賽最近完賽與目前排名。</div>
+        <h3>NHL 北美冰球</h3>
+        <h3>NHL 北美冰球　最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/23　10:40</span><strong>西雅圖海怪 2 比 5 <b>聖荷西鯊魚</b><span class="winner">（聖荷西鯊魚勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　10:30</span><strong><b>安納罕鴨</b> 3 比 1 維加斯金騎士<span class="winner">（安納罕鴨勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　09:00</span><strong>納許維爾掠奪者 2 比 3 <b>溫尼伯噴射機</b><span class="winner">（溫尼伯噴射機勝）</span>　射門決勝</strong></article><article class="game-link"><span class="when">2026/12/23　09:00</span><strong><b>達拉斯星辰</b> 5 比 2 卡加利火焰<span class="winner">（達拉斯星辰勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　09:00</span><strong>明尼蘇達荒野 3 比 9 <b>洛杉磯國王</b><span class="winner">（洛杉磯國王勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　08:00</span><strong>坦帕灣閃電 1 比 2 <b>聖路易藍調</b><span class="winner">（聖路易藍調勝）</span>　射門決勝</strong></article><article class="game-link"><span class="when">2026/12/23　08:00</span><strong><b>紐約島人</b> 5 比 2 波士頓棕熊<span class="winner">（紐約島人勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　08:00</span><strong><b>紐約遊騎兵</b> 3 比 2 紐澤西魔鬼<span class="winner">（紐約遊騎兵勝）</span></strong></article></div>
+        <h3>NHL 北美冰球　目前排名</h3><div class="chips"><span class="chip">東區第 1 名　卡羅萊納颶風　57 分</span><span class="chip">東區第 2 名　紐澤西魔鬼　54 分</span><span class="chip">東區第 3 名　渥太華參議員　51 分</span><span class="chip">東區第 4 名　佛羅里達美洲豹　47 分</span><span class="chip">東區第 5 名　坦帕灣閃電　45 分</span><span class="chip">東區第 6 名　蒙特婁加拿大人　44 分</span><span class="chip">東區第 7 名　水牛城軍刀　43 分</span><span class="chip">東區第 8 名　紐約島人　43 分</span></div>
+        </section>
+        <section class="hub-card" data-panel="NHL 北美冰球" hidden>
+          <h2>NHL 北美冰球</h2>
+          <div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+        <h3>NHL 北美冰球</h3>
+        <h3>NHL 北美冰球　最近完賽</h3><div class="game-list"><article class="game-link"><span class="when">2026/12/23　10:40</span><strong>西雅圖海怪 2 比 5 <b>聖荷西鯊魚</b><span class="winner">（聖荷西鯊魚勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　10:30</span><strong><b>安納罕鴨</b> 3 比 1 維加斯金騎士<span class="winner">（安納罕鴨勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　09:00</span><strong>納許維爾掠奪者 2 比 3 <b>溫尼伯噴射機</b><span class="winner">（溫尼伯噴射機勝）</span>　射門決勝</strong></article><article class="game-link"><span class="when">2026/12/23　09:00</span><strong><b>達拉斯星辰</b> 5 比 2 卡加利火焰<span class="winner">（達拉斯星辰勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　09:00</span><strong>明尼蘇達荒野 3 比 9 <b>洛杉磯國王</b><span class="winner">（洛杉磯國王勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　08:00</span><strong>坦帕灣閃電 1 比 2 <b>聖路易藍調</b><span class="winner">（聖路易藍調勝）</span>　射門決勝</strong></article><article class="game-link"><span class="when">2026/12/23　08:00</span><strong><b>紐約島人</b> 5 比 2 波士頓棕熊<span class="winner">（紐約島人勝）</span></strong></article><article class="game-link"><span class="when">2026/12/23　08:00</span><strong><b>紐約遊騎兵</b> 3 比 2 紐澤西魔鬼<span class="winner">（紐約遊騎兵勝）</span></strong></article></div>
+        <h3>NHL 北美冰球　目前排名</h3><div class="chips"><span class="chip">東區第 1 名　卡羅萊納颶風　57 分</span><span class="chip">東區第 2 名　紐澤西魔鬼　54 分</span><span class="chip">東區第 3 名　渥太華參議員　51 分</span><span class="chip">東區第 4 名　佛羅里達美洲豹　47 分</span><span class="chip">東區第 5 名　坦帕灣閃電　45 分</span><span class="chip">東區第 6 名　蒙特婁加拿大人　44 分</span><span class="chip">東區第 7 名　水牛城軍刀　43 分</span><span class="chip">東區第 8 名　紐約島人　43 分</span></div>
+        </section><section class="hub-card" data-panel="NCAA 美國大學冰球" hidden>
+          <h2>NCAA 美國大學冰球</h2>
+          <div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>
+        </section><section class="hub-card" data-panel="奧運男子冰球" hidden>
+          <h2>奧運男子冰球</h2>
+          <div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>
+        </section>
+      </div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/hockey-v2.js"></script>
 </body>
 </html>

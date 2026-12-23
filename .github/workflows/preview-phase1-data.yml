@@ -189,6 +189,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         run: python3 preview/phase1/scripts/build-tennis-v2-batch.py
+      - name: 冬季運動 v2 預先寫入可讀 HTML
+        if: steps.v2_gate.outputs.decision == 'run'
+        run: |
+          python3 preview/phase1/scripts/v2_hub_fallback.py
+          node preview/phase1/scripts/prerender-v2.mjs
       - name: 冬季運動 v2 批次摘要
         if: steps.v2_gate.outputs.decision == 'run'
         env:
