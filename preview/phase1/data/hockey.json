@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-23",
   "tomorrow": "2026-12-24",
-  "updatedAt": "2026-12-23T03:28:57.770Z",
+  "updatedAt": "2026-12-23T03:46:31.623Z",
   "games": [
     {
       "id": "nhl-2026020590",
@@ -173,7 +173,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -1969,7 +1969,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -3737,7 +3737,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -5589,7 +5589,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -7380,7 +7380,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -9172,7 +9172,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -10909,7 +10909,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "rest": [
           {
             "days": 1,
@@ -12529,7 +12529,7 @@
     {
       "id": "nhl-2026020597",
       "start": "2026-12-23T01:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "CGY",
@@ -12544,13 +12544,36 @@
         5
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "regulation": [
+            2,
+            5
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
               14,
-              19,
+              20,
               4
             ],
             "home": [
@@ -12560,7 +12583,7 @@
             ],
             "away": [
               7,
-              11,
+              12,
               3
             ],
             "lastTen": [
@@ -12571,12 +12594,12 @@
           },
           {
             "overall": [
-              21,
+              22,
               12,
               2
             ],
             "home": [
-              12,
+              13,
               7,
               0
             ],
@@ -12593,7 +12616,24 @@
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            25,
+            36
+          ],
+          "penaltyMinutes": [
+            8,
+            8
+          ],
+          "powerPlay": [
+            "1/4",
+            "0/4"
+          ],
+          "faceoffs": [
+            49.2,
+            50.8
+          ]
+        },
         "taiwan": null,
         "international": {
           "regulation": {
@@ -12650,7 +12690,8 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 2,
@@ -14251,7 +14292,7 @@
     {
       "id": "nhl-2026020598",
       "start": "2026-12-23T01:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "LAK",
@@ -14266,24 +14307,37 @@
         3
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
-        "standings": [
-          {
-            "overall": [
-              14,
-              17,
+        "score": {
+          "periods": [
+            [
+              4,
               3
             ],
+            [
+              4,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "regulation": [
+            9,
+            3
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
+        "standings": [
+          {
             "home": [
               6,
               10,
               0
-            ],
-            "away": [
-              8,
-              7,
-              3
             ],
             "lastTen": [
               4,
@@ -14292,16 +14346,6 @@
             ]
           },
           {
-            "overall": [
-              24,
-              7,
-              7
-            ],
-            "home": [
-              10,
-              2,
-              4
-            ],
             "away": [
               14,
               5,
@@ -14315,7 +14359,24 @@
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            25,
+            30
+          ],
+          "penaltyMinutes": [
+            4,
+            6
+          ],
+          "powerPlay": [
+            "3/3",
+            "0/2"
+          ],
+          "faceoffs": [
+            35.8,
+            64.2
+          ]
+        },
         "taiwan": null,
         "international": {
           "regulation": {
@@ -14372,7 +14433,8 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 1,
@@ -16118,7 +16180,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "rest": [
           {
             "days": 0,
@@ -17885,7 +17947,7 @@
             }
           }
         },
-        "updatedAt": "2026-12-23T03:28:57.770Z",
+        "updatedAt": "2026-12-23T03:46:31.623Z",
         "rest": [
           {
             "days": 2,
@@ -19775,19 +19837,6 @@
       },
       {
         "team": {
-          "key": "MIN",
-          "name": "明尼蘇達荒野"
-        },
-        "conference": "West",
-        "rank": 2,
-        "played": 38,
-        "wins": 24,
-        "losses": 7,
-        "otLosses": 7,
-        "points": 55
-      },
-      {
-        "team": {
           "key": "COL",
           "name": "科羅拉多雪崩"
         },
@@ -19814,11 +19863,24 @@
       },
       {
         "team": {
+          "key": "DAL",
+          "name": "達拉斯星辰"
+        },
+        "conference": "West",
+        "rank": 5,
+        "played": 36,
+        "wins": 22,
+        "losses": 12,
+        "otLosses": 2,
+        "points": 46
+      },
+      {
+        "team": {
           "key": "STL",
           "name": "聖路易藍調"
         },
         "conference": "West",
-        "rank": 5,
+        "rank": 6,
         "played": 39,
         "wins": 21,
         "losses": 14,
@@ -19831,7 +19893,7 @@
           "name": "納許維爾掠奪者"
         },
         "conference": "West",
-        "rank": 6,
+        "rank": 7,
         "played": 36,
         "wins": 19,
         "losses": 10,
@@ -19844,25 +19906,12 @@
           "name": "猶他猛獁"
         },
         "conference": "West",
-        "rank": 7,
+        "rank": 8,
         "played": 39,
         "wins": 20,
         "losses": 14,
         "otLosses": 5,
         "points": 45
-      },
-      {
-        "team": {
-          "key": "DAL",
-          "name": "達拉斯星辰"
-        },
-        "conference": "West",
-        "rank": 8,
-        "played": 35,
-        "wins": 21,
-        "losses": 12,
-        "otLosses": 2,
-        "points": 44
       },
       {
         "team": {
@@ -19918,32 +19967,6 @@
       },
       {
         "team": {
-          "key": "CGY",
-          "name": "卡加利火焰"
-        },
-        "conference": "West",
-        "rank": 13,
-        "played": 37,
-        "wins": 14,
-        "losses": 19,
-        "otLosses": 4,
-        "points": 32
-      },
-      {
-        "team": {
-          "key": "LAK",
-          "name": "洛杉磯國王"
-        },
-        "conference": "West",
-        "rank": 14,
-        "played": 34,
-        "wins": 14,
-        "losses": 17,
-        "otLosses": 3,
-        "points": 31
-      },
-      {
-        "team": {
           "key": "CHI",
           "name": "芝加哥黑鷹"
         },
@@ -19969,6 +19992,6 @@
         "points": 18
       }
     ],
-    "updatedAt": "2026-12-23T03:28:57.770Z"
+    "updatedAt": "2026-12-23T03:46:31.623Z"
   }
 }
