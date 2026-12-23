@@ -60,12 +60,16 @@ try {
   writeFileSync(process.argv[3], text.result.value);
   const opened = await send("Runtime.evaluate", { expression: `(() => {
     document.querySelectorAll('[data-open]').forEach(btn => btn.click());
-    return document.body.innerText;
+    const openBtn = document.querySelector('[data-open="h2h-detail"]');
+    const closeBtn = document.querySelector('[data-close="h2h-detail"]');
+    const openHidden = !openBtn || openBtn.hidden || getComputedStyle(openBtn).display === 'none';
+    const closeVisible = !!closeBtn && getComputedStyle(closeBtn).display !== 'none';
+    return JSON.stringify({ text: document.body.innerText, openHidden, closeVisible });
   })()`, returnByValue: true });
   writeFileSync(process.argv[4], opened.result.value);
   const tabs = await send("Runtime.evaluate", { expression: `(() => {
     const labels = {};
-    for (const key of ['w52All', 'last10', 'career', 'w52Indoor']) {
+    for (const key of ['w52All', 'last10', 'career', 'w52Outdoor', 'y3Outdoor']) {
       const btn = document.querySelector('[data-range="' + key + '"]');
       btn.click();
       const heading = [...document.querySelectorAll('#first .metric .lab')].map(n => n.childNodes[0].textContent.trim());
@@ -145,7 +149,26 @@ def main() -> int:
     assert payload["h2h"]["career"]["matches"] == 4
     assert payload["h2h"]["career"]["jia"] == 3
     assert payload["h2h"]["career"]["yi"] == 1
-    assert payload["match"]["surface"] == "室內硬地"
+    assert payload["match"]["surface"] == "室外硬地"
+    assert payload["jia"]["defaultSampleKey"] == "w52Outdoor"
+    assert payload["yi"]["defaultSampleKey"] == "w52Outdoor"
+    finished = {"2 比 0", "2 比 1", "0 比 2", "1 比 2"}
+    for side in ("jia", "yi"):
+        for key, pack in payload[side]["ranges"].items():
+            bad = [score for score in pack["agg"]["scorelines"] if score not in finished]
+            if bad:
+                return fail(f"{side} {key} 完整盤比分分布含未完成比分：" + "、".join(bad))
+            if "1 比 1" in pack["agg"]["scorelines"]:
+                return fail(f"{side} {key} 完整盤比分分布出現一比一")
+    beijing = [r for r in payload["jia"]["recent"] if r["tourney"] == "北京網賽"]
+    rounds = [r["round"] for r in beijing]
+    dates = [r["date"] for r in beijing]
+    if rounds != ["第四輪", "第三輪", "第二輪"]:
+        return fail("北京網賽輪次未依九十六人籤表由近到遠標成第四／三／二輪：" + "、".join(rounds))
+    if dates != ["2026/10/7", "2026/10/5", "2026/10/3"]:
+        return fail("北京網賽日期未使用實際比賽日：" + "、".join(dates))
+    if any(r["tourney"] in ("寧波網賽", "印地安泉年終賽", "聯合盃") and r["surface"] == "室內硬地" for r in payload["jia"]["recent"] + payload["yi"]["recent"]):
+        return fail("室外硬地賽事被標成室內硬地")
     assert payload["match"]["format"] == "三盤兩勝"
     assert payload["match"]["taiwanDate"] == "2027/1/2"
     assert payload["match"]["event"] == "聯合盃"
@@ -206,7 +229,13 @@ def main() -> int:
             timeout=40,
         )
         text = plain.read_text(encoding="utf-8")
-        opened_text = opened.read_text(encoding="utf-8")
+        opened_blob = opened.read_text(encoding="utf-8")
+        opened_state = json.loads(opened_blob)
+        opened_text = opened_state["text"]
+        if not opened_state.get("openHidden"):
+            return fail("展開後看更多明細按鈕沒有隱藏")
+        if not opened_state.get("closeVisible"):
+            return fail("展開後收合按鈕沒有出現")
         both = text + "\n" + opened_text
         letters = LETTER.findall(both)
         if letters:
@@ -218,7 +247,7 @@ def main() -> int:
             "聯合盃女單賽前數據",
             "高芙（甲）",
             "普汀塞娃（乙）",
-            "室內硬地",
+            "室外硬地",
             "三盤兩勝",
             "生涯交手",
             "生涯逐場交手",
@@ -269,7 +298,8 @@ def main() -> int:
             "w52All": "近五十二週全場地戰績",
             "last10": "最近十場戰績",
             "career": "生涯戰績",
-            "w52Indoor": "同場地（室內硬地）戰績",
+            "w52Outdoor": "同場地（室外硬地）戰績",
+            "y3Outdoor": "近三年同場地（室外硬地）戰績",
         }
         for key, label in expect.items():
             if tab_state.get(key) != label:
@@ -278,6 +308,20 @@ def main() -> int:
             return fail("仍出現搶十簡稱")
         if "決勝局搶十分" not in both:
             return fail("缺少決勝局搶十分說明")
+        if "目前範圍：高芙 " not in text or "普汀塞娃 " not in text:
+            return fail("目前範圍沒有寫出雙方姓名")
+        if "改列近三年" in both:
+            return fail("仍出現改列近三年說明")
+        if "格林威治" in both:
+            return fail("仍出現時區說明")
+        if "高芙 2 比 6、0 比 2 艾拉" not in opened_text:
+            return fail("退賽明細沒有把選手名放在比分旁")
+        if "1 比 1" in both:
+            return fail("頁面出現不可能的一比一盤分")
+        if "北京網賽｜室外硬地｜第二輪" not in both or "北京網賽｜室外硬地｜第四輪" not in both:
+            return fail("北京網賽輪次標示不正確")
+        if "2026/10/7" not in both or "2026/10/3" not in both:
+            return fail("北京網賽沒有顯示實際比賽日")
         state = json.loads(collapsed.read_text(encoding="utf-8"))
         if not state.get("hidden"):
             return fail("收合後明細沒有關上")

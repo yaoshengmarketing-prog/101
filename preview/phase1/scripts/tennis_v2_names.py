@@ -551,9 +551,8 @@ TOURNEYS = {
 INDOOR_HARD = {
     "Linz", "Ostrava", "Luxembourg", "Cluj-Napoca", "Cluj Napoca", "Lyon",
     "Singapore", "WTA Finals", "Riyadh Finals", "Zhuhai", "Zhengzhou",
-    "United Cup", "Indian Wells Finals", "Finals - Indian Wells",
-    "BJK Cup Finals", "BJK Cup Relegation",
-    "Ningbo", "Guangzhou", "WTA Elite Trophy", "Zhuhai Elite Trophy",
+    "BJK Cup Finals",
+    "WTA Elite Trophy", "Zhuhai Elite Trophy",
     "St. Petersburg", "St Petersburg", "Moscow", "Kremlin Cup",
     "Quebec City", "Quebec", "Tournoi de Quebec", "Limoges",
     "Open de Limoges", "Chicago", "Chicago Fall Tennis Classic",
@@ -562,7 +561,7 @@ INDOOR_HARD = {
     "Akron WTA Finals", "WTA Finals Singapore", "BNP Paribas WTA Finals Singapore",
     "Upper Austria Ladies Linz", "Generali Ladies Linz",
     "J&T Banka Ostrava Open", "BGL Luxembourg Open", "Transylvania Open",
-    "Open 6eme Sens", "Ningbo Open", "Guangzhou Open", "Zhengzhou Open",
+    "Open 6eme Sens", "Zhengzhou Open",
     "St Petersburg Ladies Trophy", "Ladies Trophy St Petersburg",
     "VTB Kremlin Cup", "WTA Elite Trophy Zhuhai", "Tournoi de Quebec",
     "Bell Challenge", "Challenge Bell", "Luxembourg Open",
@@ -612,8 +611,11 @@ def zh_round(code: str, draw_size: str | int | None = None) -> str:
         size = None
     slamish = {
         128: {"R128": "第一輪", "R64": "第二輪", "R32": "第三輪", "R16": "第四輪"},
+        96: {"R128": "第一輪", "R64": "第二輪", "R32": "第三輪", "R16": "第四輪"},
         64: {"R64": "第一輪", "R32": "第二輪", "R16": "第三輪"},
+        56: {"R64": "第一輪", "R32": "第二輪", "R16": "第三輪"},
         32: {"R32": "第一輪", "R16": "第二輪"},
+        28: {"R32": "第一輪", "R16": "第二輪"},
         16: {"R16": "第一輪"},
     }
     if size in slamish and code in slamish[size]:

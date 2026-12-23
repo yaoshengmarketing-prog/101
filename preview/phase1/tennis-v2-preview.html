@@ -21,6 +21,8 @@
       --radius: 18px;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    .nowrap { white-space: nowrap; }
     html { scroll-behavior: auto; }
     body {
       margin: 0;
@@ -233,8 +235,8 @@
   <script>
     const DATA_URL = "data/tennis-v2-preview.json";
     const RANGE_KEYS = [
-      ["w52Indoor", "近五十二週室內硬地"],
-      ["y3Indoor", "近三年室內硬地"],
+      ["w52Outdoor", "近五十二週室外硬地"],
+      ["y3Outdoor", "近三年室外硬地"],
       ["w52All", "近五十二週全場地"],
       ["last5", "最近五場"],
       ["last10", "最近十場"],
@@ -270,10 +272,9 @@
     function sampleNote(player, key) {
       const pack = rangeOf(player, key);
       const n = pack.agg.matches;
-      const bits = [`${pack.label}，共 ${n} 場`];
-      if (player.defaultSampleNote && key === player.defaultSampleKey) bits.push(player.defaultSampleNote);
+      const bits = [`${player.name} ${pack.label}共 ${n} 場`];
       if (n >= 1 && n <= 4) bits.push("樣本只有一至四場，只寫次數不寫百分比");
-      return bits.join("。");
+      return bits.join("，");
     }
     function tourHold(data) {
       const t = data.tourAverage;
@@ -293,11 +294,11 @@
     }
     function h2hScore(data, m) {
       const winner = m.jiaWon ? data.jia.name : data.yi.name;
-      return `${data.jia.name} ${m.scoreText} ${data.yi.name}（<strong>${winner}</strong>勝）`;
+      return `${data.jia.name} ${m.scoreText} ${data.yi.name}<span class="nowrap">（<strong>${winner}</strong>勝）</span>`;
     }
     function recentScore(row) {
       const total = row.total === null || row.total === undefined ? "總局未完整" : `總局 ${row.total}`;
-      return `${row.player} ${row.score} ${row.opp}（${row.result}）｜${total}`;
+      return `${row.player} ${row.score} ${row.opp}<span class="nowrap">（${row.result}）</span>｜${total}`;
     }
     function recentTable(rows, name) {
       return `<h3>${name}近期逐場（近十場，不分場地）</h3>
@@ -353,7 +354,7 @@
             <span>${data.match.venue}　${data.match.city}</span>
             <span>甲：${data.jia.entry}｜乙：${data.yi.entry}</span>
           </div>
-          <p class="note">${data.cutoffNote} ${data.match.sessionNote}。</p>
+          <p class="note">${data.cutoffNote}</p>
           <div class="toolbar" id="range-bar" role="tablist" aria-label="數據範圍">
             ${RANGE_KEYS.map(([k, lab]) => `<button type="button" data-range="${k}" aria-pressed="${k === key}">${lab}</button>`).join("")}
           </div>
@@ -376,7 +377,7 @@
           ${metric("近況大小局參考", `過 ${data.jia.last10Over} 場、倒 ${data.jia.last10Under} 場`, `過 ${data.yi.last10Over} 場、倒 ${data.yi.last10Under} 場`, "以最近十場完整比賽對參考線二十一點五局")}
           ${metric("最近七日", `${data.jia.rest.last7.matches} 場、${data.jia.rest.last7.minutes} 分`, `${data.yi.rest.last7.matches} 場、${data.yi.rest.last7.minutes} 分`)}
           ${metric("最近十四日", `${data.jia.rest.last14.matches} 場、${data.jia.rest.last14.minutes} 分`, `${data.yi.rest.last14.matches} 場、${data.yi.rest.last14.minutes} 分`)}
-          ${metric("上一場耗時", `${data.jia.rest.lastMinutes} 分`, `${data.yi.rest.lastMinutes} 分`, data.jia.rest.restNote)}
+          ${metric("上一場耗時", `${data.jia.rest.lastMinutes} 分`, `${data.yi.rest.lastMinutes} 分`, `${data.jia.name}${data.jia.rest.restNote}；${data.yi.name}${data.yi.rest.restNote}`)}
         </section>
 
         <section class="block" id="h2h">
@@ -484,10 +485,10 @@
           <button class="more" type="button" data-open="load-detail" aria-expanded="false" aria-controls="load-detail">看更多明細 ▼</button>
           <div class="detail" id="load-detail" hidden>
             <h3>退賽明細</h3>
-            <p>${data.jia.name}本人退賽：${data.jia.retirements.self.map(x => `${x.date} ${x.tourney} 對 ${x.opp}，${x.score}（${x.result}）`).join("；") || "近十二個月沒有本人退賽"}</p>
-            <p>${data.yi.name}本人退賽：${data.yi.retirements.self.map(x => `${x.date} ${x.tourney} 對 ${x.opp}，${x.score}（${x.result}）`).join("；") || "近十二個月沒有本人退賽"}</p>
-            <p>${data.jia.name}對手退賽：${data.jia.retirements.opp.map(x => `${x.date} ${x.tourney} 對 ${x.opp}，${x.score}（${x.result}）`).join("；") || "近十二個月沒有對手退賽"}</p>
-            <p>${data.yi.name}對手退賽：${data.yi.retirements.opp.map(x => `${x.date} ${x.tourney} 對 ${x.opp}，${x.score}（${x.result}）`).join("；") || "近十二個月沒有對手退賽"}</p>
+            <p>${data.jia.name}本人退賽：${data.jia.retirements.self.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有本人退賽"}</p>
+            <p>${data.yi.name}本人退賽：${data.yi.retirements.self.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有本人退賽"}</p>
+            <p>${data.jia.name}對手退賽：${data.jia.retirements.opp.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有對手退賽"}</p>
+            <p>${data.yi.name}對手退賽：${data.yi.retirements.opp.map(x => `${x.date} ${x.tourney} ${x.player} ${x.score} ${x.opp}<span class="nowrap">（${x.result}）</span>`).join("；") || "近十二個月沒有對手退賽"}</p>
             <p class="note">${data.notes.retireRule}</p>
             <button class="more" type="button" data-close="load-detail">收合 ▲</button>
           </div>
