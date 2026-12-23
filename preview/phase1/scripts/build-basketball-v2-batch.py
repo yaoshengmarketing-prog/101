@@ -19,7 +19,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import zhconv
+try:
+    import zhconv
+except ImportError:
+    zhconv = None
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -175,6 +178,8 @@ def scored_pair(scored, conceded, digits=1):
 def zh_tw(text: str | None) -> str | None:
     if not text:
         return None
+    if zhconv is None:
+        return str(text)
     return zhconv.convert(str(text), "zh-tw")
 
 

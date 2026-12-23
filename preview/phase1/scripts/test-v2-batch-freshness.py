@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Unit tests for the winter-sports v2 batch freshness gate."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+SCRIPT = Path(__file__).resolve().parent / "v2-batch-freshness.py"
+sys.path.insert(0, str(SCRIPT.parent))
+
+import importlib.util
+
+_SPEC = importlib.util.spec_from_file_location("v2_batch_freshness", SCRIPT)
+gate = importlib.util.module_from_spec(_SPEC)
+assert _SPEC.loader is not None
+_SPEC.loader.exec_module(gate)
+
+HUBS = gate.HUB_RELS
+
+
+def write_hubs(root: Path, built_at: str, skip: str | None = None) -> None:
+    for rel in HUBS:
+        if rel == skip:
+            continue
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schema": 2, "builtAt": built_at}), encoding="utf-8")
+
+
+class FreshnessGateTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.now = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)  # 20:00 Asia/Taipei
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_missing_file_runs(self) -> None:
+        write_hubs(self.root, "2026-12-23T11:00:00Z", skip="hockey-v2/hub.json")
+        decision, reasons = gate.decide(self.root, self.now, force=False)
+        self.assertEqual(decision, "run")
+        self.assertTrue(any("hockey-v2/hub.json 不存在" in row for row in reasons))
+
+    def test_stale_taiwan_date_runs(self) -> None:
+        # 2026-12-22 23:30 Taipei is only 0.5h before 2026-12-23 00:00 Taipei,
+        # but the Taiwan calendar date is earlier, so the gate must rebuild.
+        now = datetime(2026, 12, 22, 16, 0, tzinfo=timezone.utc)  # 2026-12-23 00:00 Taipei
+        write_hubs(self.root, "2026-12-22T15:30:00Z")  # 2026-12-22 23:30 Taipei
+        decision, reasons = gate.decide(self.root, now, force=False)
+        self.assertEqual(decision, "run")
+        self.assertTrue(any("較早的台灣日期" in row for row in reasons))
+
+    def test_fresh_under_six_hours_skips(self) -> None:
+        built = (self.now - timedelta(hours=5, minutes=59)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_hubs(self.root, built)
+        decision, reasons = gate.decide(self.root, self.now, force=False)
+        self.assertEqual(decision, "skip")
+        self.assertEqual(reasons, [])
+
+    def test_stale_over_six_hours_runs(self) -> None:
+        built = (self.now - timedelta(hours=6, minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_hubs(self.root, built)
+        decision, reasons = gate.decide(self.root, self.now, force=False)
+        self.assertEqual(decision, "run")
+        self.assertTrue(any("已超過 6 小時" in row for row in reasons))
+
+    def test_force_v2_batch_runs_even_when_fresh(self) -> None:
+        built = (self.now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_hubs(self.root, built)
+        decision, reasons = gate.decide(self.root, self.now, force=True)
+        self.assertEqual(decision, "run")
+        self.assertEqual(reasons, ["force_v2_batch=true"])
+
+    def test_cli_skip_exits_zero(self) -> None:
+        built = (self.now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_hubs(self.root, built)
+        env = os.environ.copy()
+        env["PHASE1_DATA_DIR"] = str(self.root)
+        env["V2_BATCH_NOW"] = self.now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        env["FORCE_V2_BATCH"] = "false"
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "skip")
+
+    def test_cli_force_runs(self) -> None:
+        built = (self.now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        write_hubs(self.root, built)
+        env = os.environ.copy()
+        env["PHASE1_DATA_DIR"] = str(self.root)
+        env["V2_BATCH_NOW"] = self.now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        env["FORCE_V2_BATCH"] = "true"
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            check=False,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "run")
+
+
+if __name__ == "__main__":
+    unittest.main()

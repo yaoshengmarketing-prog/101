@@ -1033,6 +1033,19 @@ async function listFiles(dir) {
   catch (error) { if (error.code === 'ENOENT') return []; throw error; }
 }
 
+async function listJsonFiles(dir, prefix = '') {
+  let entries;
+  try { entries = await readdir(dir, {withFileTypes: true}); }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+  const files = [];
+  for (const entry of entries) {
+    const rel = prefix ? prefix + '/' + entry.name : entry.name;
+    if (entry.isDirectory()) files.push(...await listJsonFiles(join(dir, entry.name), rel));
+    else if (entry.name.endsWith('.json')) files.push(rel);
+  }
+  return files;
+}
+
 async function readBytes(file) {
   try { return await readFile(file); }
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
@@ -1040,12 +1053,17 @@ async function readBytes(file) {
 
 export async function commitPlan({dataDir = directory, baselineDir, now = new Date()} = {}) {
   if (!baselineDir) throw new Error('--commit-plan 需要 PHASE1_BASELINE_DIR 指向抓取前的資料目錄');
-  const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json'];
+  const files = ['today.json','today.js','nba-changes.json','hockey.json','hockey-history.json','nfl-touchdowns.json','sources-report.json',
+    'basketball-v2-preview.json','football-v2-preview.json','hockey-v2-preview.json','tennis-v2-preview.json','hockey-v2-names.json'];
   for (const subdir of ['daily','lottery','football-lines','football-xg','football-history','nba-lines','odds-history','odds-backfill','cover-rates','nba-tipoff','nba-line-snapshots','football-preview','nfl-history',pregameDirectory,...cornerDirectories,...cardDirectories,cardFixtureDirectory]) {
     const names = await Promise.all([baselineDir,dataDir].map(dir => listFiles(join(dir,subdir))));
     for (const name of new Set(names.flat())) {
       if (name.endsWith('.json') || subdir === 'cover-rates' && name === 'snapshot.js') files.push(join(subdir,name));
     }
+  }
+  for (const subdir of ['basketball-v2','football-v2','hockey-v2','tennis-v2']) {
+    const names = await Promise.all([baselineDir,dataDir].map(dir => listJsonFiles(join(dir,subdir))));
+    for (const name of new Set(names.flat())) files.push(join(subdir,name));
   }
   // 只有來源紀錄變（例如某來源 200／403 來回跳）不算賽事資料變動：等心跳時才連同資料一起提交，避免每 15 分鐘發布一次。
   let reportChanged = false;
