@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>莎芭蓮卡對基斯｜澳網女單決賽賽前預覽</title>
+  <style>
+    :root {
+      --paper: #f3efe6;
+      --ink: #1b1814;
+      --muted: #5c564c;
+      --line: #ddd4c4;
+      --card: #fffdf8;
+      --away: #1f4e79;
+      --away-soft: #e7eef5;
+      --home: #8a3b12;
+      --home-soft: #f6ebe3;
+      --accent: #3d4a2a;
+      --accent-soft: #e8eddf;
+      --shadow: 0 10px 28px rgba(48, 38, 22, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 480px at 10% -10%, #efe4cf 0%, transparent 55%),
+        radial-gradient(900px 420px at 100% 0%, #e4eadc 0%, transparent 50%),
+        var(--paper);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums lining-nums;
+      line-height: 1.55;
+    }
+    ::selection { background: #d9c7a4; color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 48px; }
+    header.hero, section.block {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px 16px 16px;
+    }
+    section.block { margin-top: 16px; border-radius: var(--radius); }
+    .banner {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .league {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .match {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .team { min-width: 0; }
+    .team.home { text-align: right; }
+    .team .role { color: var(--muted); font-size: 12px; }
+    .team h1 {
+      margin: 2px 0 6px;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: clamp(22px, 5.6vw, 40px);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .team.away h1 { color: var(--away); }
+    .team.home h1 { color: var(--home); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tip { text-align: center; min-width: 92px; }
+    .tip strong { display: block; font-size: 15px; }
+    .tip span { display: block; color: var(--muted); font-size: 12px; }
+    .meta, .lines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .toolbar button, .more {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f7f3ea;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+      padding: 8px 12px;
+    }
+    .toolbar button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #f7f4ec;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-family: "Noto Serif TC", serif;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+    }
+    h3 { margin: 16px 0 8px; font-size: 16px; }
+    .compare-head {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0 10px;
+      margin: 4px 0 2px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .compare-head .away { color: var(--away); }
+    .compare-head .home { color: var(--home); text-align: right; }
+    .compare-head .mid { width: 1px; height: 18px; background: var(--line); }
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+    .metric .lab { text-align: center; font-size: 13px; }
+    .metric .lab small { display: block; color: var(--muted); font-size: 11px; }
+    .metric .val { font-size: 16px; font-weight: 700; line-height: 1.35; }
+    .metric .away { color: var(--away); }
+    .metric .home { color: var(--home); text-align: right; }
+    .h2h { display: grid; gap: 8px; }
+    .game {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .game .when { color: var(--muted); font-size: 12px; }
+    .game .score { font-size: 18px; font-weight: 700; }
+    .note { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .gray { color: #6d665c; font-size: 13px; }
+    .footline {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f7f3ea;
+      font-size: 13px;
+    }
+    .more {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      min-height: 48px;
+      background: var(--accent);
+      color: #f7f4ec;
+      font-weight: 700;
+    }
+    .more[aria-expanded="true"] { background: #efe8da; color: var(--ink); }
+    .detail[hidden] { display: none; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; background: #f7f3ea; }
+    td.num, th.num { text-align: right; }
+    .empty { color: var(--muted); }
+    footer.page { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    body.compact .serve-only { display: none; }
+    @media (min-width: 900px) {
+      .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
+      header.hero, section.block { padding: 22px 24px; }
+      .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    }
+    @media (max-width: 420px) {
+      .metric .val { font-size: 14px; }
+      .league { flex-wrap: wrap; }
+      .badge { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app"><p class="empty">資料載入中</p></div>
+  <script>
+    const DATA_URL = "data/tennis-v2-preview.json";
+    const RANGE_KEYS = [
+      ["w52Outdoor", "近五十二週室外硬地"],
+      ["y3Outdoor", "近三年室外硬地"],
+      ["w52All", "近五十二週全場地"],
+      ["last5", "最近五場"],
+      ["last10", "最近十場"],
+      ["event", "本屆"],
+      ["year", "本季至今"],
+      ["career", "生涯"]
+    ];
+
+    const n1 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(1).replace(/\.0$/, "");
+    const ni = (v) => (v === null || v === undefined) ? "未提供" : String(v);
+    const signed = (v) => (v === null || v === undefined) ? "未提供" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2).replace(/\.00$/, "")}`;
+
+    function compareHead(data) {
+      return `<div class="compare-head">
+        <div class="away">${data.compareHeader.jia}</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">${data.compareHeader.yi}</div>
+      </div>`;
+    }
+    function metric(label, left, right, note) {
+      return `<div class="metric">
+        <div class="val away">${left}</div>
+        <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
+        <div class="val home">${right}</div>
+      </div>`;
+    }
+    function rankText(p) {
+      return `第 ${p.rank} 名（生涯最高第 ${p.peak} 名）`;
+    }
+    function rangeOf(player, key) {
+      return player.ranges[key] || player.ranges[player.defaultSampleKey];
+    }
+    function sampleNote(player, key) {
+      const pack = rangeOf(player, key);
+      const n = pack.agg.matches;
+      const bits = [`${pack.label}，共 ${n} 場`];
+      if (player.defaultSampleNote && key === player.defaultSampleKey) bits.push(player.defaultSampleNote);
+      if (n >= 1 && n <= 4) bits.push("樣本只有一至四場，只寫次數不寫百分比");
+      return bits.join("。");
+    }
+    function tourHold(data) {
+      const t = data.tourAverage;
+      if (!t.holdDenom) return "未提供";
+      return `保發率 ${(t.holdNumer / t.holdDenom * 100).toFixed(1)}％ 配 破發率 ${(t.breakNumer / t.breakDenom * 100).toFixed(1)}％`;
+    }
+    function h2hLine(h) {
+      return `雙方交手 ${h.career.jia} 比 ${h.career.yi}｜近 3 年 ${h.last3y.jia} 比 ${h.last3y.yi}｜硬地 ${h.hard.jia} 比 ${h.hard.yi}`;
+    }
+    function scoreFix(text) {
+      return String(text || "").replace(/\bRET\b/g, "退賽").replace(/\bW\/O\b/g, "棄權");
+    }
+    function recentTable(rows, name) {
+      return `<h3>${name}近期逐場</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>日期</th><th>場地</th><th>對手</th><th>比分</th><th>結果</th><th class="num">耗時</th></tr></thead>
+          <tbody>${rows.map(r => `<tr>
+            <td>${r.date}</td>
+            <td>${r.surface}</td>
+            <td>${r.opp}${r.oppRank ? `（當時第 ${r.oppRank} 名）` : ""}</td>
+            <td>${scoreFix(r.score)}</td>
+            <td>${r.retired ? "退賽" : (r.won ? "勝" : "敗")}</td>
+            <td class="num">${r.minutes ? r.minutes + " 分" : "未提供"}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>`;
+    }
+    function pathTable(player) {
+      return `<h3>${player.name}本屆晉級路線</h3>
+        <div class="scroll"><table>
+          <thead><tr><th>輪次</th><th>對手</th><th>比分</th><th class="num">局數</th><th class="num">耗時</th><th class="num">累計</th></tr></thead>
+          <tbody>${player.event.path.map(r => `<tr>
+            <td>${r.round}</td>
+            <td>${r.opp}${r.oppRank ? `（第 ${r.oppRank} 名）` : ""}</td>
+            <td>${r.score}</td>
+            <td class="num">${r.games}</td>
+            <td class="num">${r.minutes} 分</td>
+            <td class="num">${r.cumMinutes} 分</td>
+          </tr>`).join("")}</tbody>
+        </table></div>`;
+    }
+    function moreButtons(id) {
+      return `<button class="more" type="button" data-open="${id}" aria-expanded="false" aria-controls="${id}">看更多明細 ▼</button>
+        <div class="detail" id="${id}" hidden></div>`;
+    }
+
+    function render(data, state) {
+      const key = state.range;
+      const j = rangeOf(data.jia, key);
+      const y = rangeOf(data.yi, key);
+      const jd = j.display, yd = y.display;
+      const ja = j.agg, ya = y.agg;
+      const compact = state.compact;
+      const app = document.getElementById("app");
+      const serveBlock = compact ? "" : `
+        ${metric("發球得分率 配 接發得分率", `${jd.serveWon} 配 ${jd.returnWon}`, `${yd.serveWon} 配 ${yd.returnWon}`, "接發得分計入對手雙發失誤")}
+      `;
+      const holdBlock = (jd.hasServe && yd.hasServe && !compact)
+        ? metric("保發率 配 破發率", `${jd.hold} 配 ${jd.break}`, `${yd.hold} 配 ${yd.break}`, `${data.tourAverage.label} ${tourHold(data)}`)
+        : metric("贏局 配 失局", jd.games, yd.games, "沒有完整發球資料或精簡模式時，改看局數");
+
+      app.innerHTML = `
+        <header class="hero">
+          <div class="banner">${data.previewKind}</div>
+          <div class="league"><span>${data.match.tour}　${data.match.event}</span><span>${data.match.level}　${data.match.round}</span></div>
+          <div class="match">
+            <div class="team away">
+              <div class="role">選手甲</div>
+              <h1>${data.jia.name}</h1>
+              <span class="badge">${rankText(data.jia)}</span>
+            </div>
+            <div class="tip"><strong>${data.match.taiwanTime.split(" ")[1]}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
+            <div class="team home">
+              <div class="role">選手乙</div>
+              <h1>${data.yi.name}</h1>
+              <span class="badge">${rankText(data.yi)}</span>
+            </div>
+          </div>
+          <div class="meta">
+            <span>${data.match.surface}</span>
+            <span>${data.match.format}｜${data.match.decider}</span>
+            <span>${data.match.venue}　${data.match.city}</span>
+            <span>甲：${data.jia.entry}｜乙：${data.yi.entry}</span>
+          </div>
+          <p class="note">${data.cutoffNote} 本屆統計兩人各六場都有比分與發球資料。</p>
+          <div class="toolbar" id="range-bar">
+            ${RANGE_KEYS.map(([k, lab]) => `<button type="button" data-range="${k}" aria-pressed="${k === key}">${lab}</button>`).join("")}
+            <button type="button" id="compact-toggle" aria-pressed="${compact}">${compact ? "完整資料模式" : "資料精簡模式"}</button>
+          </div>
+          <p class="gray">目前範圍：${sampleNote(data.jia, key)}；${sampleNote(data.yi, key)}</p>
+        </header>
+
+        <section class="block" id="first">
+          <h2>第一眼必看</h2>
+          <p>${h2hLine(data.h2h)}</p>
+          ${compareHead(data)}
+          ${metric("世界排名", rankText(data.jia), rankText(data.yi))}
+          ${metric("同場地戰績", jd.record, yd.record, sampleNote(data.jia, key))}
+          ${metric("對手排名中位數", ja.oppRankMedian === null ? "未提供" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian === null ? "未提供" : `第 ${n1(ya.oppRankMedian)} 名`)}
+          ${metric("本屆戰績", data.jia.ranges.event.display.record, data.yi.ranges.event.display.record)}
+          ${holdBlock}
+          ${serveBlock}
+          ${metric("贏局 配 失局", jd.games, yd.games)}
+          ${metric("平均淨局", signed(ja.avgNet), signed(ya.avgNet))}
+          ${metric("總局中位數", ni(jd.medianTotal) + " 局", ni(yd.medianTotal) + " 局", jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
+          ${metric("本屆已打", `${data.jia.event.matches} 場、${data.jia.event.sets} 盤、${data.jia.event.games} 局、${data.jia.event.minutes} 分`, `${data.yi.event.matches} 場、${data.yi.event.sets} 盤、${data.yi.event.games} 局、${data.yi.event.minutes} 分`)}
+          ${metric("上一場耗時", `${data.jia.rest.lastMinutes} 分`, `${data.yi.rest.lastMinutes} 分`, data.jia.rest.restNote)}
+        </section>
+
+        <section class="block" id="h2h">
+          <h2>近三年逐場交手</h2>
+          <p class="note">固定莎芭蓮卡在左、基斯在右。比分以甲的局數在前。搶七小分不計入局數。</p>
+          <div class="h2h">${data.h2h.last3yMeetings.map(m => `<article class="game">
+            <div class="when">${m.year}　${m.date}　${m.tourney}　${m.surface}　${m.round}</div>
+            <div class="score">${data.jia.name} ${m.scoreText} ${data.yi.name}</div>
+            <div class="when">${m.winner}勝　盤數 ${m.setsJia} 比 ${m.setsYi}　局數 ${m.gamesJia} 比 ${m.gamesYi}　${m.minutes} 分</div>
+          </article>`).join("")}</div>
+          <p class="note">生涯交手累計贏盤 ${data.h2h.setsJia} 比 ${data.h2h.setsYi}｜累計贏局 ${data.h2h.gamesJia} 比 ${data.h2h.gamesYi}</p>
+          <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
+          <div class="detail" id="h2h-detail" hidden>
+            <h3>生涯全部交手</h3>
+            <div class="h2h">${data.h2h.meetings.map(m => `<article class="game">
+              <div class="when">${m.date}　${m.tourney}　${m.surface}　${m.round}</div>
+              <div class="score">${data.jia.name} ${m.scoreText} ${data.yi.name}</div>
+              <div class="when">當時排名 甲第 ${m.rankJia} 名、乙第 ${m.rankYi} 名　${m.minutes} 分</div>
+            </article>`).join("")}</div>
+            ${compareHead(data)}
+            ${metric("交手第一盤", `${data.h2h.firstSetJia} 勝 ${data.h2h.firstSetYi} 敗`, `${data.h2h.firstSetYi} 勝 ${data.h2h.firstSetJia} 敗`)}
+            ${metric("交手搶七", `${data.h2h.tbJia} 勝 ${data.h2h.tbYi} 敗`, `${data.h2h.tbYi} 勝 ${data.h2h.tbJia} 敗`)}
+            ${metric("交手平均總局", n1(data.h2h.avgTotal) + " 局", n1(data.h2h.avgTotal) + " 局")}
+            <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="form">
+          <h2>近期同場地與全場地戰績</h2>
+          ${compareHead(data)}
+          ${metric("最近五場合計淨局", signed(data.jia.last5Net), signed(data.yi.last5Net))}
+          ${metric("最近十場", data.jia.ranges.last10.display.record, data.yi.ranges.last10.display.record)}
+          ${metric("本季至今硬地", data.jia.yearHard.record, data.yi.yearHard.record)}
+          ${recentTable(data.jia.recent, data.jia.name)}
+          ${recentTable(data.yi.recent, data.yi.name)}
+          <div class="footline">
+            近況國際盤過盤：歷史讓局線不足十場，整塊隱藏，不寫過／倒次數。<br>
+            ${data.jia.name}近二十場當熱門 ${data.jia.favorite.favoriteWins} 勝 ${data.jia.favorite.favoriteLosses} 敗，當冷門 ${data.jia.favorite.underdogWins} 勝 ${data.jia.favorite.underdogLosses} 敗。<br>
+            ${data.yi.name}近二十場當熱門 ${data.yi.favorite.favoriteWins} 勝 ${data.yi.favorite.favoriteLosses} 敗，當冷門 ${data.yi.favorite.underdogWins} 勝 ${data.yi.favorite.underdogLosses} 敗。
+          </div>
+          <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
+          <div class="detail" id="form-detail" hidden>
+            ${compareHead(data)}
+            ${metric("對前二十名", `${ja.vsTop20.wins} 勝 ${ja.vsTop20.losses} 敗`, `${ya.vsTop20.wins} 勝 ${ya.vsTop20.losses} 敗`)}
+            ${metric("對第二十一至五十名", `${ja.vs21to50.wins} 勝 ${ja.vs21to50.losses} 敗`, `${ya.vs21to50.wins} 勝 ${ya.vs21to50.losses} 敗`)}
+            ${metric("對第五十一名以後", `${ja.vs51plus.wins} 勝 ${ja.vs51plus.losses} 敗`, `${ya.vs51plus.wins} 勝 ${ya.vs51plus.losses} 敗`)}
+            ${metric("對左手選手", `${ja.vsLeft.wins} 勝 ${ja.vsLeft.losses} 敗`, `${ya.vsLeft.wins} 勝 ${ya.vsLeft.losses} 敗`)}
+            ${metric("對右手選手", `${ja.vsRight.wins} 勝 ${ja.vsRight.losses} 敗`, `${ya.vsRight.wins} 勝 ${ya.vsRight.losses} 敗`)}
+            ${metric("生涯硬地", data.jia.careerHard.record, data.yi.careerHard.record, "女子單打皆為三盤兩勝")}
+            ${metric("生涯大滿貫", data.jia.careerSlam.record, data.yi.careerSlam.record)}
+            ${metric("歷屆本站", data.jia.careerAo.record, data.yi.careerAo.record)}
+            <p class="note">本屆對手甲 ${data.jia.event.path.length} 人、乙 ${data.yi.event.path.length} 人，沒有重複。</p>
+            <button class="more" type="button" data-close="form-detail">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="sets">
+          <h2>盤局結構與搶七紀錄</h2>
+          <p class="note">${data.venueSpeed.years}：本站每盤平均 ${n1(data.venueSpeed.avgGamesPerSet)} 局｜搶七率 ${data.venueSpeed.tiebreakRateDenom ? (data.venueSpeed.tiebreakRateNumer / data.venueSpeed.tiebreakRateDenom * 100).toFixed(1) : "未提供"}％（${data.venueSpeed.tiebreakRateNumer}／${data.venueSpeed.tiebreakRateDenom} 盤）</p>
+          ${compareHead(data)}
+          ${metric("贏盤 配 失盤", jd.sets, yd.sets)}
+          ${metric("每盤平均局數", n1(ja.avgGamesPerSet), n1(ya.avgGamesPerSet))}
+          ${metric("直落二盤 配 打滿三盤", `${ja.straight}／${ja.matches} 場 配 ${ja.distance}／${ja.matches} 場`, `${ya.straight}／${ya.matches} 場 配 ${ya.distance}／${ya.matches} 場`)}
+          ${metric("第一盤戰績", `${ja.firstWins} 勝 ${ja.firstLosses} 敗`, `${ya.firstWins} 勝 ${ya.firstLosses} 敗`)}
+          ${metric("第一盤贏局 配 失局", `${ja.firstGamesWon} 配 ${ja.firstGamesLost}`, `${ya.firstGamesWon} 配 ${ya.firstGamesLost}`)}
+          ${metric("有搶七的比賽", `${ja.tbMatches}／${ja.matches} 場`, `${ya.tbMatches}／${ya.matches} 場`)}
+          ${metric("搶七勝敗", `${ja.tbWon} 勝 ${ja.tbLost} 敗`, `${ya.tbWon} 勝 ${ya.tbLost} 敗`, (ja.matches <= 4 || ya.matches <= 4) ? "小樣本只寫次數" : "")}
+          <h3>完整盤比分分布</h3>
+          <div class="split">
+            <div>${Object.entries(ja.scorelines).map(([k,v]) => `<p>${data.jia.name} ${k}　${v} 場</p>`).join("")}</div>
+            <div>${Object.entries(ya.scorelines).map(([k,v]) => `<p>${data.yi.name} ${k}　${v} 場</p>`).join("")}</div>
+          </div>
+          <button class="more" type="button" data-open="sets-detail" aria-expanded="false" aria-controls="sets-detail">看更多明細 ▼</button>
+          <div class="detail" id="sets-detail" hidden>
+            ${compareHead(data)}
+            ${metric("決勝盤戰績", `${ja.decidingWins} 勝 ${ja.decidingLosses} 敗`, `${ya.decidingWins} 勝 ${ya.decidingLosses} 敗`)}
+            ${metric("兩盤結束總局中位數", ni(ja.medianTwoSet) + " 局", ni(ya.medianTwoSet) + " 局")}
+            ${metric("三盤結束總局中位數", ni(ja.medianThreeSet) + " 局", ni(ya.medianThreeSet) + " 局")}
+            ${metric("贏球卻輸總局數", `${ja.wonButLostGames} 場`, `${ya.wonButLostGames} 場`)}
+            ${metric("先贏第一盤後勝", `${ja.afterFirstWin.win}／${ja.afterFirstWin.n} 場`, `${ya.afterFirstWin.win}／${ya.afterFirstWin.n} 場`)}
+            ${metric("先輸第一盤後逆轉", `${ja.afterFirstLoss.win}／${ja.afterFirstLoss.n} 場`, `${ya.afterFirstLoss.win}／${ya.afterFirstLoss.n} 場`)}
+            ${metric("單盤只失三局以下", `${ja.setLoseLe3}／${ja.setsPlayed} 盤`, `${ya.setLoseLe3}／${ya.setsPlayed} 盤`)}
+            ${metric("單盤打到六比四以上", `${ja.setTo64}／${ja.setsPlayed} 盤`, `${ya.setTo64}／${ya.setsPlayed} 盤`)}
+            <p class="note">搶七小分不算進局數，七比六永遠是十三局。本場三盤兩勝，沒有取代決勝盤的搶十。</p>
+            <button class="more" type="button" data-close="sets-detail">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block serve-only" id="serve">
+          <h2>發球與接發球對稱數據</h2>
+          ${compareHead(data)}
+          ${metric("一發進球率", jd.firstServeIn, yd.firstServeIn)}
+          ${metric("一發得分率 配 接一發得分率", `${jd.firstServeWon} 配 ${jd.returnFirst}`, `${yd.firstServeWon} 配 ${yd.returnFirst}`)}
+          ${metric("二發得分率 配 接二發得分率", `${jd.secondServeWon} 配 ${jd.returnSecond}`, `${yd.secondServeWon} 配 ${yd.returnSecond}`)}
+          ${metric("每百個發球分發球直接得分", ni(jd.acePer100), ni(yd.acePer100))}
+          ${metric("每百個發球分被對手發球直接得分", ni(jd.oppAcePer100), ni(yd.oppAcePer100))}
+          ${metric("每百次二發雙發失誤", ni(jd.dfPer100Second), ni(yd.dfPer100Second))}
+          ${metric("救回破發點 配 破發點兌現", `${jd.bpSaved} 配 ${jd.bpConv}`, `${yd.bpSaved} 配 ${yd.bpConv}`)}
+          ${metric("每發球局面臨破發點 配 每接發局取得破發點", `${ni(jd.bpFacedPerServeGame)} 配 ${ni(jd.bpEarnedPerReturnGame)}`, `${ni(yd.bpFacedPerServeGame)} 配 ${ni(yd.bpEarnedPerReturnGame)}`)}
+          <p class="note">交叉對照：甲發球保發 ${jd.hold}，對 乙接發破發 ${yd.break}。乙發球保發 ${yd.hold}，對 甲接發破發 ${jd.break}。</p>
+          <button class="more" type="button" data-open="serve-detail" aria-expanded="false" aria-controls="serve-detail">看更多明細 ▼</button>
+          <div class="detail" id="serve-detail" hidden>
+            ${compareHead(data)}
+            ${metric("保發 配 被破", `${ni(jd.holds)} 局、被破 ${ni(jd.breaksConceded)} 局`, `${ni(yd.holds)} 局、被破 ${ni(yd.breaksConceded)} 局`)}
+            ${metric("破發 配 未破", `${ni(jd.breaks)} 局、未破 ${ni(jd.returnGamesHeldByOpp)} 局`, `${ni(yd.breaks)} 局、未破 ${ni(yd.returnGamesHeldByOpp)} 局`)}
+            ${metric("總得分 配 總失分", `${ni(jd.pointsWon)} 分配 ${ni(jd.pointsLost)} 分`, `${ni(yd.pointsWon)} 分配 ${ni(yd.pointsLost)} 分`)}
+            ${metric("年齡與身高", `${data.jia.age} 歲｜${data.jia.height} 公分`, `${data.yi.age} 歲｜${data.yi.height} 公分`)}
+            ${metric("持拍與反拍", `${data.jia.hand}｜${data.jia.backhand}`, `${data.yi.hand}｜${data.yi.backhand}`)}
+            <p class="note">${data.match.roof}。${data.match.altitudeNote}。</p>
+            <button class="more" type="button" data-close="serve-detail">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="load">
+          <h2>體能與賽程休息</h2>
+          ${compareHead(data)}
+          ${metric("最近三場總時間", `${data.jia.rest.last3Minutes} 分`, `${data.yi.rest.last3Minutes} 分`)}
+          ${metric("最近三場總局", `${data.jia.rest.last3Games} 局`, `${data.yi.rest.last3Games} 局`)}
+          ${metric("近十二個月本人退賽", `${data.jia.retirements.selfCount} 次`, `${data.yi.retirements.selfCount} 次`)}
+          ${metric("近十二個月對手退賽", `${data.jia.retirements.oppCount} 次`, `${data.yi.retirements.oppCount} 次`)}
+          <p>${data.jia.name}上一場 ${data.jia.rest.lastDate} ${data.jia.rest.lastTourney}${data.jia.rest.lastRound}，對 ${data.jia.rest.lastOpp}。</p>
+          <p>${data.yi.name}上一場 ${data.yi.rest.lastDate} ${data.yi.rest.lastTourney}${data.yi.rest.lastRound}，對 ${data.yi.rest.lastOpp}。</p>
+          ${pathTable(data.jia)}
+          ${pathTable(data.yi)}
+          <button class="more" type="button" data-open="load-detail" aria-expanded="false" aria-controls="load-detail">看更多明細 ▼</button>
+          <div class="detail" id="load-detail" hidden>
+            <h3>退賽明細</h3>
+            <p>${data.jia.name}本人退賽：${data.jia.retirements.self.map(x => `${x.date} ${x.tourney} 對 ${x.opp}`).join("；") || "近十二個月沒有本人退賽"}</p>
+            <p>${data.yi.name}本人退賽：${data.yi.retirements.self.map(x => `${x.date} ${x.tourney} 對 ${x.opp}`).join("；") || "近十二個月沒有本人退賽"}</p>
+            <p class="note">退賽場次不計入正常勝負與局數。上一站甲是布里斯本室外硬地，乙是阿德雷德室外硬地，本站同樣室外硬地。</p>
+            <button class="more" type="button" data-close="load-detail">收合 ▲</button>
+          </div>
+        </section>
+
+        <section class="block" id="odds">
+          <h2>國際盤精簡參考</h2>
+          <p>國際盤：獨贏 ${data.odds.jia.toFixed(2)}／${data.odds.yi.toFixed(2)}｜讓局 ${data.odds.spreadJia}／+4.5｜大小局 ${data.odds.total}</p>
+          <p class="note">本場運彩盤　${data.odds.taiwan}。運彩盤不參與任何計算。</p>
+          <p class="note">${data.odds.historyNote}</p>
+        </section>
+
+        <footer class="page">
+          <p>${data.notes.noPrediction}</p>
+          <p>${data.notes.serveRule}</p>
+          <p>${data.notes.retireRule}</p>
+          <p>${data.notes.compact}</p>
+          <p>資料範圍：女子職業網球巡迴賽｜本頁提供比分、交手、近況與發球明細。來源包括公開對戰檔、官方賽前資料、公開百科與公開新聞，關鍵數字已交叉核對。</p>
+        </footer>
+      `;
+
+      document.querySelectorAll("[data-range]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.range = btn.getAttribute("data-range");
+          render(data, state);
+        });
+      });
+      document.getElementById("compact-toggle").addEventListener("click", () => {
+        state.compact = !state.compact;
+        document.body.classList.toggle("compact", state.compact);
+        render(data, state);
+      });
+      document.body.classList.toggle("compact", state.compact);
+
+      document.querySelectorAll("[data-open]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-open");
+          const box = document.getElementById(id);
+          box.hidden = false;
+          btn.hidden = true;
+          btn.setAttribute("aria-expanded", "true");
+        });
+      });
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-close");
+          const box = document.getElementById(id);
+          const section = box.closest("section");
+          const y = section.getBoundingClientRect().top + window.scrollY;
+          box.hidden = true;
+          const openBtn = section.querySelector(`[data-open="${id}"]`);
+          if (openBtn) {
+            openBtn.hidden = false;
+            openBtn.setAttribute("aria-expanded", "false");
+          }
+          window.scrollTo(0, y);
+        });
+      });
+    }
+
+    fetch(DATA_URL).then(r => {
+      if (!r.ok) throw new Error("load");
+      return r.json();
+    }).then(data => {
+      render(data, { range: data.jia.defaultSampleKey, compact: false });
+    }).catch(() => {
+      document.getElementById("app").innerHTML = "<p>暫無資料</p>";
+    });
+  </script>
+</body>
+</html>
