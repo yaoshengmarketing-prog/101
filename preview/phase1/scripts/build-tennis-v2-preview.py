@@ -923,6 +923,7 @@ def aggregate(matches: list[dict]) -> dict:
         "medianTotal": median(totals),
         "minTotal": min(totals) if totals else None,
         "maxTotal": max(totals) if totals else None,
+        "totalDist": {str(total): totals.count(total) for total in sorted(set(totals))},
         "avgMinutes": mean(minutes),
         "firstWins": first_w,
         "firstLosses": first_l,

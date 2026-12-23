@@ -171,7 +171,7 @@ function currentParams() {
           ${metric("平均每場贏局 配 平均每場輸局", `${n2(jd.avgGamesWon)} 配 ${n2(jd.avgGamesLost)}`, `${n2(yd.avgGamesWon)} 配 ${n2(yd.avgGamesLost)}`)}
           ${metric("平均每場多贏／少贏幾局", signed(ja.avgNet), signed(ya.avgNet))}
           ${metric("常見總局數", ni(jd.medianTotal) + " 局", ni(yd.medianTotal) + " 局", jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
-          ${metric("總局數分布", totalDistText(rangeRows(data.jia, key)), totalDistText(rangeRows(data.yi, key)), "依實際完賽總局數統計")}
+          ${metric("總局數分布", totalDistText(rangeRows(data.jia, key), data.jia, key), totalDistText(rangeRows(data.yi, key), data.yi, key), "依實際完賽總局數統計")}
           ${metric("最近七日", `${data.jia.rest.last7.matches} 場、${data.jia.rest.last7.minutes} 分`, `${data.yi.rest.last7.matches} 場、${data.yi.rest.last7.minutes} 分`)}
           ${metric("最近十四日", `${data.jia.rest.last14.matches} 場、${data.jia.rest.last14.minutes} 分`, `${data.yi.rest.last14.matches} 場、${data.yi.rest.last14.minutes} 分`)}
           ${metric("上一場耗時", minutesText(data.jia.rest.lastMinutes), minutesText(data.yi.rest.lastMinutes), `${data.jia.name}${data.jia.rest.restNote}；${data.yi.name}${data.yi.rest.restNote}`)}
@@ -353,7 +353,11 @@ function currentParams() {
       if (key === "last10") return recent.slice(0, 10);
       return recent;
     }
-    function totalDistText(rows) {
+    function totalDistText(rows, player, key) {
+      const dist = (((player || {}).ranges || {})[key] || {}).agg || {};
+      if (dist.totalDist && Object.keys(dist.totalDist).length) {
+        return Object.entries(dist.totalDist).sort((a, b) => Number(a[0]) - Number(b[0])).map(([total, n]) => `${total} 局 ${n} 場`).join("、");
+      }
       const counts = {};
       for (const row of rows || []) {
         if (row.total === null || row.total === undefined || row.total === "") continue;

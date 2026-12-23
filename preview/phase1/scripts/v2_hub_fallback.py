@@ -182,17 +182,32 @@ def basketball_standings() -> list[dict]:
             names[team["key"]] = team["name"]
         if team.get("abbreviation") and team.get("name"):
             names[team["abbreviation"]] = team["name"]
+    ranked = []
+    for row in ((nba or {}).get("standings") or {}).get("value") or []:
+        name = (row.get("team") or {}).get("name")
+        if not name:
+            continue
+        wins, losses = row.get("wins"), row.get("losses")
+        item = {"name": name, "rank": row.get("rank"), "played": None}
+        if wins is not None and losses is not None:
+            item["record"] = f"{wins} 勝 {losses} 敗"
+            item["wins"] = wins
+            item["losses"] = losses
+        ranked.append(item)
+    if ranked:
+        ranked.sort(key=lambda r: (r.get("rank") is None, r.get("rank") or 99, -(r.get("wins") or 0), r.get("losses") or 99))
+        return ranked[:8]
     rows = []
     for key, row in (payload.get("teams") or {}).items():
         name = names.get(key)
         if not name:
             continue
         wins, losses = row.get("wins"), row.get("losses")
-        item = {"name": name, "played": row.get("games")}
+        item = {"name": name, "played": row.get("games"), "wins": wins, "losses": losses}
         if wins is not None and losses is not None:
             item["record"] = f"{wins} 勝 {losses} 敗"
         rows.append(item)
-    rows.sort(key=lambda r: r.get("record") or "", reverse=True)
+    rows.sort(key=lambda r: (-(r.get("wins") or 0), r.get("losses") if r.get("losses") is not None else 99))
     return rows[:8]
 
 

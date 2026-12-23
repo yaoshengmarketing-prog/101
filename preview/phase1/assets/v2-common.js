@@ -58,7 +58,10 @@
   }
 
   function kickoffStamp(game) {
-    const date = String(game.taiwanDate || "").replace(/-/g, "/");
+    const parts = parseTaiwanDate(game.taiwanDate);
+    const date = parts
+      ? `${parts.year}-${parts.month.padStart(2, "0")}-${parts.day.padStart(2, "0")}`
+      : String(game.taiwanDate || "");
     let time = String(game.taiwanTime || "");
     if (time.includes(" ")) time = time.split(" ").pop();
     if (time.length === 4) time = `0${time}`;
