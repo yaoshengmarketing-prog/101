@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-23T23:57:17Z",
+  "builtAt": "2026-12-24T06:03:31Z",
   "game": {
     "id": "401910178",
     "leagueId": "nba",
@@ -11,11 +11,11 @@
     "taiwanDate": "2026/12/24",
     "venue": "Madison Square Garden",
     "city": "紐約",
-    "status": "未開賽",
+    "status": "已結束",
     "away": {
       "key": "UTAH",
       "name": "爵士",
-      "badge": "西區第 13"
+      "badge": "西區第 12"
     },
     "home": {
       "key": "NY",
@@ -176,7 +176,7 @@
   "away": {
     "key": "UTAH",
     "name": "爵士",
-    "badge": "西區第 13",
+    "badge": "西區第 12",
     "season": {
       "games": 30,
       "wins": 7,
@@ -602,7 +602,7 @@
       "lastOvertime": false,
       "lastCity": "克里夫蘭",
       "thisSide": "客場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -687,7 +687,7 @@
         "net": -6.0
       }
     },
-    "officialSeasonGames": 30,
+    "officialSeasonGames": 31,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1117,7 +1117,7 @@
       "lastOvertime": false,
       "lastCity": "克里夫蘭",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1212,7 +1212,7 @@
         "net": -7.0
       }
     },
-    "officialSeasonGames": 29,
+    "officialSeasonGames": 30,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
@@ -1308,6 +1308,47 @@
       }
     },
     {
+      "oppKey": "NO",
+      "oppName": "鵜鶘",
+      "awayTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/05",
+            "side": "客場",
+            "scored": 113,
+            "conceded": 120,
+            "team": "爵士",
+            "opp": "鵜鶘",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/10/24",
+            "side": "主場",
+            "scored": 120,
+            "conceded": 119,
+            "team": "爵士",
+            "opp": "鵜鶘",
+            "result": "勝"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/17",
+            "side": "客場",
+            "scored": 114,
+            "conceded": 113,
+            "team": "尼克",
+            "opp": "鵜鶘",
+            "result": "勝"
+          }
+        ]
+      }
+    },
+    {
       "oppKey": "CHI",
       "oppName": "公牛",
       "awayTeam": {
@@ -1352,47 +1393,6 @@
             "conceded": 127,
             "team": "尼克",
             "opp": "公牛",
-            "result": "勝"
-          }
-        ]
-      }
-    },
-    {
-      "oppKey": "NO",
-      "oppName": "鵜鶘",
-      "awayTeam": {
-        "record": "1 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/05",
-            "side": "客場",
-            "scored": 113,
-            "conceded": 120,
-            "team": "爵士",
-            "opp": "鵜鶘",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/10/24",
-            "side": "主場",
-            "scored": 120,
-            "conceded": 119,
-            "team": "爵士",
-            "opp": "鵜鶘",
-            "result": "勝"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/17",
-            "side": "客場",
-            "scored": 114,
-            "conceded": 113,
-            "team": "尼克",
-            "opp": "鵜鶘",
             "result": "勝"
           }
         ]
