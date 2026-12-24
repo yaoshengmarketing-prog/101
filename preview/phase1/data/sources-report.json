@@ -782,13 +782,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -925,7 +928,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1337,
+      "count": 1160,
       "attempts": [
         {
           "httpStatus": 200
@@ -940,62 +943,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 155,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910183",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-24/jbot-nba-2026-12-24-360",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910184",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-24/jbot-nba-2026-12-24-361",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910185",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-24/jbot-nba-2026-12-24-368",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.odds.taiwan.401910186",
-      "source": "運彩戰情室",
-      "url": "https://www.esportslottery.com.tw/events/basketball/2026-12-24/jbot-nba-2026-12-24-367",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -1247,7 +1194,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1422,
+      "count": 1423,
       "attempts": [
         {
           "httpStatus": 200
@@ -1384,13 +1331,16 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
