@@ -138,7 +138,7 @@ function currentParams() {
               <p class="team-name">${data.jia.name}</p>
               <span class="badge">${rankText(data.jia)}</span>
             </div>
-            <div class="tip"><strong>${data.match.taiwanTime.split(" ")[1]}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
+            <div class="tip"><strong>${C.kickoffLabel(data.match)}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
             <div class="team home">
               <div class="role">選手乙</div>
               <p class="team-name">${data.yi.name}</p>
@@ -376,7 +376,7 @@ function currentParams() {
     }
     function gameLink(g) {
       return `<a class="game-link" href="tennis-v2-preview.html?game=${encodeURIComponent(g.game)}">
-        <span class="when">${g.taiwanDate}　${(g.taiwanTime || "").split(" ")[1] || ""}　${g.status || ""}　${g.event || ""}　${g.tour || ""}</span>
+        <span class="when">${g.taiwanDate}　${C.kickoffLabel(g)}　${g.status || ""}　${g.event || ""}　${g.tour || ""}</span>
         <strong>${g.jia}對 ${g.yi}</strong>
       </a>`;
     }

@@ -170,7 +170,7 @@ def read_name(parts: list[str], start: int, step: int) -> tuple[str, int]:
         tok = parts[i]
         if tok in STOP_TOKENS or tok.startswith("Followed By") or re.fullmatch(r"[A-Z]{3}", tok) or tok in VENUE_ZH:
             break
-        if tok in {"0 - 0"} or "Group" in tok or "Starts at" in tok or tok.startswith("Not Before"):
+        if re.fullmatch(r"\d+\s*-\s*\d+", tok) or "Group" in tok or "Starts at" in tok or tok.startswith("Not Before"):
             break
         tokens.append(tok)
         i += step
@@ -196,15 +196,21 @@ def parse_united_cup_day(html: str, year: int = 2027) -> list[dict]:
     date_key = f"{year}01{day:02d}"
     matches = []
     home = away = city = venue = None
-    session = "10:00"
+    session = None
+    kickoff_kind = "unknown"
+    session_order = 0
     i = 0
     while i < len(parts):
         tok = parts[i]
-        if re.fullmatch(r"[A-Z]{3}", tok) and tok in COUNTRY_ZH:
-            if home is None or (home and away and i + 1 < len(parts) and parts[i + 1] == "0 - 0"):
-                home, away = tok, None
-            elif away is None and tok != home:
-                away = tok
+        # Group headers have country, team score, city/group, then opponent.
+        # The score is not necessarily 0–0 once the tie has begun.
+        if (tok in COUNTRY_ZH and i + 3 < len(parts)
+                and re.fullmatch(r"\d+\s*-\s*\d+", parts[i + 1])
+                and re.fullmatch(r"(?:Perth|Sydney) - Group [A-F]", parts[i + 2])
+                and parts[i + 3] in COUNTRY_ZH):
+            home, away = tok, parts[i + 3]
+            session, kickoff_kind, session_order = None, "unknown", 0
+            venue = None
         if "Perth" in tok or "Sydney" in tok:
             city = "Perth" if "Perth" in tok else "Sydney"
         if tok in VENUE_ZH:
@@ -219,16 +225,22 @@ def parse_united_cup_day(html: str, year: int = 2027) -> list[dict]:
                 if tm.group(2).lower() == "am" and hour == 12:
                     hour = 0
                 session = f"{hour:02d}:{mm}"
+                kickoff_kind = "not_before" if tok.startswith("Not Before") else "fixed"
+                session_order = 0
+        elif tok.startswith("Followed By"):
+            kickoff_kind = "followed_by"
+            session_order += 1
         if tok == "VS" and city and home and away:
             left, _ = read_name(parts, i - 1, -1)
             right, _ = read_name(parts, i + 1, 1)
             if named_player(left) and named_player(right) and "MIX" not in (left, right):
-                hour, minute = [int(x) for x in session.split(":")]
-                if city == "Sydney":
-                    local = datetime(year, 1, day, hour, minute, tzinfo=timezone(timedelta(hours=11)))
-                    tw = local.astimezone(TW)
-                else:
-                    tw = datetime(year, 1, day, hour, minute, tzinfo=TW)
+                # Later singles inherit the session start for ordering only, not a promised match kickoff.
+                tw = None
+                if session:
+                    hour, minute = [int(x) for x in session.split(":")]
+                    local_tz = timezone(timedelta(hours=11)) if city == "Sydney" else TW
+                    tw = datetime(year, 1, day, hour, minute, tzinfo=local_tz).astimezone(TW)
+                tw_date = f"{tw.year}/{tw.month}/{tw.day}" if tw else f"{year}/1/{day}"
                 tour = "wta" if _looks_wta(left, right) else "atp"
                 matches.append({
                     "id": f"uc{date_key}-{slug_id(left)}-{slug_id(right)}",
@@ -241,8 +253,10 @@ def parse_united_cup_day(html: str, year: int = 2027) -> list[dict]:
                     "level": "國家隊團體賽",
                     "round": f"{CITY_ZH[city]}站循環賽",
                     "cutoff": date_key,
-                    "taiwanDate": f"{tw.year}/{tw.month}/{tw.day}",
-                    "taiwanTime": f"{tw.year}/{tw.month}/{tw.day} {tw.strftime('%H:%M')}",
+                    "taiwanDate": tw_date,
+                    "taiwanTime": f"{tw_date} {tw.strftime('%H:%M')}" if tw else "",
+                    "kickoffKind": kickoff_kind if tw else "unknown",
+                    "sessionOrder": session_order,
                     "venue": VENUE_ZH.get(venue or "", "未提供"),
                     "city": CITY_ZH[city],
                     "surface": "室外硬地",
@@ -391,6 +405,8 @@ def featured_spec() -> dict:
         "cutoff": "20270102",
         "taiwanDate": "2027/1/2",
         "taiwanTime": "2027/1/2 17:00",
+        "kickoffKind": "not_before",
+        "sessionOrder": 0,
         "venue": "珀斯賽場",
         "city": "珀斯",
         "surface": "室外硬地",
@@ -404,6 +420,28 @@ def featured_spec() -> dict:
     }
 
 
+def timing_fields(spec: dict) -> dict:
+    # taiwanTime is the session sort clock for followed_by; consumers must use kickoffKind for display.
+    return {"kickoffKind": spec["kickoffKind"], "sessionOrder": spec.get("sessionOrder", 0)} if "kickoffKind" in spec else {}
+
+
+def featured_with_timing(spec: dict) -> dict:
+    featured = featured_spec()
+    for field in ("taiwanDate", "taiwanTime", "kickoffKind", "sessionOrder"):
+        if field in spec:
+            featured[field] = spec[field]
+    return featured
+
+
+def set_match_timing(payload: dict, spec: dict) -> None:
+    match = payload["match"]
+    match.update({"taiwanTime": spec["taiwanTime"], "taiwanDate": spec["taiwanDate"], **timing_fields(spec)})
+
+
+def match_sort_key(row: dict) -> tuple:
+    return (parse_tw_date(row["taiwanDate"]), row.get("taiwanTime") or "99:99", row.get("sessionOrder", 0), row.get("jia") or "")
+
+
 def hub_row(spec: dict, status: str) -> dict:
     file_id = f"{spec['tour']}-{spec['id']}"
     return {
@@ -412,6 +450,7 @@ def hub_row(spec: dict, status: str) -> dict:
         "tour": "ATP 男子職網" if spec["tour"] == "atp" else "WTA 女子職網",
         "taiwanTime": spec["taiwanTime"],
         "taiwanDate": spec["taiwanDate"],
+        **timing_fields(spec),
         "status": status,
         "event": spec.get("event") if not re.search(r"[A-Za-z]", spec.get("event") or "") else zh_tourney(spec.get("eventKey") or spec.get("event") or "United Cup"),
         "jia": zh_player(spec["jia"]),
@@ -429,8 +468,7 @@ def build_one(spec: dict) -> dict:
     payload["match"]["event"] = spec.get("event") if spec.get("event") and not re.search(r"[A-Za-z]", spec.get("event")) else zh_tourney(spec.get("eventKey") or "United Cup")
     payload["match"]["level"] = spec.get("level") or payload["match"]["level"]
     payload["match"]["round"] = spec.get("round") or payload["match"]["round"]
-    payload["match"]["taiwanTime"] = spec["taiwanTime"]
-    payload["match"]["taiwanDate"] = spec["taiwanDate"]
+    set_match_timing(payload, spec)
     payload["match"]["venue"] = spec.get("venue") or "未提供"
     payload["match"]["city"] = spec.get("city") or "未提供"
     payload["previewKind"] = spec.get("previewKind") or payload["previewKind"]
@@ -499,7 +537,7 @@ def main() -> int:
     featured = None
     for row in window_matches + upcoming:
         if {row["jia"], row["yi"]} == FEATURED_PAIR:
-            featured = featured_spec()
+            featured = featured_with_timing(row)
             break
     if featured is None:
         featured = featured_spec() if PREVIEW_OUT.exists() else (window_matches or upcoming or [featured_spec()])[0]
@@ -517,14 +555,15 @@ def main() -> int:
         seen.add(key)
         try:
             if {spec["jia"], spec["yi"]} == FEATURED_PAIR:
-                spec = featured_spec()
+                spec = featured_with_timing(spec)
             file_id = f"{spec['tour']}-{spec['id']}"
             game_path = GAMES_DIR / f"{file_id}.json"
             if reuse_games and game_path.exists():
                 payload = json.loads(game_path.read_text(encoding="utf-8"))
+                set_match_timing(payload, spec)
             else:
                 payload = build_one(spec)
-                dump(game_path, payload)
+            dump(game_path, payload)
             built.append((spec, payload))
             print("wrote", file_id, payload["jia"]["name"], payload["yi"]["name"])
         except Exception as err:
@@ -550,7 +589,7 @@ def main() -> int:
             for spec, _ in built
             if spec["tour"] == tour and parse_tw_date(spec["taiwanDate"]) in window_set
         ]
-        games.sort(key=lambda g: (parse_tw_date(g["taiwanDate"]), g.get("taiwanTime") or ""))
+        games.sort(key=match_sort_key)
         if games:
             tours.append({"id": tour, "name": name, "status": "有賽程", "reason": None, "games": games})
         else:
@@ -568,7 +607,7 @@ def main() -> int:
         if match_day < today or match_day in window_set:
             continue
         upcoming_rows.append(hub_row(spec, "即將開打"))
-    upcoming_rows.sort(key=lambda g: (parse_tw_date(g["taiwanDate"]), g.get("taiwanTime") or "", g.get("jia") or ""))
+    upcoming_rows.sort(key=match_sort_key)
 
     hub = {
         "schema": 2,

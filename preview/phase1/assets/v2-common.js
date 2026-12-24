@@ -65,7 +65,7 @@
     let time = String(game.taiwanTime || "");
     if (time.includes(" ")) time = time.split(" ").pop();
     if (time.length === 4) time = `0${time}`;
-    return `${date} ${time || "99:99"}`;
+    return `${date} ${time || "99:99"} ${String(game.sessionOrder || 0).padStart(2, "0")}`;
   }
 
   function sortByKickoff(games) {
@@ -193,6 +193,14 @@
     if (time.includes(" ")) time = time.split(" ").pop();
     if (/^\d:\d{2}$/.test(time)) time = `0${time}`;
     return /^\d{2}:\d{2}$/.test(time) ? time : "";
+  }
+
+  function kickoffLabel(game) {
+    const clock = clockOf(game.taiwanTime);
+    if (game.kickoffKind === "followed_by") return "接續前場（時間未定）";
+    if (game.kickoffKind === "unknown" || !clock) return "時間未定";
+    if (game.kickoffKind === "not_before") return `不早於 ${clock}`;
+    return clock;
   }
 
   function taiwanStamp(dateValue, timeValue) {
@@ -515,7 +523,7 @@
       taiwanDate: match.taiwanDate,
       league,
     });
-    const stamp = taiwanStamp(match.taiwanDate, match.taiwanTime);
+    const stamp = match.kickoffKind ? `${isoDate(match.taiwanDate)} ${kickoffLabel(match)}` : taiwanStamp(match.taiwanDate, match.taiwanTime);
     const surface = match.surface ? `，${match.surface}` : "";
     const description = withLottery(
       `${stamp}，${league}，${data.jia.name}對${data.yi.name}${surface}。${tennisH2hText(data)}${tennisSurfaceText(data)}`,
@@ -645,7 +653,7 @@
   global.V2Common = {
     bindHubTabs, siteNav,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, PAGE_SEO, TITLE_WIDTH_LIMIT,
-    leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
+    leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff, kickoffLabel,
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
     numericLotteryCode, basketballTitle, footballTitle, hockeyTitle, tennisTitle,
     basketballSeo, footballSeo, hockeySeo, tennisSeo,
