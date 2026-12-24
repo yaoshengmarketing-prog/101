@@ -87,7 +87,7 @@ def clock_of(game: dict) -> str:
 
 
 def kickoff_key(row: dict) -> str:
-    return f"{slash_date(row.get('taiwanDate') or '')} {clock_of(row) or '99:99'}"
+    return f"{slash_date(row.get('taiwanDate') or '')} {clock_of(row) or '99:99'} {row.get('sessionOrder', 0):02d}"
 
 
 def num(value):
@@ -294,6 +294,7 @@ def collect_hub_games() -> list[dict]:
                 "fileId": key,
                 "taiwanDate": slash_date(game.get("taiwanDate")),
                 "taiwanTime": clock_of(game),
+                **{k: game[k] for k in ("kickoffKind", "sessionOrder") if k in game},
                 "status": game.get("status") or "",
                 "away": game.get("jia"),
                 "home": game.get("yi"),
@@ -570,6 +571,7 @@ def analysis_from_file(meta: dict) -> dict | None:
         "leagueId": meta.get("leagueId"),
         "taiwanDate": meta["taiwanDate"],
         "taiwanTime": meta["taiwanTime"],
+        **{k: meta[k] for k in ("kickoffKind", "sessionOrder") if k in meta},
         "href": meta["href"],
         "oddsNote": ODDS_NOTE,
         "injury": injury_headline(payload, sport),
@@ -1056,6 +1058,7 @@ def main() -> int:
                 "leagueId": match.get("tourId"),
                 "taiwanDate": slash_date(match.get("taiwanDate")),
                 "taiwanTime": clock_of(match),
+                **{k: match[k] for k in ("kickoffKind", "sessionOrder") if k in match},
                 "jia": (payload.get("jia") or {}).get("name"),
                 "yi": (payload.get("yi") or {}).get("name"),
                 "href": f"tennis-v2-preview.html?game={file_id}",

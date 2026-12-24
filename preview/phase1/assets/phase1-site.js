@@ -52,7 +52,7 @@
       ? `${game.jia || game.away}（甲）對 ${game.yi || game.home}（乙）`
       : `${game.away}（客）對 ${game.home}（主）`;
     return `<a class="game-link" href="${game.href}">
-      <span class="when">${game.taiwanDate}　${game.taiwanTime}　${game.status || ""}　${game.league || ""}</span>
+      <span class="when">${game.taiwanDate}　${game.kickoffKind ? C.kickoffLabel(game) : game.taiwanTime}　${game.status || ""}　${game.league || ""}</span>
       <strong>${names}</strong>
     </a>`;
   }
@@ -78,7 +78,7 @@
     return `<div class="status-box">${intro}</div>
       ${results.length ? `<h3>最近完賽</h3><div class="game-list">${results.slice(0, 6).map(resultCard).join("")}</div>` : ""}
       ${upcoming.length ? `<h3>即將開打</h3><div class="game-list">${upcoming.slice(0, 6).map(g => gameLink({
-        sport: "tennis", league: g.tour, taiwanDate: padDate(g.taiwanDate), taiwanTime: String(g.taiwanTime || "").split(" ").pop(),
+        sport: "tennis", league: g.tour, taiwanDate: padDate(g.taiwanDate), taiwanTime: String(g.taiwanTime || "").split(" ").pop(), kickoffKind: g.kickoffKind, sessionOrder: g.sessionOrder,
         status: g.status, jia: g.jia, yi: g.yi, href: `tennis-v2-preview.html?game=${encodeURIComponent(g.game)}`
       })).join("")}</div>` : ""}
       ${standings.length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${standings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : ""}
@@ -121,7 +121,7 @@
     const homeTag = row.homeLabel || "主";
     return `<a class="analysis-card" href="${row.href}">
       <span class="badge">${row.league}</span>
-      <span class="when">${row.taiwanDate}　${row.taiwanTime}　台灣時間</span>
+      <span class="when">${row.taiwanDate}　${row.kickoffKind ? C.kickoffLabel(row) : row.taiwanTime}　台灣時間</span>
       <strong>${row.away}（${awayTag}）對 ${row.home}（${homeTag}）</strong>
       <div class="pair">
         <div class="side away">${row.away}（${awayTag}）<br>${row.awayAvg}<br>${row.awaySeason}<br>近況 ${row.awayForm}<br>過／倒：${row.awayAts}<br>大小：${row.awayOu}</div>

@@ -266,3 +266,14 @@ test("numeric lottery code is appended only when the JSON has a real number", ()
   const withCode = C.basketballSeo(data);
   assert.match(withCode.description, /台灣運彩編號 3051。$/);
 });
+
+test("United Cup kickoff labels preserve fixed, earliest and followed-by semantics", () => {
+  const fixed = { taiwanDate: "2027/1/2", taiwanTime: "2027/1/2 17:00", kickoffKind: "fixed", sessionOrder: 0 };
+  const earliest = { ...fixed, kickoffKind: "not_before" };
+  const following = { ...fixed, kickoffKind: "followed_by", sessionOrder: 1 };
+  assert.equal(C.kickoffLabel(fixed), "17:00");
+  assert.equal(C.kickoffLabel(earliest), "不早於 17:00");
+  assert.equal(C.kickoffLabel(following), "接續前場（時間未定）");
+  assert.equal(C.kickoffLabel({ ...fixed, kickoffKind: "unknown" }), "時間未定");
+  assert.equal(C.sortByKickoff([following, earliest])[0].kickoffKind, "not_before");
+});
