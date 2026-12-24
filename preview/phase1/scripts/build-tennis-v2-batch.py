@@ -170,7 +170,7 @@ def read_name(parts: list[str], start: int, step: int) -> tuple[str, int]:
         tok = parts[i]
         if tok in STOP_TOKENS or tok.startswith("Followed By") or re.fullmatch(r"[A-Z]{3}", tok) or tok in VENUE_ZH:
             break
-        if tok in {"0 - 0"} or "Group" in tok or "Starts at" in tok or tok.startswith("Not Before"):
+        if re.fullmatch(r"\d+\s*-\s*\d+", tok) or "Group" in tok or "Starts at" in tok or tok.startswith("Not Before"):
             break
         tokens.append(tok)
         i += step
@@ -202,12 +202,15 @@ def parse_united_cup_day(html: str, year: int = 2027) -> list[dict]:
     i = 0
     while i < len(parts):
         tok = parts[i]
-        if re.fullmatch(r"[A-Z]{3}", tok) and tok in COUNTRY_ZH:
-            if home is None or (home and away and i + 1 < len(parts) and parts[i + 1] == "0 - 0"):
-                home, away = tok, None
-                session, kickoff_kind, session_order = None, "unknown", 0
-            elif away is None and tok != home:
-                away = tok
+        # Group headers have country, team score, city/group, then opponent.
+        # The score is not necessarily 0–0 once the tie has begun.
+        if (tok in COUNTRY_ZH and i + 3 < len(parts)
+                and re.fullmatch(r"\d+\s*-\s*\d+", parts[i + 1])
+                and re.fullmatch(r"(?:Perth|Sydney) - Group [A-F]", parts[i + 2])
+                and parts[i + 3] in COUNTRY_ZH):
+            home, away = tok, parts[i + 3]
+            session, kickoff_kind, session_order = None, "unknown", 0
+            venue = None
         if "Perth" in tok or "Sydney" in tok:
             city = "Perth" if "Perth" in tok else "Sydney"
         if tok in VENUE_ZH:
