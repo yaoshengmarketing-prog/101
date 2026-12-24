@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-23T17:45:05Z",
+  "builtAt": "2026-12-23T23:57:34Z",
   "game": {
     "id": "E2026-186",
     "leagueId": "euroleague",
@@ -11,7 +11,7 @@
     "taiwanDate": "2026/12/24",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "away": {
       "key": "BAS",
       "name": "巴斯柯尼亞",
@@ -312,33 +312,11 @@
       "loss6to10": 3,
       "loss11plus": 8
     },
-    "pace": 75.8,
-    "ortg": 110.1,
-    "drtg": 116.5,
-    "netRtg": -6.4,
-    "factors": {
-      "efg": 52.9,
-      "oppEfg": 55.1,
-      "twoPct": 55.7,
-      "threePct": 32.5,
-      "threeShare": 40.3,
-      "ftPct": 73.9,
-      "ftaPerGame": 21.3,
-      "orbRate": 32.8,
-      "drbRate": 69.0,
-      "tovPerGame": 14.4,
-      "oppTovPerGame": 11.7,
-      "foulsPerGame": 20.4,
-      "astRate": 67.6,
-      "paint": null,
-      "oppPaint": null,
-      "fast": null,
-      "oppFast": null,
-      "ptsOffTov": null,
-      "oppPtsOffTov": null,
-      "games": 18,
-      "estimated": true
-    },
+    "pace": null,
+    "ortg": null,
+    "drtg": null,
+    "netRtg": null,
+    "factors": null,
     "quarters": {
       "games": 18,
       "quarters": [
@@ -469,11 +447,7 @@
     },
     "players": [],
     "recentMissed": [],
-    "bench": {
-      "bench": 83.4,
-      "share": 100.0,
-      "games": 18
-    },
+    "bench": null,
     "starters": {
       "changed": false,
       "text": "上一場先發與前一場相同"
@@ -490,7 +464,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -664,33 +638,11 @@
       "loss6to10": 2,
       "loss11plus": 3
     },
-    "pace": 76.0,
-    "ortg": 116.8,
-    "drtg": 110.9,
-    "netRtg": 5.9,
-    "factors": {
-      "efg": 56.0,
-      "oppEfg": 51.4,
-      "twoPct": 54.8,
-      "threePct": 38.4,
-      "threeShare": 42.9,
-      "ftPct": 76.0,
-      "ftaPerGame": 18.9,
-      "orbRate": 32.9,
-      "drbRate": 64.7,
-      "tovPerGame": 12.9,
-      "oppTovPerGame": 14.1,
-      "foulsPerGame": 22.8,
-      "astRate": 66.2,
-      "paint": null,
-      "oppPaint": null,
-      "fast": null,
-      "oppFast": null,
-      "ptsOffTov": null,
-      "oppPtsOffTov": null,
-      "games": 18,
-      "estimated": true
-    },
+    "pace": null,
+    "ortg": null,
+    "drtg": null,
+    "netRtg": null,
+    "factors": null,
     "quarters": {
       "games": 18,
       "quarters": [
@@ -821,11 +773,7 @@
     },
     "players": [],
     "recentMissed": [],
-    "bench": {
-      "bench": 88.8,
-      "share": 100.0,
-      "games": 18
-    },
+    "bench": null,
     "starters": {
       "changed": false,
       "text": "上一場先發與前一場相同"
@@ -842,7 +790,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -879,38 +827,6 @@
   },
   "commonOpponents": [
     {
-      "oppKey": "BES",
-      "oppName": "貝西克塔斯",
-      "awayTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/10/10",
-            "side": "主場",
-            "scored": 84,
-            "conceded": 92,
-            "team": "巴斯柯尼亞",
-            "opp": "貝西克塔斯",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/19",
-            "side": "主場",
-            "scored": 113,
-            "conceded": 73,
-            "team": "貝爾格勒紅星",
-            "opp": "貝西克塔斯",
-            "result": "勝"
-          }
-        ]
-      }
-    },
-    {
       "oppKey": "PRS",
       "oppName": "巴黎籃球",
       "awayTeam": {
@@ -937,6 +853,38 @@
             "conceded": 81,
             "team": "貝爾格勒紅星",
             "opp": "巴黎籃球",
+            "result": "勝"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "BES",
+      "oppName": "貝西克塔斯",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/10/10",
+            "side": "主場",
+            "scored": 84,
+            "conceded": 92,
+            "team": "巴斯柯尼亞",
+            "opp": "貝西克塔斯",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/19",
+            "side": "主場",
+            "scored": 113,
+            "conceded": 73,
+            "team": "貝爾格勒紅星",
+            "opp": "貝西克塔斯",
             "result": "勝"
           }
         ]

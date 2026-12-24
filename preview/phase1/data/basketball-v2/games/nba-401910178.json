@@ -1,10 +1,10 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-23T17:45:03Z",
+  "builtAt": "2026-12-23T23:57:17Z",
   "game": {
     "id": "401910178",
     "leagueId": "nba",
-    "league": "美國職籃",
+    "league": "NBA 美國職籃",
     "season": "2026-27",
     "format": "每節 12 分鐘、共 4 節",
     "taiwanTime": "2026/12/24 08:30",
@@ -34,8 +34,8 @@
   },
   "lines": {
     "international": {
-      "spreadHome": -6,
-      "total": 223.5,
+      "spreadHome": -8.5,
+      "total": 226.5,
       "source": "國際盤"
     },
     "taiwan": {
@@ -1151,11 +1151,6 @@
         "updated": "2026-12-22T22:18Z"
       },
       {
-        "name": "傑倫·布朗森",
-        "status": "出賽待定",
-        "updated": "2026-12-22T22:11Z"
-      },
-      {
         "name": "迪亞瓦拉",
         "status": "缺陣",
         "updated": "2026-12-18T22:56Z"
@@ -1313,47 +1308,6 @@
       }
     },
     {
-      "oppKey": "NO",
-      "oppName": "鵜鶘",
-      "awayTeam": {
-        "record": "1 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/05",
-            "side": "客場",
-            "scored": 113,
-            "conceded": 120,
-            "team": "爵士",
-            "opp": "鵜鶘",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/10/24",
-            "side": "主場",
-            "scored": 120,
-            "conceded": 119,
-            "team": "爵士",
-            "opp": "鵜鶘",
-            "result": "勝"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/17",
-            "side": "客場",
-            "scored": 114,
-            "conceded": 113,
-            "team": "尼克",
-            "opp": "鵜鶘",
-            "result": "勝"
-          }
-        ]
-      }
-    },
-    {
       "oppKey": "CHI",
       "oppName": "公牛",
       "awayTeam": {
@@ -1404,6 +1358,47 @@
       }
     },
     {
+      "oppKey": "NO",
+      "oppName": "鵜鶘",
+      "awayTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/05",
+            "side": "客場",
+            "scored": 113,
+            "conceded": 120,
+            "team": "爵士",
+            "opp": "鵜鶘",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/10/24",
+            "side": "主場",
+            "scored": 120,
+            "conceded": 119,
+            "team": "爵士",
+            "opp": "鵜鶘",
+            "result": "勝"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/17",
+            "side": "客場",
+            "scored": 114,
+            "conceded": 113,
+            "team": "尼克",
+            "opp": "鵜鶘",
+            "result": "勝"
+          }
+        ]
+      }
+    },
+    {
       "oppKey": "MIN",
       "oppName": "灰狼",
       "awayTeam": {
@@ -1448,7 +1443,7 @@
   "leagueAverage": null,
   "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
+    "status": "已公布",
     "crew": []
   },
   "injuryUpdated": "2026/12/16 01:32",
