@@ -931,7 +931,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 848,
+      "count": 722,
       "attempts": [
         {
           "httpStatus": 200
@@ -1058,6 +1058,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910173",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910173",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
