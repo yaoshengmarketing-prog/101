@@ -17,9 +17,8 @@ PAGES = [
     "tennis-v2-preview.html",
 ]
 HUBS = [name for name in PAGES if name.endswith("-hub.html")]
-SIMPLIFIED = "里托于后着么为这国过还没说对开关门问间见长东车马风云电"
-# Keep the leak check to characters that should never appear in Traditional copy.
-SIMPLIFIED_MARKERS = ("裡", "託", "于是", "后面")
+# Keep the leak check to Simplified markers that should never appear in Traditional copy.
+SIMPLIFIED_MARKERS = ("于是", "后面", "主场", "客场", "进球", "让分", "盘口", "伤兵", "对阵", "赛季", "胜负")
 
 
 def fail(msg: str) -> int:
