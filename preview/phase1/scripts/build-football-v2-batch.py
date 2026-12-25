@@ -28,6 +28,16 @@ CACHE = Path(os.environ.get("FOOTBALL_V2_BATCH_CACHE", "/tmp/football-v2-batch")
 TW = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 WORKERS = 6
+
+
+def as_dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def as_list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
 LATIN = re.compile(r"[A-Za-z]")
 
 LEAGUES = [
@@ -457,7 +467,7 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
         competitors = {c["homeAway"]: c for c in header["competitors"]}
     except (KeyError, TypeError, IndexError):
         return None
-    gid = str(header.get("id") or summary.get("header", {}).get("id"))
+    gid = str(header.get("id") or as_dict(summary.get("header")).get("id"))
     home = competitors.get("home") or {}
     away = competitors.get("away") or {}
     home_id = str((home.get("team") or {}).get("id") or "")
@@ -570,7 +580,7 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
         "completed": bool(((header.get("status") or {}).get("type") or {}).get("completed")),
         "spreadHome": odds.get("spread"),
         "total": odds.get("overUnder"),
-        "season": (summary.get("header") or {}).get("season", {}).get("year"),
+        "season": as_dict(as_dict(summary.get("header")).get("season")).get("year"),
     }
 
 
@@ -1210,7 +1220,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
     home_all = all_views(home_id)
     away_home_rows = [r for r in away_league if r["side"] == "客"]
     home_home_rows = [r for r in home_league if r["side"] == "主"]
-    venue, city = venue_pair(game.get("venue") or (upcoming_summary or {}).get("gameInfo", {}).get("venue", {}).get("fullName"), game.get("city"))
+    venue, city = venue_pair(game.get("venue") or as_dict(as_dict(as_dict(upcoming_summary).get("gameInfo")).get("venue")).get("fullName"), game.get("city"))
     stand_a = standings.get(away_id) or {}
     stand_h = standings.get(home_id) or {}
     h2h_boxes = []
@@ -1354,7 +1364,7 @@ def build_league(league, games, lines, history, corners, cards):
     if not games:
         return []
     involved = {g["awayId"] for g in games} | {g["homeId"] for g in games}
-    competitions = [league["id"], *league.get("cups", [])]
+    competitions = [league["id"], *as_list(league.get("cups"))]
     sched_jobs = []
     for team_id in sorted(involved):
         for comp in competitions:

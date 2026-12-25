@@ -2,9 +2,12 @@
 """Checks for Phase 1 multi-page preview architecture."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
+import tempfile
+from copy import deepcopy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,7 +143,200 @@ def local_target(href: str) -> Path | None:
     return ROOT / path
 
 
+def load_site_builder():
+    path = ROOT / "scripts" / "build-phase1-site.py"
+    spec = importlib.util.spec_from_file_location("phase1_site", path)
+    if not spec or not spec.loader:
+        raise RuntimeError("無法載入 build-phase1-site.py")
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    return site
+
+
+def analysis_row(site, payload, meta, filename: str):
+    with tempfile.TemporaryDirectory() as tmp:
+        data = Path(tmp) / filename
+        data.write_text(json.dumps(payload), encoding="utf-8")
+        return site.analysis_from_file({**meta, "file": str(data)})
+
+
+def test_null_nested_match_payloads() -> None:
+    """Null nested JSON must not raise AttributeError in the shared site builder."""
+    site = load_site_builder()
+    missing = site.MISSING
+
+    basketball_meta = {
+        "sport": "basketball", "sportLabel": "籃球", "league": "NBA 美國職籃",
+        "leagueId": "nba", "taiwanDate": "2026/12/25", "taiwanTime": "09:00",
+        "href": "basketball-v2-preview.html?league=nba&game=1", "away": "客隊", "home": "主隊",
+        "file": "",
+    }
+    basketball_ok = {
+        "game": {"away": {"name": "客隊"}, "home": {"name": "主隊"}},
+        "away": {
+            "away": {"avg": {"scored": 0, "conceded": 98.5}},
+            "season": {"avg": {"scored": 111.2, "conceded": 105}},
+            "last10": {"record": "6 勝 4 敗"},
+            "ats": {"spread": {"over": 6, "under": 4, "push": 0}, "total": {"over": 5, "under": 5, "push": 0}},
+            "injuries": [{"name": "客將", "status": "傷"}],
+        },
+        "home": {
+            "home": {"avg": {"scored": 109, "conceded": 0}},
+            "season": {"avg": {"scored": 107, "conceded": 102.3}},
+            "last10": {"record": "7 勝 3 敗"},
+            "ats": {"spread": {"over": 5, "under": 5, "push": 0}, "total": {"over": 4, "under": 6, "push": 0}},
+            "injuries": [{"name": "主將", "status": "疑"}],
+        },
+        "lines": {"international": {"spreadHome": -3.5, "total": 220.5}},
+    }
+    expected_ok = {
+        "awayAvg": "客場場均得 0、失 98.5",
+        "homeAvg": "主場場均得 109、失 0",
+        "awaySeason": "全季場均得 111.2、失 105",
+        "homeSeason": "全季場均得 107、失 102.3",
+        "awayForm": "6 勝 4 敗",
+        "homeForm": "7 勝 3 敗",
+        "awayAts": "6 過 4 倒",
+        "homeAts": "5 過 5 倒",
+        "odds": "主隊讓分 -3.5、大小 220.5",
+    }
+    normal = analysis_row(site, basketball_ok, basketball_meta, "bball-ok.json")
+    assert {k: normal[k] for k in expected_ok} == expected_ok
+    assert normal["away"] == "客隊" and normal["home"] == "主隊"
+
+    avg_targets = [
+        ("away", "away", "awayAvg"),
+        ("home", "home", "homeAvg"),
+        ("away", "season", "awaySeason"),
+        ("home", "season", "homeSeason"),
+    ]
+    for team, scope, key in avg_targets:
+        for missing_block in ({"games": 0, "avg": None}, {"games": 0}, None):
+            payload = deepcopy(basketball_ok)
+            payload[team][scope] = missing_block
+            row = analysis_row(site, payload, basketball_meta, "bball-avg-null.json")
+            assert row[key] == missing
+            assert {k: row[k] for k in expected_ok if k != key} == {k: expected_ok[k] for k in expected_ok if k != key}
+
+        payload = deepcopy(basketball_ok)
+        payload[team][scope]["avg"] = None
+        row = analysis_row(site, payload, basketball_meta, "bball-avg-field-null.json")
+        assert row[key] == missing
+
+    for field in ("away", "home"):
+        payload = deepcopy(basketball_ok)
+        payload[field] = None
+        row = analysis_row(site, payload, basketball_meta, f"bball-{field}-null.json")
+        assert row["away"] == basketball_meta["away"]
+        assert row["home"] == basketball_meta["home"]
+        if field == "away":
+            assert row["awayAvg"] == missing and row["awaySeason"] == missing and row["awayForm"] == missing
+            assert row["homeAvg"] == expected_ok["homeAvg"]
+        else:
+            assert row["homeAvg"] == missing and row["homeSeason"] == missing and row["homeForm"] == missing
+            assert row["awayAvg"] == expected_ok["awayAvg"]
+
+        payload = deepcopy(basketball_ok)
+        payload["game"][field] = None
+        row = analysis_row(site, payload, basketball_meta, f"bball-game-{field}-null.json")
+        assert row[field] == basketball_meta[field]
+
+    payload = deepcopy(basketball_ok)
+    payload["game"] = None
+    payload["away"]["last10"] = None
+    payload["home"]["ats"] = None
+    payload["away"]["ats"]["spread"] = None
+    payload["home"]["injuries"] = None
+    payload["lines"] = None
+    payload["lines"] = {"international": None}
+    row = analysis_row(site, payload, basketball_meta, "bball-optional-null.json")
+    assert row["away"] == "客隊" and row["home"] == "主隊"
+    assert row["awayForm"] == missing and row["homeAts"] == missing and row["awayAts"] == missing
+    assert row["odds"] == missing
+    assert "主將" not in row["injury"]
+
+    football_meta = {
+        "sport": "football", "sportLabel": "足球", "league": "英超",
+        "leagueId": "eng.1", "taiwanDate": "2026/12/25", "taiwanTime": "20:00",
+        "href": "football-v2-preview.html?game=eng.1-1", "away": "客隊", "home": "主隊",
+        "file": "",
+    }
+    football_null = {
+        "match": {"away": None, "home": None},
+        "forms": {"away": None, "home": {"home": None, "all": None}},
+        "ats": {"away": None, "home": None},
+        "ou": None,
+        "injuries": {"away": None, "home": None},
+        "lineups": None,
+        "odds": None,
+    }
+    row = analysis_row(site, football_null, football_meta, "football-null.json")
+    assert row["away"] == "客隊" and row["home"] == "主隊"
+    assert row["awayAvg"] == missing and row["homeSeason"] == missing
+    assert row["awayAts"] == missing and row["homeOu"] == missing
+    assert row["injury"] == missing and row["odds"] == missing
+
+    hockey_meta = {
+        "sport": "hockey", "sportLabel": "冰球", "league": "NHL 北美冰球",
+        "leagueId": "nhl", "taiwanDate": "2026/12/25", "taiwanTime": "08:00",
+        "href": "hockey-v2-preview.html?game=nhl-1", "away": "客隊", "home": "主隊",
+        "file": "",
+    }
+    hockey_null = {
+        "match": None,
+        "venueForm": {"away": None, "home": None},
+        "form": {"away": {"season": None, "last10": None}, "home": None},
+        "odds": {"away": None, "home": None},
+        "injuries": None,
+        "goalieStatus": None,
+    }
+    row = analysis_row(site, hockey_null, hockey_meta, "hockey-null.json")
+    assert row["away"] == "客隊" and row["home"] == "主隊"
+    assert row["awayAvg"] == missing and row["homeForm"] == missing
+    assert row["awayAts"] == missing and row["homeOu"] == missing
+
+    tennis_meta = {
+        "sport": "tennis", "sportLabel": "網球", "league": "ATP 男子職網",
+        "leagueId": "atp", "taiwanDate": "2026/12/25", "taiwanTime": "18:00",
+        "href": "tennis-v2-preview.html?game=atp-1", "jia": "甲選手", "yi": "乙選手",
+        "file": "",
+    }
+    tennis_null = {
+        "jia": {"name": None, "ranges": None, "yearHard": None, "recent": None, "defaultSampleKey": "hard"},
+        "yi": None,
+        "odds": None,
+        "match": None,
+    }
+    row = analysis_row(site, tennis_null, tennis_meta, "tennis-null.json")
+    assert row["away"] == "甲選手" and row["home"] == "乙選手"
+    assert row["awayAvg"] == missing and row["homeSeason"] == missing
+    assert row["awayForm"] == missing and row["homeForm"] == missing
+
+    tennis_recent_null_item = {
+        "jia": {"name": "甲選手", "recent": [None, {"result": "勝"}], "yearHard": None, "ranges": {"hard": None}},
+        "yi": {"name": "乙選手", "recent": {"record": None}, "yearHard": {"record": "10 勝 2 敗"}},
+        "odds": {"international": None, "spreadJia": None, "source": None},
+    }
+    row = analysis_row(site, tennis_recent_null_item, tennis_meta, "tennis-recent-null.json")
+    assert row["awayForm"] == "1 勝 0 敗"
+    assert row["homeSeason"] == "10 勝 2 敗"
+
+    rebuilt = subprocess.run(
+        ["python3", str(ROOT / "scripts" / "build-phase1-site.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if rebuilt.returncode != 0:
+        raise AssertionError(rebuilt.stderr.strip() or rebuilt.stdout.strip() or "build-phase1-site.py 失敗")
+
+
 def main() -> int:
+    try:
+        test_null_nested_match_payloads()
+    except Exception as exc:
+        return fail(f"空值防呆測試失敗：{exc}")
+    print("比賽 JSON 空值防呆測試通過。")
     htmls = {}
     for name, expected_title in PAGES.items():
         path = ROOT / name

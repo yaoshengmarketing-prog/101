@@ -334,7 +334,7 @@ def enrich_tennis() -> None:
         if tour.get("games"):
             any_games = True
             continue
-        tour["rankings"] = ranks.get(tour.get("id") or "", [])
+        tour["rankings"] = ranks.get(tour.get("id") or "") or []
         if not tour["rankings"]:
             tour["fallbackNote"] = "暫無此項資料"
     hub["status"] = "有賽程" if any_games else "今日無賽事"
