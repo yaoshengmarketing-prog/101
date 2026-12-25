@@ -3,6 +3,94 @@
   "date": "2026-12-26",
   "games": [
     {
+      "idfosporttype": "BKB",
+      "tournamentname": "土耳其超級聯賽",
+      "listcode": "300",
+      "idfoevent": "3516378.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2026-12-26T00:00:00.000+08:00",
+      "name": "特拉布宗體育\r @ 花園城市學院",
+      "participantname_away": "特拉布宗體育",
+      "participantname_home": "花園城市學院",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52164179.1",
+          "externalreference": "219",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": false,
+          "line": null,
+          "selections": [
+            {
+              "name": "特拉布宗體育",
+              "externalreference": "5",
+              "price": 4.75,
+              "line": null,
+              "istradable": false
+            },
+            {
+              "name": "花園城市學院",
+              "externalreference": "4",
+              "price": 1.03,
+              "line": null,
+              "istradable": false
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164050.1",
+          "externalreference": "223/hcp=-15.5",
+          "name": "[總分]讓分 -15.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": -15.5,
+          "selections": [
+            {
+              "name": "特拉布宗體育\r +15.5",
+              "externalreference": "1715",
+              "price": 1.68,
+              "line": -15.5,
+              "istradable": true
+            },
+            {
+              "name": "花園城市學院\r -15.5",
+              "externalreference": "1714",
+              "price": 1.75,
+              "line": -15.5,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164827.1",
+          "externalreference": "225/total=173.5",
+          "name": "[總分]大小 173.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 173.5,
+          "selections": [
+            {
+              "name": "大 173.5",
+              "externalreference": "12",
+              "price": 1.75,
+              "line": 173.5,
+              "istradable": true
+            },
+            {
+              "name": "小 173.5",
+              "externalreference": "13",
+              "price": 1.68,
+              "line": 173.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2026-12-25T05:36:50.321Z",
+      "lastObservedAt": "2026-12-25T05:36:50.321Z"
+    },
+    {
       "idfosporttype": "FBL",
       "tournamentname": "澳洲A聯賽",
       "listcode": "1032",
@@ -117,6 +205,37 @@
           ]
         },
         {
+          "idfomarket": "52161298.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "伯恩利 1:0",
+              "externalreference": "1713",
+              "price": 1.5,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.65,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "博爾頓流浪者\r 1:0",
+              "externalreference": "1711",
+              "price": 3.45,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161307.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -127,14 +246,14 @@
             {
               "name": "大 2.5",
               "externalreference": "12",
-              "price": 1.5,
+              "price": 1.48,
               "line": 2.5,
               "istradable": true
             },
             {
               "name": "小 2.5",
               "externalreference": "13",
-              "price": 1.96,
+              "price": 2,
               "line": 2.5,
               "istradable": true
             }
@@ -142,7 +261,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -188,6 +307,37 @@
           ]
         },
         {
+          "idfomarket": "52161314.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "米德斯堡\r 0:1",
+              "externalreference": "1713",
+              "price": 3.5,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 3.5,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "雪菲爾德聯\r 0:1",
+              "externalreference": "1711",
+              "price": 1.5,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161296.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -213,7 +363,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -378,6 +528,37 @@
           ]
         },
         {
+          "idfomarket": "52161536.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "沃特福德 1:0",
+              "externalreference": "1713",
+              "price": 1.65,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.25,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "樸次茅斯\r 1:0",
+              "externalreference": "1711",
+              "price": 3.1,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161534.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -403,7 +584,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -449,6 +630,37 @@
           ]
         },
         {
+          "idfomarket": "52161583.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "伯明翰城\r 0:1",
+              "externalreference": "1713",
+              "price": 3.2,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 3.45,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "布萊克本流浪者\r 0:1",
+              "externalreference": "1711",
+              "price": 1.6,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161600.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -474,7 +686,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -520,6 +732,37 @@
           ]
         },
         {
+          "idfomarket": "52161587.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "布里斯托城 1:0",
+              "externalreference": "1713",
+              "price": 2,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.3,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "女王公園巡遊者\r 1:0",
+              "externalreference": "1711",
+              "price": 2.35,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161607.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -545,7 +788,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -591,6 +834,37 @@
           ]
         },
         {
+          "idfomarket": "52161601.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "斯旺西城 1:0",
+              "externalreference": "1713",
+              "price": 2.15,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.3,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "狼隊 1:0",
+              "externalreference": "1711",
+              "price": 2.15,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161634.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -616,7 +890,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -662,6 +936,37 @@
           ]
         },
         {
+          "idfomarket": "52161622.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "西布朗維奇\r 0:1",
+              "externalreference": "1713",
+              "price": 3.2,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 3.2,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "林肯城 0:1",
+              "externalreference": "1711",
+              "price": 1.65,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161572.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -687,7 +992,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -733,6 +1038,37 @@
           ]
         },
         {
+          "idfomarket": "52161639.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "德比郡 1:0",
+              "externalreference": "1713",
+              "price": 1.45,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.55,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "普雷斯頓 1:0",
+              "externalreference": "1711",
+              "price": 4,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161633.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -758,7 +1094,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -804,6 +1140,37 @@
           ]
         },
         {
+          "idfomarket": "52161646.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "諾里奇城\r 1:0",
+              "externalreference": "1713",
+              "price": 1.85,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.45,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "西漢姆聯\r 1:0",
+              "externalreference": "1711",
+              "price": 2.45,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161654.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -829,7 +1196,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -875,6 +1242,37 @@
           ]
         },
         {
+          "idfomarket": "52161706.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "南安普敦 0:1",
+              "externalreference": "1713",
+              "price": 2.9,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 3.45,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "查爾頓競技\r 0:1",
+              "externalreference": "1711",
+              "price": 1.7,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161655.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -900,7 +1298,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -946,6 +1344,37 @@
           ]
         },
         {
+          "idfomarket": "52161664.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "雷克斯漢姆\r 1:0",
+              "externalreference": "1713",
+              "price": 1.5,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.25,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "斯托克城 1:0",
+              "externalreference": "1711",
+              "price": 3.9,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161630.1",
           "externalreference": "18/total=2.5",
           "name": "[總分]大小 2.5",
@@ -971,7 +1400,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -1017,6 +1446,37 @@
           ]
         },
         {
+          "idfomarket": "52161790.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "米爾沃\r 1:0",
+              "externalreference": "1713",
+              "price": 1.6,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.75,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "卡地夫城 1:0",
+              "externalreference": "1711",
+              "price": 3.05,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
           "idfomarket": "52161783.1",
           "externalreference": "18/total=3.5",
           "name": "[總分]大小 3.5",
@@ -1027,14 +1487,14 @@
             {
               "name": "大 3.5",
               "externalreference": "12",
-              "price": 1.88,
+              "price": 1.86,
               "line": 3.5,
               "istradable": true
             },
             {
               "name": "小 3.5",
               "externalreference": "13",
-              "price": 1.56,
+              "price": 1.58,
               "line": 3.5,
               "istradable": true
             }
@@ -1042,7 +1502,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:50:11.445Z",
-      "lastObservedAt": "2026-12-24T13:50:11.445Z"
+      "lastObservedAt": "2026-12-25T05:36:22.528Z"
     },
     {
       "idfosporttype": "FBL",
@@ -1521,6 +1981,312 @@
       "lastObservedAt": "2026-12-24T13:50:21.095Z"
     },
     {
+      "idfosporttype": "HKY",
+      "tournamentname": "大陸冰球聯盟",
+      "listcode": "4407",
+      "idfoevent": "3516414.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2026-12-26T00:00:00.000+08:00",
+      "name": "喀山雪豹 @ 下卡姆斯克石化",
+      "participantname_away": "喀山雪豹",
+      "participantname_home": "下卡姆斯克石化",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52164487.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "喀山雪豹",
+              "externalreference": "3",
+              "price": 2.05,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "下卡姆斯克石化",
+              "externalreference": "1",
+              "price": 2.35,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164496.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "喀山雪豹 0:1",
+              "externalreference": "1713",
+              "price": 2.85,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 5.5,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "下卡姆斯克石化\r 0:1",
+              "externalreference": "1711",
+              "price": 1.5,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164490.1",
+          "externalreference": "18/total=4.5",
+          "name": "[總分]大小 4.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 4.5,
+          "selections": [
+            {
+              "name": "大 4.5",
+              "externalreference": "12",
+              "price": 1.53,
+              "line": 4.5,
+              "istradable": true
+            },
+            {
+              "name": "小 4.5",
+              "externalreference": "13",
+              "price": 1.97,
+              "line": 4.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2026-12-25T05:37:31.527Z",
+      "lastObservedAt": "2026-12-25T05:37:31.527Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "俄羅斯超級冰球聯盟",
+      "listcode": "4420",
+      "idfoevent": "3516428.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2026-12-26T00:00:00.000+08:00",
+      "name": "卡盧加 @ 沃羅涅日暴風雪",
+      "participantname_away": "卡盧加",
+      "participantname_home": "沃羅涅日暴風雪",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52164742.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "卡盧加",
+              "externalreference": "3",
+              "price": 2.85,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.4,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "沃羅涅日暴風雪",
+              "externalreference": "1",
+              "price": 1.65,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164745.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "卡盧加 1:0",
+              "externalreference": "1713",
+              "price": 1.7,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 4.7,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "沃羅涅日暴風雪\r 1:0",
+              "externalreference": "1711",
+              "price": 2.25,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164741.1",
+          "externalreference": "18/total=4.5",
+          "name": "[總分]大小 4.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 4.5,
+          "selections": [
+            {
+              "name": "大 4.5",
+              "externalreference": "12",
+              "price": 1.75,
+              "line": 4.5,
+              "istradable": true
+            },
+            {
+              "name": "小 4.5",
+              "externalreference": "13",
+              "price": 1.68,
+              "line": 4.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2026-12-25T05:37:05.302Z",
+      "lastObservedAt": "2026-12-25T05:37:05.302Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "俄羅斯超級冰球聯盟",
+      "listcode": "4421",
+      "idfoevent": "3516429.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2026-12-26T00:00:00.000+08:00",
+      "name": "梁贊 @ 奔薩柴油機",
+      "participantname_away": "梁贊",
+      "participantname_home": "奔薩柴油機",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52164751.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "梁贊",
+              "externalreference": "3",
+              "price": 2.7,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.25,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "奔薩柴油機",
+              "externalreference": "1",
+              "price": 1.75,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164753.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "梁贊 1:0",
+              "externalreference": "1713",
+              "price": 1.6,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 4.9,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "奔薩柴油機\r 1:0",
+              "externalreference": "1711",
+              "price": 2.4,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52164750.1",
+          "externalreference": "18/total=4.5",
+          "name": "[總分]大小 4.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 4.5,
+          "selections": [
+            {
+              "name": "大 4.5",
+              "externalreference": "12",
+              "price": 1.75,
+              "line": 4.5,
+              "istradable": true
+            },
+            {
+              "name": "小 4.5",
+              "externalreference": "13",
+              "price": 1.68,
+              "line": 4.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2026-12-25T05:37:05.302Z",
+      "lastObservedAt": "2026-12-25T05:37:05.302Z"
+    },
+    {
       "idfosporttype": "UFB",
       "tournamentname": "國家美式足球聯盟",
       "listcode": "800",
@@ -1567,14 +2333,14 @@
             {
               "name": "綠灣包裝工 +3.5",
               "externalreference": "1715",
-              "price": 1.7,
+              "price": 1.68,
               "line": -3.5,
               "istradable": true
             },
             {
               "name": "芝加哥熊 -3.5",
               "externalreference": "1714",
-              "price": 1.73,
+              "price": 1.75,
               "line": -3.5,
               "istradable": true
             }
@@ -1606,7 +2372,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:49:33.579Z",
-      "lastObservedAt": "2026-12-24T13:49:33.579Z"
+      "lastObservedAt": "2026-12-25T05:37:22.499Z"
     },
     {
       "idfosporttype": "UFB",
@@ -1655,14 +2421,14 @@
             {
               "name": "水牛城比爾 -3.5",
               "externalreference": "1715",
-              "price": 1.73,
+              "price": 1.78,
               "line": 3.5,
               "istradable": true
             },
             {
               "name": "丹佛野馬 +3.5",
               "externalreference": "1714",
-              "price": 1.7,
+              "price": 1.65,
               "line": 3.5,
               "istradable": true
             }
@@ -1694,7 +2460,7 @@
         }
       ],
       "firstObservedAt": "2026-12-24T13:49:33.579Z",
-      "lastObservedAt": "2026-12-24T13:49:33.579Z"
+      "lastObservedAt": "2026-12-25T05:37:22.499Z"
     },
     {
       "idfosporttype": "UFB",
@@ -1757,32 +2523,32 @@
           ]
         },
         {
-          "idfomarket": "52163074.1",
-          "externalreference": "225/total=39.5",
-          "name": "[總分]大小 39.5",
+          "idfomarket": "52164131.1",
+          "externalreference": "225/total=38.5",
+          "name": "[總分]大小 38.5",
           "ismainline": true,
           "istradable": true,
-          "line": 39.5,
+          "line": 38.5,
           "selections": [
             {
-              "name": "大 39.5",
+              "name": "大 38.5",
               "externalreference": "12",
-              "price": 1.66,
-              "line": 39.5,
+              "price": 1.7,
+              "line": 38.5,
               "istradable": true
             },
             {
-              "name": "小 39.5",
+              "name": "小 38.5",
               "externalreference": "13",
-              "price": 1.76,
-              "line": 39.5,
+              "price": 1.73,
+              "line": 38.5,
               "istradable": true
             }
           ]
         }
       ],
       "firstObservedAt": "2026-12-24T13:49:33.579Z",
-      "lastObservedAt": "2026-12-24T13:49:33.579Z"
+      "lastObservedAt": "2026-12-25T05:37:22.499Z"
     }
   ]
 }
