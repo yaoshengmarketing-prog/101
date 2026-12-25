@@ -102,7 +102,7 @@ NO_PREGAME_TITLE_PAGES = [
     "hockey-v2-preview.html",
     "tennis-v2-preview.html",
 ]
-SIMPLIFIED_MARKERS = ("裡", "託", "于是", "后面")
+SIMPLIFIED_MARKERS = ("于是", "后面", "主场", "客场", "进球", "让分", "盘口", "伤兵", "对阵", "赛季", "胜负")
 SITE = "https://yaoshengmarketing-prog.github.io/101/preview/phase1/"
 
 
