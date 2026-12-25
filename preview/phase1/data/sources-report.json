@@ -1163,12 +1163,15 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 200,
-      "error": "找不到有效開獎紀錄",
+      "httpStatus": 403,
+      "error": "HTTP 403",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1265,6 +1268,9 @@
       "error": null,
       "count": 13,
       "attempts": [
+        {
+          "httpStatus": 403
+        },
         {
           "httpStatus": 200
         }
