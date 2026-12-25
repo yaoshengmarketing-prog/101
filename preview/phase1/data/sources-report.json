@@ -711,7 +711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1766,
+      "count": 1765,
       "attempts": [
         {
           "httpStatus": 200
@@ -1117,7 +1117,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1187,7 +1187,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -1198,13 +1198,16 @@
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-25",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1212,13 +1215,13 @@
       "item": "hockey.check.schedule.2026-12-19",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-19",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
         }
       ]
     },
@@ -1226,13 +1229,16 @@
       "item": "hockey.check.standings",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/standings/now",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 32,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1991,7 +1997,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 593,
+      "count": 896,
       "attempts": [
         {
           "httpStatus": 200
