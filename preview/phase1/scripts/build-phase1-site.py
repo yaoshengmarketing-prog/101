@@ -47,6 +47,16 @@ def dump_json(path: Path, payload) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def as_dict(value) -> dict:
+    """JSON null / missing / non-object values must not be treated as mappings."""
+    return value if isinstance(value, dict) else {}
+
+
+def as_list(value) -> list:
+    """JSON null / missing / non-array values must not be treated as sequences."""
+    return value if isinstance(value, list) else []
+
+
 def taiwan_parts(iso_text: str) -> tuple[str, str]:
     raw = str(iso_text or "").replace("Z", "+00:00")
     try:
@@ -494,24 +504,32 @@ def cover_football(league_id: str) -> dict:
     return ((leagues.get(league_id) or {}).get("teams") or {})
 
 
+def injury_names(rows) -> list[str]:
+    names = []
+    for row in as_list(rows)[:2]:
+        item = as_dict(row)
+        if item.get("name"):
+            names.append(f"{item.get('name')}（{item.get('status')}）")
+    return names
+
+
 def injury_headline(payload: dict, sport: str) -> str:
+    payload = as_dict(payload)
     if sport == "basketball":
         bits = []
         for side, label in (("away", "客隊"), ("home", "主隊")):
-            rows = ((payload.get(side) or {}).get("injuries") or [])[:2]
-            names = [f"{row.get('name')}（{row.get('status')}）" for row in rows if row.get("name")]
+            names = injury_names(as_dict(payload.get(side)).get("injuries"))
             if names:
                 bits.append(f"{label}{'、'.join(names)}")
         return "；".join(bits) if bits else MISSING
     if sport == "football":
-        injuries = payload.get("injuries") or {}
+        injuries = as_dict(payload.get("injuries"))
         bits = []
         for side, label in (("away", "客隊"), ("home", "主隊")):
-            rows = (injuries.get(side) or [])[:2]
-            names = [f"{row.get('name')}（{row.get('status')}）" for row in rows if row.get("name")]
+            names = injury_names(injuries.get(side))
             if names:
                 bits.append(f"{label}{'、'.join(names)}")
-        lineups = payload.get("lineups") or {}
+        lineups = as_dict(payload.get("lineups"))
         if lineups.get("announced") is False:
             bits.append("先發尚未公布")
         return "；".join(bits) if bits else MISSING
@@ -520,10 +538,9 @@ def injury_headline(payload: dict, sport: str) -> str:
         status = payload.get("goalieStatus")
         if status:
             bits.append(f"本場先發門將：{status}")
-        injuries = payload.get("injuries") or {}
+        injuries = as_dict(payload.get("injuries"))
         for side, label in (("away", "客隊"), ("home", "主隊")):
-            rows = (injuries.get(side) or [])[:2]
-            names = [f"{row.get('name')}（{row.get('status')}）" for row in rows if row.get("name")]
+            names = injury_names(injuries.get(side))
             if names:
                 bits.append(f"{label}{'、'.join(names)}")
         return "；".join(bits) if bits else MISSING
@@ -531,8 +548,9 @@ def injury_headline(payload: dict, sport: str) -> str:
 
 
 def odds_line(payload: dict, sport: str) -> str:
+    payload = as_dict(payload)
     if sport == "basketball":
-        lines = ((payload.get("lines") or {}).get("international") or {})
+        lines = as_dict(as_dict(payload.get("lines")).get("international"))
         spread = lines.get("spreadHome")
         total = lines.get("total")
         bits = []
@@ -541,7 +559,7 @@ def odds_line(payload: dict, sport: str) -> str:
         if total is not None:
             bits.append(f"大小 {total}")
         return "、".join(bits) if bits else MISSING
-    odds = payload.get("odds") or {}
+    odds = as_dict(payload.get("odds"))
     text = odds.get("international")
     if isinstance(text, str) and text and text not in ("尚未開盤",):
         return text
@@ -563,6 +581,7 @@ def analysis_from_file(meta: dict) -> dict | None:
     if not payload:
         return None
     sport = meta["sport"]
+    payload = as_dict(payload)
     row = {
         "sport": sport,
         "sportLabel": meta["sportLabel"],
@@ -577,85 +596,93 @@ def analysis_from_file(meta: dict) -> dict | None:
         "odds": odds_line(payload, sport),
     }
     if sport == "basketball":
-        away, home = payload.get("away") or {}, payload.get("home") or {}
-        row["away"] = (payload.get("game") or {}).get("away", {}).get("name") or meta["away"]
-        row["home"] = (payload.get("game") or {}).get("home", {}).get("name") or meta["home"]
-        row["awayAvg"] = avg_text((away.get("away") or {}).get("avg", {}).get("scored"), (away.get("away") or {}).get("avg", {}).get("conceded"), "客場")
-        row["homeAvg"] = avg_text((home.get("home") or {}).get("avg", {}).get("scored"), (home.get("home") or {}).get("avg", {}).get("conceded"), "主場")
-        row["awaySeason"] = avg_text((away.get("season") or {}).get("avg", {}).get("scored"), (away.get("season") or {}).get("avg", {}).get("conceded"), "全季")
-        row["homeSeason"] = avg_text((home.get("season") or {}).get("avg", {}).get("scored"), (home.get("season") or {}).get("avg", {}).get("conceded"), "全季")
-        row["awayForm"] = (away.get("last10") or {}).get("record") or MISSING
-        row["homeForm"] = (home.get("last10") or {}).get("record") or MISSING
-        spread_a = ((away.get("ats") or {}).get("spread") or {})
-        spread_h = ((home.get("ats") or {}).get("spread") or {})
-        total_a = ((away.get("ats") or {}).get("total") or {})
-        total_h = ((home.get("ats") or {}).get("total") or {})
+        away, home = as_dict(payload.get("away")), as_dict(payload.get("home"))
+        game = as_dict(payload.get("game"))
+        row["away"] = as_dict(game.get("away")).get("name") or meta["away"]
+        row["home"] = as_dict(game.get("home")).get("name") or meta["home"]
+        away_split = as_dict(away.get("away"))
+        home_split = as_dict(home.get("home"))
+        away_season = as_dict(away.get("season"))
+        home_season = as_dict(home.get("season"))
+        # Zero-game samples store avg: null; keep real zero averages.
+        row["awayAvg"] = avg_text(as_dict(away_split.get("avg")).get("scored"), as_dict(away_split.get("avg")).get("conceded"), "客場")
+        row["homeAvg"] = avg_text(as_dict(home_split.get("avg")).get("scored"), as_dict(home_split.get("avg")).get("conceded"), "主場")
+        row["awaySeason"] = avg_text(as_dict(away_season.get("avg")).get("scored"), as_dict(away_season.get("avg")).get("conceded"), "全季")
+        row["homeSeason"] = avg_text(as_dict(home_season.get("avg")).get("scored"), as_dict(home_season.get("avg")).get("conceded"), "全季")
+        row["awayForm"] = as_dict(away.get("last10")).get("record") or MISSING
+        row["homeForm"] = as_dict(home.get("last10")).get("record") or MISSING
+        spread_a = as_dict(as_dict(away.get("ats")).get("spread"))
+        spread_h = as_dict(as_dict(home.get("ats")).get("spread"))
+        total_a = as_dict(as_dict(away.get("ats")).get("total"))
+        total_h = as_dict(as_dict(home.get("ats")).get("total"))
         row["awayAts"] = ats_text(spread_a.get("over"), spread_a.get("under"), spread_a.get("push")) if spread_a else MISSING
         row["homeAts"] = ats_text(spread_h.get("over"), spread_h.get("under"), spread_h.get("push")) if spread_h else MISSING
         row["awayOu"] = ou_text(total_a.get("over"), total_a.get("under"), total_a.get("push")) if total_a else MISSING
         row["homeOu"] = ou_text(total_h.get("over"), total_h.get("under"), total_h.get("push")) if total_h else MISSING
         return row
     if sport == "football":
-        match = payload.get("match") or {}
-        forms = payload.get("forms") or {}
-        away_form = (forms.get("away") or {}).get("away") or {}
-        home_form = (forms.get("home") or {}).get("home") or {}
-        away_all = (forms.get("away") or {}).get("all") or {}
-        home_all = (forms.get("home") or {}).get("all") or {}
-        row["away"] = (match.get("away") or {}).get("name") or meta["away"]
-        row["home"] = (match.get("home") or {}).get("name") or meta["home"]
+        match = as_dict(payload.get("match"))
+        forms = as_dict(payload.get("forms"))
+        away_form = as_dict(as_dict(forms.get("away")).get("away"))
+        home_form = as_dict(as_dict(forms.get("home")).get("home"))
+        away_all = as_dict(as_dict(forms.get("away")).get("all"))
+        home_all = as_dict(as_dict(forms.get("home")).get("all"))
+        row["away"] = as_dict(match.get("away")).get("name") or meta["away"]
+        row["home"] = as_dict(match.get("home")).get("name") or meta["home"]
         row["awayAvg"] = avg_text(away_form.get("avgFor"), away_form.get("avgAgainst"), "客場")
         row["homeAvg"] = avg_text(home_form.get("avgFor"), home_form.get("avgAgainst"), "主場")
         row["awaySeason"] = avg_text(away_all.get("avgFor"), away_all.get("avgAgainst"), "全季")
         row["homeSeason"] = avg_text(home_all.get("avgFor"), home_all.get("avgAgainst"), "全季")
         row["awayForm"] = away_all.get("record") or MISSING
         row["homeForm"] = home_all.get("record") or MISSING
-        ats = payload.get("ats") or {}
-        ou = payload.get("ou") or {}
-        row["awayAts"] = ((ats.get("away") or {}).get("text")) or MISSING
-        row["homeAts"] = ((ats.get("home") or {}).get("text")) or MISSING
-        row["awayOu"] = ((ou.get("away") or {}).get("text")) or MISSING
-        row["homeOu"] = ((ou.get("home") or {}).get("text")) or MISSING
+        ats = as_dict(payload.get("ats"))
+        ou = as_dict(payload.get("ou"))
+        row["awayAts"] = as_dict(ats.get("away")).get("text") or MISSING
+        row["homeAts"] = as_dict(ats.get("home")).get("text") or MISSING
+        row["awayOu"] = as_dict(ou.get("away")).get("text") or MISSING
+        row["homeOu"] = as_dict(ou.get("home")).get("text") or MISSING
         return row
     if sport == "hockey":
-        match = payload.get("match") or {}
-        venue = payload.get("venueForm") or {}
-        form = payload.get("form") or {}
-        row["away"] = (match.get("away") or {}).get("name") or meta["away"]
-        row["home"] = (match.get("home") or {}).get("name") or meta["home"]
-        row["awayAvg"] = avg_text((venue.get("away") or {}).get("avgFor"), (venue.get("away") or {}).get("avgAgainst"), "客場")
-        row["homeAvg"] = avg_text((venue.get("home") or {}).get("avgFor"), (venue.get("home") or {}).get("avgAgainst"), "主場")
-        row["awaySeason"] = avg_text(((form.get("away") or {}).get("season") or {}).get("avgFor"), ((form.get("away") or {}).get("season") or {}).get("avgAgainst"), "全季")
-        row["homeSeason"] = avg_text(((form.get("home") or {}).get("season") or {}).get("avgFor"), ((form.get("home") or {}).get("season") or {}).get("avgAgainst"), "全季")
-        row["awayForm"] = ((form.get("away") or {}).get("last10") or {}).get("record") or MISSING
-        row["homeForm"] = ((form.get("home") or {}).get("last10") or {}).get("record") or MISSING
-        odds = payload.get("odds") or {}
-        row["awayAts"] = ((odds.get("away") or {}).get("text")) or MISSING
-        row["homeAts"] = ((odds.get("home") or {}).get("text")) or MISSING
-        row["awayOu"] = ((odds.get("away") or {}).get("totalText")) or MISSING
-        row["homeOu"] = ((odds.get("home") or {}).get("totalText")) or MISSING
+        match = as_dict(payload.get("match"))
+        venue = as_dict(payload.get("venueForm"))
+        form = as_dict(payload.get("form"))
+        away_form = as_dict(form.get("away"))
+        home_form = as_dict(form.get("home"))
+        row["away"] = as_dict(match.get("away")).get("name") or meta["away"]
+        row["home"] = as_dict(match.get("home")).get("name") or meta["home"]
+        row["awayAvg"] = avg_text(as_dict(venue.get("away")).get("avgFor"), as_dict(venue.get("away")).get("avgAgainst"), "客場")
+        row["homeAvg"] = avg_text(as_dict(venue.get("home")).get("avgFor"), as_dict(venue.get("home")).get("avgAgainst"), "主場")
+        row["awaySeason"] = avg_text(as_dict(away_form.get("season")).get("avgFor"), as_dict(away_form.get("season")).get("avgAgainst"), "全季")
+        row["homeSeason"] = avg_text(as_dict(home_form.get("season")).get("avgFor"), as_dict(home_form.get("season")).get("avgAgainst"), "全季")
+        row["awayForm"] = as_dict(away_form.get("last10")).get("record") or MISSING
+        row["homeForm"] = as_dict(home_form.get("last10")).get("record") or MISSING
+        odds = as_dict(payload.get("odds"))
+        row["awayAts"] = as_dict(odds.get("away")).get("text") or MISSING
+        row["homeAts"] = as_dict(odds.get("home")).get("text") or MISSING
+        row["awayOu"] = as_dict(odds.get("away")).get("totalText") or MISSING
+        row["homeOu"] = as_dict(odds.get("home")).get("totalText") or MISSING
         return row
-    jia, yi = payload.get("jia") or {}, payload.get("yi") or {}
+    jia, yi = as_dict(payload.get("jia")), as_dict(payload.get("yi"))
     row["away"] = jia.get("name") or meta.get("jia")
     row["home"] = yi.get("name") or meta.get("yi")
     row["awayLabel"] = "甲"
     row["homeLabel"] = "乙"
-    jia_range = ((jia.get("ranges") or {}).get(jia.get("defaultSampleKey") or "") or {}).get("agg") or {}
-    yi_range = ((yi.get("ranges") or {}).get(yi.get("defaultSampleKey") or "") or {}).get("agg") or {}
+    jia_range = as_dict(as_dict(as_dict(jia.get("ranges")).get(jia.get("defaultSampleKey") or "")).get("agg"))
+    yi_range = as_dict(as_dict(as_dict(yi.get("ranges")).get(yi.get("defaultSampleKey") or "")).get("agg"))
     row["awayAvg"] = avg_text(jia_range.get("avgGamesWon"), jia_range.get("avgGamesLost"), "同場地")
     row["homeAvg"] = avg_text(yi_range.get("avgGamesWon"), yi_range.get("avgGamesLost"), "同場地")
-    row["awaySeason"] = jia_range.get("record") or (jia.get("yearHard") or {}).get("record") or MISSING
-    row["homeSeason"] = yi_range.get("record") or (yi.get("yearHard") or {}).get("record") or MISSING
+    row["awaySeason"] = jia_range.get("record") or as_dict(jia.get("yearHard")).get("record") or MISSING
+    row["homeSeason"] = yi_range.get("record") or as_dict(yi.get("yearHard")).get("record") or MISSING
     def tennis_form(player):
         recent = player.get("recent")
         if isinstance(recent, dict) and recent.get("record"):
             return recent.get("record")
         if isinstance(recent, list) and recent:
-            wins = sum(1 for item in recent if "勝" in str(item.get("result") or ""))
-            losses = sum(1 for item in recent if "敗" in str(item.get("result") or ""))
+            wins = sum(1 for item in recent if "勝" in str(as_dict(item).get("result") or ""))
+            losses = sum(1 for item in recent if "敗" in str(as_dict(item).get("result") or ""))
             if wins or losses:
                 return f"{wins} 勝 {losses} 敗"
-        return (player.get("yearHard") or {}).get("record") or MISSING
+        return as_dict(player.get("yearHard")).get("record") or MISSING
     row["awayForm"] = tennis_form(jia)
     row["homeForm"] = tennis_form(yi)
     row["awayAts"] = MISSING
@@ -1002,8 +1029,9 @@ def main() -> int:
         payload = load_json(path)
         if not payload:
             continue
+        payload = as_dict(payload)
         if sport == "basketball":
-            game = payload.get("game") or {}
+            game = as_dict(payload.get("game"))
             meta = {
                 "sport": "basketball",
                 "sportLabel": "籃球",
@@ -1011,13 +1039,13 @@ def main() -> int:
                 "leagueId": game.get("leagueId"),
                 "taiwanDate": slash_date(game.get("taiwanDate")),
                 "taiwanTime": clock_of(game),
-                "away": (game.get("away") or {}).get("name"),
-                "home": (game.get("home") or {}).get("name"),
+                "away": as_dict(game.get("away")).get("name"),
+                "home": as_dict(game.get("home")).get("name"),
                 "href": preview_href("basketball", game),
                 "file": rel,
             }
         elif sport == "football":
-            match = payload.get("match") or {}
+            match = as_dict(payload.get("match"))
             file_id = f"{match.get('leagueId') or 'eng.1'}-{match.get('id')}"
             meta = {
                 "sport": "football",
@@ -1026,13 +1054,13 @@ def main() -> int:
                 "leagueId": match.get("leagueId") or "eng.1",
                 "taiwanDate": slash_date(match.get("taiwanDate")),
                 "taiwanTime": clock_of(match),
-                "away": (match.get("away") or {}).get("name"),
-                "home": (match.get("home") or {}).get("name"),
+                "away": as_dict(match.get("away")).get("name"),
+                "home": as_dict(match.get("home")).get("name"),
                 "href": f"football-v2-preview.html?game={file_id}",
                 "file": rel,
             }
         elif sport == "hockey":
-            match = payload.get("match") or {}
+            match = as_dict(payload.get("match"))
             file_id = f"nhl-{match.get('id')}"
             meta = {
                 "sport": "hockey",
@@ -1041,13 +1069,13 @@ def main() -> int:
                 "leagueId": "nhl",
                 "taiwanDate": slash_date(match.get("taiwanDate")),
                 "taiwanTime": clock_of(match),
-                "away": (match.get("away") or {}).get("name"),
-                "home": (match.get("home") or {}).get("name"),
+                "away": as_dict(match.get("away")).get("name"),
+                "home": as_dict(match.get("home")).get("name"),
                 "href": f"hockey-v2-preview.html?game={file_id}",
                 "file": rel,
             }
         else:
-            match = payload.get("match") or {}
+            match = as_dict(payload.get("match"))
             file_id = f"{match.get('tourId')}-{match.get('id')}"
             meta = {
                 "sport": "tennis",
@@ -1056,8 +1084,8 @@ def main() -> int:
                 "leagueId": match.get("tourId"),
                 "taiwanDate": slash_date(match.get("taiwanDate")),
                 "taiwanTime": clock_of(match),
-                "jia": (payload.get("jia") or {}).get("name"),
-                "yi": (payload.get("yi") or {}).get("name"),
+                "jia": as_dict(payload.get("jia")).get("name"),
+                "yi": as_dict(payload.get("yi")).get("name"),
                 "href": f"tennis-v2-preview.html?game={file_id}",
                 "file": rel,
             }

@@ -34,6 +34,14 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 CBA_KEY = b"uVayqL4ONKjFbVzQ"
 WORKERS = 6
 
+
+def as_dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def as_list(value) -> list:
+    return value if isinstance(value, list) else []
+
 NBA_CITY = {
     "ATL": "亞特蘭大", "BOS": "波士頓", "BKN": "布魯克林", "CHA": "夏洛特", "CHI": "芝加哥",
     "CLE": "克里夫蘭", "DAL": "達拉斯", "DEN": "丹佛", "DET": "底特律", "GS": "舊金山",
@@ -324,8 +332,8 @@ def parse_espn_box(summary: dict, key_fn) -> dict | None:
         header = summary["header"]["competitions"][0]
         competitors = header["competitors"]
         by_side = {c["homeAway"]: c for c in competitors}
-        teams_box = {t["team"].get("id") or t["team"].get("abbreviation"): t for t in summary.get("boxscore", {}).get("teams") or []}
-        players_box = summary.get("boxscore", {}).get("players") or []
+        teams_box = {t["team"].get("id") or t["team"].get("abbreviation"): t for t in as_list(as_dict(summary.get("boxscore")).get("teams"))}
+        players_box = as_list(as_dict(summary.get("boxscore")).get("players"))
     except (KeyError, TypeError, IndexError):
         return None
     sides = {}
@@ -380,7 +388,7 @@ def parse_espn_box(summary: dict, key_fn) -> dict | None:
                 })
     notes = header.get("notes") or []
     headline = " ".join(n.get("headline") or "" for n in notes)
-    game_note = str(summary.get("header", {}).get("gameNote") or "")
+    game_note = str(as_dict(summary.get("header")).get("gameNote") or "")
     comp_type = ((header.get("competitions") or [{}])[0].get("type") or {})
     cup_final = (
         (comp_type.get("abbreviation") == "CC")
@@ -389,7 +397,7 @@ def parse_espn_box(summary: dict, key_fn) -> dict | None:
         or ("Championship" in game_note and "Cup" in game_note)
     )
     return {
-        "id": str(header.get("id") or summary.get("header", {}).get("id")),
+        "id": str(header.get("id") or as_dict(summary.get("header")).get("id")),
         "start": header.get("date"),
         "away": sides["away"],
         "home": sides["home"],
@@ -1056,7 +1064,7 @@ def pack_team(key, games, sched, start, this_side, team_name, badge, name_fn, li
     recent_missed = []
     for p in players:
         missed = 0
-        for log in p.get("logs", [])[-3:]:
+        for log in as_list(p.get("logs"))[-3:]:
             if not log.get("played"):
                 missed += 1
         if missed and p["games"] >= 5:
@@ -1447,10 +1455,10 @@ def nba_standings():
         ranked = []
         for entry in entries:
             stats = {s.get("name"): s for s in entry.get("stats") or []}
-            seed = stats.get("playoffSeed", {}).get("value")
-            abbr = canon_nba(entry.get("team", {}).get("abbreviation"))
-            wins = stats.get("wins", {}).get("value")
-            losses = stats.get("losses", {}).get("value")
+            seed = as_dict(stats.get("playoffSeed")).get("value")
+            abbr = canon_nba(as_dict(entry.get("team")).get("abbreviation"))
+            wins = as_dict(stats.get("wins")).get("value")
+            losses = as_dict(stats.get("losses")).get("value")
             if wins is not None and losses is not None:
                 gp = int(float(wins)) + int(float(losses))
                 games_played[abbr] = gp

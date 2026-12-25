@@ -34,6 +34,16 @@ CACHE = Path(os.environ.get("HOCKEY_V2_BATCH_CACHE", "/tmp/hockey-v2-batch"))
 TW = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 WORKERS = 6
+
+
+def as_dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def as_list(value) -> list:
+    return value if isinstance(value, list) else []
+
+
 NHL = "https://api-web.nhle.com/v1/"
 ESPN_NHL = "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/"
 ESPN_KEY = {
@@ -455,7 +465,7 @@ def wiki_lookup(english: str) -> str | None:
                 ent = json.loads(resp.read().decode("utf-8", "replace"))
             labels = (((ent.get("entities") or {}).get(qid) or {}).get("labels") or {})
             for lang in ("zh-tw", "zh-hant", "zh", "zh-hk"):
-                if labels.get(lang, {}).get("value"):
+                if as_dict(labels.get(lang)).get("value"):
                     zh = labels[lang]["value"]
                     break
         except Exception:
@@ -833,7 +843,7 @@ def enrich_game(raw: dict, history: dict) -> dict | None:
             stats["shots"] = [item.get("awayValue"), item.get("homeValue")]
         if item.get("category") == "powerPlay":
             stats["pp"] = [parse_pair(item.get("awayValue")), parse_pair(item.get("homeValue"))]
-    if hist.get("stats", {}).get("shots") and None in stats["shots"]:
+    if as_dict(hist.get("stats")).get("shots") and None in stats["shots"]:
         stats["shots"] = hist["stats"]["shots"]
     start = hist.get("start") or landing.get("startTimeUTC") or raw.get("startTimeUTC")
     zone = hist.get("zone") or landing.get("venueTimezone") or raw.get("venueTimezone")
