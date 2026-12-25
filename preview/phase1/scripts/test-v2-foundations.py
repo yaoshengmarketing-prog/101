@@ -24,6 +24,8 @@ HUBS = [name for name in PAGES if name.endswith("-hub.html")]
 # Keep the leak check to Simplified markers that should never appear in Traditional copy.
 SIMPLIFIED_MARKERS = ("于是", "后面", "主场", "客场", "进球", "让分", "盘口", "伤兵", "对阵", "赛季", "胜负")
 ALL_LEAGUE_FALLBACK = "以下為各聯賽最近完賽與目前排名"
+FOOTBALL_FALLBACK_LEAGUES = ("英超", "歐冠", "西甲", "義甲", "德甲", "法甲", "歐霸")
+HOCKEY_FALLBACK_LEAGUES = ("NHL 北美冰球",)
 
 
 def fail(msg: str) -> int:
@@ -44,6 +46,13 @@ def all_panel_lists_games(html: str, preview_page: str) -> bool:
     return f"{preview_page}?game=" in hub_panel(html, "all")
 
 
+def panel_has_league_fallback(panel: str, labels: tuple[str, ...]) -> bool:
+    return any(
+        f"{label}　最近完賽" in panel or f"{label}　目前排名" in panel
+        for label in labels
+    )
+
+
 def check_football_all_fallback(html: str) -> str | None:
     """Require all-league fallback copy only when the 全部 panel itself has no games."""
     panel = hub_panel(html, "all")
@@ -58,7 +67,7 @@ def check_football_all_fallback(html: str) -> str | None:
     has_rows = "最近完賽" in panel or "目前排名" in panel
     if not has_rows:
         return None
-    if "英超　最近完賽" not in panel and "英超" not in panel[:2500]:
+    if not panel_has_league_fallback(panel, FOOTBALL_FALLBACK_LEAGUES):
         return "足球全部備援未標示聯賽"
     if ALL_LEAGUE_FALLBACK not in panel:
         return "足球全部備援缺少各聯賽說明"
@@ -81,7 +90,7 @@ def check_hockey_all_fallback(html: str) -> str | None:
     has_rows = "最近完賽" in panel or "目前排名" in panel
     if not has_rows:
         return None
-    if "NHL 北美冰球　最近完賽" not in panel:
+    if not panel_has_league_fallback(panel, HOCKEY_FALLBACK_LEAGUES):
         return "冰球全部備援未標示 NHL 北美冰球"
     if "<h3>NHL 北美冰球</h3>" in html:
         return "冰球總覽仍重複 NHL 標題"
@@ -174,6 +183,56 @@ def sample_game(league: str, file_id: str) -> dict:
     }
 
 
+def sample_fallback_result(league: str) -> dict:
+    return {
+        "taiwanDate": "2026/12/20",
+        "taiwanTime": "20:00",
+        "home": f"{league}主隊",
+        "away": f"{league}客隊",
+        "homeScore": 2,
+        "awayScore": 1,
+        "winner": f"{league}主隊",
+    }
+
+
+def sample_fallback_standing(league: str, *, hockey: bool = False) -> dict:
+    row = {
+        "name": f"{league}主隊",
+        "rank": 1,
+        "points": 30,
+        "played": 16,
+        "record": "10 勝 6 敗" if hockey else "10 勝 0 和 6 敗",
+    }
+    if hockey:
+        row["conference"] = "東區"
+    return row
+
+
+def ensure_empty_league_fallback(league: dict, *, hockey: bool = False) -> None:
+    """Fill deterministic fallback so holiday fixtures do not depend on live hub JSON."""
+    if league.get("games"):
+        return
+    if league.get("recentResults") or league.get("standings"):
+        return
+    name = league.get("name") or ""
+    if hockey and name not in HOCKEY_FALLBACK_LEAGUES:
+        return
+    if not hockey and name not in FOOTBALL_FALLBACK_LEAGUES:
+        return
+    league["recentResults"] = [sample_fallback_result(name)]
+    league["standings"] = [sample_fallback_standing(name, hockey=hockey)]
+    league.pop("fallbackNote", None)
+
+
+def strip_league_fallback(hub: dict) -> dict:
+    cleaned = deepcopy(hub)
+    for league in cleaned.get("leagues") or []:
+        league.pop("recentResults", None)
+        league.pop("standings", None)
+        league.pop("fallbackNote", None)
+    return cleaned
+
+
 def football_hub_with_games(base: dict, leagues_with_games: set[str]) -> dict:
     hub = deepcopy(base)
     for league in hub.get("leagues") or []:
@@ -186,6 +245,7 @@ def football_hub_with_games(base: dict, leagues_with_games: set[str]) -> dict:
             league["status"] = "今日無賽事"
             league["reason"] = "今日與明日沒有公開賽程"
             league["games"] = []
+            ensure_empty_league_fallback(league)
     return hub
 
 
@@ -208,6 +268,7 @@ def hockey_hub_with_games(base: dict, nhl_games: bool) -> dict:
             league["status"] = "今日無賽事"
             league["reason"] = league.get("reason") or "今日與明日沒有公開賽程"
             league["games"] = []
+            ensure_empty_league_fallback(league, hockey=True)
     hub["status"] = "有賽程" if nhl_games else "今日無賽事"
     return hub
 
@@ -257,6 +318,18 @@ def test_holiday_hub_fallback() -> None:
     if ALL_LEAGUE_FALLBACK not in hockey_empty_all:
         raise AssertionError("全部冰球聯賽無賽時，全部面板應列出各聯賽最近完賽與目前排名")
     err = check_hockey_all_fallback(hockey_empty_html)
+    if err:
+        raise AssertionError(err)
+
+    # Live hubs only attach fallback to leagues that were empty that day.
+    stripped_football = football_hub_with_games(strip_league_fallback(football_base), set())
+    stripped_football_html = render_hub(football_js, "FootballV2", stripped_football)
+    err = check_football_all_fallback(stripped_football_html)
+    if err:
+        raise AssertionError(err)
+    stripped_hockey = hockey_hub_with_games(strip_league_fallback(hockey_base), False)
+    stripped_hockey_html = render_hub(hockey_js, "HockeyV2", stripped_hockey)
+    err = check_hockey_all_fallback(stripped_hockey_html)
     if err:
         raise AssertionError(err)
 
