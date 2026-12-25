@@ -1047,7 +1047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -1257,7 +1257,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 639,
+      "count": 637,
       "attempts": [
         {
           "httpStatus": 200
@@ -1683,27 +1683,13 @@
       "item": "nba.injuries.official",
       "source": "NBA 官方傷兵報告",
       "url": "https://official.nba.com/nba-injury-report-2026-27-season/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401909097",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909097",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "ETIMEDOUT",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "ETIMEDOUT"
         }
       ]
     },
@@ -1980,7 +1966,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1758,
+      "count": 1756,
       "attempts": [
         {
           "httpStatus": 200
@@ -1994,7 +1980,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 896,
+      "count": 891,
       "attempts": [
         {
           "httpStatus": 200
