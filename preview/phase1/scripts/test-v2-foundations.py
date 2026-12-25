@@ -2,7 +2,11 @@
 """Foundation checks for winter-sport v2 pre-rendered HTML."""
 from __future__ import annotations
 
+import json
 import re
+import subprocess
+import tempfile
+from copy import deepcopy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +23,7 @@ PAGES = [
 HUBS = [name for name in PAGES if name.endswith("-hub.html")]
 # Keep the leak check to Simplified markers that should never appear in Traditional copy.
 SIMPLIFIED_MARKERS = ("于是", "后面", "主场", "客场", "进球", "让分", "盘口", "伤兵", "对阵", "赛季", "胜负")
+ALL_LEAGUE_FALLBACK = "以下為各聯賽最近完賽與目前排名"
 
 
 def fail(msg: str) -> int:
@@ -26,7 +31,243 @@ def fail(msg: str) -> int:
     return 1
 
 
+def hub_panel(html: str, panel: str) -> str:
+    match = re.search(
+        rf'<section class="hub-card"[^>]*data-panel="{re.escape(panel)}"[^>]*>(.*?)</section>',
+        html,
+        re.S,
+    )
+    return match.group(1) if match else ""
+
+
+def all_panel_lists_games(html: str, preview_page: str) -> bool:
+    return f"{preview_page}?game=" in hub_panel(html, "all")
+
+
+def check_football_all_fallback(html: str) -> str | None:
+    """Require all-league fallback copy only when the 全部 panel itself has no games."""
+    panel = hub_panel(html, "all")
+    if not panel:
+        return "足球總覽缺少全部面板"
+    if all_panel_lists_games(html, "football-v2-preview.html"):
+        if ALL_LEAGUE_FALLBACK in panel:
+            return "足球全部已有賽程卻仍寫各聯賽備援說明"
+        return None
+    if "今日無賽事" not in panel:
+        return "足球全部無賽程時未標今日無賽事"
+    has_rows = "最近完賽" in panel or "目前排名" in panel
+    if not has_rows:
+        return None
+    if "英超　最近完賽" not in panel and "英超" not in panel[:2500]:
+        return "足球全部備援未標示聯賽"
+    if ALL_LEAGUE_FALLBACK not in panel:
+        return "足球全部備援缺少各聯賽說明"
+    if "<h3>英超</h3>" in html:
+        return "足球總覽仍重複英超標題"
+    return None
+
+
+def check_hockey_all_fallback(html: str) -> str | None:
+    """Require NHL all-league fallback copy only when the 全部 panel itself has no games."""
+    panel = hub_panel(html, "all")
+    if not panel:
+        return "冰球總覽缺少全部面板"
+    if all_panel_lists_games(html, "hockey-v2-preview.html"):
+        if ALL_LEAGUE_FALLBACK in panel:
+            return "冰球全部已有賽程卻仍寫各聯賽備援說明"
+        return None
+    if "今日無賽事" not in panel:
+        return "冰球全部無賽程時未標今日無賽事"
+    has_rows = "最近完賽" in panel or "目前排名" in panel
+    if not has_rows:
+        return None
+    if "NHL 北美冰球　最近完賽" not in panel:
+        return "冰球全部備援未標示 NHL 北美冰球"
+    if "<h3>NHL 北美冰球</h3>" in html:
+        return "冰球總覽仍重複 NHL 標題"
+    return None
+
+
+def render_hub(js_files: list[str], export_name: str, hub: dict) -> str:
+    script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const hub = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const files = process.argv[2].split(',');
+const exportName = process.argv[3];
+class El {
+  constructor() { this.innerHTML = ''; this.hidden = false; this.attrs = {}; this.children = []; }
+  setAttribute(key, value) { this.attrs[key] = String(value); }
+  getAttribute(key) { return this.attrs[key] ?? null; }
+  addEventListener() {}
+  querySelector() { return null; }
+  querySelectorAll() { return []; }
+  closest() { return this; }
+  appendChild(child) { this.children.push(child); return child; }
+}
+const app = new El();
+const metas = [];
+const links = [];
+const document = {
+  title: '',
+  head: new El(),
+  body: app,
+  getElementById(id) { return id === 'app' ? app : null; },
+  querySelector(sel) {
+    if (sel === 'meta[name="description"]') return metas[0] || null;
+    if (sel === 'link[rel="canonical"]') return links[0] || null;
+    return null;
+  },
+  querySelectorAll() { return []; },
+  createElement(tag) {
+    const el = new El();
+    if (tag === 'meta') metas.push(el);
+    if (tag === 'link') links.push(el);
+    return el;
+  },
+};
+const sandbox = {
+  window: null,
+  document,
+  location: { search: '', pathname: '/preview', href: 'http://127.0.0.1/' },
+  URLSearchParams,
+  console,
+  __V2_PRERENDER__: true,
+};
+sandbox.window = sandbox;
+sandbox.globalThis = sandbox;
+const context = vm.createContext(sandbox);
+for (const file of files) {
+  vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+}
+sandbox[exportName].renderHub(hub, app);
+process.stdout.write(app.innerHTML);
+"""
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as tmp:
+        json.dump(hub, tmp, ensure_ascii=False)
+        hub_path = tmp.name
+    try:
+        built = subprocess.run(
+            ["node", "-e", script, hub_path, ",".join(js_files), export_name],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+    finally:
+        Path(hub_path).unlink(missing_ok=True)
+    if built.returncode != 0:
+        raise RuntimeError(built.stderr.strip() or built.stdout.strip() or "無法重繪總覽")
+    return built.stdout
+
+
+def sample_game(league: str, file_id: str) -> dict:
+    return {
+        "id": file_id.split("-", 1)[-1],
+        "fileId": file_id,
+        "leagueId": file_id.split("-", 1)[0],
+        "league": league,
+        "taiwanDate": "2026/12/26",
+        "taiwanTime": "20:00",
+        "status": "未開賽",
+        "away": "客隊",
+        "home": "主隊",
+    }
+
+
+def football_hub_with_games(base: dict, leagues_with_games: set[str]) -> dict:
+    hub = deepcopy(base)
+    for league in hub.get("leagues") or []:
+        name = league.get("name") or ""
+        if name in leagues_with_games:
+            league["status"] = "有賽程"
+            league["reason"] = None
+            league["games"] = [sample_game(name, f"{league.get('leagueId') or 'eng.1'}-holiday")]
+        else:
+            league["status"] = "今日無賽事"
+            league["reason"] = "今日與明日沒有公開賽程"
+            league["games"] = []
+    return hub
+
+
+def hockey_hub_with_games(base: dict, nhl_games: bool) -> dict:
+    hub = deepcopy(base)
+    for league in hub.get("leagues") or []:
+        if league.get("name") == "NHL 北美冰球" and nhl_games:
+            league["status"] = "有賽程"
+            league["reason"] = None
+            league["games"] = [{
+                "id": "holiday-nhl",
+                "leagueId": "nhl",
+                "taiwanDate": "2026/12/26",
+                "taiwanTime": "08:00",
+                "status": "未開賽",
+                "away": "客隊",
+                "home": "主隊",
+            }]
+        else:
+            league["status"] = "今日無賽事"
+            league["reason"] = league.get("reason") or "今日與明日沒有公開賽程"
+            league["games"] = []
+    hub["status"] = "有賽程" if nhl_games else "今日無賽事"
+    return hub
+
+
+def test_holiday_hub_fallback() -> None:
+    """Mixed empty leagues must not be treated as a full 全部 fallback."""
+    football_base = json.loads((ROOT / "data" / "football-v2" / "hub.json").read_text(encoding="utf-8"))
+    hockey_base = json.loads((ROOT / "data" / "hockey-v2" / "hub.json").read_text(encoding="utf-8"))
+    football_js = ["assets/v2-common.js", "assets/football-v2.js"]
+    hockey_js = ["assets/v2-common.js", "assets/hockey-v2.js"]
+
+    mixed = football_hub_with_games(football_base, {"英超"})
+    mixed_html = render_hub(football_js, "FootballV2", mixed)
+    mixed_all = hub_panel(mixed_html, "all")
+    if "football-v2-preview.html?game=" not in mixed_all:
+        raise AssertionError("混合賽程日的足球全部面板應列出仍有比賽的聯賽")
+    if "今日無賽事" not in mixed_html:
+        raise AssertionError("混合賽程日的空白聯賽分頁應標今日無賽事")
+    if ALL_LEAGUE_FALLBACK in mixed_all:
+        raise AssertionError("混合賽程日的足球全部面板不應改寫成各聯賽備援")
+    err = check_football_all_fallback(mixed_html)
+    if err:
+        raise AssertionError(err)
+
+    empty = football_hub_with_games(football_base, set())
+    empty_html = render_hub(football_js, "FootballV2", empty)
+    empty_all = hub_panel(empty_html, "all")
+    if "football-v2-preview.html?game=" in empty_all:
+        raise AssertionError("全部足球聯賽無賽時，全部面板不應列出單場連結")
+    if ALL_LEAGUE_FALLBACK not in empty_all:
+        raise AssertionError("全部足球聯賽無賽時，全部面板應列出各聯賽最近完賽與目前排名")
+    err = check_football_all_fallback(empty_html)
+    if err:
+        raise AssertionError(err)
+
+    hockey_mixed = hockey_hub_with_games(hockey_base, True)
+    hockey_mixed_html = render_hub(hockey_js, "HockeyV2", hockey_mixed)
+    if "今日無賽事" not in hockey_mixed_html:
+        raise AssertionError("NHL 有賽、其他冰球聯賽空白時，空白分頁應標今日無賽事")
+    err = check_hockey_all_fallback(hockey_mixed_html)
+    if err:
+        raise AssertionError(err)
+
+    hockey_empty = hockey_hub_with_games(hockey_base, False)
+    hockey_empty_html = render_hub(hockey_js, "HockeyV2", hockey_empty)
+    hockey_empty_all = hub_panel(hockey_empty_html, "all")
+    if ALL_LEAGUE_FALLBACK not in hockey_empty_all:
+        raise AssertionError("全部冰球聯賽無賽時，全部面板應列出各聯賽最近完賽與目前排名")
+    err = check_hockey_all_fallback(hockey_empty_html)
+    if err:
+        raise AssertionError(err)
+
+
 def main() -> int:
+    try:
+        test_holiday_hub_fallback()
+    except Exception as exc:
+        return fail(f"假期／部分聯賽無賽回歸測試失敗：{exc}")
+    print("假期混合賽程與全部無賽的總覽備援回歸測試通過。")
+
     htmls = {name: (ROOT / name).read_text(encoding="utf-8") for name in PAGES}
     for name, html in htmls.items():
         if "資料載入中" in html:
@@ -114,20 +355,15 @@ def main() -> int:
 
     football_hub = htmls["football-v2-hub.html"]
     hockey_hub = htmls["hockey-v2-hub.html"]
-    if "今日無賽事" in football_hub:
-        if "英超　最近完賽" not in football_hub and "英超" not in football_hub.split("全部", 1)[-1][:2500]:
-            return fail("足球全部備援未標示聯賽")
-        if "以下為各聯賽最近完賽與目前排名" not in football_hub:
-            return fail("足球全部備援缺少各聯賽說明")
-        if "<h3>英超</h3>" in football_hub:
-            return fail("足球總覽仍重複英超標題")
-    if "今日無賽事" in hockey_hub:
-        if "NHL 北美冰球　最近完賽" not in hockey_hub:
-            return fail("冰球全部備援未標示 NHL 北美冰球")
-        if "<h3>NHL 北美冰球</h3>" in hockey_hub:
-            return fail("冰球總覽仍重複 NHL 標題")
+    football_err = check_football_all_fallback(football_hub)
+    if football_err:
+        return fail(football_err)
+    hockey_err = check_hockey_all_fallback(hockey_hub)
+    if hockey_err:
+        return fail(hockey_err)
     if "以下列出即將開打場次與目前排名" in tennis_hub:
-        if "ATP 男子職網　目前排名" not in tennis_hub or "WTA 女子職網　目前排名" not in tennis_hub:
+        tennis_all = hub_panel(tennis_hub, "all") or tennis_hub
+        if "ATP 男子職網　目前排名" not in tennis_all or "WTA 女子職網　目前排名" not in tennis_all:
             return fail("網球全部備援未列出目前排名")
         if "第 4 名　謝爾頓第 6 名" in tennis_hub:
             return fail("網球總覽排名姓名仍黏在一起")

@@ -387,15 +387,19 @@ def main() -> int:
         return fail("首頁球種總覽不應再連到獨立冰球總覽")
 
     analysis = htmls["analysis-v2.html"]
-    if "國際盤與台灣運彩結算口徑不同" not in analysis:
-        return fail("運彩分析缺少國際盤口徑說明")
     if "大小局參考 21.5" in analysis:
         return fail("運彩分析把固定參考線 21.5 寫成國際盤")
-    if "傷兵／先發：" not in analysis:
-        return fail("運彩分析缺少傷兵／先發欄位標示")
-    if "（客）" not in analysis or "（主）" not in analysis:
-        if "（甲）" not in analysis:
-            return fail("運彩分析缺少主客或甲乙標示")
+    analysis_cards = "analysis-card" in analysis
+    if analysis_cards:
+        if "國際盤與台灣運彩結算口徑不同" not in analysis:
+            return fail("運彩分析缺少國際盤口徑說明")
+        if "傷兵／先發：" not in analysis:
+            return fail("運彩分析缺少傷兵／先發欄位標示")
+        if "（客）" not in analysis or "（主）" not in analysis:
+            if "（甲）" not in analysis:
+                return fail("運彩分析缺少主客或甲乙標示")
+    elif "目前沒有符合篩選的場次" not in analysis:
+        return fail("運彩分析在無場次時缺少空狀態說明")
 
     nba_standings = htmls["nba-standings-v2.html"]
     if 'data-label="積分"' in nba_standings or ">積分<" in nba_standings:
