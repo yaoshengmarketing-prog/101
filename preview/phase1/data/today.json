@@ -374,8 +374,8 @@
             "sourceName": "Boston Celtics"
           },
           "score": [
-            9,
-            16
+            24,
+            33
           ],
           "espnId": "401909098",
           "provenance": {
@@ -783,13 +783,13 @@
               },
               "spread": -1,
               "spreadPrice": {
-                "home": 1.91,
+                "home": 1.92,
                 "away": 1.99
               },
               "total": 220,
               "totalPrice": {
-                "over": 1.99,
-                "under": 1.9
+                "over": 2.02,
+                "under": 1.87
               },
               "source": "pinnacle"
             }
@@ -812,10 +812,6 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Adem Bona",
-                      "status": "可能出賽"
-                    },
-                    {
                       "name": "Ariel Hukporti",
                       "status": "缺陣"
                     },
@@ -830,10 +826,13 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                    "publishedAt": "2026-12-25T20:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                    "publishedAt": "2026-12-25T20:15:00.000Z"
                   },
-                  "complete": true
+                  "complete": true,
+                  "available": [
+                    "Adem Bona"
+                  ]
                 }
               },
               {
@@ -856,8 +855,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                    "publishedAt": "2026-12-25T20:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                    "publishedAt": "2026-12-25T20:15:00.000Z"
                   },
                   "complete": true,
                   "available": [
@@ -1179,8 +1178,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                    "publishedAt": "2026-12-25T20:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                    "publishedAt": "2026-12-25T20:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -1225,8 +1224,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                    "publishedAt": "2026-12-25T20:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                    "publishedAt": "2026-12-25T20:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -1546,8 +1545,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                    "publishedAt": "2026-12-25T20:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                    "publishedAt": "2026-12-25T20:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -1592,8 +1591,8 @@
                   ],
                   "provenance": {
                     "source": "NBA 官方傷兵報告",
-                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                    "publishedAt": "2026-12-25T20:00:00.000Z"
+                    "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                    "publishedAt": "2026-12-25T20:15:00.000Z"
                   },
                   "complete": true
                 }
@@ -5803,7 +5802,7 @@
               "total": 2.25,
               "totalPrice": {
                 "over": 1.93,
-                "under": 1.95
+                "under": 1.96
               }
             }
           },
@@ -22266,14 +22265,14 @@
           },
           "score": [
             10,
-            13
+            14
           ],
           "espnId": "401873141",
           "sport": "nfl",
           "season": 2026,
           "week": 16,
           "competitionId": "401873141",
-          "nflPeriod": 3,
+          "nflPeriod": 4,
           "nflPeriods": {
             "quarters": [
               [
@@ -22286,24 +22285,27 @@
               ],
               [
                 0,
-                6
+                7
               ],
-              null
+              [
+                0,
+                0
+              ]
             ],
             "overtime": null
           },
-          "liveDetail": "第3節 剩 03:58",
+          "liveDetail": "第4節 剩 15:00",
           "nflSituation": {
-            "possession": null,
-            "down": null,
-            "redZone": true
+            "possession": 1,
+            "down": 1,
+            "redZone": false
           },
           "records": [
             "8-6",
             "11-3"
           ],
           "weather": {
-            "celsius": 1
+            "celsius": 0
           },
           "neutralSite": false,
           "provenance": {
@@ -23270,7 +23272,7 @@
               },
               "total": 52.5,
               "totalPrice": {
-                "over": 1.89,
+                "over": 1.88,
                 "under": 2
               },
               "markets": {
@@ -23293,7 +23295,7 @@
                 "first": {
                   "moneyline": {
                     "home": 2.43,
-                    "away": 1.61
+                    "away": 1.6
                   },
                   "spread": 0.5,
                   "spreadPrice": {
@@ -23303,14 +23305,14 @@
                   "total": 9.5,
                   "totalPrice": {
                     "over": 1.67,
-                    "under": 2.26
+                    "under": 2.27
                   }
                 },
                 "awayTotal": {
                   "total": 26.5,
                   "totalPrice": {
-                    "over": 1.63,
-                    "under": 2.35
+                    "over": 1.62,
+                    "under": 2.36
                   }
                 },
                 "homeTotal": {
@@ -23342,16 +23344,14 @@
                 "injuries": {
                   "value": [
                     {
-                      "name": "Greg Gaines",
-                      "status": "長期傷兵名單",
-                      "position": "DT",
-                      "bodyPart": "腳踝"
+                      "name": "Jalon Kilgore",
+                      "status": "缺陣",
+                      "position": "S"
                     },
                     {
-                      "name": "Greg Rousseau",
-                      "status": "出賽未定",
-                      "position": "LB",
-                      "bodyPart": "膝蓋"
+                      "name": "Jude Bowry",
+                      "status": "缺陣",
+                      "position": "OT"
                     },
                     {
                       "name": "Keleki Latu",
@@ -23365,10 +23365,9 @@
                       "bodyPart": "腦震盪"
                     },
                     {
-                      "name": "Zane Durant",
-                      "status": "長期傷兵名單",
-                      "position": "DT",
-                      "bodyPart": "頸部"
+                      "name": "Mike Danna",
+                      "status": "缺陣",
+                      "position": "DE"
                     }
                   ]
                 },
@@ -26846,6 +26845,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-24",
+          "taiwanDate": "2026-12-25",
+          "drawAt": null,
+          "numbers": [
+            1,
+            7,
+            17,
+            23,
+            32
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -26893,6 +26910,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-23",
+              "taiwanDate": "2026-12-24",
+              "drawAt": null,
+              "numbers": [
+                3,
+                18,
+                23,
+                29,
+                39
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -26924,6 +26959,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-22",
+              "taiwanDate": "2026-12-23",
+              "drawAt": null,
+              "numbers": [
+                2,
+                25,
+                29,
+                31,
+                39
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -27412,10 +27465,6 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Adem Bona",
-                    "status": "可能出賽"
-                  },
-                  {
                     "name": "Ariel Hukporti",
                     "status": "缺陣"
                   },
@@ -27430,10 +27479,13 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                  "publishedAt": "2026-12-25T20:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                  "publishedAt": "2026-12-25T20:15:00.000Z"
                 },
-                "complete": true
+                "complete": true,
+                "available": [
+                  "Adem Bona"
+                ]
               }
             },
             {
@@ -27456,8 +27508,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                  "publishedAt": "2026-12-25T20:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                  "publishedAt": "2026-12-25T20:15:00.000Z"
                 },
                 "complete": true,
                 "available": [
@@ -27666,8 +27718,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                  "publishedAt": "2026-12-25T20:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                  "publishedAt": "2026-12-25T20:15:00.000Z"
                 },
                 "complete": true
               }
@@ -27712,8 +27764,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                  "publishedAt": "2026-12-25T20:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                  "publishedAt": "2026-12-25T20:15:00.000Z"
                 },
                 "complete": true
               }
@@ -27920,8 +27972,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                  "publishedAt": "2026-12-25T20:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                  "publishedAt": "2026-12-25T20:15:00.000Z"
                 },
                 "complete": true
               }
@@ -27966,8 +28018,8 @@
                 ],
                 "provenance": {
                   "source": "NBA 官方傷兵報告",
-                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_00PM.pdf",
-                  "publishedAt": "2026-12-25T20:00:00.000Z"
+                  "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-25_03_15PM.pdf",
+                  "publishedAt": "2026-12-25T20:15:00.000Z"
                 },
                 "complete": true
               }
@@ -39375,16 +39427,14 @@
               "injuries": {
                 "value": [
                   {
-                    "name": "Greg Gaines",
-                    "status": "長期傷兵名單",
-                    "position": "DT",
-                    "bodyPart": "腳踝"
+                    "name": "Jalon Kilgore",
+                    "status": "缺陣",
+                    "position": "S"
                   },
                   {
-                    "name": "Greg Rousseau",
-                    "status": "出賽未定",
-                    "position": "LB",
-                    "bodyPart": "膝蓋"
+                    "name": "Jude Bowry",
+                    "status": "缺陣",
+                    "position": "OT"
                   },
                   {
                     "name": "Keleki Latu",
@@ -39398,10 +39448,9 @@
                     "bodyPart": "腦震盪"
                   },
                   {
-                    "name": "Zane Durant",
-                    "status": "長期傷兵名單",
-                    "position": "DT",
-                    "bodyPart": "頸部"
+                    "name": "Mike Danna",
+                    "status": "缺陣",
+                    "position": "DE"
                   }
                 ]
               },
@@ -41426,6 +41475,15 @@
       "from": "出賽待定",
       "to": "缺陣",
       "at": "2026-12-26T03:16:26.525+08:00"
+    },
+    {
+      "gameId": "401909099",
+      "team": "PHI",
+      "kind": "injury",
+      "player": "Adem Bona",
+      "from": "可能出賽",
+      "to": "可出賽",
+      "at": "2026-12-26T04:16:24.792+08:00"
     }
   ]
 }
