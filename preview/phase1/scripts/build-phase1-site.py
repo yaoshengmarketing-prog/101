@@ -580,10 +580,14 @@ def analysis_from_file(meta: dict) -> dict | None:
         away, home = payload.get("away") or {}, payload.get("home") or {}
         row["away"] = (payload.get("game") or {}).get("away", {}).get("name") or meta["away"]
         row["home"] = (payload.get("game") or {}).get("home", {}).get("name") or meta["home"]
-        row["awayAvg"] = avg_text((away.get("away") or {}).get("avg", {}).get("scored"), (away.get("away") or {}).get("avg", {}).get("conceded"), "客場")
-        row["homeAvg"] = avg_text((home.get("home") or {}).get("avg", {}).get("scored"), (home.get("home") or {}).get("avg", {}).get("conceded"), "主場")
-        row["awaySeason"] = avg_text((away.get("season") or {}).get("avg", {}).get("scored"), (away.get("season") or {}).get("avg", {}).get("conceded"), "全季")
-        row["homeSeason"] = avg_text((home.get("season") or {}).get("avg", {}).get("scored"), (home.get("season") or {}).get("avg", {}).get("conceded"), "全季")
+        def basketball_avg(summary, scope):
+            # A valid zero-game sample has avg: null; preserve real zero values.
+            avg = (summary or {}).get("avg") or {}
+            return avg_text(avg.get("scored"), avg.get("conceded"), scope)
+        row["awayAvg"] = basketball_avg(away.get("away"), "客場")
+        row["homeAvg"] = basketball_avg(home.get("home"), "主場")
+        row["awaySeason"] = basketball_avg(away.get("season"), "全季")
+        row["homeSeason"] = basketball_avg(home.get("season"), "全季")
         row["awayForm"] = (away.get("last10") or {}).get("record") or MISSING
         row["homeForm"] = (home.get("last10") or {}).get("record") or MISSING
         spread_a = ((away.get("ats") or {}).get("spread") or {})

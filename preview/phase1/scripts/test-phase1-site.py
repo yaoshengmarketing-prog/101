@@ -2,9 +2,11 @@
 """Checks for Phase 1 multi-page preview architecture."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,7 +142,51 @@ def local_target(href: str) -> Path | None:
     return ROOT / path
 
 
+def test_basketball_missing_averages() -> None:
+    """Legal no-sample JSON must not stop the shared analysis snapshot."""
+    path = ROOT / "scripts" / "build-phase1-site.py"
+    spec = importlib.util.spec_from_file_location("phase1_site", path)
+    assert spec and spec.loader
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    from copy import deepcopy
+
+    meta = {"sport": "basketball", "sportLabel": "籃球", "league": "NBA 美國職籃",
+            "leagueId": "nba", "taiwanDate": "2026/12/25", "taiwanTime": "2026/12/25 09:00",
+            "href": "basketball-v2-preview.html", "away": "客隊", "home": "主隊"}
+    base = {"away": {"away": {"avg": {"scored": 0, "conceded": 98.5}},
+                     "season": {"avg": {"scored": 111.2, "conceded": 105}}},
+            "home": {"home": {"avg": {"scored": 109, "conceded": 0}},
+                     "season": {"avg": {"scored": 107, "conceded": 102.3}}}}
+    expected = {"awayAvg": "客場場均得 0、失 98.5", "homeAvg": "主場場均得 109、失 0",
+                "awaySeason": "全季場均得 111.2、失 105", "homeSeason": "全季場均得 107、失 102.3"}
+    targets = [("away", "away", "awayAvg"), ("home", "home", "homeAvg"),
+               ("away", "season", "awaySeason"), ("home", "season", "homeSeason")]
+    with tempfile.TemporaryDirectory() as tmp:
+        def row_for(payload, filename):
+            data = Path(tmp) / filename
+            data.write_text(json.dumps(payload), encoding="utf-8")
+            return site.analysis_from_file({**meta, "file": str(data)})
+        normal = row_for(base, "normal.json")
+        assert {k: normal[k] for k in expected} == expected
+        for team, scope, key in targets:
+            for missing in ({"games": 0, "avg": None}, {"games": 0}):
+                payload = deepcopy(base)
+                payload[team][scope] = missing
+                row = row_for(payload, "missing.json")
+                assert row["away"] == meta["away"] and row["home"] == meta["home"]
+                assert row["href"] == meta["href"] and row["taiwanDate"] == meta["taiwanDate"]
+                assert {k: row[k] for k in expected} == {**expected, key: site.MISSING}
+                assert row_for(base, "normal.json") == normal
+        no_samples = {"away": {"away": {"games": 0, "avg": None}, "season": {"games": 0}},
+                      "home": {"home": {"games": 0}, "season": {"games": 0, "avg": None}}}
+        row = row_for(no_samples, "all-missing.json")
+        assert all(row[k] == site.MISSING for k in expected)
+        assert row_for(base, "normal.json") == normal
+
+
 def main() -> int:
+    test_basketball_missing_averages()
     htmls = {}
     for name, expected_title in PAGES.items():
         path = ROOT / name
