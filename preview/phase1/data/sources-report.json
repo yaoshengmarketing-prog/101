@@ -150,7 +150,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 376,
+      "count": 328,
       "attempts": [
         {
           "httpStatus": 200
@@ -164,7 +164,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 94,
+      "count": 69,
       "attempts": [
         {
           "httpStatus": 200
@@ -235,6 +235,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.stats.401892116",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892116",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -683,7 +697,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1846,
+      "count": 1847,
       "attempts": [
         {
           "httpStatus": 200
@@ -1131,7 +1145,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1568,13 +1582,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1932,24 +1949,10 @@
       "item": "nfl.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/markets/straight",
-      "status": "failed",
-      "httpStatus": 401,
-      "error": "HTTP 401",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 401
-        }
-      ]
-    },
-    {
-      "item": "nfl.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1927,
+      "count": 1331,
       "attempts": [
         {
           "httpStatus": 200
@@ -1964,20 +1967,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 639,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/sports/15/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 665,
       "attempts": [
         {
           "httpStatus": 200
