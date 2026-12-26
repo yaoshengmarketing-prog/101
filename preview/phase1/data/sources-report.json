@@ -192,7 +192,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 415,
+      "count": 414,
       "attempts": [
         {
           "httpStatus": 200
@@ -1047,7 +1047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1159,7 +1159,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1257,7 +1257,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 714,
+      "count": 723,
       "attempts": [
         {
           "httpStatus": 200
@@ -1700,7 +1700,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 327,
+      "count": 323,
       "attempts": [
         {
           "httpStatus": 200
@@ -1938,7 +1938,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 3,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1966,7 +1966,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1394,
+      "count": 1387,
       "attempts": [
         {
           "httpStatus": 200
@@ -1980,7 +1980,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 703,
+      "count": 701,
       "attempts": [
         {
           "httpStatus": 200
@@ -2030,6 +2030,20 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873143",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-26&endDate=2026-12-26",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -2061,6 +2075,20 @@
       "item": "nfl.summary.401873142",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873142",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873143",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873143",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
