@@ -1086,13 +1086,13 @@
       "item": "hockey.check.injuries.nhl-2026020604",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774947",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1257,7 +1257,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 678,
+      "count": 687,
       "attempts": [
         {
           "httpStatus": 200
@@ -1271,7 +1271,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 73,
+      "count": 82,
       "attempts": [
         {
           "httpStatus": 200
@@ -1599,7 +1599,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 30,
+      "count": 29,
       "attempts": [
         {
           "httpStatus": 200
@@ -1711,7 +1711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 350,
+      "count": 335,
       "attempts": [
         {
           "httpStatus": 200
@@ -1977,7 +1977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1481,
+      "count": 1466,
       "attempts": [
         {
           "httpStatus": 200
@@ -2044,10 +2044,24 @@
       "item": "nfl.score-check.401873141",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-26&endDate=2026-12-26",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873141",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714881",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
