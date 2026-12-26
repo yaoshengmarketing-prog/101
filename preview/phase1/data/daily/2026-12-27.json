@@ -7169,7 +7169,7 @@
         {
           "id": "401878733",
           "start": "2026-12-26T17:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "364",
             "key": "liverpool",
@@ -8144,7 +8144,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 21,
+                "onTarget": 7,
+                "possession": 68.5
+              },
+              {
+                "shots": 11,
+                "onTarget": 3,
+                "possession": 31.5
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878733"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               1,
@@ -8203,19 +8220,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 3.82,
-                "away": 1.98,
-                "draw": 3.84
+                "home": 3.8,
+                "away": 1.99,
+                "draw": 3.83
               },
               "spread": 0.5,
               "spreadPrice": {
                 "home": 1.93,
-                "away": 1.99
+                "away": 2
               },
               "total": 3,
               "totalPrice": {
-                "over": 2.01,
-                "under": 1.9
+                "over": 2,
+                "under": 1.91
               }
             }
           },
@@ -9110,17 +9127,17 @@
               "moneyline": {
                 "home": 4.76,
                 "away": 1.68,
-                "draw": 4.4
+                "draw": 4.36
               },
               "spread": 0.75,
               "spreadPrice": {
-                "home": 2.05,
-                "away": 1.86
+                "home": 2.04,
+                "away": 1.88
               },
               "total": 3,
               "totalPrice": {
-                "over": 1.95,
-                "under": 1.93
+                "over": 2,
+                "under": 1.89
               }
             }
           },
@@ -9947,19 +9964,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 2.14,
-                "away": 3.4,
-                "draw": 3.72
+                "home": 2.13,
+                "away": 3.39,
+                "draw": 3.75
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 2.14,
-                "away": 1.79
+                "home": 2.13,
+                "away": 1.8
               },
               "total": 3,
               "totalPrice": {
-                "over": 2.05,
-                "under": 1.85
+                "over": 2,
+                "under": 1.89
               }
             }
           },
@@ -10831,19 +10848,19 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 7.92,
-                "away": 1.4,
-                "draw": 5.11
+                "home": 7.94,
+                "away": 1.41,
+                "draw": 5.04
               },
               "spread": 1.25,
               "spreadPrice": {
-                "home": 2.03,
-                "away": 1.88
+                "home": 2.01,
+                "away": 1.89
               },
               "total": 3,
               "totalPrice": {
-                "over": 1.98,
-                "under": 1.91
+                "over": 2.05,
+                "under": 1.85
               }
             }
           },
@@ -22026,64 +22043,64 @@
           "odds": {
             "international": {
               "moneyline": {
-                "home": 4.59,
-                "away": 1.23
+                "home": 4.68,
+                "away": 1.22
               },
               "spread": 10,
               "spreadPrice": {
-                "home": 1.87,
-                "away": 2.04
+                "home": 1.88,
+                "away": 2.02
               },
-              "total": 53,
+              "total": 53.5,
               "totalPrice": {
-                "over": 1.86,
-                "under": 2.03
+                "over": 1.94,
+                "under": 1.94
               },
               "markets": {
                 "half": {
                   "moneyline": {
-                    "home": 3.67,
+                    "home": 3.7,
                     "away": 1.31
                   },
                   "spread": 6.5,
                   "spreadPrice": {
                     "home": 2.02,
-                    "away": 1.88
+                    "away": 1.87
                   },
                   "total": 27,
                   "totalPrice": {
-                    "over": 1.94,
-                    "under": 1.93
+                    "over": 1.97,
+                    "under": 1.9
                   }
                 },
                 "first": {
                   "moneyline": {
-                    "home": 3.09,
-                    "away": 1.4
+                    "home": 3.11,
+                    "away": 1.39
                   },
                   "spread": 0.5,
                   "spreadPrice": {
-                    "home": 2.16,
+                    "home": 2.17,
                     "away": 1.75
                   },
                   "total": 10,
                   "totalPrice": {
-                    "over": 1.86,
-                    "under": 1.99
+                    "over": 1.88,
+                    "under": 1.97
                   }
                 },
                 "awayTotal": {
                   "total": 30.5,
                   "totalPrice": {
-                    "over": 1.7,
-                    "under": 2.22
+                    "over": 1.69,
+                    "under": 2.23
                   }
                 },
                 "homeTotal": {
                   "total": 22.5,
                   "totalPrice": {
-                    "over": 1.97,
-                    "under": 1.88
+                    "over": 2.02,
+                    "under": 1.84
                   }
                 }
               },
@@ -30203,7 +30220,7 @@
                     },
                     {
                       "name": "Tyler Goodson",
-                      "status": "長期傷兵名單",
+                      "status": "出賽未定",
                       "position": "RB"
                     }
                   ]
@@ -31199,6 +31216,24 @@
           ],
           "special": null,
           "provenance": {
+            "source": "Lottery.net",
+            "url": "https://www.lottery.net/california/fantasy-5/numbers"
+          }
+        },
+        {
+          "period": null,
+          "localDate": "2026-12-25",
+          "taiwanDate": "2026-12-26",
+          "drawAt": null,
+          "numbers": [
+            3,
+            10,
+            22,
+            28,
+            36
+          ],
+          "special": null,
+          "provenance": {
             "source": "LotteryUSA",
             "url": "https://www.lotteryusa.com/california/fantasy-5/"
           }
@@ -31246,6 +31281,24 @@
               ],
               "special": null,
               "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-24",
+              "taiwanDate": "2026-12-25",
+              "drawAt": null,
+              "numbers": [
+                1,
+                7,
+                17,
+                23,
+                32
+              ],
+              "special": null,
+              "provenance": {
                 "source": "LotteryUSA",
                 "url": "https://www.lotteryusa.com/california/fantasy-5/"
               }
@@ -31277,6 +31330,24 @@
               "provenance": {
                 "source": "星彩網",
                 "url": "https://star539.com/games/fantasy5"
+              }
+            },
+            {
+              "period": null,
+              "localDate": "2026-12-23",
+              "taiwanDate": "2026-12-24",
+              "drawAt": null,
+              "numbers": [
+                3,
+                18,
+                23,
+                29,
+                39
+              ],
+              "special": null,
+              "provenance": {
+                "source": "Lottery.net",
+                "url": "https://www.lottery.net/california/fantasy-5/numbers"
               }
             },
             {
@@ -47743,7 +47814,7 @@
                   },
                   {
                     "name": "Tyler Goodson",
-                    "status": "長期傷兵名單",
+                    "status": "出賽未定",
                     "position": "RB"
                   }
                 ]
