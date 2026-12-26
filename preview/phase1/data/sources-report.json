@@ -115,20 +115,6 @@
       ]
     },
     {
-      "item": "aus.1.football.summary.401892116",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892116",
-      "status": "failed",
-      "httpStatus": 200,
-      "error": "Unexpected end of JSON input",
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_conceded_team.json",
@@ -231,10 +217,24 @@
       "item": "aus.1.schedule.2026-12-26",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20261226",
+      "status": "failed",
+      "httpStatus": 200,
+      "error": "Unexpected end of JSON input",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.schedule.2026-12-26",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1,
+      "count": 156,
       "attempts": [
         {
           "httpStatus": 200
@@ -539,10 +539,10 @@
       "item": "eng.1.football.summary.401878731",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878731",
-      "status": "failed",
+      "status": "ok",
       "httpStatus": 200,
-      "error": "Unexpected end of JSON input",
-      "count": 0,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -725,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 797,
+      "count": 796,
       "attempts": [
         {
           "httpStatus": 200
@@ -1047,7 +1047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1683,7 +1683,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 13,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1697,7 +1697,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 281,
+      "count": 315,
       "attempts": [
         {
           "httpStatus": 200
@@ -1963,7 +1963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1387,
+      "count": 1333,
       "attempts": [
         {
           "httpStatus": 200
