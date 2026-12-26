@@ -680,10 +680,10 @@
       "item": "eng.1.lineup.401878731",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/tottenham-hotspur-vs-afc-bournemouth/2gqg4e",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -708,10 +708,10 @@
       "item": "eng.1.lineup.401878734",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/fulham-vs-brighton-hove-albion/3c2rvp",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -736,10 +736,10 @@
       "item": "eng.1.lineup.401879196",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/ipswich-town-vs-brentford/396dqp",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -764,10 +764,10 @@
       "item": "eng.1.lineup.401879197",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/sunderland-vs-everton/2fgq72",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -781,7 +781,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1783,
+      "count": 1820,
       "attempts": [
         {
           "httpStatus": 200
@@ -1355,7 +1355,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 114,
+      "count": 116,
       "attempts": [
         {
           "httpStatus": 200
@@ -1694,13 +1694,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
