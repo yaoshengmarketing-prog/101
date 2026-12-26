@@ -515,7 +515,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 593,
+      "count": 589,
       "attempts": [
         {
           "httpStatus": 200
@@ -893,7 +893,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -907,7 +907,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -935,7 +935,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -949,7 +949,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -963,7 +963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -977,7 +977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -991,7 +991,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 40,
       "attempts": [
         {
           "httpStatus": 200
@@ -1215,7 +1215,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1374,
+      "count": 1371,
       "attempts": [
         {
           "httpStatus": 200
@@ -1229,7 +1229,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 769,
+      "count": 765,
       "attempts": [
         {
           "httpStatus": 200
@@ -1571,16 +1571,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1669,13 +1666,27 @@
       ]
     },
     {
+      "item": "nba.lineup.401910191",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910191",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 791,
+      "count": 770,
       "attempts": [
         {
           "httpStatus": 200
@@ -1689,7 +1700,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 252,
+      "count": 217,
       "attempts": [
         {
           "httpStatus": 200
@@ -1941,7 +1952,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1292,
+      "count": 1291,
       "attempts": [
         {
           "httpStatus": 200
@@ -1955,7 +1966,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 620,
+      "count": 616,
       "attempts": [
         {
           "httpStatus": 200
