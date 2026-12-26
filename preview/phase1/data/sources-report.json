@@ -501,7 +501,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1230,
+      "count": 1270,
       "attempts": [
         {
           "httpStatus": 200
@@ -1201,7 +1201,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1376,
+      "count": 1371,
       "attempts": [
         {
           "httpStatus": 200
@@ -1215,7 +1215,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 767,
+      "count": 769,
       "attempts": [
         {
           "httpStatus": 200
@@ -1540,13 +1540,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
