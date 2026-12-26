@@ -3,20 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "aus.1.football.history-match.401892122",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892122",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.11143",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/11143/schedule?season=2026",
@@ -164,20 +150,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 12,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.xg.match.1000017597",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/1000017597",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -333,20 +305,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 160,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.football.history-match.401879204",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879204",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -606,20 +564,6 @@
       ]
     },
     {
-      "item": "eng.1.football.xg.match.5795566",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5795566",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
@@ -683,7 +627,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1707,
+      "count": 1682,
       "attempts": [
         {
           "httpStatus": 200
@@ -1013,20 +957,6 @@
       ]
     },
     {
-      "item": "hockey.check.history.2026-12-25",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-25",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020601",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774945",
@@ -1103,7 +1033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1321,20 +1251,6 @@
       ]
     },
     {
-      "item": "hockey.history.2026-12-25",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261225",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -1369,7 +1285,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 748,
+      "count": 750,
       "attempts": [
         {
           "httpStatus": 200
@@ -2061,7 +1977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1329,
+      "count": 1330,
       "attempts": [
         {
           "httpStatus": 200
@@ -2608,90 +2524,6 @@
       "httpStatus": 200,
       "error": "NFL 達陣摘要得分順序不符",
       "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873124",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873124",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873128",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873128",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873130",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873130",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873134",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873134",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873135",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873135",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873139",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873139",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
