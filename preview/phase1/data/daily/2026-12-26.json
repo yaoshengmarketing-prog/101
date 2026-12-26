@@ -5158,7 +5158,7 @@
         {
           "id": "401878737",
           "start": "2026-12-26T12:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "357",
             "key": "leeds united",
@@ -6097,7 +6097,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 9,
+                "onTarget": 4,
+                "possession": 41.1
+              },
+              {
+                "shots": 19,
+                "onTarget": 6,
+                "possession": 58.9
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878737"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -6156,19 +6173,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.87,
-                "away": 4.72,
-                "draw": 3.57
+                "home": 1.81,
+                "away": 4.99,
+                "draw": 3.63
               },
               "spread": -0.5,
               "spreadPrice": {
-                "home": 1.88,
-                "away": 2.06
+                "home": 1.82,
+                "away": 2.13
               },
               "total": 2.25,
               "totalPrice": {
-                "over": 1.83,
-                "under": 2.1
+                "over": 1.82,
+                "under": 2.11
               }
             }
           },
@@ -7097,19 +7114,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 4.95,
-                "away": 1.75,
-                "draw": 3.92
+                "home": 4.99,
+                "away": 1.74,
+                "draw": 3.95
               },
               "spread": 0.75,
               "spreadPrice": {
-                "home": 1.96,
-                "away": 1.96
+                "home": 1.97,
+                "away": 1.95
               },
               "total": 2.5,
               "totalPrice": {
-                "over": 1.84,
-                "under": 2.08
+                "over": 1.83,
+                "under": 2.1
               }
             }
           },
@@ -8050,19 +8067,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 4.69,
-                "away": 1.72,
-                "draw": 4.2
+                "home": 4.75,
+                "away": 1.71,
+                "draw": 4.25
               },
               "spread": 0.75,
               "spreadPrice": {
-                "home": 2,
-                "away": 1.93
+                "home": 2.04,
+                "away": 1.88
               },
               "total": 3,
               "totalPrice": {
                 "over": 1.9,
-                "under": 2
+                "under": 2.01
               }
             }
           },
@@ -8985,19 +9002,19 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.27,
+                "home": 2.24,
                 "away": 3.36,
-                "draw": 3.49
+                "draw": 3.55
               },
               "spread": -0.25,
               "spreadPrice": {
-                "home": 1.95,
-                "away": 1.97
+                "home": 1.94,
+                "away": 1.98
               },
               "total": 2.75,
               "totalPrice": {
-                "over": 2.03,
-                "under": 1.88
+                "over": 1.95,
+                "under": 1.95
               }
             }
           },
@@ -9908,14 +9925,14 @@
             },
             "international": {
               "moneyline": {
-                "home": 6.45,
-                "away": 1.48,
-                "draw": 4.99
+                "home": 6.37,
+                "away": 1.49,
+                "draw": 4.96
               },
               "spread": 1.25,
               "spreadPrice": {
-                "home": 1.89,
-                "away": 2.03
+                "home": 1.88,
+                "away": 2.05
               },
               "total": 3.25,
               "totalPrice": {
@@ -10855,7 +10872,7 @@
             "international": {
               "moneyline": {
                 "home": 3.57,
-                "away": 2.05,
+                "away": 2.04,
                 "draw": 3.9
               },
               "spread": 0.5,
@@ -12622,19 +12639,36 @@
           },
           {
             "team": {
+              "id": "362",
+              "key": "aston villa",
+              "abbreviation": "AVL",
+              "name": "阿斯頓維拉"
+            },
+            "wins": 7,
+            "losses": 3,
+            "rank": 5,
+            "played": 17,
+            "draws": 7,
+            "goalsFor": 31,
+            "goalsAgainst": 23,
+            "difference": 8,
+            "points": 28
+          },
+          {
+            "team": {
               "id": "357",
               "key": "leeds united",
               "abbreviation": "LEE",
               "name": "里茲聯"
             },
             "wins": 7,
-            "losses": 3,
-            "rank": 5,
-            "played": 16,
+            "losses": 4,
+            "rank": 6,
+            "played": 17,
             "draws": 6,
             "goalsFor": 22,
-            "goalsAgainst": 12,
-            "difference": 10,
+            "goalsAgainst": 14,
+            "difference": 8,
             "points": 27
           },
           {
@@ -12646,29 +12680,12 @@
             },
             "wins": 6,
             "losses": 3,
-            "rank": 6,
+            "rank": 7,
             "played": 16,
             "draws": 7,
             "goalsFor": 29,
             "goalsAgainst": 17,
             "difference": 12,
-            "points": 25
-          },
-          {
-            "team": {
-              "id": "362",
-              "key": "aston villa",
-              "abbreviation": "AVL",
-              "name": "阿斯頓維拉"
-            },
-            "wins": 6,
-            "losses": 3,
-            "rank": 7,
-            "played": 16,
-            "draws": 7,
-            "goalsFor": 29,
-            "goalsAgainst": 23,
-            "difference": 6,
             "points": 25
           },
           {
@@ -25684,13 +25701,13 @@
               "markets": {
                 "half": {
                   "moneyline": {
-                    "home": 3.68,
+                    "home": 3.66,
                     "away": 1.31
                   },
                   "spread": 6.5,
                   "spreadPrice": {
-                    "home": 2.03,
-                    "away": 1.86
+                    "home": 2.01,
+                    "away": 1.88
                   },
                   "total": 27,
                   "totalPrice": {
