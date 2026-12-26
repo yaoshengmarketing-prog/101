@@ -118,10 +118,10 @@
       "item": "aus.1.football.summary.401892116",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892116",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 2,
+      "error": "Unexpected end of JSON input",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -192,7 +192,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 414,
+      "count": 413,
       "attempts": [
         {
           "httpStatus": 200
@@ -206,7 +206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 113,
+      "count": 112,
       "attempts": [
         {
           "httpStatus": 200
@@ -539,10 +539,10 @@
       "item": "eng.1.football.summary.401878731",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878731",
-      "status": "ok",
+      "status": "failed",
       "httpStatus": 200,
-      "error": null,
-      "count": 2,
+      "error": "Unexpected end of JSON input",
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -711,7 +711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1767,
+      "count": 1768,
       "attempts": [
         {
           "httpStatus": 200
@@ -725,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 796,
+      "count": 797,
       "attempts": [
         {
           "httpStatus": 200
@@ -1103,7 +1103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1159,7 +1159,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1187,7 +1187,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1257,7 +1257,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 723,
+      "count": 721,
       "attempts": [
         {
           "httpStatus": 200
@@ -1271,7 +1271,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 107,
+      "count": 114,
       "attempts": [
         {
           "httpStatus": 200
@@ -1596,16 +1596,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1700,7 +1697,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 323,
+      "count": 281,
       "attempts": [
         {
           "httpStatus": 200
@@ -1980,7 +1977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 701,
+      "count": 695,
       "attempts": [
         {
           "httpStatus": 200
@@ -2033,10 +2030,24 @@
       "item": "nfl.score-check.401873143",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-26&endDate=2026-12-26",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873143",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714883",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
