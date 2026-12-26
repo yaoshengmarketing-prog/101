@@ -414,10 +414,10 @@
       "item": "eng.1.football.schedule.367",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/367/schedule?season=2026",
-      "status": "failed",
+      "status": "ok",
       "httpStatus": 200,
-      "error": "Unexpected end of JSON input",
-      "count": 0,
+      "error": null,
+      "count": 16,
       "attempts": [
         {
           "httpStatus": 200
@@ -725,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 870,
+      "count": 866,
       "attempts": [
         {
           "httpStatus": 200
@@ -1131,7 +1131,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1271,7 +1271,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 719,
+      "count": 718,
       "attempts": [
         {
           "httpStatus": 200
@@ -1714,7 +1714,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 268,
+      "count": 294,
       "attempts": [
         {
           "httpStatus": 200
@@ -2201,13 +2201,16 @@
       "item": "odds.taiwan.list.basketball",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=basketball",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2215,13 +2218,16 @@
       "item": "odds.taiwan.list.football",
       "source": "運彩戰情室",
       "url": "https://www.esportslottery.com.tw/events?sport=football",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 3,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
