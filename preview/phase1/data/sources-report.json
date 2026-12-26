@@ -1103,7 +1103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1596,16 +1596,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 29,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1613,16 +1610,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1690,20 +1684,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.lineup.401909100",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909100",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1851,20 +1831,6 @@
       ]
     },
     {
-      "item": "nba.tipoff.401909099",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401909099",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=202612&limit=500",
@@ -1969,7 +1935,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
+      "count": 3,
       "attempts": [
         {
           "httpStatus": 200
@@ -1997,7 +1963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1464,
+      "count": 1463,
       "attempts": [
         {
           "httpStatus": 200
@@ -2011,7 +1977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 715,
+      "count": 713,
       "attempts": [
         {
           "httpStatus": 200
@@ -2061,6 +2027,20 @@
       ]
     },
     {
+      "item": "nfl.score-check.401873142",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-26&endDate=2026-12-26",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -2078,6 +2058,20 @@
       "item": "nfl.summary.401873141",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873141",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873142",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873142",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
