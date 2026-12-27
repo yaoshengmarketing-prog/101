@@ -15,7 +15,7 @@ FONT = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Micro
 STYLES = {
     "a": {
         "file": "style-a-clean.html",
-        "label": "方案 A：淺色簡約（推薦）",
+        "label": "方案 A：淺色簡約（建議）",
         "title_suffix": "方案 A 淺色簡約",
     },
     "b": {
@@ -191,7 +191,16 @@ def compare_head(data) -> str:
     return f'<div class="compare-head"><span class="away">{e(away)}</span><span class="home">{e(home)}</span></div>'
 
 
-def bar_row(label, away_value, home_value, away_text=None, home_text=None) -> str:
+def color_legend(data) -> str:
+    away = data.get("compareHeader", {}).get("away") or f"{data['game']['away']['name']}（客）"
+    home = data.get("compareHeader", {}).get("home") or f"{data['game']['home']['name']}（主）"
+    return f"""<div class="color-legend">
+      <span><i class="dot away" aria-hidden="true"></i>{e(away)}</span>
+      <span><i class="dot home" aria-hidden="true"></i>{e(home)}</span>
+    </div>"""
+
+
+def bar_row(label, away_value, home_value, away_text=None, home_text=None, away_name="", home_name="") -> str:
     if away_value is None and home_value is None:
         return ""
     away_num = float(away_value or 0)
@@ -201,14 +210,16 @@ def bar_row(label, away_value, home_value, away_text=None, home_text=None) -> st
     home_w = max(8, round(home_num / peak * 100))
     left = away_text if away_text is not None else n(away_value)
     right = home_text if home_text is not None else n(home_value)
-    return f"""<div class="bar-row">
-      <div class="bar-num away num">{e(left)}</div>
-      <div class="bar-mid">
+    return f"""<div class="bar-block">
+      <div class="bar-label">{e(label)}</div>
+      <div class="bar-side">
+        <div class="bar-meta"><span>{e(away_name)}　<span class="num">{e(left)}</span></span></div>
         <div class="bar-track away"><span style="width:{away_w}%"></span></div>
-        <div class="bar-label">{e(label)}</div>
+      </div>
+      <div class="bar-side">
+        <div class="bar-meta"><span>{e(home_name)}　<span class="num">{e(right)}</span></span></div>
         <div class="bar-track home"><span style="width:{home_w}%"></span></div>
       </div>
-      <div class="bar-num home num">{e(right)}</div>
     </div>"""
 
 
@@ -237,30 +248,17 @@ def live_preview(data) -> str:
     game = data["game"]
     away = game["away"]["name"]
     home = game["home"]["name"]
-    when = kickoff_label(game["taiwanTime"])
-    status = game["status"]
+    date_part, time_part = game["taiwanTime"].split(" ")
+    _year, month, day = date_part.split("/")
+    stamp = f"{int(month)}/{int(day)} {time_part}"
     return f"""<aside class="live-preview" aria-label="NBA 即時比分卡片預覽">
-      <p class="live-kicker">即將推出的「NBA 即時比分」卡片會連進本場數據頁</p>
-      <div class="live-cards">
-        <a class="live-card" href="#overview">
-          <span class="live-status">未開賽</span>
-          <strong>{e(away)}（客）對 {e(home)}（主）</strong>
-          <span class="num">{e(when)}</span>
-          <span class="live-go">未開賽 → 賽前數據</span>
-        </a>
-        <div class="live-card muted">
-          <span class="live-status">進行中</span>
-          <strong>同一張卡片結構</strong>
-          <span>本場目前狀態：{e(status)}</span>
-          <span class="live-go">進行中 → 即時數據</span>
-        </div>
-        <div class="live-card muted">
-          <span class="live-status">已完賽</span>
-          <strong>完賽後改顯示終場比分</strong>
-          <span>比分格式會寫成隊名＋分數＋勝隊</span>
-          <span class="live-go">已完賽 → 賽後數據</span>
-        </div>
-      </div>
+      <p class="live-kicker">即將推出的「NBA 即時比分」會從這張卡片連進本場數據頁</p>
+      <a class="live-card" href="#overview">
+        <span class="num">{e(stamp)}</span>
+        <span>{e(game["status"])}</span>
+        <strong>{e(away)}（客）對 {e(home)}（主）</strong>
+        <span class="live-go">查看兩隊數據 →</span>
+      </a>
     </aside>"""
 
 
@@ -289,17 +287,18 @@ def hero_spacious(data, line) -> str:
     city = game.get("city") or ""
     city_html = f'<p class="venue">比賽城市　{e(city)}</p>' if city and not any("A" <= ch <= "z" for ch in city) else ""
     return f"""<section class="hero hero-spacious">
+      <h1 class="matchup-title">{e(away["name"])}（客）對 {e(home["name"])}（主）</h1>
       <div class="hero-side away">
         <div class="mono" aria-hidden="true">{monogram(away["name"])}</div>
-        <h1 class="team-name">{e(away["name"])}</h1>
+        <p class="team-name">{e(away["name"])}</p>
         <span class="pill">客場</span>
         <p class="badge">{e(away.get("badge") or "")}</p>
-        <p class="record hide-sm">全季 {e(data["away"]["season"]["record"])}</p>
+        <p class="record">全季 {e(data["away"]["season"]["record"])}</p>
       </div>
       <div class="hero-mid">
         <p class="status-pill">{e(game["status"])}</p>
         <p class="kickoff">{kickoff_html(game["taiwanTime"])}</p>
-        <p class="vs">VS</p>
+        <p class="vs">對</p>
         <p class="season hide-sm">{e(game["season"])} 球季　{e(game["format"])}</p>
         {city_html}
       </div>
@@ -308,7 +307,7 @@ def hero_spacious(data, line) -> str:
         <p class="team-name">{e(home["name"])}</p>
         <span class="pill home">主場</span>
         <p class="badge">{e(home.get("badge") or "")}</p>
-        <p class="record hide-sm">全季 {e(data["home"]["season"]["record"])}</p>
+        <p class="record">全季 {e(data["home"]["season"]["record"])}</p>
       </div>
       <p class="line-strip">{e(line)}</p>
     </section>"""
@@ -318,24 +317,28 @@ def hero_compact(data, line) -> str:
     game = data["game"]
     away, home = game["away"], game["home"]
     return f"""<section class="hero hero-compact">
+      <h1 class="matchup-title">{e(away["name"])}（客）對 {e(home["name"])}（主）</h1>
       <div class="compact-row">
         <div class="compact-team">
           <div class="mono sm" aria-hidden="true">{monogram(away["name"])}</div>
-          <div>
-            <h1 class="team-name">{e(away["name"])}</h1>
-            <span class="pill">客場</span>
-          </div>
+          <p class="team-name">{e(away["name"])}</p>
+        </div>
+        <p class="vs">對</p>
+        <div class="compact-team home">
+          <p class="team-name">{e(home["name"])}</p>
+          <div class="mono sm" aria-hidden="true">{monogram(home["name"])}</div>
+        </div>
+        <div class="compact-meta away">
+          <span class="pill">客場</span>
+          <p class="record">全季 {e(data["away"]["season"]["record"])}</p>
         </div>
         <div class="compact-mid">
           <p class="status-pill">{e(game["status"])}</p>
           <p class="kickoff">{kickoff_html(game["taiwanTime"])}</p>
         </div>
-        <div class="compact-team home">
-          <div>
-            <p class="team-name">{e(home["name"])}</p>
-            <span class="pill home">主場</span>
-          </div>
-          <div class="mono sm" aria-hidden="true">{monogram(home["name"])}</div>
+        <div class="compact-meta home">
+          <span class="pill home">主場</span>
+          <p class="record">全季 {e(data["home"]["season"]["record"])}</p>
         </div>
       </div>
       <p class="line-strip">{e(line)}</p>
@@ -347,13 +350,11 @@ def overview_section(data, dense=False) -> str:
     away, home = data["away"], data["home"]
     tiles = [
         ("三年交手", f"{data['game']['away']['name']} {away_w} 勝<br>{data['game']['home']['name']} {home_w} 勝", f"共 {len(data.get('h2h') or [])} 場"),
-        ("本場主客場平均得分", f"{data['game']['away']['name']}客場平均得分 {n(away['away']['avg']['scored'])}<br>{data['game']['home']['name']}主場平均得分 {n(home['home']['avg']['scored'])}", "客隊看客場、主隊看主場"),
+        ("本場主客場平均得分", f"{data['game']['away']['name']} 客場平均得分 {n(away['away']['avg']['scored'])}<br>{data['game']['home']['name']} 主場平均得分 {n(home['home']['avg']['scored'])}", "本場主客場"),
         ("傷兵人數", f"{data['game']['away']['name']} {injury_count(away)} 人<br>{data['game']['home']['name']} {injury_count(home)} 人", "官方傷兵名單"),
         ("近十場國際盤讓分", f"{data['game']['away']['name']} {ats_spread(away)}<br>{data['game']['home']['name']} {ats_spread(home)}", "近十場"),
         ("近十場戰績", f"{data['game']['away']['name']} {away['last10']['record']}<br>{data['game']['home']['name']} {home['last10']['record']}", "近十場"),
     ]
-    if dense:
-        tiles = tiles[:4]
     cards = "".join(
         f'<article class="stat-tile"><p class="stat-label">{e(label)}</p><p class="stat-value">{value}</p><p class="stat-scope">{e(scope)}</p></article>'
         for label, value, scope in tiles
@@ -460,13 +461,13 @@ def injuries_section(data) -> str:
     </div>"""
     return f"""<section class="block" id="injuries" tabindex="-1">
       <h2>傷兵與先發</h2>
-      <div class="two-col">
-        <div>
+      <div class="two-col injury-cols">
+        <div class="injury-card">
           <h3>{e(away['name'])}（客）</h3>
           {injury_list(away)}
           <p class="note">{starters_text(away)}</p>
         </div>
-        <div>
+        <div class="injury-card">
           <h3>{e(home['name'])}（主）</h3>
           {injury_list(home)}
           <p class="note">{starters_text(home)}</p>
@@ -479,23 +480,25 @@ def injuries_section(data) -> str:
 
 def venue_section(data) -> str:
     away, home = data["away"], data["home"]
+    away_label = f"{away['name']}（客）"
+    home_label = f"{home['name']}（主）"
     rows = [
-        bar_row("平均得分", away["away"]["avg"]["scored"], home["home"]["avg"]["scored"]),
-        bar_row("平均失分", away["away"]["avg"]["conceded"], home["home"]["avg"]["conceded"]),
-        bar_row("勝場", away["away"]["wins"], home["home"]["wins"], ni(away["away"]["wins"]), ni(home["home"]["wins"])),
-        bar_row("敗場", away["away"]["losses"], home["home"]["losses"], ni(away["away"]["losses"]), ni(home["home"]["losses"])),
+        bar_row("平均得分", away["away"]["avg"]["scored"], home["home"]["avg"]["scored"], away_name=away_label, home_name=home_label),
+        bar_row("平均失分", away["away"]["avg"]["conceded"], home["home"]["avg"]["conceded"], away_name=away_label, home_name=home_label),
+        bar_row("勝場", away["away"]["wins"], home["home"]["wins"], ni(away["away"]["wins"]), ni(home["home"]["wins"]), away_label, home_label),
+        bar_row("敗場", away["away"]["losses"], home["home"]["losses"], ni(away["away"]["losses"]), ni(home["home"]["losses"]), away_label, home_label),
     ]
     detail = f"""{compare_head(data)}
-      {metric_row("客隊全季主場／主隊全季客場 平均得分", n(away['home']['avg']['scored']), n(home['away']['avg']['scored']))}
-      {metric_row("客隊全季主場／主隊全季客場 平均失分", n(away['home']['avg']['conceded']), n(home['away']['avg']['conceded']))}
+      {metric_row(f"{away['name']} 主場平均得分／{home['name']} 客場平均得分", n(away['home']['avg']['scored']), n(home['away']['avg']['scored']))}
+      {metric_row(f"{away['name']} 主場平均失分／{home['name']} 客場平均失分", n(away['home']['avg']['conceded']), n(home['away']['avg']['conceded']))}
       {metric_row("全季平均得分", n(away['season']['avg']['scored']), n(home['season']['avg']['scored']))}
       {metric_row("全季平均失分", n(away['season']['avg']['conceded']), n(home['season']['avg']['conceded']))}
-      <p class="note">{e(away['name'])}全季客場 {e(away['away']['record'])}，共 {ni(away['away']['games'])} 場。</p>
-      <p class="note">{e(home['name'])}全季主場 {e(home['home']['record'])}，共 {ni(home['home']['games'])} 場。</p>"""
+      <p class="note">{e(away['name'])} 客場平均得分 {n(away['away']['avg']['scored'])}，全季客場 {e(away['away']['record'])}，共 {ni(away['away']['games'])} 場。</p>
+      <p class="note">{e(home['name'])} 主場平均得分 {n(home['home']['avg']['scored'])}，全季主場 {e(home['home']['record'])}，共 {ni(home['home']['games'])} 場。</p>"""
     return f"""<section class="block" id="venue" tabindex="-1">
       <h2>主客場攻守對照</h2>
-      <p class="lead">{e(away['name'])}看全季客場，{e(home['name'])}看全季主場。橫條用固定對照色，不代表球隊顏色。</p>
-      {compare_head(data)}
+      <p class="lead">{e(away['name'])} 客場平均得分 {n(away['away']['avg']['scored'])}、平均失分 {n(away['away']['avg']['conceded'])}；{e(home['name'])} 主場平均得分 {n(home['home']['avg']['scored'])}、平均失分 {n(home['home']['avg']['conceded'])}。</p>
+      {color_legend(data)}
       <div class="bars">{''.join(rows)}</div>
       {more_block(detail)}
     </section>"""
@@ -602,6 +605,15 @@ def common_block(data) -> str:
     return "<h3>共同對手（全季，最近五隊）</h3>" + "".join(cards)
 
 
+def referee_text(data) -> str:
+    referee = data.get("referee") or {}
+    crew = referee.get("crew") or []
+    if not crew:
+        return "官方尚未公布裁判名單"
+    names = "、".join(str(item) for item in crew if item)
+    return f"本場裁判：{names}" if names else "官方尚未公布裁判名單"
+
+
 def advanced_section(data) -> str:
     away, home = data["away"], data["home"]
     q_labels = ["第一節", "第二節", "第三節", "第四節"]
@@ -643,9 +655,9 @@ def advanced_section(data) -> str:
             )
     preview = f"""{compare_head(data)}
       {metric_row("全季進攻節奏快慢", n(away.get("pace")), n(home.get("pace")))}
-      {metric_row("全季進攻效率", n(away.get("ortg")), n(home.get("ortg")))}
-      {metric_row("全季防守效率", n(away.get("drtg")), n(home.get("drtg")))}
-      {metric_row("全季淨效率", n(away.get("netRtg")), n(home.get("netRtg")))}
+      {metric_row("全季平均得分", n(away['season']['avg']['scored']), n(home['season']['avg']['scored']))}
+      {metric_row("全季平均失分", n(away['season']['avg']['conceded']), n(home['season']['avg']['conceded']))}
+      {metric_row("全季場均淨勝分", n(away['season'].get('net')), n(home['season'].get('net')))}
       {metric_row("全季贏球平均贏幾分", n(away.get("winMargin")), n(home.get("winMargin")))}
       {metric_row("全季輸球平均輸幾分", n(away.get("lossMargin")), n(home.get("lossMargin")))}"""
     detail = f"""{compare_head(data)}
@@ -681,7 +693,7 @@ def advanced_section(data) -> str:
       {player_table(away)}
       <h3>{e(home['name'])}全季主力</h3>
       {player_table(home)}
-      <p>本場裁判組{e((data.get('referee') or {}).get('status') or '未提供')}。</p>
+      <p>{referee_text(data)}</p>
       <p class="note">{e((data.get('notes') or {}).get('estimated') or '')}</p>"""
     return f"""<section class="block" id="advanced" tabindex="-1">
       <h2>進階數據與比賽資訊</h2>
@@ -732,7 +744,7 @@ def shared_css() -> str:
       --home: #D97706;
     }}
     * {{ box-sizing: border-box; }}
-    html {{ scroll-behavior: smooth; overflow-x: hidden; }}
+    html {{ scroll-behavior: smooth; }}
     @media (prefers-reduced-motion: reduce) {{
       html {{ scroll-behavior: auto; }}
       * {{ transition: none !important; }}
@@ -741,7 +753,7 @@ def shared_css() -> str:
       margin: 0;
       font-family: var(--font);
       line-height: 1.5;
-      overflow-x: hidden;
+      overflow-x: visible;
     }}
     img, svg {{ max-width: 100%; }}
     .num, .scoreline, .kickoff, .stat-value, .bar-num, .metric-val, td, th {{
@@ -789,8 +801,14 @@ def shared_css() -> str:
       grid-template-columns: 1fr 1.2fr 1fr;
       gap: 8px;
       align-items: center;
-      min-height: 312px;
-      padding: 20px 10px 14px;
+      padding: 16px 10px 12px;
+    }}
+    .matchup-title {{
+      grid-column: 1 / -1;
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 18px;
+      line-height: 1.3;
     }}
     .mono {{
       width: 56px;
@@ -822,6 +840,7 @@ def shared_css() -> str:
       margin: 4px 0 0;
       font-size: 13px;
     }}
+    .record {{ white-space: nowrap; }}
     .hero-mid {{ text-align: center; }}
     .kickoff {{ font-size: 15px; font-weight: 700; margin: 6px 0; display: grid; gap: 2px; justify-items: center; }}
     .kickoff-tz {{ font-size: 12px; font-weight: 600; }}
@@ -843,18 +862,23 @@ def shared_css() -> str:
       font-size: 13px;
     }}
     .hero-compact {{
-      min-height: 160px;
       padding: 10px;
     }}
+    .hero-compact .matchup-title {{ font-size: 16px; margin-bottom: 6px; }}
     .compact-row {{
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 6px;
+      gap: 6px 8px;
       align-items: center;
     }}
     .compact-team {{ display: flex; gap: 6px; align-items: center; min-width: 0; }}
     .compact-team.home {{ justify-content: flex-end; text-align: right; }}
-    .hero-compact .team-name {{ font-size: 16px; white-space: nowrap; }}
+    .compact-meta {{ min-width: 0; }}
+    .compact-meta.home {{ text-align: right; }}
+    .compact-row > .vs {{ margin: 0; font-size: 18px; }}
+    .hero-compact .team-name {{ font-size: 20px; white-space: nowrap; }}
+    .hero-compact .record {{ font-size: 11px; }}
+    .hero-compact .vs {{ font-size: 18px; margin: 0 0 4px; }}
     .hero-compact .pill {{ margin-top: 2px; }}
     .anchor-bar {{
       position: sticky;
@@ -896,17 +920,41 @@ def shared_css() -> str:
       font-weight: 700;
       margin: 8px 0;
     }}
-    .bar-row, .metric-row {{
+    .metric-row {{
       display: grid;
-      grid-template-columns: 64px 1fr 64px;
+      grid-template-columns: 1fr 1.2fr 1fr;
       gap: 8px;
       align-items: center;
       margin: 8px 0;
     }}
-    .metric-row {{ grid-template-columns: 1fr 1.2fr 1fr; }}
-    .bar-num.away, .metric-val.away, .compare-head .away {{ text-align: left; }}
-    .bar-num.home, .metric-val.home, .compare-head .home {{ text-align: right; }}
+    .metric-val.away, .compare-head .away {{ text-align: left; }}
+    .metric-val.home, .compare-head .home {{ text-align: right; }}
     .metric-lab, .bar-label {{ text-align: center; font-size: 12px; }}
+    .color-legend {{
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 12px;
+      font-weight: 700;
+    }}
+    .color-legend span {{ display: inline-flex; align-items: center; gap: 6px; }}
+    .dot {{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }}
+    .dot.away {{ background: var(--away); }}
+    .dot.home {{ background: var(--home); }}
+    .bar-block {{ margin: 12px 0; }}
+    .bar-side {{ margin: 6px 0; }}
+    .bar-meta {{
+      display: flex;
+      justify-content: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }}
     .bar-track {{
       height: 8px;
       border-radius: 999px;
@@ -914,10 +962,14 @@ def shared_css() -> str:
       background: rgba(148,163,184,.25);
     }}
     .bar-track span {{ display: block; height: 100%; }}
-    .bar-track.away span {{ background: var(--away); margin-left: auto; }}
+    .bar-track.away span {{ background: var(--away); }}
     .bar-track.home span {{ background: var(--home); }}
-    .bar-mid {{ display: grid; gap: 4px; }}
     .two-col {{ display: grid; gap: 12px; }}
+    .injury-card {{
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,.28);
+    }}
     .injury-list, .recent-list {{ list-style: none; padding: 0; margin: 0; }}
     .injury-list li, .recent-list li {{
       display: flex;
@@ -967,22 +1019,30 @@ def shared_css() -> str:
     .hide-sm {{ display: none; }}
     @media (min-width: 900px) {{
       .hide-sm {{ display: block; }}
-    }}
-    @media (min-width: 900px) {{
       .anchor-bar {{ top: 44px; }}
       .hero-spacious {{
         grid-template-columns: 1fr 1.1fr 1fr;
         align-items: center;
-        min-height: 280px;
-        max-height: none;
-        padding: 28px 24px;
+        padding: 20px 24px 16px;
       }}
       .hero-spacious .mono {{ width: 72px; height: 72px; font-size: 28px; }}
       .hero-spacious .team-name {{ font-size: 26px; }}
-      .two-col, .live-cards {{ grid-template-columns: 1fr 1fr; }}
-      .live-cards {{ grid-template-columns: 1fr 1fr 1fr; }}
+      .matchup-title {{ font-size: 22px; }}
+      .two-col {{ grid-template-columns: 1fr 1fr; }}
+      .injury-cols {{
+        gap: 28px;
+        position: relative;
+      }}
+      .injury-cols::before {{
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: rgba(148,163,184,.35);
+      }}
       .stat-grid {{ grid-template-columns: repeat(5, 1fr); }}
-      .stat-grid.four {{ grid-template-columns: repeat(4, 1fr); }}
     }}
     """
 
@@ -1026,7 +1086,7 @@ def css_b() -> str:
     .badge, .record, .season, .venue, .note, .lead, .meta, .stat-scope, .stat-label, .crumb { color: #374151; }
     .metric-row, .bar-row { padding: 8px 10px; }
     .block h2 { font-size: 20px; }
-    .hero-compact .team-name { font-size: 18px; }
+    .hero-compact .team-name { font-size: 20px; }
     .pill { background: #E5E7EB; color: #111827; }
     .line-strip { background: #F9FAFB; border: 1px solid #E5E7EB; padding: 6px; }
     .anchor-bar { height: 36px; top: 34px; }
@@ -1034,10 +1094,8 @@ def css_b() -> str:
     .metric-row, .bar-row { margin: 0; padding: 6px 0; }
     .metric-row:nth-child(even), .bar-row:nth-child(even), tbody tr:nth-child(even) { background: #F9FAFB; }
     details.more > summary { background: #F3F4F6; border: 1px solid #D1D5DB; padding: 8px; }
-    .hero-compact { min-height: 160px; }
     @media (min-width: 900px) {
       .dense-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .stat-grid.four { grid-template-columns: repeat(4, 1fr); }
     }
     """
 
@@ -1066,7 +1124,7 @@ def render_page(data, style_key: str) -> str:
     meta = STYLES[style_key]
     game = data["game"]
     line = line_text(data)
-    title = f"{short_date(game['taiwanDate'])} {game['away']['name']}對{game['home']['name']}｜{meta['title_suffix']}｜運彩101"
+    title = f"{short_date(game['taiwanDate'])} {game['away']['name']}對{game['home']['name']} 運彩分析｜NBA 美國職籃｜運彩101"
     desc = (
         f"{game['taiwanDate']} {game['taiwanTime'][11:]}，NBA 美國職籃，"
         f"{game['away']['name']}（客）對{game['home']['name']}（主）。"
@@ -1076,8 +1134,6 @@ def render_page(data, style_key: str) -> str:
     hero = hero_compact(data, line) if dense else hero_spacious(data, line)
     css = {"a": css_a, "b": css_b, "c": css_c}[style_key]()
     overview = overview_section(data, dense=dense)
-    if dense:
-        overview = overview.replace('class="stat-grid"', 'class="stat-grid four"', 1)
     body_sections = "\n".join(
         [
             overview,
@@ -1093,7 +1149,8 @@ def render_page(data, style_key: str) -> str:
             [
                 overview,
                 h2h_section(data),
-                f'<div class="dense-grid">{injuries_section(data)}{venue_section(data)}</div>',
+                injuries_section(data),
+                venue_section(data),
                 form_section(data),
                 advanced_section(data),
             ]
@@ -1103,6 +1160,7 @@ def render_page(data, style_key: str) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>{e(title)}</title>
   <meta name="description" content="{e(desc)}">
   <style>{css}</style>
@@ -1129,8 +1187,8 @@ def render_page(data, style_key: str) -> str:
 def render_index(data) -> str:
     game = data["game"]
     cards = [
-        ("style-a-clean.html", "方案 A：淺色簡約（推薦）", "大對戰主視覺、清楚留白，適合先看整體閱讀節奏。"),
-        ("style-b-dense.html", "方案 B：淺色高密度", "壓縮對戰列，第一屏同時看到盤口與四格快覽。"),
+        ("style-a-clean.html", "方案 A：淺色簡約（建議）", "大對戰主視覺、清楚留白，適合先看整體閱讀節奏。"),
+        ("style-b-dense.html", "方案 B：淺色高密度", "壓縮對戰列，第一屏同時看到盤口與快覽數字。"),
         ("style-c-dark.html", "方案 C：深色夜間", "同一套資訊架構，改成夜間看球用的深色對比。"),
     ]
     items = "".join(
@@ -1142,6 +1200,7 @@ def render_index(data) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>NBA 單場頁風格原型｜運彩101</title>
   <meta name="description" content="用同一場真實 NBA 比賽，比較三種單場數據頁風格。">
   <style>
@@ -1180,7 +1239,7 @@ def render_index(data) -> str:
 
 
 def assert_clean(html_text: str, path: Path) -> None:
-    banned = ["資料載入中", "ATS", "H2H", "ORtg", "DRtg", "Pace", "預測", "主推", "必勝", "待公布"]
+    banned = ["資料載入中", "ATS", "H2H", "ORtg", "DRtg", "Pace", "預測", "推薦", "主推", "必勝", "待公布", "賽前數據", "全季進攻效率", "全季防守效率", "全季淨效率", "VS"]
     for word in banned:
         if word in html_text:
             raise SystemExit(f"{path.name} 含禁用詞：{word}")
@@ -1188,6 +1247,8 @@ def assert_clean(html_text: str, path: Path) -> None:
         raise SystemExit(f"{path.name} 缺少原生 details 展開")
     if "黃蜂" not in html_text or "老鷹" not in html_text:
         raise SystemExit(f"{path.name} 未寫入本場隊名")
+    if "<h1" not in html_text or "黃蜂（客）對 老鷹（主）" not in html_text:
+        raise SystemExit(f"{path.name} 缺少完整對戰 h1")
 
 
 def main() -> None:
