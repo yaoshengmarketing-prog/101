@@ -572,8 +572,9 @@ def player_table(team) -> str:
         f"<td class='num'>{n(p['apg'])}</td><td class='num'>{n(p['tpm'])}</td></tr>"
         for p in players
     )
-    return f"""<div class="table-wrap"><table>
-      <thead><tr><th>球員</th><th>場次</th><th>先發</th><th>分鐘</th><th>得分</th><th>籃板</th><th>助攻</th><th>三分命中</th></tr></thead>
+    return f"""<div class="table-wrap" tabindex="0" role="region" aria-label="{e(team['name'])}全季主力">
+      <table>
+      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th></tr></thead>
       <tbody>{rows}</tbody>
     </table></div>"""
 
@@ -903,6 +904,7 @@ def shared_css() -> str:
       padding: 16px;
       border-radius: 16px;
       scroll-margin-top: 96px;
+      min-width: 0;
     }}
     .block h2 {{ margin: 0 0 12px; font-size: 20px; }}
     .block h3 {{ margin: 14px 0 8px; font-size: 15px; }}
@@ -995,7 +997,7 @@ def shared_css() -> str:
       display: flex;
       flex-direction: column;
     }}
-    details.more[open] .more-body {{ order: 1; }}
+    details.more[open] .more-body {{ order: 1; min-width: 0; }}
     details.more[open] > summary {{ order: 2; }}
     details.more[open] .when-closed {{ display: none; }}
     details.more[open] .when-open {{ display: inline; }}
@@ -1011,9 +1013,20 @@ def shared_css() -> str:
       font-size: 13px;
     }}
     .live-go {{ font-weight: 700; }}
-    .table-wrap {{ overflow-x: auto; }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
-    th, td {{ padding: 6px 4px; text-align: left; }}
+    .table-wrap {{
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      min-width: 0;
+    }}
+    table {{
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }}
+    th, td {{ padding: 6px 8px; text-align: left; }}
+    th, td.num {{ white-space: nowrap; }}
     td.num, th.num {{ text-align: right; }}
     .page-foot {{ font-size: 13px; margin-top: 20px; }}
     .hide-sm {{ display: none; }}

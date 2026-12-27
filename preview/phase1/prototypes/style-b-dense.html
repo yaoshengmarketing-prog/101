@@ -172,6 +172,7 @@
       padding: 16px;
       border-radius: 16px;
       scroll-margin-top: 96px;
+      min-width: 0;
     }
     .block h2 { margin: 0 0 12px; font-size: 20px; }
     .block h3 { margin: 14px 0 8px; font-size: 15px; }
@@ -264,7 +265,7 @@
       display: flex;
       flex-direction: column;
     }
-    details.more[open] .more-body { order: 1; }
+    details.more[open] .more-body { order: 1; min-width: 0; }
     details.more[open] > summary { order: 2; }
     details.more[open] .when-closed { display: none; }
     details.more[open] .when-open { display: inline; }
@@ -280,9 +281,20 @@
       font-size: 13px;
     }
     .live-go { font-weight: 700; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 6px 4px; text-align: left; }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      min-width: 0;
+    }
+    table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td { padding: 6px 8px; text-align: left; }
+    th, td.num { white-space: nowrap; }
     td.num, th.num { text-align: right; }
     .page-foot { font-size: 13px; margin-top: 20px; }
     .hide-sm { display: none; }
@@ -860,13 +872,15 @@
               </div>
             </article>
       <h3>黃蜂全季主力</h3>
-      <div class="table-wrap"><table>
-      <thead><tr><th>球員</th><th>場次</th><th>先發</th><th>分鐘</th><th>得分</th><th>籃板</th><th>助攻</th><th>三分命中</th></tr></thead>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="黃蜂全季主力">
+      <table>
+      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th></tr></thead>
       <tbody><tr><td>納茲·里德</td><td class='num'>29</td><td class='num'>29</td><td class='num'>33.2</td><td class='num'>17.2</td><td class='num'>8.6</td><td class='num'>2.6</td><td class='num'>2.4</td></tr><tr><td>布蘭登·米勒</td><td class='num'>27</td><td class='num'>27</td><td class='num'>31.7</td><td class='num'>19.5</td><td class='num'>4.6</td><td class='num'>3</td><td class='num'>2.6</td></tr><tr><td>穆薩·迪亞巴特</td><td class='num'>25</td><td class='num'>25</td><td class='num'>29.6</td><td class='num'>9.8</td><td class='num'>10.2</td><td class='num'>2.2</td><td class='num'>0</td></tr><tr><td>葛雷森·艾倫</td><td class='num'>25</td><td class='num'>14</td><td class='num'>28.2</td><td class='num'>14</td><td class='num'>3.2</td><td class='num'>3</td><td class='num'>2.9</td></tr><tr><td>賽恩·詹姆斯</td><td class='num'>28</td><td class='num'>15</td><td class='num'>20.9</td><td class='num'>4.3</td><td class='num'>3.1</td><td class='num'>2.2</td><td class='num'>0.7</td></tr><tr><td>柯比·懷特</td><td class='num'>21</td><td class='num'>21</td><td class='num'>25.5</td><td class='num'>18.1</td><td class='num'>2.5</td><td class='num'>4.2</td><td class='num'>2.4</td></tr><tr><td>萊恩·卡爾克布倫納</td><td class='num'>28</td><td class='num'>4</td><td class='num'>18.5</td><td class='num'>5.1</td><td class='num'>5.5</td><td class='num'>1.5</td><td class='num'>0</td></tr></tbody>
     </table></div>
       <h3>老鷹全季主力</h3>
-      <div class="table-wrap"><table>
-      <thead><tr><th>球員</th><th>場次</th><th>先發</th><th>分鐘</th><th>得分</th><th>籃板</th><th>助攻</th><th>三分命中</th></tr></thead>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="老鷹全季主力">
+      <table>
+      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th></tr></thead>
       <tbody><tr><td>戴森·丹尼爾斯</td><td class='num'>29</td><td class='num'>29</td><td class='num'>32.4</td><td class='num'>9</td><td class='num'>8.2</td><td class='num'>5.9</td><td class='num'>0.3</td></tr><tr><td>尼基爾·亞歷山大沃克</td><td class='num'>29</td><td class='num'>29</td><td class='num'>31.9</td><td class='num'>20.8</td><td class='num'>3.4</td><td class='num'>3</td><td class='num'>3.1</td></tr><tr><td>奧涅卡·奧孔古</td><td class='num'>29</td><td class='num'>29</td><td class='num'>30.5</td><td class='num'>14.9</td><td class='num'>7.9</td><td class='num'>2.7</td><td class='num'>2</td></tr><tr><td>傑倫·強森</td><td class='num'>21</td><td class='num'>21</td><td class='num'>33</td><td class='num'>19.7</td><td class='num'>8.9</td><td class='num'>6.2</td><td class='num'>0.9</td></tr><tr><td>盧根茲·多特</td><td class='num'>27</td><td class='num'>8</td><td class='num'>25.6</td><td class='num'>10.4</td><td class='num'>3.4</td><td class='num'>1.4</td><td class='num'>1.7</td></tr><tr><td>亞倫·威金斯</td><td class='num'>26</td><td class='num'>2</td><td class='num'>25.8</td><td class='num'>13.7</td><td class='num'>3.3</td><td class='num'>2.2</td><td class='num'>2.7</td></tr><tr><td>金斯頓·弗萊明斯</td><td class='num'>25</td><td class='num'>18</td><td class='num'>25.8</td><td class='num'>8.8</td><td class='num'>3.1</td><td class='num'>5.1</td><td class='num'>0.6</td></tr></tbody>
     </table></div>
       <p>官方尚未公布裁判名單</p>
