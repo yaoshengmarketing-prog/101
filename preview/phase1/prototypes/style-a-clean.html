@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12/27 黃蜂對老鷹｜方案 A 淺色簡約｜運彩101</title>
+  <meta name="description" content="2026/12/27 04:30，NBA 美國職籃，黃蜂（客）對老鷹（主）。三年交手、主客場平均得分與失分、傷兵與國際盤過／倒。">
+  <style>
+    :root {
+      --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --away: #2563EB;
+      --home: #D97706;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    img, svg { max-width: 100%; }
+    .num, .scoreline, .kickoff, .stat-value, .bar-num, .metric-val, td, th {
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; }
+    .wrap {
+      width: min(1080px, calc(100% - 24px));
+      margin: 0 auto;
+      padding-bottom: 48px;
+    }
+    .proto-switch {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .proto-switch a {
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .top-nav {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px;
+    }
+    .brand { font-weight: 700; text-decoration: none; }
+    .crumb { color: #475569; }
+    .hero {
+      border-radius: 20px;
+      padding: 20px 16px 16px;
+    }
+    .hero-side { text-align: center; }
+    .hero-spacious {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 8px;
+      align-items: center;
+      min-height: 312px;
+      padding: 20px 10px 14px;
+    }
+    .mono {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      border: 2px solid currentColor;
+    }
+    .mono.sm { width: 40px; height: 40px; font-size: 16px; margin: 0; }
+    .team-name {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+    .pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .badge, .record, .season, .venue, .note, .lead, .meta, .stat-scope, .stat-label {
+      margin: 4px 0 0;
+      font-size: 13px;
+    }
+    .hero-mid { text-align: center; }
+    .kickoff { font-size: 15px; font-weight: 700; margin: 6px 0; display: grid; gap: 2px; justify-items: center; }
+    .kickoff-tz { font-size: 12px; font-weight: 600; }
+    .venue { white-space: nowrap; }
+    .vs { margin: 0; letter-spacing: 0.12em; font-weight: 700; }
+    .status-pill {
+      display: inline-block;
+      margin: 0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .line-strip {
+      grid-column: 1 / -1;
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .hero-compact {
+      min-height: 160px;
+      padding: 10px;
+    }
+    .compact-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+    .compact-team { display: flex; gap: 6px; align-items: center; min-width: 0; }
+    .compact-team.home { justify-content: flex-end; text-align: right; }
+    .hero-compact .team-name { font-size: 16px; white-space: nowrap; }
+    .hero-compact .pill { margin-top: 2px; }
+    .anchor-bar {
+      position: sticky;
+      top: 72px;
+      z-index: 30;
+      height: 44px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .anchor-bar a {
+      flex: 1 0 auto;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 8px 6px;
+      border-radius: 10px;
+    }
+    .block {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 16px;
+      scroll-margin-top: 96px;
+    }
+    .block h2 { margin: 0 0 12px; font-size: 20px; }
+    .block h3 { margin: 14px 0 8px; font-size: 15px; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-tile { padding: 12px; border-radius: 14px; }
+    .stat-value { font-weight: 700; font-size: 13px; margin: 4px 0 0; line-height: 1.35; }
+    .compare-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .bar-row, .metric-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 64px;
+      gap: 8px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .metric-row { grid-template-columns: 1fr 1.2fr 1fr; }
+    .bar-num.away, .metric-val.away, .compare-head .away { text-align: left; }
+    .bar-num.home, .metric-val.home, .compare-head .home { text-align: right; }
+    .metric-lab, .bar-label { text-align: center; font-size: 12px; }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(148,163,184,.25);
+    }
+    .bar-track span { display: block; height: 100%; }
+    .bar-track.away span { background: var(--away); margin-left: auto; }
+    .bar-track.home span { background: var(--home); }
+    .bar-mid { display: grid; gap: 4px; }
+    .two-col { display: grid; gap: 12px; }
+    .injury-list, .recent-list { list-style: none; padding: 0; margin: 0; }
+    .injury-list li, .recent-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(148,163,184,.25);
+    }
+    .h2h-card { padding: 10px 0; border-bottom: 1px solid rgba(148,163,184,.2); }
+    .score { margin: 4px 0; }
+    details.more { margin-top: 12px; }
+    details.more > summary {
+      list-style: none;
+      cursor: pointer;
+      text-align: center;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more .when-open { display: none; }
+    details.more[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    details.more[open] .more-body { order: 1; }
+    details.more[open] > summary { order: 2; }
+    details.more[open] .when-closed { display: none; }
+    details.more[open] .when-open { display: inline; }
+    .live-preview { margin: 10px 0 4px; }
+    .live-kicker { font-size: 12px; margin: 0 0 8px; }
+    .live-cards { display: grid; gap: 8px; }
+    .live-card {
+      display: grid;
+      gap: 2px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .live-go { font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 6px 4px; text-align: left; }
+    td.num, th.num { text-align: right; }
+    .page-foot { font-size: 13px; margin-top: 20px; }
+    .hide-sm { display: none; }
+    @media (min-width: 900px) {
+      .hide-sm { display: block; }
+    }
+    @media (min-width: 900px) {
+      .anchor-bar { top: 44px; }
+      .hero-spacious {
+        grid-template-columns: 1fr 1.1fr 1fr;
+        align-items: center;
+        min-height: 280px;
+        max-height: none;
+        padding: 28px 24px;
+      }
+      .hero-spacious .mono { width: 72px; height: 72px; font-size: 28px; }
+      .hero-spacious .team-name { font-size: 26px; }
+      .two-col, .live-cards { grid-template-columns: 1fr 1fr; }
+      .live-cards { grid-template-columns: 1fr 1fr 1fr; }
+      .stat-grid { grid-template-columns: repeat(5, 1fr); }
+      .stat-grid.four { grid-template-columns: repeat(4, 1fr); }
+    }
+    
+    body { background: #F7F8FA; color: #0F172A; }
+    .proto-switch { background: rgba(247,248,250,.92); border-bottom: 1px solid #E5E7EB; }
+    .proto-switch a { background: #fff; border-color: #E5E7EB; color: #334155; }
+    .proto-switch a[aria-current="page"] { background: #0F172A; color: #fff; }
+    .top-nav, .anchor-bar { background: #F7F8FA; }
+    .hero, .block, .stat-tile, .live-card { background: #fff; border: 1px solid #E5E7EB; }
+    .badge, .record, .season, .venue, .note, .lead, .meta, .stat-scope, .stat-label, .crumb, .live-kicker { color: #475569; }
+    .pill { background: #EFF6FF; color: #1D4ED8; }
+    .pill.home { background: #FFFBEB; color: #B45309; }
+    .status-pill { background: #F1F5F9; }
+    .line-strip { background: #F8FAFC; border: 1px solid #E5E7EB; }
+    .anchor-bar a.is-active { background: #0F172A; color: #fff; }
+    details.more > summary { background: #F8FAFC; border: 1px solid #E5E7EB; }
+    .hero, .block, .stat-tile, .live-card, .anchor-bar a, details.more > summary {
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .live-card:hover, details.more > summary:hover { transform: translateY(-1px); }
+    </style>
+</head>
+<body>
+  <div class="proto-switch" role="navigation" aria-label="原型方案切換">
+      <a class="hub-link" href="index.html">三案總覽</a>
+      <a href="style-a-clean.html" aria-current="page">方案 A：淺色簡約（推薦）</a><a href="style-b-dense.html">方案 B：淺色高密度</a><a href="style-c-dark.html">方案 C：深色夜間</a>
+    </div>
+  <div class="wrap">
+    <header class="top-nav">
+      <a class="brand" href="index.html">運彩101</a>
+      <span class="crumb">NBA 美國職籃</span>
+    </header>
+    <section class="hero hero-spacious">
+      <div class="hero-side away">
+        <div class="mono" aria-hidden="true">黃</div>
+        <h1 class="team-name">黃蜂</h1>
+        <span class="pill">客場</span>
+        <p class="badge">東區第 12</p>
+        <p class="record hide-sm">全季 11 勝 18 敗</p>
+      </div>
+      <div class="hero-mid">
+        <p class="status-pill">未開賽</p>
+        <p class="kickoff"><span class="kickoff-main num">12/27 04:30</span><span class="kickoff-tz">台灣時間</span></p>
+        <p class="vs">VS</p>
+        <p class="season hide-sm">2026-27 球季　每節 12 分鐘、共 4 節</p>
+        <p class="venue">比賽城市　亞特蘭大</p>
+      </div>
+      <div class="hero-side home">
+        <div class="mono" aria-hidden="true">老</div>
+        <p class="team-name">老鷹</p>
+        <span class="pill home">主場</span>
+        <p class="badge">東區第 4</p>
+        <p class="record hide-sm">全季 18 勝 11 敗</p>
+      </div>
+      <p class="line-strip">國際盤參考：老鷹讓 5.5 分、大小 211.5 分</p>
+    </section>
+    <nav class="anchor-bar" aria-label="本頁段落"><a href="#overview">快覽</a><a href="#h2h">三年交手</a><a href="#injuries">傷兵</a><a href="#venue">攻守</a><a href="#form">近況</a></nav>
+    <section class="block" id="overview" tabindex="-1">
+      <h2>本場數據快覽</h2>
+      <div class="stat-grid"><article class="stat-tile"><p class="stat-label">三年交手</p><p class="stat-value">黃蜂 3 勝<br>老鷹 7 勝</p><p class="stat-scope">共 10 場</p></article><article class="stat-tile"><p class="stat-label">本場主客場平均得分</p><p class="stat-value">黃蜂客場平均得分 102.4<br>老鷹主場平均得分 114.4</p><p class="stat-scope">客隊看客場、主隊看主場</p></article><article class="stat-tile"><p class="stat-label">傷兵人數</p><p class="stat-value">黃蜂 4 人<br>老鷹 5 人</p><p class="stat-scope">官方傷兵名單</p></article><article class="stat-tile"><p class="stat-label">近十場國際盤讓分</p><p class="stat-value">黃蜂 7 過 3 倒<br>老鷹 5 過 5 倒</p><p class="stat-scope">近十場</p></article><article class="stat-tile"><p class="stat-label">近十場戰績</p><p class="stat-value">黃蜂 6 勝 4 敗<br>老鷹 5 勝 5 敗</p><p class="stat-scope">近十場</p></article></div>
+      <details class="more">
+      <summary>
+        <span class="when-closed">看更多明細 ▼</span>
+        <span class="when-open">收合 ▲</span>
+      </summary>
+      <div class="more-body"><p>黃蜂全季客場 3 勝 9 敗，已打 12 場，平均得分 102.4、平均失分 106.5。</p>
+        <p>老鷹全季主場 8 勝 6 敗，已打 14 場，平均得分 114.4、平均失分 112.9。</p>
+        <p>三年交手合計分平均 228.6 分。</p></div>
+    </details>
+    </section>
+<section class="block" id="h2h" tabindex="-1">
+      <h2>三年交手紀錄</h2>
+      <p class="lead">含今年、去年、前年，共 <span class="num">10</span> 場。黃蜂 <span class="num">3</span> 勝、老鷹 <span class="num">7</span> 勝。合計分平均 <span class="num">228.6</span> 分。</p>
+      <div class="h2h-list"><article class="h2h-card">
+      <p class="meta">2026/11/21　2026-27</p>
+      <p class="meta">黃蜂 客場　老鷹 主場</p>
+      <p class="score"><span class="scoreline">黃蜂 <span class="num">97</span> 比 <span class="num">111</span> <b>老鷹</b><span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">合計 <span class="num">208</span> 分，分差 <span class="num">14</span> 分</p>
+    </article><article class="h2h-card">
+      <p class="meta">2026/10/24　2026-27</p>
+      <p class="meta">老鷹 客場　黃蜂 主場</p>
+      <p class="score"><span class="scoreline"><b>老鷹</b> <span class="num">128</span> 比 <span class="num">81</span> 黃蜂<span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">合計 <span class="num">209</span> 分，分差 <span class="num">47</span> 分</p>
+    </article><article class="h2h-card">
+      <p class="meta">2026/02/12　2025-26</p>
+      <p class="meta">老鷹 客場　黃蜂 主場</p>
+      <p class="score"><span class="scoreline">老鷹 <span class="num">107</span> 比 <span class="num">110</span> <b>黃蜂</b><span class="win-mark">（黃蜂勝）</span></span></p>
+      <p class="meta">合計 <span class="num">217</span> 分，分差 <span class="num">3</span> 分</p>
+    </article></div>
+      <details class="more">
+      <summary>
+        <span class="when-closed">看更多明細 ▼</span>
+        <span class="when-open">收合 ▲</span>
+      </summary>
+      <div class="more-body"><h3>全部交手與各節比分</h3><div class="h2h-list"><article class="h2h-card">
+      <p class="meta">2026/11/21　2026-27</p>
+      <p class="score"><span class="scoreline">黃蜂 <span class="num">97</span> 比 <span class="num">111</span> <b>老鷹</b><span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">黃蜂：第一節 31、第二節 26、第三節 19、第四節 21</p><p class="meta">老鷹：第一節 23、第二節 33、第三節 31、第四節 24</p>
+    </article><article class="h2h-card">
+      <p class="meta">2026/10/24　2026-27</p>
+      <p class="score"><span class="scoreline"><b>老鷹</b> <span class="num">128</span> 比 <span class="num">81</span> 黃蜂<span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">老鷹：第一節 33、第二節 35、第三節 29、第四節 31</p><p class="meta">黃蜂：第一節 20、第二節 23、第三節 19、第四節 19</p>
+    </article><article class="h2h-card">
+      <p class="meta">2026/02/12　2025-26</p>
+      <p class="score"><span class="scoreline">老鷹 <span class="num">107</span> 比 <span class="num">110</span> <b>黃蜂</b><span class="win-mark">（黃蜂勝）</span></span></p>
+      <p class="meta">老鷹：第一節 27、第二節 22、第三節 26、第四節 32</p><p class="meta">黃蜂：第一節 35、第二節 23、第三節 31、第四節 21</p>
+    </article><article class="h2h-card">
+      <p class="meta">2026/02/08　2025-26</p>
+      <p class="score"><span class="scoreline"><b>黃蜂</b> <span class="num">126</span> 比 <span class="num">119</span> 老鷹<span class="win-mark">（黃蜂勝）</span></span></p>
+      <p class="meta">黃蜂：第一節 32、第二節 28、第三節 38、第四節 28</p><p class="meta">老鷹：第一節 35、第二節 25、第三節 30、第四節 29</p>
+    </article><article class="h2h-card">
+      <p class="meta">2025/12/19　2025-26</p>
+      <p class="score"><span class="scoreline">老鷹 <span class="num">126</span> 比 <span class="num">133</span> <b>黃蜂</b><span class="win-mark">（黃蜂勝）</span></span></p>
+      <p class="meta">老鷹：第一節 32、第二節 37、第三節 26、第四節 31</p><p class="meta">黃蜂：第一節 37、第二節 43、第三節 27、第四節 26</p>
+    </article><article class="h2h-card">
+      <p class="meta">2025/11/24　2025-26</p>
+      <p class="score"><span class="scoreline">黃蜂 <span class="num">110</span> 比 <span class="num">113</span> <b>老鷹</b><span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">黃蜂：第一節 25、第二節 30、第三節 33、第四節 22</p><p class="meta">老鷹：第一節 28、第二節 25、第三節 39、第四節 21</p>
+    </article><article class="h2h-card">
+      <p class="meta">2025/03/19　2024-25</p>
+      <p class="score"><span class="scoreline"><b>老鷹</b> <span class="num">134</span> 比 <span class="num">102</span> 黃蜂<span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">老鷹：第一節 32、第二節 38、第三節 36、第四節 28</p><p class="meta">黃蜂：第一節 25、第二節 32、第三節 23、第四節 22</p>
+    </article><article class="h2h-card">
+      <p class="meta">2025/03/13　2024-25</p>
+      <p class="score"><span class="scoreline">黃蜂 <span class="num">110</span> 比 <span class="num">123</span> <b>老鷹</b><span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">黃蜂：第一節 29、第二節 20、第三節 29、第四節 32</p><p class="meta">老鷹：第一節 30、第二節 22、第三節 37、第四節 34</p>
+    </article><article class="h2h-card">
+      <p class="meta">2024/12/01　2024-25</p>
+      <p class="score"><span class="scoreline"><b>老鷹</b> <span class="num">107</span> 比 <span class="num">104</span> 黃蜂<span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">老鷹：第一節 29、第二節 26、第三節 22、第四節 30</p><p class="meta">黃蜂：第一節 32、第二節 18、第三節 26、第四節 28</p>
+    </article><article class="h2h-card">
+      <p class="meta">2024/10/26　2024-25</p>
+      <p class="score"><span class="scoreline">黃蜂 <span class="num">120</span> 比 <span class="num">125</span> <b>老鷹</b><span class="win-mark">（老鷹勝）</span></span></p>
+      <p class="meta">黃蜂：第一節 16、第二節 42、第三節 27、第四節 35</p><p class="meta">老鷹：第一節 28、第二節 34、第三節 26、第四節 37</p>
+    </article></div></div>
+    </details>
+    </section>
+<section class="block" id="injuries" tabindex="-1">
+      <h2>傷兵與先發</h2>
+      <div class="two-col">
+        <div>
+          <h3>黃蜂（客）</h3>
+          <ul class="injury-list"><li><span class="player">柯比·懷特</span><span class="status">缺陣</span></li><li><span class="player">葛雷森·艾倫</span><span class="status">缺陣</span></li><li><span class="player">穆薩·迪亞巴特</span><span class="status">缺陣</span></li><li><span class="player">克努佩爾</span><span class="status">缺陣</span></li></ul>
+          <p class="note">上一場先發有變動（2026/12/24）：進入 萊恩·卡爾克布倫納；離開 穆薩·迪亞巴特。</p>
+        </div>
+        <div>
+          <h3>老鷹（主）</h3>
+          <ul class="injury-list"><li><span class="player">亞倫·威金斯</span><span class="status">缺陣</span></li><li><span class="player">蓋伊</span><span class="status">缺陣</span></li><li><span class="player">麥考倫</span><span class="status">缺陣</span></li><li><span class="player">傑倫·強森</span><span class="status">缺陣</span></li><li><span class="player">紐威爾</span><span class="status">缺陣</span></li></ul>
+          <p class="note">上一場先發與前一場相同</p>
+        </div>
+      </div>
+      <p class="note">傷兵更新時間　2026/12/21 06:08</p>
+      <details class="more">
+      <summary>
+        <span class="when-closed">看更多明細 ▼</span>
+        <span class="when-open">收合 ▲</span>
+      </summary>
+      <div class="more-body"><div class="two-col">
+      <div>
+        <h3>黃蜂（客）近三場突然沒上場</h3>
+        <p>賽恩·詹姆斯、奧尼爾、史坦巴赫、麥克尼利</p>
+        <h3>黃蜂（客）先發</h3>
+        <p>上一場先發有變動（2026/12/24）：進入 萊恩·卡爾克布倫納；離開 穆薩·迪亞巴特。</p>
+      </div>
+      <div>
+        <h3>老鷹（主）近三場突然沒上場</h3>
+        <p>亞倫·威金斯、紐威爾、芬尼史密斯</p>
+        <h3>老鷹（主）先發</h3>
+        <p>上一場先發與前一場相同</p>
+      </div>
+    </div></div>
+    </details>
+    </section>
+<section class="block" id="venue" tabindex="-1">
+      <h2>主客場攻守對照</h2>
+      <p class="lead">黃蜂看全季客場，老鷹看全季主場。橫條用固定對照色，不代表球隊顏色。</p>
+      <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="bars"><div class="bar-row">
+      <div class="bar-num away num">102.4</div>
+      <div class="bar-mid">
+        <div class="bar-track away"><span style="width:90%"></span></div>
+        <div class="bar-label">平均得分</div>
+        <div class="bar-track home"><span style="width:100%"></span></div>
+      </div>
+      <div class="bar-num home num">114.4</div>
+    </div><div class="bar-row">
+      <div class="bar-num away num">106.5</div>
+      <div class="bar-mid">
+        <div class="bar-track away"><span style="width:94%"></span></div>
+        <div class="bar-label">平均失分</div>
+        <div class="bar-track home"><span style="width:100%"></span></div>
+      </div>
+      <div class="bar-num home num">112.9</div>
+    </div><div class="bar-row">
+      <div class="bar-num away num">3</div>
+      <div class="bar-mid">
+        <div class="bar-track away"><span style="width:38%"></span></div>
+        <div class="bar-label">勝場</div>
+        <div class="bar-track home"><span style="width:100%"></span></div>
+      </div>
+      <div class="bar-num home num">8</div>
+    </div><div class="bar-row">
+      <div class="bar-num away num">9</div>
+      <div class="bar-mid">
+        <div class="bar-track away"><span style="width:100%"></span></div>
+        <div class="bar-label">敗場</div>
+        <div class="bar-track home"><span style="width:67%"></span></div>
+      </div>
+      <div class="bar-num home num">6</div>
+    </div></div>
+      <details class="more">
+      <summary>
+        <span class="when-closed">看更多明細 ▼</span>
+        <span class="when-open">收合 ▲</span>
+      </summary>
+      <div class="more-body"><div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">106.5</div>
+      <div class="metric-lab">客隊全季主場／主隊全季客場 平均得分</div>
+      <div class="metric-val home num">114.1</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">110.2</div>
+      <div class="metric-lab">客隊全季主場／主隊全季客場 平均失分</div>
+      <div class="metric-val home num">110.1</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">104.8</div>
+      <div class="metric-lab">全季平均得分</div>
+      <div class="metric-val home num">114.2</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">108.7</div>
+      <div class="metric-lab">全季平均失分</div>
+      <div class="metric-val home num">111.4</div>
+    </div>
+      <p class="note">黃蜂全季客場 3 勝 9 敗，共 12 場。</p>
+      <p class="note">老鷹全季主場 8 勝 6 敗，共 14 場。</p></div>
+    </details>
+    </section>
+<section class="block" id="form" tabindex="-1">
+      <h2>近況與國際盤過盤</h2>
+      <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">6 勝 4 敗</div>
+      <div class="metric-lab">近十場戰績</div>
+      <div class="metric-val home num">5 勝 5 敗</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">109.3</div>
+      <div class="metric-lab">近十場平均得分</div>
+      <div class="metric-val home num">111</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">104.9</div>
+      <div class="metric-lab">近十場平均失分</div>
+      <div class="metric-val home num">110.7</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">7 過 3 倒</div>
+      <div class="metric-lab">近十場國際盤讓分</div>
+      <div class="metric-val home num">5 過 5 倒</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">5 大 5 小</div>
+      <div class="metric-lab">近十場國際盤大小</div>
+      <div class="metric-val home num">6 大 4 小</div>
+    </div>
+      <p class="note">過／倒只用國際盤，走盤另計。台灣運彩盤口不列入這些統計。</p>
+      
+      <details class="more">
+      <summary>
+        <span class="when-closed">看更多明細 ▼</span>
+        <span class="when-open">收合 ▲</span>
+      </summary>
+      <div class="more-body"><div class="two-col">
+      <div>
+        <h3>黃蜂（客）近五場比分</h3>
+        <ul class="recent-list"><li><span class="meta">2026/12/17　主場　快艇</span><span class="scoreline"><b>黃蜂</b> <span class="num">109</span> 比 <span class="num">86</span> 快艇<span class="win-mark">（黃蜂勝）</span></span></li><li><span class="meta">2026/12/19　主場　雷霆</span><span class="scoreline"><b>黃蜂</b> <span class="num">121</span> 比 <span class="num">109</span> 雷霆<span class="win-mark">（黃蜂勝）</span></span></li><li><span class="meta">2026/12/20　主場　拓荒者</span><span class="scoreline">黃蜂 <span class="num">108</span> 比 <span class="num">119</span> <b>拓荒者</b><span class="win-mark">（拓荒者勝）</span></span>，延長</li><li><span class="meta">2026/12/22　主場　76人</span><span class="scoreline"><b>黃蜂</b> <span class="num">107</span> 比 <span class="num">96</span> 76人<span class="win-mark">（黃蜂勝）</span></span></li><li><span class="meta">2026/12/24　客場　魔術</span><span class="scoreline"><b>黃蜂</b> <span class="num">129</span> 比 <span class="num">114</span> 魔術<span class="win-mark">（黃蜂勝）</span></span></li></ul>
+        <p>近五場 4 勝 1 敗，平均得分 114.8、平均失分 104.8。</p>
+      </div>
+      <div>
+        <h3>老鷹（主）近五場比分</h3>
+        <ul class="recent-list"><li><span class="meta">2026/12/15　客場　太陽</span><span class="scoreline">老鷹 <span class="num">106</span> 比 <span class="num">124</span> <b>太陽</b><span class="win-mark">（太陽勝）</span></span></li><li><span class="meta">2026/12/18　客場　金塊</span><span class="scoreline"><b>老鷹</b> <span class="num">122</span> 比 <span class="num">115</span> 金塊<span class="win-mark">（老鷹勝）</span></span></li><li><span class="meta">2026/12/20　主場　魔術</span><span class="scoreline"><b>老鷹</b> <span class="num">99</span> 比 <span class="num">91</span> 魔術<span class="win-mark">（老鷹勝）</span></span></li><li><span class="meta">2026/12/21　主場　雷霆</span><span class="scoreline">老鷹 <span class="num">110</span> 比 <span class="num">120</span> <b>雷霆</b><span class="win-mark">（雷霆勝）</span></span></li><li><span class="meta">2026/12/24　主場　活塞</span><span class="scoreline"><b>老鷹</b> <span class="num">129</span> 比 <span class="num">102</span> 活塞<span class="win-mark">（老鷹勝）</span></span></li></ul>
+        <p>近五場 3 勝 2 敗，平均得分 113.2、平均失分 110.4。</p>
+      </div>
+    </div>
+    <p class="note">近況列表只列出資料裡已收錄的最近場次；近十場勝負與過／倒用近十場合計。</p></div>
+    </details>
+    </section>
+<section class="block" id="advanced" tabindex="-1">
+      <h2>進階數據與比賽資訊</h2>
+      <p class="lead">以下不重複上方已列出的交手、傷兵、主客場平均與近十場過／倒。</p>
+      <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">97</div>
+      <div class="metric-lab">全季進攻節奏快慢</div>
+      <div class="metric-val home num">103.3</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">108</div>
+      <div class="metric-lab">全季進攻效率</div>
+      <div class="metric-val home num">110.6</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">112</div>
+      <div class="metric-lab">全季防守效率</div>
+      <div class="metric-val home num">107.9</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">-4</div>
+      <div class="metric-lab">全季淨效率</div>
+      <div class="metric-val home num">2.7</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">11</div>
+      <div class="metric-lab">全季贏球平均贏幾分</div>
+      <div class="metric-val home num">11.4</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">12.9</div>
+      <div class="metric-lab">全季輸球平均輸幾分</div>
+      <div class="metric-val home num">11.3</div>
+    </div>
+      <details class="more">
+      <summary>
+        <span class="when-closed">看更多明細 ▼</span>
+        <span class="when-open">收合 ▲</span>
+      </summary>
+      <div class="more-body"><div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">得 26.2、失 27.4</div>
+      <div class="metric-lab">全季第一節</div>
+      <div class="metric-val home num">得 26.7、失 31</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">得 28.1、失 27.5</div>
+      <div class="metric-lab">全季第二節</div>
+      <div class="metric-val home num">得 31.9、失 27.5</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">得 27、失 25.8</div>
+      <div class="metric-lab">全季第三節</div>
+      <div class="metric-val home num">得 28.7、失 27.4</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">得 23.4、失 27.3</div>
+      <div class="metric-lab">全季第四節</div>
+      <div class="metric-val home num">得 26.8、失 25</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">得 54.3、失 54.9</div>
+      <div class="metric-lab">全季上半場</div>
+      <div class="metric-val home num">得 58.5、失 58.5</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">得 50.3、失 53.1</div>
+      <div class="metric-lab">全季下半場</div>
+      <div class="metric-val home num">得 55.5、失 52.4</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">6</div>
+      <div class="metric-lab">全季五分以內場次</div>
+      <div class="metric-val home num">6</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">15</div>
+      <div class="metric-lab">全季十分以上場次</div>
+      <div class="metric-val home num">13</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">2</div>
+      <div class="metric-lab">全季延長賽場次</div>
+      <div class="metric-val home num">1</div>
+    </div>
+      <h3>全季勝分差分布</h3>
+      <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">1</div>
+      <div class="metric-lab">贏 1–5 分</div>
+      <div class="metric-val home num">5</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">3</div>
+      <div class="metric-lab">贏 6–10 分</div>
+      <div class="metric-val home num">8</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">7</div>
+      <div class="metric-lab">贏 11 分以上</div>
+      <div class="metric-val home num">5</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">5</div>
+      <div class="metric-lab">輸 1–5 分</div>
+      <div class="metric-val home num">1</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">6</div>
+      <div class="metric-lab">輸 6–10 分</div>
+      <div class="metric-val home num">6</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">7</div>
+      <div class="metric-lab">輸 11 分以上</div>
+      <div class="metric-val home num">4</div>
+    </div>
+      <h3>全季投籃、籃板與失誤</h3>
+      <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">51.2％</div>
+      <div class="metric-lab">全季投籃命中（三分加權）</div>
+      <div class="metric-val home num">52.6％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">55.1％</div>
+      <div class="metric-lab">全季對手投籃命中（三分加權）</div>
+      <div class="metric-val home num">53.7％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">50.9％</div>
+      <div class="metric-lab">全季兩分命中率</div>
+      <div class="metric-val home num">54.7％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">34.3％</div>
+      <div class="metric-lab">全季三分命中率</div>
+      <div class="metric-val home num">33.5％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">49.7％</div>
+      <div class="metric-lab">全季三分球出手比例</div>
+      <div class="metric-val home num">45.5％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">81.7％</div>
+      <div class="metric-lab">全季罰球命中率</div>
+      <div class="metric-val home num">78.4％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">20.3</div>
+      <div class="metric-lab">全季平均罰球出手</div>
+      <div class="metric-val home num">21.3</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">33.4％</div>
+      <div class="metric-lab">全季搶回自己籃板比例</div>
+      <div class="metric-val home num">28.6％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">75.7％</div>
+      <div class="metric-lab">全季守住防守籃板比例</div>
+      <div class="metric-val home num">73.7％</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">17.1</div>
+      <div class="metric-lab">全季平均失誤</div>
+      <div class="metric-val home num">14.8</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">13.6</div>
+      <div class="metric-lab">全季讓對手失誤</div>
+      <div class="metric-val home num">17.1</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">20.7</div>
+      <div class="metric-lab">全季平均犯規</div>
+      <div class="metric-val home num">20.7</div>
+    </div><div class="metric-row">
+      <div class="metric-val away num">62.4％</div>
+      <div class="metric-lab">全季進球有人助攻比例</div>
+      <div class="metric-val home num">70％</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">得 38.9、失 43.7</div>
+      <div class="metric-lab">全季禁區得分</div>
+      <div class="metric-val home num">得 50、失 48.6</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">得 9.4、失 12.7</div>
+      <div class="metric-lab">全季快攻得分</div>
+      <div class="metric-val home num">得 17.3、失 11.6</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">得 21.1、失 16.2</div>
+      <div class="metric-lab">全季失誤後得分</div>
+      <div class="metric-val home num">得 17.6、失 20</div>
+    </div>
+      <h3>全季替補得分</h3>
+      <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+      <div class="metric-row">
+      <div class="metric-val away num">34.5</div>
+      <div class="metric-lab">全季替補平均得分</div>
+      <div class="metric-val home num">39.8</div>
+    </div>
+      <div class="metric-row">
+      <div class="metric-val away num">32.9％</div>
+      <div class="metric-lab">全季替補得分比例</div>
+      <div class="metric-val home num">34.9％</div>
+    </div>
+      <h3>休息與賽程</h3>
+      <p>黃蜂休息完整 2 天，距上一場 68.5 小時，不是連兩天出賽，近 7 天 3 場，近 10 天 5 場。上一場 2026/12/24 客場 對 魔術，在奧蘭多。</p>
+      <p>老鷹休息完整 2 天，距上一場 68.5 小時，不是連兩天出賽，近 7 天 3 場，近 10 天 4 場。上一場 2026/12/24 主場 對 活塞，在亞特蘭大。</p>
+      <h3>共同對手（全季，最近五隊）</h3><article class="common-card">
+              <h3>共同對手　魔術</h3>
+              <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+              <div class="two-col">
+                <p>1 勝 0 敗<br>2026/12/24 客場 <span class="scoreline"><b>黃蜂</b> <span class="num">129</span> 比 <span class="num">114</span> 魔術<span class="win-mark">（黃蜂勝）</span></span></p>
+                <p>2 勝 0 敗<br>2026/12/20 主場 <span class="scoreline"><b>老鷹</b> <span class="num">99</span> 比 <span class="num">91</span> 魔術<span class="win-mark">（老鷹勝）</span></span><br>2026/10/22 客場 <span class="scoreline"><b>老鷹</b> <span class="num">132</span> 比 <span class="num">125</span> 魔術<span class="win-mark">（老鷹勝）</span></span></p>
+              </div>
+            </article><article class="common-card">
+              <h3>共同對手　活塞</h3>
+              <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+              <div class="two-col">
+                <p>0 勝 2 敗<br>2026/11/03 主場 <span class="scoreline">黃蜂 <span class="num">91</span> 比 <span class="num">124</span> <b>活塞</b><span class="win-mark">（活塞勝）</span></span><br>2026/10/29 客場 <span class="scoreline">黃蜂 <span class="num">89</span> 比 <span class="num">97</span> <b>活塞</b><span class="win-mark">（活塞勝）</span></span></p>
+                <p>2 勝 0 敗<br>2026/12/24 主場 <span class="scoreline"><b>老鷹</b> <span class="num">129</span> 比 <span class="num">102</span> 活塞<span class="win-mark">（老鷹勝）</span></span><br>2026/11/23 主場 <span class="scoreline"><b>老鷹</b> <span class="num">107</span> 比 <span class="num">97</span> 活塞<span class="win-mark">（老鷹勝）</span></span></p>
+              </div>
+            </article><article class="common-card">
+              <h3>共同對手　76人</h3>
+              <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+              <div class="two-col">
+                <p>1 勝 1 敗<br>2026/12/22 主場 <span class="scoreline"><b>黃蜂</b> <span class="num">107</span> 比 <span class="num">96</span> 76人<span class="win-mark">（黃蜂勝）</span></span><br>2026/11/01 主場 <span class="scoreline">黃蜂 <span class="num">104</span> 比 <span class="num">109</span> <b>76人</b><span class="win-mark">（76人勝）</span></span></p>
+                <p>1 勝 0 敗<br>2026/12/05 主場 <span class="scoreline"><b>老鷹</b> <span class="num">107</span> 比 <span class="num">98</span> 76人<span class="win-mark">（老鷹勝）</span></span></p>
+              </div>
+            </article><article class="common-card">
+              <h3>共同對手　雷霆</h3>
+              <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+              <div class="two-col">
+                <p>1 勝 0 敗<br>2026/12/19 主場 <span class="scoreline"><b>黃蜂</b> <span class="num">121</span> 比 <span class="num">109</span> 雷霆<span class="win-mark">（黃蜂勝）</span></span></p>
+                <p>1 勝 1 敗<br>2026/12/21 主場 <span class="scoreline">老鷹 <span class="num">110</span> 比 <span class="num">120</span> <b>雷霆</b><span class="win-mark">（雷霆勝）</span></span><br>2026/11/19 客場 <span class="scoreline"><b>老鷹</b> <span class="num">117</span> 比 <span class="num">112</span> 雷霆<span class="win-mark">（老鷹勝）</span></span></p>
+              </div>
+            </article><article class="common-card">
+              <h3>共同對手　拓荒者</h3>
+              <div class="compare-head"><span class="away">黃蜂（客）</span><span class="home">老鷹（主）</span></div>
+              <div class="two-col">
+                <p>0 勝 1 敗<br>2026/12/20 主場 <span class="scoreline">黃蜂 <span class="num">108</span> 比 <span class="num">119</span> <b>拓荒者</b><span class="win-mark">（拓荒者勝）</span></span></p>
+                <p>1 勝 0 敗<br>2026/12/13 客場 <span class="scoreline"><b>老鷹</b> <span class="num">121</span> 比 <span class="num">114</span> 拓荒者<span class="win-mark">（老鷹勝）</span></span></p>
+              </div>
+            </article>
+      <h3>黃蜂全季主力</h3>
+      <div class="table-wrap"><table>
+      <thead><tr><th>球員</th><th>場次</th><th>先發</th><th>分鐘</th><th>得分</th><th>籃板</th><th>助攻</th><th>三分命中</th></tr></thead>
+      <tbody><tr><td>納茲·里德</td><td class='num'>29</td><td class='num'>29</td><td class='num'>33.2</td><td class='num'>17.2</td><td class='num'>8.6</td><td class='num'>2.6</td><td class='num'>2.4</td></tr><tr><td>布蘭登·米勒</td><td class='num'>27</td><td class='num'>27</td><td class='num'>31.7</td><td class='num'>19.5</td><td class='num'>4.6</td><td class='num'>3</td><td class='num'>2.6</td></tr><tr><td>穆薩·迪亞巴特</td><td class='num'>25</td><td class='num'>25</td><td class='num'>29.6</td><td class='num'>9.8</td><td class='num'>10.2</td><td class='num'>2.2</td><td class='num'>0</td></tr><tr><td>葛雷森·艾倫</td><td class='num'>25</td><td class='num'>14</td><td class='num'>28.2</td><td class='num'>14</td><td class='num'>3.2</td><td class='num'>3</td><td class='num'>2.9</td></tr><tr><td>賽恩·詹姆斯</td><td class='num'>28</td><td class='num'>15</td><td class='num'>20.9</td><td class='num'>4.3</td><td class='num'>3.1</td><td class='num'>2.2</td><td class='num'>0.7</td></tr><tr><td>柯比·懷特</td><td class='num'>21</td><td class='num'>21</td><td class='num'>25.5</td><td class='num'>18.1</td><td class='num'>2.5</td><td class='num'>4.2</td><td class='num'>2.4</td></tr><tr><td>萊恩·卡爾克布倫納</td><td class='num'>28</td><td class='num'>4</td><td class='num'>18.5</td><td class='num'>5.1</td><td class='num'>5.5</td><td class='num'>1.5</td><td class='num'>0</td></tr></tbody>
+    </table></div>
+      <h3>老鷹全季主力</h3>
+      <div class="table-wrap"><table>
+      <thead><tr><th>球員</th><th>場次</th><th>先發</th><th>分鐘</th><th>得分</th><th>籃板</th><th>助攻</th><th>三分命中</th></tr></thead>
+      <tbody><tr><td>戴森·丹尼爾斯</td><td class='num'>29</td><td class='num'>29</td><td class='num'>32.4</td><td class='num'>9</td><td class='num'>8.2</td><td class='num'>5.9</td><td class='num'>0.3</td></tr><tr><td>尼基爾·亞歷山大沃克</td><td class='num'>29</td><td class='num'>29</td><td class='num'>31.9</td><td class='num'>20.8</td><td class='num'>3.4</td><td class='num'>3</td><td class='num'>3.1</td></tr><tr><td>奧涅卡·奧孔古</td><td class='num'>29</td><td class='num'>29</td><td class='num'>30.5</td><td class='num'>14.9</td><td class='num'>7.9</td><td class='num'>2.7</td><td class='num'>2</td></tr><tr><td>傑倫·強森</td><td class='num'>21</td><td class='num'>21</td><td class='num'>33</td><td class='num'>19.7</td><td class='num'>8.9</td><td class='num'>6.2</td><td class='num'>0.9</td></tr><tr><td>盧根茲·多特</td><td class='num'>27</td><td class='num'>8</td><td class='num'>25.6</td><td class='num'>10.4</td><td class='num'>3.4</td><td class='num'>1.4</td><td class='num'>1.7</td></tr><tr><td>亞倫·威金斯</td><td class='num'>26</td><td class='num'>2</td><td class='num'>25.8</td><td class='num'>13.7</td><td class='num'>3.3</td><td class='num'>2.2</td><td class='num'>2.7</td></tr><tr><td>金斯頓·弗萊明斯</td><td class='num'>25</td><td class='num'>18</td><td class='num'>25.8</td><td class='num'>8.8</td><td class='num'>3.1</td><td class='num'>5.1</td><td class='num'>0.6</td></tr></tbody>
+    </table></div>
+      <p>本場裁判組已公布。</p>
+      <p class="note">進攻節奏快慢由單場技術統計估算，兩隊同一算法。</p></div>
+    </details>
+    </section>
+    <aside class="live-preview" aria-label="NBA 即時比分卡片預覽">
+      <p class="live-kicker">即將推出的「NBA 即時比分」卡片會連進本場數據頁</p>
+      <div class="live-cards">
+        <a class="live-card" href="#overview">
+          <span class="live-status">未開賽</span>
+          <strong>黃蜂（客）對 老鷹（主）</strong>
+          <span class="num">12/27 04:30 台灣時間</span>
+          <span class="live-go">未開賽 → 賽前數據</span>
+        </a>
+        <div class="live-card muted">
+          <span class="live-status">進行中</span>
+          <strong>同一張卡片結構</strong>
+          <span>本場目前狀態：未開賽</span>
+          <span class="live-go">進行中 → 即時數據</span>
+        </div>
+        <div class="live-card muted">
+          <span class="live-status">已完賽</span>
+          <strong>完賽後改顯示終場比分</strong>
+          <span>比分格式會寫成隊名＋分數＋勝隊</span>
+          <span class="live-go">已完賽 → 賽後數據</span>
+        </div>
+      </div>
+    </aside>
+    <footer class="page-foot">
+      <p>本頁只整理已發生的數據。</p>
+      <p>資料來源：本場真實比賽資料。產生時間依資料檔所載。</p>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelectorAll("details.more").forEach(function (box) {
+        box.addEventListener("toggle", function () {
+          if (box.open) return;
+          var section = box.closest("section");
+          if (!section) return;
+          section.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        });
+      });
+      var links = Array.prototype.slice.call(document.querySelectorAll(".anchor-bar a"));
+      var sections = links.map(function (link) { return document.querySelector(link.getAttribute("href")); }).filter(Boolean);
+      function mark() {
+        var current = sections[0];
+        var y = window.scrollY + 120;
+        sections.forEach(function (section) {
+          if (section.offsetTop <= y) current = section;
+        });
+        links.forEach(function (link) {
+          var on = current && link.getAttribute("href") === "#" + current.id;
+          link.classList.toggle("is-active", on);
+          if (on) link.setAttribute("aria-current", "true");
+          else link.removeAttribute("aria-current");
+        });
+      }
+      document.addEventListener("scroll", mark, { passive: true });
+      mark();
+    })();
+    </script>
+</body>
+</html>
