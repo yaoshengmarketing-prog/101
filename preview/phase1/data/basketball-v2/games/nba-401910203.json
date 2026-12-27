@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-27T16:03:06Z",
+  "builtAt": "2026-12-27T20:28:36Z",
   "game": {
     "id": "401910203",
     "leagueId": "nba",
@@ -12,6 +12,10 @@
     "venue": "Ball Arena",
     "city": "丹佛",
     "status": "未開賽",
+    "scoreboard": {
+      "start": "2026-12-28T01:00Z",
+      "status": "未開賽"
+    },
     "away": {
       "key": "IND",
       "name": "溜馬",
@@ -34,8 +38,8 @@
   },
   "lines": {
     "international": {
-      "spreadHome": -10,
-      "total": 231.5,
+      "spreadHome": -12,
+      "total": 232,
       "source": "國際盤"
     },
     "taiwan": {
@@ -657,6 +661,21 @@
     },
     "injuries": [
       {
+        "name": "亞倫·奈史密斯",
+        "status": "缺陣",
+        "updated": "2026-12-27T20:17Z"
+      },
+      {
+        "name": "帕斯卡·席亞康",
+        "status": "缺陣",
+        "updated": "2026-12-27T20:09Z"
+      },
+      {
+        "name": "弗爾菲",
+        "status": "出賽待定",
+        "updated": "2026-12-27T20:06Z"
+      },
+      {
         "name": "哈利伯頓",
         "status": "缺陣",
         "updated": "2026-12-19T00:26Z"
@@ -665,11 +684,6 @@
         "name": "昆頓·傑克森",
         "status": "缺陣",
         "updated": "2026-12-04T18:42Z"
-      },
-      {
-        "name": "本·謝潑德",
-        "status": "缺陣",
-        "updated": "2026-10-28T21:41Z"
       }
     ],
     "playersAvailable": true,
@@ -1465,7 +1479,7 @@
     "status": "待公布",
     "crew": []
   },
-  "injuryUpdated": "2026/10/29 05:41",
+  "injuryUpdated": "2026/12/05 02:42",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",

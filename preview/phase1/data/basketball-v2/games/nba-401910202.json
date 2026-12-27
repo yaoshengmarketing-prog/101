@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-27T16:03:06Z",
+  "builtAt": "2026-12-27T20:28:36Z",
   "game": {
     "id": "401910202",
     "leagueId": "nba",
@@ -12,6 +12,10 @@
     "venue": "Frost Bank Center",
     "city": "聖安東尼奧",
     "status": "未開賽",
+    "scoreboard": {
+      "start": "2026-12-28T00:00Z",
+      "status": "未開賽"
+    },
     "away": {
       "key": "ATL",
       "name": "老鷹",
@@ -34,8 +38,8 @@
   },
   "lines": {
     "international": {
-      "spreadHome": -6,
-      "total": 222,
+      "spreadHome": -5,
+      "total": 219.5,
       "source": "國際盤"
     },
     "taiwan": {
@@ -619,6 +623,11 @@
     },
     "injuries": [
       {
+        "name": "基斯佩特",
+        "status": "缺陣",
+        "updated": "2026-12-27T19:05Z"
+      },
+      {
         "name": "亞倫·威金斯",
         "status": "缺陣",
         "updated": "2026-12-19T21:43Z"
@@ -637,11 +646,6 @@
         "name": "傑倫·強森",
         "status": "缺陣",
         "updated": "2026-12-14T23:24Z"
-      },
-      {
-        "name": "紐威爾",
-        "status": "缺陣",
-        "updated": "2026-11-17T21:16Z"
       }
     ],
     "playersAvailable": true,
@@ -1140,9 +1144,14 @@
     },
     "injuries": [
       {
-        "name": "維克多·溫班亞馬",
+        "name": "麥勞夫林",
         "status": "出賽待定",
-        "updated": "2026-12-26T22:44Z"
+        "updated": "2026-12-27T18:23Z"
+      },
+      {
+        "name": "維克多·溫班亞馬",
+        "status": "缺陣",
+        "updated": "2026-12-27T18:21Z"
       },
       {
         "name": "布朗",
@@ -1158,11 +1167,6 @@
         "name": "迪亞倫·福克斯",
         "status": "缺陣",
         "updated": "2026-12-14T17:28Z"
-      },
-      {
-        "name": "強森",
-        "status": "缺陣",
-        "updated": "2026-12-10T16:22Z"
       }
     ],
     "playersAvailable": true,
@@ -1414,7 +1418,7 @@
     "status": "待公布",
     "crew": []
   },
-  "injuryUpdated": "2026/11/18 05:16",
+  "injuryUpdated": "2026/12/15 07:24",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
