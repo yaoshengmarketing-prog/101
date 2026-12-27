@@ -624,6 +624,82 @@ def main() -> int:
         if "即時比分" not in html:
             return fail(f"{name} 缺少即時比分入口")
 
+    css_files = [
+        "assets/basketball-v2.css",
+        "assets/football-v2.css",
+        "assets/hockey-v2.css",
+        "assets/tennis-v2.css",
+        "assets/tennis-v2-hub.css",
+        "assets/phase1-site.css",
+    ]
+    for rel in css_files:
+        css = (ROOT / rel).read_text(encoding="utf-8")
+        if 'html[data-theme="dark"]' not in css:
+            return fail(f"{rel} 缺少深色模式覆寫")
+    site_css = (ROOT / "assets" / "phase1-site.css").read_text(encoding="utf-8")
+    if "white-space: nowrap" not in site_css.split(".winner", 1)[-1][:180]:
+        return fail("比分勝負標籤未禁止中途換行")
+
+    live_html = htmls["live-scores.html"]
+    for game in site.get("todayGames") or []:
+        if game.get("league") and game.get("href") and game["href"] in live_html:
+            card = live_html.split(f'href="{game["href"]}"', 1)[-1].split("</a>", 1)[0]
+            if game["league"] not in card:
+                return fail(f"即時比分卡缺少聯賽名稱：{game['league']}")
+            if game.get("finish") and card.count(game["finish"]) > 1:
+                return fail(f"即時比分卡重複標示 {game['finish']}")
+            if game.get("status") == "進行中" and (game.get("period") or game.get("clock")):
+                progress = " ".join(str(x) for x in (game.get("period"), game.get("clock")) if x)
+                if progress and progress not in card and str(game.get("clock") or "") not in card:
+                    return fail("進行中場次未顯示來源提供的節數或時間")
+
+    tennis_live = htmls["tennis-live-scores.html"]
+    tennis_today = [g for g in site.get("todayGames") or [] if g.get("sport") == "tennis"]
+    if not tennis_today and "今日無賽事" not in tennis_live:
+        return fail("網球無賽日未顯示今日無賽事")
+
+    tennis_filter = r"""
+const fs = require('fs');
+const vm = require('vm');
+const data = JSON.parse(fs.readFileSync('data/phase1-site.json','utf8'));
+function El(){ this.innerHTML=''; this.attrs={}; }
+El.prototype.setAttribute=function(k,v){ this.attrs[k]=String(v); };
+El.prototype.getAttribute=function(k){ return this.attrs[k] ?? null; };
+El.prototype.querySelector=function(){ return null; };
+El.prototype.querySelectorAll=function(){ return []; };
+El.prototype.addEventListener=function(){};
+const app = new El();
+const documentElement = new El();
+const head = { appendChild(){} };
+const document = {
+  title:'', documentElement, head, visibilityState:'visible',
+  getElementById(id){ return id==='app' ? app : null; },
+  querySelector(){ return null; },
+  querySelectorAll(){ return []; },
+  addEventListener(){},
+  createElement(){ return new El(); },
+};
+const ctx = { console, document, location:{search:''}, localStorage:{getItem(){return 'light';}, setItem(){}}, URLSearchParams, globalThis:{} };
+ctx.window = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('assets/v2-common.js','utf8'), ctx);
+vm.runInContext(fs.readFileSync('assets/phase1-site.js','utf8'), ctx);
+const tennisToday = (data.todayGames||[]).filter(g => g.sport==='tennis');
+if (!tennisToday.length) {
+  ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '進行中');
+  if (!app.innerHTML.includes('目前沒有進行中的賽事')) { console.error('網球進行中篩選未顯示空狀態'); process.exit(1); }
+  if (app.innerHTML.includes('即將開打')) { console.error('網球進行中篩選仍列出即將開打'); process.exit(1); }
+  ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '已完賽');
+  if (app.innerHTML.includes('即將開打')) { console.error('網球已完賽篩選仍列出即將開打'); process.exit(1); }
+  if (!app.innerHTML.includes('最近完賽') && !app.innerHTML.includes('目前沒有完賽紀錄')) { console.error('網球已完賽篩選缺少完賽說明'); process.exit(1); }
+  ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '未開賽');
+  if (!app.innerHTML.includes('即將開打') && !app.innerHTML.includes('目前沒有未開賽場次')) { console.error('網球未開賽篩選缺少即將開打'); process.exit(1); }
+}
+"""
+    filtered = subprocess.run(["node", "-e", tennis_filter], cwd=ROOT, capture_output=True, text=True)
+    if filtered.returncode != 0:
+        return fail(filtered.stderr.strip() or filtered.stdout.strip() or "網球即時比分篩選測試失敗")
+
     builder = r"""
 const fs = require('fs');
 const vm = require('vm');

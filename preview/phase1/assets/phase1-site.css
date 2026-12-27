@@ -162,7 +162,8 @@ h3 { margin: 14px 0 8px; font-size: 16px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
 th { font-size: 13px; color: var(--muted); }
-.winner { color: var(--muted); font-weight: 500; }
+.winner { display: inline-block; white-space: nowrap; color: var(--muted); font-weight: 500; }
+.status-pill .progress { font-weight: 600; }
 .prose p { margin: 0 0 12px; }
 .quick-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .quick-links a { color: var(--away); font-weight: 700; }

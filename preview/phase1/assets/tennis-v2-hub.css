@@ -85,7 +85,24 @@
     .brand { font-weight: 700; text-decoration: none; color: var(--ink); }
     .theme-toggle { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; padding: 8px 14px; cursor: pointer; }
     .site-nav a { background: var(--card); }
-    html[data-theme="dark"] .site-nav a[aria-current="page"] { color: #0B1120; }
+    html[data-theme="dark"] .site-nav a[aria-current="page"] { background: var(--accent); color: #0B1120; }
+    html[data-theme="dark"] .game-link,
+    html[data-theme="dark"] .tabs a,
+    html[data-theme="dark"] .tabs button {
+      background: var(--card);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .status-box,
+    html[data-theme="dark"] .chip,
+    html[data-theme="dark"] .site-nav a {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+    html[data-theme="dark"] .tabs a[aria-selected="true"],
+    html[data-theme="dark"] .tabs button[aria-selected="true"] {
+      background: var(--accent);
+      color: #0B1120;
+    }
     @media (min-width: 900px) {
       .wrap { width: min(1120px, calc(100% - 64px)); padding-top: 28px; }
       header.hero, section.hub-card { padding: 22px 24px; }

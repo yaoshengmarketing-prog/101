@@ -382,4 +382,36 @@ body { background: var(--paper); font-family: -apple-system, BlinkMacSystemFont,
 .brand { font-weight: 700; text-decoration: none; color: var(--ink); }
 .theme-toggle { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; padding: 8px 14px; cursor: pointer; }
 .site-nav a { background: var(--card); }
-html[data-theme="dark"] .site-nav a[aria-current="page"] { color: #0B1120; }
+html[data-theme="dark"] .site-nav a[aria-current="page"] { background: var(--accent); color: #0B1120; }
+html[data-theme="dark"] {
+  --away-soft: #0C4A6E;
+  --home-soft: #78350F;
+}
+html[data-theme="dark"] .game-link,
+html[data-theme="dark"] .game,
+html[data-theme="dark"] .recent-card,
+html[data-theme="dark"] .common-card,
+html[data-theme="dark"] .tabs a,
+html[data-theme="dark"] .tabs button {
+  background: var(--card);
+  color: var(--ink);
+}
+html[data-theme="dark"] .status-box,
+html[data-theme="dark"] .side,
+html[data-theme="dark"] .footline,
+html[data-theme="dark"] th,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .score-tag,
+html[data-theme="dark"] .site-nav a {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+html[data-theme="dark"] .chip.out,
+html[data-theme="dark"] .chip.dtd { background: #1F2937; color: #F8FAFC; }
+html[data-theme="dark"] .more { background: var(--accent); color: #0B1120; }
+html[data-theme="dark"] .more[aria-expanded="true"] { background: var(--accent-soft); color: var(--ink); }
+html[data-theme="dark"] .tabs a[aria-selected="true"],
+html[data-theme="dark"] .tabs button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}

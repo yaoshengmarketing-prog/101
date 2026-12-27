@@ -77,13 +77,13 @@
     return "未開賽";
   }
 
-  function scoreLine(row) {
+  function scoreLine(row, withFinish) {
     const awayWin = Number(row.awayScore) > Number(row.homeScore);
     const homeWin = Number(row.homeScore) > Number(row.awayScore);
     const away = awayWin ? `<b>${row.away}</b>` : row.away;
     const home = homeWin ? `<b>${row.home}</b>` : row.home;
     const mark = row.winner ? `（${row.winner}勝）` : "（和局）";
-    const finish = row.finish ? `　${row.finish}` : "";
+    const finish = withFinish !== false && row.finish ? `　${row.finish}` : "";
     return `${away} ${row.awayScore} 比 ${row.homeScore} ${home}<span class="winner">${mark}</span>${finish}`;
   }
 
@@ -516,9 +516,23 @@
 
   function progressText(game) {
     const bits = [];
-    if (game.period) bits.push(String(game.period));
+    const period = game.period;
+    if (period !== "" && period != null) {
+      const text = String(period);
+      if (/^\d+$/.test(text)) {
+        if (game.sport === "hockey") bits.push(`第 ${text} 局`);
+        else if (game.sport === "basketball") bits.push(`第 ${text} 節`);
+        else bits.push(text);
+      } else {
+        bits.push(text);
+      }
+    }
     if (game.clock) bits.push(String(game.clock));
     return bits.join(" ");
+  }
+
+  function leagueName(game) {
+    return game.league || game.leagueName || game.tour || "";
   }
 
   function scoreCard(game) {
@@ -527,14 +541,17 @@
     const scored = hasScore(game) && (state === "進行中" || state === "已完賽");
     let line = sides.scheduled;
     if (scored && state === "進行中") line = `${sides.away} ${game.awayScore} 比 ${game.homeScore} ${sides.home}`;
-    if (scored && state === "已完賽") line = scoreLine({ ...game, away: sides.away, home: sides.home });
+    if (scored && state === "已完賽") line = scoreLine({ ...game, away: sides.away, home: sides.home }, false);
     const finish = state === "已完賽" && game.finish ? `　${game.finish}` : "";
-    const progress = state === "進行中" && progressText(game) ? `　${progressText(game)}` : "";
+    const progress = state === "進行中" && progressText(game) ? `　<span class="progress">${progressText(game)}</span>` : "";
     const cta = state === "進行中" ? "查看即時數據 →" : state === "已完賽" ? "查看賽後數據 →" : "查看兩隊數據 →";
-    const when = state === "未開賽" ? mdClock(game) : `${game.league || ""}${progress}`;
+    const league = leagueName(game);
+    const when = state === "未開賽"
+      ? `${mdClock(game)}${league ? `　${league}` : ""}`
+      : (league || "");
     return `<a class="score-card" href="${game.href}">
-      <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${state}${finish}</span>
-      <span class="when">${when}</span>
+      <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${state}${finish}${progress}</span>
+      ${when ? `<span class="when">${when}</span>` : ""}
       <strong class="score-line">${line}</strong>
       ${game.oddsLine ? `<span class="when">國際盤：${game.oddsLine}</span>` : ""}
       <span class="cta">${cta}</span>
@@ -562,6 +579,21 @@
     }
     const upcoming = upcomingFor(data, scope).slice(0, 8);
     const recent = recentFor(data, scope).slice(0, 8);
+    if (selected === "進行中") {
+      return `<div class="status-box" data-score-list>目前沒有進行中的賽事</div>`;
+    }
+    if (selected === "未開賽") {
+      return `<div data-score-list>
+        <div class="status-box">${NO_GAME}</div>
+        ${upcoming.length ? `<h3>即將開打</h3><div class="score-list">${upcoming.map(scoreCard).join("")}</div>` : `<p class="note">目前沒有未開賽場次</p>`}
+      </div>`;
+    }
+    if (selected === "已完賽") {
+      return `<div data-score-list>
+        <div class="status-box">${NO_GAME}</div>
+        ${recent.length ? `<h3>最近完賽</h3><div class="game-list">${recent.map(resultCard).join("")}</div>` : `<p class="note">目前沒有完賽紀錄</p>`}
+      </div>`;
+    }
     return `<div data-score-list>
       <div class="status-box">${NO_GAME}</div>
       ${upcoming.length ? `<h3>即將開打</h3><div class="score-list">${upcoming.map(scoreCard).join("")}</div>` : ""}

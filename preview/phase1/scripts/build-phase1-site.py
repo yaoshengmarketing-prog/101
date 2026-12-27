@@ -347,8 +347,8 @@ def collect_score_index() -> dict:
             home_score,
             status,
             hockey_score.get("finish") or "",
-            game.get("clock") or hockey_score.get("clock") or "",
-            game.get("period") or hockey_score.get("period") or "",
+            game.get("clock") or game.get("displayClock") or hockey_score.get("clock") or "",
+            game.get("period") or game.get("periodText") or hockey_score.get("period") or "",
         )
         gid = str(game.get("id") or "")
         remember_score(index, [gid, gid.replace("nhl-", ""), f"nhl-{gid.replace('nhl-', '')}"], record)
@@ -376,8 +376,21 @@ def collect_score_index() -> dict:
                 if status not in ("已結束", "進行中"):
                     away_score = home_score = None
                 finish = ""
-                clock = game.get("clock") or game.get("displayClock") or ""
-                period = game.get("period") or game.get("periodText") or ""
+                clock = (
+                    game.get("clock")
+                    or game.get("displayClock")
+                    or game.get("minute")
+                    or game.get("clockText")
+                    or ""
+                )
+                period = (
+                    game.get("period")
+                    or game.get("periodText")
+                    or game.get("statusDetail")
+                    or game.get("shortDetail")
+                    or game.get("detail")
+                    or ""
+                )
                 hockey_score = as_dict(as_dict(game.get("hockey")).get("score"))
                 if hockey_score.get("finish"):
                     finish = hockey_score.get("finish")
