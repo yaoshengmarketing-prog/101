@@ -501,7 +501,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1193,
+      "count": 1194,
       "attempts": [
         {
           "httpStatus": 200
@@ -515,7 +515,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 589,
+      "count": 590,
       "attempts": [
         {
           "httpStatus": 200
@@ -963,7 +963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1103,7 +1103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1189,
+      "count": 1092,
       "attempts": [
         {
           "httpStatus": 200
@@ -1442,13 +1442,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 29,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1456,13 +1459,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1543,7 +1549,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 423,
+      "count": 428,
       "attempts": [
         {
           "httpStatus": 200
@@ -1809,7 +1815,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1243,
+      "count": 1178,
       "attempts": [
         {
           "httpStatus": 200
@@ -1823,7 +1829,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 544,
+      "count": 543,
       "attempts": [
         {
           "httpStatus": 200
@@ -1866,34 +1872,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.score-check.401873145",
-      "source": "365scores",
-      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-27&endDate=2026-12-27",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.score-periods.401873145",
-      "source": "365scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714885",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
