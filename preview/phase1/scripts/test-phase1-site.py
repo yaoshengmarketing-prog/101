@@ -748,6 +748,35 @@ ctx.window = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('assets/v2-common.js','utf8'), ctx);
 vm.runInContext(fs.readFileSync('assets/phase1-site.js','utf8'), ctx);
+const liveProgressCases = [
+  { sport: 'football', period: '1', clock: "23'", periodLabel: '第 1 半場' },
+  { sport: 'football', period: '1', clock: "45+2'", periodLabel: '第 1 半場' },
+  { sport: 'basketball', period: '3', clock: '5:12', periodLabel: '第 3 節' },
+  { sport: 'hockey', period: '2', clock: '12:30', periodLabel: '第 2 局' },
+  { sport: 'tennis', period: '2', clock: '42:10', periodLabel: '第 2 盤',
+    periodScores: [{ period: 2, away: 3, home: 2 }] },
+];
+for (const fixture of liveProgressCases) {
+  const game = { ...fixture, status: '進行中', away: '甲隊', home: '乙隊',
+    awayScore: 1, homeScore: 0, href: '#test-live-progress' };
+  ctx.Phase1Site.renderLiveScores({ todayGames: [game] }, app, game.sport, '進行中');
+  const card = app.innerHTML.split(`href="${game.href}"`)[1]?.split('</a>', 1)[0] || '';
+  const progress = [game.period, game.clock].filter(Boolean).join(' ');
+  const label = `${game.sport} ${progress}`;
+  if (progress && !card.includes(progress) && !card.includes(String(game.clock || ''))) {
+    console.error(`模擬進行中場次未顯示來源提供的節數或時間：${label}`);
+    process.exit(1);
+  }
+  const pill = card.match(/<span class="status-pill live">([^<]*)<\/span>/)?.[1] || '';
+  if (!pill.includes(fixture.periodLabel) || !pill.includes(game.clock)) {
+    console.error(`模擬比分卡狀態標籤缺少節數或原始時間（足球分鐘須保留單引號）：${label}`);
+    process.exit(1);
+  }
+  if (game.sport === 'tennis' && !pill.includes('3–2 局')) {
+    console.error(`模擬網球比分卡未顯示目前局數：${label}`);
+    process.exit(1);
+  }
+}
 const tennisToday = (data.todayGames||[]).filter(g => g.sport==='tennis');
 if (!tennisToday.length) {
   ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '進行中');
@@ -773,6 +802,7 @@ for (const key of ['laliga', 'seriea', 'bundesliga', 'ligue1', 'ucl']) {
     filtered = subprocess.run(["node", "-e", filter_checks], cwd=ROOT, capture_output=True, text=True)
     if filtered.returncode != 0:
         return fail(filtered.stderr.strip() or filtered.stdout.strip() or "即時比分篩選或足球日期切換測試失敗")
+    print("模擬進行中比分卡節數與時間測試通過。")
 
     builder = r"""
 const fs = require('fs');
