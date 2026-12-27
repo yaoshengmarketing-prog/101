@@ -875,17 +875,17 @@
             "international": {
               "moneyline": {
                 "home": 1.25,
-                "away": 4.23
+                "away": 4.22
               },
               "spread": -10.5,
               "spreadPrice": {
                 "home": 1.95,
                 "away": 1.93
               },
-              "total": 215.5,
+              "total": 216.5,
               "totalPrice": {
-                "over": 1.89,
-                "under": 1.98
+                "over": 1.93,
+                "under": 1.94
               },
               "source": "pinnacle"
             }
@@ -1227,17 +1227,17 @@
             "international": {
               "moneyline": {
                 "home": 1.23,
-                "away": 4.44
+                "away": 4.45
               },
               "spread": -10.5,
               "spreadPrice": {
-                "home": 1.94,
-                "away": 1.94
+                "home": 1.93,
+                "away": 1.95
               },
               "total": 212.5,
               "totalPrice": {
-                "over": 1.91,
-                "under": 1.96
+                "over": 1.94,
+                "under": 1.93
               },
               "source": "pinnacle"
             }
@@ -1973,13 +1973,13 @@
             },
             "international": {
               "moneyline": {
-                "home": 2.24,
-                "away": 1.73
+                "home": 2.26,
+                "away": 1.71
               },
               "spread": 2.5,
               "spreadPrice": {
-                "home": 1.98,
-                "away": 1.93
+                "home": 2,
+                "away": 1.91
               },
               "total": 235.5,
               "totalPrice": {
@@ -2323,10 +2323,10 @@
             },
             "international": {
               "moneyline": {
-                "home": 1.76,
-                "away": 2.16
+                "home": 1.82,
+                "away": 2.08
               },
-              "spread": -2.5,
+              "spread": -2,
               "spreadPrice": {
                 "home": 1.97,
                 "away": 1.92
@@ -6099,7 +6099,7 @@
         {
           "id": "401879195",
           "start": "2026-12-27T16:30Z",
-          "status": "live",
+          "status": "final",
           "away": {
             "id": "393",
             "key": "nottingham forest",
@@ -7032,7 +7032,24 @@
               ]
             }
           },
-          "stats": null,
+          "stats": {
+            "value": [
+              {
+                "shots": 13,
+                "onTarget": 4,
+                "possession": 44.9
+              },
+              {
+                "shots": 16,
+                "onTarget": 3,
+                "possession": 55.1
+              }
+            ],
+            "provenance": {
+              "source": "ESPN",
+              "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879195"
+            }
+          },
           "periodScores": {
             "firstHalf": [
               0,
@@ -8197,13 +8214,13 @@
               "name": "諾丁漢森林"
             },
             "wins": 4,
-            "losses": 6,
+            "losses": 7,
             "rank": 13,
-            "played": 16,
+            "played": 17,
             "draws": 6,
             "goalsFor": 17,
-            "goalsAgainst": 21,
-            "difference": -4,
+            "goalsAgainst": 23,
+            "difference": -6,
             "points": 18
           },
           {
@@ -8259,6 +8276,23 @@
           },
           {
             "team": {
+              "id": "360",
+              "key": "manchester united",
+              "abbreviation": "MAN",
+              "name": "曼聯"
+            },
+            "wins": 3,
+            "losses": 9,
+            "rank": 17,
+            "played": 17,
+            "draws": 5,
+            "goalsFor": 23,
+            "goalsAgainst": 35,
+            "difference": -12,
+            "points": 14
+          },
+          {
+            "team": {
               "id": "370",
               "key": "fulham",
               "abbreviation": "FUL",
@@ -8266,7 +8300,7 @@
             },
             "wins": 2,
             "losses": 8,
-            "rank": 17,
+            "rank": 18,
             "played": 17,
             "draws": 7,
             "goalsFor": 15,
@@ -8283,7 +8317,7 @@
             },
             "wins": 3,
             "losses": 10,
-            "rank": 18,
+            "rank": 19,
             "played": 17,
             "draws": 4,
             "goalsFor": 18,
@@ -8300,30 +8334,13 @@
             },
             "wins": 3,
             "losses": 10,
-            "rank": 19,
+            "rank": 20,
             "played": 16,
             "draws": 3,
             "goalsFor": 22,
             "goalsAgainst": 38,
             "difference": -16,
             "points": 12
-          },
-          {
-            "team": {
-              "id": "360",
-              "key": "manchester united",
-              "abbreviation": "MAN",
-              "name": "曼聯"
-            },
-            "wins": 2,
-            "losses": 9,
-            "rank": 20,
-            "played": 16,
-            "draws": 5,
-            "goalsFor": 21,
-            "goalsAgainst": 35,
-            "difference": -14,
-            "points": 11
           }
         ],
         "provenance": {
@@ -17504,7 +17521,7 @@
           },
           "score": [
             7,
-            0
+            3
           ],
           "espnId": "401873146",
           "sport": "nfl",
@@ -17516,7 +17533,7 @@
             "quarters": [
               [
                 7,
-                0
+                3
               ],
               null,
               null,
@@ -17524,11 +17541,11 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 07:18",
+          "liveDetail": "第1節 剩 02:52",
           "nflSituation": {
             "possession": 0,
-            "down": null,
-            "redZone": true
+            "down": 1,
+            "redZone": false
           },
           "records": [
             "5-9",
@@ -18310,10 +18327,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 07:38",
+          "liveDetail": "第1節 剩 02:56",
           "nflSituation": {
-            "possession": null,
-            "down": 1,
+            "possession": 0,
+            "down": 4,
             "redZone": false
           },
           "records": [
@@ -19111,7 +19128,7 @@
             "short": "聖徒"
           },
           "score": [
-            0,
+            3,
             0
           ],
           "espnId": "401873148",
@@ -19123,7 +19140,7 @@
           "nflPeriods": {
             "quarters": [
               [
-                0,
+                3,
                 0
               ],
               null,
@@ -19132,11 +19149,11 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 11:12",
+          "liveDetail": "第1節 剩 07:36",
           "nflSituation": {
-            "possession": 0,
-            "down": 3,
-            "redZone": true
+            "possession": 1,
+            "down": 2,
+            "redZone": false
           },
           "records": [
             "4-10",
@@ -19939,7 +19956,7 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 07:22",
+          "liveDetail": "第1節 剩 02:09",
           "nflSituation": {
             "possession": 1,
             "down": 1,
@@ -19950,7 +19967,7 @@
             "5-9"
           ],
           "weather": {
-            "celsius": 7
+            "celsius": 8
           },
           "neutralSite": false,
           "provenance": {
@@ -20727,10 +20744,10 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 10:50",
+          "liveDetail": "第1節 剩 07:44",
           "nflSituation": {
-            "possession": 0,
-            "down": 1,
+            "possession": 1,
+            "down": 3,
             "redZone": false
           },
           "records": [
@@ -21513,7 +21530,7 @@
             "short": "烏鴉"
           },
           "score": [
-            0,
+            3,
             7
           ],
           "espnId": "401873149",
@@ -21525,7 +21542,7 @@
           "nflPeriods": {
             "quarters": [
               [
-                0,
+                3,
                 7
               ],
               null,
@@ -21534,9 +21551,9 @@
             ],
             "overtime": null
           },
-          "liveDetail": "第1節 剩 10:15",
+          "liveDetail": "第1節 剩 06:04",
           "nflSituation": {
-            "possession": 1,
+            "possession": 0,
             "down": null,
             "redZone": true
           },
@@ -21545,7 +21562,7 @@
             "4-9-1"
           ],
           "weather": {
-            "celsius": 7
+            "celsius": 6
           },
           "neutralSite": false,
           "provenance": {
@@ -22982,7 +22999,7 @@
                   "under": 1.66
                 }
               },
-              "capturedAt": "2026-12-27T17:59:05.236Z",
+              "capturedAt": "2026-12-27T18:25:10.215Z",
               "markets": [
                 {
                   "code": "60",
@@ -23799,7 +23816,7 @@
                   "under": 1.75
                 }
               },
-              "capturedAt": "2026-12-27T17:59:07.203Z",
+              "capturedAt": "2026-12-27T18:25:14.269Z",
               "markets": [
                 {
                   "code": "60",
@@ -24567,18 +24584,18 @@
           "odds": {
             "taiwan": {
               "spread": -6.5,
-              "total": 50.5,
+              "total": 49.5,
               "moneyline": {
-                "home": 1.26,
-                "away": 2.6
+                "home": 1.25,
+                "away": 2.7
               },
               "spreadPrice": {
-                "home": 1.76,
-                "away": 1.66
+                "home": 1.73,
+                "away": 1.7
               },
               "totalPrice": {
-                "over": 1.73,
-                "under": 1.7
+                "over": 1.68,
+                "under": 1.75
               },
               "code": "802",
               "open": {
@@ -24597,7 +24614,7 @@
                   "under": 1.68
                 }
               },
-              "capturedAt": "2026-12-27T17:59:10.905Z",
+              "capturedAt": "2026-12-27T18:25:17.632Z",
               "markets": [
                 {
                   "code": "60",
@@ -24612,12 +24629,12 @@
                     {
                       "side": "away",
                       "name": "紐約巨人",
-                      "price": 2.35
+                      "price": 2.4
                     },
                     {
                       "side": "draw",
                       "name": "和局",
-                      "price": 8.75
+                      "price": 9
                     }
                   ]
                 },
@@ -24629,13 +24646,13 @@
                     {
                       "side": "home",
                       "name": "底特律獅 -3.5",
-                      "price": 1.72,
+                      "price": 1.68,
                       "handicap": -3.5
                     },
                     {
                       "side": "away",
                       "name": "紐約巨人 +3.5",
-                      "price": 1.72,
+                      "price": 1.75,
                       "handicap": 3.5
                     }
                   ]
@@ -24676,18 +24693,18 @@
                 },
                 {
                   "code": "228",
-                  "name": "紐約巨人 大小 21.5",
-                  "line": 21.5,
+                  "name": "紐約巨人 大小 20.5",
+                  "line": 20.5,
                   "options": [
                     {
                       "side": "over",
-                      "name": "大 21.5",
-                      "price": 1.75
+                      "name": "大 20.5",
+                      "price": 1.68
                     },
                     {
                       "side": "under",
-                      "name": "小 21.5",
-                      "price": 1.68
+                      "name": "小 20.5",
+                      "price": 1.75
                     }
                   ]
                 },
