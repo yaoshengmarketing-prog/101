@@ -963,7 +963,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -977,7 +977,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1033,7 +1033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 30,
+      "count": 31,
       "attempts": [
         {
           "httpStatus": 200
@@ -1047,7 +1047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 556,
+      "count": 481,
       "attempts": [
         {
           "httpStatus": 200
@@ -1061,7 +1061,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 293,
+      "count": 220,
       "attempts": [
         {
           "httpStatus": 200
@@ -1487,7 +1487,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 359,
+      "count": 339,
       "attempts": [
         {
           "httpStatus": 200
@@ -1725,7 +1725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 5,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
@@ -1753,7 +1753,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1121,
+      "count": 1119,
       "attempts": [
         {
           "httpStatus": 200
@@ -1767,7 +1767,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 543,
+      "count": 712,
       "attempts": [
         {
           "httpStatus": 200
@@ -1810,6 +1810,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873147",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-27&endDate=2026-12-27",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1862,6 +1876,20 @@
       "item": "nfl.summary.401873146",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873146",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873147",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873147",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
