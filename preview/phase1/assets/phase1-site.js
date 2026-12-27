@@ -568,15 +568,13 @@
 
   function progressText(game) {
     const period = String(game.period || "");
-    const clock = String(game.clock || "");
-    if (game.sport === "football" && clock) return clock.endsWith("'") ? clock : /^\d+$/.test(clock) ? `${clock}′` : clock;
-    if (!/^\d+$/.test(period)) {
-      return [period, clock].filter(Boolean).join(" ");
-    }
+    const sourceClock = String(game.clock || "");
+    const clock = game.sport === "football" && /^\d+$/.test(sourceClock) ? `${sourceClock}′` : sourceClock;
+    if (!/^\d+$/.test(period)) return [period, clock].filter(Boolean).join(" ");
     const unit = { basketball: "節", hockey: "局", tennis: "盤", football: "半場" }[game.sport] || "節";
     const games = game.sport === "tennis" && (game.periodScores || []).find(row => String(row.period) === period);
-    const detail = games && games.away != null && games.home != null ? `${games.away}–${games.home} 局` : clock;
-    return [`第 ${period} ${unit}`, detail].filter(Boolean).join(" ");
+    const gameCount = games && games.away != null && games.home != null ? `${games.away}–${games.home} 局` : "";
+    return [`第 ${period} ${unit}`, clock, gameCount].filter(Boolean).join(" ");
   }
 
   function scoreCard(game) {
@@ -591,6 +589,7 @@
     const english = football ? "" : leagueEnglish[game.leagueId];
     const draw = football && scored && !winner;
     const detail = state === "進行中" ? progressText(game) : state === "已完賽" ? game.finish || (draw ? "和局" : "") : mdClock(game);
+    const statusText = escapeHtml(state === "未開賽" && detail ? detail : [state, detail].filter(Boolean).join("・"));
     const odds = String(game.oddsLine || "").split(/[；;]|獨贏/)[0].replace(/[、，\s]+$/, "");
     const row = (side, label) => {
       const wins = state === "已完賽" && winner === side;
@@ -603,7 +602,7 @@
     };
     const content = `<span class="score-heading">
         <span class="score-league">${escapeHtml(league)}${english ? ` <span lang="en">${english}</span>` : ""}</span>
-        <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${escapeHtml(state === "未開賽" && detail ? detail : [state, detail].filter(Boolean).join("・"))}</span>
+        <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${state === "進行中" ? statusText.replace(/&#39;/g, "'") : statusText}</span>
       </span>
       ${row("away", "客")}
       ${row("home", "主")}
