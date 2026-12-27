@@ -74,7 +74,14 @@ body {
 .nav-tier { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .nav-tier:first-child { margin-top: 0; }
 .nav-label { color: var(--muted); font-size: 12px; min-inline-size: 4.5rem; }
-.site-nav a {
+.live-score-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-block: 12px;
+}
+.site-nav a, .live-score-nav a {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
@@ -85,7 +92,7 @@ body {
   color: var(--ink);
   text-decoration: none;
 }
-.site-nav a[aria-current="page"] {
+.site-nav a[aria-current="page"], .live-score-nav a[aria-current="page"] {
   background: var(--accent);
   color: var(--paper);
   font-weight: 700;
