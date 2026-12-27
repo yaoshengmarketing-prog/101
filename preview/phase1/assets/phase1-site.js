@@ -2,31 +2,45 @@
   const C = global.V2Common;
   const MISSING = "暫無此項資料（來源未提供）";
   const NO_GAME = "今日無賽事";
+  const THEME_KEY = "yc101-theme";
+  const LIVE_PAGES = {
+    all: "live-scores.html",
+    basketball: "basketball-live-scores.html",
+    football: "football-live-scores.html",
+    hockey: "hockey-live-scores.html",
+    tennis: "tennis-live-scores.html",
+    nba: "nba-live-scores.html",
+    epl: "epl-live-scores.html",
+    nhl: "nhl-live-scores.html",
+  };
+
+  function currentTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+    } catch (err) {
+      return "light";
+    }
+  }
+
+  function applyTheme(theme) {
+    const next = theme === "dark" ? "dark" : "light";
+    if (document.documentElement) document.documentElement.setAttribute("data-theme", next);
+    const meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", next);
+    const btn = document.querySelector && document.querySelector("[data-theme-toggle]");
+    if (btn) btn.textContent = next === "dark" ? "淺色模式" : "深色模式";
+  }
+
+  function bindTheme() {
+    if (C && C.bindTheme) {
+      C.bindTheme();
+      return;
+    }
+    applyTheme(currentTheme());
+  }
 
   function nav(current) {
-    const item = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`;
-    return `<nav class="site-nav" aria-label="全站導覽">
-      <div class="nav-tier"><span class="nav-label">全站入口</span>
-        ${item("index-v2.html", "首頁")}
-        ${item("analysis-v2.html", "運彩分析")}
-        ${item("methodology-v2.html", "資料來源與統計方法")}
-      </div>
-      <div class="nav-tier"><span class="nav-label">球種總覽</span>
-        ${item("basketball-v2-hub.html", "籃球總覽")}
-        ${item("football-v2-hub.html", "足球總覽")}
-        ${item("tennis-v2-hub.html", "網球總覽")}
-        ${item("nhl-v2.html", "NHL 北美冰球")}
-      </div>
-      <div class="nav-tier"><span class="nav-label">主力聯賽</span>
-        ${item("nba-v2.html", "NBA 美國職籃")}
-        ${item("epl-v2.html", "英超")}
-        ${item("nhl-v2.html", "NHL 北美冰球")}
-        ${item("atp-v2.html", "ATP 男子職網")}
-        ${item("wta-v2.html", "WTA 女子職網")}
-        ${item("bundesliga-standings-v2.html", "德甲積分榜")}
-        ${item("tennis-rankings-v2.html", "ATP／WTA 世界排名")}
-      </div>
-    </nav>`;
+    return C.siteNav(current);
   }
 
   function padDate(value) {
@@ -34,6 +48,33 @@
     const parts = text.split("/");
     if (parts.length !== 3) return text;
     return `${parts[0].padStart(4, "0")}/${parts[1].padStart(2, "0")}/${parts[2].padStart(2, "0")}`;
+  }
+
+  function mdClock(game) {
+    const date = padDate(game.taiwanDate);
+    const parts = date.split("/");
+    const md = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : date;
+    let time = String(game.taiwanTime || "");
+    if (time.includes(" ")) time = time.split(" ").pop();
+    return `${md} ${time}`.trim();
+  }
+
+  function hasScore(row) {
+    return row && row.awayScore != null && row.homeScore != null && row.awayScore !== "" && row.homeScore !== "";
+  }
+
+  function isLive(status) {
+    return ["進行中", "live", "in"].includes(String(status || ""));
+  }
+
+  function isFinal(status) {
+    return ["已結束", "已完賽", "完賽", "final"].includes(String(status || ""));
+  }
+
+  function liveState(game) {
+    if (isLive(game.status)) return "進行中";
+    if (isFinal(game.status)) return "已完賽";
+    return "未開賽";
   }
 
   function scoreLine(row) {
@@ -46,14 +87,32 @@
     return `${away} ${row.awayScore} 比 ${row.homeScore} ${home}<span class="winner">${mark}</span>${finish}`;
   }
 
+  function namedSides(game) {
+    if (game.sport === "tennis") {
+      return {
+        away: game.jia || game.away,
+        home: game.yi || game.home,
+        scheduled: `${game.jia || game.away}（甲）對 ${game.yi || game.home}（乙）`,
+      };
+    }
+    return {
+      away: game.away,
+      home: game.home,
+      scheduled: `${game.away}（客）對 ${game.home}（主）`,
+    };
+  }
+
   function gameLink(game) {
-    const tennis = game.sport === "tennis";
-    const names = tennis
-      ? `${game.jia || game.away}（甲）對 ${game.yi || game.home}（乙）`
-      : `${game.away}（客）對 ${game.home}（主）`;
+    const sides = namedSides(game);
+    const scored = hasScore(game) && (isFinal(game.status) || isLive(game.status));
+    const line = scored
+      ? (isLive(game.status)
+        ? `${sides.away} ${game.awayScore} 比 ${game.homeScore} ${sides.home}`
+        : scoreLine({ ...game, away: sides.away, home: sides.home }))
+      : sides.scheduled;
     return `<a class="game-link" href="${game.href}">
       <span class="when">${game.taiwanDate}　${game.taiwanTime}　${game.status || ""}　${game.league || ""}</span>
-      <strong>${names}</strong>
+      <strong>${line}</strong>
     </a>`;
   }
 
@@ -85,6 +144,10 @@
       <p class="note"><a href="${pack.href}">查看${sportLabel}</a></p>`;
   }
 
+  function liveQuickLink(href, label) {
+    return `<p class="quick-links"><a href="${href}">${label}</a></p>`;
+  }
+
   function renderIndex(data, root) {
     const dates = data.dates || {};
     const games = data.todayGames || [];
@@ -99,6 +162,7 @@
         <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
         <h1>${C.pageSeo("index-v2.html").h1}</h1>
         <p class="note">本頁整理今日公開賽程，並連到各場單場數據。沒有比賽的球種會改列最近完賽與排名，不補假數字。</p>
+        ${liveQuickLink("live-scores.html", "查看今日即時比分")}
       </header>
       <section class="block">
         <h2>今日賽事</h2>
@@ -114,6 +178,7 @@
       description: C.pageSeo("index-v2.html").description,
       canonical: C.absUrl("index-v2.html"),
     });
+    bindTheme();
   }
 
   function analysisCard(row) {
@@ -163,6 +228,7 @@
       description: C.pageSeo("analysis-v2.html").description,
       canonical: C.absUrl("analysis-v2.html"),
     });
+    bindTheme();
     root.querySelectorAll("[data-sport]").forEach(btn => btn.addEventListener("click", () => {
       renderAnalysis(data, root, { sport: btn.getAttribute("data-sport"), league: "全部" });
     }));
@@ -171,6 +237,10 @@
       const again = root.querySelector(`[data-league="${btn.getAttribute("data-league")}"]`);
       if (again) again.focus();
     }));
+  }
+
+  function leagueLiveHref(key) {
+    return { nba: "nba-live-scores.html", epl: "epl-live-scores.html", nhl: "nhl-live-scores.html", atp: "tennis-live-scores.html", wta: "tennis-live-scores.html" }[key];
   }
 
   function renderLeague(data, root, key, day) {
@@ -210,6 +280,7 @@
         <h1>${C.pageSeo(page).h1}</h1>
         <p class="note">昨日賽果、今日賽程與明日賽程放在同一頁切換。沒有比賽時改列最近完賽與排名。</p>
         <p class="note"><a href="${league.standingsHref}">查看排名或積分榜</a></p>
+        ${liveQuickLink(leagueLiveHref(key), `查看 ${titles[key]} 即時比分`)}
         <div class="switcher" role="tablist" aria-label="日期切換">
           <button type="button" role="tab" data-day="yesterday" aria-selected="${selected === "yesterday" ? "true" : "false"}">昨日賽果</button>
           <button type="button" role="tab" data-day="today" aria-selected="${selected === "today" ? "true" : "false"}">今日賽程</button>
@@ -222,6 +293,7 @@
       description: C.pageSeo(page).description,
       canonical: C.absUrl(page),
     });
+    bindTheme();
     root.querySelectorAll("[data-day]").forEach(btn => btn.addEventListener("click", () => {
       renderLeague(data, root, key, btn.getAttribute("data-day"));
     }));
@@ -307,6 +379,7 @@
       description: C.pageSeo(page).description,
       canonical: C.absUrl(page),
     });
+    bindTheme();
     root.querySelectorAll("[data-view]").forEach(btn => btn.addEventListener("click", () => {
       renderStandings(data, root, key, btn.getAttribute("data-view"));
     }));
@@ -342,6 +415,7 @@
       description: C.pageSeo("tennis-rankings-v2.html").description,
       canonical: C.absUrl("tennis-rankings-v2.html"),
     });
+    bindTheme();
     root.querySelectorAll("[data-tour]").forEach(btn => btn.addEventListener("click", () => {
       const next = btn.getAttribute("data-tour");
       root.querySelectorAll("[data-tour]").forEach(item => item.setAttribute("aria-selected", item === btn ? "true" : "false"));
@@ -375,17 +449,196 @@
       description: C.pageSeo("methodology-v2.html").description,
       canonical: C.absUrl("methodology-v2.html"),
     });
+    bindTheme();
   }
 
-  function loadSite() {
-    return fetch("data/phase1-site.json").then(r => {
+  function scopeGames(data, scope) {
+    const today = data.dates && data.dates.today;
+    const games = (data.todayGames || []).filter(g => g.taiwanDate === today || !today);
+    if (scope === "basketball") return games.filter(g => g.sport === "basketball");
+    if (scope === "football") return games.filter(g => g.sport === "football");
+    if (scope === "hockey") return games.filter(g => g.sport === "hockey");
+    if (scope === "tennis") return games.filter(g => g.sport === "tennis");
+    if (scope === "nba") return games.filter(g => g.league === "NBA 美國職籃" || g.leagueId === "nba");
+    if (scope === "epl") return games.filter(g => g.league === "英超" || g.leagueId === "eng.1");
+    if (scope === "nhl") return games.filter(g => g.league === "NHL 北美冰球" || g.leagueId === "nhl");
+    return games;
+  }
+
+  function upcomingFor(data, scope) {
+    const leagues = data.leagues || {};
+    if (scope === "nba") return leagues.nba && leagues.nba.tomorrow || [];
+    if (scope === "epl") return leagues.epl && leagues.epl.tomorrow || [];
+    if (scope === "nhl") return leagues.nhl && leagues.nhl.tomorrow || [];
+    if (scope === "tennis" || scope === "atp" || scope === "wta") {
+      const upcoming = ((data.sportFallbacks || {}).tennis || {}).upcoming || [];
+      return upcoming.map(g => ({
+        sport: "tennis",
+        league: g.tour,
+        taiwanDate: padDate(g.taiwanDate),
+        taiwanTime: String(g.taiwanTime || "").split(" ").pop(),
+        status: g.status || "即將開打",
+        jia: g.jia,
+        yi: g.yi,
+        away: g.jia,
+        home: g.yi,
+        href: `tennis-v2-preview.html?game=${encodeURIComponent(g.game || g.id)}`,
+      }));
+    }
+    const tomorrow = data.dates && data.dates.tomorrow;
+    const pool = []
+      .concat((leagues.nba && leagues.nba.tomorrow) || [])
+      .concat((leagues.epl && leagues.epl.tomorrow) || [])
+      .concat((leagues.nhl && leagues.nhl.tomorrow) || [])
+      .concat((leagues.atp && (leagues.atp.tomorrow || leagues.atp.upcoming)) || [])
+      .concat((leagues.wta && (leagues.wta.tomorrow || leagues.wta.upcoming)) || []);
+    if (scope === "basketball") return pool.filter(g => g.sport === "basketball" || g.leagueId === "nba");
+    if (scope === "football") return ((data.todayGames || []).concat(pool)).filter(g => g.sport === "football" && g.taiwanDate === tomorrow);
+    if (scope === "hockey") return pool.filter(g => g.sport === "hockey" || g.leagueId === "nhl");
+    return pool;
+  }
+
+  function recentFor(data, scope) {
+    const fallbacks = data.sportFallbacks || {};
+    const leagues = data.leagues || {};
+    if (scope === "nba") return (leagues.nba && (leagues.nba.fallbackResults || leagues.nba.yesterday)) || fallbacks.basketball.results || [];
+    if (scope === "epl") return (leagues.epl && (leagues.epl.fallbackResults || leagues.epl.yesterday)) || fallbacks.football.results || [];
+    if (scope === "nhl") return (leagues.nhl && (leagues.nhl.fallbackResults || leagues.nhl.yesterday)) || fallbacks.hockey.results || [];
+    if (scope === "basketball") return (fallbacks.basketball && fallbacks.basketball.results) || [];
+    if (scope === "football") return (fallbacks.football && fallbacks.football.results) || [];
+    if (scope === "hockey") return (fallbacks.hockey && fallbacks.hockey.results) || [];
+    if (scope === "tennis") return [];
+    return []
+      .concat((fallbacks.basketball && fallbacks.basketball.results) || [])
+      .concat((fallbacks.football && fallbacks.football.results) || [])
+      .concat((fallbacks.hockey && fallbacks.hockey.results) || []);
+  }
+
+  function progressText(game) {
+    const bits = [];
+    if (game.period) bits.push(String(game.period));
+    if (game.clock) bits.push(String(game.clock));
+    return bits.join(" ");
+  }
+
+  function scoreCard(game) {
+    const sides = namedSides(game);
+    const state = liveState(game);
+    const scored = hasScore(game) && (state === "進行中" || state === "已完賽");
+    let line = sides.scheduled;
+    if (scored && state === "進行中") line = `${sides.away} ${game.awayScore} 比 ${game.homeScore} ${sides.home}`;
+    if (scored && state === "已完賽") line = scoreLine({ ...game, away: sides.away, home: sides.home });
+    const finish = state === "已完賽" && game.finish ? `　${game.finish}` : "";
+    const progress = state === "進行中" && progressText(game) ? `　${progressText(game)}` : "";
+    const cta = state === "進行中" ? "查看即時數據 →" : state === "已完賽" ? "查看賽後數據 →" : "查看兩隊數據 →";
+    const when = state === "未開賽" ? mdClock(game) : `${game.league || ""}${progress}`;
+    return `<a class="score-card" href="${game.href}">
+      <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${state}${finish}</span>
+      <span class="when">${when}</span>
+      <strong class="score-line">${line}</strong>
+      ${game.oddsLine ? `<span class="when">國際盤：${game.oddsLine}</span>` : ""}
+      <span class="cta">${cta}</span>
+    </a>`;
+  }
+
+  function sortLive(rows) {
+    const rank = { "進行中": 0, "未開賽": 1, "已完賽": 2 };
+    return [...rows].sort((a, b) => {
+      const left = rank[liveState(a)] ?? 9;
+      const right = rank[liveState(b)] ?? 9;
+      if (left !== right) return left - right;
+      return `${a.taiwanDate || ""} ${a.taiwanTime || ""}`.localeCompare(`${b.taiwanDate || ""} ${b.taiwanTime || ""}`);
+    });
+  }
+
+  function liveListHtml(data, scope, filter) {
+    const selected = filter || "全部";
+    const todayRows = sortLive(scopeGames(data, scope));
+    const shown = todayRows.filter(g => selected === "全部" || liveState(g) === selected);
+    if (todayRows.length) {
+      return shown.length
+        ? `<div class="score-list" data-score-list>${shown.map(scoreCard).join("")}</div>`
+        : `<div class="status-box" data-score-list>目前沒有符合篩選的場次</div>`;
+    }
+    const upcoming = upcomingFor(data, scope).slice(0, 8);
+    const recent = recentFor(data, scope).slice(0, 8);
+    return `<div data-score-list>
+      <div class="status-box">${NO_GAME}</div>
+      ${upcoming.length ? `<h3>即將開打</h3><div class="score-list">${upcoming.map(scoreCard).join("")}</div>` : ""}
+      ${recent.length ? `<h3>最近完賽</h3><div class="game-list">${recent.map(resultCard).join("")}</div>` : `<p class="note">${MISSING}</p>`}
+    </div>`;
+  }
+
+  function renderLiveScores(data, root, scope, filter) {
+    const page = LIVE_PAGES[scope] || LIVE_PAGES.all;
+    const selected = filter || "全部";
+    const stamp = data.updatedAtTaiwan || "";
+    root.innerHTML = `${nav(page)}
+      <header class="hero">
+        <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
+        <h1>${C.pageSeo(page).h1}</h1>
+        <p class="note">本頁列出公開賽程的進行中比分、完賽結果與未開賽場次。數字只取自本站已保存資料，不會假裝每秒更新。</p>
+        <p class="note" data-updated-at>資料更新時間：${stamp || "來源未提供"} 台灣時間</p>
+        <div class="filters" role="group" aria-label="比賽狀態篩選">
+          ${["全部", "進行中", "未開賽", "已完賽"].map(name => `<button type="button" data-status="${name}" aria-pressed="${name === selected ? "true" : "false"}">${name}</button>`).join("")}
+        </div>
+      </header>
+      <section class="block">
+        <h2>今日比分</h2>
+        ${liveListHtml(data, scope, selected)}
+      </section>`;
+    C.setHead({
+      title: C.pageSeo(page).title,
+      description: C.pageSeo(page).description,
+      canonical: C.absUrl(page),
+    });
+    bindTheme();
+    root.querySelectorAll("[data-status]").forEach(btn => btn.addEventListener("click", () => {
+      renderLiveScores(data, root, scope, btn.getAttribute("data-status"));
+    }));
+  }
+
+  function loadSite(bust) {
+    const url = bust ? `data/phase1-site.json?t=${Date.now()}` : "data/phase1-site.json";
+    return fetch(url).then(r => {
       if (!r.ok) throw new Error("load");
       return r.json();
     });
   }
 
+  function startLivePoll(scope, root, current) {
+    let latest = current && current.updatedAt;
+    let timer = null;
+    const tick = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      loadSite(true).then(data => {
+        if (!data || data.updatedAt === latest) return;
+        latest = data.updatedAt;
+        const pressed = root.querySelector('[data-status][aria-pressed="true"]');
+        renderLiveScores(data, root, scope, pressed ? pressed.getAttribute("data-status") : "全部");
+      }).catch(() => {});
+    };
+    const arm = () => {
+      if (timer) clearInterval(timer);
+      timer = setInterval(tick, 60000);
+    };
+    if (document.addEventListener) {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          tick();
+          arm();
+        } else if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      });
+    }
+    arm();
+  }
+
   function boot(kind, key) {
     const root = document.getElementById("app");
+    bindTheme();
     if (kind === "methodology") {
       renderMethodology(root);
       return;
@@ -396,12 +649,17 @@
       else if (kind === "league") renderLeague(data, root, key);
       else if (kind === "standings") renderStandings(data, root, key);
       else if (kind === "tennis-rankings") renderTennisRankings(data, root);
+      else if (kind === "live") {
+        renderLiveScores(data, root, key || "all");
+        startLivePoll(key || "all", root, data);
+      }
     }).catch(() => {
       root.innerHTML = `${nav("")}<p>暫無此項資料（資料載入失敗）</p>`;
+      bindTheme();
     });
   }
 
   global.Phase1Site = {
-    nav, renderIndex, renderAnalysis, renderLeague, renderStandings, renderTennisRankings, renderMethodology, boot,
+    nav, renderIndex, renderAnalysis, renderLeague, renderStandings, renderTennisRankings, renderMethodology, renderLiveScores, boot, applyTheme,
   };
 })(typeof window !== "undefined" ? window : globalThis);

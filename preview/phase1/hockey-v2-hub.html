@@ -3,6 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
   <title>冰球運彩分析數據｜NHL 北美冰球今日賽程與門將｜運彩101</title>
   <meta name="description" content="冰球運彩分析數據：NHL 北美冰球今日與明日賽程，每場附三年交手紀錄、主客場平均進球與失球、先發門將與近況。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/hockey-v2-hub.html">
@@ -11,9 +24,14 @@
 </head>
 <body>
   <div class="wrap" id="app">
-        <nav class="site-nav" aria-label="全站導覽">
+        <div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
       <div class="nav-tier"><span class="nav-label">全站入口</span>
         <a href="index-v2.html">首頁</a>
+        <a href="live-scores.html">即時比分</a>
         <a href="analysis-v2.html">運彩分析</a>
         <a href="methodology-v2.html">資料來源與統計方法</a>
       </div>
@@ -37,6 +55,7 @@
           <div class="league"><span>冰球運彩分析數據</span><span>台灣時間</span></div>
           <h1>冰球運彩分析數據｜NHL 北美冰球今日賽程與門將</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
+          <p class="note"><a href="hockey-live-scores.html">冰球即時比分</a>　<a href="nhl-live-scores.html">NHL 北美冰球即時比分</a></p>
           <div class="tabs" role="tablist" aria-label="聯賽切換">
             <a role="tab" href="hockey-v2-hub.html" aria-selected="true">全部</a>
             <a role="tab" href="hockey-v2-hub.html?league=NHL%20%E5%8C%97%E7%BE%8E%E5%86%B0%E7%90%83" aria-selected="false">NHL 北美冰球</a><a role="tab" href="hockey-v2-hub.html?league=NCAA%20%E7%BE%8E%E5%9C%8B%E5%A4%A7%E5%AD%B8%E5%86%B0%E7%90%83" aria-selected="false">NCAA 美國大學冰球</a><a role="tab" href="hockey-v2-hub.html?league=%E5%A5%A7%E9%81%8B%E7%94%B7%E5%AD%90%E5%86%B0%E7%90%83" aria-selected="false">奧運男子冰球</a>

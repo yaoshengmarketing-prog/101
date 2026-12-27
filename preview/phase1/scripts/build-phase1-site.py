@@ -227,6 +227,240 @@ def hockey_names() -> dict[str, str]:
     return names
 
 
+STATUS_FROM_SOURCE = {
+    "final": "已結束",
+    "finished": "已結束",
+    "post": "已結束",
+    "live": "進行中",
+    "in": "進行中",
+    "inprogress": "進行中",
+    "in_progress": "進行中",
+    "scheduled": "未開賽",
+    "pre": "未開賽",
+    "preview": "未開賽",
+}
+FINISH_LABELS = {
+    "overtime": "延長賽",
+    "shootout": "射門決勝",
+    "ot": "延長賽",
+    "so": "射門決勝",
+    "regulation": "",
+    "reg": "",
+}
+
+
+def taiwan_stamp_text(iso_text: str) -> str:
+    raw = str(iso_text or "").replace("Z", "+00:00")
+    try:
+        stamp = datetime.fromisoformat(raw)
+    except ValueError:
+        return ""
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    local = stamp.astimezone(TW)
+    return local.strftime("%Y/%m/%d %H:%M")
+
+
+def source_status(value) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    mapped = STATUS_FROM_SOURCE.get(text.lower())
+    if mapped:
+        return mapped
+    if text in ("已結束", "已完賽", "完賽"):
+        return "已結束"
+    if text in ("進行中", "比賽中"):
+        return "進行中"
+    if text in ("未開賽", "即將開打"):
+        return text
+    return text
+
+
+def pair_scores(score) -> tuple:
+    if not isinstance(score, (list, tuple)) or len(score) != 2:
+        return None, None
+    left, right = num(score[0]), num(score[1])
+    if left is None or right is None:
+        return None, None
+    return int(left) if left == int(left) else left, int(right) if right == int(right) else right
+
+
+def score_record(away_score, home_score, status="", finish="", clock="", period="") -> dict:
+    return {
+        "awayScore": away_score,
+        "homeScore": home_score,
+        "status": source_status(status),
+        "finish": FINISH_LABELS.get(str(finish or "").lower(), "" if str(finish or "").isascii() else (finish or "")),
+        "clock": str(clock or ""),
+        "period": str(period or ""),
+    }
+
+
+def remember_score(index: dict, keys, record: dict) -> None:
+    if record.get("awayScore") is None or record.get("homeScore") is None:
+        if not record.get("status") and not record.get("clock") and not record.get("period"):
+            return
+    for key in keys:
+        text = str(key or "").strip()
+        if text:
+            index[text] = record
+
+
+def collect_score_index() -> dict:
+    index: dict[str, dict] = {}
+
+    history = load_json(DATA / "football-history" / "2026.json") or {}
+    for key, game in history.items():
+        score = game.get("score") or []
+        if len(score) != 2:
+            continue
+        # football-history stores [home, away]
+        record = score_record(score[1], score[0], "已結束")
+        remember_score(index, [key, str(key).split("/")[-1]], record)
+
+    hockey_history = (load_json(DATA / "hockey-history.json") or {}).get("games") or []
+    for game in hockey_history:
+        score = game.get("score") or []
+        if len(score) != 2:
+            continue
+        # hockey-history stores [home, away]
+        record = score_record(score[1], score[0], "已結束", game.get("finish") or "")
+        remember_score(index, [game.get("id"), str(game.get("id") or "").replace("nhl-", "")], record)
+
+    nba_games = load_json(DATA / "cover-rates" / "nba-games.json") or {}
+    for game in nba_games.get("games") or []:
+        away_score, home_score = pair_scores(game.get("score"))
+        if away_score is None:
+            continue
+        remember_score(index, [game.get("id"), game.get("competition")], score_record(away_score, home_score, "已結束"))
+
+    hockey = load_json(DATA / "hockey.json") or {}
+    for game in hockey.get("games") or []:
+        status = source_status(game.get("status"))
+        away_score, home_score = pair_scores(game.get("score"))
+        if status not in ("已結束", "進行中"):
+            away_score = home_score = None
+        hockey_score = as_dict(as_dict(game.get("hockey")).get("score"))
+        record = score_record(
+            away_score,
+            home_score,
+            status,
+            hockey_score.get("finish") or "",
+            game.get("clock") or hockey_score.get("clock") or "",
+            game.get("period") or hockey_score.get("period") or "",
+        )
+        gid = str(game.get("id") or "")
+        remember_score(index, [gid, gid.replace("nhl-", ""), f"nhl-{gid.replace('nhl-', '')}"], record)
+
+    today = load_json(DATA / "today.json") or {}
+    daily_dates = [today.get("date"), today.get("tomorrow")]
+    daily_payloads = []
+    yesterday = shift_date(slash_date(today.get("date") or ""), -1) if today.get("date") else ""
+    if yesterday:
+        payload = load_json(DATA / "daily" / f"{dash_date(yesterday)}.json")
+        if payload:
+            daily_payloads.append(payload)
+    for day in daily_dates:
+        if day:
+            payload = load_json(DATA / "daily" / f"{dash_date(day)}.json")
+            if payload:
+                daily_payloads.append(payload)
+    daily_payloads.append(today)
+
+    for payload in daily_payloads:
+        for league in payload.get("leagues") or []:
+            for game in league.get("games") or []:
+                status = source_status(game.get("status"))
+                away_score, home_score = pair_scores(game.get("score"))
+                if status not in ("已結束", "進行中"):
+                    away_score = home_score = None
+                finish = ""
+                clock = game.get("clock") or game.get("displayClock") or ""
+                period = game.get("period") or game.get("periodText") or ""
+                hockey_score = as_dict(as_dict(game.get("hockey")).get("score"))
+                if hockey_score.get("finish"):
+                    finish = hockey_score.get("finish")
+                record = score_record(away_score, home_score, status, finish, clock, period)
+                remember_score(index, [game.get("id"), game.get("espnId"), f"{league.get('id')}-{game.get('id')}"], record)
+    return index
+
+
+def lookup_score(index: dict, game: dict) -> dict:
+    keys = [
+        game.get("id"),
+        game.get("fileId"),
+        game.get("espnId"),
+        f"{game.get('leagueId')}-{game.get('id')}" if game.get("leagueId") and game.get("id") else "",
+        f"nhl-{game.get('id')}" if game.get("id") else "",
+        str(game.get("fileId") or "").split("-")[-1],
+    ]
+    for key in keys:
+        text = str(key or "").strip()
+        if text and text in index:
+            return index[text]
+    return {}
+
+
+def compact_odds(game: dict) -> str:
+    path = ROOT / str(game.get("file") or "")
+    payload = as_dict(load_json(path) if path.exists() else None)
+    sport = game.get("sport")
+    if not payload:
+        return ""
+    text = odds_line(payload, sport)
+    if text and text not in (MISSING, "尚未公布"):
+        return text
+    return ""
+
+
+def enrich_game(game: dict, index: dict) -> dict:
+    row = dict(game)
+    found = lookup_score(index, row)
+    status = source_status(found.get("status") or row.get("status"))
+    if status:
+        row["status"] = status
+    away_score = found.get("awayScore")
+    home_score = found.get("homeScore")
+    if away_score is None:
+        away_score = row.get("awayScore")
+    if home_score is None:
+        home_score = row.get("homeScore")
+    if status in ("已結束", "進行中") and away_score is not None and home_score is not None:
+        row["awayScore"] = away_score
+        row["homeScore"] = home_score
+        row["winner"] = winner_of(row.get("away") or row.get("jia"), row.get("home") or row.get("yi"), away_score, home_score)
+    else:
+        row["awayScore"] = None
+        row["homeScore"] = None
+        row["winner"] = ""
+    row["finish"] = found.get("finish") or row.get("finish") or ""
+    row["clock"] = found.get("clock") or row.get("clock") or ""
+    row["period"] = found.get("period") or row.get("period") or ""
+    odds = compact_odds(row)
+    if odds:
+        row["oddsLine"] = odds
+    return row
+
+
+def enrich_games(games: list[dict], index: dict | None = None) -> list[dict]:
+    table = index if index is not None else collect_score_index()
+    return [enrich_game(game, table) for game in games]
+
+
+def site_updated_at() -> tuple[str, str]:
+    stamps = []
+    status = load_json(DATA / "status.json") or {}
+    hockey = load_json(DATA / "hockey.json") or {}
+    today = load_json(DATA / "today.json") or {}
+    for value in (status.get("lastSuccessAt"), hockey.get("updatedAt"), today.get("updatedAt")):
+        if value:
+            stamps.append(str(value))
+    stamps.sort()
+    iso = stamps[-1] if stamps else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return iso, taiwan_stamp_text(iso)
+
+
 def collect_hub_games() -> list[dict]:
     rows = []
     basketball = load_json(DATA / "basketball-v2" / "hub.json") or {}
@@ -314,7 +548,7 @@ def collect_hub_games() -> list[dict]:
                 "file": game.get("file") or f"data/tennis-v2/games/{key}.json",
             })
     rows.sort(key=kickoff_key)
-    return rows
+    return enrich_games(rows)
 
 
 def basketball_results_on(day: str) -> list[dict]:
@@ -1099,9 +1333,12 @@ def main() -> int:
     tennis_ranks = tennis_rankings()
     dump_json(DATA / "tennis-v2" / "rankings.json", tennis_ranks)
 
+    updated_at, updated_at_taiwan = site_updated_at()
     snapshot = {
         "schema": 1,
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "updatedAt": updated_at,
+        "updatedAtTaiwan": updated_at_taiwan,
         "dates": dates,
         "oddsNote": ODDS_NOTE,
         "todayGames": today_games,

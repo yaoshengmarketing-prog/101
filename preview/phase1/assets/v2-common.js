@@ -159,6 +159,46 @@
       description: "ATP 男子職網與 WTA 女子職網最新官方世界單打前 50 排名與積分整理。",
       h1: "ATP／WTA 世界排名｜男女單最新官方週榜",
     },
+    "live-scores.html": {
+      title: "即時比分｜今日 NBA、英超、NHL、網球比分｜運彩101",
+      description: "運彩101 今日即時比分總覽：彙整 NBA 美國職籃、英超、NHL 北美冰球與 ATP／WTA 網球今日進行中比分、已完賽賽果與即將開打賽程，點擊任一場直接查看兩隊完整數據。",
+      h1: "今日即時比分",
+    },
+    "basketball-live-scores.html": {
+      title: "籃球即時比分｜NBA 美國職籃、NCAA、CBA｜運彩101",
+      description: "籃球今日即時比分與賽果：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃與歐洲籃球聯賽進行中比數、完賽結果與今日賽程，每場可直連兩隊數據頁。",
+      h1: "籃球即時比分",
+    },
+    "football-live-scores.html": {
+      title: "足球即時比分｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
+      description: "足球今日即時比分與賽果：英超、歐冠、西甲、義甲、德甲與法甲進行中比數、完賽結果與今日賽程，每場可直連兩隊數據頁。",
+      h1: "足球即時比分",
+    },
+    "hockey-live-scores.html": {
+      title: "冰球即時比分｜NHL 北美冰球今日比分｜運彩101",
+      description: "冰球今日即時比分與賽果：NHL 北美冰球進行中比數、完賽結果（含延長賽與射門決勝標註）與今日賽程，每場可直連兩隊數據頁。",
+      h1: "冰球即時比分",
+    },
+    "tennis-live-scores.html": {
+      title: "網球即時比分｜ATP 男子職網、WTA 女子職網｜運彩101",
+      description: "網球今日即時比分與賽果：ATP 男子職網、WTA 女子職網與聯合盃單打比數、完賽結果與近期賽程，每場可直連雙方完整數據頁。",
+      h1: "網球即時比分",
+    },
+    "nba-live-scores.html": {
+      title: "NBA 美國職籃即時比分｜今日比分與賽果｜運彩101",
+      description: "NBA 美國職籃今日即時比分、進行中節數與已完賽終場比數，點擊任一場次直接查看兩隊三年交手、傷兵與主客場數據。",
+      h1: "NBA 美國職籃即時比分",
+    },
+    "epl-live-scores.html": {
+      title: "英超即時比分｜今日比分、賽果與積分｜運彩101",
+      description: "英超今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、傷兵與角球數據。",
+      h1: "英超即時比分",
+    },
+    "nhl-live-scores.html": {
+      title: "NHL 北美冰球即時比分｜今日比分與賽果｜運彩101",
+      description: "NHL 北美冰球今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、主客場進失球與先發門將。",
+      h1: "NHL 北美冰球即時比分",
+    },
   };
 
   function pageSeo(file) {
@@ -616,11 +656,52 @@
     });
   }
 
+  const THEME_KEY = "yc101-theme";
+
+  function currentTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+    } catch (err) {
+      return "light";
+    }
+  }
+
+  function applyTheme(theme) {
+    const next = theme === "dark" ? "dark" : "light";
+    if (typeof document === "undefined" || !document.documentElement) return next;
+    document.documentElement.setAttribute("data-theme", next);
+    const meta = document.querySelector && document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", next);
+    const btn = document.querySelector && document.querySelector("[data-theme-toggle]");
+    if (btn) btn.textContent = next === "dark" ? "淺色模式" : "深色模式";
+    return next;
+  }
+
+  function bindTheme() {
+    applyTheme(currentTheme());
+    if (typeof document === "undefined" || !document.documentElement || !document.addEventListener) return;
+    if (document.documentElement.getAttribute("data-theme-bound") === "1") return;
+    document.documentElement.setAttribute("data-theme-bound", "1");
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest("[data-theme-toggle]") : null;
+      if (!btn) return;
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
+      applyTheme(next);
+    });
+  }
+
   function siteNav(current) {
     const item = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`;
-    return `<nav class="site-nav" aria-label="全站導覽">
+    const themeLabel = currentTheme() === "dark" ? "淺色模式" : "深色模式";
+    return `<div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>${themeLabel}</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
       <div class="nav-tier"><span class="nav-label">全站入口</span>
         ${item("index-v2.html", "首頁")}
+        ${item("live-scores.html", "即時比分")}
         ${item("analysis-v2.html", "運彩分析")}
         ${item("methodology-v2.html", "資料來源與統計方法")}
       </div>
@@ -642,8 +723,12 @@
     </nav>`;
   }
 
+  if (typeof document !== "undefined" && document.addEventListener) {
+    document.addEventListener("DOMContentLoaded", bindTheme);
+  }
+
   global.V2Common = {
-    bindHubTabs, siteNav,
+    bindHubTabs, siteNav, bindTheme, applyTheme,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, PAGE_SEO, TITLE_WIDTH_LIMIT,
     leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,

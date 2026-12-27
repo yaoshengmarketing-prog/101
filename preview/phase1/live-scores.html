@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
+  <title>即時比分｜今日 NBA、英超、NHL、網球比分｜運彩101</title>
+  <meta name="description" content="運彩101 今日即時比分總覽：彙整 NBA 美國職籃、英超、NHL 北美冰球與 ATP／WTA 網球今日進行中比分、已完賽賽果與即將開打賽程，點擊任一場直接查看兩隊完整數據。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/live-scores.html">
+  <link rel="stylesheet" href="assets/phase1-site.css">
+  <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("live","all"));</script>
+</head>
+<body>
+  <div class="wrap" id="app"><div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
+      <div class="nav-tier"><span class="nav-label">全站入口</span>
+        <a href="index-v2.html">首頁</a>
+        <a href="live-scores.html" aria-current="page">即時比分</a>
+        <a href="analysis-v2.html">運彩分析</a>
+        <a href="methodology-v2.html">資料來源與統計方法</a>
+      </div>
+      <div class="nav-tier"><span class="nav-label">球種總覽</span>
+        <a href="basketball-v2-hub.html">籃球總覽</a>
+        <a href="football-v2-hub.html">足球總覽</a>
+        <a href="tennis-v2-hub.html">網球總覽</a>
+        <a href="nhl-v2.html">NHL 北美冰球</a>
+      </div>
+      <div class="nav-tier"><span class="nav-label">主力聯賽</span>
+        <a href="nba-v2.html">NBA 美國職籃</a>
+        <a href="epl-v2.html">英超</a>
+        <a href="nhl-v2.html">NHL 北美冰球</a>
+        <a href="atp-v2.html">ATP 男子職網</a>
+        <a href="wta-v2.html">WTA 女子職網</a>
+        <a href="bundesliga-standings-v2.html">德甲積分榜</a>
+        <a href="tennis-rankings-v2.html">ATP／WTA 世界排名</a>
+      </div>
+    </nav>
+      <header class="hero">
+        <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
+        <h1>今日即時比分</h1>
+        <p class="note">本頁列出公開賽程的進行中比分、完賽結果與未開賽場次。數字只取自本站已保存資料，不會假裝每秒更新。</p>
+        <p class="note" data-updated-at>資料更新時間：2026/12/27 23:32 台灣時間</p>
+        <div class="filters" role="group" aria-label="比賽狀態篩選">
+          <button type="button" data-status="全部" aria-pressed="true">全部</button><button type="button" data-status="進行中" aria-pressed="false">進行中</button><button type="button" data-status="未開賽" aria-pressed="false">未開賽</button><button type="button" data-status="已完賽" aria-pressed="false">已完賽</button>
+        </div>
+      </header>
+      <section class="block">
+        <h2>今日比分</h2>
+        <div class="score-list" data-score-list><a class="score-card" href="football-v2-preview.html?game=eng.1-401878736">
+      <span class="status-pill live">進行中</span>
+      <span class="when">英超</span>
+      <strong class="score-line">切爾西 3 比 0 科芬特里城</strong>
+      <span class="when">國際盤：切爾西讓半球、大小 2.5 球；獨贏 切爾西 1.65、和局 4.20、科芬特里城 5.00</span>
+      <span class="cta">查看即時數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=cba&game=100110566">
+      <span class="status-pill ">未開賽</span>
+      <span class="when">12/27 19:35</span>
+      <strong class="score-line">廣州智都集團（客）對 江蘇肯帝亞（主）</strong>
+      
+      <span class="cta">查看兩隊數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=cba&game=100110568">
+      <span class="status-pill ">未開賽</span>
+      <span class="when">12/27 19:35</span>
+      <strong class="score-line">南京同曦宙光（客）對 深圳馬可波羅（主）</strong>
+      
+      <span class="cta">查看兩隊數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=cba&game=100110572">
+      <span class="status-pill ">未開賽</span>
+      <span class="when">12/27 19:35</span>
+      <strong class="score-line">寧波町渥（客）對 浙江稠州金租（主）</strong>
+      
+      <span class="cta">查看兩隊數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=cba&game=100110575">
+      <span class="status-pill ">未開賽</span>
+      <span class="when">12/27 19:35</span>
+      <strong class="score-line">新疆廣匯能源（客）對 上海久事（主）</strong>
+      
+      <span class="cta">查看兩隊數據 →</span>
+    </a><a class="score-card" href="football-v2-preview.html?game=eng.1-401878733">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">英超</span>
+      <strong class="score-line">利物浦 1 比 1 赫爾城<span class="winner">（和局）</span></strong>
+      <span class="when">國際盤：利物浦讓半球、大小 3.5 球；獨贏 利物浦 1.61、和局 4.40、赫爾城 5.25</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910187">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line">拓荒者 113 比 123 <b>巫師</b><span class="winner">（巫師勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 8、大小 221.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="football-v2-preview.html?game=eng.1-401878732">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">英超</span>
+      <strong class="score-line"><b>曼城</b> 2 比 1 紐卡索聯<span class="winner">（曼城勝）</span></strong>
+      <span class="when">國際盤：曼城讓半球、大小 2.5 球；獨贏 曼城 1.91、和局 3.80、紐卡索聯 3.80</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910188">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line"><b>黃蜂</b> 111 比 107 老鷹<span class="winner">（黃蜂勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 -5.5、大小 211.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910189">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line"><b>溜馬</b> 118 比 114 爵士<span class="winner">（溜馬勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 2、大小 232.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910190">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line">鵜鶘 110 比 113 <b>籃網</b><span class="winner">（籃網勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 -2.5、大小 222.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020601">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">坦帕灣閃電 1 比 4 <b>佛羅里達美洲豹</b><span class="winner">（佛羅里達美洲豹勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910191">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line">暴龍 84 比 94 <b>魔術</b><span class="winner">（魔術勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 -4.5、大小 216.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020602">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">紐約島人 2 比 5 <b>波士頓棕熊</b><span class="winner">（波士頓棕熊勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020603">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">紐澤西魔鬼 1 比 5 <b>水牛城軍刀</b><span class="winner">（水牛城軍刀勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020604">
+      <span class="status-pill final">已完賽　延長賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">多倫多楓葉 2 比 3 <b>蒙特婁加拿大人</b><span class="winner">（蒙特婁加拿大人勝）</span>　延長賽</strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020606">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">匹茲堡企鵝 2 比 8 <b>卡羅萊納颶風</b><span class="winner">（卡羅萊納颶風勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020607">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">底特律紅翼 1 比 3 <b>納許維爾掠奪者</b><span class="winner">（納許維爾掠奪者勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020608">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line"><b>溫尼伯噴射機</b> 3 比 2 明尼蘇達荒野<span class="winner">（溫尼伯噴射機勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910192">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line"><b>活塞</b> 115 比 106 公牛<span class="winner">（活塞勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 4.5、大小 225</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910193">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line">太陽 109 比 117 <b>獨行俠</b><span class="winner">（獨行俠勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 -2.5、大小 220.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020605">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">哥倫布藍衣 4 比 6 <b>華盛頓首都</b><span class="winner">（華盛頓首都勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020609">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">溫哥華加人 1 比 2 <b>卡加利火焰</b><span class="winner">（卡加利火焰勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020610">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">猶他猛獁 0 比 4 <b>洛杉磯國王</b><span class="winner">（洛杉磯國王勝）</span></strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020611">
+      <span class="status-pill final">已完賽　射門決勝</span>
+      <span class="when">NHL 北美冰球</span>
+      <strong class="score-line">維加斯金騎士 3 比 4 <b>聖荷西鯊魚</b><span class="winner">（聖荷西鯊魚勝）</span>　射門決勝</strong>
+      
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="basketball-v2-preview.html?league=nba&game=401910194">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">NBA 美國職籃</span>
+      <strong class="score-line"><b>灰熊</b> 122 比 100 快艇<span class="winner">（灰熊勝）</span></strong>
+      <span class="when">國際盤：主隊讓分 10、大小 222.5</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="football-v2-preview.html?game=aus.1-401892115">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">澳洲職業聯賽</span>
+      <strong class="score-line">奧克蘭足球會 0 比 3 <b>墨爾本城</b><span class="winner">（墨爾本城勝）</span></strong>
+      <span class="when">國際盤：墨爾本城讓半球、大小 2.5 球；獨贏 奧克蘭足球會 4.70、和局 3.85、墨爾本城 1.71</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a><a class="score-card" href="football-v2-preview.html?game=aus.1-401892114">
+      <span class="status-pill final">已完賽</span>
+      <span class="when">澳洲職業聯賽</span>
+      <strong class="score-line">中央海岸水手 0 比 3 <b>阿德雷德聯</b><span class="winner">（阿德雷德聯勝）</span></strong>
+      <span class="when">國際盤：阿德雷德聯讓半球、大小 3.5 球；獨贏 中央海岸水手 3.95、和局 4.10、阿德雷德聯 1.77</span>
+      <span class="cta">查看賽後數據 →</span>
+    </a></div>
+      </section></div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/phase1-site.js"></script>
+</body>
+</html>

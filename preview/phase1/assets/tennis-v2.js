@@ -393,6 +393,7 @@ function currentParams() {
           <div class="league"><span>網球運彩分析數據</span><span>台灣時間</span></div>
           <h1>${C.pageSeo("tennis-v2-hub.html").h1}</h1>
           <p class="note">每個巡迴賽都用同一套賽前數據。沒有公開賽程會直接標明，不補假數字。</p>
+          <p class="note"><a href="tennis-live-scores.html">網球即時比分</a></p>
           ${hub.status === "今日無賽事" || hub.status === "今日暫無開賽" ? `<div class="status-box">今日無賽事。以下列出即將開打場次與目前排名。</div>` : ""}
           <div class="tabs" role="tablist" aria-label="巡迴賽切換">
             <a role="tab" href="tennis-v2-hub.html" aria-selected="${selected === "all" ? "true" : "false"}">全部</a>

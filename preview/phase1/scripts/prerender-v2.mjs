@@ -37,17 +37,23 @@ function makeDom(search = "") {
   const head = new El("head");
   const metas = [];
   const links = [];
+  const documentElement = new El("html");
   const document = {
     title: "",
     head,
     body: app,
+    documentElement,
+    visibilityState: "visible",
     getElementById(id) { return id === "app" ? app : null; },
     querySelector(sel) {
       if (sel === 'meta[name="description"]') return metas[0] || null;
+      if (sel === 'meta[name="color-scheme"]') return metas.find(el => el.attrs.name === "color-scheme") || null;
       if (sel === 'link[rel="canonical"]') return links[0] || null;
+      if (sel === "[data-theme-toggle]") return null;
       return null;
     },
     querySelectorAll() { return []; },
+    addEventListener() {},
     createElement(tag) {
       const el = new El(tag);
       if (tag === "meta") metas.push(el);
@@ -71,6 +77,19 @@ function pageHtml({ title, description, canonical, css, body, scripts, extraHead
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
   <title>${title}</title>
   <meta name="description" content="${description}">
   <link rel="canonical" href="${canonical}">
@@ -97,6 +116,7 @@ function renderSport(files, search, runner) {
     location: dom.location,
     URLSearchParams,
     console,
+    localStorage: { getItem() { return "light"; }, setItem() {} },
     __V2_PRERENDER__: true,
   };
   sandbox.window = sandbox;
@@ -136,6 +156,14 @@ function sitePages() {
     ["bundesliga-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "bundesliga")],
     ["nhl-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "nhl")],
     ["tennis-rankings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderTennisRankings(data, dom.app)],
+    ["live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "all")],
+    ["basketball-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "basketball")],
+    ["football-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "football")],
+    ["hockey-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "hockey")],
+    ["tennis-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "tennis")],
+    ["nba-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "nba")],
+    ["epl-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "epl")],
+    ["nhl-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "nhl")],
   ];
   const boot = {
     "index-v2.html": `Phase1Site.boot("index")`,
@@ -151,6 +179,14 @@ function sitePages() {
     "bundesliga-standings-v2.html": `Phase1Site.boot("standings","bundesliga")`,
     "nhl-standings-v2.html": `Phase1Site.boot("standings","nhl")`,
     "tennis-rankings-v2.html": `Phase1Site.boot("tennis-rankings")`,
+    "live-scores.html": `Phase1Site.boot("live","all")`,
+    "basketball-live-scores.html": `Phase1Site.boot("live","basketball")`,
+    "football-live-scores.html": `Phase1Site.boot("live","football")`,
+    "hockey-live-scores.html": `Phase1Site.boot("live","hockey")`,
+    "tennis-live-scores.html": `Phase1Site.boot("live","tennis")`,
+    "nba-live-scores.html": `Phase1Site.boot("live","nba")`,
+    "epl-live-scores.html": `Phase1Site.boot("live","epl")`,
+    "nhl-live-scores.html": `Phase1Site.boot("live","nhl")`,
   };
   for (const [file, search, runner] of pages) {
     const rendered = renderSport(["assets/v2-common.js", "assets/phase1-site.js"], search, runner);

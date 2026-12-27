@@ -478,6 +478,7 @@ function currentParams() {
           <div class="league"><span>冰球運彩分析數據</span><span>台灣時間</span></div>
           <h1>${C.pageSeo("hockey-v2-hub.html").h1}</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
+          <p class="note"><a href="hockey-live-scores.html">冰球即時比分</a>　<a href="nhl-live-scores.html">NHL 北美冰球即時比分</a></p>
           <div class="tabs" role="tablist" aria-label="聯賽切換">
             <a role="tab" href="hockey-v2-hub.html" aria-selected="${selected === "all" ? "true" : "false"}">全部</a>
             ${leagues.map(lg => `<a role="tab" href="hockey-v2-hub.html?league=${encodeURIComponent(lg.name)}" aria-selected="${selected === lg.name ? "true" : "false"}">${lg.name}</a>`).join("")}
