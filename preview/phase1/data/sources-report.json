@@ -501,7 +501,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1194,
+      "count": 1193,
       "attempts": [
         {
           "httpStatus": 200
@@ -921,7 +921,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1047,7 +1047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 481,
+      "count": 423,
       "attempts": [
         {
           "httpStatus": 200
@@ -1061,7 +1061,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 220,
+      "count": 169,
       "attempts": [
         {
           "httpStatus": 200
@@ -1753,7 +1753,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1119,
+      "count": 1291,
       "attempts": [
         {
           "httpStatus": 200
@@ -1820,10 +1820,24 @@
       "item": "nfl.score-check.401873147",
       "source": "365scores",
       "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-27&endDate=2026-12-27",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873147",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714890",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
