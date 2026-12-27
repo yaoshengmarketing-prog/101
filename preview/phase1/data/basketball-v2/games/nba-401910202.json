@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-27T20:28:36Z",
+  "builtAt": "2026-12-27T22:44:37Z",
   "game": {
     "id": "401910202",
     "leagueId": "nba",
@@ -38,8 +38,8 @@
   },
   "lines": {
     "international": {
-      "spreadHome": -5,
-      "total": 219.5,
+      "spreadHome": -4,
+      "total": 218.5,
       "source": "國際盤"
     },
     "taiwan": {
@@ -1145,8 +1145,13 @@
     "injuries": [
       {
         "name": "麥勞夫林",
+        "status": "缺陣",
+        "updated": "2026-12-27T20:52Z"
+      },
+      {
+        "name": "史蒂芬·卡索",
         "status": "出賽待定",
-        "updated": "2026-12-27T18:23Z"
+        "updated": "2026-12-27T20:50Z"
       },
       {
         "name": "維克多·溫班亞馬",
@@ -1162,11 +1167,6 @@
         "name": "奎恩坦斯",
         "status": "缺陣",
         "updated": "2026-12-14T22:27Z"
-      },
-      {
-        "name": "迪亞倫·福克斯",
-        "status": "缺陣",
-        "updated": "2026-12-14T17:28Z"
       }
     ],
     "playersAvailable": true,
@@ -1371,42 +1371,42 @@
       }
     },
     {
-      "oppKey": "OKC",
-      "oppName": "雷霆",
+      "oppKey": "NO",
+      "oppName": "鵜鶘",
       "awayTeam": {
-        "record": "1 勝 1 敗",
+        "record": "0 勝 1 敗",
         "games": [
           {
-            "taiwanDate": "2026/12/21",
-            "side": "主場",
-            "scored": 110,
-            "conceded": 120,
-            "team": "老鷹",
-            "opp": "雷霆",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/11/19",
+            "taiwanDate": "2026/11/01",
             "side": "客場",
-            "scored": 117,
-            "conceded": 112,
+            "scored": 99,
+            "conceded": 121,
             "team": "老鷹",
-            "opp": "雷霆",
-            "result": "勝"
+            "opp": "鵜鶘",
+            "result": "敗"
           }
         ]
       },
       "homeTeam": {
-        "record": "0 勝 1 敗",
+        "record": "2 勝 0 敗",
         "games": [
           {
-            "taiwanDate": "2026/10/21",
-            "side": "主場",
-            "scored": 104,
-            "conceded": 116,
+            "taiwanDate": "2026/12/21",
+            "side": "客場",
+            "scored": 109,
+            "conceded": 96,
             "team": "馬刺",
-            "opp": "雷霆",
-            "result": "敗"
+            "opp": "鵜鶘",
+            "result": "勝"
+          },
+          {
+            "taiwanDate": "2026/11/22",
+            "side": "主場",
+            "scored": 114,
+            "conceded": 91,
+            "team": "馬刺",
+            "opp": "鵜鶘",
+            "result": "勝"
           }
         ]
       }
