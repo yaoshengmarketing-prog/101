@@ -69,6 +69,13 @@ body {
   font-weight: 700;
   border-color: var(--accent);
 }
+.site-nav .nav-tier:last-child, .live-score-nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.site-nav .nav-tier:last-child > *, .live-score-nav > * { flex: none; }
+.site-nav .nav-tier:last-child a:focus-visible, .live-score-nav a:focus-visible { outline-offset: -3px; }
 header.hero, section.block, article.card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -172,7 +179,6 @@ th { font-size: 13px; color: var(--muted); }
 [data-live-page] [data-updated-at] { margin: 0; font-size: 12px; }
 [data-live-page] [data-live-results] { margin-top: 10px; padding: 0; border: 0; background: none; box-shadow: none; }
 [data-live-page] .live-score-nav { gap: 6px; margin-block: 7px; }
-[data-live-page] .live-score-nav .nav-label { flex: 0 0 100%; }
 [data-live-page] header.hero { padding: 10px 12px; }
 [data-live-page] .filters { margin-bottom: 0; }
 .score-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -214,7 +220,6 @@ th { font-size: 13px; color: var(--muted); }
   .wrap[data-live-page] { padding-top: 8px; }
   [data-live-page] .top-bar { margin-bottom: 6px; }
   [data-live-page] .live-score-nav { margin-block: 5px; }
-  [data-live-page] .live-score-nav .nav-label { flex: 0 0 auto; white-space: nowrap; }
   [data-live-page] .filters { margin-top: 5px; }
 }
 @media (min-width: 760px) {
@@ -223,15 +228,15 @@ th { font-size: 13px; color: var(--muted); }
   [data-live-page] .site-nav { padding: 5px 8px; margin-bottom: 8px; }
   [data-live-page] .nav-tier { gap: 5px; margin-top: 3px; }
   [data-live-page] .nav-tier:first-child { margin-top: 0; }
+  .site-nav .nav-tier:last-child a,
+  .live-score-nav a,
   [data-live-page] .site-nav a,
-  [data-live-page] .live-score-nav a,
   [data-live-page] .filters button,
   [data-live-page] .theme-toggle {
     min-block-size: 27px;
     padding: 2px 9px;
     font-size: 13px;
   }
-  [data-live-page] .live-score-nav .nav-label { flex: none; }
   [data-live-page] .filters { margin-top: 6px; }
   [data-live-page] h1 { font-size: 24px; }
   .score-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

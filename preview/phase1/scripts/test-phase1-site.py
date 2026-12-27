@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 from copy import deepcopy
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +105,24 @@ LIVE_H1S = {
     "epl-live-scores.html": "英超即時比分",
     "nhl-live-scores.html": "NHL 北美冰球即時比分",
 }
+FOOTBALL_LEAGUES = {
+    "laliga": ("西甲", "esp.1"),
+    "seriea": ("義甲", "ita.1"),
+    "bundesliga": ("德甲", "ger.1"),
+    "ligue1": ("法甲", "fra.1"),
+    "ucl": ("歐冠", "uefa.champions"),
+}
+for key, (league_name, _) in FOOTBALL_LEAGUES.items():
+    for pages, descriptions, headings, suffix in (
+        (PAGES, DESCRIPTIONS, H1S, "v2.html"),
+        (LIVE_PAGES, LIVE_DESCRIPTIONS, LIVE_H1S, "live-scores.html"),
+    ):
+        page = f"{key}-{suffix}"
+        template = f"epl-{suffix}"
+        pages[page] = pages[template].replace("英超", league_name)
+        descriptions[page] = descriptions[template].replace("英超", league_name)
+        headings[page] = headings[template].replace("英超", league_name)
+
 HUB_TITLES = {
     "basketball-v2-hub.html": "籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA｜運彩101",
     "football-v2-hub.html": "足球運彩分析數據｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
@@ -401,7 +420,7 @@ def main() -> int:
             if marker in html:
                 return fail(f"{name} 出現簡體或禁用字形：{marker}")
         canon = re.search(r'rel="canonical" href="([^"]+)"', html)
-        if not canon or not canon.group(1).startswith(SITE + name):
+        if not canon or canon.group(1) != SITE + name:
             return fail(f"{name} canonical 不正確")
         if "盤口總表" in html:
             return fail(f"{name} 不應出現盤口總表")
@@ -548,6 +567,19 @@ def main() -> int:
         return fail("全站快照缺少今日日期")
     if not site.get("updatedAt"):
         return fail("全站快照缺少資料更新時間")
+    builder = load_site_builder()
+    football_hub_data = json.loads((ROOT / "data" / "football-v2" / "hub.json").read_text(encoding="utf-8"))
+    no_recent = deepcopy(football_hub_data)
+    for block in no_recent["leagues"]:
+        block.pop("recentResults", None)
+    history_fallbacks = builder.football_league_blocks(no_recent, site["dates"], builder.collect_hub_games())
+    for key, (_, league_id) in FOOTBALL_LEAGUES.items():
+        block = history_fallbacks[key]
+        if block["yesterday"] != builder.football_results_on(site["dates"]["yesterday"], league_id):
+            return fail(f"{key} 昨日賽果與歷史資料不符")
+        hub_results = next((row.get("recentResults") for row in football_hub_data["leagues"] if row["name"] == block["name"]), None)
+        if hub_results and block["fallbackResults"] != hub_results:
+            return fail(f"{key} 總覽缺少近期賽果時未改用同聯賽歷史資料")
 
     scored_today = [
         game for game in site.get("todayGames") or []
@@ -564,6 +596,7 @@ def main() -> int:
             "NBA 美國職籃": "nba-v2.html",
             "英超": "epl-v2.html",
             "NHL 北美冰球": "nhl-v2.html",
+            **{name: f"{key}-v2.html" for key, (name, _) in FOOTBALL_LEAGUES.items()},
         }
         page = league_pages.get(sample.get("league"))
         if page and needle not in htmls[page]:
@@ -589,7 +622,7 @@ def main() -> int:
         if not h1 or h1.group(1) != LIVE_H1S[name]:
             return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
         canon = re.search(r'rel="canonical" href="([^"]+)"', html)
-        if not canon or not canon.group(1).startswith(SITE + name):
+        if not canon or canon.group(1) != SITE + name:
             return fail(f"{name} canonical 不正確")
         if "即時比分" not in html or "index-v2.html" not in html:
             return fail(f"{name} 缺少全站導覽")
@@ -619,6 +652,35 @@ def main() -> int:
             if not target.exists():
                 return fail(f"{name} 連到不存在的 {href}")
 
+    for key, (league_name, league_id) in FOOTBALL_LEAGUES.items():
+        league_page = f"{key}-v2.html"
+        live_page = f"{key}-live-scores.html"
+        league = site["leagues"][key]
+        if (league["name"], league["id"], league["sport"]) != (league_name, league_id, "football"):
+            return fail(f"{key} 全站快照的聯賽不符")
+        seeded = re.search(r'id="live-page-data">([^<]+)</script>', htmls[live_page])
+        if not seeded:
+            return fail(f"{live_page} 未預先內嵌比分資料")
+        live_data = json.loads(seeded.group(1))
+        if live_data["todayGames"] != league["today"] or live_data["liveFallback"]["upcoming"] != league["tomorrow"][:8]:
+            return fail(f"{live_page} 今日或明日賽程與聯賽快照不符")
+        if any(row["leagueId"] != league_id for row in live_data["liveFallback"]["recent"]):
+            return fail(f"{live_page} 的近期完賽混入其他聯賽")
+        if f'<a href="{live_page}">查看 {league_name} 即時比分</a>' not in htmls[league_page]:
+            return fail(f"{league_page} 缺少對應比分頁入口")
+        hero = htmls[league_page].split('<header class="hero">', 1)[1].split("</header>", 1)[0]
+        standings_link = re.findall(r'href="([^"]+)"[^>]*>查看排名或積分榜', hero)
+        expected_link = ["bundesliga-standings-v2.html"] if key == "bundesliga" else []
+        if standings_link != expected_link:
+            return fail(f"{league_page} 積分榜入口不符")
+        if not league["today"]:
+            if "今日無賽事" not in htmls[league_page] or "今日無賽事" not in htmls[live_page]:
+                return fail(f"{league_name} 無賽日未說明今日無賽事")
+            if league["fallbackStandings"] and "<h3>目前排名</h3>" not in htmls[league_page]:
+                return fail(f"{league_page} 未顯示目前排名")
+            if league["fallbackResults"] and any("<h3>最近完賽</h3>" not in htmls[page] for page in (league_page, live_page)):
+                return fail(f"{league_name} 無賽日未顯示最近完賽")
+
     for name in ("nba-v2.html", "epl-v2.html", "nhl-v2.html", "basketball-v2-hub.html", "football-v2-hub.html", "hockey-v2-hub.html", "tennis-v2-hub.html"):
         html = (ROOT / name).read_text(encoding="utf-8")
         if "即時比分" not in html:
@@ -646,6 +708,8 @@ def main() -> int:
             card = live_html.split(f'href="{game["href"]}"', 1)[-1].split("</a>", 1)[0]
             if game["league"] not in card:
                 return fail(f"即時比分卡缺少聯賽名稱：{game['league']}")
+            if game.get("sport") == "football" and f'<span class="score-league">{escape(game["league"])}</span>' not in card:
+                return fail(f"足球比分卡聯賽名稱未純中文顯示：{game['league']}")
             if game.get("finish") and card.count(game["finish"]) > 1:
                 return fail(f"即時比分卡重複標示 {game['finish']}")
             if game.get("status") == "進行中" and (game.get("period") or game.get("clock")):
@@ -658,7 +722,7 @@ def main() -> int:
     if not tennis_today and "今日無賽事" not in tennis_live:
         return fail("網球無賽日未顯示今日無賽事")
 
-    tennis_filter = r"""
+    filter_checks = r"""
 const fs = require('fs');
 const vm = require('vm');
 const data = JSON.parse(fs.readFileSync('data/phase1-site.json','utf8'));
@@ -695,10 +759,20 @@ if (!tennisToday.length) {
   ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '未開賽');
   if (!app.innerHTML.includes('即將開打') && !app.innerHTML.includes('目前沒有未開賽場次')) { console.error('網球未開賽篩選缺少即將開打'); process.exit(1); }
 }
+for (const key of ['laliga', 'seriea', 'bundesliga', 'ligue1', 'ucl']) {
+  const dates = { yesterday: '昨日無賽事', tomorrow: '明日無賽事' };
+  for (const [day, message] of Object.entries(dates)) {
+    data.leagues[key][day] = [];
+    ctx.Phase1Site.renderLeague(data, app, key, day);
+    if (!app.innerHTML.includes(`data-day="${day}" aria-selected="true"`) || !app.innerHTML.includes(message)) {
+      throw new Error(`${key} ${day} 空賽程沒有說明`);
+    }
+  }
+}
 """
-    filtered = subprocess.run(["node", "-e", tennis_filter], cwd=ROOT, capture_output=True, text=True)
+    filtered = subprocess.run(["node", "-e", filter_checks], cwd=ROOT, capture_output=True, text=True)
     if filtered.returncode != 0:
-        return fail(filtered.stderr.strip() or filtered.stdout.strip() or "網球即時比分篩選測試失敗")
+        return fail(filtered.stderr.strip() or filtered.stdout.strip() or "即時比分篩選或足球日期切換測試失敗")
 
     builder = r"""
 const fs = require('fs');

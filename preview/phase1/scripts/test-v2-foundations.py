@@ -25,6 +25,7 @@ HUBS = [name for name in PAGES if name.endswith("-hub.html")]
 SIMPLIFIED_MARKERS = ("于是", "后面", "主场", "客场", "进球", "让分", "盘口", "伤兵", "对阵", "赛季", "胜负")
 ALL_LEAGUE_FALLBACK = "以下為各聯賽最近完賽與目前排名"
 FOOTBALL_FALLBACK_LEAGUES = ("英超", "歐冠", "西甲", "義甲", "德甲", "法甲", "歐霸")
+FOOTBALL_LEAGUE_PAGES = {"laliga": "西甲", "seriea": "義甲", "bundesliga": "德甲", "ligue1": "法甲", "ucl": "歐冠"}
 HOCKEY_FALLBACK_LEAGUES = ("NHL 北美冰球",)
 
 
@@ -334,12 +335,47 @@ def test_holiday_hub_fallback() -> None:
         raise AssertionError(err)
 
 
+def test_football_league_fallback() -> None:
+    hub = json.loads((ROOT / "data" / "football-v2" / "hub.json").read_text(encoding="utf-8"))
+    site = json.loads((ROOT / "data" / "phase1-site.json").read_text(encoding="utf-8"))
+    hub_leagues = {league["name"]: league for league in hub["leagues"]}
+    for key, name in FOOTBALL_LEAGUE_PAGES.items():
+        analysis = (ROOT / f"{key}-v2.html").read_text(encoding="utf-8")
+        live = (ROOT / f"{key}-live-scores.html").read_text(encoding="utf-8")
+        assert f'Phase1Site.boot("league","{key}")' in analysis, key
+        assert f'Phase1Site.boot("live","{key}")' in live, key
+        league = site["leagues"][key]
+        hub_league = hub_leagues[name]
+        assert league["fallbackStandings"] == (hub_league.get("standings") or [])[:8], key
+        if hub_league.get("recentResults"):
+            assert league["fallbackResults"] == hub_league["recentResults"], key
+        if league["today"]:
+            continue
+        assert "今日無賽事" in analysis and "今日無賽事" in live, key
+        for rank in league["fallbackStandings"]:
+            assert rank["name"] in analysis, key
+            if rank.get("points") is not None:
+                assert f'{rank["points"]} 分' in analysis, key
+        for row in league["fallbackResults"][:8]:
+            away = f'<b>{row["away"]}</b>' if row["awayScore"] > row["homeScore"] else row["away"]
+            home = f'<b>{row["home"]}</b>' if row["homeScore"] > row["awayScore"] else row["home"]
+            score = f'{away} {row["awayScore"]} 比 {row["homeScore"]} {home}'
+            winner = f'{row["winner"]}勝' if row["winner"] else "和局"
+            assert f'{score}<span class="winner">（{winner}）</span>' in analysis, key
+        if league["fallbackResults"]:
+            live_card_labels = re.findall(r'<span class="score-league">(.*?)</span>', live)
+            assert live_card_labels and set(live_card_labels) == {name}, key
+            if any(not row["winner"] for row in league["fallbackResults"][:8]):
+                assert "已完賽・和局" in live, key
+
+
 def main() -> int:
     try:
         test_holiday_hub_fallback()
+        test_football_league_fallback()
     except Exception as exc:
         return fail(f"假期／部分聯賽無賽回歸測試失敗：{exc}")
-    print("假期混合賽程與全部無賽的總覽備援回歸測試通過。")
+    print("假期混合賽程、總覽無賽與五個足球聯賽獨立頁的備援測試通過。")
 
     htmls = {name: (ROOT / name).read_text(encoding="utf-8") for name in PAGES}
     for name, html in htmls.items():

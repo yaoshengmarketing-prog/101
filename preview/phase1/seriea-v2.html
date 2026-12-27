@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
+  <title>義甲 運彩分析數據｜今日賽程、交手、傷兵、角球｜運彩101</title>
+  <meta name="description" content="義甲今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、傷兵、角球與國際盤。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/seriea-v2.html">
+  <link rel="stylesheet" href="assets/phase1-site.css">
+  <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("league","seriea"));</script>
+</head>
+<body>
+  <div class="wrap" id="app"><div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
+      <div class="nav-tier"><span class="nav-label">全站入口</span>
+        <a href="index-v2.html">首頁</a>
+        <a href="live-scores.html">即時比分</a>
+        <a href="analysis-v2.html">運彩分析</a>
+        <a href="methodology-v2.html">資料來源與統計方法</a>
+      </div>
+      <div class="nav-tier"><span class="nav-label">球種總覽</span>
+        <a href="basketball-v2-hub.html">籃球總覽</a>
+        <a href="football-v2-hub.html">足球總覽</a>
+        <a href="tennis-v2-hub.html">網球總覽</a>
+        <a href="nhl-v2.html">NHL 北美冰球</a>
+      </div>
+      <div class="nav-tier"><span class="nav-label">主力聯賽</span>
+        <a href="nba-v2.html">NBA 美國職籃</a>
+        <a href="epl-v2.html">英超</a>
+        <a href="laliga-v2.html">西甲</a>
+        <a href="seriea-v2.html" aria-current="page">義甲</a>
+        <a href="bundesliga-v2.html">德甲</a>
+        <a href="ligue1-v2.html">法甲</a>
+        <a href="ucl-v2.html">歐冠</a>
+        <a href="nhl-v2.html">NHL 北美冰球</a>
+        <a href="atp-v2.html">ATP 男子職網</a>
+        <a href="wta-v2.html">WTA 女子職網</a>
+        <a href="bundesliga-standings-v2.html">德甲積分榜</a>
+        <a href="tennis-rankings-v2.html">ATP／WTA 世界排名</a>
+      </div>
+    </nav>
+      <header class="hero">
+        <div class="kicker"><span>義甲</span><span>台灣時間</span></div>
+        <h1>義甲 運彩分析數據｜今日賽程、交手、傷兵、角球</h1>
+        <p class="note">昨日賽果、今日賽程與明日賽程放在同一頁切換。沒有比賽時改列最近完賽與排名。</p>
+        <p class="quick-links"><a href="seriea-live-scores.html">查看 義甲 即時比分</a></p>
+        <div class="switcher" role="tablist" aria-label="日期切換">
+          <button type="button" role="tab" data-day="yesterday" aria-selected="false">昨日賽果</button>
+          <button type="button" role="tab" data-day="today" aria-selected="true">今日賽程</button>
+          <button type="button" role="tab" data-day="tomorrow" aria-selected="false">明日賽程</button>
+        </div>
+      </header>
+      <section class="block"><div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
+          <h3>最近完賽</h3><div class="game-list"><article class="game-link">
+      <span class="when">2026/12/21　03:45</span>
+      <strong>拿坡里 2 比 2 亞特蘭大<span class="winner">（和局）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/21　01:00</span>
+      <strong><b>烏迪內斯</b> 2 比 0 熱那亞<span class="winner">（烏迪內斯勝）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/20　22:00</span>
+      <strong>卡利亞里 0 比 1 <b>杜里諾</b><span class="winner">（杜里諾勝）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/20　22:00</span>
+      <strong><b>蒙札</b> 2 比 1 威尼斯<span class="winner">（蒙札勝）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/20　19:30</span>
+      <strong><b>波隆那</b> 3 比 1 佛倫提那<span class="winner">（波隆那勝）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/20　03:45</span>
+      <strong><b>尤文圖斯</b> 3 比 0 羅馬<span class="winner">（尤文圖斯勝）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/20　01:00</span>
+      <strong>科莫 1 比 1 AC米蘭<span class="winner">（和局）</span></strong>
+    </article><article class="game-link">
+      <span class="when">2026/12/19　22:00</span>
+      <strong>帕爾馬 1 比 4 <b>薩索羅</b><span class="winner">（薩索羅勝）</span></strong>
+    </article></div>
+          <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　拉齊歐　13 勝 3 和 0 敗　42 分</span><span class="chip">第 2 名　國際米蘭　11 勝 4 和 1 敗　37 分</span><span class="chip">第 3 名　AC米蘭　10 勝 5 和 1 敗　35 分</span><span class="chip">第 4 名　羅馬　10 勝 3 和 3 敗　33 分</span><span class="chip">第 5 名　科莫　10 勝 3 和 3 敗　33 分</span><span class="chip">第 6 名　尤文圖斯　8 勝 3 和 5 敗　27 分</span><span class="chip">第 7 名　弗羅西諾內　8 勝 3 和 5 敗　27 分</span><span class="chip">第 8 名　波隆那　7 勝 4 和 5 敗　25 分</span></div></section></div>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
+  <script src="assets/phase1-site.js"></script>
+</body>
+</html>

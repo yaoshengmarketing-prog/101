@@ -7,7 +7,26 @@ case "${COMMIT_PLAN:?}" in
   full)
     git add -- "$data_dir"
     htmls=()
-    for html in preview/phase1/basketball-v2-hub.html preview/phase1/basketball-v2-preview.html preview/phase1/football-v2-hub.html preview/phase1/football-v2-preview.html preview/phase1/hockey-v2-hub.html preview/phase1/hockey-v2-preview.html preview/phase1/tennis-v2-hub.html preview/phase1/tennis-v2-preview.html preview/phase1/index-v2.html preview/phase1/analysis-v2.html preview/phase1/methodology-v2.html preview/phase1/nba-v2.html preview/phase1/epl-v2.html preview/phase1/nhl-v2.html preview/phase1/atp-v2.html preview/phase1/wta-v2.html preview/phase1/nba-standings-v2.html preview/phase1/epl-standings-v2.html preview/phase1/bundesliga-standings-v2.html preview/phase1/nhl-standings-v2.html preview/phase1/tennis-rankings-v2.html; do
+    for html in preview/phase1/basketball-v2-hub.html preview/phase1/basketball-v2-preview.html \
+      preview/phase1/football-v2-hub.html preview/phase1/football-v2-preview.html \
+      preview/phase1/hockey-v2-hub.html preview/phase1/hockey-v2-preview.html \
+      preview/phase1/tennis-v2-hub.html preview/phase1/tennis-v2-preview.html \
+      preview/phase1/index-v2.html preview/phase1/analysis-v2.html \
+      preview/phase1/methodology-v2.html preview/phase1/nba-v2.html \
+      preview/phase1/epl-v2.html preview/phase1/laliga-v2.html \
+      preview/phase1/seriea-v2.html preview/phase1/bundesliga-v2.html \
+      preview/phase1/ligue1-v2.html preview/phase1/ucl-v2.html \
+      preview/phase1/nhl-v2.html preview/phase1/atp-v2.html \
+      preview/phase1/wta-v2.html preview/phase1/nba-standings-v2.html \
+      preview/phase1/epl-standings-v2.html preview/phase1/bundesliga-standings-v2.html \
+      preview/phase1/nhl-standings-v2.html preview/phase1/tennis-rankings-v2.html \
+      preview/phase1/live-scores.html preview/phase1/basketball-live-scores.html \
+      preview/phase1/football-live-scores.html preview/phase1/hockey-live-scores.html \
+      preview/phase1/tennis-live-scores.html preview/phase1/nba-live-scores.html \
+      preview/phase1/epl-live-scores.html preview/phase1/laliga-live-scores.html \
+      preview/phase1/seriea-live-scores.html preview/phase1/bundesliga-live-scores.html \
+      preview/phase1/ligue1-live-scores.html preview/phase1/ucl-live-scores.html \
+      preview/phase1/nhl-live-scores.html; do
       if [ -f "$html" ]; then htmls+=("$html"); fi
     done
     if [ "${#htmls[@]}" -gt 0 ]; then git add -- "${htmls[@]}"; fi
