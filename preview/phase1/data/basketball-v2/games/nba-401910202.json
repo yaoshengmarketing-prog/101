@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-26T22:37:14Z",
+  "builtAt": "2026-12-27T05:03:49Z",
   "game": {
     "id": "401910202",
     "leagueId": "nba",
@@ -34,7 +34,9 @@
   },
   "lines": {
     "international": {
-      "status": "暫無資料"
+      "spreadHome": -6,
+      "total": 219,
+      "source": "國際盤"
     },
     "taiwan": {
       "status": "待公布"
@@ -178,26 +180,26 @@
     "name": "老鷹",
     "badge": "東區第 4",
     "season": {
-      "games": 29,
+      "games": 30,
       "wins": 18,
-      "losses": 11,
-      "record": "18 勝 11 敗",
+      "losses": 12,
+      "record": "18 勝 12 敗",
       "avg": {
-        "scored": 114.2,
+        "scored": 114.0,
         "conceded": 111.4
       },
-      "net": 2.8
+      "net": 2.6
     },
     "home": {
-      "games": 14,
+      "games": 15,
       "wins": 8,
-      "losses": 6,
-      "record": "8 勝 6 敗",
+      "losses": 7,
+      "record": "8 勝 7 敗",
       "avg": {
-        "scored": 114.4,
-        "conceded": 112.9
+        "scored": 113.9,
+        "conceded": 112.8
       },
-      "net": 1.4
+      "net": 1.1
     },
     "away": {
       "games": 15,
@@ -228,10 +230,10 @@
       "losses": 2,
       "record": "3 勝 2 敗",
       "avg": {
-        "scored": 113.2,
-        "conceded": 110.4
+        "scored": 113.4,
+        "conceded": 107.8
       },
-      "net": 2.8
+      "net": 5.6
     },
     "last10": {
       "games": 10,
@@ -239,10 +241,10 @@
       "losses": 5,
       "record": "5 勝 5 敗",
       "avg": {
-        "scored": 111.0,
-        "conceded": 110.7
+        "scored": 111.7,
+        "conceded": 111.3
       },
-      "net": 0.3
+      "net": 0.4
     },
     "prev5": {
       "games": 5,
@@ -250,21 +252,12 @@
       "losses": 3,
       "record": "2 勝 3 敗",
       "avg": {
-        "scored": 108.8,
-        "conceded": 111.0
+        "scored": 110.0,
+        "conceded": 114.8
       },
-      "net": -2.2
+      "net": -4.8
     },
     "recentScores": [
-      {
-        "taiwanDate": "2026/12/15",
-        "side": "客場",
-        "opp": "太陽",
-        "scored": 106,
-        "conceded": 124,
-        "overtime": false,
-        "result": "敗"
-      },
       {
         "taiwanDate": "2026/12/18",
         "side": "客場",
@@ -300,106 +293,115 @@
         "conceded": 102,
         "overtime": false,
         "result": "勝"
+      },
+      {
+        "taiwanDate": "2026/12/27",
+        "side": "主場",
+        "opp": "黃蜂",
+        "scored": 107,
+        "conceded": 111,
+        "overtime": false,
+        "result": "敗"
       }
     ],
     "winMargin": 11.4,
-    "lossMargin": 11.3,
+    "lossMargin": 10.7,
     "marginDist": {
       "win1to5": 5,
       "win6to10": 8,
       "win11plus": 5,
-      "loss1to5": 1,
+      "loss1to5": 2,
       "loss6to10": 6,
       "loss11plus": 4
     },
-    "pace": 103.3,
-    "ortg": 110.6,
-    "drtg": 107.9,
-    "netRtg": 2.7,
+    "pace": 103.0,
+    "ortg": 110.7,
+    "drtg": 108.2,
+    "netRtg": 2.5,
     "factors": {
       "efg": 52.6,
-      "oppEfg": 53.7,
-      "twoPct": 54.7,
-      "threePct": 33.5,
-      "threeShare": 45.5,
-      "ftPct": 78.4,
-      "ftaPerGame": 21.3,
+      "oppEfg": 53.9,
+      "twoPct": 54.9,
+      "threePct": 33.3,
+      "threeShare": 45.3,
+      "ftPct": 78.6,
+      "ftaPerGame": 20.9,
       "orbRate": 28.6,
       "drbRate": 73.7,
-      "tovPerGame": 14.8,
+      "tovPerGame": 14.5,
       "oppTovPerGame": 17.1,
-      "foulsPerGame": 20.7,
-      "astRate": 70.0,
-      "paint": 50.0,
-      "oppPaint": 48.6,
-      "fast": 17.3,
-      "oppFast": 11.6,
-      "ptsOffTov": 17.6,
-      "oppPtsOffTov": 20.0,
-      "games": 29,
+      "foulsPerGame": 20.6,
+      "astRate": 69.7,
+      "paint": 50.5,
+      "oppPaint": 48.2,
+      "fast": 17.4,
+      "oppFast": 11.5,
+      "ptsOffTov": 17.3,
+      "oppPtsOffTov": 19.9,
+      "games": 30,
       "estimated": true
     },
     "quarters": {
-      "games": 29,
+      "games": 30,
       "quarters": [
         {
-          "scored": 26.7,
-          "conceded": 31.0,
-          "wins": 9,
+          "scored": 27.0,
+          "conceded": 31.1,
+          "wins": 10,
           "losses": 19,
           "ties": 1
         },
         {
-          "scored": 31.9,
+          "scored": 31.8,
           "conceded": 27.5,
-          "wins": 20,
+          "wins": 21,
           "losses": 8,
           "ties": 1
         },
         {
-          "scored": 28.7,
-          "conceded": 27.4,
+          "scored": 28.5,
+          "conceded": 27.5,
           "wins": 16,
-          "losses": 12,
+          "losses": 13,
           "ties": 1
         },
         {
-          "scored": 26.8,
-          "conceded": 25.0,
+          "scored": 26.5,
+          "conceded": 24.8,
           "wins": 15,
-          "losses": 11,
+          "losses": 12,
           "ties": 3
         }
       ],
       "firstHalf": {
-        "scored": 58.5,
-        "conceded": 58.5
+        "scored": 58.8,
+        "conceded": 58.6
       },
       "secondHalf": {
-        "scored": 55.5,
-        "conceded": 52.4
+        "scored": 55.0,
+        "conceded": 52.3
       },
       "q1": {
-        "lead": 9,
+        "lead": 10,
         "trail": 19,
         "tie": 1
       },
       "halftime": {
-        "lead": 13,
+        "lead": 14,
         "hold": 12,
         "trail": 15,
         "comeback": 6
       },
       "overtime": 1,
       "regAvg": {
-        "scored": 114.0,
+        "scored": 113.8,
         "conceded": 110.9
       },
       "fullAvg": {
-        "scored": 114.2,
+        "scored": 114.0,
         "conceded": 111.4
       },
-      "close5": 6,
+      "close5": 7,
       "blow10": 13,
       "slots": 4
     },
@@ -407,61 +409,61 @@
       "games": 10,
       "quarters": [
         {
-          "scored": 26.5,
-          "conceded": 31.8,
-          "wins": 2,
-          "losses": 7,
+          "scored": 28.1,
+          "conceded": 32.3,
+          "wins": 3,
+          "losses": 6,
           "ties": 1
         },
         {
-          "scored": 31.4,
-          "conceded": 28.5,
+          "scored": 30.9,
+          "conceded": 28.7,
           "wins": 6,
           "losses": 4,
           "ties": 0
         },
         {
-          "scored": 28.9,
-          "conceded": 27.3,
+          "scored": 29.1,
+          "conceded": 27.8,
           "wins": 5,
           "losses": 5,
           "ties": 0
         },
         {
-          "scored": 24.2,
-          "conceded": 23.1,
+          "scored": 23.6,
+          "conceded": 22.5,
           "wins": 6,
           "losses": 4,
           "ties": 0
         }
       ],
       "firstHalf": {
-        "scored": 57.9,
-        "conceded": 60.3
+        "scored": 59.0,
+        "conceded": 61.0
       },
       "secondHalf": {
-        "scored": 53.1,
-        "conceded": 50.4
+        "scored": 52.7,
+        "conceded": 50.3
       },
       "q1": {
-        "lead": 2,
-        "trail": 7,
+        "lead": 3,
+        "trail": 6,
         "tie": 1
       },
       "halftime": {
-        "lead": 3,
+        "lead": 4,
         "hold": 3,
         "trail": 6,
         "comeback": 2
       },
       "overtime": 0,
       "regAvg": {
-        "scored": 111.0,
-        "conceded": 110.7
+        "scored": 111.7,
+        "conceded": 111.3
       },
       "fullAvg": {
-        "scored": 111.0,
-        "conceded": 110.7
+        "scored": 111.7,
+        "conceded": 111.3
       },
       "close5": 1,
       "blow10": 4,
@@ -470,45 +472,59 @@
     "players": [
       {
         "name": "戴森·丹尼爾斯",
-        "games": 29,
-        "starts": 29,
-        "mpg": 32.4,
-        "ppg": 9.0,
-        "rpg": 8.2,
-        "apg": 5.9,
-        "tpm": 0.3,
-        "last3Minutes": 32.7,
-        "lastGameMinutes": 31.0,
-        "last3Fga": 18,
-        "prev3Fga": 21
+        "games": 30,
+        "starts": 30,
+        "mpg": 32.5,
+        "ppg": 9.5,
+        "rpg": 8.4,
+        "apg": 5.8,
+        "tpm": 0.4,
+        "last3Minutes": 33.3,
+        "lastGameMinutes": 35.0,
+        "last3Fga": 25,
+        "prev3Fga": 23
       },
       {
         "name": "尼基爾·亞歷山大沃克",
-        "games": 29,
-        "starts": 29,
-        "mpg": 31.9,
-        "ppg": 20.8,
+        "games": 30,
+        "starts": 30,
+        "mpg": 31.8,
+        "ppg": 20.5,
         "rpg": 3.4,
-        "apg": 3.0,
-        "tpm": 3.1,
-        "last3Minutes": 33.3,
-        "lastGameMinutes": 32.0,
-        "last3Fga": 55,
-        "prev3Fga": 53
+        "apg": 3.1,
+        "tpm": 3.0,
+        "last3Minutes": 33.0,
+        "lastGameMinutes": 31.0,
+        "last3Fga": 49,
+        "prev3Fga": 57
       },
       {
         "name": "奧涅卡·奧孔古",
-        "games": 29,
-        "starts": 29,
-        "mpg": 30.5,
-        "ppg": 14.9,
+        "games": 30,
+        "starts": 30,
+        "mpg": 30.6,
+        "ppg": 15.4,
         "rpg": 7.9,
         "apg": 2.7,
-        "tpm": 2.0,
-        "last3Minutes": 29.3,
-        "lastGameMinutes": 26.0,
-        "last3Fga": 39,
-        "prev3Fga": 43
+        "tpm": 2.1,
+        "last3Minutes": 31.7,
+        "lastGameMinutes": 33.0,
+        "last3Fga": 44,
+        "prev3Fga": 41
+      },
+      {
+        "name": "盧根茲·多特",
+        "games": 28,
+        "starts": 9,
+        "mpg": 25.9,
+        "ppg": 10.7,
+        "rpg": 3.4,
+        "apg": 1.4,
+        "tpm": 1.8,
+        "last3Minutes": 31.7,
+        "lastGameMinutes": 33.0,
+        "last3Fga": 35,
+        "prev3Fga": 26
       },
       {
         "name": "傑倫·強森",
@@ -525,18 +541,18 @@
         "prev3Fga": 56
       },
       {
-        "name": "盧根茲·多特",
-        "games": 27,
-        "starts": 8,
-        "mpg": 25.6,
-        "ppg": 10.4,
-        "rpg": 3.4,
-        "apg": 1.4,
-        "tpm": 1.7,
-        "last3Minutes": 30.7,
-        "lastGameMinutes": 29.0,
-        "last3Fga": 31,
-        "prev3Fga": 19
+        "name": "金斯頓·弗萊明斯",
+        "games": 26,
+        "starts": 19,
+        "mpg": 26.2,
+        "ppg": 9.0,
+        "rpg": 3.0,
+        "apg": 5.2,
+        "tpm": 0.6,
+        "last3Minutes": 32.3,
+        "lastGameMinutes": 35.0,
+        "last3Fga": 32,
+        "prev3Fga": 33
       },
       {
         "name": "亞倫·威金斯",
@@ -551,20 +567,6 @@
         "lastGameMinutes": 11.0,
         "last3Fga": 33,
         "prev3Fga": 47
-      },
-      {
-        "name": "金斯頓·弗萊明斯",
-        "games": 25,
-        "starts": 18,
-        "mpg": 25.8,
-        "ppg": 8.8,
-        "rpg": 3.1,
-        "apg": 5.1,
-        "tpm": 0.6,
-        "last3Minutes": 31.7,
-        "lastGameMinutes": 26.0,
-        "last3Fga": 29,
-        "prev3Fga": 36
       }
     ],
     "recentMissed": [
@@ -573,23 +575,23 @@
       "芬尼史密斯"
     ],
     "bench": {
-      "bench": 39.8,
-      "share": 34.9,
-      "games": 29
+      "bench": 38.9,
+      "share": 34.2,
+      "games": 30
     },
     "starters": {
       "changed": false,
       "text": "上一場先發與前一場相同"
     },
     "rest": {
-      "restDays": 3,
-      "hoursSince": 96.0,
-      "backToBack": false,
-      "gamesLast7": 2,
-      "gamesLast10": 4,
-      "lastTaiwanDate": "2026/12/24",
+      "restDays": 0,
+      "hoursSince": 27.5,
+      "backToBack": true,
+      "gamesLast7": 3,
+      "gamesLast10": 5,
+      "lastTaiwanDate": "2026/12/27",
       "lastSide": "主場",
-      "lastOpp": "活塞",
+      "lastOpp": "黃蜂",
       "lastOvertime": false,
       "lastCity": "亞特蘭大",
       "thisSide": "客場",
@@ -606,8 +608,8 @@
         "missing": 0
       },
       "total": {
-        "over": 6,
-        "under": 4,
+        "over": 7,
+        "under": 3,
         "push": 0,
         "missing": 0
       },
@@ -643,7 +645,7 @@
       }
     ],
     "playersAvailable": true,
-    "scheduleSeasonGames": 29,
+    "scheduleSeasonGames": 30,
     "quality": {
       "above": {
         "games": 19,
@@ -657,13 +659,13 @@
         "net": 6.0
       },
       "below": {
-        "games": 9,
+        "games": 10,
         "wins": 4,
-        "losses": 5,
-        "record": "4 勝 5 敗",
+        "losses": 6,
+        "record": "4 勝 6 敗",
         "avg": {
-          "scored": 112.7,
-          "conceded": 117.1
+          "scored": 112.1,
+          "conceded": 116.5
         },
         "net": -4.4
       }
@@ -671,15 +673,15 @@
     "scoreLead": "尼基爾·亞歷山大沃克",
     "scoreLeadWithWithout": {
       "with": {
-        "games": 29,
+        "games": 30,
         "wins": 18,
-        "losses": 11,
-        "record": "18 勝 11 敗",
+        "losses": 12,
+        "record": "18 勝 12 敗",
         "avg": {
-          "scored": 114.2,
+          "scored": 114.0,
           "conceded": 111.4
         },
-        "net": 2.8
+        "net": 2.6
       },
       "without": {
         "games": 0,
@@ -690,7 +692,7 @@
         "net": null
       }
     },
-    "officialSeasonGames": 29,
+    "officialSeasonGames": 30,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1137,6 +1139,11 @@
       "missLabel": "倒"
     },
     "injuries": [
+      {
+        "name": "維克多·溫班亞馬",
+        "status": "出賽待定",
+        "updated": "2026-12-26T22:44Z"
+      },
       {
         "name": "布朗",
         "status": "出賽待定",
