@@ -3,20 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.19340",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
@@ -161,24 +147,10 @@
       "item": "aus.1.lineup.401892114",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892114",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892114",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/adelaide-united-vs-central-coast-mariners/25v4ua",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -192,7 +164,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 394,
+      "count": 349,
       "attempts": [
         {
           "httpStatus": 200
@@ -206,7 +178,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 106,
+      "count": 104,
       "attempts": [
         {
           "httpStatus": 200
@@ -515,7 +487,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1195,
+      "count": 1671,
       "attempts": [
         {
           "httpStatus": 200
@@ -529,7 +501,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 591,
+      "count": 666,
       "attempts": [
         {
           "httpStatus": 200
@@ -921,7 +893,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1061,7 +1033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 194,
+      "count": 286,
       "attempts": [
         {
           "httpStatus": 200
@@ -1075,7 +1047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 29,
+      "count": 121,
       "attempts": [
         {
           "httpStatus": 200
@@ -1400,16 +1372,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -1417,16 +1386,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -1507,7 +1473,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 268,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -1521,7 +1487,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 13,
+      "count": 125,
       "attempts": [
         {
           "httpStatus": 200
@@ -1773,7 +1739,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1231,
+      "count": 1106,
       "attempts": [
         {
           "httpStatus": 200
@@ -1787,7 +1753,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 652,
+      "count": 586,
       "attempts": [
         {
           "httpStatus": 200
