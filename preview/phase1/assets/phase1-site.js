@@ -268,7 +268,7 @@
     return { nba: "nba-live-scores.html", epl: "epl-live-scores.html", nhl: "nhl-live-scores.html", atp: "tennis-live-scores.html", wta: "tennis-live-scores.html" }[key];
   }
 
-  function renderLeague(data, root, key, day) {
+  function renderLeague(data, root, key, day, scores) {
     const league = (data.leagues || {})[key] || {};
     const selected = day || "today";
     const page = { nba: "nba-v2.html", epl: "epl-v2.html", nhl: "nhl-v2.html", atp: "atp-v2.html", wta: "wta-v2.html" }[key];
@@ -279,23 +279,24 @@
       atp: "ATP 男子職網",
       wta: "WTA 女子職網",
     };
+    const scoreLink = row => C.liveGameLink(C.liveGame(row, league.sport, data.updatedAt), row.href, row.league);
     let body = "";
     if (selected === "yesterday") {
       const rows = league.yesterday || [];
       body = rows.length ? `<div class="game-list">${rows.map(resultCard).join("")}</div>` : `<div class="status-box">昨日無賽事</div>`;
     } else if (selected === "tomorrow") {
       const rows = league.tomorrow || [];
-      body = rows.length ? `<div class="game-list">${rows.map(gameLink).join("")}</div>` : `<div class="status-box">明日無賽事</div>`;
+      body = rows.length ? `<div class="game-list">${rows.map(scoreLink).join("")}</div>` : `<div class="status-box">明日無賽事</div>`;
     } else {
       const rows = league.today || [];
-      if (rows.length) body = `<div class="game-list">${rows.map(gameLink).join("")}</div>`;
+      if (rows.length) body = `<div class="game-list">${rows.map(scoreLink).join("")}</div>`;
       else {
         const upcoming = league.upcoming || [];
         const tennis = league.sport === "tennis";
         const intro = tennis ? `${NO_GAME}。以下列出即將開打場次與世界排名（官方週榜）。` : `${NO_GAME}。以下為最近完賽與目前排名。`;
         body = `<div class="status-box">${intro}</div>
           ${(league.fallbackResults || []).length ? `<h3>最近完賽</h3><div class="game-list">${league.fallbackResults.slice(0, 8).map(resultCard).join("")}</div>` : ""}
-          ${upcoming.length ? `<h3>即將開打</h3><div class="game-list">${upcoming.slice(0, 8).map(gameLink).join("")}</div>` : ""}
+          ${upcoming.length ? `<h3>即將開打</h3><div class="game-list">${upcoming.slice(0, 8).map(scoreLink).join("")}</div>` : ""}
           ${(league.fallbackStandings || []).length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${league.fallbackStandings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : `<p class="note">${MISSING}</p>`}`;
       }
     }
@@ -319,8 +320,9 @@
       canonical: C.absUrl(page),
     });
     bindTheme();
+    if (scores) C.paintGameLinks(root, scores);
     root.querySelectorAll("[data-day]").forEach(btn => btn.addEventListener("click", () => {
-      renderLeague(data, root, key, btn.getAttribute("data-day"));
+      renderLeague(data, root, key, btn.getAttribute("data-day"), scores);
     }));
   }
 
@@ -498,7 +500,9 @@
     if (scope === "tennis" || scope === "atp" || scope === "wta") {
       const upcoming = ((data.sportFallbacks || {}).tennis || {}).upcoming || [];
       return upcoming.map(g => ({
+        ...g,
         sport: "tennis",
+        leagueId: g.tourId,
         league: g.tour,
         taiwanDate: padDate(g.taiwanDate),
         taiwanTime: String(g.taiwanTime || "").split(" ").pop(),
@@ -526,61 +530,74 @@
   function recentFor(data, scope) {
     const fallbacks = data.sportFallbacks || {};
     const leagues = data.leagues || {};
-    if (scope === "nba") return (leagues.nba && (leagues.nba.fallbackResults || leagues.nba.yesterday)) || fallbacks.basketball.results || [];
-    if (scope === "epl") return (leagues.epl && (leagues.epl.fallbackResults || leagues.epl.yesterday)) || fallbacks.football.results || [];
-    if (scope === "nhl") return (leagues.nhl && (leagues.nhl.fallbackResults || leagues.nhl.yesterday)) || fallbacks.hockey.results || [];
-    if (scope === "basketball") return (fallbacks.basketball && fallbacks.basketball.results) || [];
-    if (scope === "football") return (fallbacks.football && fallbacks.football.results) || [];
-    if (scope === "hockey") return (fallbacks.hockey && fallbacks.hockey.results) || [];
-    if (scope === "tennis") return [];
-    return []
-      .concat((fallbacks.basketball && fallbacks.basketball.results) || [])
-      .concat((fallbacks.football && fallbacks.football.results) || [])
-      .concat((fallbacks.hockey && fallbacks.hockey.results) || []);
+    const groups = [
+      ["basketball", "nba", "nba", "NBA 美國職籃"],
+      ["football", "epl", "eng.1", "英超"],
+      ["hockey", "nhl", "nhl", "NHL 北美冰球"],
+    ];
+    return groups.flatMap(([sport, page, leagueId, league]) => {
+      if (scope !== "all" && scope !== sport && scope !== page) return [];
+      const results = scope === page ? leagues[page]?.fallbackResults || leagues[page]?.yesterday : null;
+      return (results || fallbacks[sport]?.results || []).map(game => ({ sport, leagueId, league, ...game }));
+    });
+  }
+
+  const leagueEnglish = {
+    "eng.1": "Premier League", "esp.1": "La Liga", "ita.1": "Serie A",
+    "ger.1": "Bundesliga", "fra.1": "Ligue 1", "uefa.champions": "Champions League",
+    "uefa.europa": "Europa League", "uefa.europa.conf": "Conference League",
+    "aus.1": "A-League", "jpn.1": "J1 League", euroleague: "EuroLeague", easl: "EASL",
+  };
+
+  function escapeHtml(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
   }
 
   function progressText(game) {
-    const bits = [];
-    const period = game.period;
-    if (period !== "" && period != null) {
-      const text = String(period);
-      if (/^\d+$/.test(text)) {
-        if (game.sport === "hockey") bits.push(`第 ${text} 局`);
-        else if (game.sport === "basketball") bits.push(`第 ${text} 節`);
-        else bits.push(text);
-      } else {
-        bits.push(text);
-      }
+    const period = String(game.period || "");
+    const clock = String(game.clock || "");
+    if (game.sport === "football" && clock) return clock.endsWith("'") ? clock : /^\d+$/.test(clock) ? `${clock}′` : clock;
+    if (!/^\d+$/.test(period)) {
+      return [period, clock].filter(Boolean).join(" ");
     }
-    if (game.clock) bits.push(String(game.clock));
-    return bits.join(" ");
-  }
-
-  function leagueName(game) {
-    return game.league || game.leagueName || game.tour || "";
+    const unit = { basketball: "節", hockey: "局", tennis: "盤", football: "半場" }[game.sport] || "節";
+    const games = game.sport === "tennis" && (game.periodScores || []).find(row => String(row.period) === period);
+    const detail = games && games.away != null && games.home != null ? `${games.away}–${games.home} 局` : clock;
+    return [`第 ${period} ${unit}`, detail].filter(Boolean).join(" ");
   }
 
   function scoreCard(game) {
     const sides = namedSides(game);
     const state = liveState(game);
-    const scored = hasScore(game) && (state === "進行中" || state === "已完賽");
-    let line = sides.scheduled;
-    if (scored && state === "進行中") line = `${sides.away} ${game.awayScore} 比 ${game.homeScore} ${sides.home}`;
-    if (scored && state === "已完賽") line = scoreLine({ ...game, away: sides.away, home: sides.home }, false);
-    const finish = state === "已完賽" && game.finish ? `　${game.finish}` : "";
-    const progress = state === "進行中" && progressText(game) ? `　<span class="progress">${progressText(game)}</span>` : "";
-    const cta = state === "進行中" ? "查看即時數據 →" : state === "已完賽" ? "查看賽後數據 →" : "查看兩隊數據 →";
-    const league = leagueName(game);
-    const when = state === "未開賽"
-      ? `${mdClock(game)}${league ? `　${league}` : ""}`
-      : (league || "");
-    return `<a class="score-card" href="${game.href}">
-      <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${state}${finish}${progress}</span>
-      ${when ? `<span class="when">${when}</span>` : ""}
-      <strong class="score-line">${line}</strong>
-      ${game.oddsLine ? `<span class="when">國際盤：${game.oddsLine}</span>` : ""}
-      <span class="cta">${cta}</span>
-    </a>`;
+    const scored = hasScore(game) && state !== "未開賽";
+    const storedWinner = game.winner && ["away", "home"].find(side => sides[side] === game.winner);
+    const winner = (game.winnerSide ?? storedWinner) || (scored && Number(game.awayScore) !== Number(game.homeScore)
+      ? Number(game.awayScore) > Number(game.homeScore) ? "away" : "home" : "");
+    const league = game.league || game.leagueName || game.tour || "";
+    const english = leagueEnglish[game.leagueId];
+    const detail = state === "進行中" ? progressText(game) : state === "已完賽" ? game.finish : mdClock(game);
+    const odds = String(game.oddsLine || "").split(/[；;]|獨贏/)[0].replace(/[、，\s]+$/, "");
+    const row = (side, label) => {
+      const wins = state === "已完賽" && winner === side;
+      const breakdown = (game.periodScores || []).map(line => line[side] ?? "–").join(" · ");
+      return `<span class="score-team${wins ? " is-winner" : ""}">
+        <span class="score-name">${game.sport !== "tennis" && game.sport ? `<span class="score-side ${side}">${label}</span>` : ""}${escapeHtml(sides[side])}${wins ? '<span class="score-win">勝</span>' : ""}</span>
+        ${breakdown ? `<span class="score-periods" aria-label="分段比分 ${escapeHtml(breakdown)}">${escapeHtml(breakdown)}</span>
+        ` : ""}<strong class="score-number">${scored ? escapeHtml(game[side + "Score"]) : "–"}</strong>
+      </span>`;
+    };
+    const content = `<span class="score-heading">
+        <span class="score-league">${escapeHtml(league)}${english ? ` <span lang="en">${english}</span>` : ""}</span>
+        <span class="status-pill ${state === "進行中" ? "live" : state === "已完賽" ? "final" : ""}">${escapeHtml(state === "未開賽" && detail ? detail : [state, detail].filter(Boolean).join("・"))}</span>
+      </span>
+      ${row("away", "客")}
+      ${row("home", "主")}
+      ${odds ? `<span class="score-odds" title="${escapeHtml(odds)}">${escapeHtml(odds)}</span>` : ""}`;
+    const linkTitle = state === "進行中" ? "查看即時數據" : state === "已完賽" ? "查看賽後數據" : "查看兩隊數據";
+    const href = escapeHtml(game.href).replace(/&amp;game=/g, "&game=");
+    return href ? `<a class="score-card" href="${href}" title="${linkTitle}">${content}</a>`
+      : `<article class="score-card">${content}</article>`;
   }
 
   function sortLive(rows) {
@@ -602,10 +619,14 @@
         ? `<div class="score-list" data-score-list>${shown.map(scoreCard).join("")}</div>`
         : `<div class="status-box" data-score-list>目前沒有符合篩選的場次</div>`;
     }
-    const upcoming = upcomingFor(data, scope).slice(0, 8);
-    const recent = recentFor(data, scope).slice(0, 8);
+    const fallback = liveFallback(data, scope, "upcoming");
+    const ongoing = fallback.filter(game => liveState(game) === "進行中");
+    const upcoming = fallback.filter(game => liveState(game) === "未開賽");
+    const recent = [...fallback.filter(game => liveState(game) === "已完賽"), ...liveFallback(data, scope, "recent")];
     if (selected === "進行中") {
-      return `<div class="status-box" data-score-list>目前沒有進行中的賽事</div>`;
+      return ongoing.length
+        ? `<div class="score-list" data-score-list>${ongoing.map(scoreCard).join("")}</div>`
+        : `<div class="status-box" data-score-list>目前沒有進行中的賽事</div>`;
     }
     if (selected === "未開賽") {
       return `<div data-score-list>
@@ -616,33 +637,51 @@
     if (selected === "已完賽") {
       return `<div data-score-list>
         <div class="status-box">${NO_GAME}</div>
-        ${recent.length ? `<h3>最近完賽</h3><div class="game-list">${recent.map(resultCard).join("")}</div>` : `<p class="note">目前沒有完賽紀錄</p>`}
+        ${recent.length ? `<h3>最近完賽</h3><div class="score-list">${recent.map(scoreCard).join("")}</div>` : `<p class="note">目前沒有完賽紀錄</p>`}
       </div>`;
     }
     return `<div data-score-list>
       <div class="status-box">${NO_GAME}</div>
+      ${ongoing.length ? `<h3>進行中</h3><div class="score-list">${ongoing.map(scoreCard).join("")}</div>` : ""}
       ${upcoming.length ? `<h3>即將開打</h3><div class="score-list">${upcoming.map(scoreCard).join("")}</div>` : ""}
-      ${recent.length ? `<h3>最近完賽</h3><div class="game-list">${recent.map(resultCard).join("")}</div>` : `<p class="note">${MISSING}</p>`}
+      ${recent.length ? `<h3>最近完賽</h3><div class="score-list">${recent.map(scoreCard).join("")}</div>` : `<p class="note">${MISSING}</p>`}
     </div>`;
+  }
+
+  function liveFallback(data, scope, key) {
+    if (data.liveFallback) return data.liveFallback[key];
+    const rows = key === "upcoming" ? upcomingFor(data, scope) : recentFor(data, scope);
+    return rows.slice(0, 8).map(game => key === "recent" ? { ...game, status: "final" } : game);
+  }
+
+  function livePageSnapshot(data, scope) {
+    return {
+      dates: data.dates, updatedAt: data.updatedAt, updatedAtTaiwan: data.updatedAtTaiwan,
+      todayGames: scopeGames(data, scope),
+      liveFallback: {
+        upcoming: liveFallback(data, scope, "upcoming"),
+        recent: liveFallback(data, scope, "recent"),
+      },
+    };
   }
 
   function renderLiveScores(data, root, scope, filter) {
     const page = LIVE_PAGES[scope] || LIVE_PAGES.all;
     const selected = filter || "全部";
     const stamp = data.updatedAtTaiwan || "";
+    root.setAttribute("data-live-page", "");
     root.innerHTML = `${nav(page)}
       <header class="hero">
-        <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
-        <h1>${C.pageSeo(page).h1}</h1>
-        <p class="note">本頁列出公開賽程的進行中比分、完賽結果與未開賽場次。數字只取自本站已保存資料，不會假裝每秒更新。</p>
-        <p class="note" data-updated-at>資料更新時間：${stamp || "來源未提供"} 台灣時間</p>
+        <div class="live-page-title">
+          <h1>${C.pageSeo(page).h1}</h1>
+          <p class="note" data-updated-at>資料更新時間：${escapeHtml(stamp || "來源未提供")}（台灣時間）</p>
+        </div>
         ${liveScoreNav(page)}
         <div class="filters" role="group" aria-label="比賽狀態篩選">
           ${["全部", "進行中", "未開賽", "已完賽"].map(name => `<button type="button" data-status="${name}" aria-pressed="${name === selected ? "true" : "false"}">${name}</button>`).join("")}
         </div>
       </header>
-      <section class="block">
-        <h2>今日比分</h2>
+      <section class="block" data-live-results aria-label="今日比分">
         ${liveListHtml(data, scope, selected)}
       </section>`;
     C.setHead({
@@ -651,47 +690,110 @@
       canonical: C.absUrl(page),
     });
     bindTheme();
-    root.querySelectorAll("[data-status]").forEach(btn => btn.addEventListener("click", () => {
-      renderLiveScores(data, root, scope, btn.getAttribute("data-status"));
-    }));
   }
 
-  function loadSite(bust) {
-    const url = bust ? `data/phase1-site.json?t=${Date.now()}` : "data/phase1-site.json";
-    return fetch(url).then(r => {
+  function loadSite() {
+    return fetch(`data/phase1-site.json?t=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(10000) }).then(r => {
       if (!r.ok) throw new Error("load");
       return r.json();
     });
   }
 
-  function startLivePoll(scope, root, current) {
-    let latest = current && current.updatedAt;
-    let timer = null;
-    const tick = () => {
-      if (document.visibilityState && document.visibilityState !== "visible") return;
-      loadSite(true).then(data => {
-        if (!data || data.updatedAt === latest) return;
-        latest = data.updatedAt;
-        const pressed = root.querySelector('[data-status][aria-pressed="true"]');
-        renderLiveScores(data, root, scope, pressed ? pressed.getAttribute("data-status") : "全部");
-      }).catch(() => {});
-    };
-    const arm = () => {
-      if (timer) clearInterval(timer);
-      timer = setInterval(tick, 60000);
-    };
-    if (document.addEventListener) {
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          tick();
-          arm();
-        } else if (timer) {
-          clearInterval(timer);
-          timer = null;
-        }
-      });
+  function startLivePoll(scope, root, seed) {
+    const engine = global.V2LiveEngine;
+    let data = seed;
+    let filter = "全部";
+    let paintedHtml;
+    const keyOf = game => `${game.sport}/${game.leagueId}/${game.id || game.fileId || game.href}`;
+    const withSourceTime = (game, snapshot) => game.updatedAt || game.fetchedAt
+      ? game : { ...game, updatedAt: snapshot.updatedAt };
+
+    function paint() {
+      const results = root.querySelector("[data-live-results]");
+      if (!results) {
+        renderLiveScores(data, root, scope, filter);
+        return;
+      }
+      const html = liveListHtml(data, scope, filter);
+      if (html !== paintedHtml) {
+        const focused = document.activeElement?.closest(".score-card");
+        const href = focused && results.contains(focused) ? focused.getAttribute("href") : null;
+        results.innerHTML = html;
+        if (href) [...results.querySelectorAll("a.score-card")].find(card => card.getAttribute("href") === href)?.focus({ preventScroll: true });
+        paintedHtml = html;
+      }
+      const stamp = root.querySelector("[data-updated-at]");
+      stamp.textContent = `資料更新時間：${data.updatedAtTaiwan || "來源未提供"}（台灣時間）`;
     }
-    arm();
+
+    function mergeStatic(snapshot) {
+      const previous = new Map([...data.liveFallback.upcoming, ...scopeGames(data, scope)]
+        .map(game => [keyOf(game), withSourceTime(game, data)]));
+      const next = livePageSnapshot(snapshot, scope);
+      if ((Date.parse(next.updatedAt) || 0) < (Date.parse(data.updatedAt) || 0)) return;
+      const merge = game => engine.mergeGameSnapshot(previous.get(keyOf(game)), withSourceTime(game, next));
+      next.todayGames = next.todayGames.map(merge);
+      next.liveFallback.upcoming = next.liveFallback.upcoming.map(merge);
+      if (!next.updatedAtTaiwan || (data.updatedAtTaiwan && data.updatedAtTaiwan > next.updatedAtTaiwan)) {
+        next.updatedAtTaiwan = data.updatedAtTaiwan;
+      }
+      data = next;
+    }
+
+    root.addEventListener("click", event => {
+      const button = event.target.closest("[data-status]");
+      if (!button) return;
+      filter = button.getAttribute("data-status");
+      root.querySelectorAll("[data-status]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      paint();
+    });
+
+    const candidates = () => {
+      const today = scopeGames(data, scope);
+      return today.length ? today : liveFallback(data, scope, "upcoming");
+    };
+    const refresh = async () => {
+      const rows = candidates();
+      const active = rows.filter(game => engine.shouldPoll([game]));
+      const usingUpcoming = rows === data.liveFallback.upcoming;
+      const { updates, needsStatic, failed } = await engine.fetchScoreboards(active);
+      if (updates.size) {
+        let newest = 0;
+        const apply = game => {
+          if (!updates.has(game)) return game;
+          const current = withSourceTime(game, data);
+          const merged = engine.mergeGameSnapshot(current, updates.get(game));
+          if (merged !== current && liveState(merged) !== "未開賽") newest = Math.max(newest, merged.updatedAt);
+          return merged;
+        };
+        data = {
+          ...data,
+          todayGames: data.todayGames.map(apply),
+          liveFallback: { ...data.liveFallback, upcoming: data.liveFallback.upcoming.map(apply) },
+        };
+        if (newest) {
+          data.updatedAtTaiwan = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", second: "2-digit",
+          }).format(newest).replace(/-/g, "/");
+        }
+        paint();
+      }
+      if (needsStatic || !active.length || usingUpcoming) {
+        try {
+          mergeStatic(await loadSite());
+          paint();
+        } catch {
+          return false;
+        }
+      }
+      return !failed;
+    };
+
+    loadSite().then(snapshot => {
+      mergeStatic(snapshot);
+      paint();
+    }).catch(() => {}).finally(() => engine.startPolling({ games: candidates, refresh, document }));
   }
 
   function boot(kind, key) {
@@ -701,16 +803,37 @@
       renderMethodology(root);
       return;
     }
+    if (kind === "live") {
+      const seed = document.getElementById("live-page-data");
+      const scope = key || "all";
+      if (seed) {
+        startLivePoll(scope, root, JSON.parse(seed.textContent));
+      } else {
+        loadSite().then(data => {
+          renderLiveScores(data, root, scope);
+          startLivePoll(scope, root, livePageSnapshot(data, scope));
+        }).catch(() => {
+          root.innerHTML = `${nav("")}<p>暫無此項資料（資料載入失敗）</p>`;
+          bindTheme();
+        });
+      }
+      return;
+    }
     loadSite().then(data => {
       if (kind === "index") renderIndex(data, root);
       else if (kind === "analysis") renderAnalysis(data, root);
-      else if (kind === "league") renderLeague(data, root, key);
+      else if (kind === "league") {
+        const leagueGames = snapshot => {
+          const league = snapshot.leagues?.[key] || {};
+          return [...(league.today || []), ...(league.tomorrow || []), ...(league.upcoming || [])]
+            .map(row => C.liveGame(row, league.sport, snapshot.updatedAt));
+        };
+        const scores = global.V2LiveEngine && C.watchGames(leagueGames(data),
+          async () => leagueGames(await loadSite()), games => C.paintGameLinks(root, games));
+        renderLeague(data, root, key, "today", scores);
+      }
       else if (kind === "standings") renderStandings(data, root, key);
       else if (kind === "tennis-rankings") renderTennisRankings(data, root);
-      else if (kind === "live") {
-        renderLiveScores(data, root, key || "all");
-        startLivePoll(key || "all", root, data);
-      }
     }).catch(() => {
       root.innerHTML = `${nav("")}<p>暫無此項資料（資料載入失敗）</p>`;
       bindTheme();
@@ -718,6 +841,6 @@
   }
 
   global.Phase1Site = {
-    nav, renderIndex, renderAnalysis, renderLeague, renderStandings, renderTennisRankings, renderMethodology, renderLiveScores, boot, applyTheme,
+    nav, renderIndex, renderAnalysis, renderLeague, renderStandings, renderTennisRankings, renderMethodology, renderLiveScores, livePageSnapshot, boot, applyTheme,
   };
 })(typeof window !== "undefined" ? window : globalThis);

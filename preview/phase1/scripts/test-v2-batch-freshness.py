@@ -63,6 +63,36 @@ class FreshnessGateTest(unittest.TestCase):
         self.assertEqual(decision, "skip")
         self.assertEqual(reasons, [])
 
+    def test_fresh_hub_with_overdue_scheduled_or_live_game_runs(self) -> None:
+        for rel in HUBS:
+            for status in ("scheduled", "live", "未開賽", "進行中"):
+                with self.subTest(hub=rel, status=status):
+                    write_hubs(self.root, "2026-12-23T11:45:00Z")
+                    path = self.root / rel
+                    payload = json.loads(path.read_text())
+                    row = {"id": "test-game", "status": status, "taiwanDate": "2026/12/23"}
+                    if rel.startswith("tennis"):
+                        payload["tours"] = [{"games": [{**row, "taiwanTime": "2026/12/23 19:00"}]}]
+                    elif rel.startswith("basketball"):
+                        payload["leagues"] = [{"name": "CBA 中國職籃", "games": [{**row, "start": "2026-12-23T11:00:00Z"}]}]
+                    else:
+                        payload["leagues"] = [{"games": [{**row, "taiwanTime": "19:00"}]}]
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    decision, reasons = gate.decide(self.root, self.now, force=False)
+                    self.assertEqual(decision, "run")
+                    self.assertTrue(any("test-game" in reason for reason in reasons))
+
+    def test_fresh_hub_with_final_and_future_games_skips(self) -> None:
+        write_hubs(self.root, "2026-12-23T11:45:00Z")
+        path = self.root / HUBS[0]
+        payload = json.loads(path.read_text())
+        payload["leagues"] = [{"games": [
+            {"status": "final", "taiwanDate": "2026/12/23", "taiwanTime": "19:00"},
+            {"status": "scheduled", "taiwanDate": "2026/12/23", "taiwanTime": "21:00"},
+        ]}]
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        self.assertEqual(gate.decide(self.root, self.now, force=False), ("skip", []))
+
     def test_stale_over_six_hours_runs(self) -> None:
         built = (self.now - timedelta(hours=6, minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
         write_hubs(self.root, built)

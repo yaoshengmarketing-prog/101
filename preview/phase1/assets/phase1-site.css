@@ -1,36 +1,7 @@
-:root {
-  color-scheme: light;
-  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --paper: #F7F8FA;
-  --ink: #0F172A;
-  --muted: #475569;
-  --line: #E5E7EB;
-  --card: #FFFFFF;
-  --away: #2563EB;
-  --home: #D97706;
-  --accent: #0F172A;
-  --accent-soft: #F1F5F9;
-  --live: #047857;
-  --live-soft: #ECFDF5;
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-  --nav-chip: #FFFFFF;
-}
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #0B1120;
-  --ink: #F8FAFC;
-  --muted: #94A3B8;
-  --line: #1F2937;
-  --card: #111827;
-  --away: #38BDF8;
-  --home: #FBBF24;
-  --accent: #F8FAFC;
-  --accent-soft: #1F2937;
-  --live: #34D399;
-  --live-soft: #064E3B;
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  --nav-chip: #111827;
-}
+@import url("v2-theme.css");
+
+:root { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: auto; }
 body {
@@ -187,4 +158,84 @@ th { font-size: 13px; color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) {
   .score-card:hover, .game-link:hover { transform: none; }
+}
+
+.wrap[data-live-page] { width: min(1340px, calc(100% - 32px)); }
+[data-live-page] .live-page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+[data-live-page] .live-page-title h1 { margin: 0; }
+[data-live-page] [data-updated-at] { margin: 0; font-size: 12px; }
+[data-live-page] [data-live-results] { margin-top: 10px; padding: 0; border: 0; background: none; box-shadow: none; }
+[data-live-page] .live-score-nav { gap: 6px; margin-block: 7px; }
+[data-live-page] .live-score-nav .nav-label { flex: 0 0 100%; }
+[data-live-page] header.hero { padding: 10px 12px; }
+[data-live-page] .filters { margin-bottom: 0; }
+.score-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.score-card {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+.score-heading, .score-team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.score-league { font-size: 12px; font-weight: 700; line-height: 1.2; }
+.score-league [lang="en"] { color: var(--muted); font-weight: 500; }
+.score-heading .status-pill { min-block-size: 20px; padding: 1px 6px; text-align: right; }
+.score-team { grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(2.7ch, auto); line-height: 1.1; }
+.score-name { grid-column: 1; font-size: 15px; font-weight: 650; }
+.score-side, .score-win { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.score-side { margin-inline-end: 5px; color: var(--muted); }
+.score-side.away { color: var(--away); }
+.score-win { margin-inline-start: 5px; color: var(--live); }
+.score-periods { grid-column: 2; font-size: 11px; color: var(--muted); text-align: right; }
+.score-number { grid-column: 3; font-size: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+.is-winner .score-number { color: var(--live); }
+.score-odds {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 759px) {
+  .wrap[data-live-page] { padding-top: 8px; }
+  [data-live-page] .top-bar { margin-bottom: 6px; }
+  [data-live-page] .live-score-nav { margin-block: 5px; }
+  [data-live-page] .live-score-nav .nav-label { flex: 0 0 auto; white-space: nowrap; }
+  [data-live-page] .filters { margin-top: 5px; }
+}
+@media (min-width: 760px) {
+  .wrap[data-live-page] { padding-top: 8px; }
+  [data-live-page] .top-bar { min-height: 32px; margin-bottom: 5px; }
+  [data-live-page] .site-nav { padding: 5px 8px; margin-bottom: 8px; }
+  [data-live-page] .nav-tier { gap: 5px; margin-top: 3px; }
+  [data-live-page] .nav-tier:first-child { margin-top: 0; }
+  [data-live-page] .site-nav a,
+  [data-live-page] .live-score-nav a,
+  [data-live-page] .filters button,
+  [data-live-page] .theme-toggle {
+    min-block-size: 27px;
+    padding: 2px 9px;
+    font-size: 13px;
+  }
+  [data-live-page] .live-score-nav .nav-label { flex: none; }
+  [data-live-page] .filters { margin-top: 6px; }
+  [data-live-page] h1 { font-size: 24px; }
+  .score-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1120px) {
+  .score-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

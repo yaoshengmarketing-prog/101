@@ -288,6 +288,34 @@ def discover_united_cup() -> list[dict]:
     return found
 
 
+def espn_score_fields(comp, competitors):
+    game_status = comp.get("status") or {}
+    status = game_status.get("type") or {}
+    final = bool(status.get("completed"))
+    if not final and status.get("state") != "in":
+        return {}
+    lines = [side.get("linescores") or [] for side in competitors]
+    def sets(side, periods):
+        wins = [line.get("winner") for line in periods]
+        return wins.count(True) if any(isinstance(win, bool) for win in wins) else side.get("score")
+    rows = []
+    for index in range(max(map(len, lines))):
+        away, home = (side[index] if index < len(side) else {} for side in lines)
+        rows.append({
+            "period": away.get("period") or home.get("period") or index + 1,
+            "away": away.get("displayValue", away.get("value")),
+            "home": home.get("displayValue", home.get("value")),
+        })
+    return {
+        "status": "已結束" if final else "進行中",
+        "awayScore": sets(competitors[0], lines[0]),
+        "homeScore": sets(competitors[1], lines[1]),
+        "periodScores": rows,
+        "period": game_status.get("period") or (rows[-1]["period"] if rows else None),
+        "winnerSide": "away" if competitors[0].get("winner") else "home" if competitors[1].get("winner") else "",
+    }
+
+
 def discover_espn(dates: list[str]) -> list[dict]:
     if not dates:
         return []
@@ -309,11 +337,11 @@ def discover_espn(dates: list[str]) -> list[dict]:
                 if gname != want:
                     continue
                 for comp in grouping.get("competitions") or []:
-                    status = ((comp.get("status") or {}).get("type") or {})
-                    if status.get("completed"):
+                    competitors = comp.get("competitors") or []
+                    if len(competitors) != 2:
                         continue
                     names = []
-                    for athlete in comp.get("competitors") or []:
+                    for athlete in competitors:
                         names.append(((athlete.get("athlete") or {}).get("displayName") or "").strip())
                     if len(names) < 2 or not all(named_player(n) for n in names[:2]):
                         continue
@@ -332,6 +360,7 @@ def discover_espn(dates: list[str]) -> list[dict]:
                     rnd = ((comp.get("round") or {}).get("displayName") or "主戰表")
                     found.append({
                         "id": mid,
+                        "scoreboard": espn_score_fields(comp, competitors),
                         "tour": tour,
                         "jia": jia,
                         "yi": yi,
@@ -413,6 +442,9 @@ def hub_row(spec: dict, status: str) -> dict:
         "taiwanTime": spec["taiwanTime"],
         "taiwanDate": spec["taiwanDate"],
         "status": status,
+        **(spec.get("scoreboard") or {}),
+        "awayAliases": [spec["jia"]],
+        "homeAliases": [spec["yi"]],
         "event": spec.get("event") if not re.search(r"[A-Za-z]", spec.get("event") or "") else zh_tourney(spec.get("eventKey") or spec.get("event") or "United Cup"),
         "jia": zh_player(spec["jia"]),
         "yi": zh_player(spec["yi"]),
@@ -424,6 +456,7 @@ def hub_row(spec: dict, status: str) -> dict:
 def build_one(spec: dict) -> dict:
     engine.configure_fixture(spec)
     payload = engine.build_snapshot(spec)
+    payload["match"].update({"awayAliases": [spec["jia"]], "homeAliases": [spec["yi"]]})
     payload["match"]["id"] = spec["id"]
     payload["match"]["title"] = f"{zh_player(spec['jia'])}對{zh_player(spec['yi'])}"
     payload["match"]["event"] = spec.get("event") if spec.get("event") and not re.search(r"[A-Za-z]", spec.get("event")) else zh_tourney(spec.get("eventKey") or "United Cup")
@@ -466,9 +499,23 @@ def main() -> int:
     print("台灣日期窗", [display_tw_date(d) for d in today_tomorrow])
     window_matches = discover_espn(today_tomorrow)
     united = discover_united_cup()
+    def match_key(row):
+        return row["tour"], parse_tw_date(row["taiwanDate"]), frozenset((slug_id(row["jia"]), slug_id(row["yi"])))
+
+    espn_matches = {match_key(row): row for row in window_matches}
     for row in united:
-        if parse_tw_date(row["taiwanDate"]) in window_set:
-            window_matches.append(row)
+        if parse_tw_date(row["taiwanDate"]) not in window_set:
+            continue
+        espn = espn_matches.get(match_key(row))
+        if espn:
+            window_matches.remove(espn)
+            scoreboard = dict(espn.get("scoreboard") or {})
+            if slug_id(row["jia"]) != slug_id(espn["jia"]) and scoreboard:
+                scoreboard["awayScore"], scoreboard["homeScore"] = scoreboard["homeScore"], scoreboard["awayScore"]
+                scoreboard["periodScores"] = [{**item, "away": item["home"], "home": item["away"]} for item in scoreboard["periodScores"]]
+                scoreboard["winnerSide"] = {"away": "home", "home": "away"}.get(scoreboard["winnerSide"], "")
+            row = {**row, "scoreboard": scoreboard}
+        window_matches.append(row)
 
     zero_today = len(window_matches) == 0
     upcoming = []
@@ -499,7 +546,7 @@ def main() -> int:
     featured = None
     for row in window_matches + upcoming:
         if {row["jia"], row["yi"]} == FEATURED_PAIR:
-            featured = featured_spec()
+            featured = {**featured_spec(), "scoreboard": row.get("scoreboard")}
             break
     if featured is None:
         featured = featured_spec() if PREVIEW_OUT.exists() else (window_matches or upcoming or [featured_spec()])[0]
@@ -516,15 +563,14 @@ def main() -> int:
             continue
         seen.add(key)
         try:
-            if {spec["jia"], spec["yi"]} == FEATURED_PAIR:
-                spec = featured_spec()
             file_id = f"{spec['tour']}-{spec['id']}"
             game_path = GAMES_DIR / f"{file_id}.json"
             if reuse_games and game_path.exists():
                 payload = json.loads(game_path.read_text(encoding="utf-8"))
             else:
                 payload = build_one(spec)
-                dump(game_path, payload)
+            payload["match"]["scoreboard"] = spec.get("scoreboard") or {}
+            dump(game_path, payload)
             built.append((spec, payload))
             print("wrote", file_id, payload["jia"]["name"], payload["yi"]["name"])
         except Exception as err:
@@ -578,7 +624,7 @@ def main() -> int:
         "reason": "今日與明日沒有公開賽程" if zero_today else None,
         "tours": tours,
         "upcoming": upcoming_rows,
-        "featured": hub_row(featured_spec(), "即將開打" if zero_today else "未開賽"),
+        "featured": hub_row(featured, "即將開打" if zero_today else "未開賽"),
         "errors": errors,
     }
     dump(HUB_OUT, hub)

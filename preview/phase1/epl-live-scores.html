@@ -7,12 +7,12 @@
   <script>
   (function () {
     try {
-      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      var theme = (localStorage.getItem("yc101-theme") || document.documentElement.getAttribute("data-theme")) === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", theme);
       var meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.setAttribute("content", theme);
     } catch (err) {
-      document.documentElement.setAttribute("data-theme", "light");
+      if (!document.documentElement.hasAttribute("data-theme")) document.documentElement.setAttribute("data-theme", "light");
     }
   })();
   </script>
@@ -23,7 +23,7 @@
   <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("live","epl"));</script>
 </head>
 <body>
-  <div class="wrap" id="app"><div class="top-bar">
+  <div class="wrap" id="app" data-live-page=""><div class="top-bar">
       <a class="brand" href="index-v2.html">運彩101</a>
       <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
     </div>
@@ -51,10 +51,10 @@
       </div>
     </nav>
       <header class="hero">
-        <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
-        <h1>英超即時比分</h1>
-        <p class="note">本頁列出公開賽程的進行中比分、完賽結果與未開賽場次。數字只取自本站已保存資料，不會假裝每秒更新。</p>
-        <p class="note" data-updated-at>資料更新時間：2026/12/27 23:32 台灣時間</p>
+        <div class="live-page-title">
+          <h1>英超即時比分</h1>
+          <p class="note" data-updated-at>資料更新時間：2026/12/28 02:17（台灣時間）</p>
+        </div>
         <nav class="live-score-nav" aria-label="球種即時比分">
           <span class="nav-label">球種即時比分</span>
           <a href="live-scores.html">全部即時比分</a>
@@ -73,29 +73,36 @@
           <button type="button" data-status="全部" aria-pressed="true">全部</button><button type="button" data-status="進行中" aria-pressed="false">進行中</button><button type="button" data-status="未開賽" aria-pressed="false">未開賽</button><button type="button" data-status="已完賽" aria-pressed="false">已完賽</button>
         </div>
       </header>
-      <section class="block">
-        <h2>今日比分</h2>
-        <div class="score-list" data-score-list><a class="score-card" href="football-v2-preview.html?game=eng.1-401878736">
-      <span class="status-pill live">進行中</span>
-      <span class="when">英超</span>
-      <strong class="score-line">切爾西 3 比 0 科芬特里城</strong>
-      <span class="when">國際盤：切爾西讓半球、大小 2.5 球；獨贏 切爾西 1.65、和局 4.20、科芬特里城 5.00</span>
-      <span class="cta">查看即時數據 →</span>
-    </a><a class="score-card" href="football-v2-preview.html?game=eng.1-401878733">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">英超</span>
-      <strong class="score-line">利物浦 1 比 1 赫爾城<span class="winner">（和局）</span></strong>
-      <span class="when">國際盤：利物浦讓半球、大小 3.5 球；獨贏 利物浦 1.61、和局 4.40、赫爾城 5.25</span>
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="football-v2-preview.html?game=eng.1-401878732">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">英超</span>
-      <strong class="score-line"><b>曼城</b> 2 比 1 紐卡索聯<span class="winner">（曼城勝）</span></strong>
-      <span class="when">國際盤：曼城讓半球、大小 2.5 球；獨贏 曼城 1.91、和局 3.80、紐卡索聯 3.80</span>
-      <span class="cta">查看賽後數據 →</span>
-    </a></div>
+      <section class="block" data-live-results aria-label="今日比分">
+        <div class="score-list" data-score-list><a class="score-card" href="football-v2-preview.html?game=eng.1-401879195" title="查看即時數據"><span class="score-heading">
+        <span class="score-league">英超 <span lang="en">Premier League</span></span>
+        <span class="status-pill live">進行中</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>諾丁漢森林</span>
+        <strong class="score-number">0</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>曼聯</span>
+        <strong class="score-number">2</strong>
+      </span>
+      <span class="score-odds" title="曼聯讓半球、大小 2.5 球">曼聯讓半球、大小 2.5 球</span></a><a class="score-card" href="football-v2-preview.html?game=eng.1-401878735" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">英超 <span lang="en">Premier League</span></span>
+        <span class="status-pill ">12/28 03:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>兵工廠</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>水晶宮</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="兵工廠讓一球半、大小 2.5 球">兵工廠讓一球半、大小 2.5 球</span></a></div>
       </section></div>
+  <script type="application/json" id="live-page-data">{"dates":{"yesterday":"2026/12/27","today":"2026/12/28","tomorrow":"2026/12/29"},"updatedAt":"2026-12-27T18:17:02.660Z","updatedAtTaiwan":"2026/12/28 02:17","todayGames":[{"sport":"football","sportLabel":"足球","league":"英超","leagueId":"eng.1","id":"401879195","fileId":"eng.1-401879195","taiwanDate":"2026/12/28","taiwanTime":"00:30","status":"進行中","away":"諾丁漢森林","home":"曼聯","href":"football-v2-preview.html?game=eng.1-401879195","file":"data/football-v2/games/eng.1-401879195.json","awayAliases":["393","Nottingham Forest"],"homeAliases":["360","Manchester United"],"espnId":"401879195","start":"2026-12-27T16:30Z","awayScore":0,"homeScore":2,"winner":"曼聯","finish":"","clock":"","period":"","oddsLine":"曼聯讓半球、大小 2.5 球；獨贏 諾丁漢森林 3.70、和局 3.75、曼聯 1.95"},{"sport":"football","sportLabel":"足球","league":"英超","leagueId":"eng.1","id":"401878735","fileId":"eng.1-401878735","taiwanDate":"2026/12/28","taiwanTime":"03:00","status":"未開賽","away":"兵工廠","home":"水晶宮","href":"football-v2-preview.html?game=eng.1-401878735","file":"data/football-v2/games/eng.1-401878735.json","awayAliases":["359","Arsenal"],"homeAliases":["384","Crystal Palace"],"espnId":"401878735","start":"2026-12-27T19:00Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"兵工廠讓一球半、大小 2.5 球；獨贏 兵工廠 1.38、和局 5.00、水晶宮 8.50"}],"liveFallback":{"upcoming":[],"recent":[]}}</script>
   <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
   <script src="assets/phase1-site.js"></script>
 </body>
 </html>

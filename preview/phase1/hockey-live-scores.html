@@ -7,12 +7,12 @@
   <script>
   (function () {
     try {
-      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      var theme = (localStorage.getItem("yc101-theme") || document.documentElement.getAttribute("data-theme")) === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", theme);
       var meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.setAttribute("content", theme);
     } catch (err) {
-      document.documentElement.setAttribute("data-theme", "light");
+      if (!document.documentElement.hasAttribute("data-theme")) document.documentElement.setAttribute("data-theme", "light");
     }
   })();
   </script>
@@ -23,7 +23,7 @@
   <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("live","hockey"));</script>
 </head>
 <body>
-  <div class="wrap" id="app"><div class="top-bar">
+  <div class="wrap" id="app" data-live-page=""><div class="top-bar">
       <a class="brand" href="index-v2.html">運彩101</a>
       <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
     </div>
@@ -51,10 +51,10 @@
       </div>
     </nav>
       <header class="hero">
-        <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
-        <h1>冰球即時比分</h1>
-        <p class="note">本頁列出公開賽程的進行中比分、完賽結果與未開賽場次。數字只取自本站已保存資料，不會假裝每秒更新。</p>
-        <p class="note" data-updated-at>資料更新時間：2026/12/27 23:32 台灣時間</p>
+        <div class="live-page-title">
+          <h1>冰球即時比分</h1>
+          <p class="note" data-updated-at>資料更新時間：2026/12/28 02:17（台灣時間）</p>
+        </div>
         <nav class="live-score-nav" aria-label="球種即時比分">
           <span class="nav-label">球種即時比分</span>
           <a href="live-scores.html">全部即時比分</a>
@@ -73,77 +73,96 @@
           <button type="button" data-status="全部" aria-pressed="true">全部</button><button type="button" data-status="進行中" aria-pressed="false">進行中</button><button type="button" data-status="未開賽" aria-pressed="false">未開賽</button><button type="button" data-status="已完賽" aria-pressed="false">已完賽</button>
         </div>
       </header>
-      <section class="block">
-        <h2>今日比分</h2>
-        <div class="score-list" data-score-list><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020601">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">坦帕灣閃電 1 比 4 <b>佛羅里達美洲豹</b><span class="winner">（佛羅里達美洲豹勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020602">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">紐約島人 2 比 5 <b>波士頓棕熊</b><span class="winner">（波士頓棕熊勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020603">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">紐澤西魔鬼 1 比 5 <b>水牛城軍刀</b><span class="winner">（水牛城軍刀勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020604">
-      <span class="status-pill final">已完賽　延長賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">多倫多楓葉 2 比 3 <b>蒙特婁加拿大人</b><span class="winner">（蒙特婁加拿大人勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020606">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">匹茲堡企鵝 2 比 8 <b>卡羅萊納颶風</b><span class="winner">（卡羅萊納颶風勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020607">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">底特律紅翼 1 比 3 <b>納許維爾掠奪者</b><span class="winner">（納許維爾掠奪者勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020608">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line"><b>溫尼伯噴射機</b> 3 比 2 明尼蘇達荒野<span class="winner">（溫尼伯噴射機勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020605">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">哥倫布藍衣 4 比 6 <b>華盛頓首都</b><span class="winner">（華盛頓首都勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020609">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">溫哥華加人 1 比 2 <b>卡加利火焰</b><span class="winner">（卡加利火焰勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020610">
-      <span class="status-pill final">已完賽</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">猶他猛獁 0 比 4 <b>洛杉磯國王</b><span class="winner">（洛杉磯國王勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020611">
-      <span class="status-pill final">已完賽　射門決勝</span>
-      <span class="when">NHL 北美冰球</span>
-      <strong class="score-line">維加斯金騎士 3 比 4 <b>聖荷西鯊魚</b><span class="winner">（聖荷西鯊魚勝）</span></strong>
-      
-      <span class="cta">查看賽後數據 →</span>
-    </a></div>
+      <section class="block" data-live-results aria-label="今日比分">
+        <div class="score-list" data-score-list><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020612" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 04:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>費城飛人</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>芝加哥黑鷹</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊受讓 1.5 球　大小 5.5 球">主隊受讓 1.5 球　大小 5.5 球</span></a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020614" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 06:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>紐約遊騎兵</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>聖路易藍調</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊讓 1.5 球　大小 6.5 球">主隊讓 1.5 球　大小 6.5 球</span></a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020613" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 07:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>愛德蒙頓油人</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>哥倫布藍衣</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊受讓 1.5 球　大小 6.5 球">主隊受讓 1.5 球　大小 6.5 球</span></a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020615" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 08:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>達拉斯星辰</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>蒙特婁加拿大人</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊受讓 1.5 球　大小 5.5 球">主隊受讓 1.5 球　大小 5.5 球</span></a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020616" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 08:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>波士頓棕熊</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>紐澤西魔鬼</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊讓 1.5 球　大小 6.5 球">主隊讓 1.5 球　大小 6.5 球</span></a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020617" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 08:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>渥太華參議員</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>紐約島人</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊受讓 1.5 球　大小 5.5 球">主隊受讓 1.5 球　大小 5.5 球</span></a><a class="score-card" href="hockey-v2-preview.html?game=nhl-2026020618" title="查看兩隊數據"><span class="score-heading">
+        <span class="score-league">NHL 北美冰球</span>
+        <span class="status-pill ">12/28 09:00</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>科羅拉多雪崩</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>安納罕鴨</span>
+        <strong class="score-number">–</strong>
+      </span>
+      <span class="score-odds" title="主隊受讓 1.5 球　大小 6.5 球">主隊受讓 1.5 球　大小 6.5 球</span></a></div>
       </section></div>
+  <script type="application/json" id="live-page-data">{"dates":{"yesterday":"2026/12/27","today":"2026/12/28","tomorrow":"2026/12/29"},"updatedAt":"2026-12-27T18:17:02.660Z","updatedAtTaiwan":"2026/12/28 02:17","todayGames":[{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020612","fileId":"nhl-2026020612","taiwanDate":"2026/12/28","taiwanTime":"04:00","status":"未開賽","away":"費城飛人","home":"芝加哥黑鷹","href":"hockey-v2-preview.html?game=nhl-2026020612","file":"data/hockey-v2/games/nhl-2026020612.json","awayAliases":["PHI","Philadelphia Flyers"],"homeAliases":["CHI","Chicago Blackhawks"],"start":"2026-12-27T20:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊受讓 1.5 球　大小 5.5 球"},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020614","fileId":"nhl-2026020614","taiwanDate":"2026/12/28","taiwanTime":"06:00","status":"未開賽","away":"紐約遊騎兵","home":"聖路易藍調","href":"hockey-v2-preview.html?game=nhl-2026020614","file":"data/hockey-v2/games/nhl-2026020614.json","awayAliases":["NYR","New York Rangers"],"homeAliases":["STL","St. Louis Blues"],"start":"2026-12-27T22:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊讓 1.5 球　大小 6.5 球"},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020613","fileId":"nhl-2026020613","taiwanDate":"2026/12/28","taiwanTime":"07:00","status":"未開賽","away":"愛德蒙頓油人","home":"哥倫布藍衣","href":"hockey-v2-preview.html?game=nhl-2026020613","file":"data/hockey-v2/games/nhl-2026020613.json","awayAliases":["EDM","Edmonton Oilers"],"homeAliases":["CBJ","Columbus Blue Jackets"],"start":"2026-12-27T23:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊受讓 1.5 球　大小 6.5 球"},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020615","fileId":"nhl-2026020615","taiwanDate":"2026/12/28","taiwanTime":"08:00","status":"未開賽","away":"達拉斯星辰","home":"蒙特婁加拿大人","href":"hockey-v2-preview.html?game=nhl-2026020615","file":"data/hockey-v2/games/nhl-2026020615.json","awayAliases":["DAL","Dallas Stars"],"homeAliases":["MTL","Montreal Canadiens"],"start":"2026-12-28T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊受讓 1.5 球　大小 5.5 球"},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020616","fileId":"nhl-2026020616","taiwanDate":"2026/12/28","taiwanTime":"08:00","status":"未開賽","away":"波士頓棕熊","home":"紐澤西魔鬼","href":"hockey-v2-preview.html?game=nhl-2026020616","file":"data/hockey-v2/games/nhl-2026020616.json","awayAliases":["BOS","Boston Bruins"],"homeAliases":["NJD","New Jersey Devils","NJ"],"start":"2026-12-28T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊讓 1.5 球　大小 6.5 球"},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020617","fileId":"nhl-2026020617","taiwanDate":"2026/12/28","taiwanTime":"08:00","status":"未開賽","away":"渥太華參議員","home":"紐約島人","href":"hockey-v2-preview.html?game=nhl-2026020617","file":"data/hockey-v2/games/nhl-2026020617.json","awayAliases":["OTT","Ottawa Senators"],"homeAliases":["NYI","New York Islanders"],"start":"2026-12-28T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊受讓 1.5 球　大小 5.5 球"},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020618","fileId":"nhl-2026020618","taiwanDate":"2026/12/28","taiwanTime":"09:00","status":"未開賽","away":"科羅拉多雪崩","home":"安納罕鴨","href":"hockey-v2-preview.html?game=nhl-2026020618","file":"data/hockey-v2/games/nhl-2026020618.json","awayAliases":["COL","Colorado Avalanche"],"homeAliases":["ANA","Anaheim Ducks"],"start":"2026-12-28T01:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":"","oddsLine":"主隊受讓 1.5 球　大小 6.5 球"}],"liveFallback":{"upcoming":[{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020619","fileId":"nhl-2026020619","taiwanDate":"2026/12/29","taiwanTime":"03:00","status":"未開賽","away":"維加斯金騎士","home":"明尼蘇達荒野","href":"hockey-v2-preview.html?game=nhl-2026020619","file":"data/hockey-v2/games/nhl-2026020619.json","awayAliases":["VGK","Vegas Golden Knights"],"homeAliases":["MIN","Minnesota Wild"],"start":"2026-12-28T19:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020620","fileId":"nhl-2026020620","taiwanDate":"2026/12/29","taiwanTime":"08:00","status":"未開賽","away":"底特律紅翼","home":"水牛城軍刀","href":"hockey-v2-preview.html?game=nhl-2026020620","file":"data/hockey-v2/games/nhl-2026020620.json","awayAliases":["DET","Detroit Red Wings"],"homeAliases":["BUF","Buffalo Sabres"],"start":"2026-12-29T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020621","fileId":"nhl-2026020621","taiwanDate":"2026/12/29","taiwanTime":"08:00","status":"未開賽","away":"納許維爾掠奪者","home":"佛羅里達美洲豹","href":"hockey-v2-preview.html?game=nhl-2026020621","file":"data/hockey-v2/games/nhl-2026020621.json","awayAliases":["NSH","Nashville Predators"],"homeAliases":["FLA","Florida Panthers"],"start":"2026-12-29T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020622","fileId":"nhl-2026020622","taiwanDate":"2026/12/29","taiwanTime":"08:00","status":"未開賽","away":"愛德蒙頓油人","home":"華盛頓首都","href":"hockey-v2-preview.html?game=nhl-2026020622","file":"data/hockey-v2/games/nhl-2026020622.json","awayAliases":["EDM","Edmonton Oilers"],"homeAliases":["WAS","Washington Capitals","WSH"],"start":"2026-12-29T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020623","fileId":"nhl-2026020623","taiwanDate":"2026/12/29","taiwanTime":"08:00","status":"未開賽","away":"坦帕灣閃電","home":"卡羅萊納颶風","href":"hockey-v2-preview.html?game=nhl-2026020623","file":"data/hockey-v2/games/nhl-2026020623.json","awayAliases":["TBL","Tampa Bay Lightning","TB"],"homeAliases":["CAR","Carolina Hurricanes"],"start":"2026-12-29T00:00:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020624","fileId":"nhl-2026020624","taiwanDate":"2026/12/29","taiwanTime":"08:00","status":"未開賽","away":"聖荷西鯊魚","home":"溫尼伯噴射機","href":"hockey-v2-preview.html?game=nhl-2026020624","file":"data/hockey-v2/games/nhl-2026020624.json","awayAliases":["SJS","San Jose Sharks","SJ"],"homeAliases":["WPG","Winnipeg Jets"],"awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""},{"sport":"hockey","sportLabel":"冰球","league":"NHL 北美冰球","leagueId":"nhl","id":"2026020625","fileId":"nhl-2026020625","taiwanDate":"2026/12/29","taiwanTime":"10:30","status":"未開賽","away":"洛杉磯國王","home":"溫哥華加人","href":"hockey-v2-preview.html?game=nhl-2026020625","file":"data/hockey-v2/games/nhl-2026020625.json","awayAliases":["LAK","Los Angeles Kings","LA"],"homeAliases":["VAN","Vancouver Canucks"],"start":"2026-12-29T02:30:00.000Z","updatedAt":"2026-12-27T18:01:23.565Z","awayScore":null,"homeScore":null,"winner":"","finish":"","clock":"","period":""}],"recent":[{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"07:00","away":"佛羅里達美洲豹","home":"坦帕灣閃電","awayScore":4,"homeScore":1,"winner":"佛羅里達美洲豹","finish":"","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"08:00","away":"波士頓棕熊","home":"紐約島人","awayScore":5,"homeScore":2,"winner":"波士頓棕熊","finish":"","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"08:00","away":"水牛城軍刀","home":"紐澤西魔鬼","awayScore":5,"homeScore":1,"winner":"水牛城軍刀","finish":"","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"08:00","away":"蒙特婁加拿大人","home":"多倫多楓葉","awayScore":3,"homeScore":2,"winner":"蒙特婁加拿大人","finish":"延長賽","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"08:00","away":"卡羅萊納颶風","home":"匹茲堡企鵝","awayScore":8,"homeScore":2,"winner":"卡羅萊納颶風","finish":"","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"08:00","away":"納許維爾掠奪者","home":"底特律紅翼","awayScore":3,"homeScore":1,"winner":"納許維爾掠奪者","finish":"","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"08:00","away":"明尼蘇達荒野","home":"溫尼伯噴射機","awayScore":2,"homeScore":3,"winner":"溫尼伯噴射機","finish":"","kind":"result","status":"final"},{"sport":"hockey","leagueId":"nhl","league":"NHL 北美冰球","taiwanDate":"2026/12/27","taiwanTime":"09:00","away":"華盛頓首都","home":"哥倫布藍衣","awayScore":6,"homeScore":4,"winner":"華盛頓首都","finish":"","kind":"result","status":"final"}]}}</script>
   <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
   <script src="assets/phase1-site.js"></script>
 </body>
 </html>

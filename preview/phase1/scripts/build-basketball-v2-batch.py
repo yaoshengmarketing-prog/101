@@ -1173,6 +1173,16 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
             and key in (g["away"]["key"], g["home"]["key"])
         )
     h2h_same = [g for g in h2h if not g.get("oldFormat")]
+    scoreboard = {key: meta[key] for key in ("start", "status", "awayScore", "homeScore", "period", "clock") if key in meta}
+    box = boxes_by_id.get(meta["id"]) if meta.get("status") == "已結束" else None
+    if box:
+        for side in ("away", "home"):
+            scoreboard[side + "Score"] = box[side]["score"]
+        away_periods, home_periods = box["away"]["periods"], box["home"]["periods"]
+        scoreboard["periodScores"] = [
+            {"period": period, "away": a, "home": h}
+            for period, (a, h) in enumerate(zip(away_periods, home_periods), 1)
+        ]
     payload = {
         "schema": 2,
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1187,6 +1197,7 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
             "venue": meta.get("venue"),
             "city": meta.get("city"),
             "status": meta.get("status"),
+            "scoreboard": scoreboard,
             "away": {"key": away_key, "name": team_names[away_key], "badge": away.get("badge")},
             "home": {"key": home_key, "name": team_names[home_key], "badge": home.get("badge")},
         },
@@ -1239,6 +1250,21 @@ def espn_scoreboard(path, date, extra=""):
     return fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={date}{extra}", dest)
 
 
+def espn_score_fields(event, comp, sides):
+    game_status = comp.get("status") or event.get("status") or {}
+    status = game_status.get("type") or {}
+    state = "已結束" if status.get("completed") else "進行中" if status.get("state") == "in" else "未開賽"
+    result = {"status": state}
+    if state != "未開賽":
+        result.update({
+            "awayScore": sides["away"].get("score"),
+            "homeScore": sides["home"].get("score"),
+            "period": game_status.get("period"),
+            "clock": game_status.get("displayClock") or "",
+        })
+    return result
+
+
 def collect_nba(dates_tw):
     print("收集美國職籃")
     games = []
@@ -1252,7 +1278,6 @@ def collect_nba(dates_tw):
             sides = {c.get("homeAway"): c for c in comp.get("competitors") or []}
             if "away" not in sides or "home" not in sides:
                 continue
-            status = ((comp.get("status") or {}).get("type") or {}).get("name") or ""
             games.append({
                 "id": str(ev["id"]),
                 "start": start,
@@ -1260,7 +1285,7 @@ def collect_nba(dates_tw):
                 "homeKey": canon_nba(sides["home"]["team"]["abbreviation"]),
                 "awayEspn": str(sides["away"]["team"]["id"]),
                 "homeEspn": str(sides["home"]["team"]["id"]),
-                "status": "已結束" if ((comp.get("status") or {}).get("type") or {}).get("completed") else "未開賽",
+                **espn_score_fields(ev, comp, sides),
                 "venue": ((comp.get("venue") or {}).get("fullName")),
                 "city": NBA_CITY.get(canon_nba(sides["home"]["team"]["abbreviation"])),
             })
@@ -1289,7 +1314,7 @@ def collect_ncaa(dates_tw):
                 "start": start,
                 "awayKey": str(away_t["id"]),
                 "homeKey": str(home_t["id"]),
-                "status": "已結束" if ((comp.get("status") or {}).get("type") or {}).get("completed") else "未開賽",
+                **espn_score_fields(ev, comp, sides),
                 "venue": ((comp.get("venue") or {}).get("fullName")),
                 "city": ((comp.get("venue") or {}).get("address") or {}).get("city"),
             })
@@ -1758,6 +1783,7 @@ def collect_cba(dates_tw):
                 "awayName": zh_tw(row.get("visitingTeamName")),
                 "homeName": zh_tw(row.get("homeTeamName")),
                 "status": "已結束" if row.get("status") == 4 else "未開賽",
+                **({"awayScore": row.get("visitingTeamScore"), "homeScore": row.get("homeTeamScore")} if row.get("status") == 4 else {}),
                 "raw": row,
             })
     return games
@@ -2171,6 +2197,7 @@ def hub_game_row(snap):
         "taiwanTime": g["taiwanTime"],
         "taiwanDate": g["taiwanDate"],
         "status": g.get("status"),
+        **(g.get("scoreboard") or {}),
         "away": g["away"]["name"],
         "home": g["home"]["name"],
         "file": f"data/basketball-v2/games/{g['leagueId']}-{g['id']}.json",

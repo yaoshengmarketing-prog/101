@@ -33,6 +33,8 @@ FOOTBALL_IDS = {
     "義甲": "ita.1",
     "德甲": "ger.1",
     "法甲": "fra.1",
+    "歐冠": "uefa.champions",
+    "歐霸": "uefa.europa",
 }
 
 
@@ -297,6 +299,16 @@ def score_record(away_score, home_score, status="", finish="", clock="", period=
     }
 
 
+def score_source(game: dict, snapshot: dict) -> dict:
+    stamp = game.get("updatedAt") or game.get("fetchedAt") or snapshot.get("updatedAt") or snapshot.get("fetchedAt")
+    fields = {"updatedAt": stamp} if stamp else {}
+    if game.get("espnId"):
+        fields["espnId"] = game["espnId"]
+    if game.get("start"):
+        fields["start"] = game["start"]
+    return fields
+
+
 def remember_score(index: dict, keys, record: dict) -> None:
     if record.get("awayScore") is None or record.get("homeScore") is None:
         if not record.get("status") and not record.get("clock") and not record.get("period"):
@@ -304,7 +316,17 @@ def remember_score(index: dict, keys, record: dict) -> None:
     for key in keys:
         text = str(key or "").strip()
         if text:
-            index[text] = record
+            previous = index.get(text) or {}
+            rank = {"未開賽": 0, "即將開打": 0, "進行中": 1, "已結束": 2}
+            if rank.get(record.get("status"), 0) < rank.get(previous.get("status"), 0):
+                continue
+            if any(previous.get(key) is not None and record.get(key) is None for key in ("awayScore", "homeScore")):
+                continue
+            if previous.get("status") == record.get("status") == "進行中" and any(
+                previous.get(key) is not None and record[key] < previous[key] for key in ("awayScore", "homeScore")
+            ):
+                continue
+            index[text] = {**previous, **record}
 
 
 def collect_score_index() -> dict:
@@ -350,6 +372,7 @@ def collect_score_index() -> dict:
             game.get("clock") or game.get("displayClock") or hockey_score.get("clock") or "",
             game.get("period") or game.get("periodText") or hockey_score.get("period") or "",
         )
+        record.update(score_source(game, hockey))
         gid = str(game.get("id") or "")
         remember_score(index, [gid, gid.replace("nhl-", ""), f"nhl-{gid.replace('nhl-', '')}"], record)
 
@@ -395,6 +418,7 @@ def collect_score_index() -> dict:
                 if hockey_score.get("finish"):
                     finish = hockey_score.get("finish")
                 record = score_record(away_score, home_score, status, finish, clock, period)
+                record.update(score_source(game, payload))
                 remember_score(index, [game.get("id"), game.get("espnId"), f"{league.get('id')}-{game.get('id')}"], record)
     return index
 
@@ -430,19 +454,28 @@ def compact_odds(game: dict) -> str:
 def enrich_game(game: dict, index: dict) -> dict:
     row = dict(game)
     found = lookup_score(index, row)
-    status = source_status(found.get("status") or row.get("status"))
+    own_status = source_status(row.get("status"))
+    feed_status = source_status(found.get("status"))
+    rank = {"已結束": 2, "進行中": 1}
+    own_score = pair_scores([row.get("awayScore"), row.get("homeScore")])
+    feed_score = pair_scores([found.get("awayScore"), found.get("homeScore")])
+    if rank.get(own_status, 0) > rank.get(feed_status, 0) or (
+        own_status == feed_status == "進行中" and all(value is not None for value in (*own_score, *feed_score))
+        and any(older < current for older, current in zip(feed_score, own_score))
+    ):
+        found = {}
+        feed_score = (None, None)
+    for key in ("espnId", "start", "updatedAt"):
+        if found.get(key):
+            row[key] = found[key]
+    status = source_status(found.get("status") or own_status)
     if status:
         row["status"] = status
-    away_score = found.get("awayScore")
-    home_score = found.get("homeScore")
-    if away_score is None:
-        away_score = row.get("awayScore")
-    if home_score is None:
-        home_score = row.get("homeScore")
+    away_score, home_score = (feed if feed is not None else own for feed, own in zip(feed_score, own_score))
     if status in ("已結束", "進行中") and away_score is not None and home_score is not None:
         row["awayScore"] = away_score
         row["homeScore"] = home_score
-        row["winner"] = winner_of(row.get("away") or row.get("jia"), row.get("home") or row.get("yi"), away_score, home_score)
+        row["winner"] = (row.get(row["winnerSide"]) if status == "已結束" and row.get("winnerSide") in ("away", "home") else "") or winner_of(row.get("away") or row.get("jia"), row.get("home") or row.get("yi"), away_score, home_score)
     else:
         row["awayScore"] = None
         row["homeScore"] = None
@@ -474,6 +507,23 @@ def site_updated_at() -> tuple[str, str]:
     return iso, taiwan_stamp_text(iso)
 
 
+def scoreboard_aliases() -> dict:
+    names = load_json(DATA / "team-names.json") or {}
+    aliases = {}
+    hockey_abbreviations = {"TBL": "TB", "NJD": "NJ", "LAK": "LA", "SJS": "SJ", "WAS": "WSH", "UTA": "UTAH"}
+    for league in ("nba", "football", "nhl"):
+        for key, team in as_dict(names.get(league)).items():
+            if not isinstance(team, dict) or not team.get("taiwan"):
+                continue
+            values = [key, team.get("english"), team.get("sourceName")]
+            if league == "nhl":
+                values.append(hockey_abbreviations.get(key))
+            aliases[(league, team["taiwan"])] = list(dict.fromkeys(value for value in values if value))
+    for key, name in hockey_names().items():
+        aliases.setdefault(("nhl", name), [value for value in (key, hockey_abbreviations.get(key)) if value])
+    return aliases
+
+
 def collect_hub_games() -> list[dict]:
     rows = []
     basketball = load_json(DATA / "basketball-v2" / "hub.json") or {}
@@ -481,6 +531,7 @@ def collect_hub_games() -> list[dict]:
         label = BASKETBALL_LABELS.get(league.get("name"), league.get("name"))
         for game in league.get("games") or []:
             rows.append({
+                **{key: game[key] for key in ("start", "awayAliases", "homeAliases", "awayScore", "homeScore", "clock", "period", "periodScores", "winnerSide", "finish") if key in game},
                 "sport": "basketball",
                 "sportLabel": "籃球",
                 "league": BASKETBALL_LABELS.get(game.get("league"), label),
@@ -499,6 +550,7 @@ def collect_hub_games() -> list[dict]:
         for game in league.get("games") or []:
             file_id = game.get("fileId") or game.get("id")
             rows.append({
+                **{key: game[key] for key in ("start", "awayAliases", "homeAliases", "awayScore", "homeScore", "clock", "period", "periodScores", "winnerSide", "finish") if key in game},
                 "sport": "football",
                 "sportLabel": "足球",
                 "league": league.get("name"),
@@ -518,6 +570,7 @@ def collect_hub_games() -> list[dict]:
         for game in league.get("games") or []:
             file_id = f"{game.get('leagueId') or 'nhl'}-{game.get('id')}"
             rows.append({
+                **{key: game[key] for key in ("start", "awayAliases", "homeAliases", "awayScore", "homeScore", "clock", "period", "periodScores", "winnerSide", "finish") if key in game},
                 "sport": "hockey",
                 "sportLabel": "冰球",
                 "league": league.get("name"),
@@ -543,6 +596,7 @@ def collect_hub_games() -> list[dict]:
                 continue
             seen.add(key)
             rows.append({
+                **{key: game[key] for key in ("start", "awayAliases", "homeAliases", "awayScore", "homeScore", "clock", "period", "periodScores", "winnerSide", "finish") if key in game},
                 "sport": "tennis",
                 "sportLabel": "網球",
                 "league": game.get("tour") or tour.get("name"),
@@ -560,6 +614,13 @@ def collect_hub_games() -> list[dict]:
                 "href": preview_href("tennis", game),
                 "file": game.get("file") or f"data/tennis-v2/games/{key}.json",
             })
+    aliases = scoreboard_aliases()
+    for row in rows:
+        source = "football" if row["sport"] == "football" else row["leagueId"]
+        for side in ("away", "home"):
+            names = aliases.get((source, row[side]))
+            if names:
+                row[f"{side}Aliases"] = list(dict.fromkeys([*row.get(f"{side}Aliases", []), *names]))
     rows.sort(key=kickoff_key)
     return enrich_games(rows)
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -59,6 +60,38 @@ def parse_built_at(payload) -> datetime | None:
     return stamp
 
 
+def game_kickoff(game: dict) -> datetime | None:
+    raw = game.get("start") or game.get("kickoff")
+    if raw:
+        try:
+            stamp = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            return stamp if stamp.tzinfo else stamp.replace(tzinfo=TAIPEI)
+        except ValueError:
+            pass
+    date = re.fullmatch(r"(\d{4})[/-](\d{1,2})[/-](\d{1,2})", str(game.get("taiwanDate") or ""))
+    time = re.search(r"(?:^|\s)(\d{1,2}):(\d{2})(?::(\d{2}))?$", str(game.get("taiwanTime") or ""))
+    if date and time:
+        try:
+            return datetime(*(int(part or 0) for part in (*date.groups(), *time.groups())), tzinfo=TAIPEI)
+        except ValueError:
+            pass
+    return None
+
+
+def overdue_game(payload: dict, now: datetime) -> dict | None:
+    groups = [*(payload.get("leagues") or []), *(payload.get("tours") or [])]
+    games = [game for group in groups for game in group.get("games") or []]
+    games.extend(payload.get("upcoming") or [])
+    pending = {"scheduled", "pre", "live", "in", "未開賽", "即將開打", "進行中", "比賽中"}
+    for game in games:
+        if str(game.get("status") or "").strip().lower() not in pending:
+            continue
+        start = game_kickoff(game)
+        if start and start.astimezone(TAIPEI).date() == now.date() and start <= now:
+            return game
+    return None
+
+
 def hub_stale_reason(path: Path, now: datetime) -> str | None:
     if not path.exists():
         return f"{path.as_posix()} 不存在"
@@ -73,6 +106,9 @@ def hub_stale_reason(path: Path, now: datetime) -> str | None:
     built_tw = built.astimezone(TAIPEI)
     if built_tw.date() < now_tw.date():
         return f"{path.as_posix()} 仍是較早的台灣日期 {built_tw.date().isoformat()}"
+    game = overdue_game(payload, now_tw)
+    if game:
+        return f"{path.as_posix()} 場次 {game.get('id', '')} 已到開賽時間，狀態仍為 {game['status']}"
     age = now - built
     if age > MAX_AGE:
         hours = age.total_seconds() / 3600

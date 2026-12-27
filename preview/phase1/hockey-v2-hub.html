@@ -20,6 +20,7 @@
   <meta name="description" content="冰球運彩分析數據：NHL 北美冰球今日與明日賽程，每場附三年交手紀錄、主客場平均進球與失球、先發門將與近況。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/hockey-v2-hub.html">
   <link rel="stylesheet" href="assets/hockey-v2.css">
+  <link rel="stylesheet" href="assets/v2-match.css">
   <script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootHub());</script>
 </head>
 <body>
@@ -63,123 +64,39 @@
         </header>
         <section class="hub-card" data-panel="all" >
           <h2>全部</h2>
-          <div class="game-list">
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020612">
-              <span class="when">2026/12/28　04:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">費城飛人（客）</span>對 <span class="side-tag">芝加哥黑鷹（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020614">
-              <span class="when">2026/12/28　06:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">紐約遊騎兵（客）</span>對 <span class="side-tag">聖路易藍調（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020613">
-              <span class="when">2026/12/28　07:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">愛德蒙頓油人（客）</span>對 <span class="side-tag">哥倫布藍衣（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020615">
-              <span class="when">2026/12/28　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">達拉斯星辰（客）</span>對 <span class="side-tag">蒙特婁加拿大人（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020616">
-              <span class="when">2026/12/28　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">波士頓棕熊（客）</span>對 <span class="side-tag">紐澤西魔鬼（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020617">
-              <span class="when">2026/12/28　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">渥太華參議員（客）</span>對 <span class="side-tag">紐約島人（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020618">
-              <span class="when">2026/12/28　09:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">科羅拉多雪崩（客）</span>對 <span class="side-tag">安納罕鴨（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020619">
-              <span class="when">2026/12/29　03:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">維加斯金騎士（客）</span>對 <span class="side-tag">明尼蘇達荒野（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020620">
-              <span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">底特律紅翼（客）</span>對 <span class="side-tag">水牛城軍刀（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020621">
-              <span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">納許維爾掠奪者（客）</span>對 <span class="side-tag">佛羅里達美洲豹（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020622">
-              <span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">愛德蒙頓油人（客）</span>對 <span class="side-tag">華盛頓首都（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020623">
-              <span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">坦帕灣閃電（客）</span>對 <span class="side-tag">卡羅萊納颶風（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020624">
-              <span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">聖荷西鯊魚（客）</span>對 <span class="side-tag">溫尼伯噴射機（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020625">
-              <span class="when">2026/12/29　10:30　未開賽　NHL 北美冰球</span>
-              <strong><span class="side-tag">洛杉磯國王（客）</span>對 <span class="side-tag">溫哥華加人（主）</span></strong>
-            </a></div>
+          <div class="game-list"><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020612" data-score-game="hockey/nhl/2026020612" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　04:00　未開賽　NHL 北美冰球</span>
+      <strong>費城飛人（客）對 芝加哥黑鷹（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020614" data-score-game="hockey/nhl/2026020614" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　06:00　未開賽　NHL 北美冰球</span>
+      <strong>紐約遊騎兵（客）對 聖路易藍調（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020613" data-score-game="hockey/nhl/2026020613" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　07:00　未開賽　NHL 北美冰球</span>
+      <strong>愛德蒙頓油人（客）對 哥倫布藍衣（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020615" data-score-game="hockey/nhl/2026020615" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　08:00　未開賽　NHL 北美冰球</span>
+      <strong>達拉斯星辰（客）對 蒙特婁加拿大人（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020616" data-score-game="hockey/nhl/2026020616" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　08:00　未開賽　NHL 北美冰球</span>
+      <strong>波士頓棕熊（客）對 紐澤西魔鬼（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020617" data-score-game="hockey/nhl/2026020617" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　08:00　未開賽　NHL 北美冰球</span>
+      <strong>渥太華參議員（客）對 紐約島人（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020618" data-score-game="hockey/nhl/2026020618" data-score-context="NHL 北美冰球"><span class="when">2026/12/28　09:00　未開賽　NHL 北美冰球</span>
+      <strong>科羅拉多雪崩（客）對 安納罕鴨（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020619" data-score-game="hockey/nhl/2026020619" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　03:00　未開賽　NHL 北美冰球</span>
+      <strong>維加斯金騎士（客）對 明尼蘇達荒野（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020620" data-score-game="hockey/nhl/2026020620" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
+      <strong>底特律紅翼（客）對 水牛城軍刀（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020621" data-score-game="hockey/nhl/2026020621" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
+      <strong>納許維爾掠奪者（客）對 佛羅里達美洲豹（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020622" data-score-game="hockey/nhl/2026020622" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
+      <strong>愛德蒙頓油人（客）對 華盛頓首都（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020623" data-score-game="hockey/nhl/2026020623" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
+      <strong>坦帕灣閃電（客）對 卡羅萊納颶風（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020624" data-score-game="hockey/nhl/2026020624" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　08:00　未開賽　NHL 北美冰球</span>
+      <strong>聖荷西鯊魚（客）對 溫尼伯噴射機（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020625" data-score-game="hockey/nhl/2026020625" data-score-context="NHL 北美冰球"><span class="when">2026/12/29　10:30　未開賽　NHL 北美冰球</span>
+      <strong>洛杉磯國王（客）對 溫哥華加人（主）</strong></a></div>
         </section>
         <section class="hub-card" data-panel="NHL 北美冰球" hidden>
           <h2>NHL 北美冰球</h2>
-          <div class="game-list">
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020612">
-              <span class="when">2026/12/28　04:00　未開賽</span>
-              <strong><span class="side-tag">費城飛人（客）</span>對 <span class="side-tag">芝加哥黑鷹（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020614">
-              <span class="when">2026/12/28　06:00　未開賽</span>
-              <strong><span class="side-tag">紐約遊騎兵（客）</span>對 <span class="side-tag">聖路易藍調（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020613">
-              <span class="when">2026/12/28　07:00　未開賽</span>
-              <strong><span class="side-tag">愛德蒙頓油人（客）</span>對 <span class="side-tag">哥倫布藍衣（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020615">
-              <span class="when">2026/12/28　08:00　未開賽</span>
-              <strong><span class="side-tag">達拉斯星辰（客）</span>對 <span class="side-tag">蒙特婁加拿大人（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020616">
-              <span class="when">2026/12/28　08:00　未開賽</span>
-              <strong><span class="side-tag">波士頓棕熊（客）</span>對 <span class="side-tag">紐澤西魔鬼（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020617">
-              <span class="when">2026/12/28　08:00　未開賽</span>
-              <strong><span class="side-tag">渥太華參議員（客）</span>對 <span class="side-tag">紐約島人（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020618">
-              <span class="when">2026/12/28　09:00　未開賽</span>
-              <strong><span class="side-tag">科羅拉多雪崩（客）</span>對 <span class="side-tag">安納罕鴨（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020619">
-              <span class="when">2026/12/29　03:00　未開賽</span>
-              <strong><span class="side-tag">維加斯金騎士（客）</span>對 <span class="side-tag">明尼蘇達荒野（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020620">
-              <span class="when">2026/12/29　08:00　未開賽</span>
-              <strong><span class="side-tag">底特律紅翼（客）</span>對 <span class="side-tag">水牛城軍刀（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020621">
-              <span class="when">2026/12/29　08:00　未開賽</span>
-              <strong><span class="side-tag">納許維爾掠奪者（客）</span>對 <span class="side-tag">佛羅里達美洲豹（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020622">
-              <span class="when">2026/12/29　08:00　未開賽</span>
-              <strong><span class="side-tag">愛德蒙頓油人（客）</span>對 <span class="side-tag">華盛頓首都（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020623">
-              <span class="when">2026/12/29　08:00　未開賽</span>
-              <strong><span class="side-tag">坦帕灣閃電（客）</span>對 <span class="side-tag">卡羅萊納颶風（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020624">
-              <span class="when">2026/12/29　08:00　未開賽</span>
-              <strong><span class="side-tag">聖荷西鯊魚（客）</span>對 <span class="side-tag">溫尼伯噴射機（主）</span></strong>
-            </a>
-            <a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020625">
-              <span class="when">2026/12/29　10:30　未開賽</span>
-              <strong><span class="side-tag">洛杉磯國王（客）</span>對 <span class="side-tag">溫哥華加人（主）</span></strong>
-            </a></div>
+          <div class="game-list"><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020612" data-score-game="hockey/nhl/2026020612" data-score-context=""><span class="when">2026/12/28　04:00　未開賽</span>
+      <strong>費城飛人（客）對 芝加哥黑鷹（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020614" data-score-game="hockey/nhl/2026020614" data-score-context=""><span class="when">2026/12/28　06:00　未開賽</span>
+      <strong>紐約遊騎兵（客）對 聖路易藍調（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020613" data-score-game="hockey/nhl/2026020613" data-score-context=""><span class="when">2026/12/28　07:00　未開賽</span>
+      <strong>愛德蒙頓油人（客）對 哥倫布藍衣（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020615" data-score-game="hockey/nhl/2026020615" data-score-context=""><span class="when">2026/12/28　08:00　未開賽</span>
+      <strong>達拉斯星辰（客）對 蒙特婁加拿大人（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020616" data-score-game="hockey/nhl/2026020616" data-score-context=""><span class="when">2026/12/28　08:00　未開賽</span>
+      <strong>波士頓棕熊（客）對 紐澤西魔鬼（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020617" data-score-game="hockey/nhl/2026020617" data-score-context=""><span class="when">2026/12/28　08:00　未開賽</span>
+      <strong>渥太華參議員（客）對 紐約島人（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020618" data-score-game="hockey/nhl/2026020618" data-score-context=""><span class="when">2026/12/28　09:00　未開賽</span>
+      <strong>科羅拉多雪崩（客）對 安納罕鴨（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020619" data-score-game="hockey/nhl/2026020619" data-score-context=""><span class="when">2026/12/29　03:00　未開賽</span>
+      <strong>維加斯金騎士（客）對 明尼蘇達荒野（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020620" data-score-game="hockey/nhl/2026020620" data-score-context=""><span class="when">2026/12/29　08:00　未開賽</span>
+      <strong>底特律紅翼（客）對 水牛城軍刀（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020621" data-score-game="hockey/nhl/2026020621" data-score-context=""><span class="when">2026/12/29　08:00　未開賽</span>
+      <strong>納許維爾掠奪者（客）對 佛羅里達美洲豹（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020622" data-score-game="hockey/nhl/2026020622" data-score-context=""><span class="when">2026/12/29　08:00　未開賽</span>
+      <strong>愛德蒙頓油人（客）對 華盛頓首都（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020623" data-score-game="hockey/nhl/2026020623" data-score-context=""><span class="when">2026/12/29　08:00　未開賽</span>
+      <strong>坦帕灣閃電（客）對 卡羅萊納颶風（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020624" data-score-game="hockey/nhl/2026020624" data-score-context=""><span class="when">2026/12/29　08:00　未開賽</span>
+      <strong>聖荷西鯊魚（客）對 溫尼伯噴射機（主）</strong></a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020625" data-score-game="hockey/nhl/2026020625" data-score-context=""><span class="when">2026/12/29　10:30　未開賽</span>
+      <strong>洛杉磯國王（客）對 溫哥華加人（主）</strong></a></div>
         </section><section class="hub-card" data-panel="NCAA 美國大學冰球" hidden>
           <h2>NCAA 美國大學冰球</h2>
           <div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>
@@ -189,6 +106,7 @@
         </section>
       </div>
   <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
   <script src="assets/hockey-v2.js"></script>
 </body>
 </html>

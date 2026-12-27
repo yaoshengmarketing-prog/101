@@ -20,6 +20,7 @@
   <meta name="description" content="2026-12-28 04:00，NHL 北美冰球，費城飛人（客）對芝加哥黑鷹（主）。三年交手 4 場，費城飛人 3 勝、芝加哥黑鷹 1 勝。費城飛人客場場均進 2.47、失 3.05；芝加哥黑鷹主場場均進 2.5、失 3.44。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/hockey-v2-preview.html?game=nhl-2026020612">
   <link rel="stylesheet" href="assets/hockey-v2.css">
+  <link rel="stylesheet" href="assets/v2-match.css">
   <script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootPreview());</script>
 </head>
 <body>
@@ -54,22 +55,35 @@
         
         <p class="note"><a href="hockey-v2-hub.html">回聯賽總覽</a></p>
         <header class="hero">
-          <div class="banner">真實 NHL 北美冰球單場賽前預覽</div>
           <div class="league"><span>NHL 北美冰球　2026-27 球季　例行賽</span><span>芝加哥黑鷹主場</span></div>
           <h1>12/28 費城飛人對芝加哥黑鷹｜NHL 北美冰球 運彩分析</h1>
-          <div class="match">
-            <div class="team away">
-              <div class="role">客隊</div>
-              <p class="team-name">費城飛人</p>
-              <span class="badge">東區第 13　37 分</span>
-            </div>
-            <div class="tip"><strong>04:00</strong><span>台灣時間<br>2026/12/28</span></div>
-            <div class="team home">
-              <div class="role">主隊</div>
-              <p class="team-name">芝加哥黑鷹</p>
-              <span class="badge">西區第 15　28 分</span>
-            </div>
-          </div>
+          <div class="duel" data-match-board aria-label="本場記分板" aria-live="polite"><div class="duel-heading">賽前數據</div>
+      <div class="duel-grid">
+        <div class="duel-side away">
+      <span class="role">客隊</span>
+      <strong class="duel-name">費城飛人</strong>
+
+
+      <span class="badge">東區第 13　37 分</span>
+    </div>
+        <div class="duel-status">
+          <strong>04:00</strong>
+          <span>未開賽</span>
+
+
+
+          <span>台灣時間 2026/12/28</span>
+        </div>
+        <div class="duel-side home">
+      <span class="role">主隊</span>
+      <strong class="duel-name">芝加哥黑鷹</strong>
+
+
+      <span class="badge">西區第 15　28 分</span>
+    </div>
+      </div>
+</div>
+      <div class="sticky-score" data-sticky-score aria-hidden="true"></div>
           <div class="meta">
             <span>芝加哥　聯合中心</span>
             <span>當場日期 2026/12/27</span>
@@ -974,6 +988,7 @@
         </footer>
       </div>
   <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
   <script src="assets/hockey-v2.js"></script>
 </body>
 </html>
