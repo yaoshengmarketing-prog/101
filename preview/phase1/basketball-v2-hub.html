@@ -3,6 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
   <title>籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA｜運彩101</title>
   <meta name="description" content="籃球運彩分析數據：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃、歐洲籃球聯賽與東亞超級聯賽今日與明日賽程，每場附交手紀錄、主客場平均得分與失分、傷兵。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/basketball-v2-hub.html">
@@ -11,9 +24,14 @@
 </head>
 <body>
   <div class="wrap" id="app">
-      <nav class="site-nav" aria-label="全站導覽">
+      <div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
       <div class="nav-tier"><span class="nav-label">全站入口</span>
         <a href="index-v2.html">首頁</a>
+        <a href="live-scores.html">即時比分</a>
         <a href="analysis-v2.html">運彩分析</a>
         <a href="methodology-v2.html">資料來源與統計方法</a>
       </div>
@@ -37,6 +55,7 @@
         <div class="league"><span>籃球運彩分析數據</span><span>台灣時間</span></div>
         <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA</h1>
         <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
+        <p class="note"><a href="basketball-live-scores.html">籃球即時比分</a>　<a href="nba-live-scores.html">NBA 美國職籃即時比分</a></p>
         <div class="tabs" role="tablist" aria-label="聯賽切換">
           <a role="tab" href="basketball-v2-hub.html" aria-selected="true">全部</a>
           <a role="tab" href="basketball-v2-hub.html?league=NBA%20%E7%BE%8E%E5%9C%8B%E8%81%B7%E7%B1%83" aria-selected="false">NBA 美國職籃</a><a role="tab" href="basketball-v2-hub.html?league=NCAA%20%E7%BE%8E%E5%9C%8B%E5%A4%A7%E5%AD%B8%E7%B1%83%E7%90%83" aria-selected="false">NCAA 美國大學籃球</a><a role="tab" href="basketball-v2-hub.html?league=%E6%AD%90%E6%B4%B2%E7%B1%83%E7%90%83%E8%81%AF%E8%B3%BD" aria-selected="false">歐洲籃球聯賽</a><a role="tab" href="basketball-v2-hub.html?league=CBA%20%E4%B8%AD%E5%9C%8B%E8%81%B7%E7%B1%83" aria-selected="false">CBA 中國職籃</a><a role="tab" href="basketball-v2-hub.html?league=%E6%9D%B1%E4%BA%9E%E8%B6%85%E7%B4%9A%E8%81%AF%E8%B3%BD" aria-selected="false">東亞超級聯賽</a>

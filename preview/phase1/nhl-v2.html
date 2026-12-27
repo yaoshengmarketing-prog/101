@@ -3,6 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
   <title>NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將｜運彩101</title>
   <meta name="description" content="NHL 北美冰球今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、門將撲救率與國際盤。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/nhl-v2.html">
@@ -10,9 +23,14 @@
   <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("league","nhl"));</script>
 </head>
 <body>
-  <div class="wrap" id="app"><nav class="site-nav" aria-label="全站導覽">
+  <div class="wrap" id="app"><div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
       <div class="nav-tier"><span class="nav-label">全站入口</span>
         <a href="index-v2.html">首頁</a>
+        <a href="live-scores.html">即時比分</a>
         <a href="analysis-v2.html">運彩分析</a>
         <a href="methodology-v2.html">資料來源與統計方法</a>
       </div>
@@ -37,6 +55,7 @@
         <h1>NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將</h1>
         <p class="note">昨日賽果、今日賽程與明日賽程放在同一頁切換。沒有比賽時改列最近完賽與排名。</p>
         <p class="note"><a href="nhl-standings-v2.html">查看排名或積分榜</a></p>
+        <p class="quick-links"><a href="nhl-live-scores.html">查看 NHL 北美冰球 即時比分</a></p>
         <div class="switcher" role="tablist" aria-label="日期切換">
           <button type="button" role="tab" data-day="yesterday" aria-selected="false">昨日賽果</button>
           <button type="button" role="tab" data-day="today" aria-selected="true">今日賽程</button>
@@ -45,37 +64,37 @@
       </header>
       <section class="block"><div class="game-list"><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020601">
       <span class="when">2026/12/27　07:00　已結束　NHL 北美冰球</span>
-      <strong>坦帕灣閃電（客）對 佛羅里達美洲豹（主）</strong>
+      <strong>坦帕灣閃電 1 比 4 <b>佛羅里達美洲豹</b><span class="winner">（佛羅里達美洲豹勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020602">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>紐約島人（客）對 波士頓棕熊（主）</strong>
+      <strong>紐約島人 2 比 5 <b>波士頓棕熊</b><span class="winner">（波士頓棕熊勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020603">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>紐澤西魔鬼（客）對 水牛城軍刀（主）</strong>
+      <strong>紐澤西魔鬼 1 比 5 <b>水牛城軍刀</b><span class="winner">（水牛城軍刀勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020604">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>多倫多楓葉（客）對 蒙特婁加拿大人（主）</strong>
+      <strong>多倫多楓葉 2 比 3 <b>蒙特婁加拿大人</b><span class="winner">（蒙特婁加拿大人勝）</span>　延長賽</strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020606">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>匹茲堡企鵝（客）對 卡羅萊納颶風（主）</strong>
+      <strong>匹茲堡企鵝 2 比 8 <b>卡羅萊納颶風</b><span class="winner">（卡羅萊納颶風勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020607">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>底特律紅翼（客）對 納許維爾掠奪者（主）</strong>
+      <strong>底特律紅翼 1 比 3 <b>納許維爾掠奪者</b><span class="winner">（納許維爾掠奪者勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020608">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>溫尼伯噴射機（客）對 明尼蘇達荒野（主）</strong>
+      <strong><b>溫尼伯噴射機</b> 3 比 2 明尼蘇達荒野<span class="winner">（溫尼伯噴射機勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020605">
       <span class="when">2026/12/27　09:00　已結束　NHL 北美冰球</span>
-      <strong>哥倫布藍衣（客）對 華盛頓首都（主）</strong>
+      <strong>哥倫布藍衣 4 比 6 <b>華盛頓首都</b><span class="winner">（華盛頓首都勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020609">
       <span class="when">2026/12/27　11:00　已結束　NHL 北美冰球</span>
-      <strong>溫哥華加人（客）對 卡加利火焰（主）</strong>
+      <strong>溫哥華加人 1 比 2 <b>卡加利火焰</b><span class="winner">（卡加利火焰勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020610">
       <span class="when">2026/12/27　11:00　已結束　NHL 北美冰球</span>
-      <strong>猶他猛獁（客）對 洛杉磯國王（主）</strong>
+      <strong>猶他猛獁 0 比 4 <b>洛杉磯國王</b><span class="winner">（洛杉磯國王勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020611">
       <span class="when">2026/12/27　11:00　已結束　NHL 北美冰球</span>
-      <strong>維加斯金騎士（客）對 聖荷西鯊魚（主）</strong>
+      <strong>維加斯金騎士 3 比 4 <b>聖荷西鯊魚</b><span class="winner">（聖荷西鯊魚勝）</span>　射門決勝</strong>
     </a></div></section></div>
   <script src="assets/v2-common.js"></script>
   <script src="assets/phase1-site.js"></script>

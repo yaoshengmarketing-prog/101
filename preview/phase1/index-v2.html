@@ -3,6 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
   <title>運財・運彩 101｜今日即時比分、賽程賽果與運彩分析數據</title>
   <meta name="description" content="運彩101 整理 NBA 美國職籃、英超、網球與 NHL 北美冰球的今日賽程、比分與每場運彩分析數據：三年交手、主客場平均得分失分與傷兵。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/index-v2.html">
@@ -10,9 +23,14 @@
   <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("index"));</script>
 </head>
 <body>
-  <div class="wrap" id="app"><nav class="site-nav" aria-label="全站導覽">
+  <div class="wrap" id="app"><div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
       <div class="nav-tier"><span class="nav-label">全站入口</span>
         <a href="index-v2.html" aria-current="page">首頁</a>
+        <a href="live-scores.html">即時比分</a>
         <a href="analysis-v2.html">運彩分析</a>
         <a href="methodology-v2.html">資料來源與統計方法</a>
       </div>
@@ -36,78 +54,79 @@
         <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
         <h1>今日即時比分、賽程賽果與運彩分析數據</h1>
         <p class="note">本頁整理今日公開賽程，並連到各場單場數據。沒有比賽的球種會改列最近完賽與排名，不補假數字。</p>
+        <p class="quick-links"><a href="live-scores.html">查看今日即時比分</a></p>
       </header>
       <section class="block">
         <h2>今日賽事</h2>
         <div class="game-list"><a class="game-link" href="football-v2-preview.html?game=eng.1-401878733">
-      <span class="when">2026/12/27　01:30　未開賽　英超</span>
-      <strong>利物浦（客）對 赫爾城（主）</strong>
+      <span class="when">2026/12/27　01:30　已結束　英超</span>
+      <strong>利物浦 1 比 1 赫爾城<span class="winner">（和局）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910187">
       <span class="when">2026/12/27　02:00　已結束　NBA 美國職籃</span>
-      <strong>拓荒者（客）對 巫師（主）</strong>
+      <strong>拓荒者 113 比 123 <b>巫師</b><span class="winner">（巫師勝）</span></strong>
     </a><a class="game-link" href="football-v2-preview.html?game=eng.1-401878732">
-      <span class="when">2026/12/27　04:00　未開賽　英超</span>
-      <strong>曼城（客）對 紐卡索聯（主）</strong>
+      <span class="when">2026/12/27　04:00　已結束　英超</span>
+      <strong><b>曼城</b> 2 比 1 紐卡索聯<span class="winner">（曼城勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910188">
       <span class="when">2026/12/27　04:30　已結束　NBA 美國職籃</span>
-      <strong>黃蜂（客）對 老鷹（主）</strong>
+      <strong><b>黃蜂</b> 111 比 107 老鷹<span class="winner">（黃蜂勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910189">
       <span class="when">2026/12/27　06:00　已結束　NBA 美國職籃</span>
-      <strong>溜馬（客）對 爵士（主）</strong>
+      <strong><b>溜馬</b> 118 比 114 爵士<span class="winner">（溜馬勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910190">
       <span class="when">2026/12/27　07:00　已結束　NBA 美國職籃</span>
-      <strong>鵜鶘（客）對 籃網（主）</strong>
+      <strong>鵜鶘 110 比 113 <b>籃網</b><span class="winner">（籃網勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020601">
       <span class="when">2026/12/27　07:00　已結束　NHL 北美冰球</span>
-      <strong>坦帕灣閃電（客）對 佛羅里達美洲豹（主）</strong>
+      <strong>坦帕灣閃電 1 比 4 <b>佛羅里達美洲豹</b><span class="winner">（佛羅里達美洲豹勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910191">
       <span class="when">2026/12/27　08:00　已結束　NBA 美國職籃</span>
-      <strong>暴龍（客）對 魔術（主）</strong>
+      <strong>暴龍 84 比 94 <b>魔術</b><span class="winner">（魔術勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020602">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>紐約島人（客）對 波士頓棕熊（主）</strong>
+      <strong>紐約島人 2 比 5 <b>波士頓棕熊</b><span class="winner">（波士頓棕熊勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020603">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>紐澤西魔鬼（客）對 水牛城軍刀（主）</strong>
+      <strong>紐澤西魔鬼 1 比 5 <b>水牛城軍刀</b><span class="winner">（水牛城軍刀勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020604">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>多倫多楓葉（客）對 蒙特婁加拿大人（主）</strong>
+      <strong>多倫多楓葉 2 比 3 <b>蒙特婁加拿大人</b><span class="winner">（蒙特婁加拿大人勝）</span>　延長賽</strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020606">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>匹茲堡企鵝（客）對 卡羅萊納颶風（主）</strong>
+      <strong>匹茲堡企鵝 2 比 8 <b>卡羅萊納颶風</b><span class="winner">（卡羅萊納颶風勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020607">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>底特律紅翼（客）對 納許維爾掠奪者（主）</strong>
+      <strong>底特律紅翼 1 比 3 <b>納許維爾掠奪者</b><span class="winner">（納許維爾掠奪者勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020608">
       <span class="when">2026/12/27　08:00　已結束　NHL 北美冰球</span>
-      <strong>溫尼伯噴射機（客）對 明尼蘇達荒野（主）</strong>
+      <strong><b>溫尼伯噴射機</b> 3 比 2 明尼蘇達荒野<span class="winner">（溫尼伯噴射機勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910192">
       <span class="when">2026/12/27　09:00　已結束　NBA 美國職籃</span>
-      <strong>活塞（客）對 公牛（主）</strong>
+      <strong><b>活塞</b> 115 比 106 公牛<span class="winner">（活塞勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910193">
       <span class="when">2026/12/27　09:00　已結束　NBA 美國職籃</span>
-      <strong>太陽（客）對 獨行俠（主）</strong>
+      <strong>太陽 109 比 117 <b>獨行俠</b><span class="winner">（獨行俠勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020605">
       <span class="when">2026/12/27　09:00　已結束　NHL 北美冰球</span>
-      <strong>哥倫布藍衣（客）對 華盛頓首都（主）</strong>
+      <strong>哥倫布藍衣 4 比 6 <b>華盛頓首都</b><span class="winner">（華盛頓首都勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020609">
       <span class="when">2026/12/27　11:00　已結束　NHL 北美冰球</span>
-      <strong>溫哥華加人（客）對 卡加利火焰（主）</strong>
+      <strong>溫哥華加人 1 比 2 <b>卡加利火焰</b><span class="winner">（卡加利火焰勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020610">
       <span class="when">2026/12/27　11:00　已結束　NHL 北美冰球</span>
-      <strong>猶他猛獁（客）對 洛杉磯國王（主）</strong>
+      <strong>猶他猛獁 0 比 4 <b>洛杉磯國王</b><span class="winner">（洛杉磯國王勝）</span></strong>
     </a><a class="game-link" href="hockey-v2-preview.html?game=nhl-2026020611">
       <span class="when">2026/12/27　11:00　已結束　NHL 北美冰球</span>
-      <strong>維加斯金騎士（客）對 聖荷西鯊魚（主）</strong>
+      <strong>維加斯金騎士 3 比 4 <b>聖荷西鯊魚</b><span class="winner">（聖荷西鯊魚勝）</span>　射門決勝</strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910194">
       <span class="when">2026/12/27　11:30　已結束　NBA 美國職籃</span>
-      <strong>灰熊（客）對 快艇（主）</strong>
+      <strong><b>灰熊</b> 122 比 100 快艇<span class="winner">（灰熊勝）</span></strong>
     </a><a class="game-link" href="football-v2-preview.html?game=aus.1-401892115">
-      <span class="when">2026/12/27　15:00　未開賽　澳洲職業聯賽</span>
-      <strong>奧克蘭足球會（客）對 墨爾本城（主）</strong>
+      <span class="when">2026/12/27　15:00　已結束　澳洲職業聯賽</span>
+      <strong>奧克蘭足球會 0 比 3 <b>墨爾本城</b><span class="winner">（墨爾本城勝）</span></strong>
     </a><a class="game-link" href="football-v2-preview.html?game=aus.1-401892114">
-      <span class="when">2026/12/27　17:00　未開賽　澳洲職業聯賽</span>
-      <strong>中央海岸水手（客）對 阿德雷德聯（主）</strong>
+      <span class="when">2026/12/27　17:00　已結束　澳洲職業聯賽</span>
+      <strong>中央海岸水手 0 比 3 <b>阿德雷德聯</b><span class="winner">（阿德雷德聯勝）</span></strong>
     </a><a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110566">
       <span class="when">2026/12/27　19:35　未開賽　CBA 中國職籃</span>
       <strong>廣州智都集團（客）對 江蘇肯帝亞（主）</strong>
@@ -121,8 +140,8 @@
       <span class="when">2026/12/27　19:35　未開賽　CBA 中國職籃</span>
       <strong>新疆廣匯能源（客）對 上海久事（主）</strong>
     </a><a class="game-link" href="football-v2-preview.html?game=eng.1-401878736">
-      <span class="when">2026/12/27　22:00　未開賽　英超</span>
-      <strong>切爾西（客）對 科芬特里城（主）</strong>
+      <span class="when">2026/12/27　22:00　進行中　英超</span>
+      <strong>切爾西 3 比 0 科芬特里城</strong>
     </a></div>
       </section>
       <section class="block"><h2>網球</h2><div class="status-box">今日無賽事。以下列出即將開打場次與世界排名（官方週榜）。</div>

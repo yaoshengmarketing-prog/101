@@ -74,6 +74,36 @@ HUBS = [
     "tennis-v2-hub.html",
     "tennis-v2-preview.html",
 ]
+LIVE_PAGES = {
+    "live-scores.html": "即時比分｜今日 NBA、英超、NHL、網球比分｜運彩101",
+    "basketball-live-scores.html": "籃球即時比分｜NBA 美國職籃、NCAA、CBA｜運彩101",
+    "football-live-scores.html": "足球即時比分｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
+    "hockey-live-scores.html": "冰球即時比分｜NHL 北美冰球今日比分｜運彩101",
+    "tennis-live-scores.html": "網球即時比分｜ATP 男子職網、WTA 女子職網｜運彩101",
+    "nba-live-scores.html": "NBA 美國職籃即時比分｜今日比分與賽果｜運彩101",
+    "epl-live-scores.html": "英超即時比分｜今日比分、賽果與積分｜運彩101",
+    "nhl-live-scores.html": "NHL 北美冰球即時比分｜今日比分與賽果｜運彩101",
+}
+LIVE_DESCRIPTIONS = {
+    "live-scores.html": "運彩101 今日即時比分總覽：彙整 NBA 美國職籃、英超、NHL 北美冰球與 ATP／WTA 網球今日進行中比分、已完賽賽果與即將開打賽程，點擊任一場直接查看兩隊完整數據。",
+    "basketball-live-scores.html": "籃球今日即時比分與賽果：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃與歐洲籃球聯賽進行中比數、完賽結果與今日賽程，每場可直連兩隊數據頁。",
+    "football-live-scores.html": "足球今日即時比分與賽果：英超、歐冠、西甲、義甲、德甲與法甲進行中比數、完賽結果與今日賽程，每場可直連兩隊數據頁。",
+    "hockey-live-scores.html": "冰球今日即時比分與賽果：NHL 北美冰球進行中比數、完賽結果（含延長賽與射門決勝標註）與今日賽程，每場可直連兩隊數據頁。",
+    "tennis-live-scores.html": "網球今日即時比分與賽果：ATP 男子職網、WTA 女子職網與聯合盃單打比數、完賽結果與近期賽程，每場可直連雙方完整數據頁。",
+    "nba-live-scores.html": "NBA 美國職籃今日即時比分、進行中節數與已完賽終場比數，點擊任一場次直接查看兩隊三年交手、傷兵與主客場數據。",
+    "epl-live-scores.html": "英超今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、傷兵與角球數據。",
+    "nhl-live-scores.html": "NHL 北美冰球今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、主客場進失球與先發門將。",
+}
+LIVE_H1S = {
+    "live-scores.html": "今日即時比分",
+    "basketball-live-scores.html": "籃球即時比分",
+    "football-live-scores.html": "足球即時比分",
+    "hockey-live-scores.html": "冰球即時比分",
+    "tennis-live-scores.html": "網球即時比分",
+    "nba-live-scores.html": "NBA 美國職籃即時比分",
+    "epl-live-scores.html": "英超即時比分",
+    "nhl-live-scores.html": "NHL 北美冰球即時比分",
+}
 HUB_TITLES = {
     "basketball-v2-hub.html": "籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA｜運彩101",
     "football-v2-hub.html": "足球運彩分析數據｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
@@ -380,7 +410,7 @@ def main() -> int:
             return fail(f"{name} 出現預測或保證用語")
 
     index = htmls["index-v2.html"]
-    for label in ("首頁", "運彩分析", "資料來源與統計方法", "籃球總覽", "足球總覽", "網球總覽", "NHL 北美冰球", "NBA 美國職籃", "英超", "ATP 男子職網", "WTA 女子職網", "德甲積分榜"):
+    for label in ("首頁", "即時比分", "運彩分析", "資料來源與統計方法", "籃球總覽", "足球總覽", "網球總覽", "NHL 北美冰球", "NBA 美國職籃", "英超", "ATP 男子職網", "WTA 女子職網", "德甲積分榜"):
         if label not in index:
             return fail("首頁缺少 " + label)
     if "hockey-v2-hub.html" in index.split("球種總覽", 1)[-1].split("主力聯賽", 1)[0]:
@@ -488,7 +518,7 @@ def main() -> int:
         if "賽前數據" in title.group(1):
             return fail(f"{name} title 仍含賽前數據")
 
-    for name in list(PAGES) + HUBS:
+    for name in list(PAGES) + HUBS + list(LIVE_PAGES):
         html = (ROOT / name).read_text(encoding="utf-8")
         if "index-v2.html" not in html or "analysis-v2.html" not in html:
             return fail(f"{name} 缺少回首頁或運彩分析連結")
@@ -516,6 +546,159 @@ def main() -> int:
     site = json.loads((ROOT / "data" / "phase1-site.json").read_text(encoding="utf-8"))
     if not site.get("dates", {}).get("today"):
         return fail("全站快照缺少今日日期")
+    if not site.get("updatedAt"):
+        return fail("全站快照缺少資料更新時間")
+
+    scored_today = [
+        game for game in site.get("todayGames") or []
+        if game.get("status") in ("已結束", "進行中", "已完賽")
+        and game.get("awayScore") is not None
+        and game.get("homeScore") is not None
+    ]
+    if scored_today:
+        sample = scored_today[0]
+        needle = f"{sample['awayScore']} 比 {sample['homeScore']}"
+        if needle not in htmls["index-v2.html"]:
+            return fail("首頁完賽或進行中場次未顯示真實比分")
+        league_pages = {
+            "NBA 美國職籃": "nba-v2.html",
+            "英超": "epl-v2.html",
+            "NHL 北美冰球": "nhl-v2.html",
+        }
+        page = league_pages.get(sample.get("league"))
+        if page and needle not in htmls[page]:
+            return fail(f"{page} 完賽或進行中場次未顯示真實比分")
+
+    for name, expected_title in LIVE_PAGES.items():
+        path = ROOT / name
+        if not path.exists():
+            return fail(f"缺少 {name}")
+        html = path.read_text(encoding="utf-8")
+        htmls[name] = html
+        if "資料載入中" in html:
+            return fail(f"{name} 仍是資料載入中空殼")
+        if len(re.findall(r"<h1[\s>]", html)) != 1:
+            return fail(f"{name} h1 數量不是 1")
+        title = re.search(r"<title>(.*?)</title>", html)
+        if not title or title.group(1) != expected_title:
+            return fail(f"{name} title 不符：{title.group(1) if title else '無'}")
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html)
+        if not desc or desc.group(1) != LIVE_DESCRIPTIONS[name]:
+            return fail(f"{name} description 不符：{desc.group(1) if desc else '無'}")
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html)
+        if not h1 or h1.group(1) != LIVE_H1S[name]:
+            return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
+        canon = re.search(r'rel="canonical" href="([^"]+)"', html)
+        if not canon or not canon.group(1).startswith(SITE + name):
+            return fail(f"{name} canonical 不正確")
+        if "即時比分" not in html or "index-v2.html" not in html:
+            return fail(f"{name} 缺少全站導覽")
+        if "資料更新時間：" not in html or "台灣時間" not in html:
+            return fail(f"{name} 缺少誠實的資料更新時間")
+        if "賽前數據" in html:
+            return fail(f"{name} 出現賽前數據")
+        if re.search(r"\bLive\b|\bVS\b|\bATS\b|\bH2H\b", html):
+            return fail(f"{name} 出現英文術語")
+        if "全部" not in html or "進行中" not in html or "未開賽" not in html or "已完賽" not in html:
+            return fail(f"{name} 缺少狀態篩選")
+        if "今日無賽事" not in html and "score-card" not in html:
+            return fail(f"{name} 缺少比分卡或今日無賽事說明")
+        seo_blob = f"{title.group(1)}\n{desc.group(1)}\n{html}"
+        for word in FORBIDDEN_SEO:
+            if word in title.group(1) or word in desc.group(1):
+                return fail(f"{name} title 或 description 含禁用詞：{word}")
+        cleaned = html.replace("不做勝負預測", "")
+        if re.search(r"預測|保證獲利|明牌", cleaned):
+            return fail(f"{name} 出現預測或保證用語")
+        if "查看兩隊數據" not in html and "查看賽後數據" not in html and "查看即時數據" not in html and "今日無賽事" not in html:
+            return fail(f"{name} 缺少單場數據連結文案")
+        for href in re.findall(r'href="([^"]+)"', html):
+            target = local_target(href)
+            if target is None:
+                continue
+            if not target.exists():
+                return fail(f"{name} 連到不存在的 {href}")
+
+    for name in ("nba-v2.html", "epl-v2.html", "nhl-v2.html", "basketball-v2-hub.html", "football-v2-hub.html", "hockey-v2-hub.html", "tennis-v2-hub.html"):
+        html = (ROOT / name).read_text(encoding="utf-8")
+        if "即時比分" not in html:
+            return fail(f"{name} 缺少即時比分入口")
+
+    css_files = [
+        "assets/basketball-v2.css",
+        "assets/football-v2.css",
+        "assets/hockey-v2.css",
+        "assets/tennis-v2.css",
+        "assets/tennis-v2-hub.css",
+        "assets/phase1-site.css",
+    ]
+    for rel in css_files:
+        css = (ROOT / rel).read_text(encoding="utf-8")
+        if 'html[data-theme="dark"]' not in css:
+            return fail(f"{rel} 缺少深色模式覆寫")
+    site_css = (ROOT / "assets" / "phase1-site.css").read_text(encoding="utf-8")
+    if "white-space: nowrap" not in site_css.split(".winner", 1)[-1][:180]:
+        return fail("比分勝負標籤未禁止中途換行")
+
+    live_html = htmls["live-scores.html"]
+    for game in site.get("todayGames") or []:
+        if game.get("league") and game.get("href") and game["href"] in live_html:
+            card = live_html.split(f'href="{game["href"]}"', 1)[-1].split("</a>", 1)[0]
+            if game["league"] not in card:
+                return fail(f"即時比分卡缺少聯賽名稱：{game['league']}")
+            if game.get("finish") and card.count(game["finish"]) > 1:
+                return fail(f"即時比分卡重複標示 {game['finish']}")
+            if game.get("status") == "進行中" and (game.get("period") or game.get("clock")):
+                progress = " ".join(str(x) for x in (game.get("period"), game.get("clock")) if x)
+                if progress and progress not in card and str(game.get("clock") or "") not in card:
+                    return fail("進行中場次未顯示來源提供的節數或時間")
+
+    tennis_live = htmls["tennis-live-scores.html"]
+    tennis_today = [g for g in site.get("todayGames") or [] if g.get("sport") == "tennis"]
+    if not tennis_today and "今日無賽事" not in tennis_live:
+        return fail("網球無賽日未顯示今日無賽事")
+
+    tennis_filter = r"""
+const fs = require('fs');
+const vm = require('vm');
+const data = JSON.parse(fs.readFileSync('data/phase1-site.json','utf8'));
+function El(){ this.innerHTML=''; this.attrs={}; }
+El.prototype.setAttribute=function(k,v){ this.attrs[k]=String(v); };
+El.prototype.getAttribute=function(k){ return this.attrs[k] ?? null; };
+El.prototype.querySelector=function(){ return null; };
+El.prototype.querySelectorAll=function(){ return []; };
+El.prototype.addEventListener=function(){};
+const app = new El();
+const documentElement = new El();
+const head = { appendChild(){} };
+const document = {
+  title:'', documentElement, head, visibilityState:'visible',
+  getElementById(id){ return id==='app' ? app : null; },
+  querySelector(){ return null; },
+  querySelectorAll(){ return []; },
+  addEventListener(){},
+  createElement(){ return new El(); },
+};
+const ctx = { console, document, location:{search:''}, localStorage:{getItem(){return 'light';}, setItem(){}}, URLSearchParams, globalThis:{} };
+ctx.window = ctx; ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('assets/v2-common.js','utf8'), ctx);
+vm.runInContext(fs.readFileSync('assets/phase1-site.js','utf8'), ctx);
+const tennisToday = (data.todayGames||[]).filter(g => g.sport==='tennis');
+if (!tennisToday.length) {
+  ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '進行中');
+  if (!app.innerHTML.includes('目前沒有進行中的賽事')) { console.error('網球進行中篩選未顯示空狀態'); process.exit(1); }
+  if (app.innerHTML.includes('即將開打')) { console.error('網球進行中篩選仍列出即將開打'); process.exit(1); }
+  ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '已完賽');
+  if (app.innerHTML.includes('即將開打')) { console.error('網球已完賽篩選仍列出即將開打'); process.exit(1); }
+  if (!app.innerHTML.includes('最近完賽') && !app.innerHTML.includes('目前沒有完賽紀錄')) { console.error('網球已完賽篩選缺少完賽說明'); process.exit(1); }
+  ctx.Phase1Site.renderLiveScores(data, app, 'tennis', '未開賽');
+  if (!app.innerHTML.includes('即將開打') && !app.innerHTML.includes('目前沒有未開賽場次')) { console.error('網球未開賽篩選缺少即將開打'); process.exit(1); }
+}
+"""
+    filtered = subprocess.run(["node", "-e", tennis_filter], cwd=ROOT, capture_output=True, text=True)
+    if filtered.returncode != 0:
+        return fail(filtered.stderr.strip() or filtered.stdout.strip() or "網球即時比分篩選測試失敗")
 
     builder = r"""
 const fs = require('fs');

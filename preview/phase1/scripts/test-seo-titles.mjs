@@ -25,6 +25,14 @@ const PAGE_TITLES = {
   "bundesliga-standings-v2.html": "德甲積分榜｜最新排名、主客場進失球與近況｜運彩101",
   "nhl-standings-v2.html": "NHL 北美冰球戰績排名｜東西區積分與主客場｜運彩101",
   "tennis-rankings-v2.html": "ATP／WTA 世界排名｜男女單最新官方週榜｜運彩101",
+  "live-scores.html": "即時比分｜今日 NBA、英超、NHL、網球比分｜運彩101",
+  "basketball-live-scores.html": "籃球即時比分｜NBA 美國職籃、NCAA、CBA｜運彩101",
+  "football-live-scores.html": "足球即時比分｜英超、西甲、義甲、德甲、法甲、歐冠｜運彩101",
+  "hockey-live-scores.html": "冰球即時比分｜NHL 北美冰球今日比分｜運彩101",
+  "tennis-live-scores.html": "網球即時比分｜ATP 男子職網、WTA 女子職網｜運彩101",
+  "nba-live-scores.html": "NBA 美國職籃即時比分｜今日比分與賽果｜運彩101",
+  "epl-live-scores.html": "英超即時比分｜今日比分、賽果與積分｜運彩101",
+  "nhl-live-scores.html": "NHL 北美冰球即時比分｜今日比分與賽果｜運彩101",
 };
 const FEATURED_GAMES = {
   "basketball-v2-preview.html": ["data/basketball-v2-preview.json", (data) => C.basketballSeo(data)],
@@ -50,6 +58,24 @@ const PAGE_DESCRIPTIONS = {
   "bundesliga-standings-v2.html": "德甲最新積分榜與排名、勝和敗場次、主客場進球與失球數、淨勝球與近況整理。",
   "nhl-standings-v2.html": "NHL 北美冰球最新東西區戰績排名、積分、主客場戰績、場均進球與失球及近十場近況。",
   "tennis-rankings-v2.html": "ATP 男子職網與 WTA 女子職網最新官方世界單打前 50 排名與積分整理。",
+  "live-scores.html": "運彩101 今日即時比分總覽：彙整 NBA 美國職籃、英超、NHL 北美冰球與 ATP／WTA 網球今日進行中比分、已完賽賽果與即將開打賽程，點擊任一場直接查看兩隊完整數據。",
+  "basketball-live-scores.html": "籃球今日即時比分與賽果：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃與歐洲籃球聯賽進行中比數、完賽結果與今日賽程，每場可直連兩隊數據頁。",
+  "football-live-scores.html": "足球今日即時比分與賽果：英超、歐冠、西甲、義甲、德甲與法甲進行中比數、完賽結果與今日賽程，每場可直連兩隊數據頁。",
+  "hockey-live-scores.html": "冰球今日即時比分與賽果：NHL 北美冰球進行中比數、完賽結果（含延長賽與射門決勝標註）與今日賽程，每場可直連兩隊數據頁。",
+  "tennis-live-scores.html": "網球今日即時比分與賽果：ATP 男子職網、WTA 女子職網與聯合盃單打比數、完賽結果與近期賽程，每場可直連雙方完整數據頁。",
+  "nba-live-scores.html": "NBA 美國職籃今日即時比分、進行中節數與已完賽終場比數，點擊任一場次直接查看兩隊三年交手、傷兵與主客場數據。",
+  "epl-live-scores.html": "英超今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、傷兵與角球數據。",
+  "nhl-live-scores.html": "NHL 北美冰球今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、主客場進失球與先發門將。",
+};
+const LIVE_H1S = {
+  "live-scores.html": "今日即時比分",
+  "basketball-live-scores.html": "籃球即時比分",
+  "football-live-scores.html": "足球即時比分",
+  "hockey-live-scores.html": "冰球即時比分",
+  "tennis-live-scores.html": "網球即時比分",
+  "nba-live-scores.html": "NBA 美國職籃即時比分",
+  "epl-live-scores.html": "英超即時比分",
+  "nhl-live-scores.html": "NHL 北美冰球即時比分",
 };
 
 function loadCommon() {
@@ -79,17 +105,33 @@ function assertSeoClean(title, description, extra = "") {
 
 const C = loadCommon();
 
-test("17 fixed preview pages lock approved titles, descriptions, and h1", () => {
+test("fixed preview pages lock approved titles, descriptions, and h1", () => {
   for (const [file, title] of Object.entries(PAGE_TITLES)) {
     const meta = htmlMeta(file);
     assert.equal(meta.title, title, file);
     assert.ok(meta.description, `${file} description 空白`);
     if (PAGE_DESCRIPTIONS[file]) assert.equal(meta.description, PAGE_DESCRIPTIONS[file], file);
     assert.ok(meta.h1, `${file} 缺少 h1`);
+    if (LIVE_H1S[file]) assert.equal(meta.h1, LIVE_H1S[file], file);
     assertSeoClean(meta.title, meta.description, meta.h1);
     if (file !== "analysis-v2.html") {
       assert.equal(meta.title.includes("賽前數據"), false, `${file} title 含賽前數據`);
     }
+  }
+});
+
+test("live-score pages stay statically pre-rendered and avoid banned labels", () => {
+  for (const file of Object.keys(LIVE_H1S)) {
+    const html = readFileSync(join(ROOT, file), "utf8");
+    assert.equal(html.includes("資料載入中"), false, `${file} 仍是資料載入中`);
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${file} h1 數量`);
+    assert.match(html, /rel="canonical" href="https:\/\/yaoshengmarketing-prog\.github\.io\/101\/preview\/phase1\//);
+    assert.equal(html.includes("賽前數據"), false, `${file} 含賽前數據`);
+    assert.equal(/\bLive\b|\bVS\b|\bATS\b|\bH2H\b/.test(html), false, `${file} 含英文術語`);
+    assert.equal(html.includes("過／未"), false, `${file} 含過／未`);
+    for (const word of FORBIDDEN) assert.equal(html.includes(word), false, `${file} 含 ${word}`);
+    assert.equal(html.includes("live-scores.html") || file === "live-scores.html", true);
+    assert.equal(html.includes("index-v2.html"), true, `${file} 缺少首頁連結`);
   }
 });
 
