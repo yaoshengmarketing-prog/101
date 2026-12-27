@@ -142,12 +142,14 @@ function writePage(file, spec) {
 
 function sitePages(liveOnly = false) {
   const data = readJson("data/phase1-site.json");
+  const common = vm.createContext({});
+  loadScripts(common, ["assets/v2-common.js"]);
+  const footballLeagues = Object.keys(common.V2Common.FOOTBALL_LEAGUE_PAGES);
   const pages = [
     ["index-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderIndex(data, dom.app)],
     ["analysis-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderAnalysis(data, dom.app)],
     ["methodology-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderMethodology(dom.app)],
     ["nba-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "nba")],
-    ["epl-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "epl")],
     ["nhl-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "nhl")],
     ["atp-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "atp")],
     ["wta-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, "wta")],
@@ -162,7 +164,6 @@ function sitePages(liveOnly = false) {
     "analysis-v2.html": `Phase1Site.boot("analysis")`,
     "methodology-v2.html": `Phase1Site.boot("methodology")`,
     "nba-v2.html": `Phase1Site.boot("league","nba")`,
-    "epl-v2.html": `Phase1Site.boot("league","epl")`,
     "nhl-v2.html": `Phase1Site.boot("league","nhl")`,
     "atp-v2.html": `Phase1Site.boot("league","atp")`,
     "wta-v2.html": `Phase1Site.boot("league","wta")`,
@@ -172,7 +173,12 @@ function sitePages(liveOnly = false) {
     "nhl-standings-v2.html": `Phase1Site.boot("standings","nhl")`,
     "tennis-rankings-v2.html": `Phase1Site.boot("tennis-rankings")`,
   };
-  for (const scope of ["all", "basketball", "football", "hockey", "tennis", "nba", "epl", "nhl"]) {
+  for (const key of footballLeagues) {
+    const file = `${key}-v2.html`;
+    pages.push([file, "", (sandbox, dom) => sandbox.Phase1Site.renderLeague(data, dom.app, key)]);
+    boot[file] = `Phase1Site.boot("league",${JSON.stringify(key)})`;
+  }
+  for (const scope of ["all", "basketball", "football", "hockey", "tennis", "nba", ...footballLeagues, "nhl"]) {
     const file = scope === "all" ? "live-scores.html" : `${scope}-live-scores.html`;
     pages.push([file, "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, scope), scope]);
     boot[file] = `Phase1Site.boot("live",${JSON.stringify(scope)})`;

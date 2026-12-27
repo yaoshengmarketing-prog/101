@@ -141,6 +141,39 @@ class FreshnessGateTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "run")
 
+    def test_full_publish_stages_new_analysis_pages_and_all_live_pages(self) -> None:
+        fake_git = self.root / "git"
+        fake_git.write_text(
+            '#!/usr/bin/env bash\n'
+            'case "$1" in\n'
+            '  add) shift 2; printf "%s\\n" "$@" ;;\n'
+            '  diff) [ "$*" = "diff --cached --quiet" ] ;;\n'
+            '  *) exit 1 ;;\n'
+            'esac\n',
+            encoding="utf-8",
+        )
+        fake_git.chmod(0o755)
+        result = subprocess.run(
+            ["bash", str(SCRIPT.with_name("publish-phase1-data.sh"))],
+            cwd=SCRIPT.parents[3],
+            env={**os.environ, "COMMIT_PLAN": "full", "PATH": f"{self.root}:{os.environ['PATH']}"},
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        staged = result.stdout.splitlines()
+        new_leagues = ("laliga", "seriea", "bundesliga", "ligue1", "ucl")
+        expected = [
+            *(f"{key}-v2.html" for key in new_leagues),
+            "live-scores.html",
+            *(f"{key}-live-scores.html" for key in (
+                "basketball", "football", "hockey", "tennis", "nba", "epl", *new_leagues, "nhl"
+            )),
+        ]
+        for page in expected:
+            with self.subTest(page=page):
+                self.assertEqual(staged.count(f"preview/phase1/{page}"), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

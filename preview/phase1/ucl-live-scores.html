@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+  (function () {
+    try {
+      var theme = (localStorage.getItem("yc101-theme") || document.documentElement.getAttribute("data-theme")) === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute("content", theme);
+    } catch (err) {
+      if (!document.documentElement.hasAttribute("data-theme")) document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+  </script>
+  <title>歐冠即時比分｜今日比分、賽果與積分｜運彩101</title>
+  <meta name="description" content="歐冠今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、傷兵與角球數據。">
+  <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/ucl-live-scores.html">
+  <link rel="stylesheet" href="assets/phase1-site.css">
+  <script>document.addEventListener("DOMContentLoaded",()=>Phase1Site.boot("live","ucl"));</script>
+</head>
+<body>
+  <div class="wrap" id="app" data-live-page=""><div class="top-bar">
+      <a class="brand" href="index-v2.html">運彩101</a>
+      <button type="button" class="theme-toggle" data-theme-toggle>深色模式</button>
+    </div>
+    <nav class="site-nav" aria-label="全站導覽">
+      <div class="nav-tier"><span class="nav-label">全站入口</span>
+        <a href="index-v2.html">首頁</a>
+        <a href="live-scores.html">即時比分</a>
+        <a href="analysis-v2.html">運彩分析</a>
+        <a href="methodology-v2.html">資料來源與統計方法</a>
+      </div>
+      <div class="nav-tier"><span class="nav-label">球種總覽</span>
+        <a href="basketball-v2-hub.html">籃球總覽</a>
+        <a href="football-v2-hub.html">足球總覽</a>
+        <a href="tennis-v2-hub.html">網球總覽</a>
+        <a href="nhl-v2.html">NHL 北美冰球</a>
+      </div>
+      <div class="nav-tier"><span class="nav-label">主力聯賽</span>
+        <a href="nba-v2.html">NBA 美國職籃</a>
+        <a href="epl-v2.html">英超</a>
+        <a href="laliga-v2.html">西甲</a>
+        <a href="seriea-v2.html">義甲</a>
+        <a href="bundesliga-v2.html">德甲</a>
+        <a href="ligue1-v2.html">法甲</a>
+        <a href="ucl-v2.html">歐冠</a>
+        <a href="nhl-v2.html">NHL 北美冰球</a>
+        <a href="atp-v2.html">ATP 男子職網</a>
+        <a href="wta-v2.html">WTA 女子職網</a>
+        <a href="bundesliga-standings-v2.html">德甲積分榜</a>
+        <a href="tennis-rankings-v2.html">ATP／WTA 世界排名</a>
+      </div>
+    </nav>
+      <header class="hero">
+        <div class="live-page-title">
+          <h1>歐冠即時比分</h1>
+          <p class="note" data-updated-at>資料更新時間：2026/12/28 02:47（台灣時間）</p>
+        </div>
+        <nav class="live-score-nav" aria-label="球種即時比分">
+          <span class="nav-label">球種即時比分</span>
+          <a href="live-scores.html">全部即時比分</a>
+          <a href="basketball-live-scores.html">籃球即時比分</a>
+          <a href="football-live-scores.html">足球即時比分</a>
+          <a href="hockey-live-scores.html">冰球即時比分</a>
+          <a href="tennis-live-scores.html">網球即時比分</a>
+        </nav>
+        <nav class="live-score-nav" aria-label="主力聯賽即時比分">
+          <span class="nav-label">主力聯賽即時比分</span>
+          <a href="nba-live-scores.html">NBA 即時比分</a>
+          <a href="epl-live-scores.html">英超即時比分</a>
+          <a href="laliga-live-scores.html">西甲即時比分</a>
+          <a href="seriea-live-scores.html">義甲即時比分</a>
+          <a href="bundesliga-live-scores.html">德甲即時比分</a>
+          <a href="ligue1-live-scores.html">法甲即時比分</a>
+          <a href="ucl-live-scores.html" aria-current="page">歐冠即時比分</a>
+          <a href="nhl-live-scores.html">NHL 即時比分</a>
+        </nav>
+        <div class="filters" role="group" aria-label="比賽狀態篩選">
+          <button type="button" data-status="全部" aria-pressed="true">全部</button><button type="button" data-status="進行中" aria-pressed="false">進行中</button><button type="button" data-status="未開賽" aria-pressed="false">未開賽</button><button type="button" data-status="已完賽" aria-pressed="false">已完賽</button>
+        </div>
+      </header>
+      <section class="block" data-live-results aria-label="今日比分">
+        <div data-score-list>
+      <div class="status-box">今日無賽事</div>
+      <h3>最近完賽</h3><div class="score-list"><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽</span>
+      </span>
+      <span class="score-team is-winner">
+        <span class="score-name"><span class="score-side away">客</span>皇家馬德里<span class="score-win">勝</span></span>
+        <strong class="score-number">4</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>兵工廠</span>
+        <strong class="score-number">2</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>國際米蘭</span>
+        <strong class="score-number">1</strong>
+      </span>
+      <span class="score-team is-winner">
+        <span class="score-name"><span class="score-side home">主</span>多特蒙德<span class="score-win">勝</span></span>
+        <strong class="score-number">2</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽・和局</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>費內巴切</span>
+        <strong class="score-number">2</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>林茨競技</span>
+        <strong class="score-number">2</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>博德閃耀</span>
+        <strong class="score-number">0</strong>
+      </span>
+      <span class="score-team is-winner">
+        <span class="score-name"><span class="score-side home">主</span>朗斯<span class="score-win">勝</span></span>
+        <strong class="score-number">4</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽</span>
+      </span>
+      <span class="score-team is-winner">
+        <span class="score-name"><span class="score-side away">客</span>波多<span class="score-win">勝</span></span>
+        <strong class="score-number">2</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>利物浦</span>
+        <strong class="score-number">1</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽・和局</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>馬德里競技</span>
+        <strong class="score-number">1</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>PSV恩荷芬</span>
+        <strong class="score-number">1</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽</span>
+      </span>
+      <span class="score-team is-winner">
+        <span class="score-name"><span class="score-side away">客</span>里爾<span class="score-win">勝</span></span>
+        <strong class="score-number">1</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>斯圖加特</span>
+        <strong class="score-number">0</strong>
+      </span>
+      </article><article class="score-card"><span class="score-heading">
+        <span class="score-league">歐冠</span>
+        <span class="status-pill final">已完賽・和局</span>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side away">客</span>科莫</span>
+        <strong class="score-number">0</strong>
+      </span>
+      <span class="score-team">
+        <span class="score-name"><span class="score-side home">主</span>皇家貝提斯</span>
+        <strong class="score-number">0</strong>
+      </span>
+      </article></div>
+    </div>
+      </section></div>
+  <script type="application/json" id="live-page-data">{"dates":{"yesterday":"2026/12/27","today":"2026/12/28","tomorrow":"2026/12/29"},"updatedAt":"2026-12-27T18:47:01.651Z","updatedAtTaiwan":"2026/12/28 02:47","todayGames":[],"liveFallback":{"upcoming":[],"recent":[{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"兵工廠","away":"皇家馬德里","homeScore":2,"awayScore":4,"winner":"皇家馬德里","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"多特蒙德","away":"國際米蘭","homeScore":2,"awayScore":1,"winner":"多特蒙德","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"林茨競技","away":"費內巴切","homeScore":2,"awayScore":2,"winner":"","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"朗斯","away":"博德閃耀","homeScore":4,"awayScore":0,"winner":"朗斯","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"利物浦","away":"波多","homeScore":1,"awayScore":2,"winner":"波多","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"PSV恩荷芬","away":"馬德里競技","homeScore":1,"awayScore":1,"winner":"","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"04:00","home":"斯圖加特","away":"里爾","homeScore":0,"awayScore":1,"winner":"里爾","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"},{"taiwanDate":"2026/12/10","taiwanTime":"01:45","home":"皇家貝提斯","away":"科莫","homeScore":0,"awayScore":0,"winner":"","sport":"football","leagueId":"uefa.champions","league":"歐冠","status":"final"}]}}</script>
+  <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
+  <script src="assets/phase1-site.js"></script>
+</body>
+</html>

@@ -12,6 +12,8 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from v2_hub_fallback import football_name_map, football_recent
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 TW = timezone(timedelta(hours=8))
@@ -35,6 +37,13 @@ FOOTBALL_IDS = {
     "法甲": "fra.1",
     "歐冠": "uefa.champions",
     "歐霸": "uefa.europa",
+}
+FOOTBALL_LEAGUE_PAGES = {
+    "laliga": "西甲",
+    "seriea": "義甲",
+    "bundesliga": "德甲",
+    "ligue1": "法甲",
+    "ucl": "歐冠",
 }
 
 
@@ -1025,6 +1034,25 @@ def league_block(league_id: str, name: str, sport: str, dates: dict, games: list
     }
 
 
+def football_league_blocks(hub: dict, dates: dict, games: list[dict]) -> dict:
+    by_name = {league["name"]: league for league in hub.get("leagues") or []}
+    history = load_json(DATA / "football-history" / "2026.json") or {}
+    names = football_name_map(load_json(DATA / "today.json") or {})
+    blocks = {}
+    for key, name in FOOTBALL_LEAGUE_PAGES.items():
+        league_id = FOOTBALL_IDS[name]
+        source = by_name.get(name, {})
+        blocks[key] = league_block(
+            league_id, name, "football", dates,
+            [game for game in games if game["sport"] == "football" and game.get("league") == name],
+            lambda day, league_id=league_id: football_results_on(day, league_id),
+            source.get("recentResults") or football_recent(history, names, league_id),
+            (source.get("standings") or [])[:8],
+            "bundesliga-standings-v2.html" if key == "bundesliga" else "",
+        )
+    return blocks
+
+
 def nba_standings_rows() -> list[dict]:
     today = load_json(DATA / "today.json") or {}
     nba = next((row for row in today.get("leagues") or [] if row.get("id") == "nba"), None)
@@ -1426,6 +1454,7 @@ def main() -> int:
         "leagues": {
             "nba": league_block("nba", "NBA 美國職籃", "basketball", dates, basketball_games, basketball_results_on, basketball_results_on(dates["yesterday"]), nba_standings_rows()[:8], "nba-standings-v2.html"),
             "epl": league_block("eng.1", "英超", "football", dates, [g for g in games if g.get("league") == "英超"], lambda day: football_results_on(day, "eng.1"), epl.get("recentResults") or [], (epl.get("standings") or [])[:8], "epl-standings-v2.html"),
+            **football_league_blocks(football_hub, dates, games),
             "nhl": league_block("nhl", "NHL 北美冰球", "hockey", dates, [g for g in games if g.get("league") == "NHL 北美冰球"], hockey_results_on, nhl.get("recentResults") or [], (nhl.get("standings") or [])[:8], "nhl-standings-v2.html"),
             "atp": league_block("atp", "ATP 男子職網", "tennis", dates, atp_games, lambda day: [], [], tennis_ranks.get("atp") or [], "tennis-rankings-v2.html"),
             "wta": league_block("wta", "WTA 女子職網", "tennis", dates, wta_games, lambda day: [], [], tennis_ranks.get("wta") or [], "tennis-rankings-v2.html"),

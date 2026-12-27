@@ -73,6 +73,14 @@
   }
 
   const TITLE_WIDTH_LIMIT = 640;
+  const FOOTBALL_LEAGUE_PAGES = {
+    epl: "eng.1",
+    laliga: "esp.1",
+    seriea: "ita.1",
+    bundesliga: "ger.1",
+    ligue1: "fra.1",
+    ucl: "uefa.champions",
+  };
   const PAGE_SEO = {
     "index-v2.html": {
       title: "運財・運彩 101｜今日即時比分、賽程賽果與運彩分析數據",
@@ -113,11 +121,6 @@
       title: "NBA 美國職籃 運彩分析數據｜今日賽程、交手、傷兵｜運彩101",
       description: "NBA 美國職籃今日與明日賽程，每場附三年交手、近況、主客場平均得分與失分、傷兵與國際盤。",
       h1: "NBA 美國職籃 運彩分析數據｜今日賽程、交手、傷兵",
-    },
-    "epl-v2.html": {
-      title: "英超 運彩分析數據｜今日賽程、交手、傷兵、角球｜運彩101",
-      description: "英超今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、傷兵、角球與國際盤。",
-      h1: "英超 運彩分析數據｜今日賽程、交手、傷兵、角球",
     },
     "nhl-v2.html": {
       title: "NHL 北美冰球 運彩分析數據｜今日賽程、交手、門將｜運彩101",
@@ -189,17 +192,27 @@
       description: "NBA 美國職籃今日即時比分、進行中節數與已完賽終場比數，點擊任一場次直接查看兩隊三年交手、傷兵與主客場數據。",
       h1: "NBA 美國職籃即時比分",
     },
-    "epl-live-scores.html": {
-      title: "英超即時比分｜今日比分、賽果與積分｜運彩101",
-      description: "英超今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、傷兵與角球數據。",
-      h1: "英超即時比分",
-    },
     "nhl-live-scores.html": {
       title: "NHL 北美冰球即時比分｜今日比分與賽果｜運彩101",
       description: "NHL 北美冰球今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、主客場進失球與先發門將。",
       h1: "NHL 北美冰球即時比分",
     },
   };
+
+  for (const [key, id] of Object.entries(FOOTBALL_LEAGUE_PAGES)) {
+    const name = LEAGUE_LABELS[id];
+    const heading = `${name} 運彩分析數據｜今日賽程、交手、傷兵、角球`;
+    PAGE_SEO[`${key}-v2.html`] = {
+      title: `${heading}｜${BRAND}`,
+      description: `${name}今日與明日賽程，每場附三年交手、近況、主客場平均進球與失球、傷兵、角球與國際盤。`,
+      h1: heading,
+    };
+    PAGE_SEO[`${key}-live-scores.html`] = {
+      title: `${name}即時比分｜今日比分、賽果與積分｜${BRAND}`,
+      description: `${name}今日即時比分、完賽比數與即將開打賽程，點擊任一場次直接查看兩隊交手、傷兵與角球數據。`,
+      h1: `${name}即時比分`,
+    };
+  }
 
   function pageSeo(file) {
     return PAGE_SEO[file] || null;
@@ -1035,7 +1048,7 @@
       </div>
       <div class="nav-tier"><span class="nav-label">主力聯賽</span>
         ${item("nba-v2.html", "NBA 美國職籃")}
-        ${item("epl-v2.html", "英超")}
+        ${Object.entries(FOOTBALL_LEAGUE_PAGES).map(([key, id]) => item(`${key}-v2.html`, LEAGUE_LABELS[id])).join("\n        ")}
         ${item("nhl-v2.html", "NHL 北美冰球")}
         ${item("atp-v2.html", "ATP 男子職網")}
         ${item("wta-v2.html", "WTA 女子職網")}
@@ -1052,7 +1065,7 @@
   global.V2Common = {
     bindHubTabs, siteNav, bindTheme, applyTheme,
     liveGame, previewGame, matchBoard, liveGameLink, watchHub, watchMatch, watchGames, paintGameLinks, bindMatchDetails,
-    SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, PAGE_SEO, TITLE_WIDTH_LIMIT,
+    SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, FOOTBALL_LEAGUE_PAGES, PAGE_SEO, TITLE_WIDTH_LIMIT,
     leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
     numericLotteryCode, basketballTitle, footballTitle, hockeyTitle, tennisTitle,

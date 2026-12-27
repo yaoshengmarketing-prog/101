@@ -7,6 +7,7 @@ import vm from "node:vm";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FORBIDDEN = ["預測", "推薦", "主推", "看好", "必勝", "勝率", "AI預測", "待公布", "尚未開盤", "過／未"];
+const FOOTBALL_LEAGUES = { laliga: "西甲", seriea: "義甲", bundesliga: "德甲", ligue1: "法甲", ucl: "歐冠" };
 const PAGE_TITLES = {
   "index-v2.html": "運財・運彩 101｜今日即時比分、賽程賽果與運彩分析數據",
   "analysis-v2.html": "運彩分析｜今日 NBA、英超、NHL、網球賽前數據｜運彩101",
@@ -93,6 +94,7 @@ function htmlMeta(file) {
     title: html.match(/<title>(.*?)<\/title>/)?.[1] || "",
     description: html.match(/<meta name="description" content="([^"]*)"/)?.[1] || "",
     h1: html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] || "",
+    canonical: html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] || "",
   };
 }
 
@@ -104,6 +106,23 @@ function assertSeoClean(title, description, extra = "") {
 }
 
 const C = loadCommon();
+
+test("五個足球聯賽的分析與比分頁沿用英超 SEO 公式", () => {
+  for (const [key, name] of Object.entries(FOOTBALL_LEAGUES)) {
+    for (const suffix of ["v2.html", "live-scores.html"]) {
+      const file = `${key}-${suffix}`;
+      const epl = `epl-${suffix}`;
+      const title = PAGE_TITLES[epl].replace("英超", name);
+      const description = PAGE_DESCRIPTIONS[epl].replace("英超", name);
+      const h1 = suffix === "v2.html" ? title.replace(/｜運彩101$/, "") : `${name}即時比分`;
+      assert.deepEqual({ ...C.pageSeo(file) }, { title, description, h1 });
+      assert.deepEqual(htmlMeta(file), {
+        title, description, h1,
+        canonical: `https://yaoshengmarketing-prog.github.io/101/preview/phase1/${file}`,
+      });
+    }
+  }
+});
 
 test("fixed preview pages lock approved titles, descriptions, and h1", () => {
   for (const [file, title] of Object.entries(PAGE_TITLES)) {
@@ -121,7 +140,7 @@ test("fixed preview pages lock approved titles, descriptions, and h1", () => {
 });
 
 test("live-score pages stay statically pre-rendered and avoid banned labels", () => {
-  for (const file of Object.keys(LIVE_H1S)) {
+  for (const file of [...Object.keys(LIVE_H1S), ...Object.keys(FOOTBALL_LEAGUES).map(key => `${key}-live-scores.html`)]) {
     const html = readFileSync(join(ROOT, file), "utf8");
     assert.equal(html.includes("資料載入中"), false, `${file} 仍是資料載入中`);
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${file} h1 數量`);

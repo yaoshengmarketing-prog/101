@@ -532,7 +532,10 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <div class="league"><span>足球運彩分析數據</span><span>台灣時間</span></div>
           <h1>${C.pageSeo("football-v2-hub.html").h1}</h1>
           <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程的聯賽會直接標明，不補假數字。</p>
-          <p class="note"><a href="football-live-scores.html">足球即時比分</a>　<a href="epl-live-scores.html">英超即時比分</a></p>
+          <p class="note league-score-links">
+            <a href="football-live-scores.html">足球即時比分</a>
+            ${Object.entries(C.FOOTBALL_LEAGUE_PAGES).map(([key, id]) => `<a href="${key}-live-scores.html">${C.leagueLabel(id)}即時比分</a>`).join("\n            ")}
+          </p>
           <div class="tabs" role="tablist" aria-label="聯賽切換">
             ${tabs.map(tab => `<a role="tab" href="football-v2-hub.html${tab.id === "all" ? "" : `?league=${encodeURIComponent(tab.id)}`}" aria-selected="${(tab.id === "all" && selected === "all") || tab.id === selected || tab.name === selected ? "true" : "false"}">${tab.name}</a>`).join("")}
           </div>

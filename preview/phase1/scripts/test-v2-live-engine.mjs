@@ -212,7 +212,7 @@ test("預渲染比分頁整合 ESPN 與防快取靜態 JSON，0 比 2 不會跳�
     getElementById: key => key === "app" ? root : { textContent: JSON.stringify(seed) },
   };
   const sandbox = vm.createContext({
-    document, AbortSignal, Intl, V2Common: { bindTheme() {} },
+    document, AbortSignal, Intl,
     Date: class extends Date { static now() { return time; } },
     setTimeout(callback, delay) { scheduled = { callback, delay }; },
     clearTimeout() {},
@@ -234,7 +234,7 @@ test("預渲染比分頁整合 ESPN 與防快取靜態 JSON，0 比 2 不會跳�
     },
   });
   sandbox.window = sandbox;
-  for (const script of ["v2-live-engine", "phase1-site"]) {
+  for (const script of ["v2-common", "v2-live-engine", "phase1-site"]) {
     vm.runInContext(readFileSync(new URL(`assets/${script}.js`, baseUrl), "utf8"), sandbox);
   }
   sandbox.Phase1Site.boot("live", "all");
@@ -247,6 +247,77 @@ test("預渲染比分頁整合 ESPN 與防快取靜態 JSON，0 比 2 不會跳�
   const card = results.innerHTML.match(/href="[^"]*401878735"[^>]*>([\s\S]+?)<\/a>/)[1];
   assert.deepEqual([...card.matchAll(/class="score-number">(\d+)</g)].map(match => match[1]), ["0", "2"]);
 });
+
+const footballPages = { laliga: "esp.1", seriea: "ita.1", bundesliga: "ger.1", ligue1: "fra.1", ucl: "uefa.champions" };
+for (const [scope, leagueId] of Object.entries(footballPages)) {
+  test(`${scope} 即時比分只更新本聯賽，並保留較新的比分`, async () => {
+    const baseUrl = new URL("../", import.meta.url);
+    const html = readFileSync(new URL(`${scope}-live-scores.html`, baseUrl), "utf8");
+    assert.ok(html.includes('src="assets/v2-live-engine.js"'));
+    const boot = html.match(/\(\)=>\s*(Phase1Site\.boot\("live","[^"]+"\))/)[1];
+    assert.equal(boot, `Phase1Site.boot("live","${scope}")`);
+    const game = {
+      ...fixture, id: "401878735", sport: "football", leagueId, status: "未開賽",
+      away: "測試客隊", home: "測試主隊", taiwanTime: "12:00",
+      href: `football-v2-preview.html?game=${leagueId}-401878735`,
+    };
+    const epl = { ...game, leagueId: "eng.1", away: "英超客隊", status: "進行中" };
+    const data = {
+      dates: { today: "2026/12/27", tomorrow: fixture.taiwanDate },
+      updatedAt: "2026-12-28T03:54:00Z",
+      todayGames: [{ ...epl, taiwanDate: "2026/12/27" }],
+      leagues: { [scope]: { tomorrow: [game, epl] }, epl: { tomorrow: [epl] } },
+    };
+    const time = Date.parse("2026-12-28T03:55:00Z");
+    const results = {};
+    const updatedAt = {};
+    let scheduled;
+    let staticReads = 0;
+    const requests = [];
+    const seed = { textContent: html.match(/id="live-page-data">([^<]+)<\/script>/)[1] };
+    const root = {
+      querySelector: selector => selector === "[data-live-results]" ? results : updatedAt,
+      addEventListener() {},
+    };
+    const sandbox = vm.createContext({
+      document: { hidden: false, getElementById: id => id === "app" ? root : seed, addEventListener() {} },
+      AbortSignal, Intl,
+      Date: class extends Date { static now() { return time; } },
+      setTimeout(callback, delay) { scheduled = { callback, delay }; },
+      clearTimeout() {},
+      async fetch(url, options) {
+        assert.equal(options.cache, "no-store");
+        if (url.startsWith("https://")) {
+          requests.push(new URL(url).pathname);
+          return ok({ events: [{ id: game.id, competitions: [{
+            status, competitors: [competitor("away", "AWY", 0), competitor("home", "HME", 2)],
+          }] }] });
+        }
+        staticReads++;
+        const incoming = structuredClone(data);
+        if (staticReads > 1) {
+          incoming.dates.today = fixture.taiwanDate;
+          incoming.todayGames = [epl, { ...game, status: "進行中", awayScore: 0, homeScore: 0, updatedAt: time + 1 }];
+        }
+        return ok(incoming);
+      },
+    });
+    sandbox.window = sandbox;
+    for (const script of ["v2-common", "v2-live-engine", "phase1-site"]) {
+      vm.runInContext(readFileSync(new URL(`assets/${script}.js`, baseUrl), "utf8"), sandbox);
+    }
+    vm.runInContext(boot, sandbox);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.match(results.innerHTML, /今日無賽事[\s\S]*即將開打[\s\S]*測試主隊/);
+    assert.doesNotMatch(results.innerHTML, /英超客隊|<span lang="en">/);
+    assert.equal(scheduled.delay, 5000);
+    await scheduled.callback();
+    assert.deepEqual(requests, [`/apis/site/v2/sports/soccer/${leagueId}/scoreboard`]);
+    assert.equal(staticReads, 2);
+    assert.doesNotMatch(results.innerHTML, /英超客隊|今日無賽事|<span lang="en">/);
+    assert.deepEqual([...results.innerHTML.matchAll(/class="score-number">(\d+)</g)].map(match => match[1]), ["0", "2"]);
+  });
+}
 
 test("單場記分板與置頂條共用即時比分，舊比分與未開賽狀態不覆蓋", async () => {
   const sport = "football";

@@ -62,6 +62,7 @@ section.block { margin-top: 16px; border-radius: var(--radius); }
 .team.away h1, .team.away .team-name { color: var(--away); }
 .team.home h1, .team.home .team-name { color: var(--home); }
 .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; }
+.league-score-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .tabs a {
   flex: none; min-height: 44px; border: 1px solid var(--line); border-radius: 999px;
   background: var(--card); color: var(--ink); font: inherit; padding: 8px 14px; text-decoration: none;
