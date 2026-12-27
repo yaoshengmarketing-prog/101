@@ -148,6 +148,30 @@
     return `<p class="quick-links"><a href="${href}">${label}</a></p>`;
   }
 
+  function liveScoreNav(currentPage) {
+    const groups = [
+      ["球種即時比分", [
+        ["all", "全部即時比分"],
+        ["basketball", "籃球即時比分"],
+        ["football", "足球即時比分"],
+        ["hockey", "冰球即時比分"],
+        ["tennis", "網球即時比分"],
+      ]],
+      ["主力聯賽即時比分", [
+        ["nba", "NBA 即時比分"],
+        ["epl", "英超即時比分"],
+        ["nhl", "NHL 即時比分"],
+      ]],
+    ];
+    return groups.map(([label, links]) => `<nav class="live-score-nav" aria-label="${label}">
+          <span class="nav-label">${label}</span>
+          ${links.map(([key, name]) => {
+            const href = LIVE_PAGES[key];
+            return `<a href="${href}"${href === currentPage ? ' aria-current="page"' : ""}>${name}</a>`;
+          }).join("\n          ")}
+        </nav>`).join("\n        ");
+  }
+
   function renderIndex(data, root) {
     const dates = data.dates || {};
     const games = data.todayGames || [];
@@ -163,6 +187,7 @@
         <h1>${C.pageSeo("index-v2.html").h1}</h1>
         <p class="note">本頁整理今日公開賽程，並連到各場單場數據。沒有比賽的球種會改列最近完賽與排名，不補假數字。</p>
         ${liveQuickLink("live-scores.html", "查看今日即時比分")}
+        ${liveScoreNav()}
       </header>
       <section class="block">
         <h2>今日賽事</h2>
@@ -611,6 +636,7 @@
         <h1>${C.pageSeo(page).h1}</h1>
         <p class="note">本頁列出公開賽程的進行中比分、完賽結果與未開賽場次。數字只取自本站已保存資料，不會假裝每秒更新。</p>
         <p class="note" data-updated-at>資料更新時間：${stamp || "來源未提供"} 台灣時間</p>
+        ${liveScoreNav(page)}
         <div class="filters" role="group" aria-label="比賽狀態篩選">
           ${["全部", "進行中", "未開賽", "已完賽"].map(name => `<button type="button" data-status="${name}" aria-pressed="${name === selected ? "true" : "false"}">${name}</button>`).join("")}
         </div>
