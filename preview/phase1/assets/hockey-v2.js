@@ -173,6 +173,8 @@ function currentParams() {
     }
 
     function render(data) {
+      const game = C.previewGame(data, "hockey");
+      const badges = [data.match.away.rankText, data.match.home.rankText];
       const app = document.getElementById("app");
       const aForm = data.venueForm.away;
       const hForm = data.venueForm.home;
@@ -196,22 +198,9 @@ function currentParams() {
         ${missing}
         <p class="note"><a href="hockey-v2-hub.html">回聯賽總覽</a></p>
         <header class="hero">
-          <div class="banner">真實 NHL 北美冰球單場賽前預覽</div>
           <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.phase}</span><span>${homeName}主場</span></div>
           <h1>${heading}</h1>
-          <div class="match">
-            <div class="team away">
-              <div class="role">客隊</div>
-              <p class="team-name">${awayName}</p>
-              <span class="badge">${data.match.away.rankText}</span>
-            </div>
-            <div class="tip"><strong>${data.match.taiwanTime}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
-            <div class="team home">
-              <div class="role">主隊</div>
-              <p class="team-name">${homeName}</p>
-              <span class="badge">${data.match.home.rankText}</span>
-            </div>
-          </div>
+          ${C.matchBoard(game, badges)}
           <div class="meta">
             <span>${data.match.city}　${data.match.venue}</span>
             <span>當場日期 ${data.match.localDate}</span>
@@ -416,33 +405,12 @@ function currentParams() {
         </footer>
       `;
 
-      document.querySelectorAll("[data-open]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-open");
-          const box = document.getElementById(id);
-          box.hidden = false;
-          btn.hidden = true;
-          btn.setAttribute("aria-expanded", "true");
-        });
-      });
-      document.querySelectorAll("[data-close]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-close");
-          const box = document.getElementById(id);
-          const section = box.closest("section");
-          box.hidden = true;
-          const openBtn = section.querySelector(`[data-open="${id}"]`);
-          if (openBtn) {
-            openBtn.hidden = false;
-            openBtn.setAttribute("aria-expanded", "false");
-          }
-          section.scrollIntoView({ block: "start" });
-        });
-      });
+      C.bindMatchDetails(app);
+      C.watchMatch(app, game, badges);
     }
 
     function load(url) {
-      return fetch(url).then(r => {
+      return fetch(url, { cache: "no-store" }).then(r => {
         if (!r.ok) throw new Error("load");
         return r.json();
       });
@@ -486,22 +454,15 @@ function currentParams() {
         </header>
         <section class="hub-card" data-panel="all" ${selected === "all" ? "" : "hidden"}>
           <h2>全部</h2>
-          ${allGames.length ? `<div class="game-list">${allGames.map(g => `
-            <a class="game-link" href="hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}">
-              <span class="when">${g.taiwanDate}　${String(g.taiwanTime).slice(-5)}　${g.status || ""}　${g.leagueName || ""}</span>
-              <strong><span class="side-tag">${g.away}（客）</span>對 <span class="side-tag">${g.home}（主）</span></strong>
-            </a>`).join("")}</div>` : allFallback(leagues)}
+          ${allGames.length ? `<div class="game-list">${allGames.map(g => C.liveGameLink(C.liveGame(g, "hockey", hub.builtAt), `hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}`, g.leagueName || g.league || "")).join("")}</div>` : allFallback(leagues)}
         </section>
         ${leagues.map(lg => `<section class="hub-card" data-panel="${lg.name}" ${selected === lg.name ? "" : "hidden"}>
           <h2>${lg.name}</h2>
-          ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => `
-            <a class="game-link" href="hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}">
-              <span class="when">${g.taiwanDate}　${String(g.taiwanTime).slice(-5)}　${g.status || ""}</span>
-              <strong><span class="side-tag">${g.away}（客）</span>對 <span class="side-tag">${g.home}（主）</span></strong>
-            </a>`).join("")}</div>` : fallbackBlock(lg)}
+          ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => C.liveGameLink(C.liveGame(g, "hockey", hub.builtAt), `hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}`, "")).join("")}</div>` : fallbackBlock(lg)}
         </section>`).join("")}
       `;
       C.bindHubTabs(root);
+      C.watchHub(root, hub, "hockey");
       C.setHead({
         title: C.pageSeo("hockey-v2-hub.html").title,
         description: C.pageSeo("hockey-v2-hub.html").description,

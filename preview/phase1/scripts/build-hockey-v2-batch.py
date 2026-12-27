@@ -666,6 +666,11 @@ def collect_nhl_schedule(dates_tw: list[str]) -> list[dict]:
                     "away": away,
                     "home": home,
                     "state": state,
+                    "awayScore": (game.get("awayTeam") or {}).get("score"),
+                    "homeScore": (game.get("homeTeam") or {}).get("score"),
+                    "period": (game.get("periodDescriptor") or {}).get("number"),
+                    "clock": (game.get("clock") or {}).get("timeRemaining"),
+                    "finish": FINISH_ZH[finish_key((game.get("gameOutcome") or {}).get("lastPeriodType"))] if state in ("OFF", "FINAL") else "",
                     "season": game.get("season"),
                     "gameType": game.get("gameType"),
                     "venue": ((game.get("venue") or {}).get("default")),
@@ -1286,6 +1291,9 @@ def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict
         "updatedAt": taiwan_today().strftime("%Y/%m/%d %H:%M"),
         "match": {
             "id": game["id"],
+            "scoreboard": {key: game[key] for key in ("start", "status", "awayScore", "homeScore", "clock", "period", "periodScores", "finish") if key in game},
+            "awayAliases": [away],
+            "homeAliases": [home],
             "league": LEAGUE_NHL,
             "phase": phase,
             "season": season_label(game.get("season")),
@@ -1367,6 +1375,8 @@ def hub_row(snap: dict, status: str) -> dict:
         "taiwanTime": f"{match['taiwanDate']} {match['taiwanTime']}",
         "taiwanDate": match["taiwanDate"],
         "status": status,
+        **(match.get("scoreboard") or {}),
+        **{key: match[key] for key in ("awayAliases", "homeAliases") if key in match},
         "away": match["away"]["name"],
         "home": match["home"]["name"],
         "file": f"data/hockey-v2/games/nhl-{gid}.json",
@@ -1448,6 +1458,12 @@ def build() -> None:
         injuries = espn_injuries()
         odds_now = espn_odds_for(dates_tw)
         for game in nhl_games:
+            result = enriched.get(int(game["id"]))
+            if result and game["status"] == "已結束":
+                game["periodScores"] = [
+                    {"period": period, "away": a, "home": h}
+                    for period, (a, h) in enumerate(result.get("periods") or [], 1)
+                ]
             snap = build_snapshot(game, team_games, standings, injuries, odds_now)
             snapshots.append((game, snap))
             dump_json(GAMES_DIR / f"nhl-{game['id']}.json", snap)

@@ -20,13 +20,6 @@
     return `${left} ${leftScore} 比 ${rightScore} ${right}<span class="win-mark">${mark}</span>`;
   }
 
-  function teamHead(team, side) {
-    return `<div class="team ${side}">
-      <div class="role">${side === "away" ? "客隊" : "主隊"}</div>
-      <p class="team-name">${team.name}</p>
-      ${team.badge ? `<span class="badge">${team.badge}</span>` : ""}
-    </div>`;
-  }
   function leagueName(data) {
     const C = global.V2Common;
     return (C && C.leagueLabel(data.game.leagueId || data.game.league)) || data.game.league;
@@ -243,6 +236,8 @@
     const atsAway = atsText(data.away, data);
     const atsHome = atsText(data.home, data);
     const C = global.V2Common;
+    const game = C.previewGame(data, "basketball");
+    const badges = [data.game.away.badge, data.game.home.badge];
     const league = leagueName(data);
     const seo = C.basketballSeo(data);
     const heading = seo.heading;
@@ -257,11 +252,7 @@
       <header class="hero">
         <div class="league"><span>${league}　${data.game.season}</span><span>${data.game.format}</span></div>
         <h1>${heading}</h1>
-        <div class="match">
-          ${teamHead(data.game.away, "away")}
-          <div class="tip"><strong>${data.game.taiwanTime.slice(11)}</strong><span>台灣時間<br>${data.game.taiwanDate}</span></div>
-          ${teamHead(data.game.home, "home")}
-        </div>
+        ${C.matchBoard(game, badges)}
         <div class="meta">${data.game.venue && !/[A-Za-z]/.test(data.game.venue) ? `<span>場館　${data.game.venue}</span>` : ""}${data.game.city && !/[A-Za-z]/.test(data.game.city) ? `<span>城市　${data.game.city}</span>` : ""}</div>
         <div class="lines">${line ? `<span><b>${line}</b></span>` : ""}<span>運彩盤　${data.lines?.taiwan?.status || "待公布"}</span></div>
         <p class="note">${C.ODDS_NOTE}</p>
@@ -387,30 +378,8 @@
       </footer>
     `;
 
-    root.querySelectorAll("[data-more]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const panel = document.getElementById(btn.getAttribute("data-more"));
-        if (!panel) return;
-        panel.hidden = false;
-        btn.hidden = true;
-        btn.setAttribute("aria-expanded", "true");
-        panel.scrollIntoView({ block: "start" });
-      });
-    });
-    root.querySelectorAll("[data-less]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-less");
-        const panel = document.getElementById(id);
-        const more = root.querySelector(`[data-more="${id}"]`);
-        const y = window.scrollY;
-        if (panel) panel.hidden = true;
-        if (more) {
-          more.hidden = false;
-          more.setAttribute("aria-expanded", "false");
-        }
-        window.scrollTo(0, y);
-      });
-    });
+    C.bindMatchDetails(root);
+    C.watchMatch(root, game, badges);
     if (new URLSearchParams(location.search).get("open") === "1") {
       root.querySelector('[data-more="details"]')?.click();
       root.querySelector('[data-more="h2h-detail"]')?.click();
@@ -428,14 +397,18 @@
       const results = lg.recentResults || [];
       if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
       return `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
-        ${results.length ? `<h3>${lg.name ? `${lg.name}　` : ""}最近完賽</h3>` : ""}
+        ${results.length ? `<h3>${lg.name ? `${lg.name}　` : ""}最近完賽</h3>
+          <div class="game-list">${results.map(row => `<article class="game-link">
+            <span class="when">${row.taiwanDate}　${C.clockOf(row.taiwanTime)}　已完賽</span>
+            <strong>${namedScore(row.away, row.awayScore, row.home, row.homeScore)}</strong>
+          </article>`).join("")}</div>` : ""}
         ${table.length ? `<h3>${lg.name ? `${lg.name}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.name}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
     };
     root.innerHTML = `
       ${C.siteNav("basketball-v2-hub.html")}
       <header class="hero">
         <div class="league"><span>籃球運彩分析數據</span><span>台灣時間</span></div>
-        <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">${C.pageSeo("basketball-v2-hub.html").h1}</h1>
+        <h1>${C.pageSeo("basketball-v2-hub.html").h1}</h1>
         <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
         <p class="note"><a href="basketball-live-scores.html">籃球即時比分</a>　<a href="nba-live-scores.html">NBA 美國職籃即時比分</a></p>
         <div class="tabs" role="tablist" aria-label="聯賽切換">
@@ -445,22 +418,15 @@
       </header>
       <section class="hub-card" role="tabpanel" data-panel="all" ${selected === "all" ? "" : "hidden"}>
         <h2>全部</h2>
-        ${allGames.length ? `<div class="game-list">${allGames.map(g => `
-          <a class="game-link" href="basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}">
-            <span class="when">${g.taiwanDate}　${String(g.taiwanTime).slice(11)}　${g.status || ""}　${g.leagueName}</span>
-            <strong>${g.away}（客）對 ${g.home}（主）</strong>
-          </a>`).join("")}</div>` : fallback({ standings: leagues.flatMap(lg => lg.standings || []) })}
+        ${allGames.length ? `<div class="game-list">${allGames.map(g => C.liveGameLink(C.liveGame(g, "basketball", hub.builtAt), `basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}`, g.leagueName || g.league || "")).join("")}</div>` : fallback({ standings: leagues.flatMap(lg => lg.standings || []), recentResults: leagues.flatMap(lg => lg.recentResults || []) })}
       </section>
       ${leagues.map(lg => `<section class="hub-card" role="tabpanel" data-panel="${lg.name}" ${selected === lg.name ? "" : "hidden"}>
         <h2>${lg.name}</h2>
-        ${lg.games && lg.games.length ? `<div class="game-list">${C.sortByKickoff(lg.games).map(g => `
-          <a class="game-link" href="basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}">
-            <span class="when">${g.taiwanDate}　${g.taiwanTime.slice(11)}　${g.status || ""}</span>
-            <strong>${g.away}（客）對 ${g.home}（主）</strong>
-          </a>`).join("")}</div>` : fallback(lg)}
+        ${lg.games && lg.games.length ? `<div class="game-list">${C.sortByKickoff(lg.games).map(g => C.liveGameLink(C.liveGame(g, "basketball", hub.builtAt), `basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}`, "")).join("")}</div>` : fallback(lg)}
       </section>`).join("")}
     `;
     C.bindHubTabs(root);
+    C.watchHub(root, hub, "basketball");
     C.setHead({
       title: C.pageSeo("basketball-v2-hub.html").title,
       description: C.pageSeo("basketball-v2-hub.html").description,

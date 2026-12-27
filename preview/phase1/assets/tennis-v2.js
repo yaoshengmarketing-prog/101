@@ -112,6 +112,8 @@ function currentParams() {
       const y = rangeOf(data.yi, key);
       const jd = j.display, yd = y.display;
       const ja = j.agg, ya = y.agg;
+      const game = C.previewGame(data, "tennis");
+      const badges = [rankText(data.jia), rankText(data.yi)];
       const app = document.getElementById("app");
       const heading = recordHeading(data, key);
 
@@ -129,22 +131,9 @@ function currentParams() {
         <a class="backlink" href="tennis-v2-hub.html">回聯賽總覽</a>
         ${state.missingGame ? `<p class="banner" id="missing-game">找不到指定場次，目前顯示預設代表場次。<a href="tennis-v2-hub.html">回聯賽總覽</a></p>` : ""}
         <header class="hero">
-          <div class="banner">${data.previewKind}</div>
           <div class="league"><span>${data.match.tour}　${data.match.event}</span><span>${data.match.level}　${data.match.round}</span></div>
           <h1>${headingText}</h1>
-          <div class="match">
-            <div class="team away">
-              <div class="role">選手甲</div>
-              <p class="team-name">${data.jia.name}</p>
-              <span class="badge">${rankText(data.jia)}</span>
-            </div>
-            <div class="tip"><strong>${data.match.taiwanTime.split(" ")[1]}</strong><span>台灣時間<br>${data.match.taiwanDate}</span></div>
-            <div class="team home">
-              <div class="role">選手乙</div>
-              <p class="team-name">${data.yi.name}</p>
-              <span class="badge">${rankText(data.yi)}</span>
-            </div>
-          </div>
+          ${C.matchBoard(game, badges)}
           <div class="meta">
             <span>${data.match.surface}</span>
             <span>${data.match.format}｜${data.match.decider}</span>
@@ -323,30 +312,8 @@ function currentParams() {
         });
       });
 
-      document.querySelectorAll("[data-open]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-open");
-          const box = document.getElementById(id);
-          box.hidden = false;
-          btn.hidden = true;
-          btn.setAttribute("aria-expanded", "true");
-        });
-      });
-      document.querySelectorAll("[data-close]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-close");
-          const box = document.getElementById(id);
-          const section = box.closest("section");
-          const y = section.getBoundingClientRect().top + window.scrollY;
-          box.hidden = true;
-          const openBtn = section.querySelector(`[data-open="${id}"]`);
-          if (openBtn) {
-            openBtn.hidden = false;
-            openBtn.setAttribute("aria-expanded", "false");
-          }
-          window.scrollTo(0, y);
-        });
-      });
+      C.bindMatchDetails(app);
+      C.watchMatch(app, game, badges);
     }
 
     function rangeRows(player, key) {
@@ -369,16 +336,14 @@ function currentParams() {
       return parts.length ? parts.join("、") : "來源未提供";
     }
     function load(url) {
-      return fetch(url).then(r => {
+      return fetch(url, { cache: "no-store" }).then(r => {
         if (!r.ok) throw new Error("load");
         return r.json();
       });
     }
     function gameLink(g) {
-      return `<a class="game-link" href="tennis-v2-preview.html?game=${encodeURIComponent(g.game)}">
-        <span class="when">${g.taiwanDate}　${(g.taiwanTime || "").split(" ")[1] || ""}　${g.status || ""}　${g.event || ""}　${g.tour || ""}</span>
-        <strong>${g.jia}對 ${g.yi}</strong>
-      </a>`;
+      return C.liveGameLink(C.liveGame(g, "tennis"), `tennis-v2-preview.html?game=${encodeURIComponent(g.game)}`,
+        [g.event, g.tour].filter(Boolean).join("　"));
     }
     function renderHub(hub, root) {
       const tours = hub.tours || [];
@@ -412,6 +377,7 @@ function currentParams() {
         </section>`).join("")}
       `;
       C.bindHubTabs(root);
+      C.watchHub(root, hub, "tennis");
       C.setHead({
         title: C.pageSeo("tennis-v2-hub.html").title,
         description: C.pageSeo("tennis-v2-hub.html").description,

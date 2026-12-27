@@ -71,7 +71,7 @@ function loadScripts(context, files) {
   }
 }
 
-function pageHtml({ title, description, canonical, css, body, scripts, extraHead = "" }) {
+function pageHtml({ title, description, canonical, css, body, scripts, extraHead = "", appAttributes = "", pageData = "" }) {
   return `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -81,12 +81,12 @@ function pageHtml({ title, description, canonical, css, body, scripts, extraHead
   <script>
   (function () {
     try {
-      var theme = localStorage.getItem("yc101-theme") === "dark" ? "dark" : "light";
+      var theme = ${appAttributes ? '(localStorage.getItem("yc101-theme") || document.documentElement.getAttribute("data-theme"))' : 'localStorage.getItem("yc101-theme")'} === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", theme);
       var meta = document.querySelector('meta[name="color-scheme"]');
       if (meta) meta.setAttribute("content", theme);
     } catch (err) {
-      document.documentElement.setAttribute("data-theme", "light");
+      ${appAttributes ? 'if (!document.documentElement.hasAttribute("data-theme")) ' : ""}document.documentElement.setAttribute("data-theme", "light");
     }
   })();
   </script>
@@ -97,7 +97,7 @@ function pageHtml({ title, description, canonical, css, body, scripts, extraHead
   ${extraHead}
 </head>
 <body>
-  <div class="wrap" id="app">${body}</div>
+  <div class="wrap" id="app"${appAttributes}>${body}</div>${pageData}
   ${scripts.map(src => `<script src="${src}"></script>`).join("\n  ")}
 </body>
 </html>
@@ -140,7 +140,7 @@ function writePage(file, spec) {
   console.log("prerender", file);
 }
 
-function sitePages() {
+function sitePages(liveOnly = false) {
   const data = readJson("data/phase1-site.json");
   const pages = [
     ["index-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderIndex(data, dom.app)],
@@ -156,14 +156,6 @@ function sitePages() {
     ["bundesliga-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "bundesliga")],
     ["nhl-standings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderStandings(data, dom.app, "nhl")],
     ["tennis-rankings-v2.html", "", (sandbox, dom) => sandbox.Phase1Site.renderTennisRankings(data, dom.app)],
-    ["live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "all")],
-    ["basketball-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "basketball")],
-    ["football-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "football")],
-    ["hockey-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "hockey")],
-    ["tennis-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "tennis")],
-    ["nba-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "nba")],
-    ["epl-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "epl")],
-    ["nhl-live-scores.html", "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, "nhl")],
   ];
   const boot = {
     "index-v2.html": `Phase1Site.boot("index")`,
@@ -179,21 +171,28 @@ function sitePages() {
     "bundesliga-standings-v2.html": `Phase1Site.boot("standings","bundesliga")`,
     "nhl-standings-v2.html": `Phase1Site.boot("standings","nhl")`,
     "tennis-rankings-v2.html": `Phase1Site.boot("tennis-rankings")`,
-    "live-scores.html": `Phase1Site.boot("live","all")`,
-    "basketball-live-scores.html": `Phase1Site.boot("live","basketball")`,
-    "football-live-scores.html": `Phase1Site.boot("live","football")`,
-    "hockey-live-scores.html": `Phase1Site.boot("live","hockey")`,
-    "tennis-live-scores.html": `Phase1Site.boot("live","tennis")`,
-    "nba-live-scores.html": `Phase1Site.boot("live","nba")`,
-    "epl-live-scores.html": `Phase1Site.boot("live","epl")`,
-    "nhl-live-scores.html": `Phase1Site.boot("live","nhl")`,
   };
-  for (const [file, search, runner] of pages) {
-    const rendered = renderSport(["assets/v2-common.js", "assets/phase1-site.js"], search, runner);
+  for (const scope of ["all", "basketball", "football", "hockey", "tennis", "nba", "epl", "nhl"]) {
+    const file = scope === "all" ? "live-scores.html" : `${scope}-live-scores.html`;
+    pages.push([file, "", (sandbox, dom) => sandbox.Phase1Site.renderLiveScores(data, dom.app, scope), scope]);
+    boot[file] = `Phase1Site.boot("live",${JSON.stringify(scope)})`;
+  }
+  for (const [file, search, runner, scope] of pages) {
+    const live = Boolean(scope);
+    if (liveOnly && !live) continue;
+    let liveState;
+    const scripts = ["assets/v2-common.js", ...((live || boot[file].includes('boot("league"')) ? ["assets/v2-live-engine.js"] : []), "assets/phase1-site.js"];
+    const rendered = renderSport(scripts, search, (sandbox, dom) => {
+      runner(sandbox, dom);
+      if (live) liveState = sandbox.Phase1Site.livePageSnapshot(data, scope);
+    });
+    const json = live ? JSON.stringify(liveState).replace(/</g, "\\u003c") : "";
     writePage(file, {
       ...rendered,
       css: ["assets/phase1-site.css"],
-      scripts: ["assets/v2-common.js", "assets/phase1-site.js"],
+      scripts,
+      appAttributes: live ? ' data-live-page=""' : "",
+      pageData: live ? `\n  <script type="application/json" id="live-page-data">${json}</script>` : "",
       extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>${boot[file]});</script>`,
     });
   }
@@ -209,9 +208,9 @@ function basketball() {
   );
   writePage("basketball-v2-hub.html", {
     ...hubPage,
-    css: ["assets/basketball-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/basketball-v2.js"],
-    extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json").then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>暫無此項資料（資料載入失敗）</p>";});});</script>`,
+    css: ["assets/basketball-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/basketball-v2.js"],
+    extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>暫無此項資料（資料載入失敗）</p>";});});</script>`,
   });
   const gamePage = renderSport(
     ["assets/v2-common.js", "assets/basketball-v2.js"],
@@ -220,21 +219,21 @@ function basketball() {
   );
   writePage("basketball-v2-preview.html", {
     ...gamePage,
-    css: ["assets/basketball-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/basketball-v2.js"],
+    css: ["assets/basketball-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/basketball-v2.js"],
     extraHead: `<script>
 document.addEventListener("DOMContentLoaded",()=>{
   const params = new URLSearchParams(location.search);
   const league = params.get("league");
   const game = params.get("game");
   const dataUrl = (league && game) ? \`data/basketball-v2/games/\${league}-\${game}.json\` : "data/basketball-v2-preview.json";
-  fetch("data/basketball-v2-preview.json").then(r => { if (!r.ok) throw new Error("load"); return r.json(); })
+  fetch("data/basketball-v2-preview.json",{cache:"no-store"}).then(r => { if (!r.ok) throw new Error("load"); return r.json(); })
     .then(featured => {
       if (!league || !game || (String(featured.game.leagueId) === String(league) && String(featured.game.id) === String(game))) {
         BasketballV2.renderGame(featured, document.getElementById("app"));
         return featured;
       }
-      return fetch(dataUrl).then(r => { if (!r.ok) throw new Error("load"); return r.json(); })
+      return fetch(dataUrl,{cache:"no-store"}).then(r => { if (!r.ok) throw new Error("load"); return r.json(); })
         .then(data => BasketballV2.renderGame(data, document.getElementById("app")));
     })
     .catch(() => {
@@ -255,8 +254,8 @@ function football() {
   );
   writePage("football-v2-hub.html", {
     ...hubPage,
-    css: ["assets/football-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/football-v2.js"],
+    css: ["assets/football-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/football-v2.js"],
     extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>FootballV2.bootHub());</script>`,
   });
   const gamePage = renderSport(
@@ -266,8 +265,8 @@ function football() {
   );
   writePage("football-v2-preview.html", {
     ...gamePage,
-    css: ["assets/football-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/football-v2.js"],
+    css: ["assets/football-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/football-v2.js"],
     extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>FootballV2.bootPreview());</script>`,
   });
 }
@@ -282,8 +281,8 @@ function hockey() {
   );
   writePage("hockey-v2-hub.html", {
     ...hubPage,
-    css: ["assets/hockey-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/hockey-v2.js"],
+    css: ["assets/hockey-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/hockey-v2.js"],
     extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootHub());</script>`,
   });
   const gamePage = renderSport(
@@ -293,8 +292,8 @@ function hockey() {
   );
   writePage("hockey-v2-preview.html", {
     ...gamePage,
-    css: ["assets/hockey-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/hockey-v2.js"],
+    css: ["assets/hockey-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/hockey-v2.js"],
     extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootPreview());</script>`,
   });
 }
@@ -309,8 +308,8 @@ function tennis() {
   );
   writePage("tennis-v2-hub.html", {
     ...hubPage,
-    css: ["assets/tennis-v2-hub.css"],
-    scripts: ["assets/v2-common.js", "assets/tennis-v2.js"],
+    css: ["assets/tennis-v2-hub.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/tennis-v2.js"],
     extraHead: `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E"><script>document.addEventListener("DOMContentLoaded",()=>TennisV2.bootHub());</script>`,
   });
   const gamePage = renderSport(
@@ -320,14 +319,17 @@ function tennis() {
   );
   writePage("tennis-v2-preview.html", {
     ...gamePage,
-    css: ["assets/tennis-v2.css"],
-    scripts: ["assets/v2-common.js", "assets/tennis-v2.js"],
+    css: ["assets/tennis-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/tennis-v2.js"],
     extraHead: `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%233d4a2a'/%3E%3Cpath d='M8 16c4-8 12-8 16 0-4 8-12 8-16 0z' fill='%23f3efe6'/%3E%3C/svg%3E"><script>document.addEventListener("DOMContentLoaded",()=>TennisV2.bootPreview());</script>`,
   });
 }
 
-basketball();
-football();
-hockey();
-tennis();
-sitePages();
+const liveOnly = process.argv.includes("--live-only");
+if (!liveOnly) {
+  basketball();
+  football();
+  hockey();
+  tennis();
+}
+sitePages(liveOnly);

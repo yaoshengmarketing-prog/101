@@ -383,7 +383,8 @@ def parse_schedule_event(ev: dict, league: str, season: int | None = None) -> di
     sides = {c.get("homeAway"): c for c in comp.get("competitors") or []}
     if "away" not in sides or "home" not in sides:
         return None
-    status = ((comp.get("status") or {}).get("type") or {})
+    game_status = comp.get("status") or ev.get("status") or {}
+    status = game_status.get("type") or {}
     home_id = str((sides["home"].get("team") or {}).get("id") or "")
     away_id = str((sides["away"].get("team") or {}).get("id") or "")
     return {
@@ -394,7 +395,11 @@ def parse_schedule_event(ev: dict, league: str, season: int | None = None) -> di
         "awayId": away_id,
         "homeScore": score_value(sides["home"].get("score")),
         "awayScore": score_value(sides["away"].get("score")),
-        "completed": bool(status.get("completed")),
+        "completed": bool(status.get("completed") or status.get("state") == "post" and status.get("completed") is not False),
+        "live": status.get("state") == "in",
+        "clock": game_status.get("displayClock") or "",
+        "period": game_status.get("period"),
+        "winnerSide": next((side for side in ("away", "home") if sides[side].get("winner")), ""),
         "venue": ((comp.get("venue") or {}).get("fullName")),
         "city": (((comp.get("venue") or {}).get("address") or {}).get("city")),
         "season": season or (ev.get("season") or {}).get("year"),
@@ -1242,10 +1247,30 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         if officials:
             referee_en = officials[0].get("displayName") or officials[0].get("fullName")
     referee_zh = names().referee(referee_en)
+    current_box = boxes_by_id.get(game["id"]) if game.get("completed") else None
+    scoreboard = {
+        "start": start,
+        "status": "已結束" if game.get("completed") else "進行中" if game.get("live") else "未開賽",
+    }
+    if scoreboard["status"] != "未開賽":
+        scoreboard.update({key: game.get(key) for key in ("awayScore", "homeScore", "clock", "period", "winnerSide")})
+    if current_box:
+        for side in ("away", "home"):
+            key = side + "Score"
+            if scoreboard[key] is None:
+                scoreboard[key] = current_box.get(key)
+        a, h = scoreboard["awayScore"], scoreboard["homeScore"]
+        ha, hh = current_box["htAway"], current_box["htHome"]
+        if all(value is not None for value in (a, h, ha, hh)) and a >= ha and h >= hh and league["id"] in {"eng.1", "esp.1", "ita.1", "ger.1", "fra.1"}:
+            scoreboard["periodScores"] = [
+                {"period": 1, "away": ha, "home": hh},
+                {"period": 2, "away": a - ha, "home": h - hh},
+            ]
     payload = {
         "updatedAt": taiwan_today().strftime("%Y/%m/%d %H:%M"),
         "match": {
             "id": game["id"],
+            "scoreboard": scoreboard,
             "league": league["name"],
             "leagueId": league["id"],
             "season": league["season"],
@@ -1354,6 +1379,7 @@ def hub_game_row(snap):
         "taiwanTime": g["taiwanTime"],
         "taiwanDate": g["taiwanDate"],
         "status": "未開賽",
+        **(g.get("scoreboard") or {}),
         "away": g["away"]["name"],
         "home": g["home"]["name"],
         "file": f"data/football-v2/games/{file_id}.json",
@@ -1394,7 +1420,7 @@ def build_league(league, games, lines, history, corners, cards):
 
     fetched = map_pool(sched_jobs, fetch_sched)
     team_sched = defaultdict(list)
-    need_boxes = {}
+    need_boxes = {game["id"]: game for game in games if game.get("completed")}
     for idx, rows in fetched.items():
         if not rows:
             continue

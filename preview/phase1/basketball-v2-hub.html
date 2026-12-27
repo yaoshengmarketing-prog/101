@@ -20,7 +20,8 @@
   <meta name="description" content="籃球運彩分析數據：NBA 美國職籃、NCAA 美國大學籃球、CBA 中國職籃、歐洲籃球聯賽與東亞超級聯賽今日與明日賽程，每場附交手紀錄、主客場平均得分與失分、傷兵。">
   <link rel="canonical" href="https://yaoshengmarketing-prog.github.io/101/preview/phase1/basketball-v2-hub.html">
   <link rel="stylesheet" href="assets/basketball-v2.css">
-  <script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json").then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>暫無此項資料（資料載入失敗）</p>";});});</script>
+  <link rel="stylesheet" href="assets/v2-match.css">
+  <script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>暫無此項資料（資料載入失敗）</p>";});});</script>
 </head>
 <body>
   <div class="wrap" id="app">
@@ -53,7 +54,7 @@
     </nav>
       <header class="hero">
         <div class="league"><span>籃球運彩分析數據</span><span>台灣時間</span></div>
-        <h1 style="margin:10px 0 6px;font-family:'Noto Serif TC',serif;">籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA</h1>
+        <h1>籃球運彩分析數據｜NBA 美國職籃、NCAA、CBA</h1>
         <p class="note">每個聯賽都用同一套賽前數據。沒有公開賽程或資料不足的聯賽會直接標明，不補假數字。</p>
         <p class="note"><a href="basketball-live-scores.html">籃球即時比分</a>　<a href="nba-live-scores.html">NBA 美國職籃即時比分</a></p>
         <div class="tabs" role="tablist" aria-label="聯賽切換">
@@ -63,175 +64,52 @@
       </header>
       <section class="hub-card" role="tabpanel" data-panel="all" >
         <h2>全部</h2>
-        <div class="game-list">
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910195">
-            <span class="when">2026/12/28　04:30　未開賽　NBA 美國職籃</span>
-            <strong>雷霆（客）對 火箭（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910196">
-            <span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
-            <strong>巫師（客）對 騎士（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910197">
-            <span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
-            <strong>黃蜂（客）對 熱火（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910198">
-            <span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
-            <strong>籃網（客）對 尼克（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910199">
-            <span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
-            <strong>公鹿（客）對 魔術（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910200">
-            <span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
-            <strong>爵士（客）對 國王（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910201">
-            <span class="when">2026/12/28　08:00　未開賽　NBA 美國職籃</span>
-            <strong>拓荒者（客）對 活塞（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910202">
-            <span class="when">2026/12/28　08:00　未開賽　NBA 美國職籃</span>
-            <strong>老鷹（客）對 馬刺（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910203">
-            <span class="when">2026/12/28　09:00　未開賽　NBA 美國職籃</span>
-            <strong>溜馬（客）對 金塊（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910204">
-            <span class="when">2026/12/28　09:30　未開賽　NBA 美國職籃</span>
-            <strong>灰狼（客）對 勇士（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910205">
-            <span class="when">2026/12/28　10:00　未開賽　NBA 美國職籃</span>
-            <strong>76人（客）對 快艇（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910206">
-            <span class="when">2026/12/28　10:00　未開賽　NBA 美國職籃</span>
-            <strong>灰熊（客）對 湖人（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110578">
-            <span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
-            <strong>遼寧本鋼（客）對 山東高速（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110581">
-            <span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
-            <strong>北京首鋼（客）對 四川錦城（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110587">
-            <span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
-            <strong>廣東東陽光（客）對 北京控股（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110592">
-            <span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
-            <strong>長白山恩都裡（客）對 天津先行者（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110595">
-            <span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
-            <strong>福建晉江文旅（客）對 山西汾酒（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110597">
-            <span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
-            <strong>青島嶗山啤酒（客）對 浙江浙商證券（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910207">
-            <span class="when">2026/12/29　08:30　未開賽　NBA 美國職籃</span>
-            <strong>鵜鶘（客）對 暴龍（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910208">
-            <span class="when">2026/12/29　09:00　未開賽　NBA 美國職籃</span>
-            <strong>騎士（客）對 塞爾提克（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910209">
-            <span class="when">2026/12/29　10:00　未開賽　NBA 美國職籃</span>
-            <strong>勇士（客）對 太陽（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910210">
-            <span class="when">2026/12/29　11:30　未開賽　NBA 美國職籃</span>
-            <strong>灰狼（客）對 金塊（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110603">
-            <span class="when">2026/12/29　19:35　未開賽　CBA 中國職籃</span>
-            <strong>寧波町渥（客）對 深圳馬可波羅（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110605">
-            <span class="when">2026/12/29　19:35　未開賽　CBA 中國職籃</span>
-            <strong>新疆廣匯能源（客）對 江蘇肯帝亞（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=easl&game=cc750a2e-b040-11f1-a09f-f17803b1b76c">
-            <span class="when">2026/12/29　20:10　未開賽　東亞超級聯賽</span>
-            <strong>釜山凱西宙斯盾（客）對 澳門昊駿（主）</strong>
-          </a></div>
+        <div class="game-list"><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910195" data-score-game="basketball/nba/401910195" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　04:30　未開賽　NBA 美國職籃</span>
+      <strong>雷霆（客）對 火箭（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910196" data-score-game="basketball/nba/401910196" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
+      <strong>巫師（客）對 騎士（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910197" data-score-game="basketball/nba/401910197" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
+      <strong>黃蜂（客）對 熱火（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910198" data-score-game="basketball/nba/401910198" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
+      <strong>籃網（客）對 尼克（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910199" data-score-game="basketball/nba/401910199" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
+      <strong>公鹿（客）對 魔術（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910200" data-score-game="basketball/nba/401910200" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　07:00　未開賽　NBA 美國職籃</span>
+      <strong>爵士（客）對 國王（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910201" data-score-game="basketball/nba/401910201" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　08:00　未開賽　NBA 美國職籃</span>
+      <strong>拓荒者（客）對 活塞（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910202" data-score-game="basketball/nba/401910202" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　08:00　未開賽　NBA 美國職籃</span>
+      <strong>老鷹（客）對 馬刺（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910203" data-score-game="basketball/nba/401910203" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　09:00　未開賽　NBA 美國職籃</span>
+      <strong>溜馬（客）對 金塊（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910204" data-score-game="basketball/nba/401910204" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　09:30　未開賽　NBA 美國職籃</span>
+      <strong>灰狼（客）對 勇士（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910205" data-score-game="basketball/nba/401910205" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　10:00　未開賽　NBA 美國職籃</span>
+      <strong>76人（客）對 快艇（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910206" data-score-game="basketball/nba/401910206" data-score-context="NBA 美國職籃"><span class="when">2026/12/28　10:00　未開賽　NBA 美國職籃</span>
+      <strong>灰熊（客）對 湖人（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110578" data-score-game="basketball/cba/100110578" data-score-context="CBA 中國職籃"><span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
+      <strong>遼寧本鋼（客）對 山東高速（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110581" data-score-game="basketball/cba/100110581" data-score-context="CBA 中國職籃"><span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
+      <strong>北京首鋼（客）對 四川錦城（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110587" data-score-game="basketball/cba/100110587" data-score-context="CBA 中國職籃"><span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
+      <strong>廣東東陽光（客）對 北京控股（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110592" data-score-game="basketball/cba/100110592" data-score-context="CBA 中國職籃"><span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
+      <strong>長白山恩都裡（客）對 天津先行者（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110595" data-score-game="basketball/cba/100110595" data-score-context="CBA 中國職籃"><span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
+      <strong>福建晉江文旅（客）對 山西汾酒（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110597" data-score-game="basketball/cba/100110597" data-score-context="CBA 中國職籃"><span class="when">2026/12/28　19:35　未開賽　CBA 中國職籃</span>
+      <strong>青島嶗山啤酒（客）對 浙江浙商證券（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910207" data-score-game="basketball/nba/401910207" data-score-context="NBA 美國職籃"><span class="when">2026/12/29　08:30　未開賽　NBA 美國職籃</span>
+      <strong>鵜鶘（客）對 暴龍（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910208" data-score-game="basketball/nba/401910208" data-score-context="NBA 美國職籃"><span class="when">2026/12/29　09:00　未開賽　NBA 美國職籃</span>
+      <strong>騎士（客）對 塞爾提克（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910209" data-score-game="basketball/nba/401910209" data-score-context="NBA 美國職籃"><span class="when">2026/12/29　10:00　未開賽　NBA 美國職籃</span>
+      <strong>勇士（客）對 太陽（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910210" data-score-game="basketball/nba/401910210" data-score-context="NBA 美國職籃"><span class="when">2026/12/29　11:30　未開賽　NBA 美國職籃</span>
+      <strong>灰狼（客）對 金塊（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110603" data-score-game="basketball/cba/100110603" data-score-context="CBA 中國職籃"><span class="when">2026/12/29　19:35　未開賽　CBA 中國職籃</span>
+      <strong>寧波町渥（客）對 深圳馬可波羅（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110605" data-score-game="basketball/cba/100110605" data-score-context="CBA 中國職籃"><span class="when">2026/12/29　19:35　未開賽　CBA 中國職籃</span>
+      <strong>新疆廣匯能源（客）對 江蘇肯帝亞（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=easl&amp;game=cc750a2e-b040-11f1-a09f-f17803b1b76c" data-score-game="basketball/easl/cc750a2e-b040-11f1-a09f-f17803b1b76c" data-score-context="東亞超級聯賽"><span class="when">2026/12/29　20:10　未開賽　東亞超級聯賽</span>
+      <strong>釜山凱西宙斯盾（客）對 澳門昊駿（主）</strong></a></div>
       </section>
       <section class="hub-card" role="tabpanel" data-panel="NBA 美國職籃" hidden>
         <h2>NBA 美國職籃</h2>
-        <div class="game-list">
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910195">
-            <span class="when">2026/12/28　04:30　未開賽</span>
-            <strong>雷霆（客）對 火箭（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910196">
-            <span class="when">2026/12/28　07:00　未開賽</span>
-            <strong>巫師（客）對 騎士（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910197">
-            <span class="when">2026/12/28　07:00　未開賽</span>
-            <strong>黃蜂（客）對 熱火（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910198">
-            <span class="when">2026/12/28　07:00　未開賽</span>
-            <strong>籃網（客）對 尼克（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910199">
-            <span class="when">2026/12/28　07:00　未開賽</span>
-            <strong>公鹿（客）對 魔術（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910200">
-            <span class="when">2026/12/28　07:00　未開賽</span>
-            <strong>爵士（客）對 國王（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910201">
-            <span class="when">2026/12/28　08:00　未開賽</span>
-            <strong>拓荒者（客）對 活塞（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910202">
-            <span class="when">2026/12/28　08:00　未開賽</span>
-            <strong>老鷹（客）對 馬刺（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910203">
-            <span class="when">2026/12/28　09:00　未開賽</span>
-            <strong>溜馬（客）對 金塊（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910204">
-            <span class="when">2026/12/28　09:30　未開賽</span>
-            <strong>灰狼（客）對 勇士（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910205">
-            <span class="when">2026/12/28　10:00　未開賽</span>
-            <strong>76人（客）對 快艇（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910206">
-            <span class="when">2026/12/28　10:00　未開賽</span>
-            <strong>灰熊（客）對 湖人（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910207">
-            <span class="when">2026/12/29　08:30　未開賽</span>
-            <strong>鵜鶘（客）對 暴龍（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910208">
-            <span class="when">2026/12/29　09:00　未開賽</span>
-            <strong>騎士（客）對 塞爾提克（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910209">
-            <span class="when">2026/12/29　10:00　未開賽</span>
-            <strong>勇士（客）對 太陽（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=nba&game=401910210">
-            <span class="when">2026/12/29　11:30　未開賽</span>
-            <strong>灰狼（客）對 金塊（主）</strong>
-          </a></div>
+        <div class="game-list"><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910195" data-score-game="basketball/nba/401910195" data-score-context=""><span class="when">2026/12/28　04:30　未開賽</span>
+      <strong>雷霆（客）對 火箭（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910196" data-score-game="basketball/nba/401910196" data-score-context=""><span class="when">2026/12/28　07:00　未開賽</span>
+      <strong>巫師（客）對 騎士（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910197" data-score-game="basketball/nba/401910197" data-score-context=""><span class="when">2026/12/28　07:00　未開賽</span>
+      <strong>黃蜂（客）對 熱火（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910198" data-score-game="basketball/nba/401910198" data-score-context=""><span class="when">2026/12/28　07:00　未開賽</span>
+      <strong>籃網（客）對 尼克（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910199" data-score-game="basketball/nba/401910199" data-score-context=""><span class="when">2026/12/28　07:00　未開賽</span>
+      <strong>公鹿（客）對 魔術（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910200" data-score-game="basketball/nba/401910200" data-score-context=""><span class="when">2026/12/28　07:00　未開賽</span>
+      <strong>爵士（客）對 國王（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910201" data-score-game="basketball/nba/401910201" data-score-context=""><span class="when">2026/12/28　08:00　未開賽</span>
+      <strong>拓荒者（客）對 活塞（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910202" data-score-game="basketball/nba/401910202" data-score-context=""><span class="when">2026/12/28　08:00　未開賽</span>
+      <strong>老鷹（客）對 馬刺（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910203" data-score-game="basketball/nba/401910203" data-score-context=""><span class="when">2026/12/28　09:00　未開賽</span>
+      <strong>溜馬（客）對 金塊（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910204" data-score-game="basketball/nba/401910204" data-score-context=""><span class="when">2026/12/28　09:30　未開賽</span>
+      <strong>灰狼（客）對 勇士（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910205" data-score-game="basketball/nba/401910205" data-score-context=""><span class="when">2026/12/28　10:00　未開賽</span>
+      <strong>76人（客）對 快艇（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910206" data-score-game="basketball/nba/401910206" data-score-context=""><span class="when">2026/12/28　10:00　未開賽</span>
+      <strong>灰熊（客）對 湖人（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910207" data-score-game="basketball/nba/401910207" data-score-context=""><span class="when">2026/12/29　08:30　未開賽</span>
+      <strong>鵜鶘（客）對 暴龍（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910208" data-score-game="basketball/nba/401910208" data-score-context=""><span class="when">2026/12/29　09:00　未開賽</span>
+      <strong>騎士（客）對 塞爾提克（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910209" data-score-game="basketball/nba/401910209" data-score-context=""><span class="when">2026/12/29　10:00　未開賽</span>
+      <strong>勇士（客）對 太陽（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=nba&amp;game=401910210" data-score-game="basketball/nba/401910210" data-score-context=""><span class="when">2026/12/29　11:30　未開賽</span>
+      <strong>灰狼（客）對 金塊（主）</strong></a></div>
       </section><section class="hub-card" role="tabpanel" data-panel="NCAA 美國大學籃球" hidden>
         <h2>NCAA 美國大學籃球</h2>
         <div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>
@@ -240,49 +118,23 @@
         <div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>
       </section><section class="hub-card" role="tabpanel" data-panel="CBA 中國職籃" hidden>
         <h2>CBA 中國職籃</h2>
-        <div class="game-list">
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110578">
-            <span class="when">2026/12/28　19:35　未開賽</span>
-            <strong>遼寧本鋼（客）對 山東高速（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110581">
-            <span class="when">2026/12/28　19:35　未開賽</span>
-            <strong>北京首鋼（客）對 四川錦城（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110587">
-            <span class="when">2026/12/28　19:35　未開賽</span>
-            <strong>廣東東陽光（客）對 北京控股（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110592">
-            <span class="when">2026/12/28　19:35　未開賽</span>
-            <strong>長白山恩都裡（客）對 天津先行者（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110595">
-            <span class="when">2026/12/28　19:35　未開賽</span>
-            <strong>福建晉江文旅（客）對 山西汾酒（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110597">
-            <span class="when">2026/12/28　19:35　未開賽</span>
-            <strong>青島嶗山啤酒（客）對 浙江浙商證券（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110603">
-            <span class="when">2026/12/29　19:35　未開賽</span>
-            <strong>寧波町渥（客）對 深圳馬可波羅（主）</strong>
-          </a>
-          <a class="game-link" href="basketball-v2-preview.html?league=cba&game=100110605">
-            <span class="when">2026/12/29　19:35　未開賽</span>
-            <strong>新疆廣匯能源（客）對 江蘇肯帝亞（主）</strong>
-          </a></div>
+        <div class="game-list"><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110578" data-score-game="basketball/cba/100110578" data-score-context=""><span class="when">2026/12/28　19:35　未開賽</span>
+      <strong>遼寧本鋼（客）對 山東高速（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110581" data-score-game="basketball/cba/100110581" data-score-context=""><span class="when">2026/12/28　19:35　未開賽</span>
+      <strong>北京首鋼（客）對 四川錦城（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110587" data-score-game="basketball/cba/100110587" data-score-context=""><span class="when">2026/12/28　19:35　未開賽</span>
+      <strong>廣東東陽光（客）對 北京控股（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110592" data-score-game="basketball/cba/100110592" data-score-context=""><span class="when">2026/12/28　19:35　未開賽</span>
+      <strong>長白山恩都裡（客）對 天津先行者（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110595" data-score-game="basketball/cba/100110595" data-score-context=""><span class="when">2026/12/28　19:35　未開賽</span>
+      <strong>福建晉江文旅（客）對 山西汾酒（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110597" data-score-game="basketball/cba/100110597" data-score-context=""><span class="when">2026/12/28　19:35　未開賽</span>
+      <strong>青島嶗山啤酒（客）對 浙江浙商證券（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110603" data-score-game="basketball/cba/100110603" data-score-context=""><span class="when">2026/12/29　19:35　未開賽</span>
+      <strong>寧波町渥（客）對 深圳馬可波羅（主）</strong></a><a class="game-link" href="basketball-v2-preview.html?league=cba&amp;game=100110605" data-score-game="basketball/cba/100110605" data-score-context=""><span class="when">2026/12/29　19:35　未開賽</span>
+      <strong>新疆廣匯能源（客）對 江蘇肯帝亞（主）</strong></a></div>
       </section><section class="hub-card" role="tabpanel" data-panel="東亞超級聯賽" hidden>
         <h2>東亞超級聯賽</h2>
-        <div class="game-list">
-          <a class="game-link" href="basketball-v2-preview.html?league=easl&game=cc750a2e-b040-11f1-a09f-f17803b1b76c">
-            <span class="when">2026/12/29　20:10　未開賽</span>
-            <strong>釜山凱西宙斯盾（客）對 澳門昊駿（主）</strong>
-          </a></div>
+        <div class="game-list"><a class="game-link" href="basketball-v2-preview.html?league=easl&amp;game=cc750a2e-b040-11f1-a09f-f17803b1b76c" data-score-game="basketball/easl/cc750a2e-b040-11f1-a09f-f17803b1b76c" data-score-context=""><span class="when">2026/12/29　20:10　未開賽</span>
+      <strong>釜山凱西宙斯盾（客）對 澳門昊駿（主）</strong></a></div>
       </section>
     </div>
   <script src="assets/v2-common.js"></script>
+  <script src="assets/v2-live-engine.js"></script>
   <script src="assets/basketball-v2.js"></script>
 </body>
 </html>

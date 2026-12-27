@@ -656,13 +656,335 @@
     });
   }
 
+  function escapeHtml(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
+  }
+
+  function liveGame(row, sport, updatedAt) {
+    const away = row.jia || row.away;
+    const home = row.yi || row.home;
+    const unitedCup = sport === "tennis" && /^uc\d{8}-([^-]+)-([^-]+)$/.exec(row.id);
+    const status = row.completed || row.final === true || ["final", "finished", "post", "已結束", "已完賽", "完賽"].includes(row.status)
+      ? "final" : ["live", "in", "進行中", "比賽中"].includes(row.status) ? "live" : "scheduled";
+    return {
+      ...row, sport, status,
+      leagueId: row.leagueId || row.tourId || (sport === "hockey" ? "nhl" : ""),
+      away: away?.name || away, home: home?.name || home,
+      awayAliases: [...(row.awayAliases || []), away?.key, away?.id, away?.english, unitedCup?.[1]].filter(Boolean),
+      homeAliases: [...(row.homeAliases || []), home?.key, home?.id, home?.english, unitedCup?.[2]].filter(Boolean),
+      updatedAt: row.updatedAt || (status !== "scheduled" ? updatedAt : undefined),
+    };
+  }
+
+  function gameKey(game) {
+    return [game.sport, game.leagueId, game.id || game.fileId || game.href].join("/");
+  }
+
+  function previewGame(data, sport) {
+    const match = data.game || data.match;
+    return liveGame({
+      ...match,
+      ...match.scoreboard,
+      ...(sport === "tennis" ? { away: data.jia, home: data.yi } : {}),
+    }, sport, data.builtAt || taiwanUpdatedAt(data.updatedAt));
+  }
+
+  function taiwanUpdatedAt(value) {
+    if (!value) return undefined;
+    if (!/^\d{4}\/\d{2}\/\d{2} /.test(value)) return value;
+    return value.replaceAll("/", "-").replace(" ", "T") + "+08:00";
+  }
+
+  function gameClock(game) {
+    return clockOf(game.taiwanTime);
+  }
+
+  function hasLiveScore(game) {
+    return [game.awayScore, game.homeScore].every(value => value != null && value !== "" && Number.isFinite(Number(value)));
+  }
+
+  function winningSide(game) {
+    if (game.status !== "final") return "";
+    if (["away", "home"].includes(game.winnerSide)) return game.winnerSide;
+    if (game.winner && game.winner === game.away) return "away";
+    if (game.winner && game.winner === game.home) return "home";
+    if (!hasLiveScore(game) || Number(game.awayScore) === Number(game.homeScore)) return "";
+    return Number(game.awayScore) > Number(game.homeScore) ? "away" : "home";
+  }
+
+  function resultLabel(game) {
+    const side = winningSide(game);
+    if (side) return game[side] + "勝";
+    return game.status === "final" && hasLiveScore(game) && game.sport === "football" ? "和局" : "";
+  }
+
+  function periodLabel(game, period) {
+    if (!/^\d+$/.test(period)) return "";
+    const number = Number(period);
+    const halves = game.sport === "football" || (game.sport === "basketball" && game.leagueId === "ncaam");
+    if (halves && number <= 2) return number === 1 ? "上半場" : "下半場";
+    if (game.sport === "football") return { 3: "延長上半場", 4: "延長下半場", 5: "射門決勝" }[number] || "";
+    if (game.sport === "hockey" && number > 3) return number === 4 ? "延長賽" : "射門決勝";
+    if (game.sport === "basketball" && number > (halves ? 2 : 4)) {
+      return `延長第 ${number - (halves ? 2 : 4)} 節`;
+    }
+    return `第 ${number} ${game.sport === "tennis" ? "盤" : "節"}`;
+  }
+
+  function liveProgress(game) {
+    if (game.status !== "live") return "";
+    const period = periodLabel(game, game.period);
+    const clock = String(game.clock || "");
+    if (game.sport === "football" && /^\d+(?:\+\d+)?['′]?$/.test(clock)) {
+      return `第 ${clock.replace(/['′]$/, "")} 分鐘`;
+    }
+    return [period, game.sport !== "tennis" ? clock : ""].filter(Boolean).join(" ");
+  }
+
+  function stateLabel(game) {
+    return { scheduled: "未開賽", live: "進行中", final: "已完賽" }[game.status];
+  }
+
+  function listingContent(game, context = "") {
+    const scored = game.status !== "scheduled" && hasLiveScore(game);
+    const line = scored
+      ? `${escapeHtml(game.away)} ${escapeHtml(game.awayScore)} 比 ${escapeHtml(game.homeScore)} ${escapeHtml(game.home)}`
+      : game.sport === "tennis" ? `${escapeHtml(game.away)}對 ${escapeHtml(game.home)}`
+        : `${escapeHtml(game.away)}（客）對 ${escapeHtml(game.home)}（主）`;
+    const winner = resultLabel(game);
+    const detail = liveProgress(game) || (game.status === "final" ? game.finish || (!scored ? "終場比數待更新" : "") : "");
+    return `<span class="when">${[game.taiwanDate, gameClock(game), stateLabel(game), detail, context].filter(Boolean).map(escapeHtml).join("　")}</span>
+      <strong>${line}${winner ? `<span class="winner">（${escapeHtml(winner)}）</span>` : ""}</strong>`;
+  }
+
+  function liveGameLink(game, href, context = "") {
+    return `<a class="game-link" href="${escapeHtml(href)}" data-score-game="${escapeHtml(gameKey(game))}" data-score-context="${escapeHtml(context)}">${listingContent(game, context)}</a>`;
+  }
+
+  function boardContents(game, badges) {
+    const scored = game.status !== "scheduled" && hasLiveScore(game);
+    const winner = winningSide(game);
+    const info = { scheduled: "賽前數據", live: "比賽進行中", final: "賽後數據" }[game.status];
+    const detail = liveProgress(game) || (game.status === "final" ? game.finish : "");
+    const side = (key, role, badge) => `<div class="duel-side ${key}">
+      ${game.sport !== "tennis" ? `<span class="role">${role}</span>` : ""}
+      <strong class="duel-name">${escapeHtml(game[key])}</strong>
+      ${scored ? `<strong class="duel-score">${escapeHtml(game[key + "Score"])}</strong>` : ""}
+      ${winner === key ? '<span class="duel-winner">勝隊</span>' : ""}
+      ${badge ? `<span class="badge">${escapeHtml(badge)}</span>` : ""}
+    </div>`;
+    const periods = (game.periodScores || []).filter(row => row.away != null || row.home != null);
+    return `<div class="duel-heading">${info}</div>
+      <div class="duel-grid">
+        ${side("away", "客隊", badges[0])}
+        <div class="duel-status">
+          ${game.status === "scheduled" ? `<strong>${escapeHtml(gameClock(game) || "時間待定")}</strong>` : ""}
+          <span>${stateLabel(game)}</span>
+          ${game.status === "final" && !scored ? "<span>終場比數待更新</span>" : ""}
+          ${scored && !winner && resultLabel(game) ? "<span>和局</span>" : ""}
+          ${detail ? `<span>${escapeHtml(detail)}</span>` : ""}
+          <span>${["台灣時間", game.taiwanDate, game.status === "scheduled" ? "" : gameClock(game)].filter(Boolean).map(escapeHtml).join(" ")}</span>
+        </div>
+        ${side("home", "主隊", badges[1])}
+      </div>
+      ${game.status !== "scheduled" && periods.length ? `<div class="scroll duel-periods"><table aria-label="分段比數">
+        <thead><tr><th scope="col">${game.sport === "tennis" ? "選手" : "隊伍"}</th>${periods.map(row => `<th scope="col">${periodLabel(game, row.period)}</th>`).join("")}</tr></thead>
+        <tbody>${["away", "home"].map(key => `<tr><th scope="row">${escapeHtml(game[key])}</th>${periods.map(row => `<td>${escapeHtml(row[key] ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>` : ""}`;
+  }
+
+  function matchBoard(game, badges = []) {
+    return `<div class="duel" data-match-board aria-label="本場記分板" aria-live="polite">${boardContents(game, badges).replace(/^[ \t]+$/gm, "")}</div>
+      <div class="sticky-score" data-sticky-score aria-hidden="true"></div>`;
+  }
+
+  function hubGames(hub, sport) {
+    const groups = hub.leagues || hub.tours || [];
+    return [...groups.flatMap(group => group.games || []), ...(hub.upcoming || [])]
+      .map(row => liveGame(row, sport, hub.builtAt));
+  }
+
+  async function loadLiveJson(url) {
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("load");
+    return response.json();
+  }
+
+  // Keep the latest game state independent of DOM updates and date/range tabs.
+  function watchGames(seed, load, paint, loadInitial = false) {
+    const engine = global.V2LiveEngine;
+    const games = new Map(seed.map(game => [gameKey(game), game]));
+    function merge(game, update) {
+      const key = gameKey(game);
+      const current = games.get(key);
+      if (!current) return;
+      const merged = engine.mergeGameSnapshot(current, update);
+      games.set(key, {
+        ...merged,
+        awayAliases: [...new Set([...current.awayAliases, ...(update.awayAliases || [])])],
+        homeAliases: [...new Set([...current.homeAliases, ...(update.homeAliases || [])])],
+      });
+    }
+    const rows = () => [...games.values()];
+    async function refresh(initial = false, firstTick = false) {
+      if (document.hidden) return true;
+      let staticFailed = false;
+      if (initial) {
+        try {
+          for (const game of await load(true)) merge(game, game);
+          paint(games);
+        } catch {
+          staticFailed = true;
+        }
+      }
+      if (document.hidden) return !staticFailed;
+      const active = rows().filter(game => engine.shouldPoll([game]) ||
+        (firstTick && game.status === "final" && !hasLiveScore(game)));
+      const { updates, needsStatic, failed } = await engine.fetchScoreboards(active);
+      for (const [game, update] of updates) merge(game, update);
+      if (!initial && (needsStatic || !active.length)) {
+        try {
+          for (const game of await load()) merge(game, game);
+        } catch {
+          staticFailed = true;
+        }
+      }
+      paint(games);
+      return !failed && !staticFailed;
+    }
+    refresh(loadInitial, true).finally(() => engine.startPolling({ games: rows, refresh, document }));
+    return games;
+  }
+
+  function paintGameLinks(root, games) {
+    root.querySelectorAll("[data-score-game]").forEach(card => {
+      const game = games.get(card.getAttribute("data-score-game"));
+      if (!game) return;
+      const html = listingContent(game, card.getAttribute("data-score-context"));
+      if (card.scoreHtml === html) return;
+      card.innerHTML = html;
+      card.scoreHtml = html;
+    });
+  }
+
+  function watchHub(root, hub, sport) {
+    if (!global.V2LiveEngine || global.__V2_PRERENDER__) return;
+    watchGames(hubGames(hub, sport), initial => loadHubScores(sport, initial), games => paintGameLinks(root, games), true);
+  }
+
+  const matchWatches = new WeakMap();
+  function watchMatch(root, game, badges = []) {
+    if (!global.V2LiveEngine || global.__V2_PRERENDER__) return;
+    const key = gameKey(game);
+    const board = root.querySelector("[data-match-board]");
+    const sticky = root.querySelector("[data-sticky-score]");
+    if (!board || !sticky) return;
+
+    const existing = matchWatches.get(root);
+    let latest = existing?.key === key ? existing.latest : game;
+    existing?.dispose();
+    function updateVisibility() {
+      const show = latest.status !== "scheduled" && board.getBoundingClientRect().bottom <= 0;
+      sticky.setAttribute("aria-hidden", String(!show));
+      root.classList.toggle("has-sticky-score", show);
+    }
+    global.addEventListener("scroll", updateVisibility, { passive: true });
+    global.addEventListener("resize", updateVisibility);
+    const view = {
+      key, latest,
+      dispose() {
+        global.removeEventListener("scroll", updateVisibility);
+        global.removeEventListener("resize", updateVisibility);
+      },
+      paint(snapshot) {
+        latest = view.latest = snapshot;
+        const html = boardContents(snapshot, badges);
+        if (board.scoreHtml !== html) {
+          board.innerHTML = html;
+          board.scoreHtml = html;
+        }
+        const scored = hasLiveScore(snapshot);
+        const side = key => `<span class="sticky-side">${escapeHtml(snapshot[key])}${scored ? ` <b>${escapeHtml(snapshot[key + "Score"])}</b>` : ""}</span>`;
+        sticky.innerHTML = `${side("away")}${side("home")}<span class="sticky-status">${[stateLabel(snapshot), liveProgress(snapshot) || resultLabel(snapshot)].filter(Boolean).map(escapeHtml).join("・")}</span>`;
+        updateVisibility();
+      },
+    };
+    matchWatches.set(root, view);
+    view.paint(latest);
+    if (existing?.key === key) return;
+
+    watchGames([game], initial => loadHubScores(game.sport, initial), games => {
+      const current = matchWatches.get(root);
+      if (current?.key === key) current.paint(games.get(key));
+    }, true);
+  }
+
+  async function loadHubScores(sport, initial) {
+    const url = `data/${sport}-v2/hub.json`;
+    if (!initial) {
+      try {
+        return hubGames(await loadLiveJson(url), sport);
+      } catch {
+        const site = await loadLiveJson("data/phase1-site.json");
+        return siteGames(site, sport);
+      }
+    }
+    const [hub, site] = await Promise.allSettled([
+      loadLiveJson(url),
+      loadLiveJson("data/phase1-site.json"),
+    ]);
+    if (hub.status === "rejected" && site.status === "rejected") throw new Error("load");
+    const rows = hub.status === "fulfilled" ? hubGames(hub.value, sport) : [];
+    if (site.status === "fulfilled") rows.push(...siteGames(site.value, sport));
+    return rows;
+  }
+
+  function siteGames(data, sport) {
+    const list = [
+      ...(data.todayGames || []),
+      ...Object.values(data.leagues || {}).flatMap(league =>
+        [...(league.today || []), ...(league.tomorrow || []), ...(league.upcoming || [])]),
+    ];
+    return list.filter(row => row.sport === sport).map(row => liveGame(row, sport, data.updatedAt));
+  }
+
+  function bindMatchDetails(root) {
+    root.querySelectorAll("[data-open], [data-more]").forEach(button => {
+      const id = button.getAttribute("data-open") || button.getAttribute("data-more");
+      button.setAttribute("aria-controls", id);
+      button.addEventListener("click", () => {
+        const panel = document.getElementById(id);
+        if (!panel) return;
+        panel.hidden = false;
+        button.hidden = true;
+        button.setAttribute("aria-expanded", "true");
+      });
+    });
+    root.querySelectorAll("[data-close], [data-less]").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.getAttribute("data-close") || button.getAttribute("data-less");
+        const panel = document.getElementById(id);
+        const open = root.querySelector(`[data-open="${id}"], [data-more="${id}"]`);
+        if (!panel || !open) return;
+        panel.hidden = true;
+        open.hidden = false;
+        open.setAttribute("aria-expanded", "false");
+        open.focus({ preventScroll: true });
+        const summary = open.closest("section") || open;
+        summary.scrollIntoView({ block: "start" });
+      });
+    });
+  }
+
   const THEME_KEY = "yc101-theme";
 
   function currentTheme() {
+    const theme = typeof document === "undefined" ? null : document.documentElement?.getAttribute("data-theme");
     try {
-      return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+      return (localStorage.getItem(THEME_KEY) || theme) === "dark" ? "dark" : "light";
     } catch (err) {
-      return "light";
+      return theme === "dark" ? "dark" : "light";
     }
   }
 
@@ -729,6 +1051,7 @@
 
   global.V2Common = {
     bindHubTabs, siteNav, bindTheme, applyTheme,
+    liveGame, previewGame, matchBoard, liveGameLink, watchHub, watchMatch, watchGames, paintGameLinks, bindMatchDetails,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, PAGE_SEO, TITLE_WIDTH_LIMIT,
     leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
