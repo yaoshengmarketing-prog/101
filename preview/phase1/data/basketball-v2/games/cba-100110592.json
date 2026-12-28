@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T13:25:11Z",
+  "builtAt": "2026-12-28T13:43:41Z",
   "game": {
     "id": "100110592",
     "leagueId": "cba",
@@ -11,20 +11,44 @@
     "taiwanDate": "2026/12/28",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-28T19:35:00+08:00",
-      "status": "未開賽"
+      "status": "已結束",
+      "awayScore": 97,
+      "homeScore": 106,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 24,
+          "home": 25
+        },
+        {
+          "period": 2,
+          "away": 23,
+          "home": 32
+        },
+        {
+          "period": 3,
+          "away": 26,
+          "home": 24
+        },
+        {
+          "period": 4,
+          "away": 24,
+          "home": 25
+        }
+      ]
     },
     "away": {
       "key": "29137",
       "name": "長白山恩都裡",
-      "badge": "聯賽第 15"
+      "badge": "聯賽第 14"
     },
     "home": {
       "key": "29138",
       "name": "天津先行者",
-      "badge": "聯賽第 17"
+      "badge": "聯賽第 16"
     }
   },
   "compareHeader": {
@@ -82,7 +106,7 @@
   "away": {
     "key": "29137",
     "name": "長白山恩都裡",
-    "badge": "聯賽第 15",
+    "badge": "聯賽第 14",
     "season": {
       "games": 21,
       "wins": 7,
@@ -495,7 +519,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -558,7 +582,7 @@
   "home": {
     "key": "29138",
     "name": "天津先行者",
-    "badge": "聯賽第 17",
+    "badge": "聯賽第 16",
     "season": {
       "games": 21,
       "wins": 6,
@@ -979,7 +1003,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1173,6 +1197,38 @@
       }
     },
     {
+      "oppKey": "29132",
+      "oppName": "山西汾酒",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/18",
+            "side": "客場",
+            "scored": 81,
+            "conceded": 106,
+            "team": "長白山恩都裡",
+            "opp": "山西汾酒",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/16",
+            "side": "客場",
+            "scored": 113,
+            "conceded": 105,
+            "team": "天津先行者",
+            "opp": "山西汾酒",
+            "result": "勝"
+          }
+        ]
+      }
+    },
+    {
       "oppKey": "29115",
       "oppName": "北京首鋼",
       "awayTeam": {
@@ -1218,38 +1274,6 @@
             "team": "天津先行者",
             "opp": "北京首鋼",
             "result": "敗"
-          }
-        ]
-      }
-    },
-    {
-      "oppKey": "29132",
-      "oppName": "山西汾酒",
-      "awayTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/18",
-            "side": "客場",
-            "scored": 81,
-            "conceded": 106,
-            "team": "長白山恩都裡",
-            "opp": "山西汾酒",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/16",
-            "side": "客場",
-            "scored": 113,
-            "conceded": 105,
-            "team": "天津先行者",
-            "opp": "山西汾酒",
-            "result": "勝"
           }
         ]
       }

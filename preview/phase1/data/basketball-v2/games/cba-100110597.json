@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T13:25:11Z",
+  "builtAt": "2026-12-28T13:43:41Z",
   "game": {
     "id": "100110597",
     "leagueId": "cba",
@@ -11,20 +11,44 @@
     "taiwanDate": "2026/12/28",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-28T19:35:00+08:00",
-      "status": "未開賽"
+      "status": "已結束",
+      "awayScore": 100,
+      "homeScore": 84,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 25,
+          "home": 16
+        },
+        {
+          "period": 2,
+          "away": 25,
+          "home": 21
+        },
+        {
+          "period": 3,
+          "away": 24,
+          "home": 25
+        },
+        {
+          "period": 4,
+          "away": 26,
+          "home": 22
+        }
+      ]
     },
     "away": {
       "key": "29135",
       "name": "青島嶗山啤酒",
-      "badge": "聯賽第 10"
+      "badge": "聯賽第 8"
     },
     "home": {
       "key": "29128",
       "name": "浙江浙商證券",
-      "badge": "聯賽第 4"
+      "badge": "聯賽第 6"
     }
   },
   "compareHeader": {
@@ -82,7 +106,7 @@
   "away": {
     "key": "29135",
     "name": "青島嶗山啤酒",
-    "badge": "聯賽第 10",
+    "badge": "聯賽第 8",
     "season": {
       "games": 21,
       "wins": 12,
@@ -501,7 +525,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -564,7 +588,7 @@
   "home": {
     "key": "29128",
     "name": "浙江浙商證券",
-    "badge": "聯賽第 4",
+    "badge": "聯賽第 6",
     "season": {
       "games": 21,
       "wins": 14,
@@ -983,7 +1007,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,

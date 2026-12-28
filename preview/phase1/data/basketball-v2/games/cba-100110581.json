@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T13:25:11Z",
+  "builtAt": "2026-12-28T13:43:41Z",
   "game": {
     "id": "100110581",
     "leagueId": "cba",
@@ -11,10 +11,34 @@
     "taiwanDate": "2026/12/28",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-28T19:35:00+08:00",
-      "status": "未開賽"
+      "status": "已結束",
+      "awayScore": 109,
+      "homeScore": 76,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 13
+        },
+        {
+          "period": 2,
+          "away": 31,
+          "home": 22
+        },
+        {
+          "period": 3,
+          "away": 21,
+          "home": 22
+        },
+        {
+          "period": 4,
+          "away": 28,
+          "home": 19
+        }
+      ]
     },
     "away": {
       "key": "29115",
@@ -24,7 +48,7 @@
     "home": {
       "key": "29127",
       "name": "四川錦城",
-      "badge": "聯賽第 20"
+      "badge": "聯賽第 19"
     }
   },
   "compareHeader": {
@@ -468,7 +492,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -531,7 +555,7 @@
   "home": {
     "key": "29127",
     "name": "四川錦城",
-    "badge": "聯賽第 20",
+    "badge": "聯賽第 19",
     "season": {
       "games": 21,
       "wins": 3,
@@ -954,7 +978,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
