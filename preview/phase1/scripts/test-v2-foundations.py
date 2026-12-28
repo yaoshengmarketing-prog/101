@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import runpy
 import subprocess
 import tempfile
 from copy import deepcopy
@@ -369,7 +370,30 @@ def test_football_league_fallback() -> None:
                 assert "已完賽・和局" in live, key
 
 
+def check_basketball_injury_timestamp() -> None:
+    scripts = ROOT / "scripts"
+    batch = runpy.run_path(str(scripts / "build-basketball-v2-batch.py"))
+    preview = runpy.run_path(str(scripts / "build-basketball-v2-preview.py"))
+    latest = "2026-12-27T23:52Z"
+    summary = {"injuries": [
+        {"team": {"abbreviation": "DEN"}, "injuries": [
+            {"athlete": {"id": "1"}, "date": latest},
+            {"athlete": {"id": "2"}, "date": "2026-12-28T00:00+02:00"},
+        ]},
+        {"team": {"abbreviation": "LAL"}, "injuries": [
+            {"athlete": {"id": "3"}, "date": "2026-12-05T02:42Z"},
+            {"athlete": {"id": "4"}, "date": "2026-12-29T00:00Z"},
+        ]},
+    ]}
+    names = {"1": "甲", "2": "乙", "3": "丙"}
+    _, batch_stamp = batch["injury_rows_espn"](summary, ["DEN", "LAL"], lambda pid, _: names.get(pid))
+    _, preview_stamp = preview["injury_rows"](summary, names, {})
+    assert batch_stamp == latest, f"籃球批次傷兵更新時間錯誤：{batch_stamp}"
+    assert preview_stamp == latest, f"籃球單場傷兵更新時間錯誤：{preview_stamp}"
+
+
 def main() -> int:
+    check_basketball_injury_timestamp()
     try:
         test_holiday_hub_fallback()
         test_football_league_fallback()

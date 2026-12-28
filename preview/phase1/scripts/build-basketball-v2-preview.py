@@ -971,7 +971,9 @@ def injury_rows(summary, names, unlisted):
                 "status": status,
                 "updated": item.get("date"),
             })
-            stamp = item.get("date") or stamp
+            updated = item.get("date")
+            if updated and (stamp is None or tw_dt(updated) >= tw_dt(stamp)):
+                stamp = updated
     return rows, stamp
 
 
