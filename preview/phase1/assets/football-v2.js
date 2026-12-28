@@ -269,7 +269,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
         <header class="hero">
           <p class="note"><a href="football-v2-hub.html">回聯賽總覽</a></p>
           <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.round}</span><span>${data.match.home.name}主場</span></div>
-          <h1>${applyGameHead(data)}</h1>
+          <h1 class="match-heading">${C.matchHeading(applyGameHead(data), game, C.leagueLabel(data.match.leagueId || data.match.league))}</h1>
           ${C.matchBoard(game, badges)}
           <div class="meta">
             <span>${data.match.venue}　${data.match.city}</span>

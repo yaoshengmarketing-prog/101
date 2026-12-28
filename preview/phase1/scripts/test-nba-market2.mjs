@@ -155,7 +155,7 @@ test('實際分頁略去更新時間，5、10、整季各用自己的視窗，�
   }));
   const prior = ui.content(lineupGame,{...archive,games:older},catalog,names,['湖人','雷霆']);
   assert.equal(prior.players,'');
-  assert.doesNotMatch(prior.recent,/節奏與攻防效率/);
+  assert.doesNotMatch(prior.recent,/節奏與每百回合得失分/);
   assert.doesNotMatch(ui.layout(prior,'#tab-players'),/id="tab-players"/);
   assert.doesNotMatch(ui.layout({players:panels.players},'#tab-players'),/role="tablist"/);
 });

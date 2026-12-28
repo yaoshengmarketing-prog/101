@@ -199,7 +199,7 @@ function currentParams() {
         <p class="note"><a href="hockey-v2-hub.html">回聯賽總覽</a></p>
         <header class="hero">
           <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.phase}</span><span>${homeName}主場</span></div>
-          <h1>${heading}</h1>
+          <h1 class="match-heading">${C.matchHeading(heading, game, C.leagueLabel(data.match.league || "NHL 北美冰球"))}</h1>
           ${C.matchBoard(game, badges)}
           <div class="meta">
             <span>${data.match.city}　${data.match.venue}</span>

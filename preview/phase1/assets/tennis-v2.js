@@ -38,8 +38,8 @@ function currentParams() {
     function keepFrac(text) {
       return String(text ?? "").replace(/（[^）]*）/g, m => `<span class="nowrap">${m}</span>`);
     }
-    function metric(label, left, right, note) {
-      return `<div class="metric">
+    function metric(label, left, right, note, className = "") {
+      return `<div class="metric${className ? " " + className : ""}">
         <div class="val away">${keepFrac(left)}</div>
         <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
         <div class="val home">${keepFrac(right)}</div>
@@ -132,7 +132,7 @@ function currentParams() {
         ${state.missingGame ? `<p class="banner" id="missing-game">找不到指定場次，目前顯示預設代表場次。<a href="tennis-v2-hub.html">回聯賽總覽</a></p>` : ""}
         <header class="hero">
           <div class="league"><span>${data.match.tour}　${data.match.event}</span><span>${data.match.level}　${data.match.round}</span></div>
-          <h1>${headingText}</h1>
+          <h1 class="match-heading">${C.matchHeading(headingText, game, C.tennisLeagueLabel(data.match))}</h1>
           ${C.matchBoard(game, badges)}
           <div class="meta">
             <span>${data.match.surface}</span>
@@ -153,7 +153,7 @@ function currentParams() {
           <p class="note">隨範圍更新</p>
           <p>${h2hLine(data)}</p>
           ${compareHead(data)}
-          ${metric("世界排名", rankText(data.jia), rankText(data.yi))}
+          ${metric("世界排名", rankText(data.jia), rankText(data.yi), "", "rank-metric")}
           ${metric(heading, jd.record, yd.record, sampleNote(data.jia, key))}
           ${metric("常打的對手排名", ja.oppRankMedian === null ? "未提供" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian === null ? "未提供" : `第 ${n1(ya.oppRankMedian)} 名`)}
           ${metric("自己發球局守住比例 配 破掉對手發球局比例", `${jd.hold} 配 ${jd.break}`, `${yd.hold} 配 ${yd.break}`, `${data.tourAverage.label} ${tourHold(data)}`)}

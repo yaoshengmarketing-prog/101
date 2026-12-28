@@ -37,12 +37,13 @@ html[data-theme="dark"] {
 
 @media (max-width: 759px) {
   nav.site-nav {
-    padding: 8px 10px;
+    padding: 4px 10px;
     margin-bottom: 8px;
   }
 
   .site-nav .nav-tier,
-  [data-live-page] :is(.live-score-nav, .filters) {
+  .live-score-nav,
+  [data-live-page] .filters {
     display: flex;
     flex-wrap: nowrap;
     min-width: 0;
@@ -52,25 +53,36 @@ html[data-theme="dark"] {
     scrollbar-width: none;
   }
 
-  .site-nav .nav-tier + .nav-tier { margin-top: 4px; }
+  :is(.site-nav .nav-tier, .live-score-nav):is([data-nav-more-start], [data-nav-more-end]) {
+    mask-image: linear-gradient(to right,
+      transparent var(--nav-edge-start, 0px),
+      #000 var(--nav-fade-start, 0px) calc(100% - var(--nav-fade-end, 0px)),
+      transparent calc(100% - var(--nav-edge-end, 0px)));
+  }
+  [data-nav-more-start] { --nav-edge-start: 16px; --nav-fade-start: 52px; }
+  [data-nav-more-end] { --nav-edge-end: 16px; --nav-fade-end: 52px; }
+  :is(.site-nav .nav-tier, .live-score-nav) a[data-nav-clipped]:not(:focus-visible) { opacity: .08; }
+
+  .site-nav .nav-tier + .nav-tier { margin-top: 3px; }
 
   .site-nav .nav-tier a,
-  [data-live-page] :is(.live-score-nav a, .filters button) {
+  nav.live-score-nav a {
     white-space: nowrap;
     flex: 0 0 auto;
-    min-block-size: 0;
+    min-block-size: 32px;
     padding: 5px 10px;
     font-size: 13px;
     line-height: 1.3;
   }
 
-  .site-nav .nav-label {
+  :is(.site-nav, .live-score-nav) .nav-label {
     flex: 0 0 auto;
     white-space: nowrap;
   }
 
   .site-nav .nav-tier a:focus-visible,
-  [data-live-page] :is(.live-score-nav a, .filters button):focus-visible {
+  .live-score-nav a:focus-visible,
+  [data-live-page] .filters button:focus-visible {
     outline-offset: -3px;
   }
 }
