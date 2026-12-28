@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T01:04:35Z",
+  "builtAt": "2026-12-28T01:41:19Z",
   "game": {
     "id": "401910200",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/28",
     "venue": "Golden 1 Center",
     "city": "沙加緬度",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-27T23:00Z",
-      "status": "進行中",
-      "awayScore": "102",
-      "homeScore": "101",
+      "status": "已結束",
+      "awayScore": 122,
+      "homeScore": 117,
       "period": 4,
-      "clock": "7:56"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 39,
+          "home": 26
+        },
+        {
+          "period": 2,
+          "away": 36,
+          "home": 34
+        },
+        {
+          "period": 3,
+          "away": 22,
+          "home": 33
+        },
+        {
+          "period": 4,
+          "away": 25,
+          "home": 24
+        }
+      ]
     },
     "away": {
       "key": "UTAH",
@@ -730,7 +752,7 @@
       "lastOvertime": false,
       "lastCity": "鹽湖城",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -825,7 +847,7 @@
         "net": -6.0
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 8
   },
   "home": {
@@ -1249,7 +1271,7 @@
       "lastOvertime": false,
       "lastCity": "沙加緬度",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1336,7 +1358,7 @@
         "net": null
       }
     },
-    "officialSeasonGames": 29,
+    "officialSeasonGames": 30,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [
@@ -1579,7 +1601,7 @@
     "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2026/12/27 04:06",
+  "injuryUpdated": "2026/12/28 08:34",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",

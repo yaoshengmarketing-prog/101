@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T01:04:34Z",
+  "builtAt": "2026-12-28T01:41:19Z",
   "game": {
     "id": "401910196",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/28",
     "venue": "Rocket Arena",
     "city": "克里夫蘭",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-27T23:00Z",
-      "status": "進行中",
-      "awayScore": "90",
-      "homeScore": "103",
+      "status": "已結束",
+      "awayScore": 104,
+      "homeScore": 123,
       "period": 4,
-      "clock": "7:08"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 30
+        },
+        {
+          "period": 2,
+          "away": 23,
+          "home": 23
+        },
+        {
+          "period": 3,
+          "away": 20,
+          "home": 39
+        },
+        {
+          "period": 4,
+          "away": 32,
+          "home": 31
+        }
+      ]
     },
     "away": {
       "key": "WSH",
@@ -801,7 +823,7 @@
       "lastOvertime": false,
       "lastCity": "華盛頓",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -824,6 +846,11 @@
       "missLabel": "倒"
     },
     "injuries": [
+      {
+        "name": "萊里",
+        "status": "出賽待定",
+        "updated": "2026-12-28T01:02Z"
+      },
       {
         "name": "武克切維奇",
         "status": "缺陣",
@@ -896,7 +923,7 @@
         "net": -11.8
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 8
   },
   "home": {
@@ -1319,7 +1346,7 @@
       "lastOvertime": false,
       "lastCity": "華盛頓",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1399,7 +1426,7 @@
         "net": 10.0
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [
@@ -1669,7 +1696,7 @@
     "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2026/07/31 04:11",
+  "injuryUpdated": "2026/12/28 09:02",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",

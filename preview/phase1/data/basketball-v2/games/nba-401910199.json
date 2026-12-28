@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T01:04:35Z",
+  "builtAt": "2026-12-28T01:41:19Z",
   "game": {
     "id": "401910199",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/28",
     "venue": "Kia Center",
     "city": "奧蘭多",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-27T23:00Z",
-      "status": "進行中",
-      "awayScore": "74",
-      "homeScore": "90",
+      "status": "已結束",
+      "awayScore": 92,
+      "homeScore": 113,
       "period": 4,
-      "clock": "8:29"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 24,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 23,
+          "home": 23
+        },
+        {
+          "period": 3,
+          "away": 19,
+          "home": 34
+        },
+        {
+          "period": 4,
+          "away": 26,
+          "home": 25
+        }
+      ]
     },
     "away": {
       "key": "MIL",
@@ -736,7 +758,7 @@
       "lastOvertime": false,
       "lastCity": "密爾瓦基",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -831,7 +853,7 @@
         "net": -11.3
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 7
   },
   "home": {
@@ -1252,7 +1274,7 @@
       "lastOvertime": false,
       "lastCity": "奧蘭多",
       "thisSide": "主場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1352,7 +1374,7 @@
         "net": 5.4
       }
     },
-    "officialSeasonGames": 30,
+    "officialSeasonGames": 31,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [
@@ -1577,7 +1599,7 @@
     "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2026/12/01 03:18",
+  "injuryUpdated": "2026/12/28 00:57",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
