@@ -82,16 +82,16 @@
     return Math.min(60000, INTERVAL * 2 ** Math.max(0, failures - 1));
   }
 
-  function scoreboardUrl(game) {
+  function scoreboardUrls(game) {
     const path = paths[game.sport]?.[game.leagueId];
     const kickoff = kickoffAt(game);
-    if (!path || !Number.isFinite(kickoff)) return null;
+    if (!path || !Number.isFinite(kickoff)) return [];
     // Taiwan's calendar day overlaps two ESPN scoreboard days.
     const day = millis => new Date(millis).toISOString().slice(0, 10).replace(/-/g, "");
     const taiwanDay = Math.floor((kickoff + 8 * 3600000) / 86400000) * 86400000;
-    const dates = day(taiwanDay - 86400000) + "-" + day(taiwanDay);
+    const days = [day(taiwanDay - 86400000), day(taiwanDay)];
     const groups = path.endsWith("mens-college-basketball") ? "&groups=50&limit=300" : "";
-    return `https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${dates}${groups}`;
+    return days.map(date => `https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${date}${groups}`);
   }
 
   function normalized(value) {
@@ -134,7 +134,8 @@
       const ordered = reverse ? [comp, h, a] : [comp, a, h];
       // The hub stores numeric ESPN tennis IDs in the feed's competitor order.
       if (tennis && (ids.includes(String(comp.id)) || String(game.id) === String(comp.id))) return ordered;
-      if ((forward || reverse) && sameDate(comp)) candidates.push(ordered);
+      if ((forward || reverse) && sameDate(comp) &&
+          !candidates.some(([candidate]) => comp.id != null && comp.id === candidate.id)) candidates.push(ordered);
     }
     return candidates.length === 1 ? candidates[0] : null;
   }
@@ -200,37 +201,48 @@
 
   async function fetchScoreboards(games, request = fetch, now = Date.now) {
     const groups = new Map();
+    const requests = new Map();
     let needsStatic = false;
+
+    async function fetchDay(url, tennis) {
+      try {
+        const response = await request(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+        if (!response.ok) return { failed: response.status === 429 || response.status >= 500 };
+        return { rows: competitions(await response.json(), tennis) };
+      } catch {
+        return { failed: true };
+      }
+    }
+
     for (const game of games) {
-      const url = scoreboardUrl(game);
-      if (!url) {
+      const urls = scoreboardUrls(game);
+      if (!urls.length) {
         needsStatic = true;
         continue;
       }
-      if (!groups.has(url)) groups.set(url, []);
-      groups.get(url).push(game);
+      const key = urls[0];
+      if (!groups.has(key)) groups.set(key, { urls, members: [] });
+      groups.get(key).members.push(game);
     }
+
     const updates = new Map();
     let failed = false;
-    await Promise.all([...groups].map(async ([url, members]) => {
-      try {
-        const response = await request(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
-        if (!response.ok) {
-          if (response.status === 429 || response.status >= 500) failed = true;
-          needsStatic = true;
-          return;
-        }
-        const payload = await response.json();
-        const rows = competitions(payload, members[0].sport === "tennis");
-        const fetchedAt = now();
-        for (const game of members) {
-          const update = scoreboardSnapshot(game, rows, fetchedAt);
-          if (update) updates.set(game, update);
-          else needsStatic = true;
-        }
-      } catch {
-        failed = true;
+    await Promise.all([...groups.values()].map(async ({ urls, members }) => {
+      const days = await Promise.all(urls.map(url => {
+        if (!requests.has(url)) requests.set(url, fetchDay(url, members[0].sport === "tennis"));
+        return requests.get(url);
+      }));
+      if (days.every(day => !day.rows)) {
         needsStatic = true;
+        if (days.some(day => day.failed)) failed = true;
+        return;
+      }
+      const rows = days.flatMap(day => day.rows || []);
+      const fetchedAt = now();
+      for (const game of members) {
+        const update = scoreboardSnapshot(game, rows, fetchedAt);
+        if (update) updates.set(game, update);
+        else needsStatic = true;
       }
     }));
     return { updates, needsStatic, failed };
@@ -288,12 +300,12 @@
     schedule();
   }
 
-  const api = { mergeGameSnapshot, shouldPoll, retryDelay, scoreboardUrl, fetchScoreboards, startPolling };
+  const api = { mergeGameSnapshot, shouldPoll, retryDelay, scoreboardUrls, fetchScoreboards, startPolling };
   if (typeof module !== "undefined" && module.exports) {
     exports.mergeGameSnapshot = mergeGameSnapshot;
     exports.shouldPoll = shouldPoll;
     exports.retryDelay = retryDelay;
-    exports.scoreboardUrl = scoreboardUrl;
+    exports.scoreboardUrls = scoreboardUrls;
     exports.fetchScoreboards = fetchScoreboards;
     exports.startPolling = startPolling;
   } else {
