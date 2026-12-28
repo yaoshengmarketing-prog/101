@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { fetchScoreboards, mergeGameSnapshot, retryDelay, scoreboardUrl, shouldPoll, startPolling } from "../assets/v2-live-engine.js";
+import { fetchScoreboards, mergeGameSnapshot, retryDelay, scoreboardUrls, shouldPoll, startPolling } from "../assets/v2-live-engine.js";
 
 const base = { status: "live", awayScore: 0, homeScore: 2, updatedAt: "2026-12-28T04:01:00Z" };
 const newer = "2026-12-28T04:02:00Z";
@@ -87,12 +87,14 @@ test("所有指定聯賽指向比分板，不支援的聯賽交給靜態補抓",
   };
   for (const [sport, ids] of Object.entries(leagues)) {
     for (const leagueId of ids) {
-      const url = scoreboardUrl({ sport, leagueId, taiwanDate, taiwanTime: "02:30" });
-      assert.match(url, /\/scoreboard\?dates=20261227-20261228/);
-      assert.equal(new URL(url).pathname.split("/").at(-2), leagueId === "ncaam" ? "mens-college-basketball" : leagueId);
+      const urls = scoreboardUrls({ sport, leagueId, taiwanDate, taiwanTime: "02:30" }).map(url => new URL(url));
+      const league = leagueId === "ncaam" ? "mens-college-basketball" : leagueId;
+      const extra = leagueId === "ncaam" ? "&groups=50&limit=300" : "";
+      assert.deepEqual(urls.map(url => url.search), ["20261227", "20261228"].map(day => `?dates=${day}${extra}`));
+      for (const url of urls) assert.ok(url.pathname.endsWith(`/${league}/scoreboard`));
     }
   }
-  assert.equal(scoreboardUrl({ sport: "basketball", leagueId: "cba" }), null);
+  assert.deepEqual(scoreboardUrls({ sport: "basketball", leagueId: "cba" }), []);
 });
 
 const fixture = { taiwanDate: "2026/12/28", taiwanTime: "10:00" };
@@ -109,16 +111,16 @@ test("依站內 ID 或有日期的雙方隊名代碼配對，同一比分板只�
   const games = [
     { ...fixture, sport: "hockey", leagueId: "nhl", id: "nhl-2026020123", awayAliases: ["COL"], homeAliases: ["LA", "LAK"] },
     { ...fixture, sport: "hockey", leagueId: "nhl", gameId: "nhl-401234567" },
-    { ...fixture, sport: "hockey", leagueId: "nhl", awayAliases: ["COL"], homeAliases: ["NYR"] },
+    { ...fixture, taiwanDate: "2026/12/29", sport: "hockey", leagueId: "nhl", awayAliases: ["COL"], homeAliases: ["NYR"] },
   ];
-  let requests = 0;
+  const requests = [];
   const { updates, needsStatic, failed } = await fetchScoreboards(games, async (url, options) => {
-    requests++;
+    requests.push(new URL(url).searchParams.get("dates"));
     assert.match(url, /hockey\/nhl/);
     assert.equal(options.cache, "no-store");
     return ok({ events: [{ competitions: [comp] }] });
   });
-  assert.equal(requests, 1);
+  assert.deepEqual(requests.sort(), ["20261227", "20261228", "20261229"]);
   assert.equal(updates.size, 2);
   assert.equal(needsStatic, true);
   assert.equal(failed, false);
@@ -129,6 +131,29 @@ test("依站內 ID 或有日期的雙方隊名代碼配對，同一比分板只�
   assert.equal(score.period, 2);
   assert.equal(score.clock, "04:13");
   assert.deepEqual(score.periodScores, [{ period: 1, away: 0, home: 2 }]);
+});
+
+test("合併兩天的賽事，任一天連線失敗或限速仍採用另一天的比分", async () => {
+  const dates = ["20261227", "20261228"];
+  const games = dates.map(espnId => ({ ...fixture, sport: "basketball", leagueId: "nba", espnId }));
+  const payload = day => ok({ events: [{ id: day, competitions: [{
+    status, competitors: [competitor("away", "IND", 50), competitor("home", "DEN", 55)],
+  }] }] });
+  for (const unavailable of [null, dates[0], dates[1]]) {
+    const active = games.filter(game => game.espnId !== unavailable);
+    const { updates, needsStatic, failed } = await fetchScoreboards(active, async url => {
+      const day = new URL(url).searchParams.get("dates");
+      if (day === unavailable) {
+        if (day === dates[0]) throw new Error("network");
+        return { ok: false, status: 429 };
+      }
+      return payload(day);
+    });
+    assert.equal(updates.size, active.length);
+    for (const game of active) assert.equal(updates.get(game).homeScore, 55);
+    assert.equal(needsStatic, false);
+    assert.equal(failed, false);
+  }
 });
 
 test("網球從單場分組讀取盤局並對齊站內選手順序", async () => {
@@ -288,7 +313,7 @@ for (const [scope, leagueId] of Object.entries(footballPages)) {
       async fetch(url, options) {
         assert.equal(options.cache, "no-store");
         if (url.startsWith("https://")) {
-          requests.push(new URL(url).pathname);
+          requests.push(new URL(url).pathname + new URL(url).search);
           return ok({ events: [{ id: game.id, competitions: [{
             status, competitors: [competitor("away", "AWY", 0), competitor("home", "HME", 2)],
           }] }] });
@@ -312,7 +337,8 @@ for (const [scope, leagueId] of Object.entries(footballPages)) {
     assert.doesNotMatch(results.innerHTML, /英超客隊|<span lang="en">/);
     assert.equal(scheduled.delay, 5000);
     await scheduled.callback();
-    assert.deepEqual(requests, [`/apis/site/v2/sports/soccer/${leagueId}/scoreboard`]);
+    assert.deepEqual(requests, ["20261227", "20261228"].map(day =>
+      `/apis/site/v2/sports/soccer/${leagueId}/scoreboard?dates=${day}`));
     assert.equal(staticReads, 2);
     assert.doesNotMatch(results.innerHTML, /英超客隊|今日無賽事|<span lang="en">/);
     assert.deepEqual([...results.innerHTML.matchAll(/class="score-number">(\d+)</g)].map(match => match[1]), ["0", "2"]);
@@ -353,6 +379,7 @@ test("單場記分板與置頂條共用即時比分，舊比分與未開賽狀�
     async fetch(url, options) {
       assert.equal(options.cache, "no-store");
       if (!url.startsWith("https://")) return { ok: true, json: async () => ({ leagues: [] }) };
+      if (new URL(url).searchParams.get("dates") === "20261228") return ok({ events: [] });
       calls += 1;
       const final = calls === 3;
       return { ok: true, json: async () => ({
