@@ -251,7 +251,7 @@
       <div class="topbar"><a href="basketball-v2-hub.html">回聯賽總覽</a><span>${league}</span></div>
       <header class="hero">
         <div class="league"><span>${league}　${data.game.season}</span><span>${data.game.format}</span></div>
-        <h1>${heading}</h1>
+        <h1 class="match-heading">${C.matchHeading(heading, game, C.leagueLabel(data.game.leagueId || data.game.league))}</h1>
         ${C.matchBoard(game, badges)}
         <div class="meta">${data.game.venue && !/[A-Za-z]/.test(data.game.venue) ? `<span>場館　${data.game.venue}</span>` : ""}${data.game.city && !/[A-Za-z]/.test(data.game.city) ? `<span>城市　${data.game.city}</span>` : ""}</div>
         <div class="lines">${line ? `<span><b>${line}</b></span>` : ""}<span>運彩盤　${data.lines?.taiwan?.status || "待公布"}</span></div>

@@ -8,7 +8,7 @@ import re
 import subprocess
 import tempfile
 from copy import deepcopy
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -514,13 +514,14 @@ def main() -> int:
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", html)
         if not title or title.group(1) != expected.get("title"):
             return fail(f"{name} title 不符：{title.group(1) if title else '無'}")
-        if not h1 or h1.group(1) != expected.get("heading"):
-            return fail(f"{name} h1 不符：{h1.group(1) if h1 else '無'}")
+        heading = unescape(re.sub(r"<[^>]+>", "", h1.group(1))) if h1 else ""
+        if heading != expected.get("heading"):
+            return fail(f"{name} h1 不符：{heading or '無'}")
         if not desc or desc.group(1) != expected.get("description"):
             return fail(f"{name} description 不符：{desc.group(1) if desc else '無'}")
         if not re.match(r"\d{1,2}/\d{1,2} ", title.group(1)):
             return fail(f"{name} 單場 title 未以 M/D 開頭")
-        if "賽前數據" in title.group(1) or "賽前數據" in h1.group(1):
+        if "賽前數據" in title.group(1) or "賽前數據" in heading:
             return fail(f"{name} 單場 title 或 h1 仍含賽前數據")
         if "運彩分析" in expected.get("title", "") and "運彩分析" not in title.group(1):
             return fail(f"{name} 單場 title 缺少運彩分析")
@@ -528,7 +529,7 @@ def main() -> int:
             return fail(f"{name} 單場 title 未以｜運彩101結束")
         if not re.match(r"\d{4}-\d{2}-\d{2}", desc.group(1)):
             return fail(f"{name} 單場 description 未以台灣日期開頭")
-        if h1.group(1) != title.group(1).removesuffix("｜運彩101"):
+        if heading != unescape(title.group(1)).removesuffix("｜運彩101"):
             return fail(f"{name} 單場 h1 未對齊 title")
         seo_blob = f"{title.group(1)}\n{desc.group(1)}"
         for word in FORBIDDEN_SEO:

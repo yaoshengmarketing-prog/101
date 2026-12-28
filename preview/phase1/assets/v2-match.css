@@ -72,10 +72,67 @@ h1 { overflow-wrap: anywhere; }
 .sticky-status { color: var(--muted); }
 .has-sticky-score :is(section, button:focus, a:focus) { scroll-margin-top: 66px; }
 @media (max-width: 560px) {
-  .duel-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 5.75em) minmax(0, 1fr); }
-  .sticky-score { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 50px; }
+  .sticky-score { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; min-height: 50px; }
   .sticky-status { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sticky-score { transition: none; }
+}
+
+.match-heading wbr { display: none; }
+@media (max-width: 759px) {
+  .match-heading {
+    font-size: clamp(20px, 6vw, 28px);
+    overflow-wrap: normal;
+  }
+  .match-heading .heading-word { white-space: nowrap; }
+  .match-heading wbr { display: initial; }
+}
+@media (max-width: 560px) {
+  .duel { padding-inline: 8px; }
+  .duel-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4em) minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 4px;
+  }
+  .duel-side {
+    grid-row: 1 / span 5;
+    grid-template-rows: subgrid;
+    align-items: center;
+  }
+  .duel-side.away { grid-column: 1; }
+  .duel-side.home { grid-column: 3; }
+  .duel-side .role { grid-row: 1; }
+  .duel-name {
+    grid-row: 2;
+    font-size: clamp(.75rem, 3.75vw, 1rem);
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .duel-score { grid-row: 3; }
+  .duel-winner { grid-row: 4; }
+  .duel-side .badge {
+    grid-row: 5;
+    padding-inline: 3px;
+    font-size: clamp(10px, 2.8vw, 12px);
+    white-space: nowrap;
+  }
+  .duel-side .badge-detail { display: block; }
+  .duel-status {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: center;
+  }
+  .sticky-side {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .sticky-side > span {
+    min-width: 0;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  .sticky-role, .sticky-side b { white-space: nowrap; }
 }

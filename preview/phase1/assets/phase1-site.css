@@ -217,10 +217,34 @@ th { font-size: 13px; color: var(--muted); }
   text-overflow: ellipsis;
 }
 @media (max-width: 759px) {
-  .wrap[data-live-page] { padding-top: 8px; }
-  [data-live-page] .top-bar { margin-bottom: 6px; }
-  [data-live-page] .live-score-nav { margin-block: 5px; }
-  [data-live-page] .filters { margin-top: 5px; }
+  .wrap[data-live-page] {
+    width: calc(100% - 16px);
+    padding-top: 4px;
+  }
+  [data-live-page] .top-bar { min-height: 32px; margin-bottom: 4px; }
+  [data-live-page] nav.site-nav { padding: 4px 6px; margin-bottom: 5px; }
+  [data-live-page] :is(.nav-tier, .live-score-nav, .filters) { gap: 3px; }
+  [data-live-page] :is(.site-nav a, .live-score-nav a, .filters button, .theme-toggle) {
+    padding: 2px 6px;
+    line-height: 1.2;
+  }
+  [data-live-page] :is(.filters button, .theme-toggle) {
+    min-block-size: 26px;
+    font-size: 12px;
+  }
+  [data-live-page] .nav-label { min-inline-size: 0; font-size: 11px; }
+  [data-live-page] header.hero { padding: 5px 6px; }
+  [data-live-page] .live-page-title { gap: 2px 8px; }
+  [data-live-page] .live-page-title h1 { font-size: 19px; }
+  [data-live-page] [data-updated-at] { font-size: 11px; }
+  [data-live-page] .live-score-nav { margin-block: 3px; }
+  [data-live-page] .filters { margin-top: 3px; }
+  [data-live-page] [data-live-results] { margin-top: 5px; }
+  [data-live-page] .score-list { gap: 4px; }
+  [data-live-page] .score-card { gap: 1px; padding: 4px 8px; }
+  [data-live-page] .score-team { grid-template-columns: minmax(0, 1fr) auto minmax(3ch, max-content); }
+  [data-live-page] .score-name { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+  [data-live-page] .score-odds { font-size: 11px; white-space: normal; }
 }
 @media (min-width: 760px) {
   .wrap[data-live-page] { padding-top: 8px; }

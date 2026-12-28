@@ -93,7 +93,7 @@ function htmlMeta(file) {
   return {
     title: html.match(/<title>(.*?)<\/title>/)?.[1] || "",
     description: html.match(/<meta name="description" content="([^"]*)"/)?.[1] || "",
-    h1: html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1] || "",
+    h1: html.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, "") || "",
     canonical: html.match(/<link rel="canonical" href="([^"]*)"/)?.[1] || "",
   };
 }

@@ -49,10 +49,10 @@ test('NBA 使用季資料產生四個堆疊區塊，詳細內容不依賴運彩�
   const html = render(game,league,null,{nbaSections:() => sections(game)});
   assert.deepEqual(sections(game),sections({...game,odds:{...game.odds,taiwan:{total:9999}}}));
   for (const key of ['players','recent','open','periods']) assert.ok(html.includes('id="nba-detail-'+key+'"'));
-  for (const label of ['出場分鐘','進攻效率','防守效率','跳球勝率','先到分數與尾分','得失分分布']) {
+  for (const label of ['出場分鐘','每百回合得分','每百回合失分','跳球勝率','先到分數與尾分','得失分分布']) {
     assert.ok(html.includes(label),label);
   }
-  assert.doesNotMatch(html,/role="tablist"/);
+  assert.doesNotMatch(html,/role="tablist"|進攻效率|防守效率/);
 });
 
 test('足球使用現有對賽往績、預期進失球、國際盤過盤率及本場統計', () => {

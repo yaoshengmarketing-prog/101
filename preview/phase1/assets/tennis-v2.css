@@ -221,3 +221,15 @@ html[data-theme="dark"] { color-scheme: dark; }
       .league { flex-wrap: wrap; }
       .badge { font-size: 11px; }
     }
+    @media (max-width: 759px) {
+      /* Fit the analysis label and the full tour/event name on one line. */
+      .hero .match-heading { font-size: min(28px, 6vw, calc((100vw - 64px) / 15)); }
+    }
+    @media (max-width: 560px) {
+      .rank-metric .val { white-space: nowrap; }
+      .rank-metric .val .nowrap {
+        display: block;
+        font-size: clamp(9px, 2.5vw, 11px);
+        white-space: nowrap;
+      }
+    }

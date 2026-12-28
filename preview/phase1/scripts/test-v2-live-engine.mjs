@@ -408,11 +408,11 @@ test("單場記分板與置頂條共用即時比分，舊比分與未開賽狀�
   reached = false;
   scroll();
   assert.equal(sticky["aria-hidden"], "false");
-  assert.match(sticky.innerHTML, /水晶宮 <b>2<\/b>/);
+  assert.match(sticky.innerHTML, /水晶宮<span class="sticky-role">（主）<\/span><\/span> <b>2<\/b>/);
   assert.equal(timer.delay, 5000);
   now += 5000;
   await timer.callback();
-  assert.match(sticky.innerHTML, /水晶宮 <b>2<\/b>/);
+  assert.match(sticky.innerHTML, /水晶宮<span class="sticky-role">（主）<\/span><\/span> <b>2<\/b>/);
   board = makeBoard();
   C.watchMatch(root, seed);
   assert.match(board.innerHTML, /比賽進行中/);

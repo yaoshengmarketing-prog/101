@@ -577,6 +577,21 @@
     return { title, heading: headingFromTitle(title), description };
   }
 
+  function matchHeading(heading, game, league) {
+    const leaguePhrases = league ? [
+      `運彩分析｜${league} 交手與傷兵`, `運彩分析｜${league}`, `${league} 運彩分析`, league,
+    ] : [];
+    const words = [game.away, game.home, ...leaguePhrases, "運彩分析", "交手與傷兵"]
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length);
+    const escaped = words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return heading.split(new RegExp(`(${escaped.join("|")})`, "g"))
+      .map((part, index) => index % 2
+        ? `<span class="heading-word">${escapeHtml(part)}</span>`
+        : escapeHtml(part).replaceAll("對", "<wbr>對"))
+      .join("");
+  }
+
   function gameTitle(away, home, taiwanDate, league) {
     return basketballTitle({ away, home, taiwanDate, league });
   }
@@ -780,12 +795,13 @@
     const winner = winningSide(game);
     const info = { scheduled: "賽前數據", live: "比賽進行中", final: "賽後數據" }[game.status];
     const detail = liveProgress(game) || (game.status === "final" ? game.finish : "");
+    const badgeHtml = badge => escapeHtml(badge).replace(/（[^）]*）$/, '<span class="badge-detail">$&</span>');
     const side = (key, role, badge) => `<div class="duel-side ${key}">
       ${game.sport !== "tennis" ? `<span class="role">${role}</span>` : ""}
       <strong class="duel-name">${escapeHtml(game[key])}</strong>
       ${scored ? `<strong class="duel-score">${escapeHtml(game[key + "Score"])}</strong>` : ""}
       ${winner === key ? '<span class="duel-winner">勝隊</span>' : ""}
-      ${badge ? `<span class="badge">${escapeHtml(badge)}</span>` : ""}
+      ${badge ? `<span class="badge">${badgeHtml(badge)}</span>` : ""}
     </div>`;
     const periods = (game.periodScores || []).filter(row => row.away != null || row.home != null);
     return `<div class="duel-heading">${info}</div>
@@ -918,8 +934,8 @@
           board.scoreHtml = html;
         }
         const scored = hasLiveScore(snapshot);
-        const side = key => `<span class="sticky-side">${escapeHtml(snapshot[key])}${scored ? ` <b>${escapeHtml(snapshot[key + "Score"])}</b>` : ""}</span>`;
-        sticky.innerHTML = `${side("away")}${side("home")}<span class="sticky-status">${[stateLabel(snapshot), liveProgress(snapshot) || resultLabel(snapshot)].filter(Boolean).map(escapeHtml).join("・")}</span>`;
+        const side = (key, role) => `<span class="sticky-side"><span>${escapeHtml(snapshot[key])}${snapshot.sport !== "tennis" ? `<span class="sticky-role">（${role}）</span>` : ""}</span>${scored ? ` <b>${escapeHtml(snapshot[key + "Score"])}</b>` : ""}</span>`;
+        sticky.innerHTML = `${side("away", "客")}${side("home", "主")}<span class="sticky-status">${[stateLabel(snapshot), liveProgress(snapshot) || resultLabel(snapshot)].filter(Boolean).map(escapeHtml).join("・")}</span>`;
         updateVisibility();
       },
     };
@@ -1026,6 +1042,46 @@
     });
   }
 
+  function bindNavFades() {
+    if (!global.ResizeObserver || !global.MutationObserver) return;
+    const root = document.getElementById("app");
+    if (!root) return;
+    const selector = ".site-nav .nav-tier, .live-score-nav";
+    const mobile = global.matchMedia("(max-width: 759px)");
+    const update = row => {
+      const { clientWidth, scrollLeft, scrollWidth } = row;
+      const moreStart = scrollLeft > 1;
+      const moreEnd = scrollWidth - clientWidth - scrollLeft > 1;
+      row.toggleAttribute("data-nav-more-start", moreStart);
+      row.toggleAttribute("data-nav-more-end", moreEnd);
+      if (!mobile.matches) return;
+
+      const start = row.getBoundingClientRect().left + row.clientLeft;
+      const end = start + clientWidth;
+      row.querySelectorAll("a").forEach(link => {
+        const { left, right } = link.getBoundingClientRect();
+        link.toggleAttribute("data-nav-clipped", (moreStart && left < start - 1) || (moreEnd && right > end + 1));
+      });
+    };
+    const resize = new global.ResizeObserver(entries => {
+      entries.forEach(({ target }) => update(target));
+    });
+    const observeRows = () => {
+      resize.disconnect();
+      root.querySelectorAll(selector).forEach(row => {
+        update(row);
+        resize.observe(row);
+      });
+    };
+    root.addEventListener("scroll", event => {
+      if (event.target.matches(selector)) update(event.target);
+    }, { capture: true, passive: true });
+    // Hub tabs and single-game loading can replace the navigation inside #app.
+    new global.MutationObserver(observeRows).observe(root, { childList: true });
+    mobile.addEventListener("change", observeRows);
+    observeRows();
+  }
+
   function siteNav(current) {
     const item = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`;
     const themeLabel = currentTheme() === "dark" ? "淺色模式" : "深色模式";
@@ -1060,6 +1116,7 @@
 
   if (typeof document !== "undefined" && document.addEventListener) {
     document.addEventListener("DOMContentLoaded", bindTheme);
+    document.addEventListener("DOMContentLoaded", bindNavFades);
   }
 
   global.V2Common = {
@@ -1069,7 +1126,7 @@
     leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
     numericLotteryCode, basketballTitle, footballTitle, hockeyTitle, tennisTitle,
-    basketballSeo, footballSeo, hockeySeo, tennisSeo,
+    basketballSeo, footballSeo, hockeySeo, tennisSeo, matchHeading,
     gameTitle, gameHeading, hubTitle, absUrl, setHead, missingText, scoreLineNamed,
   };
 })(typeof window !== "undefined" ? window : globalThis);

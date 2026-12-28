@@ -470,7 +470,7 @@
   }
   function paceHtml(teams,names,stacked) {
     if (!teams.some(rows => efficiency(rows).count)) return '';
-    const labels = ['每 48 分鐘回合','進攻效率','防守效率'];
+    const labels = ['每 48 分鐘回合','每百回合得分','每百回合失分'];
     const calculate = rows => {
       const {count,values} = efficiency(rows);
       return {count,values:values.map(n => n.toFixed(1))};
@@ -481,7 +481,7 @@
         return count >= minimum ? [label,count+' 場',...values] :
           [label,accumulating(count),'—','—','—'];
       }))).join('') : scopeTable(teams,names,labels,calculate);
-    return marketSection('節奏與攻防效率',`<p>每隊回合數以投籃出手加失誤與罰球出手乘以 0.44，再扣除進攻籃板。兩隊取平均。節奏換算成每 48 分鐘，效率換算成每百回合得分或失分。</p>
+    return marketSection('節奏與每百回合得失分',`<p>每隊回合數以投籃出手加失誤與罰球出手乘以 0.44，再扣除進攻籃板。兩隊取平均。節奏換算成每 48 分鐘，得分與失分換算成每百回合。</p>
       ${details}`,'pace');
   }
 
