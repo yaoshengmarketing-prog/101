@@ -328,17 +328,93 @@ def enrich_tennis() -> None:
     if not hub:
         return
     ranks = tennis_rankings()
+    weekly = load_json(DATA / "tennis-v2" / "rankings.json") or {}
     any_games = False
     for tour in hub.get("tours") or []:
         mark_empty(tour)
         if tour.get("games"):
             any_games = True
-            continue
-        tour["rankings"] = ranks.get(tour.get("id") or "") or []
-        if not tour["rankings"]:
+        tour_id = tour.get("id")
+        derived = ranks.get(tour_id) or []
+        existing = tour.get("rankings") or []
+        if existing:
+            ranking = derived if len(derived) >= len(existing) else existing
+        elif len(derived) >= 8:
+            ranking = derived
+        else:
+            ranking = (weekly.get(tour_id) or [])[:8] or derived
+        if ranking:
+            tour["rankings"] = ranking
+            if tour.get("fallbackNote") == "暫無此項資料":
+                tour.pop("fallbackNote")
+        elif not tour.get("games"):
             tour["fallbackNote"] = "暫無此項資料"
     hub["status"] = "有賽程" if any_games else "今日無賽事"
     dump_json(path, hub)
+
+
+def sync_schedule_status() -> None:
+    states = {"live": "live", "in": "live", "進行中": "live", "比賽中": "live",
+              "final": "final", "finished": "final", "post": "final",
+              "已結束": "final", "已完賽": "final", "完賽": "final"}
+    order = {"scheduled": 0, "live": 1, "final": 2}
+
+    def key(league, game_id):
+        game_id = str(game_id)
+        return league, game_id.removeprefix("nhl-") if league == "nhl" else game_id
+
+    updates = {}
+    for sport in ("basketball", "football", "hockey", "tennis"):
+        hub = load_json(DATA / f"{sport}-v2" / "hub.json") or {}
+        blocks = (hub.get("leagues") or []) + (hub.get("tours") or [])
+        for block in [*blocks, {"games": hub.get("upcoming")}]:
+            for row in block.get("games") or []:
+                league = row.get("leagueId") or row.get("tourId") or block.get("id")
+                status = states.get(row.get("status"))
+                if not league or row.get("id") is None or not status:
+                    continue
+                score = []
+                for side in ("awayScore", "homeScore"):
+                    value = row.get(side)
+                    if isinstance(value, str) and value.strip().isdecimal():
+                        value = int(value)
+                    if type(value) is int and value >= 0:
+                        score.append(value)
+                score = score if len(score) == 2 else None
+                if status == "final" and score is None:
+                    continue
+                match = key(league, row["id"])
+                previous = updates.get(match)
+                if not previous or (order[status], score is not None) > (order[previous[0]], previous[1] is not None):
+                    updates[match] = status, score, row.get("finish")
+
+    for filename in ("hockey.json", "today.json"):
+        path = DATA / filename
+        snapshot = load_json(path)
+        if not snapshot:
+            continue
+        blocks = [{"id": "nhl", "games": snapshot.get("games")}] if filename == "hockey.json" else snapshot.get("leagues") or []
+        changed = False
+        for block in blocks:
+            for game in block.get("games") or []:
+                update = updates.get(key(block.get("id"), game.get("id")))
+                current = game.get("status")
+                if not update or current not in order or order[update[0]] <= order[current]:
+                    continue
+                status, score, finish = update
+                if filename == "hockey.json" and status == "final":
+                    extra_time = {"延長賽": "overtime", "射門決勝": "shootout",
+                                  "overtime": "overtime", "shootout": "shootout"}.get(finish)
+                    details = (game.get("hockey") or {}).get("score") or {}
+                    # The results page settles on the 60-minute score.
+                    if extra_time and (details.get("finish") != extra_time or not details.get("regulation")):
+                        continue
+                game["status"] = status
+                if score is not None:
+                    game["score"] = score
+                changed = True
+        if changed:
+            dump_json(path, snapshot)
 
 
 def enrich_preview_ids() -> None:
@@ -378,6 +454,7 @@ def main() -> int:
     enrich_football()
     enrich_hockey()
     enrich_tennis()
+    sync_schedule_status()
     print("已補上休賽／無賽日的近期賽果與排名資料")
     return 0
 

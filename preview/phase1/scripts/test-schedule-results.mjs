@@ -473,6 +473,13 @@ test('新頁及兩張圖卡共用腳本、首頁連結可解析，圖卡沒有�
     const html = await readFile(address,'utf8');
     const js = html.match(/src="([^"]*schedule-results\.js)"/)[1];
     assert.equal(new URL(js,address).href,new URL('../assets/schedule-results.js',import.meta.url).href);
+    const liveJs = html.match(/src="([^"]*v2-live-engine\.js)"/)?.[1];
+    if (page.includes('schedule')) {
+      assert.ok(liveJs);
+      assert.equal(new URL(liveJs,address).href,new URL('../assets/v2-live-engine.js',import.meta.url).href);
+    } else {
+      assert.equal(liveJs,undefined);
+    }
     const home = html.match(/class="sr-brand" href="([^"]+)"/)[1];
     assert.equal(new URL(home,address).href,new URL('../index.html',import.meta.url).href);
     assert.doesNotMatch(html,/分頁|pagination|ESPN|Pinnacle|平博/i);
@@ -507,4 +514,41 @@ test('賽程卡片在盤口下顯示美國職籃重點，足球卡片與原本�
     '      ',
     '    </article>',
   ].join('\n'));
+});
+
+test('冰球 v2 hub 已完賽時，賽程移除快照中仍進行的場次', () => {
+  const final = ice.games.find(row => row.status === 'final');
+  const game = {...final,status:'live'};
+  const snapshot = {...ice,games:[game]};
+  const [awayScore,homeScore] = final.score;
+  const hub = {leagues:[{games:[{id:game.id.slice(4),leagueId:'nhl',status:'已結束',awayScore,homeScore}]}]};
+  const date = taipeiDate(game.start);
+  const games = hockeyGames(snapshot,null,date);
+  assert.match(render(games,false),/進行中/);
+  const synced = context.Phase1ScheduleResults.syncHubGames(games,[null,hub]);
+  assert.equal(synced[0].status,'final');
+  assert.match(render(synced,false),/當日沒有未開賽或進行中的場次/);
+  assert.equal(games[0].status,'live');
+  verifyHockey({...snapshot,games:[synced[0]]});
+});
+
+test('賽程輪詢以即時引擎更新狀態並移除完賽場次', async () => {
+  const {pollSchedule} = context.Phase1ScheduleResults;
+  const engineContext = createContext({});
+  runInContext(await readFile(new URL('../assets/v2-live-engine.js',import.meta.url),'utf8'),engineContext);
+  const engine = engineContext.V2LiveEngine;
+  const game = {...football,status:'live'};
+  let games = [game];
+  let poll;
+  pollSchedule(() => games,next => { games = next; },{
+    ...engine,
+    startPolling: options => { poll = options; },
+    fetchScoreboards: async ([current]) => {
+      assert.equal(current.leagueId,'eng.1');
+      return {updates:new Map([[current,{status:'final',awayScore:game.score[0],homeScore:game.score[1]}]]),failed:false};
+    }
+  },{});
+  assert.equal(await poll.refresh(),true);
+  assert.equal(poll.games().length,0);
+  assert.equal(sections(games,false,'all').counts.all,0);
 });

@@ -489,9 +489,7 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     GAMES_DIR.mkdir(parents=True, exist_ok=True)
     reuse_games = os.environ.get("TENNIS_V2_REUSE_GAMES") == "1"
-    if not reuse_games:
-        for old in GAMES_DIR.glob("*.json"):
-            old.unlink()
+    previous_hub = json.loads(HUB_OUT.read_text(encoding="utf-8")) if HUB_OUT.exists() else {}
 
     today_tomorrow = tw_dates(2)
     window_set = set(today_tomorrow)
@@ -577,6 +575,10 @@ def main() -> int:
             errors.append(f"{spec.get('jia')} / {spec.get('yi')}: {err}")
             print("略過場次", spec.get("jia"), spec.get("yi"), err)
 
+    if not built and previous_hub:
+        print("本輪未能建立場次，保留既有賽程與場次檔")
+        return 0
+
     featured_payload = None
     for spec, payload in built:
         if {spec["jia"], spec["yi"]} == FEATURED_PAIR:
@@ -608,6 +610,11 @@ def main() -> int:
                 "games": [],
             })
 
+    previous_ranks = {tour["id"]: tour.get("rankings") for tour in previous_hub.get("tours", [])}
+    for tour in tours:
+        if previous_ranks.get(tour["id"]):
+            tour["rankings"] = previous_ranks[tour["id"]]
+
     upcoming_rows = []
     for spec, _ in built:
         match_day = parse_tw_date(spec["taiwanDate"])
@@ -628,6 +635,11 @@ def main() -> int:
         "errors": errors,
     }
     dump(HUB_OUT, hub)
+    if built and not reuse_games:
+        built_files = {f"{spec['tour']}-{spec['id']}.json" for spec, _ in built}
+        for old in GAMES_DIR.glob("*.json"):
+            if old.name not in built_files:
+                old.unlink()
     print("wrote", HUB_OUT, "games", len(built), "status", hub["status"])
     import subprocess
     import sys
