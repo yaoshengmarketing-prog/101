@@ -299,7 +299,10 @@ for (const [scope, leagueId] of Object.entries(footballPages)) {
     let scheduled;
     let staticReads = 0;
     const requests = [];
-    const seed = { textContent: html.match(/id="live-page-data">([^<]+)<\/script>/)[1] };
+    const seedData = JSON.parse(html.match(/id="live-page-data">([^<]+)<\/script>/)[1]);
+    // Keep the sandbox seed older than the static fixture regardless of when the page was generated.
+    seedData.updatedAt = "2026-12-28T03:00:00Z";
+    const seed = { textContent: JSON.stringify(seedData) };
     const root = {
       querySelector: selector => selector === "[data-live-results]" ? results : updatedAt,
       addEventListener() {},
