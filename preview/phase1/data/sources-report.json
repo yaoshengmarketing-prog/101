@@ -792,13 +792,13 @@
       "item": "hockey.check.injuries.nhl-2026020620",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774967",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 38,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -823,7 +823,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -851,7 +851,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -991,7 +991,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1089,7 +1089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 850,
+      "count": 851,
       "attempts": [
         {
           "httpStatus": 200
@@ -1103,7 +1103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 464,
+      "count": 468,
       "attempts": [
         {
           "httpStatus": 200
@@ -1445,13 +1445,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1532,7 +1535,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 507,
+      "count": 545,
       "attempts": [
         {
           "httpStatus": 200
