@@ -3,6 +3,20 @@
   "missingOddsTeams": [],
   "requests": [
     {
+      "item": "aus.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 156,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.football.schedule.19340",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
@@ -144,6 +158,34 @@
       ]
     },
     {
+      "item": "aus.1.lineup.401892113",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892113",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892113",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/sydney-fc-vs-macarthur-fc/9hyi2cpe",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
@@ -164,7 +206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 267,
+      "count": 268,
       "attempts": [
         {
           "httpStatus": 200
@@ -682,7 +724,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -752,7 +794,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 503,
+      "count": 562,
       "attempts": [
         {
           "httpStatus": 200
@@ -766,7 +808,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 122,
+      "count": 237,
       "attempts": [
         {
           "httpStatus": 200
@@ -1091,13 +1133,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -1105,13 +1150,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1178,7 +1226,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 16,
+      "count": 13,
       "attempts": [
         {
           "httpStatus": 200
@@ -1192,7 +1240,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 95,
+      "count": 101,
       "attempts": [
         {
           "httpStatus": 200
@@ -1206,7 +1254,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 9,
+      "count": 69,
       "attempts": [
         {
           "httpStatus": 200
@@ -1326,9 +1374,23 @@
       ]
     },
     {
-      "item": "nba.tipoff.401910204",
+      "item": "nba.tipoff.401910205",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910204",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910205",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910206",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910206",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1444,7 +1506,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 14,
+      "count": 15,
       "attempts": [
         {
           "httpStatus": 200
@@ -1472,7 +1534,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 961,
+      "count": 905,
       "attempts": [
         {
           "httpStatus": 200
@@ -1486,7 +1548,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 147,
+      "count": 94,
       "attempts": [
         {
           "httpStatus": 200
@@ -1529,6 +1591,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-check.401873154",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/games/allscores/?sports=6&competitions=352&langId=1&timezoneName=Asia%2FTaipei&startDate=2026-12-28&endDate=2026-12-28",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.score-periods.401873154",
+      "source": "365scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4714893",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
       "attempts": [
         {
           "httpStatus": 200
@@ -1651,6 +1741,20 @@
       "item": "nfl.summary.401873153",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873153",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873154",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873154",
       "status": "ok",
       "httpStatus": 200,
       "error": null,

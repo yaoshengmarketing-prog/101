@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T04:08:46Z",
+  "builtAt": "2026-12-28T06:40:24Z",
   "game": {
     "id": "401910206",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/28",
     "venue": "crypto.com Arena",
     "city": "洛杉磯",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-28T02:00Z",
-      "status": "進行中",
-      "awayScore": "83",
-      "homeScore": "93",
+      "status": "已結束",
+      "awayScore": 98,
+      "homeScore": 110,
       "period": 4,
-      "clock": "6:39"
+      "clock": "12:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 30,
+          "home": 25
+        },
+        {
+          "period": 2,
+          "away": 27,
+          "home": 24
+        },
+        {
+          "period": 3,
+          "away": 16,
+          "home": 36
+        },
+        {
+          "period": 4,
+          "away": 25,
+          "home": 25
+        }
+      ]
     },
     "away": {
       "key": "MEM",
@@ -728,7 +750,7 @@
       "lastOvertime": false,
       "lastCity": "洛杉磯",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -828,7 +850,7 @@
         "net": 11.4
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 7
   },
   "home": {
@@ -1258,7 +1280,7 @@
       "lastOvertime": false,
       "lastCity": "洛杉磯",
       "thisSide": "主場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -1343,7 +1365,7 @@
         "net": 2.3
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [
