@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T03:50:26Z",
+  "builtAt": "2026-12-28T04:08:45Z",
   "game": {
     "id": "401910204",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/28",
     "venue": "Chase Center",
     "city": "舊金山",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-28T01:30Z",
-      "status": "進行中",
-      "awayScore": "101",
-      "homeScore": "100",
+      "status": "已結束",
+      "awayScore": 104,
+      "homeScore": 105,
       "period": 4,
-      "clock": "2:25"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 16,
+          "home": 33
+        },
+        {
+          "period": 2,
+          "away": 32,
+          "home": 22
+        },
+        {
+          "period": 3,
+          "away": 31,
+          "home": 20
+        },
+        {
+          "period": 4,
+          "away": 25,
+          "home": 30
+        }
+      ]
     },
     "away": {
       "key": "MIN",
@@ -769,7 +791,7 @@
       "lastOvertime": false,
       "lastCity": "明尼亞波利斯",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -869,7 +891,7 @@
         "net": 5.2
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 8
   },
   "home": {
@@ -1294,7 +1316,7 @@
       "lastOvertime": false,
       "lastCity": "舊金山",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1389,7 +1411,7 @@
         "net": -11.0
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [
