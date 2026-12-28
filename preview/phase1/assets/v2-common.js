@@ -1119,7 +1119,40 @@
     document.addEventListener("DOMContentLoaded", bindNavFades);
   }
 
+  function statGrid(entries, scope) {
+    const cells = entries.map(([label, value]) => {
+      const text = escapeHtml(value === "" || value == null ? "未提供" : value)
+        .replace(/％(（\d+／\d+）)/g, '％<wbr><span class="stat-fraction">$1</span>');
+      return `<span class="stat-cell"><span class="stat-label">${escapeHtml(label)}</span><strong class="stat-value">${text}</strong></span>`;
+    }).join("");
+    return `${scope ? `<span class="stat-scope">${escapeHtml(scope)}</span>` : ""}<span class="stat-grid">${cells}</span>`;
+  }
+
+  function oddsStats(text) {
+    const [main, win] = String(text ?? "").split("；獨贏 ");
+    const [spread, total] = main.split(/、大小 |　大小 /);
+    if (total == null) return statGrid([["盤口", text]], "國際盤");
+    const wins = win ? win.split("、").map(line => {
+      const match = /^(.*) (\d+(?:\.\d+)?)$/.exec(line);
+      return match ? [`獨贏・${match[1]}`, match[2]] : ["獨贏", line];
+    }) : [];
+    return statGrid([["讓分", spread], ["大小", total], ...wins], "國際盤");
+  }
+
+  function marketCounts(text, labels, fallback) {
+    const matches = [...String(text ?? "").matchAll(/(\d+) (開大|開小|過|倒|走|大|小)(?=\s|$)/g)];
+    return matches.length && matches.map(match => match[1]).join("|") === (String(text).match(/\d+/g) || []).join("|")
+      ? matches.map(([, value, label]) => [labels[label] || label, value])
+      : [[fallback, text]];
+  }
+
+  function marketStats(spread, total, scope) {
+    return statGrid([...marketCounts(spread, { 過: "讓分過", 倒: "讓分倒", 走: "讓分走" }, "讓分"),
+      ...marketCounts(total, { 大: "開大", 小: "開小", 走: "大小走" }, "大小")], scope);
+  }
+
   global.V2Common = {
+    statGrid, oddsStats, marketCounts, marketStats,
     bindHubTabs, siteNav, bindTheme, applyTheme,
     liveGame, previewGame, matchBoard, liveGameLink, watchHub, watchMatch, watchGames, paintGameLinks, bindMatchDetails,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, FOOTBALL_LEAGUE_PAGES, PAGE_SEO, TITLE_WIDTH_LIMIT,

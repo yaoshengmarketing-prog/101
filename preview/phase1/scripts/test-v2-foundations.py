@@ -99,7 +99,7 @@ def check_hockey_all_fallback(html: str) -> str | None:
     return None
 
 
-def render_hub(js_files: list[str], export_name: str, hub: dict) -> str:
+def render_hub(js_files: list[str], export_name: str, hub: dict, method: str = "renderHub") -> str:
     script = r"""
 const fs = require('fs');
 const vm = require('vm');
@@ -151,7 +151,7 @@ const context = vm.createContext(sandbox);
 for (const file of files) {
   vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
 }
-sandbox[exportName].renderHub(hub, app);
+sandbox[exportName][process.argv[4]](hub, app);
 process.stdout.write(app.innerHTML);
 """
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as tmp:
@@ -159,7 +159,7 @@ process.stdout.write(app.innerHTML);
         hub_path = tmp.name
     try:
         built = subprocess.run(
-            ["node", "-e", script, hub_path, ",".join(js_files), export_name],
+            ["node", "-e", script, hub_path, ",".join(js_files), export_name, method],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -392,6 +392,67 @@ def check_basketball_injury_timestamp() -> None:
     assert preview_stamp == latest, f"籃球單場傷兵更新時間錯誤：{preview_stamp}"
 
 
+def check_stat_chips(htmls: dict[str, str]) -> None:
+    def cells(html: str) -> list[tuple[str, str]]:
+        return re.findall(
+            r'<span class="stat-label">([^<]*)</span><strong class="stat-value">([^<]*)</strong>', html
+        )
+
+    game = json.loads((ROOT / "data/hockey-v2/games/nhl-2026020621.json").read_text(encoding="utf-8"))
+    match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
+    saros = re.search(r'<h3 class="stat-name">尤塞·薩羅斯 <small>主力</small></h3>(.*?)</article>', match, re.S)
+    assert saros and cells(saros[1]) == [
+        ("出賽 / 先發", "29 / 28"), ("戰績", "14\u00a0勝 8\u00a0敗 6\u00a0延長敗"),
+        ("擋下射門", "91.0％"), ("場均失球", "2.54"), ("完封", "2 場"),
+    ]
+
+    season = re.search(r'<span class="stat-scope">本季例行賽</span>(.*?)</p>', match, re.S)
+    venue = re.search(r'<span class="stat-scope">同場地近況</span>(.*?)</p>', match, re.S)
+    assert season and cells(season[1]) == [("納許維爾掠奪者", "38 場"), ("佛羅里達美洲豹", "38 場")]
+    assert venue and cells(venue[1]) == [("納許維爾掠奪者 客場", "19 場"), ("佛羅里達美洲豹 主場", "16 場")]
+    fallback = "全季 38 場，主場 16 場，另有 2 場未列。"
+    game["notes"]["sample"] = fallback
+    match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
+    assert f"<p>{fallback}</p>" in match
+
+    basketball = json.loads((ROOT / "data/basketball-v2-preview.json").read_text(encoding="utf-8"))
+    football = json.loads((ROOT / "data/football-v2-preview.json").read_text(encoding="utf-8"))
+    tennis = json.loads((ROOT / "data/tennis-v2-preview.json").read_text(encoding="utf-8"))
+    basket_cells = cells(htmls["basketball-v2-preview.html"])
+    soccer_cells = cells(htmls["football-v2-preview.html"])
+    tennis_cells = cells(htmls["tennis-v2-preview.html"])
+    for side in ("away", "home"):
+        assert ("已打", f"{basketball[side]['season']['games']} 場") in basket_cells
+        assert ("近 7 天", f"{basketball[side]['rest']['gamesLast7']} 場") in basket_cells
+        if football["players"][side]["top2"]:
+            assert ("合計", f"{football['players'][side]['top2Goals']} 球") in soccer_cells
+        for injury in football["injuries"][side]:
+            assert ("出場", str(injury["apps"])) in soccer_cells
+            assert ("先發", str(injury["starts"])) in soccer_cells
+            assert ("進球", str(injury["goals"])) in soccer_cells
+    tennis_html = htmls["tennis-v2-preview.html"]
+    assert re.search(
+        r'<strong class="stat-value">\d+(?:\.\d+)?％<wbr><span class="stat-fraction">（\d+／\d+）</span></strong>',
+        tennis_html,
+    )
+    badges = re.findall(r'<span class="badge">(.*?)</span></span>', tennis_html)
+    hard_row = re.search(r'<div class="metric">\s*<div class="val away">([^\n]*)</div>\s*'
+                         r'<div class="lab">本季至今硬地.*?</div>\s*'
+                         r'<div class="val home">([^\n]*)</div>', tennis_html)
+    assert len(badges) == 2 and hard_row
+    for index, side in enumerate(("jia", "yi")):
+        player = tennis[side]
+        assert badges[index] == f'第 {player["rank"]} 名<span class="badge-detail">（生涯最高第 {player["peak"]} 名）'
+        record, count = player["yearHard"]["record"].split("，共 ")
+        assert cells(hard_row[index + 1]) == [("戰績", record), ("場次", count)]
+
+    for side in ("jia", "yi"):
+        for period in ("last7", "last14"):
+            rest = tennis[side]["rest"][period]
+            assert ("場次", f"{rest['matches']} 場") in tennis_cells
+            assert ("耗時", f"{rest['minutes']} 分") in tennis_cells
+
+
 def main() -> int:
     check_basketball_injury_timestamp()
     try:
@@ -402,6 +463,7 @@ def main() -> int:
     print("假期混合賽程、總覽無賽與五個足球聯賽獨立頁的備援測試通過。")
 
     htmls = {name: (ROOT / name).read_text(encoding="utf-8") for name in PAGES}
+    check_stat_chips(htmls)
     for name, html in htmls.items():
         if "資料載入中" in html:
             return fail(f"{name} 仍是資料載入中空殼")

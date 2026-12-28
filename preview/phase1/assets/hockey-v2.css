@@ -333,3 +333,7 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
   background: var(--accent-soft);
   color: var(--ink);
 }
+
+@media (min-width: 1000px) {
+  #goalie-detail .stat-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); }
+}

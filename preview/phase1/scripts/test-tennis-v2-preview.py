@@ -102,6 +102,65 @@ try {
     return JSON.stringify({ before, after, hidden: document.getElementById('h2h-detail').hidden });
   })()`, returnByValue: true });
   writeFileSync(process.argv[5], collapsed.result.value);
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 390, height: 844, deviceScaleFactor: 1, mobile: true,
+  });
+  const mobile = await send("Runtime.evaluate", { expression: `(() => ({
+    viewport: document.documentElement.clientWidth,
+    pageWidth: document.documentElement.scrollWidth,
+    badges: [...document.querySelectorAll('[data-match-board] .badge')].map(badge => badge.textContent),
+  }))()`, returnByValue: true });
+  const { viewport, pageWidth, badges } = mobile.result.value;
+  if (viewport !== 390 || pageWidth > viewport || badges.length !== 2 ||
+      badges.some(badge => !/^第 \d+ 名（生涯最高第 \d+ 名）$/.test(badge))) {
+    throw new Error("390px 記分板驗證失敗 " + JSON.stringify(mobile.result.value));
+  }
+  for (const width of [390, 1200]) {
+    await send("Emulation.setDeviceMetricsOverride", {
+      width, height: 844, deviceScaleFactor: 1, mobile: width === 390,
+    });
+    for (const game of [
+      "wta-uc20270101-donnavekic-yuliaputintseva",
+      "wta-uc20270104-cocogauff-donnavekic",
+    ]) {
+      await send("Page.navigate", { url: url + "?game=" + game });
+      await delay(800);
+      const check = await send("Runtime.evaluate", { expression: `(() => {
+        const keys = [...document.querySelectorAll('[data-range]')].map(btn => btn.dataset.range);
+        let foundExample = false;
+        let checked = 0;
+        for (const key of keys) {
+          document.querySelector('[data-range="' + key + '"]').click();
+          document.querySelectorAll('[data-open]').forEach(btn => btn.click());
+          for (const value of document.querySelectorAll('.stat-value')) {
+            const match = value.textContent.match(/（\\d+／\\d+）/);
+            if (!match) continue;
+            const fraction = value.querySelector('.stat-fraction');
+            const cell = value.closest('.stat-cell');
+            const range = document.createRange();
+            range.selectNodeContents(fraction || value);
+            const bounds = cell.getBoundingClientRect();
+            const rects = [...range.getClientRects()];
+            if (fraction?.textContent !== match[0] || rects.length !== 1 ||
+                rects[0].left < bounds.left || rects[0].right > bounds.right ||
+                parseFloat(getComputedStyle(cell).borderLeftWidth) === 0) {
+              return key + ': ' + value.textContent + ' 括號拆行或超出小格';
+            }
+            foundExample ||= value.textContent === '64.9％（111／171）';
+            checked++;
+          }
+          if (document.documentElement.clientWidth !== ${width} ||
+              document.documentElement.scrollWidth > ${width}) return key + ': 頁面超出視窗';
+        }
+        return { foundExample, checked };
+      })()`, returnByValue: true });
+      const result = check.result.value;
+      if (!result?.foundExample) {
+        throw new Error(width + "px " + game + " " + JSON.stringify(result));
+      }
+      console.log(width + "px " + game + " 驗證 " + result.checked + " 個括號分數");
+    }
+  }
   ws.close();
 } finally {
   chrome.kill("SIGKILL");
@@ -469,7 +528,7 @@ def main() -> int:
             "生涯交手",
             "生涯逐場交手",
             "看更多明細",
-            "生涯最高第",
+            "生涯最高",
             "國際盤參考",
             "總局數分布",
             "2027/1/2",
@@ -503,8 +562,8 @@ def main() -> int:
         hit = [item for item in banned if item in both]
         if hit:
             return fail("出現已刪或內部用語：" + "、".join(hit))
-        if "高芙 3 勝 比 1 勝 普汀塞娃" not in both:
-            return fail("交手總計沒有把選手名放在數字旁")
+        if not re.search(r"高芙（甲）\s+普汀塞娃（乙）\s+3 勝\s+生涯交手\s+1 勝", text):
+            return fail("生涯交手兩側沒有對齊選手與 3 勝、1 勝")
         if "高芙" not in text or "普汀塞娃" not in text:
             return fail("缺少選手名")
         # 近況比分不可只剩裸局數

@@ -21,6 +21,19 @@ function currentParams() {
     };
     const pct = (v) => (v === null || v === undefined) ? "未提供" : `${Number(v).toFixed(1)}％`;
     const sample = (played) => `${played} 場`;
+    function sampleNote(text) {
+      const match = /^本季例行賽：([^、。]+?) (\d+) 場、([^、。]+?) (\d+) 場。同場地近況是([^、。]+?)客場 (\d+) 場、([^、。]+?)主場 (\d+) 場。$/.exec(text);
+      if (!match) return `<p>${text}</p>`;
+
+      const [, seasonAway, seasonAwayCount, seasonHome, seasonHomeCount,
+        venueAway, venueAwayCount, venueHome, venueHomeCount] = match;
+      return `<p>${C.statGrid([
+        [seasonAway, sample(seasonAwayCount)], [seasonHome, sample(seasonHomeCount)],
+      ], "本季例行賽")}</p>
+      <p>${C.statGrid([
+        [`${venueAway} 客場`, sample(venueAwayCount)], [`${venueHome} 主場`, sample(venueHomeCount)],
+      ], "同場地近況")}</p>`;
+    }
     const bold = (text) => `<strong>${text}</strong>`;
 
     function compareHead(data, left, right) {
@@ -81,16 +94,19 @@ function currentParams() {
       </article>`).join("")}</div>`;
     }
     function goalieCard(g, sideName) {
-      return `<article class="goalie-card">
-        <div class="who">${sideName}　${g.role}</div>
-        <h3>${g.name}</h3>
-        <p>全季先發 ${g.gs} 場　全季擋下射門比例 ${pct(g.sv)}　全季平均每場失球 ${n(g.gaa)}　全季沒讓對手進球場數 ${g.shutouts} 場</p>
-        <p class="note">近 ${g.recentPlayed} 場　擋下射門比例 ${pct(g.recentSv)}　平均每場失球 ${n(g.recentGaa)}　沒讓對手進球場數 ${g.recentShutouts} 場</p>
+      return `<article class="goalie-card stat-person">
+        <h3 class="stat-name">${g.name} <small>${g.role}・${sideName}</small></h3>
+        ${C.statGrid([["先發", `${g.gs} 場`], ["擋下射門", pct(g.sv)], ["場均失球", n(g.gaa)], ["完封", `${g.shutouts} 場`]], "全季")}
+        ${C.statGrid([["擋下射門", pct(g.recentSv)], ["場均失球", n(g.recentGaa)], ["完封", `${g.recentShutouts} 場`]], `近 ${g.recentPlayed} 場`)}
       </article>`;
     }
     function goalieDetail(g) {
-      return `<h3>${g.name}　${g.role}</h3>
-        <p>全季出賽 ${g.gp} 場、先發 ${g.gs} 場，戰績 ${g.record}。全季擋下射門比例 ${pct(g.sv)}，全季平均每場失球 ${n(g.gaa)}，全季沒讓對手進球場數 ${g.shutouts} 場。</p>`;
+      const record = g.record?.replace(/(\d+) (?=勝|敗|延長敗)/g, "$1\u00a0");
+      return `<article class="stat-person">
+        <h3 class="stat-name">${g.name} <small>${g.role}</small></h3>
+        ${C.statGrid([["出賽 / 先發", `${g.gp} / ${g.gs}`], ["戰績", record],
+          ["擋下射門", pct(g.sv)], ["場均失球", n(g.gaa)], ["完封", `${g.shutouts} 場`]])}
+      </article>`;
     }
     function injuryBlock(list, name) {
       if (!list.length) return `<p>${name}目前沒有列上傷兵名單的球員</p>`;
@@ -115,10 +131,9 @@ function currentParams() {
       return `<h3>${name}　全季</h3>
         <div class="stack">${rows.map(p => `<article class="mini match-row">
           <div class="match-main">
-            <div class="when">全季出賽 ${p.gp} 場</div>
             <div>${p.name}</div>
+            ${C.statGrid([["出賽", `${p.gp} 場`], ["進球", p.g], ["助攻", p.a], ["得分", p.p]])}
           </div>
-          <div class="match-score"><span class="score-text">${p.g} 球 ${p.a} 助攻</span><span class="pill">${p.p} 分</span></div>
         </article>`).join("")}</div>`;
     }
     function oddsScoreLines(team, row) {
@@ -236,7 +251,8 @@ function currentParams() {
 
         <section class="block" id="venue">
           <h2>同場地近況</h2>
-          <p class="note">${awayName} 客場 ${sample(aForm.played)}，${homeName} 主場 ${sample(hForm.played)}。勝和敗以 60 分鐘正規時間計算。</p>
+          ${C.statGrid([[`${awayName} 客場`, sample(aForm.played)], [`${homeName} 主場`, sample(hForm.played)]], "樣本")}
+          <p class="note">勝和敗以 60 分鐘正規時間計算。</p>
           ${compareHead(data, `${awayName} 客場`, `${homeName} 主場`)}
           ${metric("勝和敗", aForm.record, hForm.record)}
           ${metric("含延長與射門決勝總勝敗", `${aForm.finalRecord}`, `${hForm.finalRecord}`)}
@@ -257,7 +273,8 @@ function currentParams() {
 
         <section class="block" id="h2h">
           <h2>本季、上季、前季交手</h2>
-          <p>三季例行賽交手 ${data.h2h.played} 場：${awayName} ${data.h2h.awayWins} 勝，${homeName} ${data.h2h.homeWins} 勝。正規時間平手 ${data.h2h.draws} 場。</p>
+          ${C.statGrid([["交手", `${data.h2h.played} 場`], [awayName, `${data.h2h.awayWins} 勝`],
+            [homeName, `${data.h2h.homeWins} 勝`], ["正規時間平手", `${data.h2h.draws} 場`]], "三季例行賽")}
           <div class="h2h h2h-grid">${data.h2h.games.map(h2hCard).join("")}</div>
         </section>
 
@@ -379,14 +396,12 @@ function currentParams() {
 
         <section class="block" id="odds">
           <h2>本場盤口與近十場過倒</h2>
-          <div class="footline">
-            本場國際盤　${data.odds.international}<br>
-            台灣運彩盤　${data.odds.taiwan}。運彩盤不參與任何計算。<br>
-            ${awayName}近 10 場國際盤 ${data.odds.away.text}，大小 ${data.odds.away.totalText}<br>
-            ${homeName}近 10 場國際盤 ${data.odds.home.text}，大小 ${data.odds.home.totalText}<br>
-            國際盤過／倒含延長賽與射門決勝。<br>
-            ${C.ODDS_NOTE}
-          </div>
+          ${C.oddsStats(data.odds.international)}
+          ${C.statGrid([["台灣運彩盤", data.odds.taiwan]])}
+          <p class="note">運彩盤不參與任何計算。${C.ODDS_NOTE}</p>
+          ${C.marketStats(data.odds.away.text, data.odds.away.totalText, `${awayName}近 10 場國際盤`)}
+          ${C.marketStats(data.odds.home.text, data.odds.home.totalText, `${homeName}近 10 場國際盤`)}
+          <p class="note">國際盤過／倒含延長賽與射門決勝。</p>
           <button class="more" type="button" data-open="odds-detail" aria-expanded="false" aria-controls="odds-detail">看更多明細 ▼</button>
           <div class="detail" id="odds-detail" hidden>
             <h3>${awayName}近十場</h3>
@@ -399,7 +414,7 @@ function currentParams() {
         </section>
 
         <footer class="page">
-          <p>${data.notes.sample}</p>
+          ${sampleNote(data.notes.sample)}
           <p>${data.notes.noPrediction}</p>
           <p>${data.notes.sources}更新時間：台灣時間 ${data.updatedAt}</p>
         </footer>

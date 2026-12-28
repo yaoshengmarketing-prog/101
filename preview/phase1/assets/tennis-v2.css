@@ -136,6 +136,11 @@ html[data-theme="dark"] { color-scheme: dark; }
     .metric .lab { text-align: center; font-size: 13px; min-width: 8.6em; overflow-wrap: anywhere; }
     .metric .lab small { display: block; color: var(--muted); font-size: 11px; }
     .metric .val { font-size: 16px; font-weight: 700; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+    .stat-fraction { white-space: nowrap; }
+    .metric .stat-grid:has(.stat-fraction) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    }
+    .stat-value:has(.stat-fraction) wbr { display: inline; }
     @media (min-width: 721px) {
       .metric .val .nowrap { white-space: nowrap; }
     }
@@ -218,6 +223,13 @@ html[data-theme="dark"] { color-scheme: dark; }
     html[data-theme="dark"] .gray { color: var(--muted); }
     @media (max-width: 420px) {
       .metric .val { font-size: 14px; }
+      .metric:has(.stat-fraction) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 8px;
+      }
+      .metric:has(.stat-fraction) .lab {
+        grid-area: 1 / 1 / 2 / -1;
+      }
       .league { flex-wrap: wrap; }
       .badge { font-size: 11px; }
     }

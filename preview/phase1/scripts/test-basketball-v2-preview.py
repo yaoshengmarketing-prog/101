@@ -83,6 +83,9 @@ try {
       };
     });
     return JSON.stringify({
+      seasonGames: [...document.querySelectorAll("#form .stat-cell")]
+        .filter(cell => cell.querySelector(".stat-label").textContent === "已打")
+        .map(cell => cell.querySelector(".stat-value").textContent),
       width: window.innerWidth,
       cardCount: cards.length,
       cardsVisible: cards.some((el) => getComputedStyle(el).display !== "none" && el.getClientRects().length),
@@ -230,7 +233,7 @@ def main() -> int:
     )
     try:
         time.sleep(0.4)
-        text, _ = render(
+        text, desktop = render(
             "http://127.0.0.1:8767/basketball-v2-preview.html",
             Path("/tmp/bball-v2-innertext.txt"),
             Path("/tmp/bball-v2-layout-desktop.json"),
@@ -240,7 +243,7 @@ def main() -> int:
         if err:
             print(err)
             return 1
-        if "已打 27 場" not in text or "已打 29 場" not in text:
+        if sorted(desktop["seasonGames"]) != ["27 場", "29 場"]:
             print("金塊或湖人全季場次不是本季官方場次")
             return 1
         jazz, layout = render(

@@ -841,7 +841,7 @@
           if (!value || !Number.isInteger(value.played) ||
               ![value.xg,value.xga].every(number => Number.isFinite(number) && number >= 0.005)) return '';
           if (value.played < 5) return `<p>${label} 累積中</p>`;
-          return `<p>${label} ${value.played} 場・場均預期進球 ${value.xg.toFixed(2)}｜場均預期失球 ${value.xga.toFixed(2)}</p>`;
+          return fmt().statGrid([["場次", `${value.played} 場`], ["場均預期進球", value.xg.toFixed(2)], ["場均預期失球", value.xga.toFixed(2)]], label);
         }).join('');
     };
     const cornerId = 'corners-' + game.id;
@@ -867,16 +867,17 @@
       ${!euro ? section('主客場戰績與場均進失球',byTeam((side,index) => {
         const row = side?.record;
         if (!row) return '';
-        return row.played >= 5 ? `<p>${index ? '主場' : '客場'} ${esc(row.played)} 場・${esc(row.wins)} 勝 ${esc(row.draws)} 和 ${esc(row.losses)} 負</p>
-          <p>場均進球 ${esc(row.goalsFor)}・場均失球 ${esc(row.goalsAgainst)}</p>` : '<p>累積中</p>';
+        return row.played >= 5 ? fmt().statGrid([["場次", row.played], ["勝", row.wins], ["和", row.draws],
+          ["負", row.losses], ["場均進球", row.goalsFor], ["場均失球", row.goalsAgainst]], index ? "主場" : "客場") : '<p>累積中</p>';
       })) : ''}
-      ${!euro ? section('休息天數',byTeam(side => side?.rest ? `<p>距上一場 ${esc(side.rest.days)} 天・近 7 天 ${esc(side.rest.week)} 場</p>` : '')) : ''}
+      ${!euro ? section('休息天數',byTeam(side => side?.rest ? fmt().statGrid([
+        ["距上一場", `${side.rest.days} 天`], ["近 7 天", `${side.rest.week} 場`]]) : '')) : ''}
       ${section('進球習慣',byTeam(side => {
         const labels = [['firstHalf','上半場有進球'],['bothScore','兩隊皆進球'],['cleanSheet','零失球'],['noGoal','未進球'],['draw','和局']];
         const values = labels.flatMap(([key,label]) =>
           side?.habits?.[key] == null || key === 'bothScore' && side.markets?.history
-            ? [] : [`${label} ${esc(side.habits[key])}%`]);
-        return values.length ? `<p>${values.join('｜')}</p>` : '';
+            ? [] : [[label, `${side.habits[key]}%`]]);
+        return values.length ? fmt().statGrid(values) : '';
       }))}
       ${section(euro ? '預期進球' : '預期進球（xG）',byTeam(expectedGoals))}
       ${history}
@@ -1419,8 +1420,8 @@
     const teamBlock = (team,content) => `<div class="eu-team"><h3>${shownName(team)}</h3>${content}</div>`;
     const records = europeBox('records','本季歐戰主客場戰績',`<p>聯賽階段起計，排除資格賽與明列的中立場</p>${byTeam((team,i) =>
       teamBlock(team, (league.europe?.records?.[team.id] ?? info.records?.[i] ?? [null,null]).map((row,j) => `<div class="eu-record"><h4>${j ? '客場' : '主場'}</h4>
-        <p>${row?.played >= 5 ?
-          `已賽 ${row.played} 場・${row.wins} 勝 ${row.draws} 和 ${row.losses} 負｜進球 ${row.goalsFor}｜失球 ${row.goalsAgainst}` : '累積中'}</p></div>`).join('')))}`);
+        ${row?.played >= 5 ? fmt().statGrid([["已賽", `${row.played} 場`], ["勝", row.wins], ["和", row.draws],
+          ["負", row.losses], ["進球", row.goalsFor], ["失球", row.goalsAgainst]]) : '<p>累積中</p>'}</div>`).join('')))}`);
     const calendar = (label,row) => row ? `<p>${label} ${esc(monthDay(row.date))}・相隔 ${row.days} 個日曆日${label === '前一場' && row.scheduled ? '・未開賽' : row.live ? '・進行中' : ''}</p>` : '';
     const rotation = europeBox('rotation','輪換背景',caption('看兩隊前一場、下一場和本場各隔幾天。')+byTeam((team,i) => {
       const row = info.rotation?.[i];

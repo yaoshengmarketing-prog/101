@@ -400,12 +400,9 @@ details.pa-detail>summary {
 }
 
 .pa-section>p,.pa-detail-content p { margin:0 0 8px; }
-.pa-league-benchmark { container-type:inline-size; text-align:start; }
-.pa-league-heading { display:block; }
-.pa-league-benchmark>.pa-nowrap { display:inline-block; }
-@container (max-width:30em) {
-  .pa-league-benchmark>.pa-nowrap { display:block; }
-  .pa-league-benchmark .pa-league-separator { display:none; }
+.pa-league-benchmark { text-align:start; }
+.pa-league-benchmark .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
 }
 .pa-section .pa-market-time { color:var(--pa-muted); font-size:var(--pa-size-small); }
 .pa-kickoff-meta { overflow-wrap:anywhere; }

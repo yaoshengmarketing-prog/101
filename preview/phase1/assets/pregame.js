@@ -296,13 +296,13 @@
     const percent = count => Math.round(100*count/row.n)+'%';
     if (nba) return '<p>'+escape(league)+' 本季 '+
       nowrap('主場勝 '+percent(row.counts[0])+'（'+row.counts[0]+'／'+row.n+'場）')+'</p>';
-    const outcomes = ['主隊贏','和局','客隊贏'].map((label,i,labels) => {
+    const outcomes = ['主隊贏','和局','客隊贏'].map((label,i) => {
       const count = row.counts[i];
-      const separator = i < labels.length-1 ? '<span class="pa-league-separator">、</span>' : '';
-      return nowrap(label+' '+count+' 場（'+percent(count)+'）'+separator);
+      return '<span class="stat-cell"><strong class="stat-value">'+
+        escape(label+' '+count+' 場（'+percent(count)+'）')+'</strong></span>';
     }).join('');
-    return '<p class="pa-league-benchmark"><span class="pa-league-heading">'+
-      escape(league)+' 本季全部 '+row.n+' 場：</span>'+outcomes+'</p>';
+    return '<div class="pa-league-benchmark"><span class="stat-scope">'+
+      escape(league+' 本季全部 '+row.n+' 場')+'</span><span class="stat-grid">'+outcomes+'</span></div>';
   }
 
   function cornerOdds(lines) {
@@ -511,8 +511,9 @@
         const metrics = ['場均分鐘','場均得分','場均助攻','場均籃板','場均三分命中／出手'];
         const rows = recent.n >= 5 ? metrics.map((label,j) => [label,nowrap(j < 4 ? decimals(recent.values[j],true) :
           recent.values.slice(4).map(value => decimals(value,true)).join('／'))]) : [];
-        const contribution = absent && season.n ? '<p>缺陣球員本季 '+(season.n < 5 ? accumulate :
-          nowrap('場均 '+decimals(season.values[0],true)+' 分鐘')+'、'+nowrap(decimals(season.values[1],true)+' 分 '+games(season.n)))+'</p>' : '';
+        const contribution = absent && season.n ? (season.n < 5 ? '<p>缺陣球員本季 '+accumulate+'</p>' :
+          globalThis.Phase1Format.statGrid([["場均上場", decimals(season.values[0],true)+' 分鐘'],
+            ["場均得分", decimals(season.values[1],true)+' 分'], ["場次", games(season.n)]], "缺陣球員本季")) : '';
         return '<div class="pa-player"><h4>'+escape(cleanName(player.name) || '姓名尚未提供')+'</h4>'+
           (rows.length ? table(['近 '+recent.n+' 場','場均'],rows) : '<p>'+accumulate+'</p>')+contribution+'</div>';
       });
@@ -686,7 +687,7 @@
         const row = first[i];
         if (!row?.n) return '';
         if (row.n < 5) return accumulate;
-        return ['先進球','先失球','全場無進球'].map((label,j) => nowrap(label+' '+hits(row,j))).join('・');
+        return globalThis.Phase1Format.statGrid(['先進球','先失球','全場無進球'].map((label,j) => [label,row.counts[j]+'／'+row.n+' 場']));
       }));
       const preview = [1,0].map(i => extras.cornerPreview?.sides?.[i]);
       const corners = n.map((side,i) => {

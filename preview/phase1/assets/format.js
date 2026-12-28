@@ -226,7 +226,14 @@
     return {meetings,out:sides.length ? '主要缺陣　' + sides.join('　') : null};
   }
 
-  const format = { meetingRecord, nbaCardNotes, nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
+  function statGrid(entries, scope) {
+    const escape = value => String(value ?? '未提供').replace(/[&<>"']/g,char =>
+      ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const cells = entries.map(([label,value]) => `<span class="stat-cell"><span class="stat-label">${escape(label)}</span><strong class="stat-value">${escape(value)}</strong></span>`).join('');
+    return `${scope ? `<span class="stat-scope">${escape(scope)}</span>` : ''}<span class="stat-grid">${cells}</span>`;
+  }
+
+  const format = { statGrid, meetingRecord, nbaCardNotes, nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
     footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, isNflTouchdownMarket, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
