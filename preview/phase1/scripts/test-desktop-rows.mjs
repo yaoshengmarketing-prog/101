@@ -113,6 +113,20 @@ test('390px、599px、1023px 方格有兩盤與對齊的讓分、大小欄，保
   assert.match(rowIn(pinned,upcoming.id),marketHeaders);
 });
 
+test('手機足球橫排卡用等寬側欄置中比分，無比分時置中顯示「對」', () => {
+  const css = assets.get('assets/home.css');
+  const grid = css.match(/\.gt-football \.gt-matchup\{([^}]+)\}/)?.[1] ?? '';
+  assert.match(grid,/display:grid;grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)/);
+  assert.doesNotMatch(grid,/justify-content:\s*space-between/);
+  assert.doesNotMatch(css,/\.gt:has\(\.gd-table\) \.gt-rows\s*\{[^}]*justify-content:\s*space-between/);
+  const mobile = renderMarkup(390);
+  assert.match(rowIn(mobile,football.id), /gt-matchup">\s*<span class="gt-n">富勒姆<\/span>\s*<div class="gt-matchup-score"><span[^>]*>1<\/span> : <span[^>]*>1<\/span><\/div>\s*<span class="gt-n">托特納姆熱刺<\/span>/);
+  assert.doesNotMatch(rowIn(mobile,nextFootball.id),/gt-matchup/);
+  assert.doesNotMatch(rowIn(renderMarkup(1200),football.id),/gt-matchup/);
+  const noScore = renderMarkup(390,'delete data.leagues[1].games[0].score; renderView();');
+  assert.match(rowIn(noScore,football.id),/<div class="gt-matchup-score"><span class="gt-matchup-time">對<\/span><\/div>/);
+});
+
 test('抽屜標題列有釘選與關閉，對戰區分別顯示客主與戰績', () => {
   const html = renderMarkup(390,'get("view").innerHTML = peekHtml(data.leagues[0].games[0],data.leagues[0]);');
   const [head, body] = html.split('<div class="pk-body gd"');
