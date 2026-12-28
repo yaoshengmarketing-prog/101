@@ -26,6 +26,64 @@
   const pair = value => Array.isArray(value) && value.length === 2 && value.every(n => Number.isInteger(n) && n >= 0);
   const sportOf = id => id === 'nhl' || id === 'khl' ? 'hockey' : id.includes('.') ? 'football' : id;
   const leagueLabel = (id,results) => id === 'nba' && results ? 'NBA 今晨結果' : leagues[id];
+  const statusOrder = {scheduled:0, live:1, final:2};
+  const hubStatus = status => {
+    if (['live','in','進行中','比賽中'].includes(status)) return 'live';
+    if (['final','finished','post','已結束','已完賽','完賽'].includes(status)) return 'final';
+  };
+  const gameKey = (league,id) => `${league}/${league === 'nhl' ? String(id).replace(/^nhl-/,'') : id}`;
+
+  function syncHubGames(games,hubs) {
+    const updates = new Map();
+    for (const hub of hubs) {
+      const groups = [...(hub?.leagues ?? []),...(hub?.tours ?? []),{games:hub?.upcoming}];
+      for (const group of groups) {
+        for (const row of group.games ?? []) {
+          const league = row.leagueId || row.tourId || group.id;
+          const status = hubStatus(row.status);
+          if (!league || row.id == null || !status) continue;
+          const key = gameKey(league,row.id);
+          const score = [number(row.awayScore),number(row.homeScore)];
+          const previous = updates.get(key);
+          if (!previous || statusOrder[status] > statusOrder[previous.status] ||
+              status === previous.status && pair(score) && !pair(previous.score)) {
+            updates.set(key,{status,score});
+          }
+        }
+      }
+    }
+    return games.map(game => {
+      const update = updates.get(gameKey(game.league,game.id));
+      if (!update || !(statusOrder[update.status] > statusOrder[game.status])) return game;
+      return {...game,status:update.status,score:pair(update.score) ? update.score : game.score};
+    });
+  }
+
+  function pollSchedule(getGames,apply,engine,document) {
+    const candidates = () => getGames().filter(game => game.timeValid !== false &&
+        (game.status === 'scheduled' || game.status === 'live'))
+      .map(game => ({game,id:game.id,espnId:game.espnId,start:game.start,status:game.status,
+        sport:game.sport === 'nba' ? 'basketball' : game.sport,leagueId:game.league,
+        awayAliases:[game.away?.id,game.away?.key,game.away?.sourceName,game.away?.name],
+        homeAliases:[game.home?.id,game.home?.key,game.home?.sourceName,game.home?.name],
+        awayScore:game.score?.[0],homeScore:game.score?.[1],updatedAt:game.updatedAt}))
+      .filter(game => engine.scoreboardUrls(game).length);
+    const refresh = async () => {
+      const active = candidates().filter(game => engine.shouldPoll([game]));
+      const {updates,failed} = await engine.fetchScoreboards(active);
+      const changes = new Map();
+      for (const [current,incoming] of updates) {
+        const merged = engine.mergeGameSnapshot(current,incoming);
+        if (merged === current) continue;
+        const score = [merged.awayScore,merged.homeScore];
+        changes.set(current.game,{...current.game,status:merged.status,
+          score:pair(score) ? score : current.game.score,updatedAt:merged.updatedAt});
+      }
+      if (changes.size) apply(getGames().map(game => changes.get(game) ?? game));
+      return !failed;
+    };
+    engine.startPolling({games:candidates,refresh,document});
+  }
 
   function teamName(team,league,catalog) {
     const table = catalog[league === 'nhl' ? 'nhl' : sportOf(league)];
@@ -362,29 +420,42 @@
     });
 
     const season = Number(date.slice(0,4)) - Number(Number(date.slice(5,7)) < 7);
-    const [catalog,snapshot,ice,history,raw,corners] = await Promise.all([
+    const [catalog,snapshot,ice,history,raw,corners,hubs] = await Promise.all([
       read('team-names.json'),
       date < today ? read('daily/' + date + '.json') : date <= tomorrow ? readToday() : null,
       date >= today && date <= tomorrow ? read('hockey.json') : null,
       results && date < today ? read('hockey-history.json') : null,
       !results && date > tomorrow ? rawParsers.then(async parsers =>
         rawGames(await read('lottery-raw/' + date + '.json'),date,parsers)) : [],
-      results ? read('football-corners/' + season + '.json') : null
+      results ? read('football-corners/' + season + '.json') : null,
+      results ? [] : Promise.all(['hockey','basketball','football','tennis'].map(sport => read(sport + '-v2/hub.json')))
     ]);
-    const games = [...snapshotGames(snapshot,date),...hockeyGames(ice,history,date),...raw];
-    const view = sections(games,results,sport);
-    let tomorrowLink = '';
-    if (!results && !validDate(requestedDate) && view.counts.all === 0) {
-      const upcoming = [...snapshotGames(snapshot,tomorrow),...hockeyGames(ice,null,tomorrow)];
-      const count = sections(upcoming,false,'all').counts.all;
-      tomorrowLink = link(pageUrl(path,tomorrow,'all'),`看明天賽程（${count} 場）`);
+    let games = [...snapshotGames(snapshot,date),...hockeyGames(ice,history,date),...raw];
+    if (!results) games = syncHubGames(games,hubs);
+    function paint() {
+      const view = sections(games,results,sport);
+      let tomorrowLink = '';
+      if (!results && !validDate(requestedDate) && view.counts.all === 0) {
+        const upcoming = syncHubGames([...snapshotGames(snapshot,tomorrow),...hockeyGames(ice,null,tomorrow)],hubs);
+        const count = sections(upcoming,false,'all').counts.all;
+        tomorrowLink = link(pageUrl(path,tomorrow,'all'),`看明天賽程（${count} 場）`);
+      }
+      root.querySelector('#sr-sports').innerHTML = Object.entries(sports).map(([key,label]) =>
+        link(pageUrl(path,date,key),`${label} <span>${view.counts[key]}</span>`,key === sport)).join('');
+      body.innerHTML = renderGames(view,{results,catalog:catalog ?? {},corners:corners?.matches,tomorrowLink});
     }
-    root.querySelector('#sr-sports').innerHTML = Object.entries(sports).map(([key,label]) =>
-      link(pageUrl(path,date,key),`${label} <span>${view.counts[key]}</span>`,key === sport)).join('');
-    body.innerHTML = renderGames(view,{results,catalog:catalog ?? {},corners:corners?.matches,tomorrowLink});
+    paint();
     body.removeAttribute('aria-busy');
+    if (!results && date >= today && globalThis.V2LiveEngine) {
+      pollSchedule(() => games, next => {
+        const changed = next.some((game,i) => game.status !== games[i].status ||
+          game.score?.[0] !== games[i].score?.[0] || game.score?.[1] !== games[i].score?.[1]);
+        games = next;
+        if (changed) paint();
+      },globalThis.V2LiveEngine,document);
+    }
   }
 
-  globalThis.Phase1ScheduleResults = {taipeiDate,rawGames,nextOpenDay,sections,renderGames,dateLinks,hockeyGames,snapshotGames};
+  globalThis.Phase1ScheduleResults = {taipeiDate,rawGames,nextOpenDay,sections,renderGames,dateLinks,hockeyGames,snapshotGames,syncHubGames,pollSchedule};
   if (typeof document !== 'undefined') start();
 })();
