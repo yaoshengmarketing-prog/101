@@ -542,9 +542,15 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   const withXg = xg => block({...fixture,pregame:{...fixture.pregame,football:{...analysis,xg}}},'scheduled',null);
   const html = withXg([null,values]);
   assert.match(html,/預期進球（xG）[\s\S]*對賽往績/);
-  assert.match(html,/本季 12 場・場均預期進球 1\.32｜場均預期失球 1\.59/);
-  assert.match(html,/主場 6 場・場均預期進球 1\.51/);
-  assert.match(html,/近 5 場・場均預期進球 1\.19｜場均預期失球 1\.70/);
+  const chips = [...html.matchAll(/<span class="stat-label">([^<]+)<\/span><strong class="stat-value">([^<]+)<\/strong>/g)]
+    .map(([,label,value]) => [label,value]);
+  for (const [index,expected] of [["本季",["12 場","1.32","1.59"]],["主場",["6 場","1.51","1.49"]],["近",["5 場","1.19","1.70"]]].entries()) {
+    const [scope,values] = expected;
+    assert.ok(html.includes(`<span class="stat-scope">${scope}</span>`));
+    const metrics = chips.filter(([label]) => ["場均預期進球","場均預期失球"].includes(label));
+    assert.deepEqual(metrics.slice(index*2,index*2+2), [["場均預期進球",values[1]],["場均預期失球",values[2]]]);
+    assert.ok(chips.some(([label,value]) => label === "場次" && value === values[0]));
+  }
   const seasonOnly = withXg([{season:values.season,venue:{...values.venue,played:2},
     recent:{...values.recent,xg:0}},null]).match(/<h3>預期進球（xG）<\/h3>[\s\S]*?<\/section>/)[0];
   assert.match(seasonOnly,/本季/);

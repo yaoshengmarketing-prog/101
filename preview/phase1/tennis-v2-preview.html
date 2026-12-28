@@ -99,28 +99,45 @@
           <div class="toolbar" id="range-bar" role="tablist" aria-label="數據範圍">
             <button type="button" data-range="w52Outdoor" aria-pressed="true">近五十二週室外硬地</button><button type="button" data-range="y3Outdoor" aria-pressed="false">近三年室外硬地</button><button type="button" data-range="w52All" aria-pressed="false">近五十二週全場地</button><button type="button" data-range="last5" aria-pressed="false">最近五場</button><button type="button" data-range="last10" aria-pressed="false">最近十場</button><button type="button" data-range="year" aria-pressed="false">本季至今</button><button type="button" data-range="career" aria-pressed="false">生涯</button>
           </div>
-          <p class="gray">目前範圍：高芙 近五十二週室外硬地共 45 場；普汀塞娃 近五十二週室外硬地共 24 場</p>
+          <span class="stat-scope">目前範圍</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">高芙</span><strong class="stat-value">近五十二週室外硬地共 45 場</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃</span><strong class="stat-value">近五十二週室外硬地共 24 場</strong></span></span>
           <p class="note">上方範圍切換會更新標示「隨範圍更新」的區塊。標示「固定比較」的區塊不隨近況範圍改變。</p>
         </header>
 
         <section class="block" id="first">
           <h2>第一眼必看</h2>
           <p class="note">隨範圍更新</p>
-          <p>生涯交手：高芙 3 勝 比 1 勝 普汀塞娃｜近三年：高芙 0 勝 比 1 勝 普汀塞娃｜硬地：高芙 0 勝 比 1 勝 普汀塞娃</p>
+          <div class="compare-head">
+        <div class="away">高芙（甲）</div>
+        <div class="mid" aria-hidden="true"></div>
+        <div class="home">普汀塞娃（乙）</div>
+      </div>
+          <div class="metric">
+        <div class="val away">3 勝</div>
+        <div class="lab">生涯交手</div>
+        <div class="val home">1 勝</div>
+      </div><div class="metric">
+        <div class="val away">0 勝</div>
+        <div class="lab">近三年</div>
+        <div class="val home">1 勝</div>
+      </div><div class="metric">
+        <div class="val away">0 勝</div>
+        <div class="lab">硬地</div>
+        <div class="val home">1 勝</div>
+      </div>
           <div class="compare-head">
         <div class="away">高芙（甲）</div>
         <div class="mid" aria-hidden="true"></div>
         <div class="home">普汀塞娃（乙）</div>
       </div>
           <div class="metric rank-metric">
-        <div class="val away">第 4 名<span class="nowrap">（生涯最高第 2 名）</span></div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">目前排名</span><strong class="stat-value">第 4 名</strong></span><span class="stat-cell"><span class="stat-label">生涯最高</span><strong class="stat-value">第 2 名</strong></span></span></div>
         <div class="lab">世界排名</div>
-        <div class="val home">第 61 名<span class="nowrap">（生涯最高第 20 名）</span></div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">目前排名</span><strong class="stat-value">第 61 名</strong></span><span class="stat-cell"><span class="stat-label">生涯最高</span><strong class="stat-value">第 20 名</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">35 勝 10 敗，共 45 場</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">35 勝 10 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">45 場</strong></span></span></div>
         <div class="lab">同場地（室外硬地）戰績<small>高芙 近五十二週室外硬地共 45 場</small></div>
-        <div class="val home">12 勝 12 敗，共 24 場</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">12 勝 12 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">24 場</strong></span></span></div>
       </div>
           <div class="metric">
         <div class="val away">第 33 名</div>
@@ -128,24 +145,25 @@
         <div class="val home">第 51 名</div>
       </div>
           <div class="metric">
-        <div class="val away">71.5％<span class="nowrap">（333／466）</span> 配 43.2％<span class="nowrap">（198／458）</span></div>
-        <div class="lab">自己發球局守住比例 配 破掉對手發球局比例<small>女子巡迴賽室外硬地近五十二週平均 自己發球局守住比例 66.4％ 配 破掉對手發球局比例 33.6％</small></div>
-        <div class="val home">64.6％<span class="nowrap">（179／277）</span> 配 32.0％<span class="nowrap">（90／281）</span></div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">保發</span><strong class="stat-value">71.5％<wbr><span class="stat-fraction">（333／466）</span></strong></span><span class="stat-cell"><span class="stat-label">破發</span><strong class="stat-value">43.2％<wbr><span class="stat-fraction">（198／458）</span></strong></span></span></div>
+        <div class="lab">自己發球局守住比例 配 破掉對手發球局比例</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">保發</span><strong class="stat-value">64.6％<wbr><span class="stat-fraction">（179／277）</span></strong></span><span class="stat-cell"><span class="stat-label">破發</span><strong class="stat-value">32.0％<wbr><span class="stat-fraction">（90／281）</span></strong></span></span></div>
       </div>
+          <span class="stat-scope">女子巡迴賽室外硬地近五十二週平均</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">保發率</span><strong class="stat-value">66.4％</strong></span><span class="stat-cell"><span class="stat-label">破發率</span><strong class="stat-value">33.6％</strong></span></span>
           <div class="metric">
-        <div class="val away">59.5％<span class="nowrap">（1796／3020）</span> 配 47.2％<span class="nowrap">（1518／3218）</span></div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">發球得分</span><strong class="stat-value">59.5％<wbr><span class="stat-fraction">（1796／3020）</span></strong></span><span class="stat-cell"><span class="stat-label">接發球得分</span><strong class="stat-value">47.2％<wbr><span class="stat-fraction">（1518／3218）</span></strong></span></span></div>
         <div class="lab">發球得分比例 配 接發球得分比例<small>接發球得分計入對手雙發失誤</small></div>
-        <div class="val home">57.3％<span class="nowrap">（1028／1795）</span> 配 43.4％<span class="nowrap">（835／1926）</span></div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">發球得分</span><strong class="stat-value">57.3％<wbr><span class="stat-fraction">（1028／1795）</span></strong></span><span class="stat-cell"><span class="stat-label">接發球得分</span><strong class="stat-value">43.4％<wbr><span class="stat-fraction">（835／1926）</span></strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">贏局 541 配 失局 394</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏局</span><strong class="stat-value">541</strong></span><span class="stat-cell"><span class="stat-label">失局</span><strong class="stat-value">394</strong></span></span></div>
         <div class="lab">贏局 配 失局</div>
-        <div class="val home">贏局 274 配 失局 292</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏局</span><strong class="stat-value">274</strong></span><span class="stat-cell"><span class="stat-label">失局</span><strong class="stat-value">292</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">12.30 配 8.95</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏局</span><strong class="stat-value">12.30</strong></span><span class="stat-cell"><span class="stat-label">輸局</span><strong class="stat-value">8.95</strong></span></span></div>
         <div class="lab">平均每場贏局 配 平均每場輸局</div>
-        <div class="val home">11.42 配 12.17</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏局</span><strong class="stat-value">11.42</strong></span><span class="stat-cell"><span class="stat-label">輸局</span><strong class="stat-value">12.17</strong></span></span></div>
       </div>
           <div class="metric">
         <div class="val away">+3.34</div>
@@ -158,19 +176,19 @@
         <div class="val home">23 局</div>
       </div>
           <div class="metric">
-        <div class="val away">14 局 4 場、15 局 1 場、16 局 3 場、17 局 6 場、18 局 5 場、19 局 3 場、20 局 3 場、22 局 3 場、23 局 1 場、24 局 1 場、25 局 3 場、26 局 1 場、27 局 2 場、28 局 2 場、29 局 2 場、30 局 1 場、31 局 2 場、33 局 1 場</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">14 局</span><strong class="stat-value">4 場</strong></span><span class="stat-cell"><span class="stat-label">15 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">16 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">17 局</span><strong class="stat-value">6 場</strong></span><span class="stat-cell"><span class="stat-label">18 局</span><strong class="stat-value">5 場</strong></span><span class="stat-cell"><span class="stat-label">19 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">20 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">22 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">23 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">24 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">25 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">26 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">27 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">28 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">29 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">30 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">31 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">33 局</span><strong class="stat-value">1 場</strong></span></span></div>
         <div class="lab">總局數分布<small>依實際完賽總局數統計</small></div>
-        <div class="val home">13 局 1 場、15 局 1 場、16 局 1 場、17 局 3 場、18 局 3 場、20 局 1 場、21 局 2 場、25 局 2 場、26 局 2 場、27 局 1 場、28 局 1 場、30 局 1 場、31 局 2 場、34 局 1 場、35 局 1 場、37 局 1 場</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">13 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">15 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">16 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">17 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">18 局</span><strong class="stat-value">3 場</strong></span><span class="stat-cell"><span class="stat-label">20 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">21 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">25 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">26 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">27 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">28 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">30 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">31 局</span><strong class="stat-value">2 場</strong></span><span class="stat-cell"><span class="stat-label">34 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">35 局</span><strong class="stat-value">1 場</strong></span><span class="stat-cell"><span class="stat-label">37 局</span><strong class="stat-value">1 場</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">0 場、0 分</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
         <div class="lab">最近七日</div>
-        <div class="val home">0 場、0 分</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">0 場、0 分</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
         <div class="lab">最近十四日</div>
-        <div class="val home">0 場、0 分</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
       </div>
           <div class="metric">
         <div class="val away">68 分</div>
@@ -186,21 +204,30 @@
           <div class="h2h"><article class="game">
             <div class="when">2021　2021/5/10　羅馬網賽　紅土　第一輪</div>
             <div class="score">高芙 7 比 5、4 比 6、6 比 4 普汀塞娃<span class="nowrap">（<strong>高芙</strong>勝）</span></div>
-            <div class="when">盤數 高芙 2 勝 比 1 勝 普汀塞娃　局數 高芙 17 局 比 15 局 普汀塞娃　177 分</div>
+            <span class="stat-grid"><span class="stat-cell"><span class="stat-label">高芙贏盤</span><strong class="stat-value">2</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏盤</span><strong class="stat-value">1</strong></span><span class="stat-cell"><span class="stat-label">高芙贏局</span><strong class="stat-value">17</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏局</span><strong class="stat-value">15</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">177 分</strong></span></span>
           </article><article class="game">
             <div class="when">2022　2022/4/30　馬德里網賽　紅土　第二輪</div>
             <div class="score">高芙 6 比 1、2 比 6、6 比 4 普汀塞娃<span class="nowrap">（<strong>高芙</strong>勝）</span></div>
-            <div class="when">盤數 高芙 2 勝 比 1 勝 普汀塞娃　局數 高芙 14 局 比 11 局 普汀塞娃　141 分</div>
+            <span class="stat-grid"><span class="stat-cell"><span class="stat-label">高芙贏盤</span><strong class="stat-value">2</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏盤</span><strong class="stat-value">1</strong></span><span class="stat-cell"><span class="stat-label">高芙贏局</span><strong class="stat-value">14</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏局</span><strong class="stat-value">11</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">141 分</strong></span></span>
           </article><article class="game">
             <div class="when">2023　2023/5/11　羅馬網賽　紅土　第二輪</div>
             <div class="score">高芙 6 比 0、6 比 1 普汀塞娃<span class="nowrap">（<strong>高芙</strong>勝）</span></div>
-            <div class="when">盤數 高芙 2 勝 比 0 勝 普汀塞娃　局數 高芙 12 局 比 1 局 普汀塞娃　59 分</div>
+            <span class="stat-grid"><span class="stat-cell"><span class="stat-label">高芙贏盤</span><strong class="stat-value">2</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏盤</span><strong class="stat-value">0</strong></span><span class="stat-cell"><span class="stat-label">高芙贏局</span><strong class="stat-value">12</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏局</span><strong class="stat-value">1</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">59 分</strong></span></span>
           </article><article class="game">
             <div class="when">2024　2024/8/15　辛辛那提網賽　室外硬地　第二輪</div>
             <div class="score">高芙 4 比 6、6 比 2、4 比 6 普汀塞娃<span class="nowrap">（<strong>普汀塞娃</strong>勝）</span></div>
-            <div class="when">盤數 高芙 1 勝 比 2 勝 普汀塞娃　局數 高芙 14 局 比 14 局 普汀塞娃　114 分</div>
+            <span class="stat-grid"><span class="stat-cell"><span class="stat-label">高芙贏盤</span><strong class="stat-value">1</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏盤</span><strong class="stat-value">2</strong></span><span class="stat-cell"><span class="stat-label">高芙贏局</span><strong class="stat-value">14</strong></span><span class="stat-cell"><span class="stat-label">普汀塞娃贏局</span><strong class="stat-value">14</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">114 分</strong></span></span>
           </article></div>
-          <p class="note">生涯交手累計贏盤：高芙 7 勝 比 4 勝 普汀塞娃｜累計贏局：高芙 57 局 比 41 局 普汀塞娃</p>
+          <div class="metric">
+        <div class="val away">7 盤</div>
+        <div class="lab">生涯交手累計贏盤</div>
+        <div class="val home">4 盤</div>
+      </div>
+          <div class="metric">
+        <div class="val away">57 局</div>
+        <div class="lab">生涯交手累計贏局</div>
+        <div class="val home">41 局</div>
+      </div>
           <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
           <div class="detail" id="h2h-detail" hidden>
             <div class="compare-head">
@@ -241,14 +268,14 @@
         <div class="val home">-10 局</div>
       </div>
           <div class="metric">
-        <div class="val away">7 勝 3 敗，共 10 場</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">7 勝 3 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">10 場</strong></span></span></div>
         <div class="lab">最近十場戰績<small>不分場地</small></div>
-        <div class="val home">4 勝 6 敗，共 10 場</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">4 勝 6 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">10 場</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">35 勝 10 敗，共 45 場</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">35 勝 10 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">45 場</strong></span></span></div>
         <div class="lab">本季至今硬地<small>含室內與室外硬地</small></div>
-        <div class="val home">13 勝 12 敗，共 25 場</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">13 勝 12 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">25 場</strong></span></span></div>
       </div>
           <h3>高芙近期逐場（近十場，不分場地）</h3>
         <div class="scroll recent-table"><table>
@@ -433,16 +460,16 @@
         <section class="block" id="sets">
           <h2>盤局結構與搶七紀錄（近五十二週室外硬地）</h2>
           <p class="note">隨範圍更新</p>
-          <p class="note">最近一屆已完成的本項賽事單打，不含本屆：每盤平均 8.8 局｜搶七率 6.8％（4／59 盤）</p>
+          <span class="stat-scope">最近一屆已完成的本項賽事單打，不含本屆</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">每盤平均</span><strong class="stat-value">8.8 局</strong></span><span class="stat-cell"><span class="stat-label">搶七率</span><strong class="stat-value">6.8％</strong></span><span class="stat-cell"><span class="stat-label">搶七盤數／總盤數</span><strong class="stat-value">4／59 盤</strong></span></span>
           <div class="compare-head">
         <div class="away">高芙（甲）</div>
         <div class="mid" aria-hidden="true"></div>
         <div class="home">普汀塞娃（乙）</div>
       </div>
           <div class="metric">
-        <div class="val away">贏盤 75 配 失盤 29</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏盤</span><strong class="stat-value">75</strong></span><span class="stat-cell"><span class="stat-label">失盤</span><strong class="stat-value">29</strong></span></span></div>
         <div class="lab">贏盤 配 失盤</div>
-        <div class="val home">贏盤 28 配 失盤 31</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏盤</span><strong class="stat-value">28</strong></span><span class="stat-cell"><span class="stat-label">失盤</span><strong class="stat-value">31</strong></span></span></div>
       </div>
           <div class="metric">
         <div class="val away">9</div>
@@ -455,19 +482,19 @@
         <div class="val home">9.83 局</div>
       </div>
           <div class="metric">
-        <div class="val away">28／44 場 配 16／44 場</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">直落二盤</span><strong class="stat-value">28／44 場</strong></span><span class="stat-cell"><span class="stat-label">打滿三盤</span><strong class="stat-value">16／44 場</strong></span></span></div>
         <div class="lab">直落二盤 配 打滿三盤</div>
-        <div class="val home">13／24 場 配 11／24 場</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">直落二盤</span><strong class="stat-value">13／24 場</strong></span><span class="stat-cell"><span class="stat-label">打滿三盤</span><strong class="stat-value">11／24 場</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">31 勝 13 敗</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">勝</span><strong class="stat-value">31</strong></span><span class="stat-cell"><span class="stat-label">敗</span><strong class="stat-value">13</strong></span></span></div>
         <div class="lab">第一盤戰績</div>
-        <div class="val home">9 勝 15 敗</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">勝</span><strong class="stat-value">9</strong></span><span class="stat-cell"><span class="stat-label">敗</span><strong class="stat-value">15</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">222 配 163</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏局</span><strong class="stat-value">222</strong></span><span class="stat-cell"><span class="stat-label">失局</span><strong class="stat-value">163</strong></span></span></div>
         <div class="lab">第一盤贏局 配 失局</div>
-        <div class="val home">109 配 127</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">贏局</span><strong class="stat-value">109</strong></span><span class="stat-cell"><span class="stat-label">失局</span><strong class="stat-value">127</strong></span></span></div>
       </div>
           <div class="metric">
         <div class="val away">9／44 場</div>
@@ -475,14 +502,14 @@
         <div class="val home">7／24 場</div>
       </div>
           <div class="metric">
-        <div class="val away">8 勝 1 敗</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">勝</span><strong class="stat-value">8</strong></span><span class="stat-cell"><span class="stat-label">敗</span><strong class="stat-value">1</strong></span></span></div>
         <div class="lab">搶七勝敗</div>
-        <div class="val home">3 勝 5 敗</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">勝</span><strong class="stat-value">3</strong></span><span class="stat-cell"><span class="stat-label">敗</span><strong class="stat-value">5</strong></span></span></div>
       </div>
           <h3>完整盤比分分布</h3>
           <div class="split">
-            <div><p>高芙 2 比 0　24 場</p><p>高芙 1 比 2　5 場</p><p>高芙 2 比 1　11 場</p><p>高芙 0 比 2　4 場</p></div>
-            <div><p>普汀塞娃 2 比 0　5 場</p><p>普汀塞娃 1 比 2　4 場</p><p>普汀塞娃 0 比 2　8 場</p><p>普汀塞娃 2 比 1　7 場</p></div>
+            <div><span class="stat-scope">高芙</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">2 比 0</span><strong class="stat-value">24 場</strong></span><span class="stat-cell"><span class="stat-label">1 比 2</span><strong class="stat-value">5 場</strong></span><span class="stat-cell"><span class="stat-label">2 比 1</span><strong class="stat-value">11 場</strong></span><span class="stat-cell"><span class="stat-label">0 比 2</span><strong class="stat-value">4 場</strong></span></span></div>
+            <div><span class="stat-scope">普汀塞娃</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">2 比 0</span><strong class="stat-value">5 場</strong></span><span class="stat-cell"><span class="stat-label">1 比 2</span><strong class="stat-value">4 場</strong></span><span class="stat-cell"><span class="stat-label">0 比 2</span><strong class="stat-value">8 場</strong></span><span class="stat-cell"><span class="stat-label">2 比 1</span><strong class="stat-value">7 場</strong></span></span></div>
           </div>
           <button class="more" type="button" data-open="sets-detail" aria-expanded="false" aria-controls="sets-detail">看更多明細 ▼</button>
           <div class="detail" id="sets-detail" hidden>
@@ -492,9 +519,9 @@
         <div class="home">普汀塞娃（乙）</div>
       </div>
             <div class="metric">
-        <div class="val away">11 勝 5 敗</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">勝</span><strong class="stat-value">11</strong></span><span class="stat-cell"><span class="stat-label">敗</span><strong class="stat-value">5</strong></span></span></div>
         <div class="lab">決勝盤戰績</div>
-        <div class="val home">7 勝 4 敗</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">勝</span><strong class="stat-value">7</strong></span><span class="stat-cell"><span class="stat-label">敗</span><strong class="stat-value">4</strong></span></span></div>
       </div>
             <div class="metric">
         <div class="val away">17.5 局</div>
@@ -555,11 +582,13 @@
         <div class="val home">8.4</div>
       </div>
           <div class="metric">
-        <div class="val away">55.5％<span class="nowrap">（166／299）</span> 配 48.8％<span class="nowrap">（198／406）</span></div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">守住破發點</span><strong class="stat-value">55.5％<wbr><span class="stat-fraction">（166／299）</span></strong></span><span class="stat-cell"><span class="stat-label">搶下破發點</span><strong class="stat-value">48.8％<wbr><span class="stat-fraction">（198／406）</span></strong></span></span></div>
         <div class="lab">守住破發點 配 搶下破發點</div>
-        <div class="val home">53.3％<span class="nowrap">（112／210）</span> 配 45.9％<span class="nowrap">（90／196）</span></div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">守住破發點</span><strong class="stat-value">53.3％<wbr><span class="stat-fraction">（112／210）</span></strong></span><span class="stat-cell"><span class="stat-label">搶下破發點</span><strong class="stat-value">45.9％<wbr><span class="stat-fraction">（90／196）</span></strong></span></span></div>
       </div>
-          <p class="note">交叉對照：甲自己發球局守住 71.5％<span class="nowrap">（333／466）</span>，對 乙破掉對手發球局 32.0％<span class="nowrap">（90／281）</span>。乙自己發球局守住 64.6％<span class="nowrap">（179／277）</span>，對 甲破掉對手發球局 43.2％<span class="nowrap">（198／458）</span>。</p>
+          <h3>交叉對照</h3>
+          <span class="stat-grid"><span class="stat-cell"><span class="stat-label">甲保發</span><strong class="stat-value">71.5％<wbr><span class="stat-fraction">（333／466）</span></strong></span><span class="stat-cell"><span class="stat-label">乙破發</span><strong class="stat-value">32.0％<wbr><span class="stat-fraction">（90／281）</span></strong></span></span>
+          <span class="stat-grid"><span class="stat-cell"><span class="stat-label">乙保發</span><strong class="stat-value">64.6％<wbr><span class="stat-fraction">（179／277）</span></strong></span><span class="stat-cell"><span class="stat-label">甲破發</span><strong class="stat-value">43.2％<wbr><span class="stat-fraction">（198／458）</span></strong></span></span>
           <button class="more" type="button" data-open="serve-detail" aria-expanded="false" aria-controls="serve-detail">看更多明細 ▼</button>
           <div class="detail" id="serve-detail" hidden>
             <div class="compare-head">
@@ -595,14 +624,14 @@
         <div class="home">普汀塞娃（乙）</div>
       </div>
           <div class="metric">
-        <div class="val away">0 場、0 分</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
         <div class="lab">最近七日場數與耗時</div>
-        <div class="val home">0 場、0 分</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
       </div>
           <div class="metric">
-        <div class="val away">0 場、0 分</div>
+        <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
         <div class="lab">最近十四日場數與耗時</div>
-        <div class="val home">0 場、0 分</div>
+        <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">0 場</strong></span><span class="stat-cell"><span class="stat-label">耗時</span><strong class="stat-value">0 分</strong></span></span></div>
       </div>
           <div class="metric">
         <div class="val away">242 分</div>

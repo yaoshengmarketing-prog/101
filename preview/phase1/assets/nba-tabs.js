@@ -365,8 +365,12 @@
         return `<details class="nba-player-form" ${disclosure('player/' + (game.espnId ?? game.id) + '/' + id)}><summary>${escape(name)} <small>本季出賽 ${count} 場</small></summary>
           ${appearances.length ? `<h4>最近 ${appearances.length} 次出賽</h4><div class="nba-market-scroll" tabindex="0" aria-label="球員逐場數據，可左右滑動">${table(['日期與對手','出場分鐘','身分','得分','助攻','籃板','三分命中','投籃出手','三分出手'],appearances)}</div>` : ''}
           ${absent.length ? `<p>缺陣／未出賽（${absent.length} 場）</p><ul>${absent.map(row => `<li>${match(row)}</li>`).join('')}</ul>` : ''}
-          ${medians ? `<p>本季各項數據的中間水準　得分 ${fmt(medians[0])}・助攻 ${fmt(medians[1])}・籃板 ${fmt(medians[2])}・三分命中 ${fmt(medians[3])}</p>
-          <p>本季得分分布　較低的四分之一場次上限 ${fmt(quartiles[0])}・中間水準 ${fmt(quartiles[1])}・較高的四分之一場次下限 ${fmt(quartiles[2])}</p>
+          ${medians ? `${globalThis.Phase1Format.statGrid([
+            ["得分",fmt(medians[0])],["助攻",fmt(medians[1])],["籃板",fmt(medians[2])],["三分命中",fmt(medians[3])]
+          ], "本季各項數據的中間水準")}
+          ${globalThis.Phase1Format.statGrid([
+            ["較低的四分之一場次上限",fmt(quartiles[0])],["中間水準",fmt(quartiles[1])],["較高的四分之一場次下限",fmt(quartiles[2])]
+          ], "本季得分分布")}
           ${table(['參考門檻（分）','高於（場）','等於（場）','低於（場）'],thresholds)}` :
           `<p>本季中間水準與得分分布　${accumulating(count)}</p>`}</details>`;
       }).filter(Boolean);

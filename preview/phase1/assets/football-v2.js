@@ -208,7 +208,10 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     function playerTable(pack, name, players) {
       return `<h3>${name}</h3>
         ${playerBlock(players)}
-        <p class="note">${(pack.top2 || []).length ? `前兩名射手 ${pack.top2.map(p => `${p.name} ${p.goals} 球`).join("、")}，合計 ${pack.top2Goals} 球，佔全隊 ${pack.teamGoals} 球的 ${pack.top2Share}％。` : "未提供"}${pack.ownGoalNote ? pack.ownGoalNote + "。" : ""}</p>`;
+        ${(pack.top2 || []).length ? C.statGrid([
+          ...pack.top2.map(p => [p.name, `${p.goals} 球`]), ["合計", `${pack.top2Goals} 球`],
+          ["全隊", `${pack.teamGoals} 球`], ["佔全隊", `${pack.top2Share}％`]], "前兩名射手") : '<p class="note">未提供</p>'}
+        ${pack.ownGoalNote ? `<p class="note">${pack.ownGoalNote}。</p>` : ""}`;
     }
     function distBlock(dist, name, team) {
       const who = team || name;
@@ -254,6 +257,39 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     function h2hHalf(m) {
       const lead = m.htHome > m.htAway ? `${m.home}領先` : m.htAway > m.htHome ? `${m.away}領先` : "平手";
       return `上半場 ${m.home}（主） ${m.htHome} 比 ${m.htAway} ${m.away}（客）・<span class="winner">${lead}</span>`;
+    }
+
+    function seasonSamples(data, away, home) {
+      return C.statGrid([[data.match.away.name, `${away.played} 場`],
+        [data.match.home.name, `${home.played} 場`]], `${data.match.league}全季樣本`);
+    }
+    function nextGames(name, rows) {
+      return `<div><h4>${name}</h4>${rows?.length ? `<ul>${rows.map(g =>
+        `<li>${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}</li>`).join("")}</ul>` : "<p>未提供</p>"}</div>`;
+    }
+    function injuryDetail(i) {
+      return `<article class="stat-person">
+        <h4 class="stat-name">${i.name} <small>${i.status}${i.note || ""}</small></h4>
+        ${C.statGrid([["出場", i.apps], ["先發", i.starts], ["進球", i.goals]])}
+      </article>`;
+    }
+    function h2hSample(detail, played) {
+      const match = /^這 (\d+) 場都在 (\d+) 分鐘含補時內結束，沒有延長賽或十二碼。$/.exec(detail);
+      if (detail && !match) return `<p>${detail}</p>`;
+      const [, count, minutes] = match || [null, played, 90];
+      return `${C.statGrid([["交手場次", `${count} 場`], ["正規時間", `${minutes} 分鐘含補時`]])}
+            <p>沒有延長賽或十二碼。</p>`;
+    }
+
+    function h2hCompetitionNote(text) {
+      if (!text) return "<p>每場上半場比分與紅牌已列在上方。</p>";
+      const match = /^其中([^。]+)。(.+)$/.exec(text);
+      if (!match) return `<p>${text}</p>`;
+
+      const entries = match[1].split("、").map(part => /^(.+?) (\d+ 場)$/.exec(part));
+      if (entries.some(entry => !entry)) return `<p>${text}</p>`;
+      return `${C.statGrid(entries.map(([, league, count]) => [league, count]), "交手賽事")}
+            <p>${match[2]}</p>`;
     }
 
     function render(data, state) {
@@ -325,17 +361,19 @@ const FALLBACK_URL = "data/football-v2-preview.json";
 
         <section class="block" id="h2h">
           <h2>兩隊近三年交手</h2>
-          <p>近三年交手 ${data.h2h.matches.length} 場：${data.match.away.name} ${data.h2h.awayWins ?? data.h2h.cityWins} 勝 ${data.h2h.draws} 和，${data.match.home.name} ${data.h2h.homeWins ?? data.h2h.newcastleWins} 勝。比分都是 90 分鐘含補時。</p>
+          ${C.statGrid([["交手", `${data.h2h.matches.length} 場`], [data.match.away.name, `${data.h2h.awayWins ?? data.h2h.cityWins} 勝`],
+            ["和局", data.h2h.draws], [data.match.home.name, `${data.h2h.homeWins ?? data.h2h.newcastleWins} 勝`]])}
+          <p class="note">比分都是 90 分鐘含補時。</p>
           <div class="h2h h2h-grid">${data.h2h.matches.map(m => `<article class="game">
             <div class="when">${m.year}　${m.date}　${m.league}</div>
             <div class="score">${h2hScore(m)}</div>
             <div class="when">${h2hHalf(m)}</div>
-            <div class="when">紅牌 主 ${m.redHome}、客 ${m.redAway}${m.extra ? `　${m.extra}` : ""}</div>
+            ${C.statGrid([["主隊紅牌", m.redHome], ["客隊紅牌", m.redAway]])}${m.extra ? `<div class="when">${m.extra}</div>` : ""}
           </article>`).join("")}</div>
           <button class="more" type="button" data-open="h2h-detail" aria-expanded="false" aria-controls="h2h-detail">看更多明細 ▼</button>
           <div class="detail" id="h2h-detail" hidden>
-            <p>${data.h2h.detail || `這 ${data.h2h.matches.length} 場都在 90 分鐘含補時內結束，沒有延長賽或十二碼。`}</p>
-            <p>${data.h2h.compNote || "每場上半場比分與紅牌已列在上方。"}</p>
+            ${h2hSample(data.h2h.detail, data.h2h.matches.length)}
+            ${h2hCompetitionNote(data.h2h.compNote)}
             <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
@@ -362,8 +400,10 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             <div>${recentTable(data.recent.home, data.match.home.name)}</div>
           </div>
           <h3>接下來賽程</h3>
-          <p>${data.match.away.name}：${(data.next.away || []).length ? data.next.away.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；") : "未提供"}</p>
-          <p>${data.match.home.name}：${(data.next.home || []).length ? data.next.home.map(g => `${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}`).join("；") : "未提供"}</p>
+          <div class="split">
+            ${nextGames(data.match.away.name, data.next.away)}
+            ${nextGames(data.match.home.name, data.next.home)}
+          </div>
           <p class="note">${data.notes.cup}</p>
         </section>
 
@@ -381,23 +421,24 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             </div>
           </div>
           <h3>${data.match.away.name}缺席與未定</h3>
-          ${(data.injuries.away || []).length ? data.injuries.away.map(i => `<p>${i.name}　${i.status}${i.note || ""}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("") : "<p>未提供</p>"}
+          ${(data.injuries.away || []).length ? data.injuries.away.map(injuryDetail).join("") : "<p>未提供</p>"}
           <h3>${data.match.home.name}缺席與未定</h3>
-          ${(data.injuries.home || []).length ? data.injuries.home.map(i => `<p>${i.name}　${i.status}${i.note || ""}　出場 ${i.apps}、先發 ${i.starts}、進球 ${i.goals}</p>`).join("") : "<p>未提供</p>"}
+          ${(data.injuries.home || []).length ? data.injuries.home.map(injuryDetail).join("") : "<p>未提供</p>"}
         </section>
 
         <section class="block" id="shots">
           <h2>全季射門與射正</h2>
           ${pairCard("場均射門與被射門", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.shots, seasonA.shotsAgainst, seasonH.shots, seasonH.shotsAgainst, "場均射門", "場均被射門")}
           ${pairCard("場均射正與被射正", `${data.match.away.name}（全季）`, `${data.match.home.name}（全季）`, seasonA.sot, seasonA.sotAgainst, seasonH.sot, seasonH.sotAgainst, "場均射正", "場均被射正")}
-          <p class="note">樣本都是本季${data.match.league}全季 ${seasonA.played} 場與 ${seasonH.played} 場。</p>
+          ${seasonSamples(data, seasonA, seasonH)}
         </section>
 
         <section class="block" id="minutes">
           <h2>全季進球時段</h2>
           ${seasonHead(data)}
-          ${data.periods.labels.map((lab, i) => metric(lab, `進 ${data.periods.away.for[i]}、失 ${data.periods.away.against[i]}`, `進 ${data.periods.home.for[i]}、失 ${data.periods.home.against[i]}`)).join("")}
-          <p class="note">${seasonA.played} 場與 ${seasonH.played} 場的進球分鐘，含十二碼與烏龍球。</p>
+          ${data.periods.labels.map((lab, i) => metric(lab, C.statGrid([["進球", data.periods.away.for[i]], ["失球", data.periods.away.against[i]]]), C.statGrid([["進球", data.periods.home.for[i]], ["失球", data.periods.home.against[i]]]))).join("")}
+          ${seasonSamples(data, seasonA, seasonH)}
+          <p class="note">進球分鐘含十二碼與烏龍球。</p>
         </section>
 
         <section class="block" id="corners">
@@ -458,15 +499,11 @@ const FALLBACK_URL = "data/football-v2-preview.json";
 
         <section class="block" id="odds">
           <h2>本場盤口與近十場過盤</h2>
-          <div class="footline">
-            本場國際盤　${data.odds.international}<br>
-            運彩盤參考　${data.odds.taiwan}。運彩盤不參與任何計算。<br>
-            ${C.ODDS_NOTE}<br>
-            ${data.match.away.name}近 10 場國際盤讓球 ${data.ats.away.text}<br>
-            ${data.match.home.name}近 10 場國際盤讓球 ${data.ats.home.text}<br>
-            ${data.match.away.name}近 10 場國際盤大小 ${data.ou.away.text}<br>
-            ${data.match.home.name}近 10 場國際盤大小 ${data.ou.home.text}
-          </div>
+          ${C.oddsStats(data.odds.international)}
+          ${C.statGrid([["台灣運彩盤", data.odds.taiwan]])}
+          <p class="note">運彩盤不參與任何計算。${C.ODDS_NOTE}</p>
+          ${C.marketStats(data.ats.away.text, data.ou.away.text, `${data.match.away.name}近 10 場國際盤`)}
+          ${C.marketStats(data.ats.home.text, data.ou.home.text, `${data.match.home.name}近 10 場國際盤`)}
           <button class="more" type="button" data-open="odds-detail" aria-expanded="false" aria-controls="odds-detail">看更多明細 ▼</button>
           <div class="detail" id="odds-detail" hidden>
             <h3>${data.match.away.name}近十場讓球</h3>

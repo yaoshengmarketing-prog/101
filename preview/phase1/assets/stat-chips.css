@@ -1,0 +1,50 @@
+/* Compact statistical details on both themes. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 3px;
+  margin-block: 3px 5px;
+  min-width: 0;
+}
+.stat-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  text-align: start;
+  line-height: 1.15;
+}
+.stat-label, .stat-scope {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.stat-scope { display: block; margin-top: 5px; }
+.stat-value {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value wbr { display: none; }
+.val .stat-grid, td .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 2.75rem), 1fr));
+  margin-block: 0;
+}
+.stat-person { margin-block: 6px; }
+.stat-person .stat-name { margin: 0 0 2px; }
+.stat-name small { color: var(--muted); font-size: .75rem; }
+@media (max-width: 520px) {
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.5rem, 30%)), 1fr)); }
+  .val .stat-cell, td .stat-cell { padding-inline: 3px; }
+  .stat-label, .stat-value, .stat-scope { word-break: keep-all; }
+  .stat-value wbr { display: inline; }
+  .val .stat-grid:has(.stat-value wbr) { grid-template-columns: minmax(0, 1fr); }
+}

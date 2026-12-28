@@ -207,6 +207,25 @@
     bindTheme();
   }
 
+  function analysisStats(row, side, tag) {
+    const average = (text, fallback) => {
+      const match = /^(.*?)場均得 ([−-]?\d+(?:\.\d+)?)、失 ([−-]?\d+(?:\.\d+)?)$/.exec(text);
+      return match ? [[`${match[1]}場均得`, match[2]], [`${match[1]}場均失`, match[3]]] : [[fallback, text]];
+    };
+    const ou = row[side + "Ou"];
+    const ouMatch = /^(\d+) 開大 (\d+) 開小$/.exec(ou) || /^近十場開大 (\d+)、開小 (\d+)$/.exec(ou);
+    const span = ou?.startsWith("近十場") ? "近十場" : "";
+    const season = row[side + "Season"];
+    const record = /^(\d+ 勝 \d+ 敗)，共 (\d+) 場$/.exec(season);
+    return `<div class="side ${side}"><strong>${row[side]}（${tag}）</strong>${C.statGrid([
+      ...average(row[side + "Avg"], "同場地場均"),
+      ...(record ? [["全季戰績", record[1]], ["全季場次", record[2]]] : average(season, "全季")),
+      ["近況戰績", row[side + "Form"]],
+      ...C.marketCounts(row[side + "Ats"], { 過: "讓分過", 倒: "讓分倒", 走: "讓分走" }, "讓分"),
+      ...(ouMatch ? [[span + "開大", ouMatch[1]], [span + "開小", ouMatch[2]]] : [["大小", ou]])
+    ])}</div>`;
+  }
+
   function analysisCard(row) {
     const awayTag = row.awayLabel || "客";
     const homeTag = row.homeLabel || "主";
@@ -215,11 +234,11 @@
       <span class="when">${row.taiwanDate}　${row.taiwanTime}　台灣時間</span>
       <strong>${row.away}（${awayTag}）對 ${row.home}（${homeTag}）</strong>
       <div class="pair">
-        <div class="side away">${row.away}（${awayTag}）<br>${row.awayAvg}<br>${row.awaySeason}<br>近況 ${row.awayForm}<br>過／倒：${row.awayAts}<br>大小：${row.awayOu}</div>
-        <div class="side home">${row.home}（${homeTag}）<br>${row.homeAvg}<br>${row.homeSeason}<br>近況 ${row.homeForm}<br>過／倒：${row.homeAts}<br>大小：${row.homeOu}</div>
+        ${analysisStats(row, "away", awayTag)}
+        ${analysisStats(row, "home", homeTag)}
       </div>
       <p class="note">${row.injuryLabel || "傷兵／先發"}：${row.injury}</p>
-      <p class="note">國際盤：${row.odds}</p>
+      ${C.oddsStats(row.odds)}
       <p class="note">${row.oddsNote}</p>
     </a>`;
   }
@@ -335,12 +354,11 @@
       if (view === "home") return [row.homeRecord || MISSING, avgPair(row.homeAvgFor, row.homeAvgAgainst), row.atsHome || row.ats || MISSING];
       if (view === "away") return [row.awayRecord || MISSING, avgPair(row.awayAvgFor, row.awayAvgAgainst), row.atsAway || row.ats || MISSING];
       if (view === "ats") {
-        const ats = row.ats && row.ats !== MISSING
-          ? `${row.ats}${row.atsPercent != null ? `　${row.atsPercent}%` : ""}`
+        const rate = (text, percent, labels, title) => text && text !== MISSING
+          ? C.statGrid([...C.marketCounts(text, labels, title), ...(percent != null ? [["比例", `${percent}%`]] : [])])
           : MISSING;
-        const ou = row.ou && row.ou !== MISSING
-          ? `${row.ou}${row.ouPercent != null ? `　${row.ouPercent}%` : ""}`
-          : (row.ou || MISSING);
+        const ats = rate(row.ats, row.atsPercent, { 過: "過", 倒: "倒", 走: "走" }, "過盤");
+        const ou = rate(row.ou, row.ouPercent, { 大: "開大", 小: "開小", 走: "走" }, "大小");
         return [ats, ou, avgPair(row.avgFor, row.avgAgainst)];
       }
       const base = [row.record || MISSING];
@@ -376,7 +394,7 @@
 
   function avgPair(scored, conceded) {
     if (scored == null || conceded == null) return MISSING;
-    return `得 ${scored}、失 ${conceded}`;
+    return C.statGrid([["得", scored], ["失", conceded]]);
   }
 
   function renderStandings(data, root, key, view) {

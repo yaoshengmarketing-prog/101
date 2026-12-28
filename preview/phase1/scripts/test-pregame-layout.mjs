@@ -482,11 +482,11 @@ test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {
   const nba = await load(root,'200');
   const html = render(football,footballLeague,soccer);
   assert.deepEqual(sectionIds(html),['header','moneyline','spread','total','team-score','parity','periods','first-goal','corners','tab-lineup','tab-recent','football-result']);
-  const benchmark = section(html,'moneyline').match(/<p class="pa-league-benchmark"><span class="pa-league-heading">([^<]+)<\/span>(.*?)<\/p>/);
+  const benchmark = section(html,'moneyline').match(/<div class="pa-league-benchmark">([\s\S]*?)<\/div>/);
   assert.ok(benchmark);
-  assert.equal(benchmark[1],'義甲 本季全部 10 場：');
-  const outcomes = [...benchmark[2].matchAll(/<span class="pa-nowrap">([^<]+)(?:<span class="pa-league-separator">(、)<\/span>)?<\/span>/g)];
-  assert.deepEqual(outcomes.map(part => part[1]+(part[2] ?? '')),['主隊贏 7 場（70%）、','和局 3 場（30%）、','客隊贏 0 場（0%）']);
+  assert.match(benchmark[1],/<span class="stat-scope">義甲 本季全部 10 場<\/span>/);
+  const outcomes = [...benchmark[1].matchAll(/<strong class="stat-value">([^<]+)<\/strong>/g)];
+  assert.deepEqual(outcomes.map(([,value]) => value),['主隊贏 7 場（70%）','和局 3 場（30%）','客隊贏 0 場（0%）']);
   assert.doesNotMatch(words(html),/(?:主勝|和局|客勝) \d+%（/);
   assert.deepEqual(soccer.sides[1].venue.periods.full.totals,{n:10,counts:[1,0,1,1,1,1,1,4]});
   assert.deepEqual(soccer.sides[1].corners.totals,{n:10,counts:[1,1,1,1,1,1,1,3]});
@@ -730,16 +730,19 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     assert.deepEqual(yellowLabelFits,[true,true]);
     await page.locator('#moneyline summary').tap();
     const benchmark = page.locator('#moneyline .pa-league-benchmark');
-    assert.match(await benchmark.innerText(),/^義甲 本季全部 \d+ 場：\n主隊贏 \d+ 場（\d+%）\n和局 \d+ 場（\d+%）\n客隊贏 \d+ 場（\d+%）$/);
+    assert.match(await benchmark.locator('.stat-scope').innerText(),/^義甲 本季全部 \d+ 場$/);
+    const cells = benchmark.locator('.stat-cell');
+    const outcomes = ['主隊贏 6 場（86%）','和局 1 場（14%）','客隊贏 0 場（0%）'];
+    assert.deepEqual(await cells.allInnerTexts(),outcomes);
     const positions = await benchmark.evaluate(row => {
       const {left,right} = row.getBoundingClientRect();
-      return [...row.querySelectorAll('.pa-nowrap')].map(part => {
-        const box = part.getBoundingClientRect();
-        return {top:box.top,fits:box.left === left && box.right <= right && part.scrollWidth <= part.clientWidth};
+      return [...row.querySelectorAll('.stat-cell')].map(cell => {
+        const box = cell.getBoundingClientRect();
+        return {top:box.top,fits:box.left >= left && box.right <= right && cell.scrollWidth <= cell.clientWidth};
       });
     });
-    assert.deepEqual(positions.map(part => part.fits),[true,true,true]);
-    assert.equal(new Set(positions.map(part => part.top)).size,3);
+    assert.deepEqual(positions.map(cell => cell.fits),[true,true,true]);
+    assert.ok(new Set(positions.map(cell => cell.top)).size < 3);
     assert.deepEqual(await page.locator('#tab-recent .pa-history-summary').evaluateAll(tables =>
       tables.map(table => table.tBodies[0].rows.length)),[3,3]);
     assert.deepEqual(await page.locator('.pa-matchup-team').evaluateAll(teams => teams.map(team => {
@@ -774,8 +777,8 @@ test('Chrome 390 手機驗證區段排序、展開狀態和收合回到區首',
     assert.doesNotMatch(await page.locator('.pa-page').innerText(),forbiddenPage);
     assert.deepEqual(errors,[]);
     await page.setViewportSize({width:844,height:844});
-    assert.match(await benchmark.innerText(),/^義甲 本季全部 \d+ 場：\n主隊贏 \d+ 場（\d+%）、和局 \d+ 場（\d+%）、客隊贏 \d+ 場（\d+%）$/);
-    const widePositions = await benchmark.locator('.pa-nowrap').evaluateAll(parts =>
+    assert.deepEqual(await cells.allInnerTexts(),outcomes);
+    const widePositions = await cells.evaluateAll(parts =>
       parts.map(part => part.getBoundingClientRect().top));
     assert.equal(new Set(widePositions).size,1);
   });

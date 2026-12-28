@@ -4,6 +4,9 @@ import {cp,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import '../assets/nba-tabs.js';
+import format from '../assets/format.js';
+
+globalThis.Phase1Format = format;
 import {parseNbaBox,validNbaBox} from './nba-box.mjs';
 import {appendLineObservations,importTaiwanLines,latestTotals,observedMarkets,storeLineObservations,
   verifyLineSnapshots,verifyStoredLineObservations} from './nba-line-snapshots.mjs';
@@ -165,8 +168,11 @@ test('球員分頁的整季數據與說明採用白話標籤，未滿 10 場仍�
   const panels = ui.content(lineupGame,archive,catalog,names,['湖人','雷霆'],{disclosure:() => 'open'});
   const html = ui.layout(panels,'#tab-players');
   assert.doesNotMatch(html,technicalLabels);
-  assert.match(panels.players,/本季各項數據的中間水準　得分 [\d.]+・助攻 [\d.]+・籃板 [\d.]+・三分命中 [\d.]+/);
-  assert.match(panels.players,/本季得分分布　較低的四分之一場次上限 [\d.]+・中間水準 [\d.]+・較高的四分之一場次下限 [\d.]+/);
+  assert.match(panels.players,/<span class="stat-scope">本季各項數據的中間水準<\/span>/);
+  assert.match(panels.players,/<span class="stat-scope">本季得分分布<\/span>/);
+  const stats = [...panels.players.matchAll(/<span class="stat-label">([^<]+)<\/span><strong class="stat-value">([\d.]+)<\/strong>/g)];
+  assert.deepEqual(stats.slice(0,7).map(([,label]) => label),
+    ['得分','助攻','籃板','三分命中','較低的四分之一場次上限','中間水準','較高的四分之一場次下限']);
   assert.match(panels.players,/本季出賽滿 10 次後，才顯示各項數據的中間水準與得分分布/);
   const tiny = {...archive,games:{1:archive.games[1]}};
   const small = ui.content(lineupGame,tiny,catalog,names,['湖人','雷霆']);

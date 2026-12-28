@@ -106,6 +106,7 @@
     const values = rows.filter(([,cells]) => cells.some(value => value != null && value !== ''));
     if (!values.length) return '';
     const text = value => {
+      if (value?.stats) return globalThis.Phase1Format.statGrid(value.stats);
       if (Array.isArray(value)) return `${esc(value[0])}<small>${esc(value[1])}</small>`;
       if (value?.lines) return value.lines.map(line => `<span class="hockey-cell-line">${esc(line)}</span>`).join('');
       if (value?.restParts) return value.restParts.map((part,i) =>
@@ -175,7 +176,7 @@
 
   function distribution(counts) {
     const buckets = Object.hasOwn(counts,'0–4') ? ['0–4','5','6','7','8 以上'] : ['0','1','2','3','4 以上'];
-    return buckets.map(bucket => `${bucket} 球 ${counts[bucket]} 場`).join('・');
+    return {stats:buckets.map(bucket => [`${bucket} 球`,`${counts[bucket]} 場`])};
   }
   const goalsAverage = value => `${value.scored}／${value.allowed}（${value.count} 場）`;
   const splitGoals = (team,i) => sample(team?.regulation?.sides[i],5,row =>
@@ -258,7 +259,7 @@
       return dataTable(label,names,[
         [`${scope}場均進球／失球`,cells(10,goalsAverage)],
         ...(p === 0 && hasMarketForm ? [] : [
-          [`${scope}結束領先／平手／落後`,cells(10,row => `${row.atEnd.wins}／${row.atEnd.draws}／${row.atEnd.losses} 場`)]
+          [`${scope}結束領先／平手／落後`,cells(10,row => ({stats:[["領先",row.atEnd.wins],["平手",row.atEnd.draws],["落後",row.atEnd.losses]]}))]
         ]),
         ...sideLabels.map((side,i) => [`${scope}・${side}場均進球／失球`,
           form.map(item => {
