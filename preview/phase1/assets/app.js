@@ -1222,10 +1222,19 @@
     const injuries = !notes?.out && sport !== 'hockey' && !['final','cancelled'].includes(game.status)
       ? injuryReport(game,sport === 'football' && compactLayout).out : null;
     const note = sport === 'nba' ? p.playText : variant === 'focus' ? '' : p.playText;
+    const matchup = sport === 'football' && p.table;
+    const hasScore = body && scores.some(score => score != null);
+    const teams = matchup ? `<div class="gt-rows gt-matchup">
+      <span class="gt-n">${names[0]}</span>
+      <div class="gt-matchup-score">${hasScore ? scores.map((score,i) =>
+        `<span class="gt-sc" data-score-side="${i ? 'home' : 'away'}">${score ?? '–'}</span>`).join(' : ')
+        : `<span class="gt-matchup-time">${game.status === 'scheduled' ? esc(top || '對') : '對'}</span>`}</div>
+      <span class="gt-n">${names[1]}</span>
+    </div>` : `<div class="gt-rows">${row(0)}${row(1)}</div>`;
     return `<article class="gt gt-${variant} gt-${sport}${extraLeague(league.id) ? ' gt-expanded-league' : ''}" data-game="${esc(game.id)}" data-status="${game.status}" data-variant="${variant}">
       <div class="gt-top">${leagueBadge(league)}<span class="gt-t">${body ? kickoff(game) : ''}</span>${game.status === 'live' ? '<span class="gt-live">● 進行中</span>' : ''}
         <button type="button" class="gt-pin" data-pick="${esc(game.id)}" data-variant="${variant}" aria-pressed="${picked}">${pinText(picked)}</button></div>
-      <div class="gt-rows">${row(0)}${row(1)}</div>${sport === 'hockey' ? hockey.extraScore(game) : detailApi.footballExtraScore(model)}${scorePendingHtml(game.id)}
+      ${teams}${sport === 'hockey' ? hockey.extraScore(game) : detailApi.footballExtraScore(model)}${scorePendingHtml(game.id)}
       <div class="gt-status"><b>${game.status === 'final' ? '已結束' : esc(top)}</b>${sport === 'hockey' && game.status === 'final' ? '・' + kickoffHtml(game) : ''}${bottom ? ' ' + esc(bottom) : ''} ${sport === 'nba' ? nbaChangeBadge(game) : ''} ${oddsCode(game)}</div>
       ${p.tie}${body ? p.table : ''}
       ${alertHtml(game.id)}${note ? `<p class="gt-play">${note}</p>` : ''}${variant === 'focus' && sport !== 'nba' ? p.recent : ''}${sport === 'hockey' ? hockey.marketDetail(game,true) : marketTable(game,sport === 'football',{always:variant === 'focus',includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}${notes ? nbaCardNotesHtml(notes) : ''}
