@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-28T02:25:51Z",
+  "builtAt": "2026-12-28T02:44:52Z",
   "dates": [
     "2026/12/28",
     "2026/12/29"
@@ -138,13 +138,30 @@
           "league": "NHL 北美冰球",
           "taiwanTime": "2026/12/28 08:00",
           "taiwanDate": "2026/12/28",
-          "status": "進行中",
+          "status": "已結束",
           "start": "2026-12-28T00:00:00Z",
           "awayScore": 2,
-          "homeScore": 2,
+          "homeScore": 3,
           "clock": null,
-          "period": 3,
-          "finish": "",
+          "period": 4,
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 1,
+              "home": 1
+            },
+            {
+              "period": 2,
+              "away": 1,
+              "home": 0
+            },
+            {
+              "period": 3,
+              "away": 0,
+              "home": 1
+            }
+          ],
+          "finish": "延長賽",
           "awayAliases": [
             "DAL"
           ],
@@ -161,7 +178,7 @@
           "league": "NHL 北美冰球",
           "taiwanTime": "2026/12/28 08:00",
           "taiwanDate": "2026/12/28",
-          "status": "進行中",
+          "status": "未開賽",
           "start": "2026-12-28T00:00:00Z",
           "awayScore": 4,
           "homeScore": 1,
@@ -209,7 +226,7 @@
           "taiwanDate": "2026/12/28",
           "status": "進行中",
           "start": "2026-12-28T01:00:00Z",
-          "awayScore": 1,
+          "awayScore": 2,
           "homeScore": 2,
           "clock": null,
           "period": 2,
