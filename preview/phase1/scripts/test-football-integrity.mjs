@@ -240,7 +240,7 @@ test('工作流程維持每小時排程，先抓取及對帳、再提交及發�
   assert.match(workflow,/id: league_integrity\s+continue-on-error: true\s+timeout-minutes: 2\s+env:\s+INTEGRITY_FORCE: \$\{\{ inputs.integrity \}\}/);
   assert.match(workflow,/check-football-integrity\.mjs --scheduled/);
   assert.match(workflow,/check-league-integrity\.mjs --scheduled/);
-  assert.match(workflow,/timeout-minutes: 40/);
+  assert.match(workflow,/timeout-minutes: 85/);
   assert.match(workflow,/force_v2_batch:[\s\S]*?type: boolean/);
   const steps = ['抓取公開資料','足球逐場比分對帳及補漏','NBA、NFL、NHL 逐場比分對帳及補漏','足球角球更新','足球角球每日對帳','寫入賽前角球資料',
     '冬季運動 v2 新鮮度檢查','籃球 v2 每日批次','足球 v2 每日批次','冰球 v2 每日批次','網球 v2 每日批次','冬季運動 v2 批次摘要',
