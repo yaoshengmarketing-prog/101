@@ -11,6 +11,7 @@
   const exceptions = {postponed:'延期', abandoned:'腰斬', cancelled:'取消'};
   const dateFormat = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',dateStyle:'short'});
   const timeFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',timeStyle:'short',hourCycle:'h23'});
+  const marketDate = new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const weekday = new Intl.DateTimeFormat('zh-TW',{timeZone:'UTC',weekday:'short'});
   const taipeiDate = value => Number.isFinite(new Date(value ?? NaN).getTime()) ? dateFormat.format(new Date(value)) : '';
   const utcDate = date => new Date(date + 'T00:00:00Z');
@@ -59,18 +60,18 @@
     });
   }
 
-  function pollSchedule(getGames,apply,engine,document) {
+  function pollSchedule(getGames,apply,engine,document,catalog = {}) {
     const candidates = () => getGames().filter(game => game.timeValid !== false &&
         (game.status === 'scheduled' || game.status === 'live'))
       .map(game => ({game,id:game.id,espnId:game.espnId,start:game.start,status:game.status,
         sport:game.sport === 'nba' ? 'basketball' : game.sport,leagueId:game.league,
-        awayAliases:[game.away?.id,game.away?.key,game.away?.sourceName,game.away?.name],
-        homeAliases:[game.home?.id,game.home?.key,game.home?.sourceName,game.home?.name],
+        awayAliases:[game.away?.key,game.away?.id,game.away?.sourceName,game.away?.name],
+        homeAliases:[game.home?.key,game.home?.id,game.home?.sourceName,game.home?.name],
         awayScore:game.score?.[0],homeScore:game.score?.[1],updatedAt:game.updatedAt}))
       .filter(game => engine.scoreboardUrls(game).length);
     const refresh = async () => {
       const active = candidates().filter(game => engine.shouldPoll([game]));
-      const {updates,failed} = await engine.fetchScoreboards(active);
+      const {updates,failed} = await engine.fetchScoreboards(active,undefined,undefined,catalog);
       const changes = new Map();
       for (const [current,incoming] of updates) {
         const merged = engine.mergeGameSnapshot(current,incoming);
@@ -97,7 +98,7 @@
   function hockeyMarkets(source) {
     if (!source || source.availability === 'recorded') return null;
     const {moneyline,spread,total} = source.markets ?? {};
-    return {code:source.code, moneyline:moneyline?.prices, spread:spread?.line, spreadPrice:spread?.prices,
+    return {code:source.code, capturedAt:source.updatedAt, moneyline:moneyline?.prices, spread:spread?.line, spreadPrice:spread?.prices,
       total:total?.line, totalPrice:total?.prices};
   }
 
@@ -121,7 +122,7 @@
   }
 
   function rawMarkets(event, {lotterySide,lotteryPrice,lotteryNumber}) {
-    const odds = {code:event.listcode};
+    const odds = {code:event.listcode,capturedAt:event.lastObservedAt};
     const teams = {away:event.participantname_away,home:event.participantname_home};
     for (const market of event.markets ?? []) {
       if (!market.ismainline || market.istradable === false || market.is4inrunning) continue;
@@ -295,6 +296,9 @@
       names,showPrices:true,awayFirst:true
     });
     if (rows.every(row => !row)) return '';
+    const capturedAt = game.odds?.taiwan?.capturedAt;
+    const observation = Number.isFinite(Date.parse(capturedAt)) ?
+      `<small><time datetime="${esc(capturedAt)}">${marketDate.format(new Date(capturedAt))}</time> 擷取</small>` : '';
     const cell = (market,value) => market ? `<td>${esc(value)}${
       market.result ? ` <span>${esc(market.result)}</span>` : ''}${
       market.prices ? `<small>${esc(tight(market.prices))}</small>` : ''}</td>` : '<td>–</td>';
@@ -303,7 +307,7 @@
       <tbody>${rows.map((row,index) => {
         if (!row) return '';
         const {spread,total,moneyline} = row;
-        return `<tr><th scope="row">${index === 0 ? '運彩盤' : '國際盤'}</th>
+        return `<tr><th scope="row">${index === 0 ? '運彩盤' + observation : '國際盤'}</th>
           ${cell(spread,spread && `${spread.team} ${spreadLine(spread.line)}`)}
           ${cell(total,total?.line)}<td>${esc(moneyline ? tight(moneyline) : '–')}</td></tr>`;
       }).join('')}</tbody>
@@ -452,7 +456,7 @@
           game.score?.[0] !== games[i].score?.[0] || game.score?.[1] !== games[i].score?.[1]);
         games = next;
         if (changed) paint();
-      },globalThis.V2LiveEngine,document);
+      },globalThis.V2LiveEngine,document,catalog ?? {});
     }
   }
 
