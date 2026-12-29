@@ -444,3 +444,34 @@ test("總覽與聯賽共用完賽比數及勝隊，足球零比零保留和局",
   const draw = C.liveGame({ ...match, awayScore: 0, homeScore: 0 }, "football");
   assert.match(C.liveGameLink(draw, "#"), /客方 0 比 0 主方.*和局/);
 });
+
+test("共用即時引擎在既有頁面缺少 ESPN 別名時讀取隊名表", async () => {
+  const catalog = JSON.parse(readFileSync(new URL("../data/team-names.json", import.meta.url)));
+  const start = "2026-12-29T00:00:00Z";
+  let catalogReads = 0;
+  const browser = vm.createContext({
+    document: {}, AbortSignal,
+    fetch: async url => {
+      assert.equal(url, "data/team-names.json");
+      catalogReads++;
+      return { ok: true, json: async () => catalog };
+    },
+  });
+  vm.runInContext(readFileSync(new URL("../assets/v2-live-engine.js", import.meta.url), "utf8"), browser);
+  const game = { id: "nhl-2026020623", leagueId: "nhl", sport: "hockey", start,
+    away: catalog.nhl.TBL.taiwan, home: catalog.nhl.CAR.taiwan, status: "live" };
+  const request = async () => ({
+    ok: true,
+    json: async () => ({ events: [{ id: "401893016", competitions: [{
+      id: "401893016", date: start, status: { type: { state: "in" } }, competitors: [
+        { homeAway: "away", score: "0", team: { abbreviation: "TB" } },
+        { homeAway: "home", score: "5", team: { abbreviation: "CAR" } },
+      ],
+    }] }] }),
+  });
+  for (let tick = 0; tick < 2; tick++) {
+    const { updates } = await browser.V2LiveEngine.fetchScoreboards([game], request);
+    assert.equal(updates.get(game)?.homeScore, 5);
+  }
+  assert.equal(catalogReads, 1);
+});

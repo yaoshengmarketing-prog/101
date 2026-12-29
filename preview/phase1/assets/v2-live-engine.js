@@ -112,15 +112,39 @@
       })));
   }
 
-  function matchCompetition(game, rows) {
+  function teamAliases(game, side, table) {
+    const team = game[side];
+    const aliases = [team?.key, team?.id, team?.name, typeof team === "string" ? team : null,
+      side === "away" ? game.jia : game.yi, ...(game[side + "Aliases"] || [])].filter(Boolean);
+    const direct = aliases.find(value => Object.hasOwn(table, value));
+    const keys = new Set(aliases.map(normalized).filter(Boolean));
+    const matches = direct ? [[direct, table[direct]]] : Object.entries(table).filter(([key, row]) =>
+      [key, row.english, row.sourceName, row.taiwan, row.espn, row.espnId, ...(row.aliases || [])]
+        .some(value => keys.has(normalized(value))));
+    if (matches.length !== 1) return aliases;
+    const [[key, row]] = matches;
+    return [...aliases, key, row.espn, row.espnId, row.english, row.sourceName];
+  }
+
+  let teamNamesRequest;
+  function loadTeamNames() {
+    if (!global.document) return {};
+    teamNamesRequest ??= fetch("data/team-names.json", { signal: AbortSignal.timeout(3000) })
+      .then(response => response.ok ? response.json() : {})
+      .catch(() => ({}));
+    return teamNamesRequest;
+  }
+
+  function matchCompetition(game, rows, catalog) {
     const tennis = game.sport === "tennis";
     const ids = [game.espnId, game.gameId, game.id, game.fileId]
       .map(id => String(id ?? "").match(/(?:^|[-/:])(\d+)$/)?.[1]).filter(Boolean);
     const kickoff = kickoffAt(game);
     const day = value => Math.floor((value + 8 * 3600000) / 86400000);
     const sameDate = comp => day(timestamp(comp.date || comp.startDate)) === day(kickoff);
-    const away = [game.away, game.jia, ...(game.awayAliases || [])];
-    const home = [game.home, game.yi, ...(game.homeAliases || [])];
+    const table = catalog?.[game.leagueId] ?? catalog?.[game.sport] ?? {};
+    const away = teamAliases(game, "away", table);
+    const home = teamAliases(game, "home", table);
     const candidates = [];
     for (const comp of rows) {
       const sides = comp.competitors || [];
@@ -166,8 +190,8 @@
     return goals.slice(0, period);
   }
 
-  function scoreboardSnapshot(game, rows, fetchedAt) {
-    const match = matchCompetition(game, rows);
+  function scoreboardSnapshot(game, rows, fetchedAt, catalog) {
+    const match = matchCompetition(game, rows, catalog);
     if (!match) return null;
     const [comp, away, home] = match;
     const type = comp.status?.type;
@@ -199,7 +223,7 @@
     };
   }
 
-  async function fetchScoreboards(games, request = fetch, now = Date.now) {
+  async function fetchScoreboards(games, request = fetch, now = Date.now, catalog) {
     const groups = new Map();
     const requests = new Map();
     let needsStatic = false;
@@ -240,7 +264,10 @@
       const rows = days.flatMap(day => day.rows || []);
       const fetchedAt = now();
       for (const game of members) {
-        const update = scoreboardSnapshot(game, rows, fetchedAt);
+        let update = scoreboardSnapshot(game, rows, fetchedAt, catalog);
+        if (!update && rows.length && catalog == null && game.sport !== "tennis") {
+          update = scoreboardSnapshot(game, rows, fetchedAt, await loadTeamNames());
+        }
         if (update) updates.set(game, update);
         else needsStatic = true;
       }

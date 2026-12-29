@@ -208,7 +208,9 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
     const savedTaiwan = beforeStart(old?.hockey?.taiwan,start) ? old.hockey.taiwan : null;
     const observedTaiwan = pregame || !savedTaiwan ? hockeyLotteryMarket(lottery,{...game,status},'nhl',teamKey) : null;
     const latestTaiwan = beforeStart(observedTaiwan,start) ? observedTaiwan : null;
-    let taiwan = latestTaiwan && Object.keys(latestTaiwan.markets).length ? latestTaiwan : savedTaiwan ?? latestTaiwan;
+    const newerQuote = latestTaiwan && Object.keys(latestTaiwan.markets).length &&
+      (!savedTaiwan || Date.parse(latestTaiwan.updatedAt) > Date.parse(savedTaiwan.updatedAt));
+    let taiwan = newerQuote ? latestTaiwan : savedTaiwan ?? latestTaiwan;
     if (!pregame && taiwan) taiwan = {...taiwan,availability:'closed'};
     const savedInternational = Object.fromEntries(Object.entries(old?.hockey?.international ?? {})
       .filter(([,source]) => beforeStart(source,start)));

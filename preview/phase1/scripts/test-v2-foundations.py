@@ -400,16 +400,26 @@ def check_stat_chips(htmls: dict[str, str]) -> None:
 
     game = json.loads((ROOT / "data/hockey-v2/games/nhl-2026020621.json").read_text(encoding="utf-8"))
     match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
-    saros = re.search(r'<h3 class="stat-name">尤塞·薩羅斯 <small>主力</small></h3>(.*?)</article>', match, re.S)
+    # 守門員與樣本場次會隨每日資料更新，改由同一份資料推出預期值，只檢查小格呈現方式。
+    goalie = next(g for g in game["goalies"]["away"] if g["role"] == "主力")
+    record = re.sub(r"(\d+) (?=勝|敗|延長敗)", lambda m: m[1] + "\u00a0", goalie["record"])
+    saros = re.search(r'<h3 class="stat-name">' + re.escape(goalie["name"]) + r' <small>主力</small></h3>(.*?)</article>', match, re.S)
     assert saros and cells(saros[1]) == [
-        ("出賽 / 先發", "29 / 28"), ("戰績", "14\u00a0勝 8\u00a0敗 6\u00a0延長敗"),
-        ("擋下射門", "91.0％"), ("場均失球", "2.54"), ("完封", "2 場"),
-    ]
+        ("出賽 / 先發", f"{goalie['gp']} / {goalie['gs']}"), ("戰績", record),
+        ("擋下射門", f"{float(goalie['sv']):.1f}％"), ("場均失球", f"{float(goalie['gaa']):.2f}"),
+        ("完封", f"{goalie['shutouts']} 場"),
+    ], cells(saros[1]) if saros else None
 
     season = re.search(r'<span class="stat-scope">本季例行賽</span>(.*?)</p>', match, re.S)
     venue = re.search(r'<span class="stat-scope">同場地近況</span>(.*?)</p>', match, re.S)
-    assert season and cells(season[1]) == [("納許維爾掠奪者", "38 場"), ("佛羅里達美洲豹", "38 場")]
-    assert venue and cells(venue[1]) == [("納許維爾掠奪者 客場", "19 場"), ("佛羅里達美洲豹 主場", "16 場")]
+    note = re.fullmatch(
+        r"本季例行賽：([^、。]+?) (\d+) 場、([^、。]+?) (\d+) 場。同場地近況是([^、。]+?)客場 (\d+) 場、([^、。]+?)主場 (\d+) 場。",
+        game["notes"]["sample"])
+    assert note, game["notes"]["sample"]
+    (season_away, season_away_count, season_home, season_home_count,
+     venue_away, venue_away_count, venue_home, venue_home_count) = note.groups()
+    assert season and cells(season[1]) == [(season_away, f"{season_away_count} 場"), (season_home, f"{season_home_count} 場")], cells(season[1]) if season else None
+    assert venue and cells(venue[1]) == [(f"{venue_away} 客場", f"{venue_away_count} 場"), (f"{venue_home} 主場", f"{venue_home_count} 場")], cells(venue[1]) if venue else None
     fallback = "全季 38 場，主場 16 場，另有 2 場未列。"
     game["notes"]["sample"] = fallback
     match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")

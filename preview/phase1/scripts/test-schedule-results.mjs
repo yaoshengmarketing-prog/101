@@ -419,6 +419,15 @@ test('冰球跨輪保存賽前盤，跨日結算及後續修補沿用封存盤',
   const missed = await collect({status:'scheduled',stamp:'2026-12-06T19:00:00Z',previous:first.snapshot,available:false});
   assert.deepEqual(missed.snapshot.games[0].hockey.taiwan,taiwan);
   assert.deepEqual(missed.snapshot.games[0].hockey.international,international);
+  const newerSaved = structuredClone(first.snapshot);
+  const saved = newerSaved.games[0].hockey.taiwan;
+  saved.updatedAt = '2026-12-06T18:30:00Z';
+  const stale = await collect({status:'scheduled',stamp:'2026-12-06T19:00:00Z',previous:newerSaved});
+  assert.deepEqual(stale.snapshot.games[0].hockey.taiwan,saved);
+  const retained = render(hockeyGames(stale.snapshot,null,lotteryIce.date),false);
+  assert.match(retained, new RegExp('<time datetime="' + saved.updatedAt + '">'));
+  assert.ok(!retained.includes(ticket.lastObservedAt));
+
   const liveArgs = {status:'live',stamp:'2026-12-06T20:30:00Z',postStart:true};
   const unobserved = await collect(liveArgs);
   assert.equal(unobserved.snapshot.games[0].hockey.taiwan,null);
@@ -551,4 +560,35 @@ test('賽程輪詢以即時引擎更新狀態並移除完賽場次', async () =>
   assert.equal(await poll.refresh(),true);
   assert.equal(poll.games().length,0);
   assert.equal(sections(games,false,'all').counts.all,0);
+});
+
+test('賽程以共用隊名表配對 ESPN，不同賽事 ID 也能更新冰球比分', async () => {
+  const engineContext = createContext({AbortSignal});
+  runInContext(await readFile(new URL('../assets/v2-live-engine.js',import.meta.url),'utf8'),engineContext);
+  const engine = engineContext.V2LiveEngine;
+  const start = '2026-12-29T00:00:00Z';
+  assert.equal(names.nhl.TBL.espn,'TB');
+  assert.equal(names.nhl.UTA.espn,'UTAH');
+  for (const [key,team] of Object.entries(names.nhl).filter(([,team]) => team.espn)) {
+    let games = [{id:'nhl-2026020623',league:'nhl',sport:'hockey',start,status:'live',
+      away:{key},home:{key:'CAR'},score:[0,2]}];
+    let poll;
+    let score = 5;
+    const comp = () => ({id:'401893016',date:start,status:{type:{state:'in'}},
+      competitors:[
+        {homeAway:'away',team:{abbreviation:team.espn},score:'0'},
+        {homeAway:'home',team:{displayName:names.nhl.CAR.english},score:String(score)}
+      ]});
+    context.Phase1ScheduleResults.pollSchedule(() => games,next => { games = next; },{
+      ...engine,startPolling: options => { poll = options; },
+      fetchScoreboards: (candidates,_request,_now,catalog) => engine.fetchScoreboards(candidates,async () => ({
+        ok:true,json:async () => ({events:[{id:'401893016',competitions:[comp()]}]})
+      }),undefined,catalog)
+    },{},names);
+    assert.equal(await poll.refresh(),true);
+    assert.deepEqual(Array.from(games[0].score),[0,5],key);
+    score = 2;
+    assert.equal(await poll.refresh(),true);
+    assert.deepEqual(Array.from(games[0].score),[0,5],key);
+  }
 });

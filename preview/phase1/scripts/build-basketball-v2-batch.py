@@ -6,6 +6,7 @@ and existing repo snapshots. Never invents a number. Missing blocks stay empty.
 """
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import os
@@ -14,10 +15,17 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+import zlib
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+from html import unescape
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
+from urllib.parse import parse_qs
+
+from v2_hub_fallback import atomic_write
 
 try:
     import zhconv
@@ -25,14 +33,17 @@ except ImportError:
     zhconv = None
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parents[1]
 DATA = ROOT / "data"
 OUT_DIR = DATA / "basketball-v2"
 HUB_OUT = OUT_DIR / "hub.json"
 CACHE = Path(os.environ.get("BBALL_V2_BATCH_CACHE", "/tmp/bball-v2-batch"))
+FINAL_BOX_CACHE = Path(os.environ.get("BBALL_V2_FINAL_BOX_CACHE", "/tmp/bball-v2-final-boxes"))
 TW = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 CBA_KEY = b"uVayqL4ONKjFbVzQ"
 WORKERS = 6
+EASL_DETAIL_WORKERS = 4
 
 
 def as_dict(value) -> dict:
@@ -69,9 +80,12 @@ def load_json(path: Path):
         return json.load(fh)
 
 
+class SourceBlocked(RuntimeError):
+    """Stop the batch when a source refuses access."""
+
+
 def dump_json(path: Path, payload) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write(path, json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
 def fetch(url: str, dest: Path | None = None, pause: float = 0.05, headers: dict | None = None) -> bytes:
@@ -81,29 +95,64 @@ def fetch(url: str, dest: Path | None = None, pause: float = 0.05, headers: dict
     if headers:
         hdrs.update(headers)
     req = urllib.request.Request(url, headers=hdrs)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = resp.read()
-            if body[:2] == b"\x1f\x8b":
-                import gzip
-                body = gzip.decompress(body)
-    except urllib.error.HTTPError as err:
-        if err.code in (403, 429) or err.code >= 400:
-            raise RuntimeError(f"來源拒絕或失敗 {err.code} {url}") from err
-        raise
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                if resp.headers.get("cf-mitigated") == "challenge":
+                    raise SourceBlocked(f"來源回傳驗證頁 {url}")
+                body = resp.read()
+                if body[:2] == b"\x1f\x8b":
+                    body = gzip.decompress(body)
+            break
+        except urllib.error.HTTPError as err:
+            if err.code in (403, 429):
+                raise SourceBlocked(f"來源拒絕 {err.code} {url}") from err
+            if err.code < 500 or attempt:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt:
+                raise
+        time.sleep(1)
     if dest:
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes(body)
+        atomic_write(dest, body)
     time.sleep(pause)
     return body
 
 
 def fetch_json(url: str, dest: Path, headers: dict | None = None) -> dict | list:
-    body = fetch(url, dest, headers=headers)
-    text = body.decode("utf-8", "replace")
-    if text.lstrip().startswith("<"):
-        raise RuntimeError(f"來源回傳驗證頁 {url}")
-    return json.loads(text)
+    # Validate before caching so a challenge page or invalid response is never reused.
+    cached = dest.exists() and dest.stat().st_size > 20
+    body = fetch(url, dest if cached else None, headers=headers)
+    if body.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
+        raise SourceBlocked(f"來源回傳驗證頁 {url}")
+    payload = json.loads(body)
+    if not cached:
+        atomic_write(dest, body)
+    return payload
+
+
+def read_final_box(path: Path) -> dict | None:
+    try:
+        payload = json.loads(gzip.decompress(path.read_bytes()))
+    except FileNotFoundError:
+        return None
+    except (OSError, EOFError, ValueError, zlib.error):
+        path.unlink(missing_ok=True)
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def write_final_box(path: Path, payload: dict) -> None:
+    body = json.dumps(payload, separators=(",", ":")).encode()
+    atomic_write(path, gzip.compress(body, compresslevel=1))
+
+
+def box_has_team_and_player_totals(box: dict) -> bool:
+    for side in ("away", "home"):
+        played = [player for player in box["players"][side] if not player["dnp"]]
+        if not box[side]["stats"] or not played or sum(p["points"] for p in played) != box[side]["score"]:
+            return False
+    return True
 
 
 def tw_dt(iso: str) -> datetime:
@@ -272,39 +321,15 @@ class Names:
         cands = [v for k, v in self.ncaa_norm.items() if loc and k.startswith(loc)]
         if len(cands) == 1:
             return cands[0]
-        raise RuntimeError(f"美國大學男籃隊名尚未有中文譯名：{display}")
+        return display or team.get("shortDisplayName") or team.get("location") or str(team.get("id") or "")
 
     def euro_team(self, code: str, english: str) -> str:
         if code in self.euro:
             return self.euro[code]
-        raise RuntimeError(f"歐洲籃球聯賽隊名尚未有中文譯名：{code} {english}")
+        return english or code
 
     def easl_team(self, english: str) -> str:
-        if english in self.easl:
-            return self.easl[english]
-        aliases = {
-            "琉球ゴールデンキングス": "琉球黃金國王",
-            "Ryukyu Golden Kings": "琉球黃金國王",
-            "宇都宮ブレックス": "宇都宮皇者",
-            "Utsunomiya Brex": "宇都宮皇者",
-            "Seoul SK Knights": "首爾騎士",
-            "San Miguel Beermen": "聖米格爾啤酒人",
-            "Meralco Bolts": "馬尼拉電力",
-            "Hiroshima Dragonflies": "廣島蜻蜓",
-            "Suwon KT Sonicboom": "水原音速彈",
-            "New Taipei Kings": "新北國王",
-            "Macau Black Bears": "澳門黑熊",
-            "Chiba Jets": "千葉噴射機",
-            "안양 정관장 레드 부스터스": "安養正官庄紅 boosters",
-            "Anyang Jung Kwan Jang Red Boosters": "安養正官庄",
-            "TNT Tropang Giga": " TNT 熱帶巨人",
-        }
-        # keep values Chinese only
-        aliases["안양 정관장 레드 부스터스"] = "安養正官庄"
-        aliases["TNT Tropang Giga"] = "熱帶巨人"
-        if english in aliases:
-            return aliases[english]
-        raise RuntimeError(f"東亞超級聯賽隊名尚未有中文譯名：{english}")
+        return self.easl.get(english, english)
 
     def player(self, pid: str, english: str = "") -> str | None:
         return readable_player_name(self.players.get(str(pid)) or self.unlisted.get(english))
@@ -355,7 +380,8 @@ def parse_espn_box(summary: dict, key_fn) -> dict | None:
         except (TypeError, ValueError):
             score = 0
         stats = team_stat_map(teams_box.get(raw_id) or teams_box.get(team.get("abbreviation")) or {})
-        sides[side] = {"key": key, "score": score, "periods": lines, "stats": stats, "winner": bool(comp.get("winner"))}
+        sides[side] = {"key": key, "score": score, "periods": lines, "stats": stats,
+                       "winner": bool(comp.get("winner")), "team": team}
     players = {"away": [], "home": []}
     id_to_side = {}
     for side in ("away", "home"):
@@ -1230,20 +1256,35 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
     return payload
 
 
-def map_pool(items, fn):
+def map_pool(items, fn, workers=WORKERS):
     out = {}
     if not items:
         return out
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        futs = {pool.submit(fn, item): idx for idx, item in enumerate(items)}
+    blocked = Event()
+
+    def run(item):
+        if blocked.is_set():
+            return None
+        try:
+            return fn(item)
+        except SourceBlocked:
+            blocked.set()
+            raise
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futs = {pool.submit(run, item): idx for idx, item in enumerate(items)}
         for fut in as_completed(futs):
             idx = futs[fut]
-            item = items[idx]
             try:
                 out[idx] = fut.result()
-            except Exception as err:
-                print("fetch fail", item if not isinstance(item, dict) else item.get("id") or item.get("gameCode") or idx, err)
-                out[idx] = None
+            except Exception:
+                for pending in futs:
+                    pending.cancel()
+                # Await requests already in flight; a block takes precedence over a transient failure.
+                for pending in futs:
+                    if not pending.cancelled() and isinstance(pending.exception(), SourceBlocked):
+                        raise pending.exception()
+                raise
     return out
 
 
@@ -1354,7 +1395,7 @@ def parse_espn_schedule(payload, team_key, key_fn):
     return rows
 
 
-def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, player_namer, lines_by_id, daily_lines, standings_badges, league_avg, standings_games=None):
+def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, player_namer, lines_by_id, daily_lines, standings_badges, league_avg, standings_games=None, team_details=None):
     standings_games = standings_games or {}
     if not games:
         return []
@@ -1378,7 +1419,9 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
         return parse_espn_schedule(payload, key, key_fn)
 
     sched_map = defaultdict(list)
+    started = time.monotonic()
     fetched = map_pool(sched_jobs, fetch_sched)
+    print(f"  {league['name']} 球隊賽程 {len(sched_jobs)} 份，耗時 {time.monotonic() - started:.1f} 秒")
     current_season = seasons[-1]
     need_boxes = set()
     current_ids = set()
@@ -1403,14 +1446,31 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
                 need_boxes.add(ev["id"])
                 h2h_ids[frozenset((ev["away"], ev["home"]))].add(ev["id"])
 
-    def fetch_box(gid):
-        dest = CACHE / "espn" / espn_path.replace("/", "-") / "boxes" / f"{gid}.json"
+    def fetch_summary(gid, completed=False):
+        folder = espn_path.replace("/", "-")
+        final = FINAL_BOX_CACHE / folder / f"{gid}.json.gz"
+        cached = read_final_box(final) if completed else None
+        if cached is not None:
+            return cached
+        dest = CACHE / "espn" / folder / "boxes" / f"{gid}.json"
         summary = fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/{espn_path}/summary?event={gid}", dest)
-        return parse_espn_box(summary, key_fn)
+        header = (summary.get("header", {}).get("competitions") or [{}])[0]
+        boxscore = as_dict(summary.get("boxscore"))
+        box_teams = as_list(boxscore.get("teams"))
+        box_players = as_list(boxscore.get("players"))
+        if (completed and header.get("status", {}).get("type", {}).get("completed")
+                and len(box_teams) == len(box_players) == 2
+                and all(row.get("statistics") for row in [*box_teams, *box_players])):
+            write_final_box(final, summary)
+        return summary
 
     print(f"  {league['name']} 場次 {len(games)} 盒資料 {len(need_boxes)}")
+    started = time.monotonic()
     box_ids = sorted(need_boxes)
-    boxes = {box_ids[idx]: box for idx, box in map_pool(box_ids, fetch_box).items() if box}
+    boxes = {box_ids[idx]: box for idx, box in map_pool(
+        box_ids, lambda gid: parse_espn_box(fetch_summary(gid, completed=True), key_fn)
+    ).items() if box}
+    print(f"  {league['name']} 已讀取盒資料 {len(boxes)}，耗時 {time.monotonic() - started:.1f} 秒")
     for gid, box in boxes.items():
         if gid in cup_final_ids:
             box["cupFinal"] = True
@@ -1432,16 +1492,19 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
     # names for opponents
     for box in boxes.values():
         for side in ("away", "home"):
-            team_names.setdefault(box[side]["key"], team_namer(box[side]["key"]))
+            key = box[side]["key"]
+            if key not in team_names:
+                team = box[side]["team"]
+                if team_details is not None and team.get("displayName"):
+                    team_details.setdefault(key, team)
+                team_names[key] = team_namer(key)
 
+    started = time.monotonic()
+    summaries = map_pool(games, lambda game: fetch_summary(game["id"], completed=game.get("status") == "已結束"))
+    print(f"  {league['name']} 今日明日盒資料 {len(summaries)} 份，耗時 {time.monotonic() - started:.1f} 秒")
     out = []
-    for g in games:
-        dest = CACHE / "espn" / espn_path.replace("/", "-") / "boxes" / f"{g['id']}.json"
-        summary = None
-        try:
-            summary = fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/{espn_path}/summary?event={g['id']}", dest)
-        except Exception as err:
-            print("  summary fail", g["id"], err)
+    for idx, g in enumerate(games):
+        summary = summaries[idx]
         injuries, stamp = ({}, None)
         if summary and league["id"] == "nba":
             injuries, stamp = injury_rows_espn(summary, [g["awayKey"], g["homeKey"]], lambda pid, eng: names().player(pid, eng))
@@ -1500,13 +1563,13 @@ def nba_standings():
         for seed, abbr in ranked:
             if seed is not None:
                 badges[abbr] = f"{conf_name}第 {int(seed)}"
-    dump_json(OUT_DIR / "standings.json", {
+    snapshot = {
         "source": "公開戰績表",
         "league": "美國職籃",
         "builtAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "teams": records,
-    })
-    return badges, games_played
+    }
+    return badges, games_played, snapshot
 
 
 def daily_nba_lines():
@@ -1657,10 +1720,7 @@ def build_euroleague(dates_tw):
             for side in ("local", "road"):
                 club = ((row.get(side) or {}).get("club") or {})
                 if club.get("code"):
-                    try:
-                        team_names[club["code"]] = names().euro_team(club["code"], club.get("name") or "")
-                    except RuntimeError:
-                        pass
+                    team_names[club["code"]] = names().euro_team(club["code"], club.get("name") or "")
     involved = {g["awayKey"] for g in games} | {g["homeKey"] for g in games}
     played_rows = []
     for season, rows in seasons.items():
@@ -1672,19 +1732,30 @@ def build_euroleague(dates_tw):
             if local in involved or road in involved:
                 played_rows.append((season, row))
 
-    def fetch_stats(item):
+    def fetch_box(item):
         season, row = item
-        dest = CACHE / "euroleague" / "stats" / f"{season}-{row['gameCode']}.json"
-        try:
-            return fetch_json(
-                f"https://api-live.euroleague.net/v2/competitions/E/seasons/{season}/games/{row['gameCode']}/stats",
-                dest,
-            )
-        except Exception:
-            return None
+        game_key = f"{season}-{row['gameCode']}"
+        final = FINAL_BOX_CACHE / "euroleague" / f"{game_key}.json.gz"
+        cached = read_final_box(final)
+        if cached is not None:
+            return euro_box(row, cached)
+        dest = CACHE / "euroleague" / "stats" / f"{game_key}.json"
+        payload = fetch_json(
+            f"https://api-live.euroleague.net/v2/competitions/E/seasons/{season}/games/{row['gameCode']}/stats",
+            dest,
+        )
+        box = euro_box(row, payload)
+        if box_has_team_and_player_totals(box):
+            write_final_box(final, payload)
+        return box
 
-    print(f"  歐洲籃球聯賽 場次 {len(games)} 已賽盒 {len(played_rows)}")
-    stats_map = map_pool(played_rows, fetch_stats)
+    # Older seasons supply head-to-head scores and periods from the league schedule.
+    # Only the current season feeds player and team aggregates.
+    stats_rows = [(season, row) for season, row in played_rows if season == "E2026"]
+    started = time.monotonic()
+    current_boxes = {stats_rows[idx][1]["gameCode"]: box
+                     for idx, box in map_pool(stats_rows, fetch_box).items()}
+    print(f"  歐洲籃球聯賽 場次 {len(games)} 已賽 {len(played_rows)}，球隊與球員統計 {len(stats_rows)} 份，耗時 {time.monotonic() - started:.1f} 秒")
     boxes = {}
     team_games = defaultdict(list)
     team_sched = defaultdict(list)
@@ -1702,12 +1773,12 @@ def build_euroleague(dates_tw):
                         "home": local,
                         "completed": bool(row.get("played")),
                     })
-            if row.get("played") and (local in involved or road in involved):
-                box = euro_box(row, stats_map.get(played_rows.index((season, row))))
-                boxes[box["id"]] = box
-                if season == "E2026":
-                    team_games[local].append(box)
-                    team_games[road].append(box)
+    for season, row in played_rows:
+        box = current_boxes[row["gameCode"]] if season == "E2026" else euro_box(row)
+        boxes[box["id"]] = box
+        if season == "E2026":
+            team_games[box["home"]["key"]].append(box)
+            team_games[box["away"]["key"]].append(box)
     for key in team_games:
         team_games[key].sort(key=lambda g: g["start"])
         team_sched[key].sort(key=lambda g: g["start"])
@@ -1760,6 +1831,8 @@ def cba_get(path: str, dest: Path):
     if dest.exists() and dest.stat().st_size > 20:
         return load_json(dest)
     body = fetch("https://data-server.cbaleague.com" + path, dest=None, headers={"Referer": "https://cbaleague.com/data/"})
+    if body.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
+        raise SourceBlocked("中職籃來源回傳驗證頁")
     payload = cba_decrypt(body)
     dump_json(dest, payload)
     time.sleep(0.08)
@@ -1876,14 +1949,11 @@ def build_cba(dates_tw):
         team_names[g["homeKey"]] = g["homeName"]
     # standings
     badges = {}
-    try:
-        standing = cba_get("/api/HeadTeamSort?season=2026", CACHE / "cba" / "standings-2026.json")
-        for i, row in enumerate(standing or [], 1):
-            badges[str(row.get("teamId"))] = f"聯賽第 {i}"
-            if row.get("teamId"):
-                team_names[str(row["teamId"])] = zh_tw(row.get("teamName"))
-    except Exception as err:
-        print("  中職籃戰績失敗", err)
+    standing = cba_get("/api/HeadTeamSort?season=2026", CACHE / "cba" / "standings-2026.json")
+    for i, row in enumerate(standing or [], 1):
+        badges[str(row.get("teamId"))] = f"聯賽第 {i}"
+        if row.get("teamId"):
+            team_names[str(row["teamId"])] = zh_tw(row.get("teamName"))
 
     involved = set(team_names)
     # current season schedule via month days
@@ -1973,7 +2043,13 @@ def build_cba(dates_tw):
 
 def parse_easl_schedule():
     dest = CACHE / "easl" / "schedule.html"
-    html = fetch("https://www.easl.basketball/schedule-results", dest, pause=0.2).decode("utf-8", "replace")
+    cached = dest.exists() and dest.stat().st_size > 20
+    body = fetch("https://www.easl.basketball/schedule-results", dest if cached else None, pause=0.2)
+    html = body.decode("utf-8", "replace")
+    if re.search(r"/cdn-cgi/challenge-platform/|<title>\s*(?:Just a moment|Access Denied|Verify you are human)", html, re.I):
+        raise SourceBlocked("東亞超級聯賽來源回傳驗證頁")
+    if not cached:
+        atomic_write(dest, body)
     items = []
     for m in re.finditer(r'data-id="([^"]+)" data-date="([^"]+)"[^>]*class="sched-item[\s\S]*?href="(/schedules/[^"]+)"', html):
         chunk = m.group(0)
@@ -1992,6 +2068,65 @@ def parse_easl_schedule():
 
 def easl_api(path, dest):
     return fetch_json("https://easl.joshricha.com/api/v1/" + path, dest, headers={"Referer": "https://www.easl.basketball/"})
+
+
+def easl_box(rec, away, home, details):
+    period, tstats, boxp = details["period"], details["teamstats"], details["box"]
+    def side_periods(team_id):
+        row = next((x for x in period or [] if x.get("entityId") == team_id or x.get("teamId") == team_id or ((x.get("team") or {}).get("teamId") == team_id)), None)
+        if not row:
+            return []
+        vals = []
+        for i in range(1, 8):
+            block = row.get(f"period_{i}") or {}
+            if "points" in block:
+                vals.append(int(block.get("points") or 0))
+        return vals
+    def side_stats(team_id):
+        row = next((x for x in tstats or [] if x.get("entityId") == team_id or ((x.get("team") or {}).get("teamId") == team_id)), None)
+        st = (row or {}).get("statistics") or {}
+        if not st:
+            return {}
+        return {
+            "fieldGoalsMade-fieldGoalsAttempted": f"{int(st.get('fieldGoalsMade') or 0)}-{int(st.get('fieldGoalsAttempted') or 0)}",
+            "threePointFieldGoalsMade-threePointFieldGoalsAttempted": f"{int(st.get('threePointersMade') or st.get('threePointsMade') or 0)}-{int(st.get('threePointersAttempted') or st.get('threePointsAttempted') or 0)}",
+            "freeThrowsMade-freeThrowsAttempted": f"{int(st.get('freeThrowsMade') or 0)}-{int(st.get('freeThrowsAttempted') or 0)}",
+            "offensiveRebounds": str(int(st.get("reboundsOffensive") or st.get("offensiveRebounds") or 0)),
+            "defensiveRebounds": str(int(st.get("reboundsDefensive") or st.get("defensiveRebounds") or 0)),
+            "totalTurnovers": str(int(st.get("turnovers") or 0)),
+            "assists": str(int(st.get("assists") or 0)),
+            "fouls": str(int(st.get("foulsTotal") or st.get("fouls") or 0)),
+            "pointsInPaint": st.get("pointsInThePaint"),
+            "fastBreakPoints": st.get("pointsFastBreak"),
+        }
+    def side_players(team_id):
+        rows = []
+        for p in (boxp or {}).get("boxScore") or []:
+            if p.get("entityId") != team_id or not p.get("isPlayer"):
+                continue
+            st = p.get("statistics") or {}
+            dnp = bool(p.get("didNotPlayReason")) or not st
+            rows.append({
+                "id": str(p.get("personId") or ""),
+                "english": ((p.get("person") or {}).get("nameFullLatin") if isinstance(p.get("person"), dict) else "") or "",
+                "starter": bool(p.get("starter")),
+                "dnp": dnp,
+                "minutes": None if dnp else parse_minutes(st.get("minutes")),
+                "points": None if dnp else int(st.get("points") or 0),
+                "rebounds": None if dnp else int(st.get("reboundsTotal") or st.get("rebounds") or 0),
+                "assists": None if dnp else int(st.get("assists") or 0),
+                "fg": None,
+            })
+        return rows
+    return {
+        "id": rec["id"],
+        "start": rec["start"],
+        "away": {"key": away["teamId"], "score": int(away.get("score") or 0), "periods": side_periods(away["teamId"]), "stats": side_stats(away["teamId"])},
+        "home": {"key": home["teamId"], "score": int(home.get("score") or 0), "periods": side_periods(home["teamId"]), "stats": side_stats(home["teamId"])},
+        "players": {"away": side_players(away["teamId"]), "home": side_players(home["teamId"])},
+        "cup": False,
+        "periods": max(len(side_periods(away["teamId"])), len(side_periods(home["teamId"])), 4),
+    }
 
 
 def build_easl(dates_tw):
@@ -2014,21 +2149,19 @@ def build_easl(dates_tw):
         dest = CACHE / "easl" / "match" / f"{item['id']}.json"
         return easl_api(f"matches/{item['id']}", dest)
 
-    # fetch all season matches we can from schedule ids
-    all_items = items
-    print(f"  東亞超級聯賽 賽程列 {len(all_items)} 今日明日 {len(games)}")
-    fetched_matches = map_pool(all_items, fetch_match)
-    matches = {all_items[idx]["id"]: match for idx, match in fetched_matches.items()}
-
-    def periods_from(stats_period, team_id, competitors):
-        # stats_period is list of two team objects with period_1...
-        return stats_period
+    # The fixture list stays fresh, including scores and status changes.
+    started = time.monotonic()
+    fetched_matches = map_pool(items, fetch_match)
+    matches = {items[idx]["id"]: match for idx, match in fetched_matches.items()}
+    print(f"  東亞超級聯賽 賽程列 {len(items)} 今日明日 {len(games)}，耗時 {time.monotonic() - started:.1f} 秒")
 
     boxes = {}
     team_games = defaultdict(list)
     team_sched = defaultdict(list)
     team_names = {}
-    for item in all_items:
+    completed_games = {}
+    current_season = season_label_generic(games[0]["start"])
+    for item in items:
         match = matches.get(item["id"])
         if not match:
             continue
@@ -2037,24 +2170,16 @@ def build_easl(dates_tw):
         away = next((c for c in comps if not c.get("isHome")), comps[1] if len(comps) > 1 else None)
         if not home or not away:
             continue
-        home_en = home.get("nameFullLatin") or home.get("nameFullLocal")
-        away_en = away.get("nameFullLatin") or away.get("nameFullLocal")
-        try:
-            team_names[home["teamId"]] = names().easl_team(home_en)
-            team_names[away["teamId"]] = names().easl_team(away_en)
-        except RuntimeError as err:
-            print(" ", err)
-            continue
-        if home["teamId"] not in team_names or away["teamId"] not in team_names:
-            continue
+        home_en = home.get("nameFullLatin") or home.get("nameFullLocal") or item.get("homeName") or str(home["teamId"])
+        away_en = away.get("nameFullLatin") or away.get("nameFullLocal") or item.get("awayName") or str(away["teamId"])
+        team_names[home["teamId"]] = names().easl_team(home_en)
+        team_names[away["teamId"]] = names().easl_team(away_en)
         start = match.get("startTimeUTC") or item["start"]
-        completed = str(match.get("status") or "").upper() in {"COMPLETE", "FINISHED", "OFFICIAL", "FINAL"} or (
-            home.get("score") not in (None, "", "0") and away.get("score") not in (None, "", "0") and str(match.get("status") or "").upper() not in {"SCHEDULED", "PENDING"}
-        )
-        # more reliable: status field
-        status = str(match.get("status") or "")
-        completed = status.lower() in {"complete", "completed", "finished", "official", "closed"} or (
-            home.get("score") not in (None, "") and away.get("score") not in (None, "") and status.lower() not in {"scheduled", "pre", ""}
+        status = str(match.get("status") or "").lower()
+        has_scores = all(side.get("score") not in (None, "") for side in (home, away))
+        final = status in {"complete", "completed", "finished", "official", "closed", "confirmed", "final"} and has_scores
+        completed = status in {"complete", "completed", "finished", "official", "closed"} or (
+            has_scores and status not in {"scheduled", "pre", ""}
         )
         rec = {
             "id": item["id"],
@@ -2063,75 +2188,41 @@ def build_easl(dates_tw):
             "home": home["teamId"],
             "completed": completed,
         }
-        current_season = season_label_generic(games[0]["start"]) if games else season_label_generic(rec["start"])
         in_current = season_label_generic(rec["start"]) == current_season
         if in_current:
             team_sched[away["teamId"]].append(rec)
             team_sched[home["teamId"]].append(rec)
-        if not completed:
-            continue
-        try:
-            period = easl_api(f"matches/{item['id']}/teamstats/by/period", CACHE / "easl" / "period" / f"{item['id']}.json")
-            tstats = easl_api(f"matches/{item['id']}/teamstats", CACHE / "easl" / "teamstats" / f"{item['id']}.json")
-            boxp = easl_api(f"matches/{item['id']}/boxscore", CACHE / "easl" / "box" / f"{item['id']}.json")
-        except Exception as err:
-            print("  easl box fail", item["id"], err)
-            period, tstats, boxp = [], [], {}
-        def side_periods(team_id):
-            row = next((x for x in period or [] if x.get("entityId") == team_id or x.get("teamId") == team_id or ((x.get("team") or {}).get("teamId") == team_id)), None)
-            if not row:
-                return []
-            vals = []
-            for i in range(1, 8):
-                block = row.get(f"period_{i}") or {}
-                if "points" in block:
-                    vals.append(int(block.get("points") or 0))
-            return vals
-        def side_stats(team_id):
-            row = next((x for x in tstats or [] if x.get("entityId") == team_id or ((x.get("team") or {}).get("teamId") == team_id)), None)
-            st = (row or {}).get("statistics") or {}
-            if not st:
-                return {}
-            return {
-                "fieldGoalsMade-fieldGoalsAttempted": f"{int(st.get('fieldGoalsMade') or 0)}-{int(st.get('fieldGoalsAttempted') or 0)}",
-                "threePointFieldGoalsMade-threePointFieldGoalsAttempted": f"{int(st.get('threePointersMade') or st.get('threePointsMade') or 0)}-{int(st.get('threePointersAttempted') or st.get('threePointsAttempted') or 0)}",
-                "freeThrowsMade-freeThrowsAttempted": f"{int(st.get('freeThrowsMade') or 0)}-{int(st.get('freeThrowsAttempted') or 0)}",
-                "offensiveRebounds": str(int(st.get("reboundsOffensive") or st.get("offensiveRebounds") or 0)),
-                "defensiveRebounds": str(int(st.get("reboundsDefensive") or st.get("defensiveRebounds") or 0)),
-                "totalTurnovers": str(int(st.get("turnovers") or 0)),
-                "assists": str(int(st.get("assists") or 0)),
-                "fouls": str(int(st.get("foulsTotal") or st.get("fouls") or 0)),
-                "pointsInPaint": st.get("pointsInThePaint"),
-                "fastBreakPoints": st.get("pointsFastBreak"),
-            }
-        def side_players(team_id):
-            rows = []
-            for p in (boxp or {}).get("boxScore") or []:
-                if p.get("entityId") != team_id or not p.get("isPlayer"):
-                    continue
-                st = p.get("statistics") or {}
-                dnp = bool(p.get("didNotPlayReason")) or not st
-                rows.append({
-                    "id": str(p.get("personId") or ""),
-                    "english": ((p.get("person") or {}).get("nameFullLatin") if isinstance(p.get("person"), dict) else "") or "",
-                    "starter": bool(p.get("starter")),
-                    "dnp": dnp,
-                    "minutes": None if dnp else parse_minutes(st.get("minutes")),
-                    "points": None if dnp else int(st.get("points") or 0),
-                    "rebounds": None if dnp else int(st.get("reboundsTotal") or st.get("rebounds") or 0),
-                    "assists": None if dnp else int(st.get("assists") or 0),
-                    "fg": None,
-                })
-            return rows
-        box = {
-            "id": item["id"],
-            "start": rec["start"],
-            "away": {"key": away["teamId"], "score": int(away.get("score") or 0), "periods": side_periods(away["teamId"]), "stats": side_stats(away["teamId"])},
-            "home": {"key": home["teamId"], "score": int(home.get("score") or 0), "periods": side_periods(home["teamId"]), "stats": side_stats(home["teamId"])},
-            "players": {"away": side_players(away["teamId"]), "home": side_players(home["teamId"])},
-            "cup": False,
-            "periods": max(len(side_periods(away["teamId"])), len(side_periods(home["teamId"])), 4),
-        }
+        if completed:
+            completed_games[item["id"]] = (rec, away, home, final, in_current)
+
+    started = time.monotonic()
+    detail_paths = {"period": "teamstats/by/period", "teamstats": "teamstats", "box": "boxscore"}
+    details_by_game = {}
+    jobs = []
+    for gid, (_, _, _, final, _) in completed_games.items():
+        cached = read_final_box(FINAL_BOX_CACHE / "easl" / f"{gid}.json.gz") if final else None
+        details_by_game[gid] = cached or {}
+        if not cached:
+            jobs.extend((gid, part) for part in detail_paths)
+
+    def fetch_detail(job):
+        gid, part = job
+        return easl_api(f"matches/{gid}/{detail_paths[part]}", CACHE / "easl" / part / f"{gid}.json")
+
+    for idx, payload in map_pool(jobs, fetch_detail, workers=EASL_DETAIL_WORKERS).items():
+        gid, part = jobs[idx]
+        details_by_game[gid][part] = payload
+    fetched_ids = {gid for gid, _ in jobs}
+    print(f"  東亞超級聯賽 已賽盒 {len(completed_games)}，本輪需讀取明細 {len(jobs)} 份，耗時 {time.monotonic() - started:.1f} 秒")
+
+    for gid, (rec, away, home, final, in_current) in completed_games.items():
+        details = details_by_game[gid]
+        box = easl_box(rec, away, home, details)
+        if final and gid in fetched_ids and box_has_team_and_player_totals(box) and all(
+            len(box[side]["periods"]) >= 4 and sum(box[side]["periods"]) == box[side]["score"]
+            for side in ("away", "home")
+        ):
+            write_final_box(FINAL_BOX_CACHE / "easl" / f"{gid}.json.gz", details)
         boxes[box["id"]] = box
         if in_current:
             team_games[away["teamId"]].append(box)
@@ -2206,13 +2297,42 @@ def hub_game_row(snap):
     }
 
 
+def referenced_basketball_games() -> set[str]:
+    files = set()
+    leagues = {league["id"] for league in LEAGUES}
+    file_ref = re.compile(r"basketball-v2/games/([\w.-]+\.json)\b", re.ASCII)
+    query_ref = re.compile(r"\?([^\s#\"'<>`\\()]+)")
+    for directory, folders, filenames in os.walk(REPO_ROOT):
+        folders[:] = [name for name in folders if not name.startswith(".") and name not in {"node_modules", "lottery-raw"}]
+        for filename in filenames:
+            if not filename.endswith((".html", ".json")):
+                continue
+            path = Path(directory) / filename
+            source = path.read_text(encoding="utf-8", errors="replace")
+            if path.suffix == ".json":
+                source = source.replace(r"\/", "/").replace(r"\u0026", "&")
+            source = unescape(source)
+            files.update(file_ref.findall(source))
+            if "league=" not in source or "game=" not in source:
+                continue
+            for query in query_ref.findall(source):
+                params = parse_qs(query)
+                league = params.get("league", [""])[0]
+                game = params.get("game", [""])[0]
+                if league in leagues and re.fullmatch(r"[\w.-]+", game, re.ASCII):
+                    files.add(f"{league}-{game}.json")
+    return files
+
+
 def build():
+    started = time.monotonic()
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     games_dir = OUT_DIR / "games"
     games_dir.mkdir(parents=True, exist_ok=True)
-    for old in games_dir.glob("*.json"):
-        old.unlink()
+    previous = load_json(HUB_OUT) if HUB_OUT.exists() else {}
+    previous_leagues = {row["name"]: row for row in previous.get("leagues", [])}
+    refreshed = set()
     dates_tw = window_dates()
     print("台灣日期窗", dates_tw)
     hub = {
@@ -2223,11 +2343,28 @@ def build():
     }
 
     snapshots = []
+    standings_snapshot = None
+
+    def save_result(league, snaps):
+        rows = [hub_game_row(snap) for snap in snaps]
+        hub["leagues"].append(league_status(league["name"], rows))
+        snapshots.extend(snaps)
+        refreshed.add(league["id"])
+
+    def preserve_result(league, err):
+        name = league["name"]
+        print(f"{name} 更新失敗，沿用已保存資料：{err}")
+        saved = previous_leagues.get(name) or league_status(name, [], err)
+        saved_rows = [
+            {**row, "updatedAt": row.get("updatedAt") or previous.get("builtAt")}
+            if previous.get("builtAt") else row for row in saved.get("games", [])
+        ]
+        hub["leagues"].append({**saved, "games": saved_rows, "refreshFailed": True})
 
     # NBA
     try:
         nba_games = collect_nba(dates_tw)
-        badges, standings_games = nba_standings()
+        badges, standings_games, new_standings = nba_standings()
         snaps = build_espn_league(
             LEAGUES[0], nba_games,
             key_fn=lambda team: canon_nba(team.get("abbreviation")),
@@ -2241,11 +2378,12 @@ def build():
             league_avg=None,
             standings_games=standings_games,
         )
-        snapshots.extend(snaps)
-        hub["leagues"].append(league_status("NBA 美國職籃", [hub_game_row(s) for s in snaps]))
+        save_result(LEAGUES[0], snaps)
+        standings_snapshot = new_standings
+    except SourceBlocked:
+        raise
     except Exception as err:
-        print("美國職籃失敗", err)
-        hub["leagues"].append(league_status("NBA 美國職籃", [], err))
+        preserve_result(LEAGUES[0], err)
 
     # NCAA
     try:
@@ -2259,6 +2397,8 @@ def build():
                 team = row.get("team") or row
                 if team.get("id"):
                     ncaa_teams[str(team["id"])] = team
+        except SourceBlocked:
+            raise
         except Exception as err:
             print("  大學隊名清單未完整取得", err)
         def ncaa_key(team):
@@ -2287,52 +2427,67 @@ def build():
             daily_lines={},
             standings_badges={},
             league_avg=None,
+            team_details=ncaa_teams,
         )
-        snapshots.extend(snaps)
-        hub["leagues"].append(league_status("NCAA 美國大學籃球", [hub_game_row(s) for s in snaps]))
+        save_result(LEAGUES[1], snaps)
+    except SourceBlocked:
+        raise
     except Exception as err:
-        print("美國大學男籃失敗", err)
-        hub["leagues"].append(league_status("NCAA 美國大學籃球", [], err))
+        preserve_result(LEAGUES[1], err)
 
     # EuroLeague
     try:
         snaps = build_euroleague(dates_tw)
-        snapshots.extend(snaps)
-        hub["leagues"].append(league_status("歐洲籃球聯賽", [hub_game_row(s) for s in snaps]))
+        save_result(LEAGUES[2], snaps)
+    except SourceBlocked:
+        raise
     except Exception as err:
-        print("歐洲籃球聯賽失敗", err)
-        hub["leagues"].append(league_status("歐洲籃球聯賽", [], err))
+        preserve_result(LEAGUES[2], err)
 
     # CBA
     try:
         snaps = build_cba(dates_tw)
-        snapshots.extend(snaps)
-        hub["leagues"].append(league_status("CBA 中國職籃", [hub_game_row(s) for s in snaps]))
+        save_result(LEAGUES[3], snaps)
+    except SourceBlocked:
+        raise
     except Exception as err:
-        print("中職籃失敗", err)
-        hub["leagues"].append(league_status("CBA 中國職籃", [], err))
+        preserve_result(LEAGUES[3], err)
 
     # EASL
     try:
         snaps = build_easl(dates_tw)
-        snapshots.extend(snaps)
-        hub["leagues"].append(league_status("東亞超級聯賽", [hub_game_row(s) for s in snaps]))
+        save_result(LEAGUES[4], snaps)
+    except SourceBlocked:
+        raise
     except Exception as err:
-        print("東亞超級聯賽失敗", err)
-        hub["leagues"].append(league_status("東亞超級聯賽", [], err))
+        preserve_result(LEAGUES[4], err)
 
+    preview_path = DATA / "basketball-v2-preview.json"
+    featured = as_dict(load_json(preview_path).get("game")) if preview_path.exists() else {}
+    featured_id = featured.get("leagueId"), str(featured.get("id") or "")
     for snap in snapshots:
         gid = snap["game"]["id"]
         lid = snap["game"]["leagueId"]
         dump_json(OUT_DIR / "games" / f"{lid}-{gid}.json", snap)
-        if lid == "nba" and gid == "401910184":
-            dump_json(DATA / "basketball-v2-preview.json", snap)
+        if (lid, str(gid)) == featured_id:
+            dump_json(preview_path, snap)
 
+    if standings_snapshot is not None:
+        dump_json(OUT_DIR / "standings.json", standings_snapshot)
     dump_json(HUB_OUT, hub)
     print("wrote", HUB_OUT, "games", len(snapshots))
     for lg in hub["leagues"]:
         print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
     publish_preview_pages()
+    # Read references after prerendering and keep files from leagues that could not refresh.
+    current_files = {Path(row["file"]).name for group in hub["leagues"] for row in group["games"]}
+    current_files.update(referenced_basketball_games())
+    if all(featured_id):
+        current_files.add(f"{featured_id[0]}-{featured_id[1]}.json")
+    for old in games_dir.glob("*.json"):
+        if old.name.split("-", 1)[0] in refreshed and old.name not in current_files:
+            old.unlink()
+    print(f"籃球 v2 批次耗時 {time.monotonic() - started:.1f} 秒")
 
 
 def publish_preview_pages():
@@ -2344,4 +2499,9 @@ def publish_preview_pages():
 
 
 if __name__ == "__main__":
-    build()
+    if "BBALL_V2_BATCH_CACHE" in os.environ:
+        build()
+    else:
+        with TemporaryDirectory(prefix="bball-v2-batch-") as scratch:
+            CACHE = Path(scratch)
+            build()

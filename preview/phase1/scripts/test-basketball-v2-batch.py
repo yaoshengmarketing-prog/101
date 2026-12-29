@@ -72,10 +72,29 @@ try {
 
 
 ALLOWED_ENGLISH = ("NBA", "NCAA", "CBA", "NHL", "ATP", "WTA")
+SOURCE_NAME_LEAGUES = {"ncaa", "ncaam", "euroleague", "easl"}
 
 
-def visible_english(text: str) -> list[str]:
-    cleaned = text or ""
+def replace_source_names(text: str, source_names: set[str]) -> str:
+    for name in sorted(source_names, key=len, reverse=True):
+        text = re.sub(r"(?<![A-Za-z])" + re.escape(name) + r"(?![A-Za-z])", "隊伍", text)
+    return text
+
+
+def source_team_names(snapshot: dict) -> set[str]:
+    if snapshot.get("game", {}).get("leagueId") not in SOURCE_NAME_LEAGUES:
+        return set()
+    names = []
+    for side in ("away", "home"):
+        team = snapshot.get(side) or {}
+        names.extend([team.get("name"), (team.get("rest") or {}).get("lastOpp")])
+        names.extend(row.get("opp") for row in team.get("recentScores") or [])
+    names.extend(row.get("oppName") for row in snapshot.get("commonOpponents") or [])
+    return {name for name in names if name and WORD.search(name)}
+
+
+def visible_english(text: str, source_names: set[str]) -> list[str]:
+    cleaned = replace_source_names(text or "", source_names)
     for token in ALLOWED_ENGLISH:
         cleaned = cleaned.replace(token, "")
     return WORD.findall(cleaned)
@@ -101,7 +120,10 @@ def check_snapshot(path: Path) -> list[str]:
         errors.append(f"{path.name} 共同對手超過五隊")
     for side in ("away", "home"):
         team = data.get(side) or {}
-        if not team.get("name") or WORD.search(team.get("name") or ""):
+        name = team.get("name")
+        if not name or name != (game.get(side) or {}).get("name"):
+            errors.append(f"{path.name} 隊名與賽程不一致")
+        elif game.get("leagueId") not in SOURCE_NAME_LEAGUES and WORD.search(name):
             errors.append(f"{path.name} 隊名不是中文")
         season = team.get("season") or {}
         if season.get("games") and season.get("avg"):
@@ -171,7 +193,8 @@ def check_nba_season_counts(path: Path, standings: dict[str, int]) -> list[str]:
     return errors
 
 
-def check_visible_scores(text: str) -> str | None:
+def check_visible_scores(text: str, source_names: set[str]) -> str | None:
+    text = replace_source_names(text, source_names)
     bare = []
     for line in text.splitlines():
         if SCORE.search(line) and not NAMED_SCORE.search(line):
@@ -215,14 +238,12 @@ def main() -> int:
     if len(leagues) < 5:
         print("聯賽列不足")
         return 1
-    files = sorted(GAMES.glob("*.json"))
-    if not files:
-        print("沒有產出場次")
+    listed = [ROOT / row["file"] for lg in leagues for row in lg.get("games") or []]
+    files = sorted(set(listed))
+    if not files or len(listed) != len(files) or any(path.parent != GAMES or not path.is_file() for path in files):
+        print("總覽沒有場次，或有重複或缺少單場檔案的場次")
         return 1
-    listed = sum(len(lg.get("games") or []) for lg in leagues)
-    if listed != len(files):
-        print("總覽場次與檔案數不一致", listed, len(files))
-        return 1
+    source_names = set().union(*(source_team_names(json.loads(path.read_bytes())) for path in files))
     errors = []
     for path in files:
         errors.extend(check_snapshot(path))
@@ -261,7 +282,7 @@ def main() -> int:
     try:
         time.sleep(0.4)
         hub_text = render("http://127.0.0.1:8768/basketball-v2-hub.html", Path("/tmp/bball-v2-hub.txt"))
-        words = visible_english(hub_text)
+        words = visible_english(hub_text, source_names)
         if words:
             print("總覽發現英文：", words)
             return 1
@@ -278,7 +299,7 @@ def main() -> int:
             if "今日無賽事" not in hub_all and "暫無此項資料" not in hub_all:
                 print("無賽程聯賽未標註")
                 return 1
-            words = visible_english(hub_all)
+            words = visible_english(hub_all, source_names)
             if words:
                 print("總覽切換聯賽後發現英文：", words)
                 return 1
@@ -300,7 +321,8 @@ def main() -> int:
             else:
                 url = "http://127.0.0.1:8768/basketball-v2-preview.html"
             text = render(url, Path(f"/tmp/bball-v2-game-{i}.txt"))
-            words = visible_english(text)
+            game_names = source_team_names(json.loads((ROOT / game["file"]).read_bytes()))
+            words = visible_english(text, game_names)
             if words:
                 print("單場發現英文：", words, url)
                 return 1
@@ -327,7 +349,7 @@ def main() -> int:
             if "倒" not in text and "本聯賽未提供該項公開統計" not in text:
                 print("單場缺少過盤用詞或降級說明", url)
                 return 1
-            score_err = check_visible_scores(text)
+            score_err = check_visible_scores(text, game_names)
             if score_err:
                 print(score_err, url)
                 return 1

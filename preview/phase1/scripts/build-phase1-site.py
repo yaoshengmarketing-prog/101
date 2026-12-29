@@ -519,17 +519,14 @@ def site_updated_at() -> tuple[str, str]:
 def scoreboard_aliases() -> dict:
     names = load_json(DATA / "team-names.json") or {}
     aliases = {}
-    hockey_abbreviations = {"TBL": "TB", "NJD": "NJ", "LAK": "LA", "SJS": "SJ", "WAS": "WSH", "UTA": "UTAH"}
-    for league in ("nba", "football", "nhl"):
+    for league in ("nba", "football", "nhl", "nfl"):
         for key, team in as_dict(names.get(league)).items():
             if not isinstance(team, dict) or not team.get("taiwan"):
                 continue
-            values = [key, team.get("english"), team.get("sourceName")]
-            if league == "nhl":
-                values.append(hockey_abbreviations.get(key))
+            values = [key, team.get("english"), team.get("sourceName"), team.get("espn"), team.get("espnId")]
             aliases[(league, team["taiwan"])] = list(dict.fromkeys(value for value in values if value))
     for key, name in hockey_names().items():
-        aliases.setdefault(("nhl", name), [value for value in (key, hockey_abbreviations.get(key)) if value])
+        aliases.setdefault(("nhl", name), [key])
     return aliases
 
 

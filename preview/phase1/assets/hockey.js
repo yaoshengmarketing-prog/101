@@ -93,9 +93,11 @@
           `<div class="hockey-card-market"><b>${label}</b> ${esc(lines || (source.availability === 'closed' ? '停開' : '–'))}</div>` : '';
       }
       if (!rows.length && key !== 'taiwan') return '';
-      const availability = {open:'開放',closed:'停開'}[source.availability];
+      const availability = {open:'擷取時開放',closed:'停開'}[source.availability];
+      const observation = Number.isFinite(Date.parse(source.updatedAt)) ?
+        `・<time datetime="${esc(source.updatedAt)}">${time.format(new Date(source.updatedAt))}</time> 擷取` : '';
       return `<section class="hockey-section"><h2>${label}<small>${scope}</small></h2>
-        ${key === 'taiwan' ? `<p>運彩編號 ${esc(source.code)}${availability ? '・'+availability : ''}</p>` : ''}
+        ${key === 'taiwan' ? `<p>運彩編號 ${esc(source.code)}${availability ? '・'+availability : ''}${observation}</p>` : ''}
         ${rows.length ? `<dl class="hockey-market-rows">${rows.map(([title,line,prices]) =>
           `<div><dt>${title}</dt><dd>${[line,...prices].filter(Boolean).map(esc).join('・')}</dd></div>`).join('')}</dl>` : ''}
         </section>`;
