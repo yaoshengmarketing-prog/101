@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-29T06:07:56Z",
-  "updatedAt": "2026-12-29T05:57:39.127Z",
-  "updatedAtTaiwan": "2026/12/29 13:57",
+  "builtAt": "2026-12-29T06:20:38Z",
+  "updatedAt": "2026-12-29T06:10:18.702Z",
+  "updatedAtTaiwan": "2026/12/29 14:10",
   "dates": {
     "yesterday": "2026/12/28",
     "today": "2026/12/29",
@@ -307,7 +307,7 @@
       "home": "明尼蘇達荒野",
       "href": "hockey-v2-preview.html?game=nhl-2026020619",
       "file": "data/hockey-v2/games/nhl-2026020619.json",
-      "updatedAt": "2026-12-29T05:57:05.986Z",
+      "updatedAt": "2026-12-29T06:09:45.560Z",
       "winner": "明尼蘇達荒野"
     },
     {
@@ -817,7 +817,7 @@
       "home": "水牛城軍刀",
       "href": "hockey-v2-preview.html?game=nhl-2026020620",
       "file": "data/hockey-v2/games/nhl-2026020620.json",
-      "updatedAt": "2026-12-29T05:57:05.986Z",
+      "updatedAt": "2026-12-29T06:09:45.560Z",
       "winner": "底特律紅翼"
     },
     {
@@ -865,7 +865,7 @@
       "home": "佛羅里達美洲豹",
       "href": "hockey-v2-preview.html?game=nhl-2026020621",
       "file": "data/hockey-v2/games/nhl-2026020621.json",
-      "updatedAt": "2026-12-29T05:57:05.986Z",
+      "updatedAt": "2026-12-29T06:09:45.560Z",
       "winner": "佛羅里達美洲豹"
     },
     {
@@ -914,7 +914,7 @@
       "home": "華盛頓首都",
       "href": "hockey-v2-preview.html?game=nhl-2026020622",
       "file": "data/hockey-v2/games/nhl-2026020622.json",
-      "updatedAt": "2026-12-29T05:57:05.986Z",
+      "updatedAt": "2026-12-29T06:09:45.560Z",
       "winner": "華盛頓首都"
     },
     {
@@ -963,7 +963,7 @@
       "home": "卡羅萊納颶風",
       "href": "hockey-v2-preview.html?game=nhl-2026020623",
       "file": "data/hockey-v2/games/nhl-2026020623.json",
-      "updatedAt": "2026-12-29T05:57:05.986Z",
+      "updatedAt": "2026-12-29T06:09:45.560Z",
       "winner": "卡羅萊納颶風"
     },
     {
@@ -1648,7 +1648,7 @@
       "home": "溫哥華加人",
       "href": "hockey-v2-preview.html?game=nhl-2026020625",
       "file": "data/hockey-v2/games/nhl-2026020625.json",
-      "updatedAt": "2026-12-29T05:57:05.986Z",
+      "updatedAt": "2026-12-29T06:09:45.560Z",
       "winner": "洛杉磯國王"
     },
     {
@@ -1686,10 +1686,32 @@
     },
     {
       "start": "2026-12-29T03:30Z",
-      "awayScore": 103,
-      "homeScore": 93,
-      "clock": "4:08",
+      "awayScore": 113,
+      "homeScore": 101,
+      "clock": "0.0",
       "period": 4,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 31,
+          "home": 22
+        },
+        {
+          "period": 2,
+          "away": 37,
+          "home": 27
+        },
+        {
+          "period": 3,
+          "away": 18,
+          "home": 24
+        },
+        {
+          "period": 4,
+          "away": 27,
+          "home": 28
+        }
+      ],
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NBA 美國職籃",
@@ -1697,7 +1719,7 @@
       "id": "401910210",
       "taiwanDate": "2026/12/29",
       "taiwanTime": "11:30",
-      "status": "進行中",
+      "status": "已結束",
       "away": "灰狼",
       "home": "金塊",
       "href": "basketball-v2-preview.html?league=nba&game=401910210",
@@ -1710,6 +1732,7 @@
         "DEN",
         "Denver Nuggets"
       ],
+      "espnId": "401910210",
       "winner": "灰狼",
       "finish": "",
       "oddsLine": "主隊讓分 -6.5、大小 229.5"
@@ -8595,10 +8618,32 @@
         },
         {
           "start": "2026-12-29T03:30Z",
-          "awayScore": 103,
-          "homeScore": 93,
-          "clock": "4:08",
+          "awayScore": 113,
+          "homeScore": 101,
+          "clock": "0.0",
           "period": 4,
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 31,
+              "home": 22
+            },
+            {
+              "period": 2,
+              "away": 37,
+              "home": 27
+            },
+            {
+              "period": 3,
+              "away": 18,
+              "home": 24
+            },
+            {
+              "period": 4,
+              "away": 27,
+              "home": 28
+            }
+          ],
           "sport": "basketball",
           "sportLabel": "籃球",
           "league": "NBA 美國職籃",
@@ -8606,7 +8651,7 @@
           "id": "401910210",
           "taiwanDate": "2026/12/29",
           "taiwanTime": "11:30",
-          "status": "進行中",
+          "status": "已結束",
           "away": "灰狼",
           "home": "金塊",
           "href": "basketball-v2-preview.html?league=nba&game=401910210",
@@ -8619,6 +8664,7 @@
             "DEN",
             "Denver Nuggets"
           ],
+          "espnId": "401910210",
           "winner": "灰狼",
           "finish": "",
           "oddsLine": "主隊讓分 -6.5、大小 229.5"
@@ -10205,7 +10251,7 @@
           "home": "明尼蘇達荒野",
           "href": "hockey-v2-preview.html?game=nhl-2026020619",
           "file": "data/hockey-v2/games/nhl-2026020619.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "明尼蘇達荒野"
         },
         {
@@ -10253,7 +10299,7 @@
           "home": "水牛城軍刀",
           "href": "hockey-v2-preview.html?game=nhl-2026020620",
           "file": "data/hockey-v2/games/nhl-2026020620.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "底特律紅翼"
         },
         {
@@ -10301,7 +10347,7 @@
           "home": "佛羅里達美洲豹",
           "href": "hockey-v2-preview.html?game=nhl-2026020621",
           "file": "data/hockey-v2/games/nhl-2026020621.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "佛羅里達美洲豹"
         },
         {
@@ -10350,7 +10396,7 @@
           "home": "華盛頓首都",
           "href": "hockey-v2-preview.html?game=nhl-2026020622",
           "file": "data/hockey-v2/games/nhl-2026020622.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "華盛頓首都"
         },
         {
@@ -10399,7 +10445,7 @@
           "home": "卡羅萊納颶風",
           "href": "hockey-v2-preview.html?game=nhl-2026020623",
           "file": "data/hockey-v2/games/nhl-2026020623.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "卡羅萊納颶風"
         },
         {
@@ -10496,7 +10542,7 @@
           "home": "溫哥華加人",
           "href": "hockey-v2-preview.html?game=nhl-2026020625",
           "file": "data/hockey-v2/games/nhl-2026020625.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "洛杉磯國王"
         }
       ],
@@ -10529,7 +10575,7 @@
           "home": "蒙特婁加拿大人",
           "href": "hockey-v2-preview.html?game=nhl-2026020626",
           "file": "data/hockey-v2/games/nhl-2026020626.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
         },
@@ -10561,7 +10607,7 @@
           "home": "渥太華參議員",
           "href": "hockey-v2-preview.html?game=nhl-2026020627",
           "file": "data/hockey-v2/games/nhl-2026020627.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
         },
@@ -10594,7 +10640,7 @@
           "home": "坦帕灣閃電",
           "href": "hockey-v2-preview.html?game=nhl-2026020628",
           "file": "data/hockey-v2/games/nhl-2026020628.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         },
@@ -10626,7 +10672,7 @@
           "home": "紐約遊騎兵",
           "href": "hockey-v2-preview.html?game=nhl-2026020629",
           "file": "data/hockey-v2/games/nhl-2026020629.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
         },
@@ -10658,7 +10704,7 @@
           "home": "匹茲堡企鵝",
           "href": "hockey-v2-preview.html?game=nhl-2026020630",
           "file": "data/hockey-v2/games/nhl-2026020630.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10690,7 +10736,7 @@
           "home": "芝加哥黑鷹",
           "href": "hockey-v2-preview.html?game=nhl-2026020631",
           "file": "data/hockey-v2/games/nhl-2026020631.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10723,7 +10769,7 @@
           "home": "卡加利火焰",
           "href": "hockey-v2-preview.html?game=nhl-2026020632",
           "file": "data/hockey-v2/games/nhl-2026020632.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         },
@@ -10755,7 +10801,7 @@
           "home": "科羅拉多雪崩",
           "href": "hockey-v2-preview.html?game=nhl-2026020633",
           "file": "data/hockey-v2/games/nhl-2026020633.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         },
@@ -10789,7 +10835,7 @@
           "home": "猶他猛獁",
           "href": "hockey-v2-preview.html?game=nhl-2026020634",
           "file": "data/hockey-v2/games/nhl-2026020634.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10821,7 +10867,7 @@
           "home": "西雅圖海怪",
           "href": "hockey-v2-preview.html?game=nhl-2026020635",
           "file": "data/hockey-v2/games/nhl-2026020635.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10853,7 +10899,7 @@
           "home": "安納罕鴨",
           "href": "hockey-v2-preview.html?game=nhl-2026020636",
           "file": "data/hockey-v2/games/nhl-2026020636.json",
-          "updatedAt": "2026-12-29T05:57:05.986Z",
+          "updatedAt": "2026-12-29T06:09:45.560Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         }
@@ -12778,9 +12824,31 @@
         "atsAway": "8 過 6 倒"
       },
       {
+        "name": "灰狼",
+        "key": "MIN",
+        "rank": 4,
+        "conference": "西區",
+        "played": 34,
+        "record": "22 勝 12 敗",
+        "homeRecord": "10 勝 8 敗",
+        "awayRecord": "12 勝 4 敗",
+        "avgFor": 114.9,
+        "avgAgainst": 108.3,
+        "homeAvgFor": 113.8,
+        "homeAvgAgainst": 108.0,
+        "awayAvgFor": 116.1,
+        "awayAvgAgainst": 108.6,
+        "ats": "19 過 14 倒 1 走",
+        "atsPercent": 58,
+        "ou": "14 開大 20 開小",
+        "ouPercent": 41,
+        "atsHome": "8 過 10 倒",
+        "atsAway": "11 過 4 倒 1 走"
+      },
+      {
         "name": "灰熊",
         "key": "MEM",
-        "rank": 4,
+        "rank": 5,
         "conference": "西區",
         "played": 34,
         "record": "22 勝 12 敗",
@@ -12798,28 +12866,6 @@
         "ouPercent": 42,
         "atsHome": "9 過 8 倒",
         "atsAway": "13 過 4 倒"
-      },
-      {
-        "name": "灰狼",
-        "key": "MIN",
-        "rank": 5,
-        "conference": "西區",
-        "played": 33,
-        "record": "21 勝 12 敗",
-        "homeRecord": "10 勝 8 敗",
-        "awayRecord": "11 勝 4 敗",
-        "avgFor": 114.9,
-        "avgAgainst": 108.5,
-        "homeAvgFor": 113.8,
-        "homeAvgAgainst": 108.0,
-        "awayAvgFor": 116.3,
-        "awayAvgAgainst": 109.1,
-        "ats": "18 過 14 倒 1 走",
-        "atsPercent": 56,
-        "ou": "14 開大 19 開小",
-        "ouPercent": 42,
-        "atsHome": "8 過 10 倒",
-        "atsAway": "10 過 4 倒 1 走"
       },
       {
         "name": "獨行俠",
@@ -12848,21 +12894,21 @@
         "key": "DEN",
         "rank": 7,
         "conference": "西區",
-        "played": 30,
-        "record": "18 勝 12 敗",
-        "homeRecord": "6 勝 6 敗",
+        "played": 31,
+        "record": "18 勝 13 敗",
+        "homeRecord": "6 勝 7 敗",
         "awayRecord": "11 勝 6 敗",
-        "avgFor": 116.4,
+        "avgFor": 115.9,
         "avgAgainst": 114.2,
-        "homeAvgFor": 116.5,
-        "homeAvgAgainst": 116.5,
+        "homeAvgFor": 115.3,
+        "homeAvgAgainst": 116.2,
         "awayAvgFor": 116.3,
         "awayAvgAgainst": 112.7,
-        "ats": "14 過 16 倒",
-        "atsPercent": 47,
-        "ou": "11 開大 19 開小",
-        "ouPercent": 37,
-        "atsHome": "4 過 8 倒",
+        "ats": "14 過 17 倒",
+        "atsPercent": 45,
+        "ou": "11 開大 20 開小",
+        "ouPercent": 35,
+        "atsHome": "4 過 9 倒",
         "atsAway": "10 過 8 倒"
       },
       {
