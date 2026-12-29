@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-29T11:32:32Z",
+  "builtAt": "2026-12-29T11:45:43Z",
   "game": {
     "id": "cc750a2e-b040-11f1-a09f-f17803b1b76c",
     "leagueId": "easl",
@@ -11,10 +11,19 @@
     "taiwanDate": "2026/12/29",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-29T12:10:00Z",
-      "status": "未開賽"
+      "status": "已結束",
+      "awayScore": 0,
+      "homeScore": 0,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 0,
+          "home": 0
+        }
+      ]
     },
     "away": {
       "key": "71f8b351-5acf-11ef-bb6d-61c6d18c4379",
@@ -368,7 +377,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 3,
@@ -701,7 +710,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 3,
