@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-29T02:41:00Z",
+  "builtAt": "2026-12-29T05:05:49Z",
   "game": {
     "id": "401910209",
     "leagueId": "nba",
@@ -11,24 +11,46 @@
     "taiwanDate": "2026/12/29",
     "venue": "Mortgage Matchup Center",
     "city": "鳳凰城",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-29T02:00Z",
-      "status": "進行中",
-      "awayScore": "26",
-      "homeScore": "22",
-      "period": 2,
-      "clock": "11:03"
+      "status": "已結束",
+      "awayScore": 107,
+      "homeScore": 110,
+      "period": 4,
+      "clock": "12:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 26,
+          "home": 21
+        },
+        {
+          "period": 2,
+          "away": 21,
+          "home": 39
+        },
+        {
+          "period": 3,
+          "away": 33,
+          "home": 31
+        },
+        {
+          "period": 4,
+          "away": 27,
+          "home": 19
+        }
+      ]
     },
     "away": {
       "key": "GS",
       "name": "勇士",
-      "badge": "西區第 10"
+      "badge": "西區第 11"
     },
     "home": {
       "key": "PHX",
       "name": "太陽",
-      "badge": "西區第 11"
+      "badge": "西區第 10"
     }
   },
   "compareHeader": {
@@ -376,7 +398,7 @@
   "away": {
     "key": "GS",
     "name": "勇士",
-    "badge": "西區第 10",
+    "badge": "西區第 11",
     "season": {
       "games": 32,
       "wins": 16,
@@ -794,7 +816,7 @@
       "lastOvertime": false,
       "lastCity": "舊金山",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -818,6 +840,11 @@
     },
     "injuries": [
       {
+        "name": "理查德",
+        "status": "缺陣",
+        "updated": "2026-12-29T03:54Z"
+      },
+      {
         "name": "史蒂芬·柯瑞",
         "status": "缺陣",
         "updated": "2026-12-29T00:40Z"
@@ -836,11 +863,6 @@
         "name": "艾爾·霍福德",
         "status": "缺陣",
         "updated": "2026-12-28T04:38Z"
-      },
-      {
-        "name": "穆迪",
-        "status": "缺陣",
-        "updated": "2026-12-11T01:09Z"
       }
     ],
     "playersAvailable": true,
@@ -894,13 +916,13 @@
         "net": -11.0
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 8
   },
   "home": {
     "key": "PHX",
     "name": "太陽",
-    "badge": "西區第 11",
+    "badge": "西區第 10",
     "season": {
       "games": 31,
       "wins": 15,
@@ -1317,7 +1339,7 @@
       "lastOvertime": false,
       "lastCity": "達拉斯",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1404,7 +1426,7 @@
         "net": null
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [
@@ -1665,7 +1687,7 @@
     "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2026/12/29 08:40",
+  "injuryUpdated": "2026/12/29 11:54",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",

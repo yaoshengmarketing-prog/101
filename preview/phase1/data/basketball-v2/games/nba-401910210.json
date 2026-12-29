@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-29T02:41:00Z",
+  "builtAt": "2026-12-29T05:05:49Z",
   "game": {
     "id": "401910210",
     "leagueId": "nba",
@@ -11,10 +11,14 @@
     "taiwanDate": "2026/12/29",
     "venue": "Ball Arena",
     "city": "丹佛",
-    "status": "未開賽",
+    "status": "進行中",
     "scoreboard": {
       "start": "2026-12-29T03:30Z",
-      "status": "未開賽"
+      "status": "進行中",
+      "awayScore": "73",
+      "homeScore": "55",
+      "period": 3,
+      "clock": "9:14"
     },
     "away": {
       "key": "MIN",
@@ -1288,6 +1292,11 @@
     },
     "injuries": [
       {
+        "name": "德瑞克·瓊斯",
+        "status": "出賽待定",
+        "updated": "2026-12-29T04:42Z"
+      },
+      {
         "name": "八村壘",
         "status": "缺陣",
         "updated": "2026-12-29T02:05Z"
@@ -1612,10 +1621,10 @@
   "leagueAverage": null,
   "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
+    "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2026/12/29 10:05",
+  "injuryUpdated": "2026/12/29 12:42",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",

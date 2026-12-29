@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-29T02:40:59Z",
+  "builtAt": "2026-12-29T05:05:49Z",
   "game": {
     "id": "401910208",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/29",
     "venue": "TD Garden",
     "city": "波士頓",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-29T01:00Z",
-      "status": "進行中",
-      "awayScore": "69",
-      "homeScore": "73",
-      "period": 3,
-      "clock": "7:22"
+      "status": "已結束",
+      "awayScore": 120,
+      "homeScore": 134,
+      "period": 4,
+      "clock": "12:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 26,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 30,
+          "home": 29
+        },
+        {
+          "period": 3,
+          "away": 37,
+          "home": 35
+        },
+        {
+          "period": 4,
+          "away": 27,
+          "home": 39
+        }
+      ]
     },
     "away": {
       "key": "CLE",
@@ -697,7 +719,7 @@
       "lastOvertime": false,
       "lastCity": "克里夫蘭",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -777,7 +799,7 @@
         "net": 10.0
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 7
   },
   "home": {
@@ -1201,7 +1223,7 @@
       "lastOvertime": false,
       "lastCity": "波士頓",
       "thisSide": "主場",
-      "venueStreak": 7,
+      "venueStreak": 8,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1275,7 +1297,7 @@
         "net": 12.3
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [
