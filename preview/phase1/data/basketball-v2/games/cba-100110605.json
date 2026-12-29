@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-29T13:23:53Z",
+  "builtAt": "2026-12-29T13:35:43Z",
   "game": {
     "id": "100110605",
     "leagueId": "cba",
@@ -11,10 +11,34 @@
     "taiwanDate": "2026/12/29",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-29T19:35:00+08:00",
-      "status": "未開賽"
+      "status": "已結束",
+      "awayScore": 74,
+      "homeScore": 98,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 13,
+          "home": 22
+        },
+        {
+          "period": 2,
+          "away": 22,
+          "home": 29
+        },
+        {
+          "period": 3,
+          "away": 17,
+          "home": 21
+        },
+        {
+          "period": 4,
+          "away": 22,
+          "home": 26
+        }
+      ]
     },
     "away": {
       "key": "29117",
@@ -462,7 +486,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -941,7 +965,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
