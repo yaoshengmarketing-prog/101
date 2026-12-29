@@ -150,7 +150,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 520,
+      "count": 519,
       "attempts": [
         {
           "httpStatus": 200
@@ -893,7 +893,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -907,7 +907,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1019,7 +1019,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 857,
+      "count": 912,
       "attempts": [
         {
           "httpStatus": 200
@@ -1033,7 +1033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 412,
+      "count": 405,
       "attempts": [
         {
           "httpStatus": 200
@@ -1375,13 +1375,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -1456,9 +1459,9 @@
       ]
     },
     {
-      "item": "nba.lineup.401910209",
+      "item": "nba.lineup.401910210",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910209",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910210",
       "status": "unavailable",
       "httpStatus": 200,
       "error": null,
@@ -1476,7 +1479,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 335,
+      "count": 431,
       "attempts": [
         {
           "httpStatus": 200
