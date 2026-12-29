@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-29T05:11:03Z",
+  "builtAt": "2026-12-29T05:22:42Z",
   "dates": [
     "2026/12/29",
     "2026/12/30"
@@ -258,13 +258,30 @@
           "league": "NHL 北美冰球",
           "taiwanTime": "2026/12/29 10:30",
           "taiwanDate": "2026/12/29",
-          "status": "進行中",
+          "status": "已結束",
           "start": "2026-12-29T02:30:00Z",
           "awayScore": 3,
           "homeScore": 2,
           "clock": null,
           "period": 3,
-          "finish": "",
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 1,
+              "home": 2
+            },
+            {
+              "period": 2,
+              "away": 0,
+              "home": 0
+            },
+            {
+              "period": 3,
+              "away": 2,
+              "home": 0
+            }
+          ],
+          "finish": "正規時間結束",
           "awayAliases": [
             "LAK"
           ],
