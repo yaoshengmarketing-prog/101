@@ -2333,6 +2333,7 @@ def build():
     previous = load_json(HUB_OUT) if HUB_OUT.exists() else {}
     previous_leagues = {row["name"]: row for row in previous.get("leagues", [])}
     refreshed = set()
+    failures = []
     dates_tw = window_dates()
     print("台灣日期窗", dates_tw)
     hub = {
@@ -2353,13 +2354,18 @@ def build():
 
     def preserve_result(league, err):
         name = league["name"]
-        print(f"{name} 更新失敗，沿用已保存資料：{err}")
-        saved = previous_leagues.get(name) or league_status(name, [], err)
+        saved = previous_leagues.get(name)
+        built_at = saved.get("builtAt", previous.get("builtAt")) if saved else None
+        if saved is None:
+            saved = league_status(name, [], err)
         saved_rows = [
-            {**row, "updatedAt": row.get("updatedAt") or previous.get("builtAt")}
-            if previous.get("builtAt") else row for row in saved.get("games", [])
+            {**row, "updatedAt": row.get("updatedAt") or built_at}
+            if built_at else row for row in saved.get("games", [])
         ]
-        hub["leagues"].append({**saved, "games": saved_rows, "refreshFailed": True})
+        hub["leagues"].append({
+            **saved, "games": saved_rows, "builtAt": built_at, "refreshFailed": True,
+        })
+        failures.append((name, built_at, err))
 
     # NBA
     try:
@@ -2380,8 +2386,6 @@ def build():
         )
         save_result(LEAGUES[0], snaps)
         standings_snapshot = new_standings
-    except SourceBlocked:
-        raise
     except Exception as err:
         preserve_result(LEAGUES[0], err)
 
@@ -2430,8 +2434,6 @@ def build():
             team_details=ncaa_teams,
         )
         save_result(LEAGUES[1], snaps)
-    except SourceBlocked:
-        raise
     except Exception as err:
         preserve_result(LEAGUES[1], err)
 
@@ -2439,8 +2441,6 @@ def build():
     try:
         snaps = build_euroleague(dates_tw)
         save_result(LEAGUES[2], snaps)
-    except SourceBlocked:
-        raise
     except Exception as err:
         preserve_result(LEAGUES[2], err)
 
@@ -2448,8 +2448,6 @@ def build():
     try:
         snaps = build_cba(dates_tw)
         save_result(LEAGUES[3], snaps)
-    except SourceBlocked:
-        raise
     except Exception as err:
         preserve_result(LEAGUES[3], err)
 
@@ -2457,10 +2455,16 @@ def build():
     try:
         snaps = build_easl(dates_tw)
         save_result(LEAGUES[4], snaps)
-    except SourceBlocked:
-        raise
     except Exception as err:
         preserve_result(LEAGUES[4], err)
+
+    for name, built_at, err in failures:
+        if name in previous_leagues:
+            print(f"{name} 更新失敗，沿用已保存資料（資料時間：{built_at or '未知'}）：{err}")
+        else:
+            print(f"{name} 更新失敗，無已保存資料（資料時間：無）：{err}")
+    if not refreshed:
+        raise RuntimeError("所有籃球聯賽更新失敗")
 
     preview_path = DATA / "basketball-v2-preview.json"
     featured = as_dict(load_json(preview_path).get("game")) if preview_path.exists() else {}

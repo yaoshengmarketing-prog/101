@@ -5,6 +5,8 @@ import json
 import runpy
 import unittest
 import urllib.error
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, patch
@@ -14,6 +16,14 @@ scope = batch["build"].__globals__
 
 
 class ResilienceTests(unittest.TestCase):
+    def setUp(self):
+        network = patch("urllib.request.urlopen", side_effect=AssertionError("Unexpected network request"))
+        self.network = network.start()
+        self.addCleanup(network.stop)
+
+    def tearDown(self):
+        self.network.assert_not_called()
+
     def test_unmapped_team_names_keep_source_spelling(self):
         names = batch["Names"]()
         self.assertEqual(names.ncaa_team({"id": "2920", "displayName": "Mobile Rams",
@@ -83,15 +93,103 @@ class ResilienceTests(unittest.TestCase):
             self.assertEqual(saved_again["games"], [{**row, "updatedAt": stamp}])
             self.assertEqual(game.read_bytes(), backup)
 
-            before_block = hub.read_bytes()
-
             def blocked(_dates):
                 raise batch["SourceBlocked"]("blocked")
 
-            with patch.dict(scope, {**overrides, "build_cba": blocked}), self.assertRaises(batch["SourceBlocked"]):
+            with patch.dict(scope, {**overrides, "build_cba": blocked}):
                 batch["build"]()
-            self.assertEqual(hub.read_bytes(), before_block)
+            saved_again = next(group for group in batch["load_json"](hub)["leagues"] if group["name"] == league)
+            self.assertEqual(saved_again["builtAt"], stamp)
+            self.assertEqual(saved_again["games"], [{**row, "updatedAt": stamp}])
             self.assertEqual(game.read_bytes(), backup)
+
+    def test_euroleague_block_does_not_stop_nba_or_ncaa(self):
+        nba, ncaa, euro, *_ = batch["LEAGUES"]
+        stamp = "2026-12-28T13:39:00Z"
+        challenge = "來源回傳驗證頁 https://api-live.euroleague.net/"
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            hub = out / "hub.json"
+            games = out / "games"
+            euro_files = [games / "euroleague-saved.json", games / "euroleague-older.json"]
+            euro_rows = [{"id": "saved", "file": f"data/basketball-v2/games/{euro_files[0].name}"}]
+            old_league = batch["league_status"](euro["name"], euro_rows)
+            batch["dump_json"](hub, {"builtAt": stamp, "leagues": [old_league]})
+            for path in euro_files:
+                batch["dump_json"](path, {"existing": path.name})
+            old_files = {path: path.read_bytes() for path in euro_files}
+            fresh = {
+                league["id"]: [{"game": {
+                    "leagueId": league["id"], "league": league["name"], "id": f"new-{league['id']}",
+                    "taiwanDate": "2026/12/29", "taiwanTime": "2026/12/29 09:00",
+                    "away": {"name": "Away"}, "home": {"name": "Home"},
+                }}]
+                for league in (nba, ncaa)
+            }
+            blocked = MagicMock(side_effect=batch["SourceBlocked"](challenge))
+            output = StringIO()
+            with patch.dict(scope, {
+                "REPO_ROOT": out, "DATA": out, "OUT_DIR": out, "HUB_OUT": hub, "CACHE": out / "cache",
+                "collect_nba": lambda dates: fresh["nba"],
+                "nba_standings": lambda: ({}, {}, {}),
+                "nba_cover_lines": dict, "daily_nba_lines": dict,
+                "collect_ncaa": lambda dates: (fresh[ncaa["id"]], {}),
+                "fetch_json": lambda *args: {},
+                "build_espn_league": lambda league, games, **kwargs: games,
+                "build_euroleague": blocked,
+                "build_cba": lambda dates: [],
+                "build_easl": lambda dates: [],
+                "publish_preview_pages": lambda: None,
+            }), redirect_stdout(output):
+                batch["build"]()
+
+            blocked.assert_called_once()
+            leagues = {group["name"]: group for group in batch["load_json"](hub)["leagues"]}
+            for league in (nba, ncaa):
+                snaps = fresh[league["id"]]
+                rows = [batch["hub_game_row"](snap) for snap in snaps]
+                self.assertEqual(leagues[league["name"]]["games"], rows)
+                for row, snap in zip(rows, snaps):
+                    self.assertEqual(batch["load_json"](games / Path(row["file"]).name), snap)
+            self.assertEqual(leagues[euro["name"]], {
+                **old_league, "games": [{**row, "updatedAt": stamp} for row in euro_rows],
+                "builtAt": stamp, "refreshFailed": True,
+            })
+            for path, content in old_files.items():
+                self.assertEqual(path.read_bytes(), content)
+            self.assertIn(f"{euro['name']} 更新失敗，沿用已保存資料（資料時間：{stamp}）：{challenge}", output.getvalue())
+
+    def test_all_leagues_blocked_keeps_hub_unchanged(self):
+        with TemporaryDirectory() as directory:
+            out = Path(directory)
+            hub = out / "hub.json"
+            saved = {
+                "builtAt": "2026-12-28T13:39:00Z",
+                "leagues": [batch["league_status"](league["name"], []) for league in batch["LEAGUES"]],
+            }
+            batch["dump_json"](hub, saved)
+            before = hub.read_bytes()
+            blocked = MagicMock(side_effect=batch["SourceBlocked"]("blocked"))
+            publish = MagicMock()
+            output = StringIO()
+            with patch.dict(scope, {
+                "REPO_ROOT": out, "DATA": out, "OUT_DIR": out, "HUB_OUT": hub, "CACHE": out / "cache",
+                "collect_nba": blocked,
+                "collect_ncaa": lambda dates: ([], {}),
+                "fetch_json": blocked,
+                "build_euroleague": blocked,
+                "build_cba": blocked,
+                "build_easl": blocked,
+                "publish_preview_pages": publish,
+            }), redirect_stdout(output), self.assertRaisesRegex(RuntimeError, "所有籃球聯賽更新失敗"):
+                batch["build"]()
+
+            self.assertEqual(blocked.call_count, len(batch["LEAGUES"]))
+            for league in batch["LEAGUES"]:
+                self.assertIn(f"{league['name']} 更新失敗，沿用已保存資料（資料時間：{saved['builtAt']}）：blocked",
+                              output.getvalue())
+            self.assertEqual(hub.read_bytes(), before)
+            publish.assert_not_called()
 
     def test_successful_refresh_keeps_referenced_games_and_retires_orphans(self):
         with TemporaryDirectory() as directory:
