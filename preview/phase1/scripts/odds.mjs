@@ -135,8 +135,10 @@ export async function collectNflInternational(games, request, missing) {
 
 export const nflInternationalHistory = season => 'nfl-pinnacle-' + season + '.json';
 
+const taiwanListLinks = html => html.matchAll(/<a\b[^>]*\shref="(\/events\?[^"]+)"[^>]*>([\s\S]*?)<\/a>/g);
+
 export function parseTaiwanList(html, {allLeagues = false} = {}) {
-  if (!html.includes('data-event-details') && !html.includes('接下來的賽事')) throw new Error('找不到賽事清單');
+  if (!/data-event-details|接下來的賽事|今日賽程/.test(html)) throw new Error('找不到賽事清單');
   // 串流頁面有時將同一張卡的主隊或詳情連結放在後面的片段。
   const links = new Map([...html.matchAll(/<div hidden id="S:([\da-f]+)">(<a\b[^>]*>[\s\S]*?<\/a>)<\/div><script>[^<]*?\$RS\("S:\1","P:([\da-f]+)"\)/g)]
     .map(([, ,link,id]) => [id,link]));
@@ -158,11 +160,30 @@ export function parseTaiwanList(html, {allLeagues = false} = {}) {
     if (!league || !['未開賽','已結束'].includes(status)) return [];
     return [{path:url,date,code,start,league,away,home,final:status === '已結束'}];
   });
-  const pages = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]*賽事分頁)"[^>]*>([\s\S]*?)<\/nav>/g)];
-  const nextPage = finished => pages.filter(([,label]) => label.includes('已結束') === finished)
-    .map(([,,nav]) => strip(nav.match(/<a\b[^>]*href="([^"]+)"[^>]*>下一頁<\/a>/)?.[1] ?? ''))
-    .find(href => /^\/events\?/.test(href));
-  return { games,next:nextPage(false),nextFinished:nextPage(true) };
+  let next, nextFinished, unknownNext;
+  for (const [,attrs,nav] of html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)) {
+    const label = attrs.match(/\saria-label="([^"]+)"/)?.[1] ?? '';
+    const classes = attrs.match(/\sclass="([^"]+)"/)?.[1].split(/\s+/) ?? [];
+    if (!label.includes('分頁') && !classes.includes('pagination')) continue;
+    const link = [...taiwanListLinks(nav)].find(([, ,title]) => /^下一頁(?:\s*[→›»])?$/.test(strip(title)));
+    if (!link) continue;
+    const href = strip(link[1]);
+    const {searchParams,hash} = new URL(href,SCOREBOARD);
+    const schedule = /賽前|未開賽|接下來|賽程/.test(label) ||
+      hash === '#today-schedule' || searchParams.has('scheduleOffset');
+    if (/歷史|完賽|已結束|比分|賽果/.test(label) || hash === '#confirmed-results' ||
+        (hash !== '#today-schedule' && Number(searchParams.get('scoreOffset')) > 0) ||
+        (!schedule && Number(searchParams.get('pastOffset')) > 0)) {
+      // 既有的完賽讀取流程仍可沿用原本的已結束分頁。
+      if (label.includes('已結束')) nextFinished ??= href;
+    } else if (schedule || label.endsWith('賽事分頁') || searchParams.has('offset')) {
+      next ??= href;
+    } else {
+      unknownNext ??= href;
+    }
+  }
+  const fullList = [...taiwanListLinks(html)].find(([, ,title]) => strip(title).startsWith('完整賽程'))?.[1];
+  return {games,next,nextFinished,unknownNext,fullList:fullList && strip(fullList)};
 }
 
 export function parseTaiwanMarket(html, code) {

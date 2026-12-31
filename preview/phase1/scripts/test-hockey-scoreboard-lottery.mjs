@@ -8,19 +8,26 @@ import { SCOREBOARD } from '../../../football/scripts/official-odds.mjs';
 import { captureLotteryLines } from './fetch-lottery-lines.mjs';
 import { commitPlan, updateHockey } from './build-phase1.mjs';
 import { mergeHockeyLottery, pairScoreboardHockey, scoreboardHockeyMarket, syncHockeyV2Lottery } from './hockey-lottery.mjs';
-import { parseTaiwanMarket } from './odds.mjs';
+import { teamName } from './hockey.mjs';
+import { parseTaiwanList, parseTaiwanMarket } from './odds.mjs';
 
 const dates = ['2027-01-01','2027-01-02'];
 const at = '2026-12-31T16:15:00.000Z';
 const older = '2026-12-31T15:00:00.000Z';
 const code = '4410';
 const list = '/events?sport=ice_hockey';
-const page2 = list + '&offset=12';
+const page2 = list + '&scheduleOffset=12';
+const scheduleNext = page2 + '#today-schedule';
+const scoresNext = list + '&scoreOffset=12#confirmed-results';
+const full = list + '&offset=0';
+const historyNext = full + '&pastOffset=20';
 const pathFor = (date,code) => `/events/ice_hockey/${date}/jbot-ice-${date}-${code}`;
 const first = {id:'nhl-2026020644',start:'2026-12-31T19:00:00.000Z',status:'scheduled',sport:'hockey',
   away:{key:'MTL',name:'蒙特婁加拿大人'},home:{key:'TBL',name:'坦帕灣閃電'},score:null};
 const tomorrow = {id:'nhl-2026020651',start:'2027-01-01T20:00:00.000Z',status:'scheduled',sport:'hockey',
   away:{key:'BOS',name:'波士頓棕熊'},home:{key:'CHI',name:'芝加哥黑鷹'},score:null};
+const utah = {id:'nhl-2026020647',start:'2026-12-31T23:00:00.000Z',status:'scheduled',sport:'hockey',
+  away:{key:'COL',name:'科羅拉多雪崩'},home:{key:'UTA',name:'猶他猛獁'},score:null};
 const emptySides = {away:[],home:[]};
 const season = {played:0,periodAvgFor:[],periodAvgAgainst:[],marginBuckets:{}};
 const teamForm = {season,last5:season,last10:season,rows:[]};
@@ -41,6 +48,12 @@ const card = (path,game,tournament='國家冰球聯盟',away=game.away.name) => 
   <time datetime="${game.start}"></time><div><span class="events_league__test">冰球 · ${tournament}</span><span> · 未開賽</span></div>
   <span class="editorial_away__test">${away}</span><span class="editorial_home__test">${game.home.name}</span>
   <a data-event-details="true" href="${path}">賽事詳情</a></li>`;
+const link = (href,title) => `<a href="${href.replaceAll('&','&amp;')}">${title}</a>`;
+const pagination = (label,href) => `<nav class="pagination" aria-label="${label}">${link(href,'下一頁')}</nav>`;
+const scores = pagination('完賽比分分頁',scoresNext);
+const history = pagination('歷史賽事分頁',historyNext);
+const schedule = pagination('今日賽程分頁',scheduleNext);
+const fullLink = link(full,'完整賽程與歷史賽事 →');
 const table = (name,rows) => `<h3>${name}</h3><table>${rows.map(([label,opening,current]) =>
   `<tr><th>${label}</th><td>${opening}</td><td>${current}</td></tr>`).join('')}</table>`;
 // 站主工作單 4410 的最新盤，加上本機樣本中以「—」表示的和局欄位。
@@ -50,7 +63,7 @@ const total = table('大小分',[['盤口',6.5,5.5],['大','—',1.73],['小','�
 const detail = (path,html) => `<header data-event-detail="${path}"></header>${html}`;
 const asRow = game => ({away:game.away.name,home:game.home.name,start:game.start,date:dates[0],capturedAt:at});
 
-async function setup(t) {
+async function setup(t, today = first) {
   const root = await mkdtemp(join(tmpdir(),'hockey-scoreboard-'));
   t.after(() => rm(root,{recursive:true,force:true}));
   t.mock.timers.enable({apis:['Date'],now:new Date(at)});
@@ -63,10 +76,35 @@ async function setup(t) {
   const read = async file => JSON.parse(await readFile(file,'utf8'));
   await mkdir(dirname(v2),{recursive:true});
   await write(hockeyFile,{schema:1,date:dates[0],tomorrow:dates[1],updatedAt:older,
-    games:[{...first,hockey:{taiwan:previous,international:{}}},{...tomorrow,hockey:{taiwan:null,international:{}}}]});
+    games:[{...today,hockey:{taiwan:today === first ? previous : null,international:{}}},
+      {...tomorrow,hockey:{taiwan:null,international:{}}}]});
   await Promise.all([write(v2,featured),write(feature,featured),write(options.oddsFile,{})]);
   return {options,hockeyFile,v2,feature,write,read};
 }
+
+test('賽前分頁依標籤或網址辨識，排除完賽比分和歷史分頁', () => {
+  const prefix = card(pathFor(dates[0],code),first);
+  assert.equal(parseTaiwanList(prefix + scores + schedule + fullLink).next,scheduleNext);
+  assert.equal(parseTaiwanList(prefix + fullLink).fullList,full);
+  assert.equal(parseTaiwanList(prefix + scores + history).next,undefined);
+  assert.equal(parseTaiwanList(prefix + pagination('更多冰球',historyNext)).next,undefined);
+  assert.equal(parseTaiwanList(prefix + pagination('更多冰球',scoresNext)).next,undefined);
+  assert.equal(parseTaiwanList(prefix + pagination('更多冰球',page2)).next,page2);
+  const bothOffsets = page2 + '&scoreOffset=12#today-schedule';
+  assert.equal(parseTaiwanList(prefix + pagination('更多冰球',bothOffsets)).next,bothOffsets);
+  const unknown = list + '&cursor=abc';
+  assert.equal(parseTaiwanList(prefix + pagination('更多冰球',unknown)).unknownNext,unknown);
+});
+
+test('分頁僅變更網址片段時，不會重複請求同一頁',async t => {
+  const {options} = await setup(t);
+  const calls = [];
+  await assert.rejects(captureLotteryLines({...options,fetcher:async url => {
+    calls.push(url);
+    return new Response(pagination('今日賽程分頁',list + '#today-schedule'));
+  }}),/分頁重複/);
+  assert.deepEqual(calls,[SCOREBOARD + list]);
+});
 
 test('冰球配對使用既有別名，拒絕陌生、主客對調、跨日及多場同時相符', () => {
   const row = {...asRow(tomorrow),date:dates[1],away:'波士頓熊'};
@@ -75,6 +113,32 @@ test('冰球配對使用既有別名，拒絕陌生、主客對調、跨日及�
     assert.ok(pairScoreboardHockey(invalid,[first,tomorrow]).reason);
   }
   assert.match(pairScoreboardHockey(row,[tomorrow,{...tomorrow,id:'nhl-123'}]).reason,/多筆/);
+});
+
+test('NHL 優先讀完整賽程，配對 4460 猶他猛瑪象和次日賽事，各詳情只取一次',async t => {
+  const {options,hockeyFile,read} = await setup(t,utah);
+  const a = pathFor(dates[0],'4460'), b = pathFor(dates[1],'4480');
+  const matchup = card(a,utah).replace(utah.home.name,'猶他猛瑪象');
+  const pages = new Map([
+    [list,matchup + schedule + scores + fullLink],
+    [full,matchup + card(b,tomorrow) + history],
+    [a,detail(a,moneyline)],
+    [b,detail(b,total)]
+  ]);
+  const calls = [];
+  const report = await captureLotteryLines({...options,fetcher:async url => {
+    assert.equal(new URL(url).origin,SCOREBOARD);
+    const path = url.slice(SCOREBOARD.length);
+    assert.ok(pages.has(path),path);
+    calls.push(path);
+    return new Response(pages.get(path));
+  }});
+  assert.deepEqual(calls,[...pages.keys()]);
+  assert.deepEqual(report.unmatched,[]);
+  assert.equal(teamName('UTA').name,'猶他猛獁');
+  const {games} = await read(hockeyFile);
+  assert.equal(games.find(game => game.id === utah.id).hockey.taiwan.code,'4460');
+  assert.equal(games.find(game => game.id === tomorrow.id).hockey.taiwan.code,'4480');
 });
 
 test('4410 採用最新三主盤，拒絕靠開盤、單節或不完整的賠率補值', () => {
@@ -92,15 +156,15 @@ test('4410 採用最新三主盤，拒絕靠開盤、單節或不完整的賠率
   assert.deepEqual(merged.markets.total,{...previous.markets.total,updatedAt:older});
   assert.deepEqual(merged.markets.firstPeriodTotal,{...previous.markets.firstPeriodTotal,updatedAt:older});
   assert.equal(merged.updatedAt,undefined);
+  assert.deepEqual(mergeHockeyLottery(merged,partial),merged);
 });
 
 test('一次抓台北今天和明天，略過其他聯盟，兩套 NHL 單場頁及重建保留各玩法時間',async t => {
   const {options,hockeyFile,v2,feature,write,read} = await setup(t);
   const a = pathFor(dates[0],code), b = pathFor(dates[1],code);
   const pages = new Map([
-    [list,card(a,first) + card(pathFor(dates[0],'4499'),first,'大陸冰球聯盟') +
-      `<nav aria-label="接下來的賽事分頁"><a href="${page2.replace('&','&amp;')}">下一頁</a></nav>`],
-    [page2,card(a,first) + card(b,tomorrow,'國家冰球聯盟','波士頓熊')],
+    [list,card(a,first) + card(pathFor(dates[0],'4499'),first,'大陸冰球聯盟') + scores + schedule],
+    [page2,card(a,first) + card(b,tomorrow,'國家冰球聯盟','波士頓熊') + scores],
     [a,detail(a,spread+moneyline)],
     [b,detail(b,total)]
   ]);
