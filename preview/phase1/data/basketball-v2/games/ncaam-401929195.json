@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T05:09:15Z",
+  "builtAt": "2026-12-31T05:21:17Z",
   "game": {
     "id": "401929195",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "Gill Coliseum",
     "city": "Corvallis",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T03:00Z",
-      "status": "進行中",
-      "awayScore": "48",
-      "homeScore": "100",
+      "status": "已結束",
+      "awayScore": 50,
+      "homeScore": 109,
       "period": 2,
-      "clock": "1:53"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 26,
+          "home": 62
+        },
+        {
+          "period": 2,
+          "away": 24,
+          "home": 47
+        }
+      ]
     },
     "away": {
       "key": "2848",
@@ -287,7 +299,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 1,
@@ -608,7 +620,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 10,
+      "venueStreak": 11,
       "cupSeen": false
     },
     "distinctLast5": 5,
