@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T21:15:52Z",
+  "builtAt": "2026-12-31T21:52:03Z",
   "game": {
     "id": "401910234",
     "leagueId": "nba",
@@ -38,7 +38,7 @@
   },
   "lines": {
     "international": {
-      "spreadHome": -1,
+      "spreadHome": -2,
       "total": 212.5,
       "source": "國際盤"
     },
@@ -1213,6 +1213,47 @@
   },
   "commonOpponents": [
     {
+      "oppKey": "PHI",
+      "oppName": "76人",
+      "awayTeam": {
+        "record": "0 勝 2 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/10/31",
+            "side": "客場",
+            "scored": 93,
+            "conceded": 98,
+            "team": "尼克",
+            "opp": "76人",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/10/21",
+            "side": "主場",
+            "scored": 100,
+            "conceded": 106,
+            "team": "尼克",
+            "opp": "76人",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/31",
+            "side": "主場",
+            "scored": 123,
+            "conceded": 117,
+            "team": "太陽",
+            "opp": "76人",
+            "result": "勝"
+          }
+        ]
+      }
+    },
+    {
       "oppKey": "UTAH",
       "oppName": "爵士",
       "awayTeam": {
@@ -1257,47 +1298,6 @@
             "conceded": 101,
             "team": "太陽",
             "opp": "爵士",
-            "result": "勝"
-          }
-        ]
-      }
-    },
-    {
-      "oppKey": "PHI",
-      "oppName": "76人",
-      "awayTeam": {
-        "record": "0 勝 2 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/10/31",
-            "side": "客場",
-            "scored": 93,
-            "conceded": 98,
-            "team": "尼克",
-            "opp": "76人",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/10/21",
-            "side": "主場",
-            "scored": 100,
-            "conceded": 106,
-            "team": "尼克",
-            "opp": "76人",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/31",
-            "side": "主場",
-            "scored": 123,
-            "conceded": 117,
-            "team": "太陽",
-            "opp": "76人",
             "result": "勝"
           }
         ]

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T21:16:06Z",
+  "builtAt": "2026-12-31T21:52:21Z",
   "game": {
     "id": "401905215",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Trask Coliseum",
     "city": "Wilmington",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T19:00Z",
-      "status": "進行中",
-      "awayScore": "78",
-      "homeScore": "85",
+      "status": "已結束",
+      "awayScore": 78,
+      "homeScore": 85,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 43,
+          "home": 40
+        },
+        {
+          "period": 2,
+          "away": 35,
+          "home": 45
+        }
+      ]
     },
     "away": {
       "key": "2097",
@@ -424,7 +436,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 6,
+      "venueStreak": 7,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -748,7 +760,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 5,

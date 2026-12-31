@@ -1,15 +1,32 @@
 {
-  "updatedAt": "2027/01/01 05:20",
+  "updatedAt": "2027/01/01 05:57",
   "match": {
     "id": "2026020644",
     "scoreboard": {
       "start": "2026-12-31T19:00:00Z",
-      "status": "進行中",
+      "status": "已結束",
       "awayScore": 4,
       "homeScore": 1,
       "clock": null,
       "period": 3,
-      "finish": ""
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 1,
+          "home": 1
+        },
+        {
+          "period": 2,
+          "away": 2,
+          "home": 0
+        },
+        {
+          "period": 3,
+          "away": 1,
+          "home": 0
+        }
+      ],
+      "finish": "正規時間結束"
     },
     "awayAliases": [
       "MTL"
@@ -27,15 +44,15 @@
     "city": "坦帕",
     "away": {
       "name": "蒙特婁加拿大人",
-      "rankText": "東區第 5　48 分",
-      "record": "20 勝 13 敗 8 延長敗",
-      "played": 41
+      "rankText": "東區第 5　50 分",
+      "record": "21 勝 13 敗 8 延長敗",
+      "played": 42
     },
     "home": {
       "name": "坦帕灣閃電",
-      "rankText": "東區第 6　46 分",
-      "record": "20 勝 14 敗 6 延長敗",
-      "played": 40
+      "rankText": "東區第 8　46 分",
+      "record": "20 勝 15 敗 6 延長敗",
+      "played": 41
     }
   },
   "compareHeader": {
@@ -358,40 +375,40 @@
   },
   "venueForm": {
     "away": {
-      "played": 19,
-      "record": "9 勝 6 和 4 敗",
-      "avgFor": 2.89,
-      "avgAgainst": 2.58,
-      "sogFor": 25.16,
-      "sogAgainst": 29.37,
-      "shotPct": 11.5,
+      "played": 20,
+      "record": "10 勝 6 和 4 敗",
+      "avgFor": 2.95,
+      "avgAgainst": 2.5,
+      "sogFor": 24.65,
+      "sogAgainst": 29.15,
+      "shotPct": 12,
       "enFor": 3,
       "enAgainst": 1,
-      "ppGoals": 4,
-      "ppOpp": 45,
-      "ppPct": 8.9,
-      "ppPerGame": 2.37,
-      "pkPct": 77.8,
-      "pkOpp": 63,
-      "pkStopped": 49,
-      "pkPerGame": 3.32,
+      "ppGoals": 5,
+      "ppOpp": 47,
+      "ppPct": 10.6,
+      "ppPerGame": 2.35,
+      "pkPct": 79.4,
+      "pkOpp": 68,
+      "pkStopped": 54,
+      "pkPerGame": 3.4,
       "firstCount": 12,
       "firstWinPct": 58.3,
       "periodAvgFor": [
         1.05,
-        0.95,
-        0.89
+        1,
+        0.9
       ],
       "periodAvgAgainst": [
-        0.63,
-        0.95,
-        1
+        0.65,
+        0.9,
+        0.95
       ],
       "scores": {
         "3 比 2": 2,
         "5 比 5": 1,
         "4 比 5": 1,
-        "4 比 1": 1,
+        "4 比 1": 2,
         "2 比 1": 1,
         "2 比 0": 1,
         "5 比 2": 3,
@@ -406,7 +423,7 @@
       "winMargins": {
         "1": 3,
         "2": 2,
-        "3": 4
+        "3": 5
       },
       "lossMargins": {
         "1": 1,
@@ -415,24 +432,24 @@
         "6": 1
       },
       "ties": 6,
-      "finalWins": 11,
+      "finalWins": 12,
       "finalLosses": 8,
       "otGames": 6,
       "soGames": 0,
       "otSoGames": 6,
-      "finalRecord": "11 勝 8 敗",
+      "finalRecord": "12 勝 8 敗",
       "blankFor": 2,
       "blankAgainst": 2,
-      "bothScored": 16,
+      "bothScored": 17,
       "p1Wins": 6,
-      "p1Draws": 11,
+      "p1Draws": 12,
       "p1Losses": 2,
-      "p1Record": "6 勝 11 和 2 敗",
+      "p1Record": "6 勝 12 和 2 敗",
       "scoredFirst": 12,
-      "concededFirst": 6,
+      "concededFirst": 7,
       "noGoalGames": 1,
       "marginBuckets": {
-        "winBy2Plus": 6,
+        "winBy2Plus": 7,
         "winBy1": 3,
         "draw": 6,
         "lossBy1": 1,
@@ -440,33 +457,33 @@
       }
     },
     "home": {
-      "played": 20,
-      "record": "9 勝 6 和 5 敗",
-      "avgFor": 2.8,
-      "avgAgainst": 2.6,
-      "sogFor": 31,
-      "sogAgainst": 25.05,
-      "shotPct": 9,
+      "played": 21,
+      "record": "9 勝 6 和 6 敗",
+      "avgFor": 2.71,
+      "avgAgainst": 2.67,
+      "sogFor": 30.71,
+      "sogAgainst": 24.57,
+      "shotPct": 8.8,
       "enFor": 5,
       "enAgainst": 3,
       "ppGoals": 8,
-      "ppOpp": 48,
-      "ppPct": 16.7,
-      "ppPerGame": 2.4,
-      "pkPct": 83.3,
-      "pkOpp": 42,
-      "pkStopped": 35,
+      "ppOpp": 53,
+      "ppPct": 15.1,
+      "ppPerGame": 2.52,
+      "pkPct": 81.8,
+      "pkOpp": 44,
+      "pkStopped": 36,
       "pkPerGame": 2.1,
-      "firstCount": 11,
-      "firstWinPct": 81.8,
+      "firstCount": 12,
+      "firstWinPct": 75,
       "periodAvgFor": [
         0.95,
-        0.75,
-        1.1
+        0.71,
+        1.05
       ],
       "periodAvgAgainst": [
-        0.6,
-        0.95,
+        0.62,
+        1,
         1.05
       ],
       "scores": {
@@ -483,7 +500,8 @@
         "2 比 2": 1,
         "1 比 5": 1,
         "1 比 1": 2,
-        "4 比 4": 1
+        "4 比 4": 1,
+        "1 比 4": 1
       },
       "winMargins": {
         "1": 1,
@@ -492,23 +510,24 @@
       },
       "lossMargins": {
         "2": 2,
+        "3": 1,
         "4": 3
       },
       "ties": 6,
       "finalWins": 11,
-      "finalLosses": 9,
+      "finalLosses": 10,
       "otGames": 2,
       "soGames": 4,
       "otSoGames": 6,
-      "finalRecord": "11 勝 9 敗",
+      "finalRecord": "11 勝 10 敗",
       "blankFor": 1,
       "blankAgainst": 0,
-      "bothScored": 19,
+      "bothScored": 20,
       "p1Wins": 8,
-      "p1Draws": 7,
+      "p1Draws": 8,
       "p1Losses": 5,
-      "p1Record": "8 勝 7 和 5 敗",
-      "scoredFirst": 11,
+      "p1Record": "8 勝 8 和 5 敗",
+      "scoredFirst": 12,
       "concededFirst": 9,
       "noGoalGames": 0,
       "marginBuckets": {
@@ -516,7 +535,7 @@
         "winBy1": 1,
         "draw": 6,
         "lossBy1": 0,
-        "lossBy2Plus": 5
+        "lossBy2Plus": 6
       }
     },
     "awayRows": [
@@ -766,6 +785,19 @@
         "extra": "延長賽，終場 3 比 4",
         "finalGf": 3,
         "finalGa": 4
+      },
+      {
+        "date": "2026/12/31",
+        "taiwanDate": "2027/01/01",
+        "side": "客",
+        "opp": "坦帕灣閃電",
+        "gf": 4,
+        "ga": 1,
+        "result": "勝",
+        "finish": "正規時間結束",
+        "extra": "",
+        "finalGf": 4,
+        "finalGa": 1
       }
     ],
     "homeRows": [
@@ -1028,6 +1060,19 @@
         "extra": "射門決勝，終場 4 比 5",
         "finalGf": 4,
         "finalGa": 5
+      },
+      {
+        "date": "2026/12/31",
+        "taiwanDate": "2027/01/01",
+        "side": "主",
+        "opp": "蒙特婁加拿大人",
+        "gf": 1,
+        "ga": 4,
+        "result": "敗",
+        "finish": "正規時間結束",
+        "extra": "",
+        "finalGf": 1,
+        "finalGa": 4
       }
     ]
   },
@@ -1147,120 +1192,121 @@
     "away": {
       "last5": {
         "played": 5,
-        "record": "0 勝 4 和 1 敗",
-        "avgFor": 2.6,
-        "avgAgainst": 2.8,
-        "sogFor": 27.4,
-        "sogAgainst": 30.2,
-        "shotPct": 9.5,
+        "record": "1 勝 3 和 1 敗",
+        "avgFor": 2.8,
+        "avgAgainst": 2.4,
+        "sogFor": 26.4,
+        "sogAgainst": 25.8,
+        "shotPct": 10.6,
         "enFor": 0,
         "enAgainst": 0,
-        "ppGoals": 1,
-        "ppOpp": 10,
-        "ppPct": 10,
-        "ppPerGame": 2,
-        "pkPct": 72.7,
-        "pkOpp": 11,
-        "pkStopped": 8,
-        "pkPerGame": 2.2,
-        "firstCount": 3,
-        "firstWinPct": 66.7,
+        "ppGoals": 2,
+        "ppOpp": 11,
+        "ppPct": 18.2,
+        "ppPerGame": 2.2,
+        "pkPct": 90,
+        "pkOpp": 10,
+        "pkStopped": 9,
+        "pkPerGame": 2,
+        "firstCount": 2,
+        "firstWinPct": 50,
         "periodAvgFor": [
+          0.8,
           1,
-          0.6,
           1
         ],
         "periodAvgAgainst": [
-          0.8,
-          1.2,
-          0.8
+          1,
+          1,
+          0.4
         ],
         "scores": {
-          "3 比 3": 2,
+          "3 比 3": 1,
           "2 比 2": 2,
-          "3 比 4": 1
+          "3 比 4": 1,
+          "4 比 1": 1
         },
-        "winMargins": {},
+        "winMargins": {
+          "3": 1
+        },
         "lossMargins": {
           "1": 1
         },
-        "ties": 4,
+        "ties": 3,
         "finalWins": 3,
         "finalLosses": 2,
-        "otGames": 4,
+        "otGames": 3,
         "soGames": 0,
-        "otSoGames": 4,
+        "otSoGames": 3,
         "finalRecord": "3 勝 2 敗",
         "blankFor": 0,
         "blankAgainst": 0,
         "bothScored": 5,
-        "p1Wins": 2,
-        "p1Draws": 2,
+        "p1Wins": 1,
+        "p1Draws": 3,
         "p1Losses": 1,
-        "p1Record": "2 勝 2 和 1 敗",
-        "scoredFirst": 3,
-        "concededFirst": 2,
+        "p1Record": "1 勝 3 和 1 敗",
+        "scoredFirst": 2,
+        "concededFirst": 3,
         "noGoalGames": 0,
         "marginBuckets": {
-          "winBy2Plus": 0,
+          "winBy2Plus": 1,
           "winBy1": 0,
-          "draw": 4,
+          "draw": 3,
           "lossBy1": 1,
           "lossBy2Plus": 0
         }
       },
       "last10": {
         "played": 10,
-        "record": "2 勝 6 和 2 敗",
-        "avgFor": 3.1,
-        "avgAgainst": 2.8,
-        "sogFor": 26.9,
-        "sogAgainst": 28.5,
-        "shotPct": 11.5,
+        "record": "3 勝 6 和 1 敗",
+        "avgFor": 3.2,
+        "avgAgainst": 2.4,
+        "sogFor": 24.4,
+        "sogAgainst": 28.2,
+        "shotPct": 13.1,
         "enFor": 1,
-        "enAgainst": 1,
-        "ppGoals": 8,
-        "ppOpp": 29,
-        "ppPct": 27.6,
-        "ppPerGame": 2.9,
-        "pkPct": 78.6,
-        "pkOpp": 28,
+        "enAgainst": 0,
+        "ppGoals": 7,
+        "ppOpp": 26,
+        "ppPct": 26.9,
+        "ppPerGame": 2.6,
+        "pkPct": 84.6,
+        "pkOpp": 26,
         "pkStopped": 22,
-        "pkPerGame": 2.8,
+        "pkPerGame": 2.6,
         "firstCount": 6,
         "firstWinPct": 66.7,
         "periodAvgFor": [
-          1.1,
+          1.2,
           0.9,
           1.1
         ],
         "periodAvgAgainst": [
+          0.8,
           0.7,
-          1,
-          1.1
+          0.9
         ],
         "scores": {
-          "3 比 5": 1,
           "3 比 3": 4,
           "5 比 2": 1,
-          "4 比 1": 1,
+          "4 比 1": 2,
           "2 比 2": 2,
           "3 比 4": 1
         },
         "winMargins": {
-          "3": 2
+          "3": 3
         },
         "lossMargins": {
-          "1": 1,
-          "2": 1
+          "1": 1
         },
         "ties": 6,
-        "finalWins": 5,
-        "finalLosses": 5,
+        "finalWins": 6,
+        "finalLosses": 4,
         "otGames": 6,
         "soGames": 0,
         "otSoGames": 6,
-        "finalRecord": "5 勝 5 敗",
+        "finalRecord": "6 勝 4 敗",
         "blankFor": 0,
         "blankAgainst": 0,
         "bothScored": 10,
@@ -1272,42 +1318,42 @@
         "concededFirst": 4,
         "noGoalGames": 0,
         "marginBuckets": {
-          "winBy2Plus": 2,
+          "winBy2Plus": 3,
           "winBy1": 0,
           "draw": 6,
           "lossBy1": 1,
-          "lossBy2Plus": 1
+          "lossBy2Plus": 0
         }
       },
       "season": {
-        "played": 41,
-        "record": "12 勝 16 和 13 敗",
-        "avgFor": 2.73,
-        "avgAgainst": 2.8,
-        "sogFor": 27.39,
-        "sogAgainst": 27.15,
-        "shotPct": 10,
+        "played": 42,
+        "record": "13 勝 16 和 13 敗",
+        "avgFor": 2.76,
+        "avgAgainst": 2.76,
+        "sogFor": 27.1,
+        "sogAgainst": 27.1,
+        "shotPct": 10.2,
         "enFor": 4,
         "enAgainst": 6,
-        "ppGoals": 19,
-        "ppOpp": 115,
-        "ppPct": 16.5,
-        "ppPerGame": 2.8,
-        "pkPct": 78.8,
-        "pkOpp": 137,
-        "pkStopped": 108,
-        "pkPerGame": 3.34,
+        "ppGoals": 20,
+        "ppOpp": 117,
+        "ppPct": 17.1,
+        "ppPerGame": 2.79,
+        "pkPct": 79.6,
+        "pkOpp": 142,
+        "pkStopped": 113,
+        "pkPerGame": 3.38,
         "firstCount": 17,
         "firstWinPct": 52.9,
         "periodAvgFor": [
           1.02,
-          0.93,
-          0.78
+          0.95,
+          0.79
         ],
         "periodAvgAgainst": [
-          0.78,
-          0.85,
-          1.17
+          0.79,
+          0.83,
+          1.14
         ],
         "scores": {
           "3 比 2": 2,
@@ -1317,7 +1363,7 @@
           "0 比 0": 2,
           "3 比 3": 7,
           "4 比 5": 1,
-          "4 比 1": 2,
+          "4 比 1": 3,
           "2 比 1": 1,
           "2 比 0": 1,
           "5 比 2": 3,
@@ -1337,7 +1383,7 @@
         "winMargins": {
           "1": 4,
           "2": 3,
-          "3": 5
+          "3": 6
         },
         "lossMargins": {
           "1": 6,
@@ -1347,24 +1393,24 @@
           "6": 1
         },
         "ties": 16,
-        "finalWins": 20,
+        "finalWins": 21,
         "finalLosses": 21,
         "otGames": 14,
         "soGames": 2,
         "otSoGames": 16,
-        "finalRecord": "20 勝 21 敗",
+        "finalRecord": "21 勝 21 敗",
         "blankFor": 3,
         "blankAgainst": 3,
-        "bothScored": 37,
+        "bothScored": 38,
         "p1Wins": 11,
-        "p1Draws": 25,
+        "p1Draws": 26,
         "p1Losses": 5,
-        "p1Record": "11 勝 25 和 5 敗",
+        "p1Record": "11 勝 26 和 5 敗",
         "scoredFirst": 17,
-        "concededFirst": 22,
+        "concededFirst": 23,
         "noGoalGames": 2,
         "marginBuckets": {
-          "winBy2Plus": 8,
+          "winBy2Plus": 9,
           "winBy1": 4,
           "draw": 16,
           "lossBy1": 6,
@@ -1372,19 +1418,6 @@
         }
       },
       "rows": [
-        {
-          "date": "2026/12/08",
-          "taiwanDate": "2026/12/09",
-          "side": "主",
-          "opp": "維加斯金騎士",
-          "gf": 3,
-          "ga": 5,
-          "result": "敗",
-          "finish": "正規時間結束",
-          "extra": "",
-          "finalGf": 3,
-          "finalGa": 5
-        },
         {
           "date": "2026/12/10",
           "taiwanDate": "2026/12/11",
@@ -1501,6 +1534,19 @@
           "extra": "",
           "finalGf": 3,
           "finalGa": 4
+        },
+        {
+          "date": "2026/12/31",
+          "taiwanDate": "2027/01/01",
+          "side": "客",
+          "opp": "坦帕灣閃電",
+          "gf": 4,
+          "ga": 1,
+          "result": "勝",
+          "finish": "正規時間結束",
+          "extra": "",
+          "finalGf": 4,
+          "finalGa": 1
         }
       ]
     },
@@ -1510,34 +1556,34 @@
         "record": "0 勝 2 和 3 敗",
         "avgFor": 1.8,
         "avgAgainst": 3.8,
-        "sogFor": 23,
-        "sogAgainst": 34,
-        "shotPct": 7.8,
+        "sogFor": 23.4,
+        "sogAgainst": 31.4,
+        "shotPct": 7.7,
         "enFor": 0,
-        "enAgainst": 2,
+        "enAgainst": 1,
         "ppGoals": 2,
-        "ppOpp": 15,
-        "ppPct": 13.3,
-        "ppPerGame": 3,
-        "pkPct": 73.9,
-        "pkOpp": 23,
+        "ppOpp": 18,
+        "ppPct": 11.1,
+        "ppPerGame": 3.6,
+        "pkPct": 77.3,
+        "pkOpp": 22,
         "pkStopped": 17,
-        "pkPerGame": 4.6,
+        "pkPerGame": 4.4,
         "firstCount": 2,
         "firstWinPct": 0,
         "periodAvgFor": [
-          0.4,
-          1,
+          0.6,
+          0.8,
           0.4
         ],
         "periodAvgAgainst": [
-          1,
+          1.2,
           1.6,
-          1.2
+          1
         ],
         "scores": {
-          "1 比 4": 2,
           "1 比 1": 1,
+          "1 比 4": 2,
           "2 比 6": 1,
           "4 比 4": 1
         },
@@ -1573,41 +1619,41 @@
       },
       "last10": {
         "played": 10,
-        "record": "2 勝 4 和 4 敗",
+        "record": "2 勝 3 和 5 敗",
         "avgFor": 2.7,
-        "avgAgainst": 3.2,
-        "sogFor": 26.5,
-        "sogAgainst": 29.6,
-        "shotPct": 10.2,
+        "avgAgainst": 3.5,
+        "sogFor": 26.7,
+        "sogAgainst": 28.9,
+        "shotPct": 10.1,
         "enFor": 1,
         "enAgainst": 4,
         "ppGoals": 6,
-        "ppOpp": 30,
-        "ppPct": 20,
-        "ppPerGame": 3,
-        "pkPct": 78.9,
-        "pkOpp": 38,
-        "pkStopped": 30,
-        "pkPerGame": 3.8,
-        "firstCount": 5,
-        "firstWinPct": 60,
+        "ppOpp": 32,
+        "ppPct": 18.8,
+        "ppPerGame": 3.2,
+        "pkPct": 77.8,
+        "pkOpp": 36,
+        "pkStopped": 28,
+        "pkPerGame": 3.6,
+        "firstCount": 6,
+        "firstWinPct": 50,
         "periodAvgFor": [
-          0.6,
+          0.7,
           1.1,
-          1
+          0.9
         ],
         "periodAvgAgainst": [
-          0.9,
-          1.5,
-          0.8
+          1,
+          1.6,
+          0.9
         ],
         "scores": {
-          "1 比 1": 2,
           "7 比 2": 1,
           "2 比 6": 2,
           "3 比 3": 1,
           "5 比 1": 1,
-          "1 比 4": 2,
+          "1 比 4": 3,
+          "1 比 1": 1,
           "4 比 4": 1
         },
         "winMargins": {
@@ -1615,15 +1661,15 @@
           "5": 1
         },
         "lossMargins": {
-          "3": 2,
+          "3": 3,
           "4": 2
         },
-        "ties": 4,
+        "ties": 3,
         "finalWins": 3,
         "finalLosses": 7,
         "otGames": 1,
-        "soGames": 3,
-        "otSoGames": 4,
+        "soGames": 2,
+        "otSoGames": 3,
         "finalRecord": "3 勝 7 敗",
         "blankFor": 0,
         "blankAgainst": 0,
@@ -1632,45 +1678,45 @@
         "p1Draws": 2,
         "p1Losses": 5,
         "p1Record": "3 勝 2 和 5 敗",
-        "scoredFirst": 5,
-        "concededFirst": 5,
+        "scoredFirst": 6,
+        "concededFirst": 4,
         "noGoalGames": 0,
         "marginBuckets": {
           "winBy2Plus": 2,
           "winBy1": 0,
-          "draw": 4,
+          "draw": 3,
           "lossBy1": 0,
-          "lossBy2Plus": 4
+          "lossBy2Plus": 5
         }
       },
       "season": {
-        "played": 40,
-        "record": "17 勝 9 和 14 敗",
-        "avgFor": 2.98,
-        "avgAgainst": 3,
-        "sogFor": 28.07,
-        "sogAgainst": 25.82,
-        "shotPct": 10.6,
+        "played": 41,
+        "record": "17 勝 9 和 15 敗",
+        "avgFor": 2.93,
+        "avgAgainst": 3.02,
+        "sogFor": 28,
+        "sogAgainst": 25.56,
+        "shotPct": 10.5,
         "enFor": 7,
         "enAgainst": 11,
         "ppGoals": 23,
-        "ppOpp": 123,
-        "ppPct": 18.7,
-        "ppPerGame": 3.08,
-        "pkPct": 78.1,
-        "pkOpp": 114,
-        "pkStopped": 89,
-        "pkPerGame": 2.85,
-        "firstCount": 21,
-        "firstWinPct": 81,
+        "ppOpp": 128,
+        "ppPct": 18,
+        "ppPerGame": 3.12,
+        "pkPct": 77.6,
+        "pkOpp": 116,
+        "pkStopped": 90,
+        "pkPerGame": 2.83,
+        "firstCount": 22,
+        "firstWinPct": 77.3,
         "periodAvgFor": [
           0.88,
-          0.97,
-          1.12
+          0.95,
+          1.1
         ],
         "periodAvgAgainst": [
           0.85,
-          1.2,
+          1.22,
           0.95
         ],
         "scores": {
@@ -1679,7 +1725,7 @@
           "4 比 1": 2,
           "3 比 2": 1,
           "5 比 3": 1,
-          "1 比 4": 3,
+          "1 比 4": 4,
           "3 比 3": 3,
           "4 比 2": 2,
           "6 比 2": 1,
@@ -1709,24 +1755,24 @@
         "lossMargins": {
           "1": 1,
           "2": 2,
-          "3": 4,
+          "3": 5,
           "4": 7
         },
         "ties": 9,
         "finalWins": 20,
-        "finalLosses": 20,
+        "finalLosses": 21,
         "otGames": 4,
         "soGames": 5,
         "otSoGames": 9,
-        "finalRecord": "20 勝 20 敗",
+        "finalRecord": "20 勝 21 敗",
         "blankFor": 2,
         "blankAgainst": 0,
-        "bothScored": 38,
+        "bothScored": 39,
         "p1Wins": 13,
-        "p1Draws": 13,
+        "p1Draws": 14,
         "p1Losses": 14,
-        "p1Record": "13 勝 13 和 14 敗",
-        "scoredFirst": 21,
+        "p1Record": "13 勝 14 和 14 敗",
+        "scoredFirst": 22,
         "concededFirst": 19,
         "noGoalGames": 0,
         "marginBuckets": {
@@ -1734,23 +1780,10 @@
           "winBy1": 3,
           "draw": 9,
           "lossBy1": 1,
-          "lossBy2Plus": 13
+          "lossBy2Plus": 14
         }
       },
       "rows": [
-        {
-          "date": "2026/12/12",
-          "taiwanDate": "2026/12/13",
-          "side": "主",
-          "opp": "匹茲堡企鵝",
-          "gf": 1,
-          "ga": 1,
-          "result": "和",
-          "finish": "射門決勝",
-          "extra": "射門決勝，終場 1 比 2",
-          "finalGf": 1,
-          "finalGa": 2
-        },
         {
           "date": "2026/12/13",
           "taiwanDate": "2026/12/14",
@@ -1867,53 +1900,66 @@
           "extra": "射門決勝，終場 4 比 5",
           "finalGf": 4,
           "finalGa": 5
+        },
+        {
+          "date": "2026/12/31",
+          "taiwanDate": "2027/01/01",
+          "side": "主",
+          "opp": "蒙特婁加拿大人",
+          "gf": 1,
+          "ga": 4,
+          "result": "敗",
+          "finish": "正規時間結束",
+          "extra": "",
+          "finalGf": 1,
+          "finalGa": 4
         }
       ]
     }
   },
   "rest": {
     "away": {
-      "lastDate": "2026/12/29",
-      "lastTaiwanDate": "2026/12/30",
-      "lastLocalDate": "2026-12-29",
-      "lastSide": "主",
-      "lastOpp": "哥倫布藍衣",
-      "lastReg": "3 比 4",
-      "lastFinal": "3 比 4",
+      "lastDate": "2026/12/31",
+      "lastTaiwanDate": "2027/01/01",
+      "lastLocalDate": "2026-12-31",
+      "lastSide": "客",
+      "lastOpp": "坦帕灣閃電",
+      "lastReg": "4 比 1",
+      "lastFinal": "4 比 1",
       "lastFinish": "正規時間結束",
-      "restDays": 1,
+      "restDays": 0,
       "backToBack": false,
-      "roadStreak": 1,
-      "gamesLast7": 3,
+      "roadStreak": 2,
+      "gamesLast7": 4,
       "backToBackText": "不是連兩天出賽",
-      "travel": "本場客場，上一場在蒙特婁主場",
-      "lastGf": 3,
-      "lastGa": 4,
-      "lastFinalGf": 3,
-      "lastFinalGa": 4,
-      "lastResult": "敗",
-      "lastFinalResult": "敗"
+      "travel": "本場客場，上一場在坦帕客場",
+      "lastGf": 4,
+      "lastGa": 1,
+      "lastFinalGf": 4,
+      "lastFinalGa": 1,
+      "lastResult": "勝",
+      "lastFinalResult": "勝"
     },
     "home": {
-      "lastDate": "2026/12/29",
-      "lastTaiwanDate": "2026/12/30",
-      "lastLocalDate": "2026-12-29",
+      "lastDate": "2026/12/31",
+      "lastTaiwanDate": "2027/01/01",
+      "lastLocalDate": "2026-12-31",
       "lastSide": "主",
-      "lastOpp": "納許維爾掠奪者",
-      "lastReg": "4 比 4",
-      "lastFinal": "4 比 5",
-      "lastFinish": "射門決勝",
-      "restDays": 1,
+      "lastOpp": "蒙特婁加拿大人",
+      "lastReg": "1 比 4",
+      "lastFinal": "1 比 4",
+      "lastFinish": "正規時間結束",
+      "restDays": 0,
       "backToBack": false,
       "roadStreak": 0,
-      "gamesLast7": 3,
+      "gamesLast7": 4,
       "backToBackText": "不是連兩天出賽",
       "travel": "本場主場，上一場在坦帕主場",
-      "lastGf": 4,
+      "lastGf": 1,
       "lastGa": 4,
-      "lastFinalGf": 4,
-      "lastFinalGa": 5,
-      "lastResult": "和",
+      "lastFinalGf": 1,
+      "lastFinalGa": 4,
+      "lastResult": "敗",
       "lastFinalResult": "敗"
     }
   },
@@ -2061,8 +2107,8 @@
       }
     },
     "away": {
-      "text": "5 過 3 倒",
-      "totalText": "5 開大 2 開小",
+      "text": "6 過 3 倒",
+      "totalText": "5 開大 3 開小",
       "rows": [
         {
           "date": "2026/12/10",
@@ -2159,25 +2205,25 @@
           "spreadResult": "過",
           "totalText": "大小 5.0 球",
           "totalResult": "走"
+        },
+        {
+          "date": "2026/12/31",
+          "side": "客",
+          "opp": "坦帕灣閃電",
+          "score": "4 比 1",
+          "reg": "4 比 1",
+          "finish": "正規時間結束",
+          "spreadText": "讓球平手",
+          "spreadResult": "過",
+          "totalText": "大小 6.0 球",
+          "totalResult": "開小"
         }
       ]
     },
     "home": {
       "text": "2 過 7 倒",
-      "totalText": "4 開大 4 開小",
+      "totalText": "4 開大 5 開小",
       "rows": [
-        {
-          "date": "2026/12/10",
-          "side": "主",
-          "opp": "波士頓棕熊",
-          "score": "1 比 5",
-          "reg": "1 比 5",
-          "finish": "正規時間結束",
-          "spreadText": "讓 0.5 球",
-          "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
-          "totalResult": "走"
-        },
         {
           "date": "2026/12/12",
           "side": "主",
@@ -2285,13 +2331,25 @@
           "spreadResult": "倒",
           "totalText": "大小 6.0 球",
           "totalResult": "開大"
+        },
+        {
+          "date": "2026/12/31",
+          "side": "主",
+          "opp": "蒙特婁加拿大人",
+          "score": "1 比 4",
+          "reg": "1 比 4",
+          "finish": "正規時間結束",
+          "spreadText": "讓球平手",
+          "spreadResult": "倒",
+          "totalText": "大小 6.0 球",
+          "totalResult": "開小"
         }
       ]
     }
   },
   "notes": {
     "rule": "本場先比 60 分鐘正規時間。正規時間平手才進入延長賽，仍平手再射門決勝。本頁勝和敗、平均進球與平均失球都以 60 分鐘正規時間計算，射門決勝多算的 1 球不計入。",
-    "sample": "本季例行賽：蒙特婁加拿大人 41 場、坦帕灣閃電 40 場。同場地近況是蒙特婁加拿大人客場 19 場、坦帕灣閃電主場 20 場。",
+    "sample": "本季例行賽：蒙特婁加拿大人 42 場、坦帕灣閃電 41 場。同場地近況是蒙特婁加拿大人客場 20 場、坦帕灣閃電主場 21 場。",
     "noPrediction": "本頁只整理已核對的公開數據，不做勝負預測，也不提供投注建議。",
     "odds": "過盤與開大開小只用各場當時的國際盤收盤，含延長賽與射門決勝的終場比分。本場國際盤與台灣運彩盤若尚未開盤會直接標明。運彩盤不參與任何計算。",
     "sources": "資料來源：NHL 北美冰球官方公開賽程、逐場紀錄與守門員數據，並與公開比分、傷兵名單、國際盤收盤交叉核對。"
