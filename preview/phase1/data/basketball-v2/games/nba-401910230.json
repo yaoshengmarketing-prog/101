@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T23:26:22Z",
+  "builtAt": "2026-12-31T23:39:29Z",
   "game": {
     "id": "401910230",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Target Center",
     "city": "明尼亞波利斯",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T21:00Z",
-      "status": "進行中",
-      "awayScore": "117",
-      "homeScore": "105",
+      "status": "已結束",
+      "awayScore": 123,
+      "homeScore": 114,
       "period": 4,
-      "clock": "2:14"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 32,
+          "home": 25
+        },
+        {
+          "period": 2,
+          "away": 21,
+          "home": 28
+        },
+        {
+          "period": 3,
+          "away": 38,
+          "home": 30
+        },
+        {
+          "period": 4,
+          "away": 32,
+          "home": 31
+        }
+      ]
     },
     "away": {
       "key": "DEN",
@@ -28,7 +50,7 @@
     "home": {
       "key": "MIN",
       "name": "灰狼",
-      "badge": "西區第 4"
+      "badge": "西區第 5"
     }
   },
   "compareHeader": {
@@ -769,7 +791,7 @@
       "lastOvertime": false,
       "lastCity": "丹佛",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -864,13 +886,13 @@
         "net": -13.0
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 8
   },
   "home": {
     "key": "MIN",
     "name": "灰狼",
-    "badge": "西區第 4",
+    "badge": "西區第 5",
     "season": {
       "games": 34,
       "wins": 22,
@@ -1295,7 +1317,7 @@
       "lastOvertime": false,
       "lastCity": "丹佛",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1395,7 +1417,7 @@
         "net": 5.2
       }
     },
-    "officialSeasonGames": 34,
+    "officialSeasonGames": 35,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [

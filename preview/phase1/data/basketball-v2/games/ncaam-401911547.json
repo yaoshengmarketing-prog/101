@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T23:26:39Z",
+  "builtAt": "2026-12-31T23:39:49Z",
   "game": {
     "id": "401911547",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Groniger Arena",
     "city": "Charleston",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T21:30Z",
-      "status": "進行中",
-      "awayScore": "87",
-      "homeScore": "64",
+      "status": "已結束",
+      "awayScore": 88,
+      "homeScore": 64,
       "period": 2,
-      "clock": "0:47"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 50,
+          "home": 25
+        },
+        {
+          "period": 2,
+          "away": 38,
+          "home": 39
+        }
+      ]
     },
     "away": {
       "key": "2546",
@@ -396,7 +408,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -720,7 +732,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
