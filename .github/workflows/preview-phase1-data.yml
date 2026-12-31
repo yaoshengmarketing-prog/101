@@ -198,6 +198,7 @@ jobs:
         run: python3 preview/phase1/scripts/build-tennis-v2-batch.py
       - name: 冬季運動 v2 預先寫入可讀 HTML
         run: |
+          node preview/phase1/scripts/hockey-lottery.mjs
           python3 preview/phase1/scripts/v2_hub_fallback.py
           python3 preview/phase1/scripts/build-phase1-site.py
           node preview/phase1/scripts/prerender-v2.mjs

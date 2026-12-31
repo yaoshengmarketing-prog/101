@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -1403,8 +1405,7 @@ def build() -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     GAMES_DIR.mkdir(parents=True, exist_ok=True)
-    for old in GAMES_DIR.glob("*.json"):
-        old.unlink()
+    here = Path(__file__).resolve().parent
     dates_tw = window_dates()
     print("台灣日期窗", dates_tw)
     history = load_repo_history()
@@ -1466,9 +1467,11 @@ def build() -> None:
                 ]
             snap = build_snapshot(game, team_games, standings, injuries, odds_now)
             snapshots.append((game, snap))
+        for game, snap in snapshots:
             dump_json(GAMES_DIR / f"nhl-{game['id']}.json", snap)
         featured = next((pair for pair in snapshots if pair[0]["status"] != "已結束"), snapshots[0])
         dump_json(PREVIEW_OUT, featured[1])
+        subprocess.check_call(["node", str(here / "hockey-lottery.mjs"), str(DATA)])
         hub["status"] = "有賽程"
         hub["leagues"].append(league_block(LEAGUE_NHL, [hub_row(snap, game["status"]) for game, snap in snapshots], "今日與明日沒有公開賽程"))
     else:
@@ -1500,12 +1503,13 @@ def build() -> None:
     if not snapshots:
         hub["status"] = "今日無賽事"
     dump_json(HUB_OUT, hub)
+    current_files = {f"nhl-{game['id']}.json" for game, _ in snapshots}
+    for old in GAMES_DIR.glob("*.json"):
+        if old.name not in current_files:
+            old.unlink()
     print("wrote", HUB_OUT, "games", len(snapshots), "status", hub["status"])
     for lg in hub["leagues"]:
         print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
-    import subprocess
-    import sys
-    here = Path(__file__).resolve().parent
     subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
     subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 

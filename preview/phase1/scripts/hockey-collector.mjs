@@ -2,7 +2,8 @@ import { day, espnSite, espnStats, nflScoreboardDates, shift } from './sports.mj
 import { boxGoalies, compareScores, espnHockey, gameKey, hockeyInjuries, hockeyRest, hockeyTeamStats,
   internationalHockey, nhlLineupArticle, nhlProjectedLineup, projectedGoalies, projectedGoalieStats,
   same, scoreBackup, scoreDetails, teamKey, teamName, teamRecords } from './hockey.mjs';
-import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
+import { hockeyLotteryMarket, hockeyLotteryTime, loadHockeyLottery, loadHockeyScoreboard,
+  mergeHockeyLottery, savedHockeyScoreboard } from './hockey-lottery.mjs';
 import { backfillRegulationGoals, collectSeasonHistory, hockeyForm, hockeyMarketPregame, regulationGoals } from './hockey-history.mjs';
 import {loadNhlSchedule, nhlApi} from './league-scoreboard-history.mjs';
 
@@ -40,10 +41,12 @@ function validFixedMarket(source,start,taiwan) {
   const keys = taiwan ? ['code','availability','updatedAt','markets'] : ['updatedAt','markets'];
   return object(source) && Object.keys(source).every(key => keys.includes(key)) &&
     (!taiwan || /^\d{4}$/.test(source.code) && source.availability === 'closed') &&
-    beforeStart(source,start) && object(source.markets) && Object.keys(source.markets).length > 0 &&
+    (taiwan ? hockeyLotteryTime(source) <= Date.parse(start) : beforeStart(source,start)) &&
+    object(source.markets) && Object.keys(source.markets).length > 0 &&
     Object.entries(source.markets).every(([kind,market]) => Object.hasOwn(marketSides,kind) &&
       (taiwan || ['moneyline','spread','total'].includes(kind)) &&
-      object(market) && Object.keys(market).every(key => ['line','prices'].includes(key)) &&
+      object(market) && Object.keys(market).every(key => ['line','prices'].includes(key) || taiwan && key === 'updatedAt') &&
+      (!Object.hasOwn(market,'updatedAt') || beforeStart(market,start)) &&
       (kind === 'moneyline' ? market.line === null : Number.isFinite(market.line)) &&
       object(market.prices) && Object.entries(market.prices).every(([side,price]) =>
         marketSides[kind].includes(side) && Number.isFinite(price) && price > 0));
@@ -84,7 +87,7 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
     request('hockey.' + item + '.' + date,'ESPN',sports + 'scoreboard?dates=' + date.replaceAll('-',''),
       JSON.parse,shape('events',espnHockey),undefined,attempts)));
   const scoresDate = value => value.split('-').reverse().join('/');
-  const [primary,backup,official,espnRecords,nhlRecords,lottery] = await Promise.all([
+  const [primary,backup,official,espnRecords,nhlRecords,lottery,scoreboardLottery] = await Promise.all([
     espnSchedule('schedule',easternDates,2),
     request('hockey.scores','365Scores',scores + 'games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=' + scoresDate(date) + '&endDate=' + scoresDate(tomorrow),
       JSON.parse,shape('games',scoreBackup)),
@@ -92,6 +95,7 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
     request('hockey.standings','ESPN',espnStats + '/hockey/nhl/standings',JSON.parse,shape('children',value => value.children)),
     request('hockey.check.standings','NHL',nhl + 'standings/now',JSON.parse,shape('standings',value => value.standings)),
     loadHockeyLottery(dataDir,dates,Date.parse(stamp),captureFile),
+    loadHockeyScoreboard(dataDir,dates),
   ]);
   const primaryGames = primary.flatMap(row => row.data ?? []);
   if (primary.some(row => row.data === null) && backup.data === null) return null;
@@ -205,12 +209,14 @@ export async function collectHockey({date,stamp,request,dataDir,previous,history
       const {table,...form} = record;
       return form;
     });
-    const savedTaiwan = beforeStart(old?.hockey?.taiwan,start) ? old.hockey.taiwan : null;
+    const savedTaiwan = hockeyLotteryTime(old?.hockey?.taiwan) <= Date.parse(start) ? old.hockey.taiwan : null;
     const observedTaiwan = pregame || !savedTaiwan ? hockeyLotteryMarket(lottery,{...game,status},'nhl',teamKey) : null;
     const latestTaiwan = beforeStart(observedTaiwan,start) ? observedTaiwan : null;
     const newerQuote = latestTaiwan && Object.keys(latestTaiwan.markets).length &&
       (!savedTaiwan || Date.parse(latestTaiwan.updatedAt) > Date.parse(savedTaiwan.updatedAt));
     let taiwan = newerQuote ? latestTaiwan : savedTaiwan ?? latestTaiwan;
+    const scoreboardTaiwan = savedHockeyScoreboard(scoreboardLottery,game,Date.parse(stamp));
+    if (scoreboardTaiwan) taiwan = mergeHockeyLottery(mergeHockeyLottery(savedTaiwan,scoreboardTaiwan),latestTaiwan);
     if (!pregame && taiwan) taiwan = {...taiwan,availability:'closed'};
     const savedInternational = Object.fromEntries(Object.entries(old?.hockey?.international ?? {})
       .filter(([,source]) => beforeStart(source,start)));

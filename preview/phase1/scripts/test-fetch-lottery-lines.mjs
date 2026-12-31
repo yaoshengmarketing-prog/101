@@ -240,18 +240,18 @@ test('戰情室達到請求上限即停止，未跟隨分頁，也不寫快照',
   await assert.rejects(readFile(options.lock + '.blocked'),{code:'ENOENT'});
 });
 
-test('戰情室 403、429 或驗證頁即留下分來源標記並停止',async t => {
+test('戰情室 403、429 或驗證頁即留下球種標記並停止',async t => {
   for (const status of [403,429,200]) {
     const options = await setup(t);
     let requests = 0;
-    const run = () => captureLotteryLines({...options,date:boxDate,source:'scoreboard',fetcher:async () => {
+    const run = () => captureLotteryLines({...options,date:boxDate,sports:['nhl'],source:'scoreboard',fetcher:async () => {
       requests++;
       return new Response('<title>Just a moment...</title>',{status});
     }});
     await writeFile(options.lock + '.blocked','既有官方來源 HTTP 403\n');
     await assert.rejects(run(),/已擋下/);
     assert.equal(requests,1);
-    assert.match(await readFile(options.lock + '.blocked','utf8'),/^既有官方來源 HTTP 403\nscoreboard:.*已擋下/);
+    assert.match(await readFile(options.lock + '.blocked','utf8'),/^既有官方來源 HTTP 403\nscoreboard:nhl:.*已擋下/);
     await writeFile(options.lock + '.finished',String(Date.now() - 5000));
     await assert.rejects(run(),/已暫停連線/);
     assert.equal(requests,1);

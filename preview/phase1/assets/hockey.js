@@ -76,6 +76,9 @@
         return compact ? '<div class="hockey-card-market"><b>運彩盤</b> –</div>' :
           '<section class="hockey-section"><h2>運彩盤<small>正規 60 分鐘</small></h2><p>–</p></section>';
       }
+      const perMarket = key === 'taiwan' && Object.values(source.markets ?? {}).some(row => row.updatedAt);
+      const obtained = at => Number.isFinite(Date.parse(at)) ?
+        `<time datetime="${esc(at)}">${time.format(new Date(at))}</time> 擷取` : '';
       const rows = Object.entries(marketKinds).flatMap(([kind,title]) => {
         const row = source.markets?.[kind];
         if (!row) return [];
@@ -85,7 +88,8 @@
           if (compact && side === 'draw' || !Number.isFinite(row.prices?.[side])) return [];
           return [display + ' ' + row.prices[side].toFixed(2)];
         });
-        return line || prices.length ? [[title,line,prices]] : [];
+        const observation = perMarket && (obtained(row.updatedAt) || '擷取時間未提供');
+        return line || prices.length ? [[title,line,prices,observation]] : [];
       });
       if (compact) {
         const lines = rows.map(([title,line,prices]) => `${title} ${line || prices.join('、')}`).join('・');
@@ -93,13 +97,13 @@
           `<div class="hockey-card-market"><b>${label}</b> ${esc(lines || (source.availability === 'closed' ? '停開' : '–'))}</div>` : '';
       }
       if (!rows.length && key !== 'taiwan') return '';
-      const availability = {open:'擷取時開放',closed:'停開'}[source.availability];
-      const observation = Number.isFinite(Date.parse(source.updatedAt)) ?
-        `・<time datetime="${esc(source.updatedAt)}">${time.format(new Date(source.updatedAt))}</time> 擷取` : '';
+      const availability = source.availability === 'closed' ? '停開' :
+        source.availability === 'open' && !perMarket ? '擷取時開放' : '';
+      const observation = !perMarket && rows.length && obtained(source.updatedAt);
       return `<section class="hockey-section"><h2>${label}<small>${scope}</small></h2>
-        ${key === 'taiwan' ? `<p>運彩編號 ${esc(source.code)}${availability ? '・'+availability : ''}${observation}</p>` : ''}
-        ${rows.length ? `<dl class="hockey-market-rows">${rows.map(([title,line,prices]) =>
-          `<div><dt>${title}</dt><dd>${[line,...prices].filter(Boolean).map(esc).join('・')}</dd></div>`).join('')}</dl>` : ''}
+        ${key === 'taiwan' ? `<p>運彩編號 ${esc(source.code)}${availability ? '・'+availability : ''}${observation ? '・'+observation : ''}</p>` : ''}
+        ${rows.length ? `<dl class="hockey-market-rows">${rows.map(([title,line,prices,at]) =>
+          `<div><dt>${title}</dt><dd>${[line,...prices].filter(Boolean).map(esc).join('・')}${at ? '・'+at : ''}</dd></div>`).join('')}</dl>` : ''}
         </section>`;
     }).join('');
   }
