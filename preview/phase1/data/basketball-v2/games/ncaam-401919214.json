@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T01:53:25Z",
+  "builtAt": "2026-12-31T02:04:45Z",
   "game": {
     "id": "401919214",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "OU Credit Union O'rena",
     "city": "Rochester",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:00Z",
-      "status": "進行中",
-      "awayScore": "57",
-      "homeScore": "72",
+      "status": "已結束",
+      "awayScore": 57,
+      "homeScore": 72,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 35,
+          "home": 23
+        },
+        {
+          "period": 2,
+          "away": 22,
+          "home": 49
+        }
+      ]
     },
     "away": {
       "key": "2739",
@@ -396,7 +408,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -720,7 +732,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,

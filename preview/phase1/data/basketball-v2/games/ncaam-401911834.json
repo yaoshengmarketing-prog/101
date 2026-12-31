@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T01:53:25Z",
+  "builtAt": "2026-12-31T02:04:45Z",
   "game": {
     "id": "401911834",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "Bodford Arena",
     "city": "Greensboro",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:00Z",
-      "status": "進行中",
-      "awayScore": "67",
-      "homeScore": "75",
+      "status": "已結束",
+      "awayScore": 69,
+      "homeScore": 77,
       "period": 2,
-      "clock": "0:41"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 27,
+          "home": 32
+        },
+        {
+          "period": 2,
+          "away": 42,
+          "home": 45
+        }
+      ]
     },
     "away": {
       "key": "2643",
@@ -400,7 +412,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -724,7 +736,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,

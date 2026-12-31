@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T01:53:25Z",
+  "builtAt": "2026-12-31T02:04:45Z",
   "game": {
     "id": "401927334",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "UPMC Cooper Fieldhouse",
     "city": "Pittsburgh",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:00Z",
-      "status": "進行中",
-      "awayScore": "83",
-      "homeScore": "57",
+      "status": "已結束",
+      "awayScore": 85,
+      "homeScore": 57,
       "period": 2,
-      "clock": "0:53"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 44,
+          "home": 23
+        },
+        {
+          "period": 2,
+          "away": 41,
+          "home": 34
+        }
+      ]
     },
     "away": {
       "key": "2166",
@@ -400,7 +412,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -724,7 +736,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 8,
+      "venueStreak": 9,
       "cupSeen": false
     },
     "distinctLast5": 5,
