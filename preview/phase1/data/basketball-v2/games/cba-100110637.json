@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T13:28:49Z",
+  "builtAt": "2026-12-31T13:41:02Z",
   "game": {
     "id": "100110637",
     "leagueId": "cba",
@@ -11,20 +11,44 @@
     "taiwanDate": "2026/12/31",
     "venue": null,
     "city": null,
-    "status": "未開賽",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T19:35:00+08:00",
-      "status": "未開賽"
+      "status": "已結束",
+      "awayScore": 66,
+      "homeScore": 90,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 11,
+          "home": 26
+        },
+        {
+          "period": 2,
+          "away": 21,
+          "home": 22
+        },
+        {
+          "period": 3,
+          "away": 20,
+          "home": 24
+        },
+        {
+          "period": 4,
+          "away": 14,
+          "home": 18
+        }
+      ]
     },
     "away": {
       "key": "29134",
       "name": "福建晉江文旅",
-      "badge": "聯賽第 15"
+      "badge": "聯賽第 11"
     },
     "home": {
       "key": "29140",
       "name": "浙江稠州金租",
-      "badge": "聯賽第 3"
+      "badge": "聯賽第 2"
     }
   },
   "compareHeader": {
@@ -82,7 +106,7 @@
   "away": {
     "key": "29134",
     "name": "福建晉江文旅",
-    "badge": "聯賽第 15",
+    "badge": "聯賽第 11",
     "season": {
       "games": 22,
       "wins": 9,
@@ -503,7 +527,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -566,7 +590,7 @@
   "home": {
     "key": "29140",
     "name": "浙江稠州金租",
-    "badge": "聯賽第 3",
+    "badge": "聯賽第 2",
     "season": {
       "games": 22,
       "wins": 18,
@@ -985,7 +1009,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
