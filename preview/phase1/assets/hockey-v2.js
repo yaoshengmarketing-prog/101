@@ -20,27 +20,12 @@ function currentParams() {
       return num.toFixed(d).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
     };
     const pct = (v) => (v === null || v === undefined) ? "未提供" : `${Number(v).toFixed(1)}％`;
-    const oddsTime = new Intl.DateTimeFormat("zh-TW", {timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit",
-      hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-    function taiwanOdds(source) {
+    function taiwanOdds(source, names) {
       if (!/^\d{4}$/.test(source?.code) || source.availability === "recorded") {
         return C.statGrid([["台灣運彩盤", typeof source === "string" ? source : "尚未開盤"]]);
       }
-      const labels = {away:"客隊",home:"主隊",draw:"和局",over:"大",under:"小"};
-      const rows = Object.entries({spread:"讓分",moneyline:"不讓分",total:"大小分"}).flatMap(([kind,label]) => {
-        const market = source.markets?.[kind];
-        if (!market) return [];
-        const line = Number.isFinite(market.line) ?
-          (kind === "spread" ? `主隊 ${market.line > 0 ? "+" : ""}${market.line} 球` : `${market.line} 球`) : "";
-        const prices = Object.entries(labels).flatMap(([side,name]) => Number.isFinite(market.prices?.[side]) ?
-          [`${name} ${market.prices[side].toFixed(2)}`] : []);
-        if (!line && !prices.length) return [];
-        const at = Date.parse(market.updatedAt ?? source.updatedAt);
-        const time = Number.isFinite(at) ? `${oddsTime.format(new Date(at))} 擷取` : "擷取時間未提供";
-        return [[label,[line,...prices,time].filter(Boolean).join("・")]];
-      });
-      const code = source.code + (source.availability === "closed" ? "・停開" : "");
-      return C.statGrid([["運彩編號",code],...rows],"台灣運彩盤（正規 60 分鐘）");
+      return `<h3 class="hockey-market-heading">台灣運彩盤（正規 60 分鐘）</h3>
+        ${global.HockeyMarkets.render(source, names, "台灣運彩盤", {lottery:true})}`;
     }
     const sample = (played) => `${played} 場`;
     function sampleNote(text) {
@@ -419,7 +404,7 @@ function currentParams() {
         <section class="block" id="odds">
           <h2>本場盤口與近十場過倒</h2>
           ${C.oddsStats(data.odds.international)}
-          ${taiwanOdds(data.odds.taiwan)}
+          ${taiwanOdds(data.odds.taiwan, [awayName, homeName])}
           <p class="note">運彩盤不參與任何計算。${C.ODDS_NOTE}</p>
           ${C.marketStats(data.odds.away.text, data.odds.away.totalText, `${awayName}近 10 場國際盤`)}
           ${C.marketStats(data.odds.home.text, data.odds.home.totalText, `${homeName}近 10 場國際盤`)}

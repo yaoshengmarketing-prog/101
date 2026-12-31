@@ -14,7 +14,7 @@
   const periodsLabels = ['第1節','第2節','第3節'];
   const outcomeText = ({wins,draws,losses},draw = true) => `${wins} 勝 ${draw ? draws+' 和 ' : ''}${losses} 負`;
   const marketKinds = {spread:'讓分',total:'大小',moneyline:'不讓分'};
-  const selections = {away:'客隊',home:'主隊',draw:'和局',over:'大',under:'小'};
+  const selections = {away:'客隊',home:'主隊',over:'大',under:'小'};
   const scopes = [['taiwan','運彩盤','正規 60 分鐘'],['regulation','國際盤','正規 60 分鐘'],
     ['includingExtra','國際盤','含延長及射門決勝']];
 
@@ -66,7 +66,7 @@
     return `<span class="odds-code" aria-label="運彩編號 ${number}">${number}</span>${data(game).taiwan.availability === 'closed' ? ' <small>停開</small>' : ''}`;
   }
 
-  function marketDetail(game,compact = false) {
+  function marketDetail(game,compact = false,names = [game.away?.name,game.home?.name]) {
     const {taiwan,international} = data(game);
     return scopes.map(([key,label,scope]) => {
       if (compact && key === 'includingExtra') return '';
@@ -76,35 +76,22 @@
         return compact ? '<div class="hockey-card-market"><b>運彩盤</b> –</div>' :
           '<section class="hockey-section"><h2>運彩盤<small>正規 60 分鐘</small></h2><p>–</p></section>';
       }
-      const perMarket = key === 'taiwan' && Object.values(source.markets ?? {}).some(row => row.updatedAt);
-      const obtained = at => Number.isFinite(Date.parse(at)) ?
-        `<time datetime="${esc(at)}">${time.format(new Date(at))}</time> 擷取` : '';
-      const rows = Object.entries(marketKinds).flatMap(([kind,title]) => {
+      if (!compact) {
+        const body = globalThis.HockeyMarkets.render(source,names,label,{lottery:key === 'taiwan'});
+        return key === 'taiwan' || body.trim()
+          ? `<section class="hockey-section"><h2>${label}<small>${scope}</small></h2>${body}</section>` : '';
+      }
+      const lines = Object.entries(marketKinds).flatMap(([kind,title]) => {
         const row = source.markets?.[kind];
         if (!row) return [];
         const line = kind === 'spread' && Number.isFinite(row.line) ? `主隊 ${row.line > 0 ? '+' : ''}${row.line} 球` :
           kind === 'total' && Number.isFinite(row.line) ? `${row.line} 球` : '';
-        const prices = Object.entries(selections).flatMap(([side,display]) => {
-          if (compact && side === 'draw' || !Number.isFinite(row.prices?.[side])) return [];
-          return [display + ' ' + row.prices[side].toFixed(2)];
-        });
-        const observation = perMarket && (obtained(row.updatedAt) || '擷取時間未提供');
-        return line || prices.length ? [[title,line,prices,observation]] : [];
-      });
-      if (compact) {
-        const lines = rows.map(([title,line,prices]) => `${title} ${line || prices.join('、')}`).join('・');
-        return lines || key === 'taiwan' ?
-          `<div class="hockey-card-market"><b>${label}</b> ${esc(lines || (source.availability === 'closed' ? '停開' : '–'))}</div>` : '';
-      }
-      if (!rows.length && key !== 'taiwan') return '';
-      const availability = source.availability === 'closed' ? '停開' :
-        source.availability === 'open' && !perMarket ? '擷取時開放' : '';
-      const observation = !perMarket && rows.length && obtained(source.updatedAt);
-      return `<section class="hockey-section"><h2>${label}<small>${scope}</small></h2>
-        ${key === 'taiwan' ? `<p>運彩編號 ${esc(source.code)}${availability ? '・'+availability : ''}${observation ? '・'+observation : ''}</p>` : ''}
-        ${rows.length ? `<dl class="hockey-market-rows">${rows.map(([title,line,prices,at]) =>
-          `<div><dt>${title}</dt><dd>${[line,...prices].filter(Boolean).map(esc).join('・')}${at ? '・'+at : ''}</dd></div>`).join('')}</dl>` : ''}
-        </section>`;
+        const prices = Object.entries(selections).flatMap(([side,display]) =>
+          Number.isFinite(row.prices?.[side]) ? [display + ' ' + row.prices[side].toFixed(2)] : []);
+        return line || prices.length ? [`${title} ${line || prices.join('、')}`] : [];
+      }).join('・');
+      return lines || key === 'taiwan' ?
+        `<div class="hockey-card-market"><b>${label}</b> ${esc(lines || (source.availability === 'closed' ? '停開' : '–'))}</div>` : '';
     }).join('');
   }
 
@@ -406,7 +393,7 @@
     return {
       score:section + (game.status === 'scheduled' ? '' : goalkeeper) + onIce,
       form:formPanel,
-      markets:marketDetail(game) + marketComparison(game,names),
+      markets:marketDetail(game,false,names) + marketComparison(game,names),
       injuries:dataTable('傷兵名單',names,[['傷兵',injury?.map(rows => rows.join('、')) ?? []]],updatedAt)
     };
   }

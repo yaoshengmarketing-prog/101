@@ -6,7 +6,7 @@ import history from './fixtures/hockey-history.sample.json' with {type:'json'};
 import sample from './fixtures/hockey-preview.sample.json' with {type:'json'};
 
 const context = createContext({});
-for (const file of ['format.js','hockey.js','nba-tabs.js']) {
+for (const file of ['format.js','hockey-markets.js','hockey.js','nba-tabs.js']) {
   runInContext(await readFile(new URL('../assets/'+file,import.meta.url),'utf8'),context);
 }
 const hockey = context.Phase1Hockey;
