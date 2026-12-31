@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T02:43:58Z",
+  "builtAt": "2026-12-31T02:57:15Z",
   "game": {
     "id": "401918098",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "McCamish Pavilion",
     "city": "Atlanta",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:30Z",
-      "status": "進行中",
-      "awayScore": "80",
-      "homeScore": "60",
+      "status": "已結束",
+      "awayScore": 80,
+      "homeScore": 60,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 40,
+          "home": 30
+        },
+        {
+          "period": 2,
+          "away": 40,
+          "home": 30
+        }
+      ]
     },
     "away": {
       "key": "150",
@@ -368,7 +380,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -692,7 +704,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
