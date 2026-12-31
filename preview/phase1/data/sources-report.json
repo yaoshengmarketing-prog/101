@@ -711,7 +711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1694,
+      "count": 1744,
       "attempts": [
         {
           "httpStatus": 200
@@ -725,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 813,
+      "count": 896,
       "attempts": [
         {
           "httpStatus": 200
@@ -1496,7 +1496,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 966,
+      "count": 965,
       "attempts": [
         {
           "httpStatus": 200
@@ -1510,7 +1510,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 528,
+      "count": 524,
       "attempts": [
         {
           "httpStatus": 200
@@ -2092,12 +2092,15 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 200,
-      "error": "找不到有效開獎紀錄",
+      "httpStatus": 403,
+      "error": "HTTP 403",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2122,13 +2125,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2209,7 +2215,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1157,
+      "count": 1118,
       "attempts": [
         {
           "httpStatus": 200
@@ -2223,7 +2229,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 338,
+      "count": 299,
       "attempts": [
         {
           "httpStatus": 200

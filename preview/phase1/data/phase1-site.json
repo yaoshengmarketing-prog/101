@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-31T18:13:17Z",
-  "updatedAt": "2026-12-31T18:02:38.254Z",
-  "updatedAtTaiwan": "2027/01/01 02:02",
+  "builtAt": "2026-12-31T18:27:00Z",
+  "updatedAt": "2026-12-31T18:17:32.027Z",
+  "updatedAtTaiwan": "2027/01/01 02:17",
   "dates": {
     "yesterday": "2026/12/31",
     "today": "2027/01/01",
@@ -12,6 +12,10 @@
   "todayGames": [
     {
       "start": "2026-12-31T18:00Z",
+      "awayScore": 9,
+      "homeScore": 8,
+      "clock": "7:22",
+      "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NBA 美國職籃",
@@ -19,7 +23,7 @@
       "id": "401910226",
       "taiwanDate": "2027/01/01",
       "taiwanTime": "02:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "馬刺",
       "home": "黃蜂",
       "href": "basketball-v2-preview.html?league=nba&game=401910226",
@@ -33,19 +37,15 @@
         "Charlotte Hornets"
       ],
       "espnId": "401910226",
-      "awayScore": null,
-      "homeScore": null,
-      "winner": "",
+      "winner": "馬刺",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "主隊讓分 9、大小 206.5"
     },
     {
       "start": "2026-12-31T18:00Z",
-      "awayScore": 0,
-      "homeScore": 0,
-      "clock": "19:59",
+      "awayScore": 14,
+      "homeScore": 18,
+      "clock": "13:12",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -59,14 +59,14 @@
       "home": "霍華德大學野牛",
       "href": "basketball-v2-preview.html?league=ncaam&game=401932056",
       "file": "data/basketball-v2/games/ncaam-401932056.json",
-      "winner": "",
+      "winner": "霍華德大學野牛",
       "finish": ""
     },
     {
       "start": "2026-12-31T18:00Z",
-      "awayScore": 0,
-      "homeScore": 0,
-      "clock": "19:11",
+      "awayScore": 18,
+      "homeScore": 21,
+      "clock": "10:52",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -80,11 +80,15 @@
       "home": "漢普頓大學海盜",
       "href": "basketball-v2-preview.html?league=ncaam&game=401926829",
       "file": "data/basketball-v2/games/ncaam-401926829.json",
-      "winner": "",
+      "winner": "漢普頓大學海盜",
       "finish": ""
     },
     {
       "start": "2026-12-31T18:00Z",
+      "awayScore": 12,
+      "homeScore": 24,
+      "clock": "11:30",
+      "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NCAA 美國大學籃球",
@@ -92,23 +96,19 @@
       "id": "401924709",
       "taiwanDate": "2027/01/01",
       "taiwanTime": "02:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "Sarah Lawrence Gryphons",
       "home": "哥倫比亞大學雄獅",
       "href": "basketball-v2-preview.html?league=ncaam&game=401924709",
       "file": "data/basketball-v2/games/ncaam-401924709.json",
-      "awayScore": null,
-      "homeScore": null,
-      "winner": "",
-      "finish": "",
-      "clock": "",
-      "period": ""
+      "winner": "哥倫比亞大學雄獅",
+      "finish": ""
     },
     {
       "start": "2026-12-31T18:00Z",
-      "awayScore": 0,
-      "homeScore": 3,
-      "clock": "19:14",
+      "awayScore": 10,
+      "homeScore": 28,
+      "clock": "11:54",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -127,9 +127,9 @@
     },
     {
       "start": "2026-12-31T18:00Z",
-      "awayScore": 0,
-      "homeScore": 1,
-      "clock": "19:25",
+      "awayScore": 16,
+      "homeScore": 11,
+      "clock": "11:07",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -143,14 +143,14 @@
       "home": "阿帕拉契州立大學登山者",
       "href": "basketball-v2-preview.html?league=ncaam&game=401911957",
       "file": "data/basketball-v2/games/ncaam-401911957.json",
-      "winner": "阿帕拉契州立大學登山者",
+      "winner": "特洛伊大學特洛伊人",
       "finish": ""
     },
     {
       "start": "2026-12-31T18:00Z",
-      "awayScore": 0,
-      "homeScore": 3,
-      "clock": "18:59",
+      "awayScore": 9,
+      "homeScore": 12,
+      "clock": "11:51",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -405,7 +405,7 @@
       "home": "渥太華參議員",
       "href": "hockey-v2-preview.html?game=nhl-2026020642",
       "file": "data/hockey-v2/games/nhl-2026020642.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
       "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
     },
@@ -437,7 +437,7 @@
       "home": "底特律紅翼",
       "href": "hockey-v2-preview.html?game=nhl-2026020643",
       "file": "data/hockey-v2/games/nhl-2026020643.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
       "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
     },
@@ -470,9 +470,9 @@
       "home": "坦帕灣閃電",
       "href": "hockey-v2-preview.html?game=nhl-2026020644",
       "file": "data/hockey-v2/games/nhl-2026020644.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
-      "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
+      "oddsLine": "主隊受讓 1.5 球　大小 5.5 球"
     },
     {
       "start": "2026-12-31T19:00:00.000Z",
@@ -503,7 +503,7 @@
       "home": "哥倫布藍衣",
       "href": "hockey-v2-preview.html?game=nhl-2026020645",
       "file": "data/hockey-v2/games/nhl-2026020645.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
       "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
     },
@@ -712,7 +712,7 @@
       "home": "維加斯金騎士",
       "href": "hockey-v2-preview.html?game=nhl-2026020646",
       "file": "data/hockey-v2/games/nhl-2026020646.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
       "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
     },
@@ -1248,7 +1248,7 @@
       "home": "猶他猛獁",
       "href": "hockey-v2-preview.html?game=nhl-2026020647",
       "file": "data/hockey-v2/games/nhl-2026020647.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
       "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
     },
@@ -1405,7 +1405,7 @@
       "home": "卡加利火焰",
       "href": "hockey-v2-preview.html?game=nhl-2026020648",
       "file": "data/hockey-v2/games/nhl-2026020648.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
       "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
     },
@@ -1531,9 +1531,9 @@
       "home": "達拉斯星辰",
       "href": "hockey-v2-preview.html?game=nhl-2026020649",
       "file": "data/hockey-v2/games/nhl-2026020649.json",
-      "updatedAt": "2026-12-31T18:01:51.996Z",
+      "updatedAt": "2026-12-31T18:16:45.780Z",
       "winner": "",
-      "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
+      "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
     },
     {
       "awayAliases": [
@@ -3471,9 +3471,9 @@
       "taiwanTime": "03:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020644",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：尚未公布；客隊伊凡·傑米多夫（長期傷兵名單）、狄倫·拉金（長期傷兵名單）；主隊布蘭登·哈格爾（出賽成疑）、山姆·奧賴利（長期傷兵名單）",
+      "injury": "本場先發門將：尚未公布；客隊伊凡·傑米多夫（長期傷兵名單）、狄倫·拉金（長期傷兵名單）；主隊布蘭登·哈格爾（缺陣）、山姆·奧賴利（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓 1.5 球　大小 5.5 球",
+      "odds": "主隊受讓 1.5 球　大小 5.5 球",
       "away": "蒙特婁加拿大人",
       "home": "坦帕灣閃電",
       "awayAvg": "客場場均得 2.9、失 2.6",
@@ -3696,7 +3696,7 @@
       "taiwanTime": "04:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020646",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：尚未公布；客隊狄倫·杜貝（長期傷兵名單）；主隊拉斯穆斯·安德松（出賽成疑）、維克多·奧洛夫森（出賽成疑）",
+      "injury": "本場先發門將：尚未公布；客隊狄倫·杜貝（長期傷兵名單）、托瑞·克魯格（長期傷兵名單）；主隊拉斯穆斯·安德松（出賽成疑）、維克多·奧洛夫森（出賽成疑）",
       "injuryLabel": "傷兵／先發",
       "odds": "主隊讓 1.5 球　大小 6.5 球",
       "away": "聖路易藍調",
@@ -4446,7 +4446,7 @@
       "taiwanTime": "09:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020648",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：尚未公布；客隊加布里埃爾·維拉爾迪（長期傷兵名單）；主隊凱文·巴爾（長期傷兵名單）",
+      "injury": "本場先發門將：尚未公布；客隊加布里埃爾·維拉爾迪（長期傷兵名單）、尼克·布朱格斯塔德（長期傷兵名單）；主隊凱文·巴爾（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "主隊受讓 1.5 球　大小 6.5 球",
       "away": "溫尼伯噴射機",
@@ -4571,9 +4571,9 @@
       "taiwanTime": "10:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020649",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：尚未公布；客隊埃利·托爾瓦寧（長期傷兵名單）、阿爾貝茨·斯密茨（長期傷兵名單）；主隊阿圖·海瑞（出賽成疑）、傑森·羅伯森（長期傷兵名單）",
+      "injury": "本場先發門將：尚未公布；客隊埃利·托爾瓦寧（長期傷兵名單）、奧利佛·比約克斯特蘭（長期傷兵名單）；主隊阿圖·海瑞（出賽成疑）、傑森·羅伯森（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓 1.5 球　大小 5.5 球",
+      "odds": "主隊讓 1.5 球　大小 6.5 球",
       "away": "紐約遊騎兵",
       "home": "達拉斯星辰",
       "awayAvg": "客場場均得 2.3、失 3.2",
@@ -5054,7 +5054,7 @@
       "taiwanTime": "03:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020650",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：尚未公布；主隊羅斯·科爾頓（出賽成疑）、馬弗里克·布爾克（長期傷兵名單）",
+      "injury": "本場先發門將：尚未公布；客隊喬納·加喬維奇（長期傷兵名單）；主隊羅斯·科爾頓（出賽成疑）、馬弗里克·布爾克（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "主隊受讓 1.5 球　大小 6.5 球",
       "away": "佛羅里達美洲豹",
@@ -5254,9 +5254,9 @@
       "taiwanTime": "05:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020653",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：尚未公布；客隊歐文·蒂佩特（長期傷兵名單）；主隊麥可·米薩（出賽成疑）、札克·奧斯塔普丘克（長期傷兵名單）",
+      "injury": "本場先發門將：尚未公布；客隊歐文·蒂佩特（長期傷兵名單）、尼基塔·格列邊金（長期傷兵名單）；主隊麥可·米薩（出賽成疑）、札克·奧斯塔普丘克（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓 1.5 球　大小 6.5 球",
+      "odds": "主隊受讓 1.5 球　大小 6.5 球",
       "away": "費城飛人",
       "home": "聖荷西鯊魚",
       "awayAvg": "客場場均得 2.3、失 3",
@@ -6887,6 +6887,10 @@
       "today": [
         {
           "start": "2026-12-31T18:00Z",
+          "awayScore": 9,
+          "homeScore": 8,
+          "clock": "7:22",
+          "period": 1,
           "sport": "basketball",
           "sportLabel": "籃球",
           "league": "NBA 美國職籃",
@@ -6894,7 +6898,7 @@
           "id": "401910226",
           "taiwanDate": "2027/01/01",
           "taiwanTime": "02:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "馬刺",
           "home": "黃蜂",
           "href": "basketball-v2-preview.html?league=nba&game=401910226",
@@ -6908,12 +6912,8 @@
             "Charlotte Hornets"
           ],
           "espnId": "401910226",
-          "awayScore": null,
-          "homeScore": null,
-          "winner": "",
+          "winner": "馬刺",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "主隊讓分 9、大小 206.5"
         },
         {
@@ -8773,7 +8773,7 @@
           "home": "渥太華參議員",
           "href": "hockey-v2-preview.html?game=nhl-2026020642",
           "file": "data/hockey-v2/games/nhl-2026020642.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         },
@@ -8805,7 +8805,7 @@
           "home": "底特律紅翼",
           "href": "hockey-v2-preview.html?game=nhl-2026020643",
           "file": "data/hockey-v2/games/nhl-2026020643.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -8838,9 +8838,9 @@
           "home": "坦帕灣閃電",
           "href": "hockey-v2-preview.html?game=nhl-2026020644",
           "file": "data/hockey-v2/games/nhl-2026020644.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
-          "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
+          "oddsLine": "主隊受讓 1.5 球　大小 5.5 球"
         },
         {
           "start": "2026-12-31T19:00:00.000Z",
@@ -8871,7 +8871,7 @@
           "home": "哥倫布藍衣",
           "href": "hockey-v2-preview.html?game=nhl-2026020645",
           "file": "data/hockey-v2/games/nhl-2026020645.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -8903,7 +8903,7 @@
           "home": "維加斯金騎士",
           "href": "hockey-v2-preview.html?game=nhl-2026020646",
           "file": "data/hockey-v2/games/nhl-2026020646.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         },
@@ -8936,7 +8936,7 @@
           "home": "猶他猛獁",
           "href": "hockey-v2-preview.html?game=nhl-2026020647",
           "file": "data/hockey-v2/games/nhl-2026020647.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -8968,7 +8968,7 @@
           "home": "卡加利火焰",
           "href": "hockey-v2-preview.html?game=nhl-2026020648",
           "file": "data/hockey-v2/games/nhl-2026020648.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -9000,9 +9000,9 @@
           "home": "達拉斯星辰",
           "href": "hockey-v2-preview.html?game=nhl-2026020649",
           "file": "data/hockey-v2/games/nhl-2026020649.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
-          "oddsLine": "主隊讓 1.5 球　大小 5.5 球"
+          "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         }
       ],
       "tomorrow": [
@@ -9034,7 +9034,7 @@
           "home": "納許維爾掠奪者",
           "href": "hockey-v2-preview.html?game=nhl-2026020650",
           "file": "data/hockey-v2/games/nhl-2026020650.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -9066,7 +9066,7 @@
           "home": "芝加哥黑鷹",
           "href": "hockey-v2-preview.html?game=nhl-2026020651",
           "file": "data/hockey-v2/games/nhl-2026020651.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -9099,7 +9099,7 @@
           "home": "安納罕鴨",
           "href": "hockey-v2-preview.html?game=nhl-2026020652",
           "file": "data/hockey-v2/games/nhl-2026020652.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -9132,9 +9132,9 @@
           "home": "聖荷西鯊魚",
           "href": "hockey-v2-preview.html?game=nhl-2026020653",
           "file": "data/hockey-v2/games/nhl-2026020653.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
-          "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
+          "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
         {
           "start": "2027-01-01T23:00:00.000Z",
@@ -9164,7 +9164,7 @@
           "home": "匹茲堡企鵝",
           "href": "hockey-v2-preview.html?game=nhl-2026020654",
           "file": "data/hockey-v2/games/nhl-2026020654.json",
-          "updatedAt": "2026-12-31T18:01:51.996Z",
+          "updatedAt": "2026-12-31T18:16:45.780Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         }
