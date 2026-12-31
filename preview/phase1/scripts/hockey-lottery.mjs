@@ -1,6 +1,10 @@
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { day } from './sports.mjs';
 import { diskFiles } from './lottery-file-store.mjs';
+import { teamKey } from './hockey.mjs';
 
 import { lotteryLeague } from './lottery-leagues.mjs';
 import { lotteryNumber as number, lotteryPrice, lotterySide } from './lottery-markets.mjs';
@@ -123,4 +127,115 @@ export async function loadHockeyLottery(dataDir, dates, now, captureFile, io = d
     Promise.all(dates.map(date => read(join(dataDir,'lottery-raw',date + '.json'))))
   ]);
   return hockeyLotteryIndex({capture,raw,dates,now});
+}
+
+export function pairScoreboardHockey(row, games) {
+  const away = teamKey(row.away), home = teamKey(row.home);
+  if (!away || !home || away === home) return {reason:'戰情室隊名無唯一的 NHL 隊伍對應'};
+  const start = Date.parse(row.start);
+  const matches = games.filter(game => /^nhl-\d+$/.test(game.id) && game.status === 'scheduled' &&
+    Date.parse(game.start) > Date.parse(row.capturedAt) && day(game.start) === row.date &&
+    game.away.key === away && game.home.key === home && Math.abs(Date.parse(game.start) - start) <= 15*60_000);
+  if (matches.length === 1) return {game:matches[0]};
+  return {reason:matches.length ? '有多筆 NHL 賽程符合主客與開賽時間' : '找不到符合主客與開賽時間的 NHL 賽程'};
+}
+
+export function scoreboardHockeyMarket({code,odds,capturedAt}) {
+  if (!/^\d{4}$/.test(code)) return null;
+  const markets = {};
+  for (const [kind,sides] of [['moneyline',['away','home']],['spread',['away','home']],['total',['over','under']]]) {
+    const line = kind === 'moneyline' ? null : odds?.[kind];
+    const quotes = odds?.[kind === 'moneyline' ? kind : kind + 'Price'];
+    const prices = Object.fromEntries(Object.entries(quotes ?? {}).filter(([,price]) => Number.isFinite(price) && price > 1));
+    if ((line === null || Number.isFinite(line)) && sides.every(side => Object.hasOwn(prices,side))) {
+      markets[kind] = {line,prices,updatedAt:capturedAt};
+    }
+  }
+  return {code,availability:Object.keys(markets).length ? 'open' : 'unknown',updatedAt:capturedAt,markets};
+}
+
+export function hockeyLotteryTime(source) {
+  if (!source) return NaN;
+  const times = [source.updatedAt,...Object.values(source.markets ?? {}).map(row => row.updatedAt)]
+    .map(value => Date.parse(value)).filter(Number.isFinite);
+  return times.length ? Math.max(...times) : NaN;
+}
+
+export function mergeHockeyLottery(previous, incoming) {
+  if (!incoming) return previous;
+  if (!previous || previous.availability === 'recorded') return incoming;
+  if (previous.code !== incoming.code) return previous;
+  if (!Object.keys(incoming.markets).length || isDeepStrictEqual(previous,incoming)) return previous;
+  const markets = {};
+  for (const kind of new Set([...Object.keys(previous.markets),...Object.keys(incoming.markets)])) {
+    const old = previous.markets[kind], next = incoming.markets[kind];
+    const oldAt = old?.updatedAt ?? previous.updatedAt;
+    const nextAt = next?.updatedAt ?? incoming.updatedAt;
+    const useNext = next && (!old || Date.parse(nextAt) > Date.parse(oldAt) || !Number.isFinite(Date.parse(oldAt)));
+    const updatedAt = useNext ? nextAt : oldAt;
+    markets[kind] = {...(useNext ? next : old),...(updatedAt && {updatedAt})};
+  }
+  const times = new Set(Object.values(markets).map(market => market.updatedAt));
+  const [updatedAt] = times;
+  const availability = hockeyLotteryTime(incoming) > hockeyLotteryTime(previous) ? incoming.availability : previous.availability;
+  return {code:previous.code,availability,...(times.size === 1 && updatedAt && {updatedAt}),markets};
+}
+
+export function hockeyScoreboardFile(dataDir,date) {
+  return join(dataDir,'hockey-lottery',date + '.json');
+}
+
+export function matchesHockeyScoreboard(row,game) {
+  const start = Date.parse(game.start);
+  return row.teams[0] === game.teams[0] && row.teams[1] === game.teams[1] &&
+    Math.abs(Date.parse(row.start) - start) <= 15*60_000 && day(row.start) === day(start);
+}
+
+export function savedHockeyScoreboard(rows,game,asOf = Date.now()) {
+  const matches = rows.filter(row => matchesHockeyScoreboard(row,game));
+  if (matches.length !== 1) return null;
+  const [{taiwan}] = matches;
+  const observed = hockeyLotteryTime(taiwan);
+  return observed <= asOf && observed < Date.parse(game.start) ? taiwan : null;
+}
+
+export async function loadHockeyScoreboard(dataDir,dates,io = diskFiles) {
+  return (await Promise.all(dates.map(date => io.readJson(hockeyScoreboardFile(dataDir,date)))))
+    .flatMap(book => book?.games ?? []);
+}
+
+export async function syncHockeyV2Lottery(dataDir,io = diskFiles) {
+  const directory = join(dataDir,'hockey-v2','games');
+  const names = await readdir(directory).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const files = [join(dataDir,'hockey-v2-preview.json'),...names.filter(name => /^nhl-\d+\.json$/.test(name))
+    .map(name => join(directory,name))];
+  const snapshots = (await Promise.all(files.map(async file => ({file,snapshot:await io.readJson(file)}))))
+    .filter(({snapshot}) => /^\d+$/.test(snapshot?.match?.id) && Number.isFinite(Date.parse(snapshot.match.scoreboard?.start)));
+  const dates = [...new Set(snapshots.map(({snapshot}) => day(snapshot.match.scoreboard.start)))];
+  const [archive,legacy] = await Promise.all([loadHockeyScoreboard(dataDir,dates,io),io.readJson(join(dataDir,'hockey.json'))]);
+  const updated = [];
+  for (const {file,snapshot} of snapshots) {
+    const {id,away,home,scoreboard} = snapshot.match;
+    const teams = [teamKey(away?.name),teamKey(home?.name)];
+    const market = savedHockeyScoreboard(archive,{start:scoreboard.start,teams});
+    if (!market) continue;
+    const current = legacy?.games?.find(game => game.id === 'nhl-' + id && game.away.key === teams[0] &&
+      game.home.key === teams[1] && Date.parse(game.start) === Date.parse(scoreboard.start));
+    const previous = snapshot.odds?.taiwan;
+    let taiwan = mergeHockeyLottery(market,current?.hockey?.taiwan);
+    if (previous?.code === taiwan.code) taiwan = mergeHockeyLottery(previous,taiwan);
+    if (scoreboard.status !== '未開賽') taiwan = {...taiwan,availability:'closed'};
+    if (isDeepStrictEqual(previous,taiwan)) continue;
+    snapshot.odds = {...snapshot.odds,taiwan};
+    await io.writeText(file,JSON.stringify(snapshot,null,2) + '\n');
+    updated.push(file);
+  }
+  return updated;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await syncHockeyV2Lottery(process.argv[2] ?? fileURLToPath(new URL('../data/',import.meta.url)));
 }

@@ -10,7 +10,8 @@ import { footballSeason } from './football-pregame.mjs';
 import { capturedNbaMarket, observedMarkets, storeLineObservations } from './nba-line-snapshots.mjs';
 import { captureTime, lotteryRawFile, readBrowserCapture, storeRawLotteryGames, validDate } from './lottery-capture-import.mjs';
 import { importNflRawOdds } from './nfl-odds.mjs';
-import { hockeyLotteryMarket, loadHockeyLottery } from './hockey-lottery.mjs';
+import { hockeyLotteryMarket, hockeyScoreboardFile, loadHockeyLottery, matchesHockeyScoreboard, mergeHockeyLottery,
+  pairScoreboardHockey, scoreboardHockeyMarket, syncHockeyV2Lottery } from './hockey-lottery.mjs';
 import { teamKey as hockeyTeamKey } from './hockey.mjs';
 import { freshness, planLotteryFiles } from './lottery-file-store.mjs';
 import { findOddsHistory, matchOdds, nflTaiwanOdds, officialFootballLeague, officialFootballTournament, parseOfficialFootball, parseTaiwanList, parseTaiwanMarket, taiwanTeamsMapped } from './odds.mjs';
@@ -21,7 +22,7 @@ import { day, shift } from './sports.mjs';
 const repo = fileURLToPath(new URL('../../..',import.meta.url));
 const endpoint = new URL('/services/content/get',LOTTERY);
 const sportCode = {nba:'BKB',football:'FBL'};
-const scoreboardSports = {nba:'basketball',football:'football'};
+const scoreboardSports = {nba:'basketball',football:'football',nhl:'ice_hockey'};
 const requestLimit = 80;
 const interval = 5000;
 const json = body => JSON.stringify(body,null,2) + '\n';
@@ -72,58 +73,82 @@ async function fetchOfficial(fetcher,sport,date) {
   return {status,body,capturedAt:new Date().toISOString()};
 }
 
-async function fetchScoreboard({fetcher,sports,date,maxRequests}) {
+async function fetchScoreboard({fetcher,sports,dates,maxRequests,onBlock}) {
   let requests = 0, nextRequestAt = 0;
-  async function get(path) {
+  const requested = new Set();
+  async function get(url) {
+    const key = new URL(url);
+    key.searchParams.sort();
+    if (requested.has(key.href)) throw new Error('運彩戰情室分頁重複：' + url);
     if (requests >= maxRequests) throw new Error('運彩戰情室已達 ' + maxRequests + ' 筆請求上限，整輪停止');
     for (let remaining = nextRequestAt - performance.now(); remaining > 0; remaining = nextRequestAt - performance.now()) {
       await delay(Math.ceil(remaining));
     }
+    requested.add(key.href);
     requests++;
-    const response = await fetcher(new URL(path,SCOREBOARD).href,{
+    const response = await fetcher(url,{
       method:'GET',credentials:'omit',redirect:'manual',signal:AbortSignal.timeout(18000),headers:{Accept:'text/html'}
     });
+    nextRequestAt = performance.now() + interval;
     const status = response.status;
-    const challenge = /challenge-platform|\/cdn-cgi\/challenge/i.test(response.headers.get('location') ?? '') ||
+    const challenge = /challenge|captcha|verif|security[-_]check/i.test(response.headers.get('location') ?? '') ||
       response.headers.get('cf-mitigated')?.toLowerCase() === 'challenge';
-    const blocked = () => new SourceBlocked('運彩戰情室來源已擋下請求（HTTP ' + status + ' 或驗證頁，第 ' + requests + ' 筆）');
+    const blocked = () => new SourceBlocked('運彩戰情室來源已擋下請求（HTTP ' + status + ' 或驗證頁）：' + url);
     if ([403,429].includes(status) || challenge) {
       await response.body?.cancel().catch(() => {});
       throw blocked();
     }
     const html = await response.text();
     const title = html.match(/<title\b[^>]*>([^<]*)<\/title>/i)?.[1] ?? '';
-    if (/just a moment|attention required|access denied|security check|verify|驗證|人機/i.test(title) ||
-        /cf-chl-|challenge-platform|cf-turnstile|g-recaptcha|h-captcha/i.test(html)) throw blocked();
+    if (/just a moment|attention required|access denied|security check|challenge|verif|驗證|人機/i.test(title) ||
+        /cf-chl-|challenge-(?:platform|form)|cf-turnstile|g-recaptcha|h-captcha/i.test(html) ||
+        /verify (?:that )?you are (?:a )?human|checking your browser|enable javascript and cookies to continue|驗證(?:您|你)是(?:真人|人類)|人機驗證/i.test(html)) throw blocked();
     if (status !== 200) throw new Error('運彩戰情室 HTTP ' + status + '，已停止本輪');
     nextRequestAt = performance.now() + interval;
     return {html,capturedAt:new Date().toISOString()};
   }
 
-  const events = new Map();
+  const bySport = new Map();
   for (const sport of sports) {
     const listSport = scoreboardSports[sport];
-    const seen = new Set();
-    for (let path = '/events?sport=' + listSport; path;) {
-      const pageUrl = new URL(path,SCOREBOARD);
-      if (pageUrl.origin !== SCOREBOARD || pageUrl.pathname !== '/events' || pageUrl.searchParams.get('sport') !== listSport ||
-          seen.has(pageUrl.href)) throw new Error('運彩戰情室賽前分頁連結無效，已停止本輪');
-      seen.add(pageUrl.href);
-      const {html} = await get(path);
-      const {games,next} = parseTaiwanList(html);
-      for (const row of games) {
-        if (row.path.startsWith('/events/' + listSport + '/') && !row.final && day(row.start) === date) events.set(row.path,row);
+    const events = new Map();
+    try {
+      for (let path = '/events?sport=' + listSport; path;) {
+        const pageUrl = new URL(path,SCOREBOARD);
+        if (pageUrl.origin !== SCOREBOARD || pageUrl.pathname !== '/events' || pageUrl.searchParams.get('sport') !== listSport)
+          throw new Error('運彩戰情室賽前分頁連結無效，已停止本輪');
+        const {html} = await get(pageUrl.href);
+        const {games,next} = parseTaiwanList(html);
+        for (const row of games) {
+          if (!row.path.startsWith('/events/' + listSport + '/') || row.final || !dates.includes(day(row.start))) continue;
+          if (sport === 'nhl' && row.date !== day(row.start)) continue;
+          if (events.has(row.path) && !isDeepStrictEqual(events.get(row.path),row)) events.set(row.path,null);
+          else if (!events.has(row.path)) events.set(row.path,row);
+        }
+        path = next;
       }
-      path = next;
+      bySport.set(sport,events);
+    } catch (error) {
+      if (!(error instanceof SourceBlocked)) throw error;
+      await onBlock(sport,error);
     }
   }
 
   const rows = [];
-  for (const row of events.values()) {
-    if (Date.parse(row.start) <= Date.now()) continue;
-    const {html,capturedAt} = await get(row.path);
-    if (!html.includes('data-event-detail="' + row.path + '"')) throw new Error('運彩戰情室詳情與清單的賽事不符：' + row.code);
-    if (Date.parse(row.start) > Date.parse(capturedAt)) rows.push({...row,capturedAt,odds:parseTaiwanMarket(html,row.code)});
+  for (const [sport,events] of bySport) {
+    const sportRows = [];
+    try {
+      for (const row of events.values()) {
+        if (!row || Date.parse(row.start) <= Date.now()) continue;
+        const {html,capturedAt} = await get(new URL(row.path,SCOREBOARD).href);
+        if (!html.includes('data-event-detail="' + row.path + '"')) throw new Error('運彩戰情室詳情與清單的賽事不符：' + row.code);
+        if (Date.parse(row.start) > Date.parse(capturedAt)) sportRows.push({...row,capturedAt,odds:parseTaiwanMarket(html,row.code)});
+      }
+      rows.push(...sportRows);
+    } catch (error) {
+      if (!(error instanceof SourceBlocked)) throw error;
+      await onBlock(sport,error);
+    }
   }
   return {rows,requests};
 }
@@ -233,6 +258,45 @@ async function storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions
     files.push(oddsFile);
   }
   return files;
+}
+
+async function storeHockeyScoreboard(dataDir,hockey,matched,unmatched,io) {
+  const files = [];
+  let count = 0;
+  if (!matched.length) return {files,count};
+  for (const [date,rows] of Map.groupBy(matched,({row}) => row.date)) {
+    const file = hockeyScoreboardFile(dataDir,date);
+    const previous = await io.readJson(file);
+    const games = new Map((previous?.games ?? []).map(game => [game.id,game]));
+    for (const {row,game,market} of rows) {
+      const teams = [game.away.key,game.home.key];
+      const saved = [...games.values()].filter(saved => matchesHockeyScoreboard(saved,{start:game.start,teams}));
+      const old = game.hockey?.taiwan;
+      if (saved.length > 1 || [old,saved[0]?.taiwan].some(value => value?.code &&
+          value.availability !== 'recorded' && value.code !== market.code)) {
+        unmatched.push({code:row.code,league:'nhl',start:row.start,reason:'運彩編號或場次與既有盤口有衝突'});
+        continue;
+      }
+      const prior = mergeHockeyLottery(old,saved[0]?.taiwan);
+      const taiwan = mergeHockeyLottery(prior,market);
+      if (saved[0]) games.delete(saved[0].id);
+      games.set(game.id,{id:game.id,start:game.start,teams,taiwan});
+      game.hockey = {...game.hockey,taiwan};
+      count++;
+    }
+    const snapshot = {schema:1,date,games:[...games.values()]};
+    if (!isDeepStrictEqual(snapshot,previous) && snapshot.games.length) {
+      await io.writeText(file,json(snapshot));
+      files.push(file);
+    }
+  }
+  const file = join(dataDir,'hockey.json');
+  if (!isDeepStrictEqual(hockey,await io.readJson(file))) {
+    await io.writeText(file,json(hockey));
+    files.push(file);
+  }
+  if (count) files.push(...await syncHockeyV2Lottery(dataDir,io));
+  return {files,count};
 }
 
 async function priorTaiwan(dataDir,io,game) {
@@ -463,7 +527,7 @@ async function importBrowserCapture({date,capturedAt,games,via,incomplete,diagno
   return {date,capturedAt,via,sports,byDate,nfl,nflUpdates,files,incomplete,...(diagnostics && {diagnostics})};
 }
 
-export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fetcher=fetch,input,source='official',maxRequests,
+export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fetcher=fetch,input,source='official',maxRequests,days=1,
     maxAgeMinutes=30,commit=false,dryRun=false}) {
   const offline = input !== undefined;
   if (dryRun && commit) throw new Error('--dry-run 與 --commit 互斥');
@@ -480,13 +544,16 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
       if (Number.isFinite(time)) date = day(time);
     }
   }
-  if (!browser && !validDate(date))
-    throw new Error('請指定有效的台北日期 YYYY-MM-DD');
-  if (!browser && (!sports?.length || new Set(sports).size !== sports.length || sports.some(sport => !Object.hasOwn(sportCode,sport))))
-    throw new Error('請以 --sports nba,football 指定運動');
-
   const scoreboard = source === 'scoreboard';
   if (!['official','scoreboard'].includes(source) || scoreboard && offline) throw new Error('請選擇 --source official、--source scoreboard 或 --input');
+  if (scoreboard) date ??= day(Date.now());
+  if (!browser && !validDate(date)) throw new Error('請指定有效的台北日期 YYYY-MM-DD');
+  if (!browser && (!sports?.length || new Set(sports).size !== sports.length ||
+      sports.some(sport => !Object.hasOwn(scoreboard ? scoreboardSports : sportCode,sport))))
+    throw new Error('請以 --sports ' + (scoreboard ? 'nba,football,nhl' : 'nba,football') + ' 指定運動');
+  if (![1,2].includes(Number(days)) || !scoreboard && Number(days) !== 1)
+    throw new Error('--days 2 只適用於戰情室，可抓取指定台北日期及次日');
+  const dates = scoreboard && Number(days) === 2 ? [date,shift(date,1)] : [date];
   if (maxRequests !== undefined && (!scoreboard || !/^\d+$/.test(maxRequests) || Number(maxRequests) < 1 || Number(maxRequests) > requestLimit))
     throw new Error('--max-requests 只適用於戰情室，必須介於 1 至 ' + requestLimit);
   const work = async () => {
@@ -502,14 +569,18 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
     }
     const blockedFile = lock + '.blocked';
     const blocked = offline ? [] : (await read(blockedFile) ?? '').split('\n').filter(line => line.trim());
-    if (blocked.some(line => line.startsWith('scoreboard:') === scoreboard))
+    if (!scoreboard && blocked.some(line => !line.startsWith('scoreboard:')))
       throw new Error('這個來源曾擋下請求。已暫停連線，可用 --input 匯入保存的公開回應');
-    const recordBlock = error => writeFile(blockedFile,[...blocked,(scoreboard ? 'scoreboard: ' : '') + error.message,''].join('\n'));
+    const recordBlock = async (error,sport) => {
+      blocked.push((sport ? 'scoreboard:' + sport + ': ' : '') + error.message);
+      await writeFile(blockedFile,[...blocked,''].join('\n'));
+    };
     if (commit) prepareMain();
-    const season = footballSeason(date + 'T12:00:00+08:00');
-    const schedule = await fixtures(dataDir,date,season);
+    const schedule = (await Promise.all(dates.map(date => fixtures(dataDir,date,footballSeason(date + 'T12:00:00+08:00'))))).flat();
     const nbaRows = [], footballRows = new Map();
     const counts = {}, captured = {}, unmatched = [];
+    const blockedSports = {};
+    let hockey, hockeyMatches = [];
     let requests;
 
     function saveFootball(row,game,capturedAt,markets) {
@@ -519,17 +590,31 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
     }
 
     if (scoreboard) {
-      let result;
-      try { result = await fetchScoreboard({fetcher,sports,date,maxRequests:Number(maxRequests ?? requestLimit)}); }
-      catch (error) {
-        if (error instanceof SourceBlocked) await recordBlock(error);
-        throw error;
+      for (const sport of sports) {
+        if (blocked.some(line => line.startsWith('scoreboard:' + sport + ':') ||
+            sport !== 'nhl' && line.startsWith('scoreboard: '))) blockedSports[sport] = '曾擋下請求，已暫停連線';
       }
+      const active = sports.filter(sport => !Object.hasOwn(blockedSports,sport));
+      if (!active.length) throw new Error('運彩戰情室已暫停連線：' + sports.join('、'));
+      const result = await fetchScoreboard({fetcher,sports:active,dates,maxRequests:Number(maxRequests ?? requestLimit),
+        async onBlock(sport,error) {
+          blockedSports[sport] = error.message;
+          await recordBlock(error,sport);
+        }
+      });
+      if (active.every(sport => blockedSports[sport])) throw new Error(Object.values(blockedSports).join('；'));
       requests = result.requests;
+      if (result.rows.some(row => row.league === 'nhl')) hockey = await io.readJson(join(dataDir,'hockey.json'));
+      const codes = Map.groupBy(result.rows.filter(row => row.league === 'nhl'),row => row.date + '/' + row.code);
       for (const row of result.rows) {
-        const {game,reason} = pairLotteryGame(row,schedule,row.league,row.capturedAt);
+        const {game,reason} = row.league !== 'nhl' ? pairLotteryGame(row,schedule,row.league,row.capturedAt) :
+          codes.get(row.date + '/' + row.code).length === 1 ? pairScoreboardHockey(row,hockey?.games ?? []) :
+            {reason:'同日運彩賽事編號重複'};
         if (!game) {
           unmatched.push({code:row.code,league:row.league,away:row.away,home:row.home,start:row.start,reason});
+        } else if (row.league === 'nhl') {
+          const market = scoreboardHockeyMarket(row);
+          if (market) hockeyMatches.push({row,game,market});
         } else if (row.odds && row.league === 'nba') {
           nbaRows.push(...observedMarkets(game,row.odds,'taiwan','taiwan-scoreboard',row.capturedAt));
         } else if (row.odds) {
@@ -537,7 +622,14 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
           if (markets.length) saveFootball(row,game,row.capturedAt,markets);
         }
       }
-      for (const sport of sports) counts[sport] = sport === 'nba' ? new Set(nbaRows.map(row => row.id)).size : footballRows.size;
+      const nhlRows = [];
+      for (const matches of Map.groupBy(hockeyMatches,({game}) => game.id).values()) {
+        if (matches.length === 1) nhlRows.push(matches[0]);
+        else for (const {row} of matches) unmatched.push({code:row.code,league:'nhl',start:row.start,reason:'多筆運彩賽事對應同一筆 NHL 賽程'});
+      }
+      for (const sport of sports) counts[sport] = sport === 'nba' ? new Set(nbaRows.map(row => row.id)).size :
+        sport === 'football' ? footballRows.size : nhlRows.length;
+      hockeyMatches = nhlRows;
     } else {
       for (const sport of sports) {
         let parsed;
@@ -573,14 +665,17 @@ export async function captureLotteryLines({date,sports,dataDir,oddsFile,lock,fet
       }
     }
 
-    if (!dryRun && Object.values(counts).every(count => count === 0)) throw new Error('指定台北日期沒有可保存的賽前盤口' +
+    if (!dryRun && !Object.keys(blockedSports).length && Object.values(counts).every(count => count === 0)) throw new Error('指定台北日期沒有可保存的賽前盤口' +
       (scoreboard ? '（' + requests + ' 筆請求）' + (unmatched.length ? '；配對失敗：' + JSON.stringify(unmatched) : '') : ''));
     const decisions = dryRun ? {nba:new Map(),football:new Map()} : null;
     const files = await storeSnapshots(dataDir,oddsFile,nbaRows,footballRows,io,decisions);
+    const hockeyStored = await storeHockeyScoreboard(dataDir,hockey,hockeyMatches,unmatched,io);
+    if (Object.hasOwn(counts,'nhl')) counts.nhl = hockeyStored.count;
+    files.push(...hockeyStored.files);
     const changedFiles = await io.flush();
     if (commit) publishMain(files,date);
     const incomplete = offline && input.stopped ? String(input.stopped) : null;
-    const report = {date,games:counts,files,...(scoreboard ? {requests,unmatched} : {}),...(incomplete ? {incomplete} : {})};
+    const report = {date,games:counts,files,...(scoreboard ? {dates,requests,unmatched,blockedSports} : {}),...(incomplete ? {incomplete} : {})};
     if (!dryRun) return report;
     const byDate = {[date]:{}};
     for (const sport of sports) {
@@ -670,7 +765,7 @@ function printDryRun(result) {
 async function main(args) {
   const {values} = parseArgs({args,options:{
     date:{type:'string'},sports:{type:'string'},input:{type:'string'},commit:{type:'boolean'},
-    source:{type:'string'},'max-requests':{type:'string'},'max-age-minutes':{type:'string'},
+    source:{type:'string'},days:{type:'string'},'max-requests':{type:'string'},'max-age-minutes':{type:'string'},
     'dry-run':{type:'boolean'},json:{type:'boolean'}
   }});
   if (values['dry-run'] && values.commit) throw new Error('--dry-run 與 --commit 互斥');
@@ -679,9 +774,10 @@ async function main(args) {
     oddsFile:join(repo,'football/official-odds-snapshots.json'),
     lock:values['dry-run'] ? undefined : join(git(['rev-parse','--path-format=absolute','--git-common-dir']),'lottery-lines.lock'),
     input:values.input === undefined ? undefined : JSON.parse(await readFile(resolve(values.input),'utf8')),
-    source:values.source,maxRequests:values['max-requests'],maxAgeMinutes:values['max-age-minutes'],commit:values.commit,dryRun:values['dry-run']
+    source:values.source,days:values.days,maxRequests:values['max-requests'],maxAgeMinutes:values['max-age-minutes'],commit:values.commit,dryRun:values['dry-run']
   });
   if (result.incomplete) console.warn('不完整：' + result.incomplete);
+  for (const [sport,reason] of Object.entries(result.blockedSports ?? {})) console.warn(sport + '：' + reason);
   if (result.dryRun && !values.json) printDryRun(result);
   else console.log(JSON.stringify(result,null,values.json ? 2 : undefined));
 }

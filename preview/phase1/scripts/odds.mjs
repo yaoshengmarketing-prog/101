@@ -152,9 +152,10 @@ export function parseTaiwanList(html, {allLeagues = false} = {}) {
     const [url,sport,date,code] = path.slice(1);
     const name = tournament ?? meta.replace(/\s*(?:未開賽|已結束)$/, '');
     const league = sport === 'football' ? officialFootballLeague({tournamentname:name}) :
-      sport === 'basketball' && lotteryLeague(name) === 'nba' ? 'nba' : undefined;
+      sport === 'basketball' && lotteryLeague(name) === 'nba' ? 'nba' :
+      sport === 'ice_hockey' && lotteryLeague(name) === 'nhl' ? 'nhl' : undefined;
     if (allLeagues) return [{path:url,sport,date,code,start,league,tournament,status,away,home}];
-    if (!league || !['basketball','football'].includes(sport) || !['未開賽','已結束'].includes(status)) return [];
+    if (!league || !['未開賽','已結束'].includes(status)) return [];
     return [{path:url,date,code,start,league,away,home,final:status === '已結束'}];
   });
   const pages = [...html.matchAll(/<nav\b[^>]*aria-label="([^"]*賽事分頁)"[^>]*>([\s\S]*?)<\/nav>/g)];
@@ -168,7 +169,7 @@ export function parseTaiwanMarket(html, code) {
   const tables = new Map();
   for (const [,title,table] of html.matchAll(/<h3\b[^>]*>(讓分|不讓分|大小分)<\/h3>\s*<table\b[^>]*>([\s\S]*?)<\/table>/g)) {
     const rows = [...table.matchAll(/<tr>\s*<th\b[^>]*>([^<]+)<\/th>\s*<td\b[^>]*>([^<]+)<\/td>\s*<td\b[^>]*>([^<]+)<\/td>\s*<\/tr>/g)];
-    tables.set(title,new Map(rows.map(([,label,open,latest]) => [label,[number(open),number(latest)]])));
+    tables.set(title,tables.has(title) ? null : new Map(rows.map(([,label,open,latest]) => [label,[number(open),number(latest)]])));
   }
   const snapshot = index => {
     const read = (market,label) => tables.get(market)?.get(label)?.[index];
