@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T02:04:44Z",
+  "builtAt": "2026-12-31T02:18:12Z",
   "game": {
     "id": "401929422",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "Al Lawson Center",
     "city": "Tallahassee",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:00Z",
-      "status": "進行中",
-      "awayScore": "83",
-      "homeScore": "74",
+      "status": "已結束",
+      "awayScore": 84,
+      "homeScore": 74,
       "period": 2,
-      "clock": "0:29"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 44,
+          "home": 36
+        },
+        {
+          "period": 2,
+          "away": 40,
+          "home": 38
+        }
+      ]
     },
     "away": {
       "key": "7639",
@@ -442,7 +454,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
