@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T20:48:10Z",
+  "builtAt": "2026-12-31T21:16:06Z",
   "game": {
     "id": "401911963",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Chartway Arena",
     "city": "Norfolk",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T19:00Z",
-      "status": "進行中",
-      "awayScore": "59",
-      "homeScore": "64",
+      "status": "已結束",
+      "awayScore": 61,
+      "homeScore": 68,
       "period": 2,
-      "clock": "1:36"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 35,
+          "home": 35
+        },
+        {
+          "period": 2,
+          "away": 26,
+          "home": 33
+        }
+      ]
     },
     "away": {
       "key": "2433",
@@ -396,7 +408,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -720,7 +732,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 5,

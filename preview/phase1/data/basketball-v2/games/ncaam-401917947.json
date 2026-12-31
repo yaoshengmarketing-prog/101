@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T20:48:10Z",
+  "builtAt": "2026-12-31T21:16:06Z",
   "game": {
     "id": "401917947",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Farris Center",
     "city": "Conway",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T19:00Z",
-      "status": "進行中",
-      "awayScore": "64",
-      "homeScore": "55",
+      "status": "已結束",
+      "awayScore": 67,
+      "homeScore": 64,
       "period": 2,
-      "clock": "4:41"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 41,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 26,
+          "home": 33
+        }
+      ]
     },
     "away": {
       "key": "526",
@@ -426,7 +438,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -750,7 +762,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,

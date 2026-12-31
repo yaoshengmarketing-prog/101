@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T20:48:10Z",
+  "builtAt": "2026-12-31T21:16:06Z",
   "game": {
     "id": "401929398",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Baxter Arena",
     "city": "Omaha",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T19:00Z",
-      "status": "進行中",
-      "awayScore": "59",
-      "homeScore": "68",
+      "status": "已結束",
+      "awayScore": 73,
+      "homeScore": 93,
       "period": 2,
-      "clock": "6:21"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 28,
+          "home": 34
+        },
+        {
+          "period": 2,
+          "away": 45,
+          "home": 59
+        }
+      ]
     },
     "away": {
       "key": "123350",
@@ -442,7 +454,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
