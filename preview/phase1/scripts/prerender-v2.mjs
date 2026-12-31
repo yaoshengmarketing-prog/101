@@ -292,14 +292,14 @@ function hockey() {
     extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootHub());</script>`,
   });
   const gamePage = renderSport(
-    ["assets/v2-common.js", "assets/hockey-v2.js"],
+    ["assets/v2-common.js", "assets/hockey-markets.js", "assets/hockey-v2.js"],
     "",
     (sandbox, dom) => sandbox.HockeyV2.render(preview),
   );
   writePage("hockey-v2-preview.html", {
     ...gamePage,
     css: ["assets/hockey-v2.css", "assets/v2-match.css"],
-    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/hockey-v2.js"],
+    scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/hockey-markets.js", "assets/hockey-v2.js"],
     extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>HockeyV2.bootPreview());</script>`,
   });
 }

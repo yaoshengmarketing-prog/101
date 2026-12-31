@@ -411,7 +411,8 @@ def check_stat_chips(htmls: dict[str, str]) -> None:
         if goalie is None or note is None:
             continue
 
-        match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
+        hockey_js = ["assets/v2-common.js", "assets/hockey-markets.js", "assets/hockey-v2.js"]
+        match = render_hub(hockey_js, "HockeyV2", game, "render")
         # 守門員與樣本場次會隨每日資料更新，改由同一份資料推出預期值，只檢查小格呈現方式。
         record = re.sub(r"(\d+) (?=勝|敗|延長敗)", lambda m: m[1] + "\u00a0", goalie["record"])
         saros = re.search(r'<h3 class="stat-name">' + re.escape(goalie["name"]) + r' <small>主力</small></h3>(.*?)</article>', match, re.S)
@@ -429,7 +430,7 @@ def check_stat_chips(htmls: dict[str, str]) -> None:
         assert venue and cells(venue[1]) == [(f"{venue_away} 客場", f"{venue_away_count} 場"), (f"{venue_home} 主場", f"{venue_home_count} 場")], cells(venue[1]) if venue else None
         fallback = "全季 38 場，主場 16 場，另有 2 場未列。"
         game["notes"]["sample"] = fallback
-        match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
+        match = render_hub(hockey_js, "HockeyV2", game, "render")
         assert f"<p>{fallback}</p>" in match
         break
     else:

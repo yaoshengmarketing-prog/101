@@ -63,6 +63,21 @@ const total = table('大小分',[['盤口',6.5,5.5],['大','—',1.73],['小','�
 const detail = (path,html) => `<header data-event-detail="${path}"></header>${html}`;
 const asRow = game => ({away:game.away.name,home:game.home.name,start:game.start,date:dates[0],capturedAt:at});
 
+const app = {innerHTML:'',querySelector:() => null,querySelectorAll:() => []};
+const element = {setAttribute() {},getAttribute:() => null};
+const document = {getElementById:() => app,querySelector:() => null,querySelectorAll:() => [],
+  head:{appendChild() {}},createElement:() => element,documentElement:element};
+const context = createContext({document,URLSearchParams,location:{search:'?game='+first.id},__V2_PRERENDER__:true});
+for (const file of ['v2-common.js','hockey-markets.js','hockey-v2.js','hockey.js']) {
+  runInContext(await readFile(new URL('../assets/'+file,import.meta.url),'utf8'),context);
+}
+const legacy = context.Phase1Hockey;
+const marketRow = (markup, label) =>
+  [...markup.matchAll(/<tr><th scope="row">([\s\S]*?)<\/tr>/g)]
+    .find(([, header]) => header.startsWith(label + '<'))?.[0];
+const times = markup => [...markup.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>/g)]
+  .map(([,at,text]) => [at,text.replace(/\s+/g,' ')]);
+
 async function setup(t, today = first) {
   const root = await mkdtemp(join(tmpdir(),'hockey-scoreboard-'));
   t.after(() => rm(root,{recursive:true,force:true}));
@@ -212,27 +227,63 @@ test('一次抓台北今天和明天，略過其他聯盟，兩套 NHL 單場頁
   assert.deepEqual(rebuilt.snapshot.games.find(game => game.id === first.id).hockey.taiwan,quote);
   const baselineGame = {...rebuilt.snapshot.games[0],hockey:{...rebuilt.snapshot.games[0].hockey,taiwan:null}};
 
-  const app = {innerHTML:'',querySelector:() => null,querySelectorAll:() => []};
-  const element = {setAttribute() {},getAttribute:() => null};
-  const document = {getElementById:() => app,querySelector:() => null,querySelectorAll:() => [],
-    head:{appendChild() {}},createElement:() => element,documentElement:element};
-  const context = createContext({document,URLSearchParams,location:{search:'?game='+first.id},__V2_PRERENDER__:true});
-  for (const file of ['v2-common.js','hockey-v2.js','hockey.js']) {
-    runInContext(await readFile(new URL('../assets/'+file,import.meta.url),'utf8'),context);
-  }
   context.HockeyV2.render(await read(v2));
-  const markup = app.innerHTML;
-  assert.match(markup,/台灣運彩盤（正規 60 分鐘）/);
-  assert.match(markup,/運彩編號<\/span><strong[^>]*>4410/);
-  assert.match(markup,/讓分<\/span><strong[^>]*>主隊 \+1 球・客隊 2\.65・主隊 1\.45・0?1\/0?1\s+00:15 擷取/);
-  assert.match(markup,/大小分<\/span><strong[^>]*>6\.5 球・大 1\.98・小 1\.62・12\/31\s+23:00 擷取/);
-  assert.doesNotMatch(markup,/\[object Object\]/);
-  const preview = context.Phase1Hockey;
-  const legacy = preview.marketDetail(rebuilt.snapshot.games[0]);
-  assert.match(legacy,/讓分<\/dt><dd>[^<]+<time datetime="2026-12-31T16:15:00.000Z"/);
-  assert.match(legacy,/大小<\/dt><dd>[^<]+<time datetime="2026-12-31T15:00:00.000Z"/);
-  assert.equal(preview.panels(rebuilt.snapshot.games[0],['蒙特婁加拿大人','坦帕灣閃電']).form,
-    preview.panels(baselineGame,['蒙特婁加拿大人','坦帕灣閃電']).form);
+  assert.match(app.innerHTML,/台灣運彩盤（正規 60 分鐘）/);
+  assert.match(legacy.marketDetail(rebuilt.snapshot.games[0]),/運彩盤<small>正規 60 分鐘/);
+  for (const markup of [app.innerHTML,legacy.marketDetail(rebuilt.snapshot.games[0])]) {
+    assert.match(markup,/運彩編號 <strong>4410<\/strong>/);
+    assert.match(markup,/蒙特婁加拿大人<span class="hockey-market-role">（客）<\/span><\/th>/);
+    assert.match(markup,/坦帕灣閃電<span class="hockey-market-role">（主）<\/span><\/th>/);
+    assert.match(markup,/<th scope="col">大<\/th><th scope="col">小<\/th>/);
+    for (const [label,line,away,home,stamp,display] of [
+      ['讓分','主 +1 球','2.65','1.45',at,'01/01 00:15'],
+      ['不讓分','—','2.15','2.25',at,'01/01 00:15'],
+      ['大小分','6.5 球','1.98','1.62',older,'12/31 23:00'],
+      ['第一節大小','1.5 球','1.65','1.89',older,'12/31 23:00']
+    ]) {
+      const row = marketRow(markup,label);
+      assert.ok(row,label);
+      assert.deepEqual([...row.matchAll(/<td>([^<]+)<\/td>/g)].map(([,value]) => value),[line,away,home]);
+      assert.deepEqual(times(row),[[stamp,display]]);
+    }
+    assert.doesNotMatch(markup,/\[object Object\]/);
+  }
+  assert.equal(legacy.panels(rebuilt.snapshot.games[0],['蒙特婁加拿大人','坦帕灣閃電']).form,
+    legacy.panels(baselineGame,['蒙特婁加拿大人','坦帕灣閃電']).form);
+});
+
+test('同時間只顯示一次，保留和局、單隊大小及各玩法缺少擷取時間', () => {
+  const markets = {...previous.markets,
+    moneyline:{line:null,prices:{away:2.15,home:2.25,draw:4.5}},
+    awayTotal:{line:2.5,prices:{over:1.75}},
+    homeTotal:{line:3.5,prices:{under:1.95}}};
+  const render = taiwan => {
+    context.HockeyV2.render({...featured,odds:{...featured.odds,taiwan}});
+    return [app.innerHTML,legacy.marketDetail({...first,hockey:{taiwan}})];
+  };
+  for (const markup of render({code,availability:'closed',updatedAt:at,markets})) {
+    assert.deepEqual(times(markup),[[at,'01/01 00:15']]);
+    assert.match(markup,/<span>停開<\/span>/);
+    assert.match(markup,/<th scope="col">和局<\/th>/);
+    assert.match(marketRow(markup,'不讓分'),/<td>4\.50<\/td>/);
+    assert.match(marketRow(markup,'客隊大小'),/<td>1\.75<\/td><td>—<\/td>/);
+    assert.match(marketRow(markup,'主隊大小'),/<td>—<\/td><td>1\.95<\/td>/);
+  }
+  const explicit = Object.fromEntries(Object.entries(markets).map(([kind,row]) =>
+    [kind,{...row,updatedAt:at}]));
+  for (const markup of render({code,markets:explicit})) {
+    assert.deepEqual(times(markup),[[at,'01/01 00:15']]);
+  }
+  for (const markup of render({code,updatedAt:at,markets:{
+    spread:{...markets.spread,updatedAt:older}, total:markets.total
+  }})) {
+    assert.deepEqual(times(markup),[[older,'12/31 23:00']]);
+    assert.match(marketRow(markup,'大小分'),/<small>未提供<\/small>/);
+    assert.doesNotMatch(markup,/擷取時間 <time/);
+  }
+  for (const markup of render({code,availability:'recorded',updatedAt:at,markets})) {
+    assert.doesNotMatch(markup,/hockey-market-table|運彩編號 <strong>/);
+  }
 });
 
 test('冰球詳情遇到 HTTP 200 驗證頁，捨棄該球種前面已取的盤口，足球仍可保存',async t => {
