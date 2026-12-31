@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T19:48:23Z",
+  "builtAt": "2026-12-31T20:03:37Z",
   "game": {
     "id": "401924709",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Levien Gymnasium",
     "city": "New York",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T18:00Z",
-      "status": "進行中",
-      "awayScore": "52",
-      "homeScore": "112",
+      "status": "已結束",
+      "awayScore": 52,
+      "homeScore": 112,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 30,
+          "home": 54
+        },
+        {
+          "period": 2,
+          "away": 22,
+          "home": 58
+        }
+      ]
     },
     "away": {
       "key": "108862",
@@ -471,7 +483,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
