@@ -964,7 +964,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1402,
+      "count": 1401,
       "attempts": [
         {
           "httpStatus": 200
@@ -1272,7 +1272,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1328,7 +1328,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1426,7 +1426,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 720,
+      "count": 708,
       "attempts": [
         {
           "httpStatus": 200
@@ -1440,7 +1440,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 368,
+      "count": 304,
       "attempts": [
         {
           "httpStatus": 200
@@ -2024,13 +2024,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2125,7 +2128,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 622,
+      "count": 606,
       "attempts": [
         {
           "httpStatus": 200
@@ -2266,6 +2269,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910227",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910227",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200

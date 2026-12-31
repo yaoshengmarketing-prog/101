@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T22:04:57Z",
+  "builtAt": "2026-12-31T22:18:49Z",
   "game": {
     "id": "401910227",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "State Farm Arena",
     "city": "亞特蘭大",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T20:00Z",
-      "status": "進行中",
-      "awayScore": "99",
-      "homeScore": "110",
+      "status": "已結束",
+      "awayScore": 111,
+      "homeScore": 128,
       "period": 4,
-      "clock": "5:28"
+      "clock": "12:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 26,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 20,
+          "home": 25
+        },
+        {
+          "period": 3,
+          "away": 34,
+          "home": 37
+        },
+        {
+          "period": 4,
+          "away": 31,
+          "home": 35
+        }
+      ]
     },
     "away": {
       "key": "MIL",
@@ -771,7 +793,7 @@
       "lastOvertime": false,
       "lastCity": "奧克拉荷馬市",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -866,7 +888,7 @@
         "net": -11.3
       }
     },
-    "officialSeasonGames": 34,
+    "officialSeasonGames": 35,
     "priorSeasonH2hGames": 8
   },
   "home": {
@@ -1290,7 +1312,7 @@
       "lastOvertime": false,
       "lastCity": "亞特蘭大",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1387,7 +1409,7 @@
         "net": null
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [
