@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T03:22:08Z",
+  "builtAt": "2026-12-31T03:34:06Z",
   "game": {
     "id": "401927751",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "Reynolds Center",
     "city": "Tulsa",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T01:00Z",
-      "status": "進行中",
-      "awayScore": "81",
-      "homeScore": "84",
+      "status": "已結束",
+      "awayScore": 88,
+      "homeScore": 87,
       "period": 2,
-      "clock": "0:14"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 39,
+          "home": 48
+        },
+        {
+          "period": 2,
+          "away": 49,
+          "home": 39
+        }
+      ]
     },
     "away": {
       "key": "58",
@@ -396,7 +408,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -720,7 +732,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 5,
+      "venueStreak": 6,
       "cupSeen": false
     },
     "distinctLast5": 5,
