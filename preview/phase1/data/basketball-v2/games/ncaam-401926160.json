@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T02:18:11Z",
+  "builtAt": "2026-12-31T02:43:58Z",
   "game": {
     "id": "401926160",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "Pete Hanna Center",
     "city": "Homewood",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:30Z",
-      "status": "進行中",
-      "awayScore": "70",
-      "homeScore": "103",
+      "status": "已結束",
+      "awayScore": 79,
+      "homeScore": 108,
       "period": 2,
-      "clock": "1:26"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 56
+        },
+        {
+          "period": 2,
+          "away": 50,
+          "home": 52
+        }
+      ]
     },
     "away": {
       "key": "2157",
@@ -287,7 +299,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 1,
@@ -608,7 +620,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,

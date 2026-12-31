@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T02:17:37Z",
+  "builtAt": "2026-12-31T02:43:26Z",
   "game": {
     "id": "401910220",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/31",
     "venue": "Little Caesars Arena",
     "city": "底特律",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:00Z",
-      "status": "進行中",
-      "awayScore": "80",
-      "homeScore": "100",
+      "status": "已結束",
+      "awayScore": 97,
+      "homeScore": 115,
       "period": 4,
-      "clock": "6:54"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 23,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 34,
+          "home": 23
+        },
+        {
+          "period": 3,
+          "away": 14,
+          "home": 34
+        },
+        {
+          "period": 4,
+          "away": 26,
+          "home": 27
+        }
+      ]
     },
     "away": {
       "key": "NO",
@@ -28,7 +50,7 @@
     "home": {
       "key": "DET",
       "name": "活塞",
-      "badge": "東區第 5"
+      "badge": "東區第 4"
     }
   },
   "compareHeader": {
@@ -633,7 +655,7 @@
       "lastOvertime": false,
       "lastCity": "多倫多",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -718,13 +740,13 @@
         "net": -21.8
       }
     },
-    "officialSeasonGames": 34,
+    "officialSeasonGames": 35,
     "priorSeasonH2hGames": 4
   },
   "home": {
     "key": "DET",
     "name": "活塞",
-    "badge": "東區第 5",
+    "badge": "東區第 4",
     "season": {
       "games": 32,
       "wins": 19,
@@ -1147,7 +1169,7 @@
       "lastOvertime": false,
       "lastCity": "底特律",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1237,7 +1259,7 @@
         "net": 2.4
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
