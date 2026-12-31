@@ -9,13 +9,39 @@ const tally = (values,labels,group) => values.reduce((counts,value) => {
   return counts;
 },Object.fromEntries(labels.map(label => [label,0])));
 const average = values => values.length ? Number((values.reduce((a,b) => a+b,0)/values.length).toFixed(2)) : null;
-const matchHistoryGame = (game,checks) => {
+const seasonYear = value => {
+  const raw = String(value ?? '');
+  if (/^\d{4}$/.test(raw)) return Number(raw);
+  if (/^\d{8}$/.test(raw) && Number(raw.slice(4)) === Number(raw.slice(0,4)) + 1) return Number(raw.slice(0,4));
+  return null;
+};
+const validScorePair = pair => Array.isArray(pair) && pair.length === 2 &&
+  pair.every(value => Number.isInteger(value) && value >= 0);
+const matchHistoryGame = (game,checks,primary,official,seasonStart) => {
   const exact = checks.get(gameKey(game));
   if (exact) return exact;
   // ESPN 可能更新實際開球時間。隊伍方向、美東日與半小時窗都一致時才採用唯一核對場。
-  const matches = [...checks.values()].filter(row => same(row.teams,game.teams) &&
-    easternDay(row.start) === easternDay(game.start) && Math.abs(Date.parse(row.start)-Date.parse(game.start)) <= 30*60_000);
-  return matches.length === 1 ? matches[0] : null;
+  const sameDay = row => same(row.teams,game.teams) &&
+    Number.isFinite(Date.parse(row.start)) && easternDay(row.start) === easternDay(game.start);
+  const distance = row => Math.abs(Date.parse(row.start)-Date.parse(game.start));
+  const matches = [...checks.values()].filter(row => sameDay(row) && distance(row) <= 30*60_000);
+  if (matches.length) return matches.length === 1 ? matches[0] : null;
+
+  // 2026-12-28 SJS at WPG：ESPN 01:00Z、NHL 00:00Z，同一常規賽完賽 5–0。
+  // 只在兩來源均有明確球季、同美東日／方向均只有一場、三節分數完整時，
+  // 將候選窗擴至一小時；不放寬比分、節次或球季的查核。
+  if (!primary || !official || !seasonStart || game.stage !== 2 || game.status !== 'final' ||
+      game.finish !== 'regulation' || !validScorePair(game.score) ||
+      !Array.isArray(game.periods) || game.periods.length !== 3 || !game.periods.every(validScorePair) ||
+      !same(sum(game.periods),game.score) || !game.teams.every(Boolean) || game.teams[0] === game.teams[1] ||
+      primary.filter(sameDay).length !== 1) return null;
+  const candidates = official.filter(sameDay);
+  if (candidates.length !== 1) return null;
+  const [candidate] = candidates;
+  const year = seasonYear(game.season);
+  if (year === null || year !== seasonYear(candidate.season) ||
+      year !== seasonYear(String(seasonStart).slice(0,4)) || distance(candidate) > 60*60_000) return null;
+  return verifiedHistoryGame(game,candidate) ? candidate : null;
 };
 
 
@@ -55,7 +81,7 @@ export function repairHockeyHistory(history, primary, official, seasonStart) {
   if (!seasonStart) return {history,backfilled:[],corrected:[]};
   const checks = new Map(official.filter(row => row.status === 'final').map(row => [gameKey(row),row]));
   const verified = primary.flatMap(game => {
-    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
+    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks,primary,official,seasonStart));
     return row && easternDay(row.start) >= seasonStart ? [row] : [];
   });
   const prior = history?.seasonStart === seasonStart ? history : null;
