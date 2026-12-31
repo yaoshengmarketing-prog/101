@@ -118,12 +118,15 @@ main.sr-wrap { padding-block: 20px 40px; }
 .sr-markets thead { background: var(--page); }
 .sr-markets th:first-child { width: 55px; }
 .sr-markets small { display: block; font-size: 12px; }
+.sr-odds-stale { font-weight: 700; }
+.sr-markets .sr-odds-stale { margin-block-start: 3px; }
 .sr-total { font-weight: 700; }
 .sr-periods { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .sr-periods div { min-width: 52px; padding: 3px 6px; border-radius: 5px; background: var(--page); text-align: center; }
 .sr-periods dt { color: var(--muted); }
 .sr-periods dd { margin: 0; font-variant-numeric: tabular-nums; }
 .sr-local { padding-top: 6px; border-top: 1px solid var(--line); }
+.sr-local .sr-odds-stale { margin-inline-start: 4px; }
 .sr-empty, .sr-changes { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--surface); }
 .sr-empty a { display: block; width: fit-content; margin-top: 6px; }
 .sr-changes h2 { margin: 0; font-size: 18px; }

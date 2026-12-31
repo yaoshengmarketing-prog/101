@@ -19,6 +19,7 @@ const requestGapMs = 1500;
 const retryDelays = [2000, 4000, 6000, 8000];
 const retryJitterMs = 500;
 const budgetIssue = '已達本次抓取時間上限';
+const accessDenied = '來源拒絕存取';
 const dayList = 'eventListBySportTypeDay';
 const sampleNote = '2026-12-07：資料介面 12 場；頁面標題 11 場，810 無全場不讓分';
 const emptyMainOdds = { spread: null, total: null, moneyline: null, spreadPrice: null, totalPrice: null };
@@ -41,6 +42,7 @@ const marketTypes = new Map([
 const trim = value => typeof value === 'string' ? value.trim() : '';
 const label = value => trim(value).replace(/\s+/g, ' ');
 const observationTime = value => /(?:Z|[+-]\d\d:\d\d)$/.test(trim(value)) ? Date.parse(value) : NaN;
+const taipeiTimestamp = date => new Date(date.getTime() + 8 * 3600000).toISOString().slice(0, 19) + '+08:00';
 const numberText = '[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)';
 const numberPattern = new RegExp(`^${numberText}$`);
 const lineSuffix = new RegExp(`^(.+) (${numberText})$`);
@@ -175,9 +177,29 @@ export function verifyNflHistory(file, history) {
   }
 }
 
+function readCurlResponse(stdout = '') {
+  const footer = /\n(\d{3})$/.exec(stdout);
+  let body = footer ? stdout.slice(0, footer.index) : stdout;
+  let headers = '', responseStatus;
+  // curl 可能先輸出代理的 CONNECT 或 HTTP 1xx，判斷時只看最後一組回應標頭。
+  for (let block; (block = /^HTTP\/\S+ (\d{3})[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n/.exec(body));) {
+    [, responseStatus] = block;
+    headers = block[0];
+    body = body.slice(headers.length);
+  }
+  return { httpStatus: Number(footer?.[1]) || Number(responseStatus ?? 0), headers, body };
+}
+
+function deniedResponse({ httpStatus, headers, body }) {
+  if (httpStatus === 403 || /^cf-mitigated:[ \t]*challenge[ \t]*\r?$/im.test(headers)) return true;
+  const html = /^\s*(?:<!--[\s\S]*?-->\s*)*<(?:!doctype\s+html|html\b|head\b|body\b|title\b)/i.test(body);
+  const challenge = /\/cdn-cgi\/challenge-platform\/|\b(?:_cf_chl_opt|cf-chl-[\w-]+|challenge-form)\b|just a moment|checking your browser|(?:verify|verifying) (?:that )?you are (?:a )?human|enable javascript and cookies|驗證您?是人類/i;
+  return html && challenge.test(body);
+}
+
 async function postContent(runCurl, type, id) {
-  const { stdout } = await runCurl('curl', [
-    '-q', '--silent', '--show-error', '--connect-timeout', '8', '--max-time', '15', '--request', 'POST',
+  const args = [
+    '-q', '--silent', '--show-error', '--include', '--connect-timeout', '8', '--max-time', '15', '--request', 'POST',
     // 標頭順序會影響 Cloudflare 是否放行：User-Agent 放最前面時實測 5/5 成功，放在 Accept 之後 0/5。
     '--header', 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
     '--header', 'Content-Type: application/json',
@@ -186,12 +208,18 @@ async function postContent(runCurl, type, id) {
     '--header', 'Accept: application/json, text/plain, */*',
     '--data-binary', JSON.stringify({ contentId: { type, id }, clientContext: { language: 'ZH', ipAddress: '0.0.0.0' } }),
     '--write-out', '\n%{http_code}', endpoint,
-  ], { maxBuffer: 8 * 1024 * 1024, timeout: curlTimeoutMs });
-  const separator = stdout.lastIndexOf('\n');
-  return { httpStatus: Number(stdout.slice(separator + 1)), body: stdout.slice(0, separator) };
+  ];
+  try {
+    const { stdout } = await runCurl('curl', args, { maxBuffer: 8 * 1024 * 1024, timeout: curlTimeoutMs });
+    return readCurlResponse(stdout);
+  } catch (error) {
+    const response = readCurlResponse(error.stdout);
+    if (deniedResponse(response)) return response;
+    throw error;
+  }
 }
 
-function requester(runCurl, wait, requests, deadline) {
+function requester(runCurl, wait, requests, deadline, now) {
   return async (type, id, validate) => {
     let pause = requests.length ? requestGapMs : 0;
     const request = { type, id, attempts: [], status: '本次未取得' };
@@ -204,8 +232,15 @@ function requester(runCurl, wait, requests, deadline) {
       const attempt = {};
       request.attempts.push(attempt);
       try {
-        const { httpStatus, body } = await postContent(runCurl, type, id);
+        const responseData = await postContent(runCurl, type, id);
+        const { httpStatus, body } = responseData;
         attempt.httpStatus = httpStatus;
+        if (deniedResponse(responseData)) {
+          attempt.checkedAt = taipeiTimestamp(now());
+          attempt.error = accessDenied;
+          request.status = accessDenied;
+          return null;
+        }
         const ok = httpStatus >= 200 && httpStatus < 300;
         if (!ok && httpStatus !== 404) throw new Error(`HTTP ${httpStatus}`);
         let response;
@@ -323,13 +358,13 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
   }
   const started = performance.now();
   const requests = [], issues = [], days = [], updates = [];
-  const request = requester(runCurl, wait, requests, started + requestBudgetMs);
+  const request = requester(runCurl, wait, requests, started + requestBudgetMs, now);
   const statusFile = join(out, 'nfl-odds-status.json');
   const previous = await readJson(statusFile);
   const observations = [];
   let foundGames = 0;
 
-  for (let offset = 0; offset <= 4; offset++) {
+  dates: for (let offset = 0; offset <= 4; offset++) {
     const dateOfList = shift(date, offset);
     const list = await request(dayList, `UFB/${dateOfList.replaceAll('-', '')}/0/500/D`, data => {
       if (!Array.isArray(data) || data.some(row => !trim(row?.idfoevent))) throw new Error('每日清單格式無效');
@@ -337,6 +372,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
     const listObservedAt = now();
     const listStatus = requests.at(-1).status;
     days.push({ date: dateOfList, status: listStatus, games: list === null ? null : 0 });
+    if (listStatus === accessDenied) break;
     if (list === null) {
       issues.push(`${dateOfList} 每日清單：本次未取得`);
       continue;
@@ -360,6 +396,7 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
       const detail = await request('event', game.id, data => {
         if (!isNflMatch(data) || !isDeepStrictEqual(readGame(data), game)) throw new Error('單場資料與每日清單不符');
       });
+      if (requests.at(-1).status === accessDenied) break dates;
       const gameIssues = [];
       if (!detail) gameIssues.push('單場玩法本次未取得，使用每日清單');
       const { close, markets } = parseOdds((detail ?? row).markets, game, gameIssues);
@@ -377,17 +414,21 @@ export async function collectNflOdds({ out = directory, date = day(new Date()), 
   }
 
   if (requests.some(request => request.stopReason)) issues.push(budgetIssue);
-  const unavailable = days.every(item => item.games === null);
+  const lastRequest = requests.at(-1);
+  const denied = lastRequest?.status === accessDenied;
+  const denial = denied ? lastRequest.attempts.at(-1) : null;
+  if (denial) issues.push(`${denial.checkedAt} ${lastRequest.type} ${lastRequest.id}：${accessDenied}（HTTP ${denial.httpStatus}）`);
+  const unavailable = denied || days.every(item => item.games === null);
   const status = {
-    status: unavailable ? '本次未取得' : issues.length ? '未完整' : foundGames ? '已取得' : '未掛牌',
+    status: denied ? accessDenied : unavailable ? '本次未取得' : issues.length ? '未完整' : foundGames ? '已取得' : '未掛牌',
     games: unavailable ? null : foundGames,
     issues: [...new Set(issues)].sort(),
-    observations,
+    observations: denied ? [] : observations,
   };
-  const checkedAt = ['已取得','未完整'].includes(status.status) ?
-    new Date(now().getTime() + 8*3600000).toISOString().slice(0,19) + '+08:00' : previous?.checkedAt;
+  const checkedAt = denial?.checkedAt ?? (['已取得','未完整'].includes(status.status) ?
+    taipeiTimestamp(now()) : previous?.checkedAt);
   if (checkedAt) status.checkedAt = checkedAt;
-  const changed = await saveHistory(out, updates);
+  const changed = denied ? [] : await saveHistory(out, updates);
   if (await writeChanged(statusFile, status, previous)) changed.push(statusFile);
   return { ...status, changed, days, requests, retries: requests.reduce((sum, item) => sum + Math.max(0, item.attempts.length - 1), 0),
     elapsedMs: Math.round(performance.now() - started) };
@@ -400,6 +441,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (values.help) {
     console.log('node preview/phase1/scripts/nfl-odds.mjs [--out <資料目錄>] [--date YYYY-MM-DD]');
   } else {
-    console.log(JSON.stringify(await collectNflOdds(values), null, 2));
+    const result = await collectNflOdds(values);
+    if ([accessDenied, '本次未取得'].includes(result.status)) {
+      const attempt = result.requests.findLast(request => request.attempts.length)?.attempts.at(-1);
+      const checkedAt = attempt?.checkedAt ?? taipeiTimestamp(new Date());
+      const httpStatus = String(attempt?.httpStatus ?? 0).padStart(3, '0');
+      console.error(`${checkedAt} ${result.status}（HTTP ${httpStatus}）`);
+    }
+    console.log(JSON.stringify(result, null, 2));
   }
 }

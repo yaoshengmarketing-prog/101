@@ -26,6 +26,12 @@
     return { code:code == null ? null : String(code), taiwan:!!taiwan, international:!!international };
   }
 
+  function nflOddsStale(game, status) {
+    if (['來源拒絕存取','本次未取得'].includes(status?.status)) return true;
+    const at = Date.parse(game.odds?.taiwan?.capturedAt ?? status?.checkedAt);
+    return Date.now() - at > 12 * 3600000;
+  }
+
   const number = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) &&
     Number.isFinite(Number(value)) ? Number(value) : null;
 
@@ -234,7 +240,7 @@
   }
 
   const format = { statGrid, meetingRecord, nbaCardNotes, nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,
-    footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, isNflTouchdownMarket, coverMinimum };
+    footballTeamTotalLine, nflNumber, nflSpreadLine, nflPeriodTotal, nflExtraMarkets, isNflTouchdownMarket, nflOddsStale, coverMinimum };
   if (typeof module === 'object' && module.exports) module.exports = format;
   else globalThis.Phase1Format = format;
 })();
