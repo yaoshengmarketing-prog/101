@@ -76,15 +76,20 @@ async function fetchOfficial(fetcher,sport,date) {
 async function fetchScoreboard({fetcher,sports,dates,maxRequests,onBlock}) {
   let requests = 0, nextRequestAt = 0;
   const requested = new Set();
-  async function get(url) {
-    const key = new URL(url);
+  const requestKey = url => {
+    const key = new URL(url,SCOREBOARD);
+    key.hash = '';
     key.searchParams.sort();
-    if (requested.has(key.href)) throw new Error('運彩戰情室分頁重複：' + url);
+    return key.href;
+  };
+  async function get(url) {
+    const key = requestKey(url);
+    if (requested.has(key)) throw new Error('運彩戰情室分頁重複：' + url);
     if (requests >= maxRequests) throw new Error('運彩戰情室已達 ' + maxRequests + ' 筆請求上限，整輪停止');
     for (let remaining = nextRequestAt - performance.now(); remaining > 0; remaining = nextRequestAt - performance.now()) {
       await delay(Math.ceil(remaining));
     }
-    requested.add(key.href);
+    requested.add(key);
     requests++;
     const response = await fetcher(url,{
       method:'GET',credentials:'omit',redirect:'manual',signal:AbortSignal.timeout(18000),headers:{Accept:'text/html'}
@@ -112,20 +117,25 @@ async function fetchScoreboard({fetcher,sports,dates,maxRequests,onBlock}) {
   for (const sport of sports) {
     const listSport = scoreboardSports[sport];
     const events = new Map();
+    let preferFullList = sport === 'nhl';
     try {
       for (let path = '/events?sport=' + listSport; path;) {
         const pageUrl = new URL(path,SCOREBOARD);
         if (pageUrl.origin !== SCOREBOARD || pageUrl.pathname !== '/events' || pageUrl.searchParams.get('sport') !== listSport)
           throw new Error('運彩戰情室賽前分頁連結無效，已停止本輪');
+        pageUrl.hash = '';
         const {html} = await get(pageUrl.href);
-        const {games,next} = parseTaiwanList(html);
+        const {games,next,fullList,unknownNext} = parseTaiwanList(html);
         for (const row of games) {
           if (!row.path.startsWith('/events/' + listSport + '/') || row.final || !dates.includes(day(row.start))) continue;
           if (sport === 'nhl' && row.date !== day(row.start)) continue;
           if (events.has(row.path) && !isDeepStrictEqual(events.get(row.path),row)) events.set(row.path,null);
           else if (!events.has(row.path)) events.set(row.path,row);
         }
-        path = next;
+        const full = preferFullList && fullList && !requested.has(requestKey(fullList)) ? fullList : undefined;
+        if (!full && unknownNext) throw new Error('無法辨識運彩戰情室分頁：' + unknownNext);
+        path = full ?? next;
+        preferFullList = false;
       }
       bySport.set(sport,events);
     } catch (error) {
