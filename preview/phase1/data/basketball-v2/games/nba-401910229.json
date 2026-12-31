@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T22:18:49Z",
+  "builtAt": "2026-12-31T22:30:42Z",
   "game": {
     "id": "401910229",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Gainbridge Fieldhouse",
     "city": "印第安納波利斯",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T20:00Z",
-      "status": "進行中",
-      "awayScore": "130",
-      "homeScore": "96",
+      "status": "已結束",
+      "awayScore": 135,
+      "homeScore": 110,
       "period": 4,
-      "clock": "3:04"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 32,
+          "home": 19
+        },
+        {
+          "period": 2,
+          "away": 29,
+          "home": 27
+        },
+        {
+          "period": 3,
+          "away": 36,
+          "home": 26
+        },
+        {
+          "period": 4,
+          "away": 38,
+          "home": 38
+        }
+      ]
     },
     "away": {
       "key": "ORL",
@@ -695,7 +717,7 @@
       "lastOvertime": false,
       "lastCity": "夏洛特",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -795,7 +817,7 @@
         "net": 4.0
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 7
   },
   "home": {
@@ -1227,7 +1249,7 @@
       "lastOvertime": false,
       "lastCity": "印第安納波利斯",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1317,7 +1339,7 @@
         "net": -13.5
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T22:18:49Z",
+  "builtAt": "2026-12-31T22:30:42Z",
   "game": {
     "id": "401910228",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Rocket Arena",
     "city": "克里夫蘭",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T20:00Z",
-      "status": "進行中",
-      "awayScore": "117",
-      "homeScore": "130",
+      "status": "已結束",
+      "awayScore": 123,
+      "homeScore": 135,
       "period": 4,
-      "clock": "1:41"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 24,
+          "home": 35
+        },
+        {
+          "period": 2,
+          "away": 39,
+          "home": 30
+        },
+        {
+          "period": 3,
+          "away": 22,
+          "home": 36
+        },
+        {
+          "period": 4,
+          "away": 38,
+          "home": 34
+        }
+      ]
     },
     "away": {
       "key": "LAC",
@@ -607,7 +629,7 @@
       "lastOvertime": false,
       "lastCity": "印第安納波利斯",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -697,7 +719,7 @@
         "net": -16.0
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1120,7 +1142,7 @@
       "lastOvertime": false,
       "lastCity": "波士頓",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -1200,7 +1222,7 @@
         "net": 10.0
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
