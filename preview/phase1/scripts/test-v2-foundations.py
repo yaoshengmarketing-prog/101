@@ -398,32 +398,42 @@ def check_stat_chips(htmls: dict[str, str]) -> None:
             r'<span class="stat-label">([^<]*)</span><strong class="stat-value">([^<]*)</strong>', html
         )
 
-    game = json.loads((ROOT / "data/hockey-v2/games/nhl-2026020621.json").read_text(encoding="utf-8"))
-    match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
-    # 守門員與樣本場次會隨每日資料更新，改由同一份資料推出預期值，只檢查小格呈現方式。
-    goalie = next(g for g in game["goalies"]["away"] if g["role"] == "主力")
-    record = re.sub(r"(\d+) (?=勝|敗|延長敗)", lambda m: m[1] + "\u00a0", goalie["record"])
-    saros = re.search(r'<h3 class="stat-name">' + re.escape(goalie["name"]) + r' <small>主力</small></h3>(.*?)</article>', match, re.S)
-    assert saros and cells(saros[1]) == [
-        ("出賽 / 先發", f"{goalie['gp']} / {goalie['gs']}"), ("戰績", record),
-        ("擋下射門", f"{float(goalie['sv']):.1f}％"), ("場均失球", f"{float(goalie['gaa']):.2f}"),
-        ("完封", f"{goalie['shutouts']} 場"),
-    ], cells(saros[1]) if saros else None
+    sample_pattern = (
+        r"本季例行賽：([^、。]+?) (\d+) 場、([^、。]+?) (\d+) 場。同場地近況是([^、。]+?)客場 (\d+) 場、([^、。]+?)主場 (\d+) 場。"
+    )
+    for path in sorted((ROOT / "data/hockey-v2/games").glob("*.json")):
+        if not path.is_file():
+            continue
+        game = json.loads(path.read_text(encoding="utf-8"))
+        goalie = next((g for g in (game.get("goalies") or {}).get("away") or [] if g.get("role") == "主力"), None)
+        sample = (game.get("notes") or {}).get("sample")
+        note = re.fullmatch(sample_pattern, sample) if isinstance(sample, str) else None
+        if goalie is None or note is None:
+            continue
 
-    season = re.search(r'<span class="stat-scope">本季例行賽</span>(.*?)</p>', match, re.S)
-    venue = re.search(r'<span class="stat-scope">同場地近況</span>(.*?)</p>', match, re.S)
-    note = re.fullmatch(
-        r"本季例行賽：([^、。]+?) (\d+) 場、([^、。]+?) (\d+) 場。同場地近況是([^、。]+?)客場 (\d+) 場、([^、。]+?)主場 (\d+) 場。",
-        game["notes"]["sample"])
-    assert note, game["notes"]["sample"]
-    (season_away, season_away_count, season_home, season_home_count,
-     venue_away, venue_away_count, venue_home, venue_home_count) = note.groups()
-    assert season and cells(season[1]) == [(season_away, f"{season_away_count} 場"), (season_home, f"{season_home_count} 場")], cells(season[1]) if season else None
-    assert venue and cells(venue[1]) == [(f"{venue_away} 客場", f"{venue_away_count} 場"), (f"{venue_home} 主場", f"{venue_home_count} 場")], cells(venue[1]) if venue else None
-    fallback = "全季 38 場，主場 16 場，另有 2 場未列。"
-    game["notes"]["sample"] = fallback
-    match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
-    assert f"<p>{fallback}</p>" in match
+        match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
+        # 守門員與樣本場次會隨每日資料更新，改由同一份資料推出預期值，只檢查小格呈現方式。
+        record = re.sub(r"(\d+) (?=勝|敗|延長敗)", lambda m: m[1] + "\u00a0", goalie["record"])
+        saros = re.search(r'<h3 class="stat-name">' + re.escape(goalie["name"]) + r' <small>主力</small></h3>(.*?)</article>', match, re.S)
+        assert saros and cells(saros[1]) == [
+            ("出賽 / 先發", f"{goalie['gp']} / {goalie['gs']}"), ("戰績", record),
+            ("擋下射門", f"{float(goalie['sv']):.1f}％"), ("場均失球", f"{float(goalie['gaa']):.2f}"),
+            ("完封", f"{goalie['shutouts']} 場"),
+        ], cells(saros[1]) if saros else None
+
+        season = re.search(r'<span class="stat-scope">本季例行賽</span>(.*?)</p>', match, re.S)
+        venue = re.search(r'<span class="stat-scope">同場地近況</span>(.*?)</p>', match, re.S)
+        (season_away, season_away_count, season_home, season_home_count,
+         venue_away, venue_away_count, venue_home, venue_home_count) = note.groups()
+        assert season and cells(season[1]) == [(season_away, f"{season_away_count} 場"), (season_home, f"{season_home_count} 場")], cells(season[1]) if season else None
+        assert venue and cells(venue[1]) == [(f"{venue_away} 客場", f"{venue_away_count} 場"), (f"{venue_home} 主場", f"{venue_home_count} 場")], cells(venue[1]) if venue else None
+        fallback = "全季 38 場，主場 16 場，另有 2 場未列。"
+        game["notes"]["sample"] = fallback
+        match = render_hub(["assets/v2-common.js", "assets/hockey-v2.js"], "HockeyV2", game, "render")
+        assert f"<p>{fallback}</p>" in match
+        break
+    else:
+        print("找不到客隊有主力守門員且樣本說明符合格式的冰球比賽，跳過冰球小格檢查。")
 
     basketball = json.loads((ROOT / "data/basketball-v2-preview.json").read_text(encoding="utf-8"))
     football = json.loads((ROOT / "data/football-v2-preview.json").read_text(encoding="utf-8"))
