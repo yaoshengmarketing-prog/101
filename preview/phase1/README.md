@@ -74,7 +74,7 @@ node preview/phase1/scripts/nfl-odds.mjs --out /tmp/nfl-odds-trial
 
 ### NFL 排程
 
-GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤口改由共用電腦定時抓取並推回 `main`。共用電腦在台北時間每天 10:05、16:05、22:05 抓盤，開賽前 3 小時內每 30 分鐘加抓一次。盤口有變才推送盤口歷史。每次「已取得」或「未完整」都在 `nfl-odds-status.json` 保存台北 ISO 時間 `checkedAt`。狀態檔可單獨推送，讓盤口沒變時網站也能顯示最近成功檢查時間。「本次未取得」沿用上次時間。網站只在 NFL 運彩盤區顯示這個時間，超過 12 小時標示「資料可能過期」。需要時仍可在 GitHub Actions 手動執行 `nfl-odds`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
+GitHub 的每日備援排程與 Cloudflare Worker 叫醒都已關閉。NFL 盤口改由共用電腦定時抓取並推回 `main`。共用電腦在台北時間每天 10:05、16:05、22:05 抓盤，開賽前 3 小時內每 30 分鐘加抓一次。抓取遇到 HTTP 403 或驗證頁會中止整輪，保留上次成功的盤口。共用電腦的排程可單獨推送 `nfl-odds-status.json`，抓取失敗時也會記錄狀態、問題和本次檢查的台北時間 `checkedAt`。網站在最新狀態為「來源拒絕存取」或「本次未取得」，或盤口時間超過 12 小時時，顯示「資料可能過期」。需要時仍可在 GitHub Actions 手動執行 `nfl-odds`。[live-data-trigger NFL 排程](../../cloudflare/live-data-trigger/README.md#nfl-排程)
 
 NFL 賽程的查詢日期使用美東時間，網站按台北開賽日分組，只納入例行賽。運彩歷史為 `odds-history/nfl-<季>.json`，網站批次另存平博賽前最新盤口到 `odds-history/nfl-pinnacle-<季>.json`。例行賽的終場比分與各節加總通過第二來源核對後，網站才顯示過盤結果。需要回看某個時點的本機快照時，可以設定 `PHASE1_NOW=2026-12-07T01:00:00+08:00`，並用 `PHASE1_DATA_DIR` 指定預覽資料輸出目錄。
 

@@ -254,7 +254,11 @@
       `<div><dt>${label}</dt><dd>${score.join(' : ')}</dd></div>`).join('')}</dl>` : '';
   }
 
-  function resultCard(game,names,show,corners) {
+  function nflOddsNotice(game,status) {
+    return game.sport === 'nfl' && format.nflOddsStale?.(game,status) ? '<small class="sr-odds-stale">資料可能過期</small>' : '';
+  }
+
+  function resultCard(game,names,show,corners,nflOddsStatus) {
     const model = detail.fromGame(game,game.sport);
     const score = settlement(game,model);
     const goals = ['hockey','football'].includes(game.sport);
@@ -283,7 +287,7 @@
       ${periods(game,model)}
       ${extra}
       ${cornerMatch ? `<p>角球（客／主）：${[...corner.full].reverse().join(' : ')}</p>` : ''}
-      ${taiwan ? `<p class="sr-local">運彩盤：${taiwan}</p>` : ''}
+      ${taiwan ? `<p class="sr-local">運彩盤：${taiwan} ${nflOddsNotice(game,nflOddsStatus)}</p>` : ''}
     </article>`;
   }
 
@@ -291,7 +295,7 @@
   const tight = text => String(text).replace(/(客|和|主|大|小) (?=\d)/g,'$1\u00a0');
   const spreadLine = line => number(line) === 0 ? '平手盤' : line;
 
-  function marketTable(game,names) {
+  function marketTable(game,names,nflOddsStatus) {
     const rows = format.marketDetails({...game,status:'scheduled'},{
       names,showPrices:true,awayFirst:true
     });
@@ -307,32 +311,32 @@
       <tbody>${rows.map((row,index) => {
         if (!row) return '';
         const {spread,total,moneyline} = row;
-        return `<tr><th scope="row">${index === 0 ? '運彩盤' + observation : '國際盤'}</th>
+        return `<tr><th scope="row">${index === 0 ? '運彩盤' + observation + nflOddsNotice(game,nflOddsStatus) : '國際盤'}</th>
           ${cell(spread,spread && `${spread.team} ${spreadLine(spread.line)}`)}
           ${cell(total,total?.line)}<td>${esc(moneyline ? tight(moneyline) : '–')}</td></tr>`;
       }).join('')}</tbody>
     </table>`;
   }
 
-  function scheduleCard(game,names) {
+  function scheduleCard(game,names,nflOddsStatus) {
     const code = game.odds?.taiwan?.code;
     const kickoff = game.timeValid === false ? '時間待定' : `<time datetime="${esc(game.start)}">${timeFormat.format(new Date(game.start))}</time>`;
     const label = game.status === 'live' ? '進行中' : '未開賽';
     const notes = game.sport === 'nba' ? Object.values(format.nbaCardNotes(game,names)).filter(Boolean) : [];
     return `<article class="sr-card sr-schedule"><header>${kickoff}・${leagues[game.league]}・${label}${code ? '・運彩編號 ' + esc(code) : ''}</header>
       ${matchup(names,game.status === 'live' ? game.score : null)}
-      ${marketTable(game,names)}${notes.length ? '<div class="nba-card-notes">'+
+      ${marketTable(game,names,nflOddsStatus)}${notes.length ? '<div class="nba-card-notes">'+
         notes.map(note => '<p>'+esc(note)+'</p>').join('')+'</div>' : ''}
     </article>`;
   }
 
-  function renderGames(view,{results,catalog = {},corners,tomorrowLink = ''}) {
+  function renderGames(view,{results,catalog = {},corners,tomorrowLink = '',nflOddsStatus}) {
     const groups = view.groups.map(({id,rows}) => {
       const show = results ? coverage(rows) : null;
       return `<details class="sr-league" open><summary>${leagueLabel(id,results)} <span>${rows.length} 場</span></summary>
         <div class="sr-grid">${rows.map(game => {
           const names = [game.away,game.home].map(team => teamName(team,id,catalog));
-          return results ? resultCard(game,names,show,corners) : scheduleCard(game,names);
+          return results ? resultCard(game,names,show,corners,nflOddsStatus) : scheduleCard(game,names,nflOddsStatus);
         }).join('')}</div></details>`;
     });
     const changes = view.changes.length ? `<section class="sr-changes"><h2>延期、腰斬與取消</h2><ul>${view.changes.map(game =>
@@ -369,9 +373,9 @@
     const sport = Object.hasOwn(sports,params.get('sport')) ? params.get('sport') : 'all';
     const path = location.pathname.split('/').pop();
     const requests = new Map();
-    function read(file) {
+    function read(file,signal) {
       if (!requests.has(file)) {
-        requests.set(file,fetch(new URL(file,data),{cache:'no-store'})
+        requests.set(file,fetch(new URL(file,data),{cache:'no-store',signal})
           .then(response => response.ok ? response.json() : null).catch(() => null));
       }
       return requests.get(file);
@@ -424,7 +428,7 @@
     });
 
     const season = Number(date.slice(0,4)) - Number(Number(date.slice(5,7)) < 7);
-    const [catalog,snapshot,ice,history,raw,corners,hubs] = await Promise.all([
+    const [catalog,snapshot,ice,history,raw,corners,hubs,nflOddsStatus] = await Promise.all([
       read('team-names.json'),
       date < today ? read('daily/' + date + '.json') : date <= tomorrow ? readToday() : null,
       date >= today && date <= tomorrow ? read('hockey.json') : null,
@@ -432,7 +436,9 @@
       !results && date > tomorrow ? rawParsers.then(async parsers =>
         rawGames(await read('lottery-raw/' + date + '.json'),date,parsers)) : [],
       results ? read('football-corners/' + season + '.json') : null,
-      results ? [] : Promise.all(['hockey','basketball','football','tennis'].map(sport => read(sport + '-v2/hub.json')))
+      results ? [] : Promise.all(['hockey','basketball','football','tennis'].map(sport => read(sport + '-v2/hub.json'))),
+      data.protocol !== 'file:' && (sport === 'all' || sport === 'nfl')
+        ? read('nfl-odds-status.json',globalThis.AbortSignal?.timeout(5000)) : null
     ]);
     let games = [...snapshotGames(snapshot,date),...hockeyGames(ice,history,date),...raw];
     if (!results) games = syncHubGames(games,hubs);
@@ -446,7 +452,7 @@
       }
       root.querySelector('#sr-sports').innerHTML = Object.entries(sports).map(([key,label]) =>
         link(pageUrl(path,date,key),`${label} <span>${view.counts[key]}</span>`,key === sport)).join('');
-      body.innerHTML = renderGames(view,{results,catalog:catalog ?? {},corners:corners?.matches,tomorrowLink});
+      body.innerHTML = renderGames(view,{results,catalog:catalog ?? {},corners:corners?.matches,tomorrowLink,nflOddsStatus});
     }
     paint();
     body.removeAttribute('aria-busy');

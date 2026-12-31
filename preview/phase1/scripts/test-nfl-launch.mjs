@@ -478,7 +478,7 @@ test('NFL 更正總分、單節或延長比分時重新核對並更新過盤率�
 
 const assets = Object.fromEntries(await Promise.all(['live','format','detail','app'].map(async key =>
   [key,await readFile(new URL('../assets/' + key + '.js',import.meta.url),'utf8')])));
-function markup(nflGame, width, now, stamp, focus = '', rates = {}) {
+function markup(nflGame, width, now, stamp, focus = '', rates = {}, {oddsStatus = '已取得', cachedFormat = false} = {}) {
   const view = {};
   const main = {};
   const nfl = { ...league, games:[nflGame], schedule:{status:'ok'} };
@@ -488,18 +488,20 @@ function markup(nflGame, width, now, stamp, focus = '', rates = {}) {
     Date:class extends Date { static now() { return Date.parse(now); } },
     matchMedia:query => ({matches:query === '(min-width:1024px)' && width >= 1024}),
     snapshot:{date:day(nflGame.start),tomorrow:'2026-12-08',leagues:[nfl]},
-    nflGame,nfl,stamp,rates,result:{},
+    nflGame,nfl,stamp,rates,oddsStatus,result:{},
   });
   for (const key of ['live','format','detail']) vm.runInContext(assets[key],context);
+  if (cachedFormat) delete context.Phase1Format.nflOddsStale;
   const bootstrap = assets.app.lastIndexOf('\n  applyTheme();');
   vm.runInContext(assets.app.slice(0,bootstrap) + `
     data = snapshot;
-    nflOddsCheckedAt = stamp;
+    nflOddsStatus = {status:oddsStatus,checkedAt:stamp};
     coverRates = rates;
     renderHome();
     const card = {};
     renderExport(card);
-    result = {head:get('main').innerHTML, list:get('view').innerHTML, detail:peekHtml(nflGame,nfl), share:card.innerHTML};
+    result = {head:get('main').innerHTML, list:get('view').innerHTML, detail:peekHtml(nflGame,nfl),
+      full:nflMatch(nflGame,nfl,true), share:card.innerHTML};
   })();`,context);
   return context.result;
 }
@@ -513,6 +515,30 @@ const scheduled = {
   currentRecords:[{ rank:2, overall:'10-3' },{ rank:4, overall:'2-11-1' }],
   odds:{taiwan:{code:'802',spread:6.5,total:45.5,open:{spread:6.5,total:46.5}}},
 };
+
+test('抓取失敗時，即使盤口剛擷取也在 NFL 列表、單場與圖卡顯示過期提示', () => {
+  const game = {...scheduled,odds:{taiwan:{...scheduled.odds.taiwan,capturedAt:layoutTime}}};
+  for (const width of [390,1280]) {
+    for (const status of ['來源拒絕存取','本次未取得','已取得']) {
+      const {list,detail,full,share} = markup(game,width,layoutTime,layoutTime,'',{}, {oddsStatus:status,cachedFormat:true});
+      for (const html of [list,detail,full,share]) {
+        assert.equal(html.includes('資料可能過期'), status !== '已取得');
+      }
+    }
+  }
+});
+
+test('快取舊版 format.js 時仍以擷取時間或檢查時間判斷是否超過 12 小時', () => {
+  const stale = new Date(Date.parse(layoutTime) - 12 * 3600000 - 1000).toISOString();
+  const boundary = new Date(Date.parse(layoutTime) - 12 * 3600000).toISOString();
+  for (const [capturedAt,checkedAt,expected] of [
+    [stale,layoutTime,true], [boundary,stale,false], [undefined,stale,true], [undefined,undefined,false],
+  ]) {
+    const game = {...scheduled,odds:{taiwan:{...scheduled.odds.taiwan,capturedAt}}};
+    const {list} = markup(game,390,layoutTime,checkedAt,'',{}, {cachedFormat:true});
+    assert.equal(list.includes('資料可能過期'),expected);
+  }
+});
 
 test('達陣數大小顯示隊名、樣本和分布，達五場才列場均達陣與被達陣', () => {
   const touchdowns = [[1,2],[2,2],[3,2],[4,2],[7,0]];

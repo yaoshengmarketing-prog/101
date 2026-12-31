@@ -17,7 +17,11 @@ import history from './fixtures/hockey-history.sample.json' with {type:'json'};
 import raw12 from './fixtures/schedule-results-lottery-raw-2026-12-12.json' with {type:'json'};
 import raw13 from './fixtures/schedule-results-lottery-raw-2026-12-13.json' with {type:'json'};
 
-const context = createContext({URLSearchParams});
+const testTime = '2026-12-09T17:00Z';
+const context = createContext({
+  URLSearchParams,
+  Date:class extends Date { static now() { return Date.parse(testTime); } },
+});
 const assets = await Promise.all(['live','detail','format','hockey','schedule-results'].map(file =>
   readFile(new URL(`../assets/${file}.js`,import.meta.url),'utf8')));
 for (const asset of assets) runInContext(asset,context);
@@ -84,6 +88,19 @@ test('台灣日期和第三格依日期檔、涵蓋聯賽及不重複的開賣�
   assert.equal(missing,null);
   assert.deepEqual(requested,['12','13'].map(day => `lottery-raw/2026-12-${day}.json`));
   assert.doesNotMatch(dateLinks('schedule.html','2026-12-10',date,'all',false,missing),/下一個有開賣的日子/);
+});
+
+test('NFL 賽程和賽果在來源拒絕時標示運彩盤可能過期', () => {
+  const game = {
+    id:'nfl-sample',league:'nfl',sport:'nfl',start,away:{name:'客隊'},home:{name:'主隊'},
+    scoreCheck:'verified',odds:{taiwan:{capturedAt:testTime,spread:2.5,total:42.5}}
+  };
+  for (const [results,status,score] of [[false,'scheduled',null],[true,'final',[17,10]]]) {
+    const view = sections([{...game,status,score}],results,'nfl');
+    const html = status => renderGames(view,{results,nflOddsStatus:{status}});
+    assert.match(html('來源拒絕存取'),/運彩盤[^]*資料可能過期/);
+    assert.doesNotMatch(html('已取得'),/資料可能過期/);
+  }
 });
 
 test('賽程盤口表依盤別與玩法排列，賠率另起一行',() => {

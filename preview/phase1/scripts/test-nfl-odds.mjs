@@ -16,7 +16,10 @@ const historyName = 'nfl-2026.json';
 const readHistory = out => readFile(join(out, 'odds-history', historyName), 'utf8');
 const readStatus = async out => JSON.parse(await readFile(join(out, 'nfl-odds-status.json'), 'utf8'));
 const noWait = async () => {};
-const reply = (response, status = 200) => ({ stdout: JSON.stringify(response) + '\n' + status });
+const httpReply = (body, status = 200, headers = '', prefix = '') => ({
+  stdout: prefix + `HTTP/2 ${status}\r\n${headers}\r\n${body}\n${status}`,
+});
+const reply = (response, status = 200) => httpReply(JSON.stringify(response), status);
 const notFound = (status = 404) => reply({ errorType: 'CONTENT_NOT_FOUND' }, status);
 const byCode = (history, code) => history.games.find(game => game.taiwan.code === code);
 const moneyline = event => event.markets.find(row => row.externalreference === '219');
@@ -36,6 +39,7 @@ function curlStub(respond) {
     assert.equal(command, 'curl');
     assert.equal(args[args.indexOf('--request') + 1], 'POST');
     assert.equal(args[args.indexOf('--max-time') + 1], '15');
+    assert.ok(args.includes('--include'));
     assert.equal(options.timeout, 16_000);
     assert.ok(args.includes('Content-Type: application/json'));
     assert.ok(args.includes('Accept: application/json, text/plain, */*'));
@@ -182,7 +186,74 @@ test('排除其他賽事與冠軍盤，回應截斷及玩法不符均記原因',
   assert.ok(!taiwan.markets.some(market => market.code === '227'));
 });
 
-test('403 與無效回應逐步重試，單場失敗只更新每日清單提供的主盤', async t => {
+for (const [name, httpStatus, response] of [
+  ['403', 403, httpReply('Forbidden', 403)],
+  ['cf-mitigated challenge', 503, httpReply('Unavailable', 503, 'Cf-Mitigated: CHALLENGE\r\n',
+    'HTTP/1.1 200 Connection established\r\n\r\nHTTP/1.1 100 Continue\r\n\r\n')],
+  ['HTTP 200 驗證頁', 200, httpReply('<!doctype html><html><title>Just a moment...</title></html>', 200,
+    'Content-Type: text/html\r\n')],
+]) {
+  test(`${name} 立即中止整輪並寫入失敗時間，保留既有盤口`, async t => {
+    const out = await dataDirectory(t);
+    const options = { out, date: '2026-12-07', wait: noWait };
+    await collectNflOdds({ ...options, runCurl: curlStub(fixtureSource()) });
+    const before = await readHistory(out);
+    const calls = [];
+    const checkedAt = '2026-12-05T16:05:00+08:00';
+    const result = await collectNflOdds({
+      ...options, now: () => new Date(checkedAt), wait: () => assert.fail('拒絕後不得等待重試'),
+      runCurl: curlStub(query => { calls.push(query); return response; }),
+    });
+    assert.deepEqual(calls.map(query => query.id), ['UFB/20261207/0/500/D']);
+    assert.equal(result.status, '來源拒絕存取');
+    assert.equal(result.checkedAt, checkedAt);
+    assert.equal(result.games, null);
+    assert.equal(result.retries, 0);
+    assert.equal(result.requests[0].attempts[0].httpStatus, httpStatus);
+    assert.equal(result.days[0].status, result.status);
+    assert.deepEqual(result.changed, [join(out, 'nfl-odds-status.json')]);
+    assert.deepEqual(await readStatus(out), {
+      status: result.status, games: null, checkedAt, observations: [],
+      issues: [`${checkedAt} eventListBySportTypeDay UFB/20261207/0/500/D：來源拒絕存取（HTTP ${httpStatus}）`],
+    });
+    assert.equal(await readHistory(out), before);
+  });
+}
+
+test('後續日期或單場明細遭拒，停止發送且不保存本輪已取得的盤口', async t => {
+  const out = await dataDirectory(t);
+  const options = { out, date: '2026-12-07', wait: noWait };
+  const list = [event806.data, event810.data];
+  const source = fixtureSource({ list });
+  await collectNflOdds({ ...options, runCurl: curlStub(source) });
+  const before = await readHistory(out);
+  const firstDay = 'UFB/20261207/0/500/D';
+  const laterDay = 'UFB/20261208/0/500/D';
+  const detailIds = list.map(row => row.idfoevent);
+  for (const expected of [[firstDay, ...detailIds, laterDay], [firstDay, ...detailIds]]) {
+    const deniedId = expected.at(-1);
+    const calls = [];
+    const result = await collectNflOdds({
+      ...options, now: () => new Date('2026-12-05T08:05:00Z'),
+      runCurl: curlStub(query => {
+        calls.push(query.id);
+        if (query.id === deniedId) {
+          throw Object.assign(new Error('curl timed out after headers'), {
+            cmd: 'curl', code: 28, stdout: 'HTTP/2 403\r\nContent-Type: text/html\r\n\r\n',
+          });
+        }
+        return source(query);
+      }),
+    });
+    assert.deepEqual(calls, expected);
+    assert.equal(result.status, '來源拒絕存取');
+    assert.equal(result.retries, 0);
+    assert.ok(result.issues.some(issue => issue.includes(deniedId) && issue.includes('HTTP 403')));
+    assert.equal(await readHistory(out), before);
+  }
+});
+
+test('暫時錯誤與無效回應逐步重試，單場失敗只更新每日清單提供的主盤', async t => {
   const out = await dataDirectory(t);
   const options = { out, date: '2026-12-07', wait: noWait };
   await collectNflOdds({ ...options, runCurl: curlStub(fixtureSource()) });
@@ -195,8 +266,8 @@ test('403 與無效回應逐步重試，單場失敗只更新每日清單提供�
   const waits = [];
   let attempts = 0;
   const result = await collectNflOdds({ ...options, wait: async ms => { waits.push(ms); }, runCurl: curlStub(query => {
-    if (query.id === event806.data.idfoevent) return { stdout: '<html>Just a moment</html>\n403' };
-    if (query.id === event810.data.idfoevent && ++attempts === 1) return { stdout: 'invalid\n200' };
+    if (query.id === event806.data.idfoevent) return httpReply('<html>Service unavailable</html>', 503);
+    if (query.id === event810.data.idfoevent && ++attempts === 1) return httpReply('invalid');
     return source(query);
   }) });
   const failure = result.requests.find(row => row.id === event806.data.idfoevent);
@@ -204,7 +275,7 @@ test('403 與無效回應逐步重試，單場失敗只更新每日清單提供�
   assert.equal(result.retries, 5);
   assert.equal(failure.status, '本次未取得');
   assert.equal(failure.attempts.length, 5);
-  assert.ok(failure.attempts.every(row => row.httpStatus === 403 && row.error === 'HTTP 403' && row.elapsedMs >= 0));
+  assert.ok(failure.attempts.every(row => row.httpStatus === 503 && row.error === 'HTTP 503' && row.elapsedMs >= 0));
   const backoffs = waits.filter(ms => ms !== 1500);
   const bases = [2000, 4000, 6000, 8000, 2000];
   assert.equal(backoffs.length, bases.length);
@@ -217,7 +288,7 @@ test('403 與無效回應逐步重試，單場失敗只更新每日清單提供�
   });
 });
 
-test('17 個請求的最慢重試可完成，超過整批預算會保存已取得的資料', async t => {
+test('最慢重試可完成，超過整批預算會保存已取得的資料', async t => {
   let elapsed = 0;
   t.mock.method(performance, 'now', () => elapsed);
   t.mock.method(Math, 'random', () => 0.9999);
@@ -230,13 +301,13 @@ test('17 個請求的最慢重試可完成，超過整批預算會保存已取�
       elapsed += 16_000;
       const attempt = (counts.get(query.id) ?? 0) + 1;
       counts.set(query.id, attempt);
-      return attempt < 5 ? { stdout: '<html>Just a moment</html>\n403' } : source(query);
+      return attempt < 5 ? httpReply('Unavailable', 503) : source(query);
     }) });
   };
   const full = await collect(dayList.data);
   assert.equal(full.status, '已取得');
-  assert.equal(full.requests.length, 17);
-  assert.equal(full.retries, 68);
+  assert.equal(full.requests.length, dayList.data.length + 5);
+  assert.equal(full.retries, full.requests.length * 4);
   assert.equal(full.elapsedMs, 29 * 60_000 + 18_000);
 
   const extraGames = ['814', '815'].map(listcode => ({ ...event806.data, listcode, idfoevent: `${listcode}.1` }));
@@ -247,7 +318,7 @@ test('17 個請求的最慢重試可完成，超過整批預算會保存已取�
   assert.equal(partial.requests.at(-1).attempts.length, 0);
   assert.equal(partial.retries, 69);
   const history = JSON.parse(await readHistory(out));
-  assert.equal(history.games.length, 14);
+  assert.equal(history.games.length, dayList.data.length + extraGames.length);
   assert.equal(byCode(history, '814').taiwan.markets.length, 9);
 });
 

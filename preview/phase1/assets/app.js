@@ -34,7 +34,7 @@
   const mark = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>';
   let data;
   let update;
-  let nflOddsCheckedAt;
+  let nflOddsStatus;
   let nflTeamNames;
   let coverRates = {};
   let pageGameId = params.get('game') ?? hockeyLocation()?.game;
@@ -348,6 +348,7 @@
           <div><span class="team-name">${shownName(game.home)}</span>${context?.neutral ? '' : '<small class="export-side">主</small>'}</div>
         </div>
         ${marketTable(game,football,{always:true,includeMoneyline:extraLeague(league.id),hideMissing:extraLeague(league.id)})}
+        ${league.sport === 'nfl' ? nflOddsNotice(game) : ''}
         ${status(game)}
       </article>`;
     }).join('');
@@ -1008,8 +1009,9 @@
   }
 
   function nflOddsNotice(game) {
-    const at = Date.parse(game.odds?.taiwan?.capturedAt ?? nflOddsCheckedAt);
-    return Date.now() - at > 12*3600000 ? '<small class="stale">資料可能過期</small>' : '';
+    const failed = ['來源拒絕存取','本次未取得'].includes(nflOddsStatus?.status);
+    const at = Date.parse(game.odds?.taiwan?.capturedAt ?? nflOddsStatus?.checkedAt);
+    return failed || Date.now() - at > 12 * 3600000 ? '<small class="stale">資料可能過期</small>' : '';
   }
 
   function nflStatus(game, model) {
@@ -2309,15 +2311,16 @@
   const root = get('daily-card') || get('main');
   async function refresh(initial = false) {
     const dailyCard = get('daily-card');
-    const showHockey = !dailyCard || !['nba','football'].includes(params.get('focus'));
+    const includeOtherSports = !dailyCard || !['nba','football'].includes(params.get('focus'));
     const [snapshot,status,nflOdds,hockeyData] = await Promise.all([
       loadData(),feed.protocol === 'file:' ? null : loadFeedFile('status.json'),
-      feed.protocol === 'file:' || get('daily-card') ? null : loadFeedFile('nfl-odds-status.json',globalThis.AbortSignal?.timeout(5000)),
-      hockey && feed.protocol !== 'file:' && showHockey && !snapshotDate
+      feed.protocol === 'file:' || !includeOtherSports ? null : loadFeedFile('nfl-odds-status.json',globalThis.AbortSignal?.timeout(5000)),
+      hockey && feed.protocol !== 'file:' && includeOtherSports && !snapshotDate
         ? loadFeedFile('hockey.json',globalThis.AbortSignal?.timeout(5000)) : null,
       get('daily-card') ? null : loadCoverRates(),
     ]);
-    nflOddsCheckedAt = nflOdds?.checkedAt ?? snapshot.nflOddsCheckedAt ?? nflOddsCheckedAt;
+    nflOddsStatus = {...nflOddsStatus,...nflOdds,
+      checkedAt:nflOdds?.checkedAt ?? snapshot.nflOddsCheckedAt ?? nflOddsStatus?.checkedAt};
     const corrections = [];
     const oldNfl = data?.leagues.find(league => league.id === 'nfl')?.games;
     const nfl = snapshot.leagues.find(league => league.id === 'nfl');
