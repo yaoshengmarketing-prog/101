@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T04:44:52Z",
+  "builtAt": "2026-12-31T05:09:16Z",
   "game": {
     "id": "401927749",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2026/12/31",
     "venue": "FedExForum",
     "city": "Memphis",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T02:30Z",
-      "status": "進行中",
-      "awayScore": "59",
-      "homeScore": "77",
+      "status": "已結束",
+      "awayScore": 73,
+      "homeScore": 89,
       "period": 2,
-      "clock": "4:33"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 34,
+          "home": 43
+        },
+        {
+          "period": 2,
+          "away": 39,
+          "home": 46
+        }
+      ]
     },
     "away": {
       "key": "151",
@@ -368,7 +380,7 @@
       "lastOvertime": true,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -692,7 +704,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,

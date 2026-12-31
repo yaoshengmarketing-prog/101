@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T04:44:22Z",
+  "builtAt": "2026-12-31T05:08:51Z",
   "game": {
     "id": "401910224",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/31",
     "venue": "Delta Center",
     "city": "鹽湖城",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T02:00Z",
-      "status": "進行中",
-      "awayScore": "111",
-      "homeScore": "108",
+      "status": "已結束",
+      "awayScore": 115,
+      "homeScore": 111,
       "period": 4,
-      "clock": "5.9"
+      "clock": "12:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 44,
+          "home": 29
+        },
+        {
+          "period": 2,
+          "away": 23,
+          "home": 28
+        },
+        {
+          "period": 3,
+          "away": 17,
+          "home": 32
+        },
+        {
+          "period": 4,
+          "away": 31,
+          "home": 22
+        }
+      ]
     },
     "away": {
       "key": "NY",
@@ -633,7 +655,7 @@
       "lastOvertime": false,
       "lastCity": "紐約",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -723,7 +745,7 @@
         "net": -7.0
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1153,7 +1175,7 @@
       "lastOvertime": false,
       "lastCity": "沙加緬度",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1248,7 +1270,7 @@
         "net": -6.0
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
