@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T22:59:24Z",
+  "builtAt": "2026-12-31T23:13:42Z",
   "game": {
     "id": "401917391",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Hornet Pavilion",
     "city": "Sacramento",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T21:00Z",
-      "status": "進行中",
-      "awayScore": "75",
-      "homeScore": "59",
+      "status": "已結束",
+      "awayScore": 81,
+      "homeScore": 66,
       "period": 2,
-      "clock": "2:39"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 38,
+          "home": 27
+        },
+        {
+          "period": 2,
+          "away": 43,
+          "home": 39
+        }
+      ]
     },
     "away": {
       "key": "2463",
@@ -368,7 +380,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -692,7 +704,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,

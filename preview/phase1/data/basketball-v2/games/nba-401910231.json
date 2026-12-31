@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T22:59:03Z",
+  "builtAt": "2026-12-31T23:13:27Z",
   "game": {
     "id": "401910231",
     "leagueId": "nba",
@@ -11,10 +11,14 @@
     "taiwanDate": "2027/01/01",
     "venue": "Golden 1 Center",
     "city": "沙加緬度",
-    "status": "未開賽",
+    "status": "進行中",
     "scoreboard": {
       "start": "2026-12-31T23:00Z",
-      "status": "未開賽"
+      "status": "進行中",
+      "awayScore": "0",
+      "homeScore": "6",
+      "period": 1,
+      "clock": "10:22"
     },
     "away": {
       "key": "BKN",
@@ -1196,38 +1200,6 @@
   },
   "commonOpponents": [
     {
-      "oppKey": "PHI",
-      "oppName": "76人",
-      "awayTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/17",
-            "side": "主場",
-            "scored": 123,
-            "conceded": 135,
-            "team": "籃網",
-            "opp": "76人",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/30",
-            "side": "主場",
-            "scored": 85,
-            "conceded": 128,
-            "team": "國王",
-            "opp": "76人",
-            "result": "敗"
-          }
-        ]
-      }
-    },
-    {
       "oppKey": "POR",
       "oppName": "拓荒者",
       "awayTeam": {
@@ -1272,6 +1244,38 @@
             "conceded": 128,
             "team": "國王",
             "opp": "拓荒者",
+            "result": "敗"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "PHI",
+      "oppName": "76人",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/17",
+            "side": "主場",
+            "scored": 123,
+            "conceded": 135,
+            "team": "籃網",
+            "opp": "76人",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/30",
+            "side": "主場",
+            "scored": 85,
+            "conceded": 128,
+            "team": "國王",
+            "opp": "76人",
             "result": "敗"
           }
         ]

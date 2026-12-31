@@ -1224,20 +1224,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020647",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774992",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 41,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020648",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774993",
@@ -1426,7 +1412,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 687,
+      "count": 631,
       "attempts": [
         {
           "httpStatus": 200
@@ -1440,7 +1426,35 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 242,
+      "count": 245,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.goalies.nhl-2026020649",
+      "source": "NHL",
+      "url": "https://api-web.nhle.com/v1/gamecenter/2026020649/landing",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 24,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.pregame.summary.nhl-2026020649",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401893041",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -2102,27 +2116,13 @@
       ]
     },
     {
-      "item": "nba.lineup.401910231",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910231",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nba.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/487/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 502,
+      "count": 531,
       "attempts": [
         {
           "httpStatus": 200

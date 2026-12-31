@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T22:59:24Z",
+  "builtAt": "2026-12-31T23:13:42Z",
   "game": {
     "id": "401911962",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Cam Henderson Center",
     "city": "Huntington",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T21:00Z",
-      "status": "進行中",
-      "awayScore": "72",
-      "homeScore": "70",
+      "status": "已結束",
+      "awayScore": 73,
+      "homeScore": 70,
       "period": 2,
-      "clock": "0:06"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 27,
+          "home": 35
+        },
+        {
+          "period": 2,
+          "away": 46,
+          "home": 35
+        }
+      ]
     },
     "away": {
       "key": "6",
@@ -368,7 +380,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -692,7 +704,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
