@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T03:08:21Z",
+  "builtAt": "2026-12-31T03:21:42Z",
   "game": {
     "id": "401910221",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2026/12/31",
     "venue": "Scotiabank Arena",
     "city": "多倫多",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T00:30Z",
-      "status": "進行中",
-      "awayScore": "100",
-      "homeScore": "113",
+      "status": "已結束",
+      "awayScore": 100,
+      "homeScore": 113,
       "period": 4,
-      "clock": "29.6"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 26,
+          "home": 36
+        },
+        {
+          "period": 2,
+          "away": 32,
+          "home": 28
+        },
+        {
+          "period": 3,
+          "away": 16,
+          "home": 24
+        },
+        {
+          "period": 4,
+          "away": 26,
+          "home": 25
+        }
+      ]
     },
     "away": {
       "key": "WSH",
@@ -801,7 +823,7 @@
       "lastOvertime": false,
       "lastCity": "克里夫蘭",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -901,7 +923,7 @@
         "net": -11.8
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 7
   },
   "home": {
@@ -1324,7 +1346,7 @@
       "lastOvertime": false,
       "lastCity": "多倫多",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1419,7 +1441,7 @@
         "net": -5.8
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [
