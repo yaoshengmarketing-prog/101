@@ -711,7 +711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1778,
+      "count": 1877,
       "attempts": [
         {
           "httpStatus": 200
@@ -725,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 896,
+      "count": 905,
       "attempts": [
         {
           "httpStatus": 200
@@ -1426,7 +1426,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1022,
+      "count": 977,
       "attempts": [
         {
           "httpStatus": 200
@@ -1440,7 +1440,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 546,
+      "count": 551,
       "attempts": [
         {
           "httpStatus": 200
@@ -1749,7 +1749,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1527,
+      "count": 1582,
       "attempts": [
         {
           "httpStatus": 200
@@ -1763,7 +1763,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 657,
+      "count": 662,
       "attempts": [
         {
           "httpStatus": 200
@@ -2007,13 +2007,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2122,7 +2125,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 804,
+      "count": 863,
       "attempts": [
         {
           "httpStatus": 200
@@ -2136,7 +2139,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 142,
+      "count": 176,
       "attempts": [
         {
           "httpStatus": 200
@@ -2263,6 +2266,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910226",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910226",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2402,7 +2419,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1693,
+      "count": 1692,
       "attempts": [
         {
           "httpStatus": 200
@@ -2416,7 +2433,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 769,
+      "count": 768,
       "attempts": [
         {
           "httpStatus": 200

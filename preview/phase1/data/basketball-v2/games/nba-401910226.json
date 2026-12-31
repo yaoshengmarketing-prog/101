@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T20:18:07Z",
+  "builtAt": "2026-12-31T20:33:33Z",
   "game": {
     "id": "401910226",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Spectrum Center",
     "city": "夏洛特",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T18:00Z",
-      "status": "進行中",
-      "awayScore": "101",
-      "homeScore": "87",
+      "status": "已結束",
+      "awayScore": 115,
+      "homeScore": 93,
       "period": 4,
-      "clock": "4:32"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 24,
+          "home": 29
+        },
+        {
+          "period": 2,
+          "away": 31,
+          "home": 29
+        },
+        {
+          "period": 3,
+          "away": 27,
+          "home": 14
+        },
+        {
+          "period": 4,
+          "away": 33,
+          "home": 21
+        }
+      ]
     },
     "away": {
       "key": "SA",
@@ -608,7 +630,7 @@
       "lastOvertime": false,
       "lastCity": "曼菲斯",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -703,7 +725,7 @@
         "net": 15.0
       }
     },
-    "officialSeasonGames": 35,
+    "officialSeasonGames": 36,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1133,7 +1155,7 @@
       "lastOvertime": false,
       "lastCity": "夏洛特",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -1223,7 +1245,7 @@
         "net": 3.5
       }
     },
-    "officialSeasonGames": 32,
+    "officialSeasonGames": 33,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
