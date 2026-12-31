@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T03:58:36Z",
+  "builtAt": "2026-12-31T04:10:09Z",
   "game": {
     "id": "401911577",
     "leagueId": "ncaam",
@@ -15,10 +15,22 @@
     "scoreboard": {
       "start": "2026-12-31T02:00Z",
       "status": "已結束",
-      "awayScore": "67",
-      "homeScore": "84",
+      "awayScore": 67,
+      "homeScore": 84,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 32,
+          "home": 40
+        },
+        {
+          "period": 2,
+          "away": 35,
+          "home": 44
+        }
+      ]
     },
     "away": {
       "key": "2413",
@@ -396,7 +408,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -720,7 +732,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
