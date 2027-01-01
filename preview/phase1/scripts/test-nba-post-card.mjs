@@ -82,9 +82,9 @@ test('NBA 盃待定場次可產生備用圖卡，隊伍與時間顯示待定', (
 
 test('grades signed home spreads, integer pushes, half-points and half wins/losses', () => {
   for (const [line, team, display, status] of [
-    [-3.5, '灰狼', '+3.5', '過盤'], [4, '快艇', '+4', '過盤'], [2, '快艇', '+2', '走盤'],
-    [2.5, '快艇', '+2.5', '過盤'], [1.5, '灰狼', '-1.5', '過盤'], [2.25, '快艇', '+2.25', '過盤'],
-    [1.75, '灰狼', '-1.75', '過盤'], [0, '灰狼', '0', '過盤'],
+    [-3.5, '快艇', '-3.5', '（灰狼過盤）'], [4, '灰狼', '-4', '（快艇過盤）'], [2, '灰狼', '-2', '（走盤）'],
+    [2.5, '灰狼', '-2.5', '（快艇過盤）'], [1.5, '灰狼', '-1.5', '（灰狼過盤）'], [2.25, '灰狼', '-2.25', '（快艇過盤）'],
+    [1.75, '灰狼', '-1.75', '（灰狼過盤）'], [0, '', '平手', '（灰狼過盤）'],
   ]) {
     const spread = result(line, 221).spread;
     assert.deepEqual([spread.team, spread.line, spread.result], [team, display, status]);
@@ -96,7 +96,7 @@ test('grades over, under and push with independent missing markets', () => {
   assert.equal(result(4, 246.5).total.result, '開小');
   assert.equal(result(4, 246).total.result, '走');
   assert.equal(result(4, undefined).total, null);
-  assert.equal(result(4, undefined).spread.team, '快艇');
+  assert.equal(result(4, undefined).spread.team, '灰狼');
   assert.equal(result(null, 221).spread, null);
   assert.equal(result(null, 221).total.result, '開大');
   assert.equal(result(null, null), null);
@@ -129,7 +129,7 @@ test('uses a tagged Pinnacle close ahead of current/open and uses Taiwanese cata
     id: game.id, time: '11:30', away: catalog.nba.MIN.taiwan, home: catalog.nba.LAC.taiwan,
     score: [124, 122],
   });
-  assert.deepEqual(markets.map(({ spread, total }) => [spread.line, total.line]), [['+6.5', '216.5'], ['+4', '221']]);
+  assert.deepEqual(markets.map(({ spread, total }) => [spread.line, total.line]), [['-6.5', '216.5'], ['-4', '221']]);
   const missingArchivedTotal = [{ id: game.id, international: { source: 'pinnacle', close: { spread: 4 } } }];
   assert.equal(buildCard([game], missingArchivedTotal, date).pages[0][0].markets[1].total, null);
 });
@@ -138,7 +138,7 @@ test('accepts an untagged archive close even when current odds are tagged as ESP
   const backup = { ...game, odds: { ...game.odds, international: { ...game.odds.international, source: 'espn-draftkings' } } };
   const untagged = [{ id: game.id, international: { close: { spread: 4, total: 221 } } }];
   const row = buildCard([backup], untagged, date).pages[0][0];
-  assert.deepEqual(outcome(row.markets[1]), ['快艇', '過盤', '開大']);
+  assert.deepEqual(outcome(row.markets[1]), ['灰狼', '（快艇過盤）', '開大']);
 });
 
 test('rejects an archive close tagged as ESPN DraftKings even with current Pinnacle odds', () => {
@@ -151,8 +151,8 @@ test('uses current international odds with the same source rule when the archive
   const openOnly = [{ id: game.id, international: { open: history[0].international.open } }];
   const { spread, total } = game.odds.international;
   for (const [international, expected] of [
-    [{ spread, total }, ['灰狼', '過盤', '走']],
-    [game.odds.international, ['灰狼', '過盤', '走']],
+    [{ spread, total }, ['灰狼', '（灰狼過盤）', '走']],
+    [game.odds.international, ['灰狼', '（灰狼過盤）', '走']],
     [{ spread, total, source: 'espn-draftkings' }, [undefined, undefined, undefined]],
   ]) {
     const local = { ...game, odds: { ...game.odds, international } };
@@ -290,7 +290,7 @@ test('HTML shows international results and Taiwan closing lines for reference', 
   const [taiwan, international] = html.split('<article class="row">')[1].split('<div class="market-row">').slice(1);
   assert.match(taiwan, /運彩[\s\S]*快艇 <b>-4<\/b>[\s\S]*無盤/);
   assert.doesNotMatch(taiwan, /過盤|開大|開小/);
-  assert.match(international, /國際[\s\S]*快艇 <b>\+4<\/b> <span class="result">過盤[\s\S]*<b>221<\/b> <span class="result">開大/);
+  assert.match(international, /國際[\s\S]*灰狼 <b>-4<\/b> <span class="result">（快艇過盤）[\s\S]*<b>221<\/b> <span class="result">開大/);
   assert.match(html, /<div class="score"><span class="winner">124<\/span><span>–<\/span><span>122<\/span>/);
 });
 

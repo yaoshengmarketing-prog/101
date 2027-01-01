@@ -33,7 +33,7 @@ function page() {
   const view = {};
   const context = vm.createContext({
     document:{currentScript:null,querySelector:() => null,querySelectorAll:() => [],getElementById:id => id === 'view' ? view : null},
-    URL, URLSearchParams, location:{href:'https://example.test/'}, matchMedia:() => ({matches:false})
+    URL, URLSearchParams, location:{search:'?day=today',href:'https://example.test/'}, matchMedia:() => ({matches:false})
   });
   vm.runInContext(liveCode,context);
   vm.runInContext(detailCode,context);

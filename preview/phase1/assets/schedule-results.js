@@ -266,7 +266,7 @@
     const international = format.marketDetails({...game,score,regulationScore:score},{football:game.sport === 'football',names})[1];
     const spread = international?.spread;
     const total = international?.total;
-    const spreadMark = {'過盤':'過','半過':'半過','走盤':'走'}[spread?.result];
+    const spreadMark = spread?.result && spread.result !== '暫停' ? spread.result : '';
     const totalMark = {'開大':'大','開小':'小','走':'走'}[total?.result];
     const verified = game.sport !== 'nfl' || game.scoreCheck === 'verified';
     const taiwan = verified ? taiwanResult(game.odds?.taiwan,score,game.sport) : '';
@@ -281,7 +281,7 @@
       corner.teams?.[0] === String(game.home?.id) && corner.teams?.[1] === String(game.away?.id);
     return `<article class="sr-card sr-result"><header>${scope}結算比分</header>
       ${pair(score) ? matchup(names,score) : matchup(names) + '<p>結算比分待確認</p>'}
-      ${show.spread && spreadMark ? `<p>國際盤讓分：${esc(spread.team)} ${esc(spreadLine(spread.line))} ${spreadMark}</p>` : ''}
+      ${show.spread && spreadMark ? `<p>國際盤讓分：${esc([spread.team, spreadLine(spread.line)].filter(Boolean).join(' '))} ${spreadMark}</p>` : ''}
       ${show.total && totalMark ? `<p>國際盤大小：${esc(total.line)} ${totalMark}</p>` : ''}
       ${pair(score) ? `<p class="sr-total">${goals ? '總進球' : '總分'} ${score[0]+score[1]}・${difference}</p>` : ''}
       ${periods(game,model)}
@@ -312,7 +312,7 @@
         if (!row) return '';
         const {spread,total,moneyline} = row;
         return `<tr><th scope="row">${index === 0 ? '運彩盤' + observation + nflOddsNotice(game,nflOddsStatus) : '國際盤'}</th>
-          ${cell(spread,spread && `${spread.team} ${spreadLine(spread.line)}`)}
+          ${cell(spread,spread && [spread.team, spreadLine(spread.line)].filter(Boolean).join(' '))}
           ${cell(total,total?.line)}<td>${esc(moneyline ? tight(moneyline) : '–')}</td></tr>`;
       }).join('')}</tbody>
     </table>`;

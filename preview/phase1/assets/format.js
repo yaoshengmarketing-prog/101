@@ -82,19 +82,25 @@
       if (total === null && spread === null && !moneyline) return null;
       const row = { spread:null, total:null, ...(pending ? { pending:true } : {}), moneyline:moneyline ? moneyline + (openMoney ? '（開盤 ' + openMoney + '）' : '') : '' };
       if (spread !== null) {
-        // 國際格式：寫出隊名與該隊盤口，例如「快艇 +4.5 目前過盤」「黃蜂 +12.5 過盤」。不寫 50%。
-        row.spread = { team:homeName, line:!nfl && spread === 0 && !started ? '平手盤' : signed(spread),
-          opening:openingLine('spread', signed), result:'', push:false };
+        // 讓分一律以「讓分方」呈現，運彩與國際兩列寫同一隊，例如「馬刺 -9」。平手盤寫「平手」。
+        // 完賽後不改寫成過盤方，只在括號補「誰過盤」，例如「溜馬 -2（魔術過盤）」。
+        const favoriteAway = spread > 0;
+        const favoriteLine = spread === 0 ? '平手' : '-' + String(Math.abs(spread));
+        row.spread = { team:spread === 0 ? '' : favoriteAway ? awayName : homeName,
+          line:nfl ? (spread === 0 ? '平手' : '-' + nflNumber(Math.abs(spread))) : favoriteLine,
+          side:spread === 0 ? 'even' : favoriteAway ? 'away' : 'home',
+          opening:openingLine('spread', value => spread === 0 ? signed(value) : signed(spread > 0 ? -value : value)), result:'', push:false };
         if (settle) {
           const margin = Number(score[1]) - Number(score[0]) + spread;
           const result = football ? asianOutcome(margin) : asianOutcome(Math.sign(margin));
           const prefix = game.status === 'live' ? '目前' : '';
           row.spread.push = result === 'push';
-          row.spread.result = prefix + (result === 'push' ? '走盤' : ['halfWin','halfLoss'].includes(result) ? '半過' : '過盤');
-          if (['loss','halfLoss'].includes(result)) {
-            row.spread.team = awayName;
-            row.spread.line = signed(-spread);
-          }
+          const homeCovered = ['win','halfWin'].includes(result);
+          row.spread.coverSide = result === 'push' ? null : homeCovered ? 'home' : 'away';
+          row.spread.coverTeam = result === 'push' ? '' : homeCovered ? homeName : awayName;
+          const half = ['halfWin','halfLoss'].includes(result);
+          row.spread.coverResult = result === 'push' ? '走盤' : half ? (homeCovered ? '半過' : '半倒') : homeCovered ? '過盤' : '倒盤';
+          row.spread.result = '（' + (result === 'push' ? prefix + '走盤' : prefix + row.spread.coverTeam + (half ? '半過' : '過盤')) + '）';
         }
         if (showPrices) row.spread.prices = price(market?.spreadPrice,orderedSides);
         if (paused('spread')) row.spread.result = paused('spread');
@@ -124,8 +130,8 @@
       const {spread,total,moneyline} = row;
       const parts = [];
       if (spread) {
-        const result = spread.result ? ' ' + spread.result : '';
-        parts.push(spread.push ? spread.result : `${spread.team} ${spread.line}${result}${spread.opening}`,
+        const result = spread.result ? (spread.result.startsWith('（') ? '' : ' ') + spread.result : '';
+        parts.push(`${spread.team ? spread.team + ' ' : ''}${spread.line}${result}${spread.opening}`,
           ...(spread.prices ? [spread.prices] : []));
       }
       if (total) parts.push(`大小 ${total.line}${total.opening}`, ...(total.result ? [total.result] : []),
@@ -183,7 +189,7 @@
           const result = i ? marketDetails({ ...game, ...(settled ? {status:'final',scoreCheck:'verified'} : {}),
             score, odds:{international:odds} })[1] : null;
           const spread = result?.spread;
-          const outcome = field === 'spread' ? spread?.push ? spread.result : spread?.result ? (spread.team === (game.home?.name || '主隊') ? '主隊' : '客隊') + spread.result : ''
+          const outcome = field === 'spread' ? spread?.push ? spread.result : spread?.result ? spread.push ? spread.result.replace(/[（）]/g,'') : (spread.coverSide === 'home' ? '主隊' : '客隊') + (spread.result.includes('半過') ? '半過' : '過盤') : ''
             : result?.total?.result ?? result?.moneylineResult;
           return { line:market[field], prices:market[field === 'moneyline' ? field : field+'Price'], outcome };
         }));

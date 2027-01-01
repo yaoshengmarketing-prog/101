@@ -17,7 +17,7 @@ function marketSummary(rows) {
   for (const row of rows) {
     if (!row.score) continue;
     const { spread, total } = row.markets[1] ?? {};
-    if (spread?.result === '過盤') counts[spread.team === row.away ? 'away' : 'home']++;
+    if (spread?.coverSide && !spread.result?.includes('半')) counts[spread.coverSide]++;
     if (total?.result === '開大') counts.over++;
     if (total?.result === '開小') counts.under++;
   }
@@ -193,7 +193,7 @@ export function cardHtml(card, index) {
   .markets { font-size: var(--market-size); line-height: var(--market-line); font-variant-numeric: tabular-nums; }
   .market-label { color: var(--muted); font-size: .82em; font-weight: 700; }
   .market-row + .market-row { border-top: 1px solid var(--line); }
-  .spread, .total { white-space: nowrap; }
+  .spread, .total { white-space: normal; overflow-wrap: anywhere; }
   .total { text-align: right; border-inline-start: 1px solid var(--line); padding-inline-start: 8px; }
   .missing { color: var(--muted); }
   .notice { display: table; margin-inline-start: auto; padding: 0 6px; border-radius: 4px;

@@ -201,7 +201,10 @@ def today_dates() -> dict:
         current = slash_date(dates[0]) if dates else datetime.now(TW).strftime("%Y/%m/%d")
         tomorrow = slash_date(dates[1]) if len(dates) > 1 else shift_date(current, 1)
     yesterday = shift_date(current, -1)
-    return {"yesterday": yesterday, "today": current, "tomorrow": tomorrow}
+    if not tomorrow:
+        tomorrow = shift_date(current, 1)
+    # 2027-01-01 定案：另外收錄後天（+2 天），供「即將開打」預設清單使用。
+    return {"yesterday": yesterday, "today": current, "tomorrow": tomorrow, "dayAfter": shift_date(current, 2)}
 
 
 def nba_names() -> dict[str, str]:
@@ -1014,6 +1017,7 @@ def analysis_from_file(meta: dict) -> dict | None:
 def league_block(league_id: str, name: str, sport: str, dates: dict, games: list[dict], results_fn, fallback_results, fallback_standings, standings_href: str) -> dict:
     today_games = [g for g in games if g.get("taiwanDate") == dates["today"]]
     tomorrow_games = [g for g in games if g.get("taiwanDate") == dates["tomorrow"]]
+    day_after_games = [g for g in games if g.get("taiwanDate") == dates.get("dayAfter")]
     yesterday = results_fn(dates["yesterday"])
     return {
         "id": league_id,
@@ -1023,6 +1027,7 @@ def league_block(league_id: str, name: str, sport: str, dates: dict, games: list
         "yesterday": yesterday,
         "today": today_games,
         "tomorrow": tomorrow_games,
+        "dayAfter": day_after_games,
         "fallbackResults": fallback_results,
         "fallbackStandings": fallback_standings,
         "todayStatus": "有賽程" if today_games else NO_GAME,
@@ -1330,6 +1335,73 @@ def sport_fallback(sport: str, dates: dict) -> dict:
     }
 
 
+def nfl_name_index() -> dict:
+    names = load_json(DATA / "team-names.json") or {}
+    index = {}
+    for key, team in as_dict(names.get("nfl")).items():
+        if not isinstance(team, dict) or not team.get("taiwan"):
+            continue
+        for value in (key, team.get("espnId"), team.get("english")):
+            if value:
+                index[str(value)] = team
+    return index
+
+
+def nfl_upcoming_games(dates: dict) -> list[dict]:
+    """美式足球沒有 v2 單場頁；後天賽程直接讀 ESPN 公開賽程，隊名照單一隊名對照表。抓不到就留空。"""
+    import urllib.request
+    index = nfl_name_index()
+    wanted = {dates["today"], dates["tomorrow"], dates.get("dayAfter")}
+    base = datetime.strptime(dash_date(dates["today"]), "%Y-%m-%d")
+    rows, seen = [], set()
+    for offset in (-1, 0, 1, 2, 3):
+        day = (base + timedelta(days=offset)).strftime("%Y%m%d")
+        url = f"https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates={day}"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception as error:  # noqa: BLE001
+            print("美式足球賽程未取得", day, error)
+            continue
+        for event in payload.get("events") or []:
+            gid = str(event.get("id") or "")
+            if not gid or gid in seen:
+                continue
+            start = event.get("date") or ""
+            try:
+                stamp = datetime.fromisoformat(start.replace("Z", "+00:00")).astimezone(TW)
+            except ValueError:
+                continue
+            taiwan_date = stamp.strftime("%Y/%m/%d")
+            if taiwan_date not in wanted:
+                continue
+            competition = (event.get("competitions") or [{}])[0]
+            sides = {c.get("homeAway"): c for c in competition.get("competitors") or []}
+            teams = {}
+            for side in ("away", "home"):
+                team = as_dict(sides.get(side, {}).get("team"))
+                mapped = index.get(str(team.get("id"))) or index.get(str(team.get("abbreviation"))) or index.get(str(team.get("displayName")))
+                if not mapped:
+                    break
+                teams[side] = {"key": mapped.get("scores365") or team.get("abbreviation"), "name": mapped["taiwan"], "short": mapped.get("short") or mapped["taiwan"]}
+            if len(teams) != 2:
+                print("美式足球隊名未對照", gid, event.get("shortName"))
+                continue
+            state = ((event.get("status") or {}).get("type") or {}).get("state")
+            status = {"pre": "未開賽", "in": "進行中", "post": "已結束"}.get(state, "未開賽")
+            seen.add(gid)
+            rows.append({
+                "sport": "nfl", "sportLabel": "美式足球", "league": "美式足球", "leagueId": "nfl",
+                "id": gid, "start": start, "taiwanDate": taiwan_date, "taiwanTime": stamp.strftime("%H:%M"),
+                "status": status, "away": teams["away"]["name"], "home": teams["home"]["name"],
+                "href": f"index.html?game={gid}",
+                "feedGame": {"id": gid, "start": start, "status": {"pre": "scheduled", "in": "live", "post": "final"}.get(state, "scheduled"),
+                              "away": teams["away"], "home": teams["home"], "score": None, "sport": "nfl", "provenance": {"source": "ESPN", "url": url}},
+            })
+    rows.sort(key=kickoff_key)
+    return rows
+
+
 def main() -> int:
     dates = today_dates()
     games = collect_hub_games()
@@ -1471,6 +1543,15 @@ def main() -> int:
             upcoming = [g for g in (atp_games if tour_id == "atp" else wta_games)]
             block["upcoming"] = upcoming
             block["todayStatus"] = NO_GAME
+    # 2027-01-01 定案：即將開打清單＝今天未開賽＋明天＋後天，首頁預設先看這些。
+    window = [dates["today"], dates["tomorrow"], dates["dayAfter"]]
+    upcoming = [g for g in games if g.get("taiwanDate") in window and (g.get("status") or "") not in ("已結束", "已完賽", "完賽")]
+    nfl_rows = nfl_upcoming_games(dates)
+    known_nfl = {str(g.get("id")) for g in (load_json(DATA / "today.json") or {}).get("leagues", []) if g.get("id") == "nfl" for g in g.get("games") or []}
+    snapshot["nflDayAfter"] = [row.pop("feedGame") for row in nfl_rows if row["taiwanDate"] == dates["dayAfter"]]
+    upcoming += [{k: v for k, v in row.items() if k != "feedGame"} for row in nfl_rows if row["taiwanDate"] == dates["dayAfter"] or row["id"] not in known_nfl]
+    upcoming.sort(key=kickoff_key)
+    snapshot["upcoming"] = upcoming
     dump_json(DATA / "phase1-site.json", snapshot)
     print("已寫入全站預覽快照")
     return 0
