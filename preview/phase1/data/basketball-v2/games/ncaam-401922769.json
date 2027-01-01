@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T10:54:41Z",
+  "builtAt": "2027-01-01T10:42:40Z",
   "game": {
     "id": "401922769",
     "leagueId": "ncaam",
@@ -19,7 +19,7 @@
     "away": {
       "key": "12",
       "name": "亞利桑那大學野貓",
-      "badge": null
+      "badge": "教練票選第 10"
     },
     "home": {
       "key": "66",
@@ -106,7 +106,7 @@
   "away": {
     "key": "12",
     "name": "亞利桑那大學野貓",
-    "badge": null,
+    "badge": "教練票選第 10",
     "season": {
       "games": 14,
       "wins": 12,
@@ -248,22 +248,22 @@
     "netRtg": 23.1,
     "factors": {
       "efg": 57.9,
-      "oppEfg": 46.1,
+      "oppEfg": 46.2,
       "twoPct": 58.7,
       "threePct": 37.7,
       "threeShare": 36.0,
       "ftPct": 78.2,
       "ftaPerGame": 25.6,
       "orbRate": 33.1,
-      "drbRate": 71.1,
+      "drbRate": 71.3,
       "tovPerGame": 11.2,
       "oppTovPerGame": 11.9,
       "foulsPerGame": 15.6,
-      "astRate": 56.9,
+      "astRate": 57.1,
       "paint": 40.4,
       "oppPaint": 29.4,
       "fast": 16.5,
-      "oppFast": 10.2,
+      "oppFast": 10.1,
       "ptsOffTov": 15.1,
       "oppPtsOffTov": 12.1,
       "games": 14,
@@ -369,16 +369,125 @@
       "blow10": 7,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Derek Dixon",
+        "games": 14,
+        "starts": 14,
+        "mpg": 31.3,
+        "ppg": 12.1,
+        "rpg": 1.9,
+        "apg": 2.3,
+        "tpm": 2.4,
+        "last3Minutes": 32.3,
+        "lastGameMinutes": 29.0,
+        "last3Fga": 34,
+        "prev3Fga": 21
+      },
+      {
+        "name": "JJ Mandaquit",
+        "games": 14,
+        "starts": 11,
+        "mpg": 30.4,
+        "ppg": 7.4,
+        "rpg": 3.3,
+        "apg": 4.0,
+        "tpm": 1.4,
+        "last3Minutes": 30.7,
+        "lastGameMinutes": 21.0,
+        "last3Fga": 20,
+        "prev3Fga": 18
+      },
+      {
+        "name": "Caleb Holt",
+        "games": 14,
+        "starts": 14,
+        "mpg": 28.9,
+        "ppg": 20.0,
+        "rpg": 6.4,
+        "apg": 1.4,
+        "tpm": 1.8,
+        "last3Minutes": 22.7,
+        "lastGameMinutes": 26.0,
+        "last3Fga": 29,
+        "prev3Fga": 55
+      },
+      {
+        "name": "Motiejus Krivas",
+        "games": 14,
+        "starts": 14,
+        "mpg": 28.4,
+        "ppg": 21.0,
+        "rpg": 10.5,
+        "apg": 2.8,
+        "tpm": 0.4,
+        "last3Minutes": 28.7,
+        "lastGameMinutes": 22.0,
+        "last3Fga": 31,
+        "prev3Fga": 30
+      },
+      {
+        "name": "Ivan Kharchenkov",
+        "games": 11,
+        "starts": 11,
+        "mpg": 31.7,
+        "ppg": 19.2,
+        "rpg": 6.6,
+        "apg": 4.9,
+        "tpm": 1.3,
+        "last3Minutes": 25.0,
+        "lastGameMinutes": 15.0,
+        "last3Fga": 34,
+        "prev3Fga": 38
+      },
+      {
+        "name": "Cameron Holmes",
+        "games": 14,
+        "starts": 0,
+        "mpg": 17.1,
+        "ppg": 4.6,
+        "rpg": 2.4,
+        "apg": 0.6,
+        "tpm": 0.4,
+        "last3Minutes": 21.3,
+        "lastGameMinutes": 24.0,
+        "last3Fga": 9,
+        "prev3Fga": 19
+      },
+      {
+        "name": "Maksim Brnovic",
+        "games": 14,
+        "starts": 1,
+        "mpg": 15.6,
+        "ppg": 3.6,
+        "rpg": 2.6,
+        "apg": 1.1,
+        "tpm": 0.4,
+        "last3Minutes": 23.3,
+        "lastGameMinutes": 21.0,
+        "last3Fga": 18,
+        "prev3Fga": 10
+      }
+    ],
+    "recentMissed": [
+      "Ivan Kharchenkov",
+      "Addison Arnold",
+      "Endurance Aiyamenkhue"
+    ],
     "bench": {
       "bench": 14.1,
       "share": 15.8,
       "games": 14
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Ivan Kharchenkov"
+      ],
+      "left": [
+        "Ugnius Jarusevicius"
+      ],
+      "lastTaiwanDate": "2026/12/29"
     },
     "rest": {
       "restDays": 4,
@@ -398,7 +507,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 14,
     "quality": {
       "above": {
@@ -422,6 +531,28 @@
           "conceded": 61.0
         },
         "net": 31.7
+      }
+    },
+    "scoreLead": "Motiejus Krivas",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 14,
+        "wins": 12,
+        "losses": 2,
+        "record": "12 勝 2 敗",
+        "avg": {
+          "scored": 89.4,
+          "conceded": 72.7
+        },
+        "net": 16.7
+      },
+      "without": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
       }
     },
     "officialSeasonGames": null,
@@ -693,16 +824,127 @@
       "blow10": 9,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Tamin Lipsey",
+        "games": 14,
+        "starts": 14,
+        "mpg": 30.1,
+        "ppg": 9.5,
+        "rpg": 3.2,
+        "apg": 5.0,
+        "tpm": 1.1,
+        "last3Minutes": 31.3,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 31,
+        "prev3Fga": 23
+      },
+      {
+        "name": "Tre Singleton",
+        "games": 14,
+        "starts": 14,
+        "mpg": 29.4,
+        "ppg": 16.4,
+        "rpg": 6.0,
+        "apg": 1.8,
+        "tpm": 0.4,
+        "last3Minutes": 29.0,
+        "lastGameMinutes": 28.0,
+        "last3Fga": 27,
+        "prev3Fga": 31
+      },
+      {
+        "name": "Ryan Prather Jr.",
+        "games": 13,
+        "starts": 12,
+        "mpg": 29.8,
+        "ppg": 13.0,
+        "rpg": 2.8,
+        "apg": 2.1,
+        "tpm": 2.5,
+        "last3Minutes": 29.0,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 38,
+        "prev3Fga": 30
+      },
+      {
+        "name": "Jamarion Batemon",
+        "games": 14,
+        "starts": 5,
+        "mpg": 22.9,
+        "ppg": 10.5,
+        "rpg": 3.2,
+        "apg": 1.4,
+        "tpm": 2.1,
+        "last3Minutes": 23.3,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 27,
+        "prev3Fga": 14
+      },
+      {
+        "name": "Blake Buchanan",
+        "games": 14,
+        "starts": 5,
+        "mpg": 22.9,
+        "ppg": 6.4,
+        "rpg": 6.9,
+        "apg": 1.8,
+        "tpm": 0.0,
+        "last3Minutes": 31.7,
+        "lastGameMinutes": 23.0,
+        "last3Fga": 22,
+        "prev3Fga": 21
+      },
+      {
+        "name": "Leon Bond III",
+        "games": 13,
+        "starts": 5,
+        "mpg": 18.9,
+        "ppg": 5.0,
+        "rpg": 2.5,
+        "apg": 0.4,
+        "tpm": 0.5,
+        "last3Minutes": 22.0,
+        "lastGameMinutes": 13.0,
+        "last3Fga": 14,
+        "prev3Fga": 23
+      },
+      {
+        "name": "Jaquan Johnson",
+        "games": 14,
+        "starts": 5,
+        "mpg": 16.4,
+        "ppg": 7.1,
+        "rpg": 1.2,
+        "apg": 1.8,
+        "tpm": 0.5,
+        "last3Minutes": 15.3,
+        "lastGameMinutes": 16.0,
+        "last3Fga": 17,
+        "prev3Fga": 11
+      }
+    ],
+    "recentMissed": [
+      "Ryan Prather Jr.",
+      "Dominykas Pleta",
+      "Xzavion Mitchell"
+    ],
     "bench": {
       "bench": 23.6,
       "share": 30.1,
       "games": 14
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Killyan Toure",
+        "Jamarion Batemon"
+      ],
+      "left": [
+        "Ryan Prather Jr.",
+        "Leon Bond III"
+      ],
+      "lastTaiwanDate": "2026/12/30"
     },
     "rest": {
       "restDays": 3,
@@ -722,7 +964,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 14,
     "quality": {
       "above": {
@@ -746,6 +988,31 @@
           "conceded": 45.7
         },
         "net": 37.1
+      }
+    },
+    "scoreLead": "Killyan Toure",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 1,
+        "wins": 1,
+        "losses": 0,
+        "record": "1 勝 0 敗",
+        "avg": {
+          "scored": 97.0,
+          "conceded": 41.0
+        },
+        "net": 56.0
+      },
+      "without": {
+        "games": 13,
+        "wins": 10,
+        "losses": 3,
+        "record": "10 勝 3 敗",
+        "avg": {
+          "scored": 77.2,
+          "conceded": 58.1
+        },
+        "net": 19.2
       }
     },
     "officialSeasonGames": null,
@@ -825,7 +1092,7 @@
   },
   "injuryUpdated": null,
   "missingNotes": [
-    "本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。",
+    "本聯賽主力球員保留英文原名。",
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {

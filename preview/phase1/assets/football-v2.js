@@ -47,6 +47,25 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       });
       return seo.heading;
     }
+    const firstRecord = (row) => {
+      if (!row || !row.played) return "";
+      return `${row.record}<small>　${row.played} 場</small>`;
+    };
+    const coachKnown = (coach) => coach && coach.name && coach.name !== "未提供";
+    const coachChange = (coach) => {
+      if (!coachKnown(coach)) return "未提供";
+      return coach.changed ? "開季前換帥" : "本季未換帥";
+    };
+    function weatherBlock(weather) {
+      if (!weather) return "";
+      if (weather.indoor) return `<section class="block" id="weather"><h2>開賽天氣</h2><p>室內</p></section>`;
+      const cells = [];
+      if (weather.tempC !== null && weather.tempC !== undefined) cells.push(["氣溫", `${weather.tempC} 度`]);
+      if (weather.rainMm !== null && weather.rainMm !== undefined) cells.push(["降雨", `${weather.rainMm} 毫米`]);
+      if (weather.windKmh !== null && weather.windKmh !== undefined) cells.push(["風速", `${weather.windKmh} 公里／小時`]);
+      if (!cells.length) return "";
+      return `<section class="block" id="weather"><h2>開賽天氣</h2>${C.statGrid(cells, "開賽時")}</section>`;
+    }
     function injuryChips(list, status) {
       const rows = (list || []).filter(i => status ? i.status === status : i.status !== "停賽");
       if (!rows.length) return `<span class="chip">來源未提供</span>`;
@@ -56,11 +75,12 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     const listOrMissing = (rows) => (rows && rows.length) ? rows : ["未提供"];
     const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "未提供" : String(v);
     const avg = (v, sample) => v === null || v === undefined ? "未提供" : `${n(v)}（${sample}）`;
-    const lineText = (line) => {
+    const lineText = (line, team, opp) => {
       const v = Number(line);
       if (!Number.isFinite(v) || Math.abs(v) < 1e-9) return "平手";
       const shown = String(Math.abs(v)).replace(/\.0$/, "");
-      return v < 0 ? `讓 ${shown} 球` : `受讓 ${shown} 球`;
+      const giver = v < 0 ? team : opp;
+      return giver ? `${giver} -${shown}` : (v < 0 ? `讓 ${shown} 球` : `${opp || "對手"} -${shown}`);
     };
     const totalLineText = (line) => {
       const v = Number(line);
@@ -238,7 +258,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             <div class="when">${r.date}　${r.side}場</div>
             <div class="score-line">${scoreLine(name, gf, ga, r.opp)}</div>
           </div>
-          <div class="match-score"><span class="score-text">${lineText(r.line)}</span><span class="pill">${r.result}</span></div>
+          <div class="match-score"><span class="score-text">${lineText(r.line, name, r.opp)}</span><span class="pill">${r.result}</span></div>
         </article>`;
       }).join("")}</div>`;
     }
@@ -312,6 +332,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             <span>本場 90 分鐘含補時</span>
           </div>
         </header>
+        ${weatherBlock(data.weather)}
 
         <section class="block" id="coach">
           <h2>傷停與先發變動摘要</h2>
@@ -329,7 +350,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <h3>${data.match.home.name}停賽</h3>
           <div class="chips">${injuryChips(data.injuries.home, "停賽")}</div>
           ${metric("目前主帥", data.coaches.away.name, data.coaches.home.name)}
-          ${metric("換帥", data.coaches.away.changed ? "開季前換帥" : "沒有換帥", data.coaches.home.changed ? "開季前換帥" : "沒有換帥")}
+          ${metric("換帥", coachChange(data.coaches.away), coachChange(data.coaches.home))}
           ${metric("上季主帥", data.coaches.away.previous, data.coaches.home.previous)}
         </section>
 
@@ -387,6 +408,8 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           ${metric("下半場平均失球", avg(seasonA.shAvgAgainst, `全季 ${seasonA.played} 場`), avg(seasonH.shAvgAgainst, `全季 ${seasonH.played} 場`))}
           ${metric("先進球場數", `${seasonA.firstFor}／${seasonA.played} 場`, `${seasonH.firstFor}／${seasonH.played} 場`)}
           ${metric("先失球場數", `${seasonA.firstAgainst}／${seasonA.played} 場`, `${seasonH.firstAgainst}／${seasonH.played} 場`)}
+          ${metric("先進球後戰績", firstRecord(seasonA.afterFirstFor), firstRecord(seasonH.afterFirstFor))}
+          ${metric("先失球後戰績", firstRecord(seasonA.afterFirstAgainst), firstRecord(seasonH.afterFirstAgainst))}
         </section>
 
         <section class="block" id="schedule">

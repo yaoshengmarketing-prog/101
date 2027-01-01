@@ -599,9 +599,23 @@
   }
 
   function nflWeatherHtml(game) {
-    const {indoor,condition,celsius} = game.weather ?? {};
-    const weather = [indoor && '室內',condition,Number.isFinite(celsius) && '攝氏 '+celsius+' 度'].filter(Boolean);
-    return weather.length ? '<p>天氣 '+esc(weather.join('・'))+'</p>' : '';
+    const weather = game.weather ?? {};
+    if (weather.indoor) return '<section class="block" id="weather"><h2>開賽天氣</h2><p>室內</p></section>';
+    const cells = [];
+    const hasForecast = Number.isFinite(weather.tempC) || Number.isFinite(weather.rainMm) || Number.isFinite(weather.windKmh);
+    if (!hasForecast) {
+      const bits = [weather.condition, Number.isFinite(weather.celsius) && '攝氏 '+weather.celsius+' 度'].filter(Boolean);
+      return bits.length ? '<p>天氣 '+esc(bits.join('・'))+'</p>' : '';
+    }
+    const temp = Number.isFinite(weather.tempC) ? weather.tempC : weather.celsius;
+    if (Number.isFinite(temp)) cells.push('<span class="stat-cell"><span class="stat-label">氣溫</span><strong class="stat-value">'+esc(temp)+' 度</strong></span>');
+    if (Number.isFinite(weather.rainMm)) cells.push('<span class="stat-cell"><span class="stat-label">降雨</span><strong class="stat-value">'+esc(weather.rainMm)+' 毫米</strong></span>');
+    if (Number.isFinite(weather.windKmh)) cells.push('<span class="stat-cell"><span class="stat-label">風速</span><strong class="stat-value">'+esc(weather.windKmh)+' 公里／小時</strong></span>');
+    if (!cells.length) {
+      const bits = [weather.condition, Number.isFinite(weather.celsius) && '攝氏 '+weather.celsius+' 度'].filter(Boolean);
+      return bits.length ? '<p>天氣 '+esc(bits.join('・'))+'</p>' : '';
+    }
+    return '<section class="block" id="weather"><h2>開賽天氣</h2><span class="stat-scope">開賽時</span><span class="stat-grid">'+cells.join('')+'</span></section>';
   }
 
   function nflRestHtml(game,names) {

@@ -45,7 +45,7 @@ test('角球區只顯示中文、兩種盤別、固定分數對照與比例分�
   const html = render(analyse());
   const words = visible(html);
   assert.match(words,/運彩盤 本場角球線尚未收錄/);
-  assert.match(words,/國際盤 時段 角球大小 角球讓分 全場 9 個 主隊讓 1 個 上半場 4\.5 個 主隊受讓 0\.5 個/);
+  assert.match(words,/國際盤 時段 角球大小 角球讓分 全場 9 個 阿森納 -1 上半場 4\.5 個 富勒姆 -0\.5/);
   assert.doesNotMatch(words,/等於 9 個|等於 4\.5 個|回看|本場指定數量/);
   assert.match(words,/80%（4／5 場）/);
   assert.match(words,/累積中/);

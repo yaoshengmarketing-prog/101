@@ -3,6 +3,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g,char =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const sides = ['away','home'];
+  let spreadNames = null;
   const venues = ['客場','主場'];
   const books = [['taiwan','運彩盤'],['international','國際盤']];
   const leagueNames = {'nba':'美國職籃','eng.1':'英超','esp.1':'西甲','ita.1':'義甲','ger.1':'德甲','fra.1':'法甲',
@@ -116,9 +117,14 @@
   const quote = (row,market) => row && row.status !== 'suspended' &&
     (market === 'moneyline' ? Object.values(row.prices ?? {}).some(value => Number.isFinite(value) && value > 1) : Number.isFinite(row.line));
   const signed = line => line > 0 ? '+'+line : String(line);
-  const handicap = (line,unit) => line === 0 ? '平手' : '主隊'+(line < 0 ? '讓 ' : '受讓 ')+Math.abs(line)+' '+unit;
+  const handicap = (line,unit,names) => {
+    if (line === 0) return '平手';
+    const giver = line < 0 ? (names || spreadNames)?.[1] : (names || spreadNames)?.[0];
+    if (!giver) return '主隊'+(line < 0 ? '讓 ' : '受讓 ')+Math.abs(line)+' '+unit;
+    return giver+' -'+Math.abs(line);
+  };
 
-  function odds(data,market,nba) {
+  function odds(data,market,nba,names) {
     const rows = books.flatMap(([key,label]) => {
       const row = data?.current?.[market]?.[key]?.at(-1);
       return quote(row,market) ? [{row,key,label}] : [];
@@ -138,7 +144,7 @@
     }
     if (nba) {
       return table(['盤別','讓分數','客隊','主隊'],
-        rows.map(({row,label}) => [label,nowrap(handicap(row.line,unit)),...prices(row,['away','home'])]),
+        rows.map(({row,label}) => [label,nowrap(handicap(row.line,unit,names)),...prices(row,['away','home'])]),
         {type:'pa-market-table pa-book-line',sideCols:[null,null,'away','home']});
     }
     return rows.map(({row,key,label}) => {
@@ -146,7 +152,7 @@
       const keys = threeWay ? ['away','draw','home'] : ['away','home'];
       return '<h3 class="pa-market-name">'+label+' '+(threeWay ? '三項讓球' : key === 'taiwan' ? '讓球' : '亞洲讓球')+'</h3>'+
         table(['讓球數',...(threeWay ? ['客勝','和局','主勝'] : ['客隊','主隊'])],
-          [[nowrap(handicap(row.line,unit)+(!threeWay && Math.abs(row.line*4)%2 === 1 ? '<small class="pa-quarter-line">（四分之一球）</small>' : '')),
+          [[nowrap(handicap(row.line,unit,names)+(!threeWay && Math.abs(row.line*4)%2 === 1 ? '<small class="pa-quarter-line">（四分之一球）</small>' : '')),
             ...prices(row,keys)]],
           {type:'pa-market-table pa-handicap-line',sideCols:threeWay ? [null,'away',null,'home'] : [null,'away','home']});
     }).join('');
@@ -182,7 +188,7 @@
       const observed = series ? series.rows.map(row => ({...row,first:row.firstObservedAt,last:row.lastObservedAt})) :
         known.filter(row => row.first && row.phase !== 'last');
       const football = game.sport === 'football';
-      const usable = row => movementValue(row,key,football);
+      const usable = row => movementValue(row,key,football,spreadNames);
       let opening = [open,known.find(row => row.phase === 'open')].find(usable);
       if (observed.length) {
         const first = observed[0];
@@ -211,14 +217,14 @@
     }))]));
   }
 
-  function movementValue(row,market,football) {
+  function movementValue(row,market,football,names) {
     if (!row) return '';
     const unit = football ? '球' : '分';
     const fields = market === 'total' ? [['over','大'],['under','小']] :
       [['away',market === 'moneyline' ? '客勝' : '客隊'],
         ['draw','和局'],['home',market === 'moneyline' ? '主勝' : '主隊']];
     const line = Number.isFinite(row.line) && market !== 'moneyline' ?
-      (market === 'spread' ? handicap(row.line,unit) : row.line+' '+unit) : '';
+      (market === 'spread' ? handicap(row.line,unit,names) : row.line+' '+unit) : '';
     const prices = fields.flatMap(([side,label]) => Number.isFinite(row.prices?.[side]) && row.prices[side] > 1 ?
       [nowrap(label+' '+price(row.prices[side]))] : []);
     return [line && nowrap(line),...prices,row.status === 'suspended' && '暫停'].filter(Boolean).join('・');
@@ -230,7 +236,7 @@
       const rows = movementMarkets.flatMap(([market,title]) => {
         const name = football ? ({spread:'讓球',total:'大小球'})[market] ?? title : title;
         const observations = (current?.[market]?.[book] ?? []).flatMap(row => {
-          const value = movementValue(row,market,football);
+          const value = movementValue(row,market,football,spreadNames);
           return value ? [{...row,value}] : [];
         });
         const first = observations.find(row => row.phase === 'open' || row.first && row.status !== 'suspended');
@@ -305,14 +311,14 @@
       escape(league+' 本季全部 '+row.n+' 場')+'</span><span class="stat-grid">'+outcomes+'</span></div>';
   }
 
-  function cornerOdds(lines) {
+  function cornerOdds(lines, names) {
     if (!lines) return '';
     const rows = [['全場',lines.full],['上半場',lines.half]];
     const market = (key,heading,labels,choices,sideCols) => {
       const priced = [], plain = [];
       for (const [label,row] of rows) {
         if (!Number.isFinite(row?.[key])) continue;
-        const line = key === 'total' ? row.total+' 個' : handicap(row.spread,'個');
+        const line = key === 'total' ? row.total+' 個' : handicap(row.spread,'個',names);
         const prices = choices.map(choice => price(row[key+'Price']?.[choice]));
         if (prices.some(value => value !== missing)) priced.push([label,nowrap(line),...prices]);
         else plain.push('<li>'+nowrap(key === 'total' ? label+'角球線 '+line : (label === '全場' ? '' : label+' ')+line)+'</li>');
@@ -348,7 +354,7 @@
         const row = data?.cards?.[key]?.[kind];
         if (!row) return [];
         const points = key === 'international' && internationalPoints ? '點' : '';
-        return [[label,kind === 'total' ? row.line+(points ? ' '+points : '') : handicap(row.line,points).trim(),
+        return [[label,kind === 'total' ? row.line+(points ? ' '+points : '') : handicap(row.line,points,names).trim(),
           ...labels.map(([,side]) => price(row.prices?.[side]))]];
       });
       if (!rows.length) return '';
@@ -588,10 +594,10 @@
       return row?.n >= 5 ? nowrap('戰績 '+result(row,nba)+'（'+row.n+'場'+(nba ? '，含延長' : '')+'）') : accumulate;
     }) : '');
     const leagueResult = data?.schema === 4 ? data.baseline?.result : data?.leagueAverages?.final?.result;
-    add('moneyline',nba ? '不讓分（含延長）' : '不讓分・雙勝・平局退款',odds(data,'moneyline',nba)+fullRecords,
+    add('moneyline',nba ? '不讓分（含延長）' : '不讓分・雙勝・平局退款',odds(data,'moneyline',nba,names)+fullRecords,
       benchmark(leagueName,leagueResult,nba));
     const spreads = marketSamples(n,'spread');
-    const spreadSummary = odds(data,'spread',nba)+spreadRows(names,spreads,nba);
+    const spreadSummary = odds(data,'spread',nba,names)+spreadRows(names,spreads,nba);
     const spreadDetail = (nba ? '' : quarterResults(names,spreads,'spread'))+
       scoreMarginTable(names,n.map(side => side.scoreMargin),nba);
     if (spreadSummary || spreadDetail) {
@@ -614,7 +620,7 @@
         nowrap('場均總進球 '+decimals(data.baseline.total)))+'</p>' : '';
     const efficiency = n.map(side => side.nba?.efficiency);
     add('total',nba ? '大小（含延長）' : '大小・總進球區間・正確總進球',
-      odds(data,'total',nba)+totalSummary,
+      odds(data,'total',nba,names)+totalSummary,
       distribution(names,nba ? '總得分分布' : '總進球分布',nba ? scoreLabels('總得分',190,260) : goalLabels('總進球',7),
         full.map(row => row?.totals?.counts.length === (nba ? 9 : 8) ? row.totals : null))+
       (nba ? group(names,['每百回合得分','每百回合失分','每48分鐘回合數'],
@@ -706,7 +712,7 @@
         const [count,earned,allowed] = side?.half ?? [];
         return {n:count,for:earned,against:allowed};
       });
-      add('corners','角球大小・讓分・不讓分・單雙・隊伍角球大小',cornerOdds(data?.cornerLines)+
+      add('corners','角球大小・讓分・不讓分・單雙・隊伍角球大小',cornerOdds(data?.cornerLines, names)+
         cornerMeans(corners,['場均獲得角球','場均失角球'],'本季同主客場')+
         cornerMeans(halfCorners,['場均獲得角球','場均失角球'],'上半場・本季全部場地'),
         distribution(names,'總角球分布',['總角球6個以下',...[7,8,9,10,11,12].map(x => '總角球'+x+'個'),'總角球13個以上'],
@@ -846,6 +852,7 @@
     const nba = league.id === 'nba';
     if (data?.schema === 1) data = {...data,names:data.names.toReversed(),sides:data.sides.toReversed(),teams:data.teams?.toReversed()};
     const names = sides.map((side,i) => teamName(options.names?.[i]) || teamName(data?.names?.[i]) || teamName(game[side]?.name));
+    spreadNames = names;
     const play = names.every(Boolean) ? sections(data,names,league,nba,game,options) : [];
     if (!options.compact && names.every(Boolean)) {
       if (nba) play.push(...(options.nbaSections?.(names.map(escape),play.map(({id}) => id)) ?? []));

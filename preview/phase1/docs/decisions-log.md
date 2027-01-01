@@ -77,3 +77,17 @@
   - 新版首頁：`decisions-shots/index-v2-mobile.png`
   - 運彩分析：`decisions-shots/analysis-v2-mobile.png`
   - NBA 聯賽頁：`decisions-shots/nba-v2-mobile.png`
+
+## 12. 雙 AI 建議數據第一批補齊（2027-01-01）
+- **顯示錯誤**：足球教練資料未提供時，換帥欄寫「未提供」，不寫「沒有換帥」。NCAA 美國大學籃球、CBA 中國職籃、東亞超級聯賽沒有傷兵來源時寫「暫無傷兵資料來源」，不寫「目前沒有傷兵」。冰球單場與列表讓分以讓分方呈現，例如「佛羅里達美洲豹 -1.5」。籃球列表與運彩分析同樣改成讓分方加負號，例如「馬刺 -9」。
+- **已存未顯示的籃球數據**：單場頁新增「對強弱隊、先發變動與近況變化」，列出對勝率五成以上／以下球隊、先發變動、近況變化；主力球員表加上近三場出手與前三場出手。
+- **足球先進球後戰績**：足球單場頁用 ESPN 先進球資料顯示「先進球後戰績」與「先失球後戰績」。
+- **開賽天氣**：足球、網球、美式足球戶外場地用 Open-Meteo 顯示開賽時氣溫、降雨、風速；室內場地只標「室內」。由預覽資料排程在預先寫入頁面前自動補上。
+- **NCAA 主力球員與排名**：主力球員保留英文原名。排名用 ESPN 教練票選，標成「教練票選第 N」。傷兵沒有來源時寫「暫無傷兵資料來源」。
+- **排程**：籃球、足球每日批次產生上述球隊與先進球資料；天氣由 `enrich-weather.py` 在資料排程的預先寫入步驟自動抓取。缺項檢查在 PR 檢查與資料排程都會以失敗結束，不會只警告。
+- **對應手機截圖**：
+  - 足球教練未提供：`decisions-shots/t113-football-coach-mobile.png`
+  - 籃球傷兵來源與新數據：`decisions-shots/t113-basketball-mobile.png`
+  - 冰球讓分：`decisions-shots/t113-hockey-spread-mobile.png`
+  - 開賽天氣：`decisions-shots/t113-weather-mobile.png`
+  - NCAA 主力球員：`decisions-shots/t113-ncaa-mobile.png`

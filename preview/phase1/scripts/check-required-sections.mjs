@@ -178,6 +178,32 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
   need(log.includes("預設先呈現還沒開打的比賽") && log.includes("讓分一律以讓分方呈現"), "[定案紀錄] 缺少 2027-01-01 未開賽與讓分定案");
 }
 
+
+// 4. 2027-01-01 第一批補齊：新數據必須出現在渲染程式，錯誤寫法不可再出現
+{
+  const need = (ok, message) => { if (ok) checksPassed++; else errors.push(message); };
+  const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
+  const basketball = read("preview/phase1/assets/basketball-v2.js");
+  const football = read("preview/phase1/assets/football-v2.js");
+  const hockey = read("preview/phase1/assets/hockey-v2.js");
+  const tennis = read("preview/phase1/assets/tennis-v2.js");
+  const app = read("preview/phase1/assets/app.js");
+  need(basketball.includes('id="stored-form"') && basketball.includes("對勝率五成以上球隊") && basketball.includes("近三場出手") && basketball.includes("先發變動"), "[第一批] 籃球頁缺少對強弱隊、先發變動或近期出手");
+  need(basketball.includes("暫無傷兵資料來源"), "[第一批] 其他籃球聯賽缺少「暫無傷兵資料來源」");
+  need(!football.includes("沒有換帥"), "[第一批] 足球教練仍寫「沒有換帥」");
+  need(football.includes("先進球後戰績") && football.includes("先失球後戰績"), "[第一批] 足球頁缺少先進球後戰績");
+  need(football.includes('id="weather"') && tennis.includes('id="weather"') && app.includes("開賽天氣"), "[第一批] 足球、網球或美式足球頁缺少開賽天氣");
+  need(hockey.includes("givingSpread"), "[第一批] 冰球單場頁讓分沒有改成以讓分方呈現");
+  const footballHtml = read("preview/phase1/football-v2-preview.html");
+  const basketballHtml = read("preview/phase1/basketball-v2-preview.html");
+  const hockeyHtml = read("preview/phase1/hockey-v2-preview.html");
+  need(!footballHtml.includes("沒有換帥"), "[第一批] 足球預渲染頁仍寫「沒有換帥」");
+  need(!hockeyHtml.includes("主隊受讓") && !hockeyHtml.includes("主隊讓 "), "[第一批] 冰球預渲染頁讓分仍寫主隊受讓或主隊讓");
+  const analysisHtml = read("preview/phase1/analysis-v2.html");
+  need(!analysisHtml.includes("主隊受讓"), "[第一批] 運彩分析頁讓分仍寫主隊受讓");
+  need(!basketballHtml.includes("目前沒有列上傷兵名單的球員") || basketballHtml.includes("NBA"), "[第一批] 籃球預渲染頁傷兵寫法需再核對");
+}
+
 if (warnings.length) {
   console.log("WARN:");
   for (const w of warnings) console.log("  -", w);

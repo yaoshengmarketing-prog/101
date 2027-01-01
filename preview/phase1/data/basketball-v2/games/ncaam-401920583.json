@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T10:54:40Z",
+  "builtAt": "2027-01-01T10:42:39Z",
   "game": {
     "id": "401920583",
     "leagueId": "ncaam",
@@ -35,7 +35,7 @@
     "away": {
       "key": "41",
       "name": "康乃狄克大學愛斯基摩犬",
-      "badge": null
+      "badge": "教練票選第 19"
     },
     "home": {
       "key": "2086",
@@ -122,7 +122,7 @@
   "away": {
     "key": "41",
     "name": "康乃狄克大學愛斯基摩犬",
-    "badge": null,
+    "badge": "教練票選第 19",
     "season": {
       "games": 13,
       "wins": 9,
@@ -385,16 +385,129 @@
       "blow10": 8,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Colben Landrew",
+        "games": 13,
+        "starts": 10,
+        "mpg": 30.8,
+        "ppg": 12.1,
+        "rpg": 7.5,
+        "apg": 2.1,
+        "tpm": 1.0,
+        "last3Minutes": 33.0,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 26,
+        "prev3Fga": 37
+      },
+      {
+        "name": "Jayden Ross",
+        "games": 13,
+        "starts": 13,
+        "mpg": 30.2,
+        "ppg": 11.2,
+        "rpg": 3.1,
+        "apg": 1.3,
+        "tpm": 1.9,
+        "last3Minutes": 32.7,
+        "lastGameMinutes": 30.0,
+        "last3Fga": 27,
+        "prev3Fga": 22
+      },
+      {
+        "name": "Silas Demary Jr.",
+        "games": 12,
+        "starts": 12,
+        "mpg": 32.1,
+        "ppg": 15.2,
+        "rpg": 3.6,
+        "apg": 6.4,
+        "tpm": 1.7,
+        "last3Minutes": 36.0,
+        "lastGameMinutes": 39.0,
+        "last3Fga": 44,
+        "prev3Fga": 29
+      },
+      {
+        "name": "Braylon Mullins",
+        "games": 13,
+        "starts": 13,
+        "mpg": 29.1,
+        "ppg": 17.4,
+        "rpg": 3.2,
+        "apg": 2.2,
+        "tpm": 3.0,
+        "last3Minutes": 31.7,
+        "lastGameMinutes": 33.0,
+        "last3Fga": 38,
+        "prev3Fga": 36
+      },
+      {
+        "name": "Na'jai Hines",
+        "games": 13,
+        "starts": 12,
+        "mpg": 24.4,
+        "ppg": 11.6,
+        "rpg": 6.3,
+        "apg": 1.2,
+        "tpm": 0.0,
+        "last3Minutes": 24.7,
+        "lastGameMinutes": 31.0,
+        "last3Fga": 18,
+        "prev3Fga": 20
+      },
+      {
+        "name": "Junior County",
+        "games": 13,
+        "starts": 1,
+        "mpg": 17.4,
+        "ppg": 4.3,
+        "rpg": 1.4,
+        "apg": 1.8,
+        "tpm": 0.5,
+        "last3Minutes": 20.3,
+        "lastGameMinutes": 31.0,
+        "last3Fga": 14,
+        "prev3Fga": 12
+      },
+      {
+        "name": "Oskar Giltay",
+        "games": 13,
+        "starts": 1,
+        "mpg": 14.6,
+        "ppg": 4.4,
+        "rpg": 3.6,
+        "apg": 0.6,
+        "tpm": 0.0,
+        "last3Minutes": 14.0,
+        "lastGameMinutes": 8.0,
+        "last3Fga": 10,
+        "prev3Fga": 6
+      }
+    ],
+    "recentMissed": [
+      "Silas Demary Jr.",
+      "Nils Machowski",
+      "Egor Amosov",
+      "Jacob Ross",
+      "Jaye Nash"
+    ],
     "bench": {
       "bench": 16.2,
       "share": 19.8,
       "games": 13
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Oskar Giltay",
+        "Junior County"
+      ],
+      "left": [
+        "Na'jai Hines",
+        "Silas Demary Jr."
+      ],
+      "lastTaiwanDate": "2026/12/24"
     },
     "rest": {
       "restDays": 7,
@@ -414,7 +527,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 13,
     "quality": {
       "above": {
@@ -438,6 +551,28 @@
           "conceded": 48.5
         },
         "net": 43.8
+      }
+    },
+    "scoreLead": "Braylon Mullins",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 13,
+        "wins": 9,
+        "losses": 4,
+        "record": "9 勝 4 敗",
+        "avg": {
+          "scored": 81.8,
+          "conceded": 65.2
+        },
+        "net": 16.7
+      },
+      "without": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
       }
     },
     "officialSeasonGames": null,
@@ -709,16 +844,126 @@
       "blow10": 4,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Eduardo Klafke",
+        "games": 14,
+        "starts": 14,
+        "mpg": 30.9,
+        "ppg": 14.1,
+        "rpg": 5.9,
+        "apg": 4.1,
+        "tpm": 2.1,
+        "last3Minutes": 35.3,
+        "lastGameMinutes": 39.0,
+        "last3Fga": 38,
+        "prev3Fga": 32
+      },
+      {
+        "name": "Asim Djulovic",
+        "games": 14,
+        "starts": 14,
+        "mpg": 27.9,
+        "ppg": 15.1,
+        "rpg": 4.8,
+        "apg": 2.1,
+        "tpm": 2.6,
+        "last3Minutes": 29.7,
+        "lastGameMinutes": 28.0,
+        "last3Fga": 30,
+        "prev3Fga": 24
+      },
+      {
+        "name": "Jalen Jackson",
+        "games": 12,
+        "starts": 12,
+        "mpg": 29.7,
+        "ppg": 17.0,
+        "rpg": 2.9,
+        "apg": 4.1,
+        "tpm": 1.9,
+        "last3Minutes": 24.0,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 35,
+        "prev3Fga": 38
+      },
+      {
+        "name": "Drayton Jones",
+        "games": 14,
+        "starts": 14,
+        "mpg": 23.5,
+        "ppg": 4.9,
+        "rpg": 6.9,
+        "apg": 1.4,
+        "tpm": 0.2,
+        "last3Minutes": 20.0,
+        "lastGameMinutes": 17.0,
+        "last3Fga": 11,
+        "prev3Fga": 12
+      },
+      {
+        "name": "Samis Calderon",
+        "games": 13,
+        "starts": 10,
+        "mpg": 24.8,
+        "ppg": 5.3,
+        "rpg": 3.0,
+        "apg": 1.6,
+        "tpm": 0.8,
+        "last3Minutes": 27.3,
+        "lastGameMinutes": 24.0,
+        "last3Fga": 17,
+        "prev3Fga": 10
+      },
+      {
+        "name": "Samu Adler",
+        "games": 14,
+        "starts": 3,
+        "mpg": 19.2,
+        "ppg": 7.3,
+        "rpg": 3.5,
+        "apg": 2.6,
+        "tpm": 0.9,
+        "last3Minutes": 19.3,
+        "lastGameMinutes": 18.0,
+        "last3Fga": 17,
+        "prev3Fga": 28
+      },
+      {
+        "name": "Treyson Anderson",
+        "games": 12,
+        "starts": 3,
+        "mpg": 19.0,
+        "ppg": 8.1,
+        "rpg": 5.7,
+        "apg": 0.8,
+        "tpm": 1.0,
+        "last3Minutes": 19.0,
+        "lastGameMinutes": 23.0,
+        "last3Fga": 22,
+        "prev3Fga": 19
+      }
+    ],
+    "recentMissed": [
+      "Jalen Jackson",
+      "Christian Moore",
+      "Herly Brutus",
+      "Kevin Ndzie"
+    ],
     "bench": {
       "bench": 25.1,
       "share": 30.8,
       "games": 14
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Jalen Jackson"
+      ],
+      "left": [
+        "Samu Adler"
+      ],
+      "lastTaiwanDate": "2026/12/24"
     },
     "rest": {
       "restDays": 7,
@@ -738,7 +983,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 14,
     "quality": {
       "above": {
@@ -764,6 +1009,31 @@
         "net": 28.5
       }
     },
+    "scoreLead": "Jalen Jackson",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 12,
+        "wins": 6,
+        "losses": 6,
+        "record": "6 勝 6 敗",
+        "avg": {
+          "scored": 81.4,
+          "conceded": 75.4
+        },
+        "net": 6.0
+      },
+      "without": {
+        "games": 2,
+        "wins": 2,
+        "losses": 0,
+        "record": "2 勝 0 敗",
+        "avg": {
+          "scored": 82.0,
+          "conceded": 58.0
+        },
+        "net": 24.0
+      }
+    },
     "officialSeasonGames": null,
     "priorSeasonH2hGames": 2
   },
@@ -780,7 +1050,7 @@
   },
   "injuryUpdated": null,
   "missingNotes": [
-    "本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。",
+    "本聯賽主力球員保留英文原名。",
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {

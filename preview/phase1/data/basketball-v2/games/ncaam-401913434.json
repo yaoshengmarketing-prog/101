@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T10:54:42Z",
+  "builtAt": "2027-01-01T10:42:42Z",
   "game": {
     "id": "401913434",
     "leagueId": "ncaam",
@@ -270,9 +270,9 @@
       "loss6to10": 1,
       "loss11plus": 4
     },
-    "pace": 73.1,
-    "ortg": 117.5,
-    "drtg": 97.9,
+    "pace": 73.0,
+    "ortg": 117.6,
+    "drtg": 98.0,
     "netRtg": 19.6,
     "factors": {
       "efg": 55.1,
@@ -282,7 +282,7 @@
       "threeShare": 35.8,
       "ftPct": 66.8,
       "ftaPerGame": 24.7,
-      "orbRate": 38.6,
+      "orbRate": 38.8,
       "drbRate": 77.0,
       "tovPerGame": 13.1,
       "oppTovPerGame": 12.6,
@@ -397,16 +397,127 @@
       "blow10": 6,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Yaroslav Nikonov",
+        "games": 14,
+        "starts": 14,
+        "mpg": 30.1,
+        "ppg": 15.9,
+        "rpg": 4.1,
+        "apg": 3.0,
+        "tpm": 1.9,
+        "last3Minutes": 24.3,
+        "lastGameMinutes": 38.0,
+        "last3Fga": 33,
+        "prev3Fga": 33
+      },
+      {
+        "name": "Dennis Johnson III",
+        "games": 15,
+        "starts": 12,
+        "mpg": 27.2,
+        "ppg": 10.5,
+        "rpg": 4.5,
+        "apg": 2.9,
+        "tpm": 1.4,
+        "last3Minutes": 33.7,
+        "lastGameMinutes": 36.0,
+        "last3Fga": 39,
+        "prev3Fga": 23
+      },
+      {
+        "name": "Jaquay Randolph",
+        "games": 13,
+        "starts": 12,
+        "mpg": 31.0,
+        "ppg": 15.8,
+        "rpg": 12.1,
+        "apg": 2.2,
+        "tpm": 0.7,
+        "last3Minutes": 24.7,
+        "lastGameMinutes": 33.0,
+        "last3Fga": 27,
+        "prev3Fga": 40
+      },
+      {
+        "name": "Luke Kearney",
+        "games": 15,
+        "starts": 4,
+        "mpg": 18.1,
+        "ppg": 8.3,
+        "rpg": 2.4,
+        "apg": 0.7,
+        "tpm": 1.6,
+        "last3Minutes": 25.7,
+        "lastGameMinutes": 24.0,
+        "last3Fga": 24,
+        "prev3Fga": 11
+      },
+      {
+        "name": "KC Ibekwe",
+        "games": 15,
+        "starts": 15,
+        "mpg": 18.0,
+        "ppg": 8.9,
+        "rpg": 4.3,
+        "apg": 0.5,
+        "tpm": 0.0,
+        "last3Minutes": 20.3,
+        "lastGameMinutes": 16.0,
+        "last3Fga": 19,
+        "prev3Fga": 27
+      },
+      {
+        "name": "Koren Johnson",
+        "games": 9,
+        "starts": 7,
+        "mpg": 27.3,
+        "ppg": 14.1,
+        "rpg": 2.2,
+        "apg": 5.4,
+        "tpm": 2.2,
+        "last3Minutes": 28.3,
+        "lastGameMinutes": 23.0,
+        "last3Fga": 37,
+        "prev3Fga": 41
+      },
+      {
+        "name": "Emil Skytta",
+        "games": 15,
+        "starts": 8,
+        "mpg": 15.5,
+        "ppg": 3.6,
+        "rpg": 3.0,
+        "apg": 1.3,
+        "tpm": 0.0,
+        "last3Minutes": 14.3,
+        "lastGameMinutes": 16.0,
+        "last3Fga": 7,
+        "prev3Fga": 5
+      }
+    ],
+    "recentMissed": [
+      "Jaquay Randolph",
+      "Gantas Krizanauskas",
+      "Trevor Frank",
+      "Antonio Pusateri",
+      "Colt Ness"
+    ],
     "bench": {
-      "bench": 24.2,
-      "share": 28.2,
+      "bench": 24.1,
+      "share": 28.0,
       "games": 15
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Jaquay Randolph"
+      ],
+      "left": [
+        "Luke Kearney"
+      ],
+      "lastTaiwanDate": "2027/01/01"
     },
     "rest": {
       "restDays": 1,
@@ -426,7 +537,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 15,
     "quality": {
       "above": {
@@ -450,6 +561,31 @@
           "conceded": 70.8
         },
         "net": 11.8
+      }
+    },
+    "scoreLead": "Yaroslav Nikonov",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 14,
+        "wins": 8,
+        "losses": 6,
+        "record": "8 勝 6 敗",
+        "avg": {
+          "scored": 82.6,
+          "conceded": 73.7
+        },
+        "net": 8.9
+      },
+      "without": {
+        "games": 1,
+        "wins": 1,
+        "losses": 0,
+        "record": "1 勝 0 敗",
+        "avg": {
+          "scored": 132.0,
+          "conceded": 41.0
+        },
+        "net": 91.0
       }
     },
     "officialSeasonGames": null,
@@ -721,16 +857,127 @@
       "blow10": 6,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Jordan Clark",
+        "games": 14,
+        "starts": 14,
+        "mpg": 28.4,
+        "ppg": 12.1,
+        "rpg": 2.2,
+        "apg": 2.9,
+        "tpm": 2.0,
+        "last3Minutes": 31.3,
+        "lastGameMinutes": 37.0,
+        "last3Fga": 33,
+        "prev3Fga": 18
+      },
+      {
+        "name": "Tyler Thompson",
+        "games": 14,
+        "starts": 14,
+        "mpg": 26.9,
+        "ppg": 9.6,
+        "rpg": 3.1,
+        "apg": 2.1,
+        "tpm": 1.9,
+        "last3Minutes": 26.7,
+        "lastGameMinutes": 34.0,
+        "last3Fga": 22,
+        "prev3Fga": 30
+      },
+      {
+        "name": "Jalen Brown",
+        "games": 12,
+        "starts": 12,
+        "mpg": 23.2,
+        "ppg": 9.0,
+        "rpg": 2.9,
+        "apg": 1.9,
+        "tpm": 1.3,
+        "last3Minutes": 18.7,
+        "lastGameMinutes": 21.0,
+        "last3Fga": 20,
+        "prev3Fga": 26
+      },
+      {
+        "name": "Clayton Mpiana",
+        "games": 14,
+        "starts": 13,
+        "mpg": 18.7,
+        "ppg": 6.1,
+        "rpg": 6.0,
+        "apg": 0.1,
+        "tpm": 0.0,
+        "last3Minutes": 17.3,
+        "lastGameMinutes": 24.0,
+        "last3Fga": 14,
+        "prev3Fga": 12
+      },
+      {
+        "name": "Garret Dutro",
+        "games": 14,
+        "starts": 2,
+        "mpg": 17.9,
+        "ppg": 7.4,
+        "rpg": 3.3,
+        "apg": 1.1,
+        "tpm": 1.1,
+        "last3Minutes": 25.7,
+        "lastGameMinutes": 25.0,
+        "last3Fga": 20,
+        "prev3Fga": 24
+      },
+      {
+        "name": "Kenyon Aguino",
+        "games": 8,
+        "starts": 8,
+        "mpg": 24.6,
+        "ppg": 9.0,
+        "rpg": 2.2,
+        "apg": 1.5,
+        "tpm": 0.5,
+        "last3Minutes": 26.7,
+        "lastGameMinutes": 31.0,
+        "last3Fga": 37,
+        "prev3Fga": 15
+      },
+      {
+        "name": "Semaj Carter",
+        "games": 14,
+        "starts": 1,
+        "mpg": 13.5,
+        "ppg": 6.4,
+        "rpg": 2.3,
+        "apg": 0.7,
+        "tpm": 1.3,
+        "last3Minutes": 14.0,
+        "lastGameMinutes": 9.0,
+        "last3Fga": 15,
+        "prev3Fga": 8
+      }
+    ],
+    "recentMissed": [
+      "Jalen Brown",
+      "LoLo Rudolph",
+      "Connor Dick",
+      "Noah Bendinger",
+      "Courtney Anderson Jr."
+    ],
     "bench": {
       "bench": 27.1,
       "share": 38.6,
       "games": 14
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Clayton Mpiana"
+      ],
+      "left": [
+        "Amari Jedkins"
+      ],
+      "lastTaiwanDate": "2027/01/01"
     },
     "rest": {
       "restDays": 1,
@@ -750,7 +997,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 14,
     "quality": {
       "above": {
@@ -774,6 +1021,28 @@
           "conceded": 64.5
         },
         "net": 5.2
+      }
+    },
+    "scoreLead": "Jordan Clark",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 14,
+        "wins": 7,
+        "losses": 7,
+        "record": "7 勝 7 敗",
+        "avg": {
+          "scored": 70.2,
+          "conceded": 67.9
+        },
+        "net": 2.3
+      },
+      "without": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
       }
     },
     "officialSeasonGames": null,
@@ -853,7 +1122,7 @@
   },
   "injuryUpdated": null,
   "missingNotes": [
-    "本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。",
+    "本聯賽主力球員保留英文原名。",
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {

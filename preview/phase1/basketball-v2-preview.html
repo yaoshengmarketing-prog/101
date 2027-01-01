@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 </div>
       <div class="sticky-score" data-sticky-score aria-hidden="true"></div>
         <div class="meta"><span>城市　洛杉磯</span></div>
-        <div class="lines"><span><span class="stat-scope">國際盤</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">讓分</span><strong class="stat-value">湖人讓 3.5 分</strong></span><span class="stat-cell"><span class="stat-label">大小</span><strong class="stat-value">233 分</strong></span></span></span><span>運彩盤　待公布</span></div>
+        <div class="lines"><span><span class="stat-scope">國際盤</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">讓分</span><strong class="stat-value">湖人 -3.5</strong></span><span class="stat-cell"><span class="stat-label">大小</span><strong class="stat-value">233 分</strong></span></span></span><span>運彩盤　待公布</span></div>
         <p class="note">國際盤與台灣運彩結算口徑不同</p>
       </header>
 
@@ -384,6 +384,65 @@ document.addEventListener("DOMContentLoaded",()=>{
         </div>
       </section>
 
+      <section class="block" id="stored-form">
+      <h2>對強弱隊、先發變動與近況變化</h2>
+      <h3>對勝率五成以上球隊</h3><div class="compare-head">
+      <div class="away">金塊（客）</div>
+      <div class="mid" aria-hidden="true"></div>
+      <div class="home">湖人（主）</div>
+    </div>
+        <div class="metric">
+      <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">5 勝 9 敗</strong></span><span class="stat-cell"><span class="stat-label">平均得分</span><strong class="stat-value">110.3</strong></span><span class="stat-cell"><span class="stat-label">平均失分</span><strong class="stat-value">115.4</strong></span><span class="stat-cell"><span class="stat-label">場數</span><strong class="stat-value">14 場</strong></span></span></div>
+      <div class="lab">全季戰績</div>
+      <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">11 勝 3 敗</strong></span><span class="stat-cell"><span class="stat-label">平均得分</span><strong class="stat-value">119.5</strong></span><span class="stat-cell"><span class="stat-label">平均失分</span><strong class="stat-value">114.7</strong></span><span class="stat-cell"><span class="stat-label">場數</span><strong class="stat-value">14 場</strong></span></span></div>
+    </div>
+        <h3>對勝率五成以下球隊</h3><div class="compare-head">
+      <div class="away">金塊（客）</div>
+      <div class="mid" aria-hidden="true"></div>
+      <div class="home">湖人（主）</div>
+    </div>
+        <div class="metric">
+      <div class="val away"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">10 勝 3 敗</strong></span><span class="stat-cell"><span class="stat-label">平均得分</span><strong class="stat-value">121.2</strong></span><span class="stat-cell"><span class="stat-label">平均失分</span><strong class="stat-value">114.6</strong></span><span class="stat-cell"><span class="stat-label">場數</span><strong class="stat-value">13 場</strong></span></span></div>
+      <div class="lab">全季戰績</div>
+      <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">11 勝 3 敗</strong></span><span class="stat-cell"><span class="stat-label">平均得分</span><strong class="stat-value">114.6</strong></span><span class="stat-cell"><span class="stat-label">平均失分</span><strong class="stat-value">109.2</strong></span><span class="stat-cell"><span class="stat-label">場數</span><strong class="stat-value">14 場</strong></span></span></div>
+    </div>
+      <h3>先發變動</h3><div class="compare-head">
+      <div class="away">金塊（客）</div>
+      <div class="mid" aria-hidden="true"></div>
+      <div class="home">湖人（主）</div>
+    </div>
+        <div class="metric">
+      <div class="val away">上一場先發與前一場相同</div>
+      <div class="lab">上一場對前一場</div>
+      <div class="val home">新進先發 馬蒂斯·塞布爾、盧卡·唐西奇；退出先發 薩伊爾·威廉斯、昆汀·格萊姆斯</div>
+    </div>
+      <h3>近五場與前五場</h3><div class="compare-head">
+      <div class="away">金塊（客）</div>
+      <div class="mid" aria-hidden="true"></div>
+      <div class="home">湖人（主）</div>
+    </div>
+        <div class="metric">
+      <div class="val away">3 勝 2 敗</div>
+      <div class="lab">近五場戰績</div>
+      <div class="val home">5 勝 0 敗</div>
+    </div>
+        <div class="metric">
+      <div class="val away">9.2</div>
+      <div class="lab">近五場淨勝分</div>
+      <div class="val home">7</div>
+    </div>
+        <div class="metric">
+      <div class="val away">1 勝 4 敗</div>
+      <div class="lab">前五場戰績</div>
+      <div class="val home">3 勝 2 敗</div>
+    </div>
+        <div class="metric">
+      <div class="val away">-10.8</div>
+      <div class="lab">前五場淨勝分</div>
+      <div class="val home">2.4</div>
+    </div>
+    </section>
+
       <section class="block" id="core">
         <h2>分差、節奏與共同對手</h2>
         <div class="compare-head">
@@ -571,67 +630,81 @@ document.addEventListener("DOMContentLoaded",()=>{
     </div>
         <h3>全季主力近況</h3>
           <p class="note">金塊全季</p><div class="scroll"><table>
-      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th><th class="num">近三場分鐘</th></tr></thead>
+      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th><th class="num">近三場分鐘</th><th class="num">近三場出手</th><th class="num">前三場出手</th></tr></thead>
       <tbody><tr>
         <td>尼古拉·約基奇</td><td class="num">27</td><td class="num">27</td>
         <td class="num">36.1</td><td class="num">23.6</td><td class="num">10.1</td>
         <td class="num">8.9</td><td class="num">1.3</td><td class="num">35</td>
+        <td class="num">42</td><td class="num">47</td>
       </tr><tr>
         <td>賈瑪爾·莫瑞</td><td class="num">26</td><td class="num">26</td>
         <td class="num">35.9</td><td class="num">25.6</td><td class="num">4.4</td>
         <td class="num">5.5</td><td class="num">3</td><td class="num">34.7</td>
+        <td class="num">60</td><td class="num">44</td>
       </tr><tr>
         <td>克里斯汀·布勞恩</td><td class="num">26</td><td class="num">26</td>
         <td class="num">32.5</td><td class="num">12.4</td><td class="num">4.5</td>
         <td class="num">2.6</td><td class="num">1.5</td><td class="num">28.3</td>
+        <td class="num">17</td><td class="num">26</td>
       </tr><tr>
         <td>卡麥隆·強森</td><td class="num">24</td><td class="num">24</td>
         <td class="num">27.8</td><td class="num">12.1</td><td class="num">3.4</td>
         <td class="num">2.3</td><td class="num">2</td><td class="num">25.3</td>
+        <td class="num">28</td><td class="num">24</td>
       </tr><tr>
         <td>亞倫·戈登</td><td class="num">23</td><td class="num">23</td>
         <td class="num">28.2</td><td class="num">10</td><td class="num">4.9</td>
         <td class="num">2.4</td><td class="num">0.9</td><td class="num">23.7</td>
+        <td class="num">12</td><td class="num">25</td>
       </tr><tr>
         <td>德羅展</td><td class="num">25</td><td class="num">0</td>
         <td class="num">21.3</td><td class="num">10.2</td><td class="num">2.4</td>
         <td class="num">2.2</td><td class="num">0.2</td><td class="num">17</td>
+        <td class="num">19</td><td class="num">21</td>
       </tr><tr>
         <td>布拉澤爾</td><td class="num">25</td><td class="num">3</td>
         <td class="num">18</td><td class="num">6.1</td><td class="num">4.6</td>
         <td class="num">0.3</td><td class="num">0.7</td><td class="num">24.3</td>
+        <td class="num">14</td><td class="num">11</td>
       </tr></tbody>
     </table></div>
           <p class="note">湖人全季</p><div class="scroll"><table>
-      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th><th class="num">近三場分鐘</th></tr></thead>
+      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th><th class="num">近三場分鐘</th><th class="num">近三場出手</th><th class="num">前三場出手</th></tr></thead>
       <tbody><tr>
         <td>沃克·凱斯勒</td><td class="num">28</td><td class="num">28</td>
         <td class="num">32.1</td><td class="num">12.7</td><td class="num">11.4</td>
         <td class="num">2.1</td><td class="num">0</td><td class="num">33</td>
+        <td class="num">23</td><td class="num">17</td>
       </tr><tr>
         <td>盧卡·唐西奇</td><td class="num">24</td><td class="num">24</td>
         <td class="num">36.4</td><td class="num">36.5</td><td class="num">6.7</td>
         <td class="num">7.8</td><td class="num">4.8</td><td class="num">36</td>
+        <td class="num">86</td><td class="num">73</td>
       </tr><tr>
         <td>奧斯汀·里夫斯</td><td class="num">23</td><td class="num">23</td>
         <td class="num">36.3</td><td class="num">25.4</td><td class="num">4</td>
         <td class="num">5.2</td><td class="num">2.5</td><td class="num">37</td>
+        <td class="num">58</td><td class="num">72</td>
       </tr><tr>
         <td>昆汀·格萊姆斯</td><td class="num">27</td><td class="num">10</td>
         <td class="num">29.3</td><td class="num">12.7</td><td class="num">3</td>
         <td class="num">3</td><td class="num">1.9</td><td class="num">29.3</td>
+        <td class="num">23</td><td class="num">35</td>
       </tr><tr>
         <td>傑克·拉拉維亞</td><td class="num">28</td><td class="num">23</td>
         <td class="num">26.8</td><td class="num">7</td><td class="num">4.4</td>
         <td class="num">2</td><td class="num">1</td><td class="num">34.7</td>
+        <td class="num">21</td><td class="num">20</td>
       </tr><tr>
         <td>馬蒂斯·塞布爾</td><td class="num">28</td><td class="num">28</td>
         <td class="num">23.5</td><td class="num">6.6</td><td class="num">2.4</td>
         <td class="num">1.1</td><td class="num">1.4</td><td class="num">18</td>
+        <td class="num">6</td><td class="num">18</td>
       </tr><tr>
         <td>瑪穆克·雷斯維里</td><td class="num">29</td><td class="num">0</td>
         <td class="num">20.3</td><td class="num">8</td><td class="num">3.9</td>
         <td class="num">1.4</td><td class="num">1.1</td><td class="num">13</td>
+        <td class="num">11</td><td class="num">23</td>
       </tr></tbody>
     </table></div>
         <div class="footline"><span class="stat-scope">金塊近 10 場國際盤</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">讓分過</span><strong class="stat-value">3</strong></span><span class="stat-cell"><span class="stat-label">讓分倒</span><strong class="stat-value">7</strong></span><span class="stat-cell"><span class="stat-label">大分</span><strong class="stat-value">3</strong></span><span class="stat-cell"><span class="stat-label">小分</span><strong class="stat-value">7</strong></span></span><span class="stat-scope">湖人近 10 場國際盤</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">讓分過</span><strong class="stat-value">7</strong></span><span class="stat-cell"><span class="stat-label">讓分倒</span><strong class="stat-value">3</strong></span><span class="stat-cell"><span class="stat-label">大分</span><strong class="stat-value">5</strong></span><span class="stat-cell"><span class="stat-label">小分</span><strong class="stat-value">5</strong></span></span><p class="note">只用國際盤，不含走地盤。</p></div>

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T10:54:42Z",
+  "builtAt": "2027-01-01T10:42:42Z",
   "game": {
     "id": "401927221",
     "leagueId": "ncaam",
@@ -231,7 +231,7 @@
       "tovPerGame": 10.9,
       "oppTovPerGame": 18.0,
       "foulsPerGame": 16.6,
-      "astRate": 55.5,
+      "astRate": 55.8,
       "paint": 37.9,
       "oppPaint": 26.0,
       "fast": 14.8,
@@ -341,16 +341,124 @@
       "blow10": 9,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "BJ Ranson",
+        "games": 14,
+        "starts": 11,
+        "mpg": 29.2,
+        "ppg": 15.9,
+        "rpg": 3.9,
+        "apg": 1.2,
+        "tpm": 2.7,
+        "last3Minutes": 31.7,
+        "lastGameMinutes": 29.0,
+        "last3Fga": 44,
+        "prev3Fga": 31
+      },
+      {
+        "name": "Khaafiq Myers",
+        "games": 13,
+        "starts": 13,
+        "mpg": 31.3,
+        "ppg": 15.6,
+        "rpg": 4.4,
+        "apg": 5.2,
+        "tpm": 0.8,
+        "last3Minutes": 31.0,
+        "lastGameMinutes": 36.0,
+        "last3Fga": 31,
+        "prev3Fga": 30
+      },
+      {
+        "name": "Jaiden Glover-Toscano",
+        "games": 13,
+        "starts": 13,
+        "mpg": 29.4,
+        "ppg": 13.5,
+        "rpg": 4.2,
+        "apg": 1.4,
+        "tpm": 1.4,
+        "last3Minutes": 28.3,
+        "lastGameMinutes": 35.0,
+        "last3Fga": 35,
+        "prev3Fga": 43
+      },
+      {
+        "name": "Sean Logan",
+        "games": 13,
+        "starts": 13,
+        "mpg": 29.1,
+        "ppg": 10.5,
+        "rpg": 6.4,
+        "apg": 1.9,
+        "tpm": 0.0,
+        "last3Minutes": 30.0,
+        "lastGameMinutes": 33.0,
+        "last3Fga": 31,
+        "prev3Fga": 17
+      },
+      {
+        "name": "Austin Williford",
+        "games": 13,
+        "starts": 7,
+        "mpg": 22.5,
+        "ppg": 5.2,
+        "rpg": 4.5,
+        "apg": 1.2,
+        "tpm": 0.3,
+        "last3Minutes": 19.3,
+        "lastGameMinutes": 18.0,
+        "last3Fga": 16,
+        "prev3Fga": 9
+      },
+      {
+        "name": "Logan Carey",
+        "games": 14,
+        "starts": 2,
+        "mpg": 19.0,
+        "ppg": 6.4,
+        "rpg": 2.0,
+        "apg": 1.9,
+        "tpm": 0.6,
+        "last3Minutes": 21.0,
+        "lastGameMinutes": 18.0,
+        "last3Fga": 15,
+        "prev3Fga": 9
+      },
+      {
+        "name": "Mekai Johnson",
+        "games": 14,
+        "starts": 0,
+        "mpg": 13.0,
+        "ppg": 2.9,
+        "rpg": 2.7,
+        "apg": 0.7,
+        "tpm": 0.4,
+        "last3Minutes": 16.7,
+        "lastGameMinutes": 11.0,
+        "last3Fga": 6,
+        "prev3Fga": 7
+      }
+    ],
+    "recentMissed": [
+      "Jaiden Glover-Toscano",
+      "Donovan Flamer"
+    ],
     "bench": {
       "bench": 20.6,
       "share": 26.8,
       "games": 14
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Jaiden Glover-Toscano"
+      ],
+      "left": [
+        "Austin Williford"
+      ],
+      "lastTaiwanDate": "2026/12/31"
     },
     "rest": {
       "restDays": 2,
@@ -370,7 +478,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 14,
     "quality": {
       "above": {
@@ -394,6 +502,28 @@
           "conceded": 61.4
         },
         "net": 17.6
+      }
+    },
+    "scoreLead": "BJ Ranson",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 14,
+        "wins": 12,
+        "losses": 2,
+        "record": "12 勝 2 敗",
+        "avg": {
+          "scored": 77.0,
+          "conceded": 63.9
+        },
+        "net": 13.1
+      },
+      "without": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
       }
     },
     "officialSeasonGames": null,
@@ -665,8 +795,113 @@
       "blow10": 5,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Lovro Urbiha",
+        "games": 15,
+        "starts": 15,
+        "mpg": 26.9,
+        "ppg": 9.5,
+        "rpg": 5.6,
+        "apg": 2.0,
+        "tpm": 1.5,
+        "last3Minutes": 36.7,
+        "lastGameMinutes": 42.0,
+        "last3Fga": 30,
+        "prev3Fga": 23
+      },
+      {
+        "name": "Omari Witherspoon",
+        "games": 15,
+        "starts": 15,
+        "mpg": 25.5,
+        "ppg": 12.3,
+        "rpg": 5.5,
+        "apg": 1.9,
+        "tpm": 1.5,
+        "last3Minutes": 33.3,
+        "lastGameMinutes": 43.0,
+        "last3Fga": 30,
+        "prev3Fga": 21
+      },
+      {
+        "name": "Jean Aranguren",
+        "games": 15,
+        "starts": 15,
+        "mpg": 24.7,
+        "ppg": 11.0,
+        "rpg": 3.6,
+        "apg": 3.9,
+        "tpm": 0.9,
+        "last3Minutes": 28.3,
+        "lastGameMinutes": 18.0,
+        "last3Fga": 22,
+        "prev3Fga": 24
+      },
+      {
+        "name": "Felix Kossaras",
+        "games": 15,
+        "starts": 8,
+        "mpg": 24.1,
+        "ppg": 9.0,
+        "rpg": 2.9,
+        "apg": 1.1,
+        "tpm": 2.3,
+        "last3Minutes": 35.3,
+        "lastGameMinutes": 43.0,
+        "last3Fga": 27,
+        "prev3Fga": 21
+      },
+      {
+        "name": "Dylan James",
+        "games": 15,
+        "starts": 15,
+        "mpg": 23.8,
+        "ppg": 10.5,
+        "rpg": 7.4,
+        "apg": 1.3,
+        "tpm": 0.0,
+        "last3Minutes": 25.3,
+        "lastGameMinutes": 24.0,
+        "last3Fga": 20,
+        "prev3Fga": 25
+      },
+      {
+        "name": "Promis N'Landu",
+        "games": 15,
+        "starts": 0,
+        "mpg": 19.8,
+        "ppg": 8.7,
+        "rpg": 2.2,
+        "apg": 2.6,
+        "tpm": 0.8,
+        "last3Minutes": 24.7,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 32,
+        "prev3Fga": 22
+      },
+      {
+        "name": "Andrew Phillips",
+        "games": 15,
+        "starts": 0,
+        "mpg": 16.3,
+        "ppg": 4.6,
+        "rpg": 2.1,
+        "apg": 1.1,
+        "tpm": 0.9,
+        "last3Minutes": 14.0,
+        "lastGameMinutes": 18.0,
+        "last3Fga": 8,
+        "prev3Fga": 9
+      }
+    ],
+    "recentMissed": [
+      "Andrija Vukovic",
+      "Jalen Rougier-Roane",
+      "Deng Manyang",
+      "Jayvon Rampersant",
+      "Malachi Arrington"
+    ],
     "bench": {
       "bench": 31.4,
       "share": 37.8,
@@ -694,7 +929,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 15,
     "quality": {
       "above": {
@@ -720,6 +955,28 @@
         "net": 26.0
       }
     },
+    "scoreLead": "Omari Witherspoon",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 15,
+        "wins": 13,
+        "losses": 2,
+        "record": "13 勝 2 敗",
+        "avg": {
+          "scored": 83.0,
+          "conceded": 65.0
+        },
+        "net": 18.0
+      },
+      "without": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
+      }
+    },
     "officialSeasonGames": null,
     "priorSeasonH2hGames": 1
   },
@@ -732,7 +989,7 @@
   },
   "injuryUpdated": null,
   "missingNotes": [
-    "本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。",
+    "本聯賽主力球員保留英文原名。",
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {

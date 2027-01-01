@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T10:54:40Z",
+  "builtAt": "2027-01-01T10:42:40Z",
   "game": {
     "id": "401929147",
     "leagueId": "ncaam",
@@ -431,16 +431,124 @@
       "blow10": 6,
       "slots": 2
     },
-    "players": [],
-    "recentMissed": [],
+    "players": [
+      {
+        "name": "Latrell Davis",
+        "games": 13,
+        "starts": 13,
+        "mpg": 29.2,
+        "ppg": 17.0,
+        "rpg": 3.5,
+        "apg": 2.7,
+        "tpm": 2.5,
+        "last3Minutes": 31.3,
+        "lastGameMinutes": 37.0,
+        "last3Fga": 40,
+        "prev3Fga": 32
+      },
+      {
+        "name": "Chance Gladden",
+        "games": 13,
+        "starts": 13,
+        "mpg": 27.5,
+        "ppg": 10.3,
+        "rpg": 2.0,
+        "apg": 3.8,
+        "tpm": 1.4,
+        "last3Minutes": 27.7,
+        "lastGameMinutes": 26.0,
+        "last3Fga": 18,
+        "prev3Fga": 20
+      },
+      {
+        "name": "Elzie Harrington",
+        "games": 12,
+        "starts": 12,
+        "mpg": 29.1,
+        "ppg": 11.6,
+        "rpg": 3.7,
+        "apg": 4.3,
+        "tpm": 0.8,
+        "last3Minutes": 30.7,
+        "lastGameMinutes": 27.0,
+        "last3Fga": 29,
+        "prev3Fga": 30
+      },
+      {
+        "name": "Bear Cherry",
+        "games": 13,
+        "starts": 13,
+        "mpg": 24.6,
+        "ppg": 11.8,
+        "rpg": 5.5,
+        "apg": 0.8,
+        "tpm": 0.0,
+        "last3Minutes": 23.3,
+        "lastGameMinutes": 18.0,
+        "last3Fga": 22,
+        "prev3Fga": 27
+      },
+      {
+        "name": "Tae Simmons",
+        "games": 13,
+        "starts": 12,
+        "mpg": 22.9,
+        "ppg": 13.2,
+        "rpg": 5.8,
+        "apg": 1.1,
+        "tpm": 0.1,
+        "last3Minutes": 25.7,
+        "lastGameMinutes": 32.0,
+        "last3Fga": 27,
+        "prev3Fga": 27
+      },
+      {
+        "name": "Isaiah Sy",
+        "games": 13,
+        "starts": 1,
+        "mpg": 20.6,
+        "ppg": 8.5,
+        "rpg": 4.2,
+        "apg": 1.1,
+        "tpm": 1.4,
+        "last3Minutes": 22.0,
+        "lastGameMinutes": 27.0,
+        "last3Fga": 17,
+        "prev3Fga": 17
+      },
+      {
+        "name": "Luka Skoric",
+        "games": 12,
+        "starts": 1,
+        "mpg": 16.2,
+        "ppg": 4.6,
+        "rpg": 3.5,
+        "apg": 0.3,
+        "tpm": 0.8,
+        "last3Minutes": 16.0,
+        "lastGameMinutes": 19.0,
+        "last3Fga": 15,
+        "prev3Fga": 14
+      }
+    ],
+    "recentMissed": [
+      "Elzie Harrington",
+      "Zach White"
+    ],
     "bench": {
       "bench": 18.8,
       "share": 23.0,
       "games": 13
     },
     "starters": {
-      "changed": false,
-      "text": "上一場先發與前一場相同"
+      "changed": true,
+      "entered": [
+        "Isaiah Sy"
+      ],
+      "left": [
+        "Elzie Harrington"
+      ],
+      "lastTaiwanDate": "2026/12/30"
     },
     "rest": {
       "restDays": 1,
@@ -460,7 +568,7 @@
     "distinctLast5": 5,
     "ats": null,
     "injuries": [],
-    "playersAvailable": false,
+    "playersAvailable": true,
     "scheduleSeasonGames": 13,
     "quality": {
       "above": {
@@ -486,6 +594,28 @@
         "net": 27.0
       }
     },
+    "scoreLead": "Latrell Davis",
+    "scoreLeadWithWithout": {
+      "with": {
+        "games": 13,
+        "wins": 10,
+        "losses": 3,
+        "record": "10 勝 3 敗",
+        "avg": {
+          "scored": 81.8,
+          "conceded": 68.2
+        },
+        "net": 13.6
+      },
+      "without": {
+        "games": 0,
+        "wins": 0,
+        "losses": 0,
+        "record": null,
+        "avg": null,
+        "net": null
+      }
+    },
     "officialSeasonGames": null,
     "priorSeasonH2hGames": 0
   },
@@ -502,7 +632,7 @@
   },
   "injuryUpdated": null,
   "missingNotes": [
-    "本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。",
+    "本聯賽主力球員保留英文原名。",
     "本聯賽未提供該項公開統計：國際盤過盤底帳。"
   ],
   "notes": {

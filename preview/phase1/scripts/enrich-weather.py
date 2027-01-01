@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""補室外場開賽時的氣溫、降雨、風速。只用 Open-Meteo 與 ESPN 場館資料。抓不到就留空。"""
+from __future__ import annotations
+
+import json
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+UA = {"User-Agent": "Mozilla/5.0"}
+
+
+def get_json(url: str):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        if resp.status == 403:
+            raise RuntimeError("403 " + url)
+        return json.load(resp)
+
+
+def geocode(city: str, country: str | None = None):
+    if not city:
+        return None
+    query = urllib.parse.urlencode({"name": city, "count": 5, "language": "en", "format": "json"})
+    try:
+        payload = get_json("https://geocoding-api.open-meteo.com/v1/search?" + query)
+    except Exception as err:
+        print("定位失敗", city, err)
+        return None
+    rows = payload.get("results") or []
+    if country:
+        want = country.lower()
+        matched = [r for r in rows if want in str(r.get("country") or "").lower() or want in str(r.get("country_code") or "").lower()]
+        if matched:
+            rows = matched
+    if not rows:
+        return None
+    return float(rows[0]["latitude"]), float(rows[0]["longitude"])
+
+
+def forecast(lat: float, lon: float, start_iso: str):
+    if not start_iso:
+        return None
+    start = datetime.fromisoformat(start_iso.replace("Z", "+00:00")).astimezone(timezone.utc)
+    day = start.strftime("%Y-%m-%d")
+    query = urllib.parse.urlencode({
+        "latitude": f"{lat:.4f}",
+        "longitude": f"{lon:.4f}",
+        "hourly": "temperature_2m,precipitation,wind_speed_10m",
+        "timezone": "UTC",
+        "start_date": day,
+        "end_date": day,
+        "wind_speed_unit": "kmh",
+    })
+    try:
+        payload = get_json("https://api.open-meteo.com/v1/forecast?" + query)
+    except Exception as err:
+        print("天氣失敗", err)
+        return None
+    hours = (payload.get("hourly") or {}).get("time") or []
+    target = start.strftime("%Y-%m-%dT%H:00")
+    if target not in hours:
+        # nearest hour
+        if not hours:
+            return None
+        target = min(hours, key=lambda h: abs(datetime.fromisoformat(h).replace(tzinfo=timezone.utc) - start))
+    idx = hours.index(target)
+    def pick(key):
+        vals = (payload.get("hourly") or {}).get(key) or []
+        return vals[idx] if idx < len(vals) else None
+    temp = pick("temperature_2m")
+    rain = pick("precipitation")
+    wind = pick("wind_speed_10m")
+    if temp is None and rain is None and wind is None:
+        return None
+    return {
+        "indoor": False,
+        "tempC": None if temp is None else round(float(temp), 1),
+        "rainMm": None if rain is None else round(float(rain), 1),
+        "windKmh": None if wind is None else round(float(wind), 1),
+        "hourUtc": target,
+        "source": "Open-Meteo",
+    }
+
+
+CITY_ZH = {
+    "雪梨": ("Sydney", "Australia"),
+    "珀斯": ("Perth", "Australia"),
+    "倫敦": ("London", "United Kingdom"),
+    "利物浦": ("Liverpool", "United Kingdom"),
+    "布萊頓": ("Brighton", "United Kingdom"),
+    "桑德蘭": ("Sunderland", "United Kingdom"),
+    "里茲": ("Leeds", "United Kingdom"),
+    "伯恩茅斯": ("Bournemouth", "United Kingdom"),
+    "諾丁漢": ("Nottingham", "United Kingdom"),
+}
+
+
+def espn_venue(sport_path: str, event_id: str):
+    url = f"https://site.api.espn.com/apis/site/v2/sports/{sport_path}" if not event_id else f"https://site.api.espn.com/apis/site/v2/sports/{sport_path}/{event_id}"
+    try:
+        payload = get_json(url)
+    except Exception as err:
+        print("場館失敗", event_id, err)
+        return None
+    venue = ((payload.get("gameInfo") or {}).get("venue")) or {}
+    address = venue.get("address") or {}
+    return {
+        "name": venue.get("fullName"),
+        "city": address.get("city"),
+        "country": address.get("country"),
+        "indoor": venue.get("indoor") is True,
+    }
+
+
+FOOTBALL_PATH = {
+    "eng.1": "soccer/eng.1",
+    "esp.1": "soccer/esp.1",
+    "ita.1": "soccer/ita.1",
+    "ger.1": "soccer/ger.1",
+    "fra.1": "soccer/fra.1",
+    "aus.1": "soccer/aus.1",
+    "uefa.champions": "soccer/uefa.champions",
+}
+
+
+def weather_for(city, country, start, indoor=False):
+    if indoor:
+        return {"indoor": True}
+    if city in CITY_ZH:
+        city, country = CITY_ZH[city]
+    point = geocode(city, country)
+    if not point:
+        return None
+    return forecast(point[0], point[1], start)
+
+
+def enrich_football():
+    folder = DATA / "football-v2" / "games"
+    for path in sorted(folder.glob("*.json")):
+        doc = json.loads(path.read_text())
+        match = doc.get("match") or {}
+        league = match.get("leagueId") or ""
+        sport = FOOTBALL_PATH.get(league)
+        venue = None
+        if sport and match.get("id"):
+            venue = espn_venue(f"{sport}/summary?event={match["id"]}", "")
+        city = (venue or {}).get("city")
+        country = (venue or {}).get("country")
+        if not city and match.get("city") not in (None, "", "未提供"):
+            city = match.get("city")
+        start = (match.get("scoreboard") or {}).get("start")
+        weather = weather_for(city, country, start, bool((venue or {}).get("indoor")))
+        if weather:
+            if venue and venue.get("name"):
+                weather["venue"] = venue["name"]
+            doc["weather"] = weather
+            path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+            print("足球天氣", path.name, weather.get("indoor"), weather.get("tempC"))
+        else:
+            print("足球天氣留空", path.name, city)
+
+
+def enrich_tennis():
+    folder = DATA / "tennis-v2" / "games"
+    for path in sorted(folder.glob("*.json")):
+        doc = json.loads(path.read_text())
+        match = doc.get("match") or {}
+        surface = str(match.get("surface") or "") + str(match.get("roof") or "")
+        indoor = "室內" in surface
+        start = (match.get("scoreboard") or {}).get("start") or match.get("start")
+        if not start:
+            # taiwan time is local UTC+8
+            stamp = str(match.get("taiwanTime") or "")
+            try:
+                parts = stamp.replace("/", " ").replace(":", " ").split()
+                local = datetime(int(parts[0]), int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]))
+                start = local.replace(tzinfo=timezone.utc).timestamp()
+                start = datetime.fromtimestamp(start - 8 * 3600, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            except ValueError:
+                start = None
+        weather = weather_for(match.get("city"), None, start, indoor)
+        if weather:
+            doc["weather"] = weather
+            path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
+            print("網球天氣", path.name, weather)
+        else:
+            print("網球天氣留空", path.name, match.get("city"), start)
+
+
+def enrich_nfl():
+    paths = [DATA / "today.json", DATA / "phase1-site.json"]
+    site = json.loads((DATA / "phase1-site.json").read_text())
+    later = site.get("nflDayAfter") or []
+    changed = False
+    for game in later:
+        venue = espn_venue("football/nfl/summary?event=" + str(game.get("id")), "")
+        weather = weather_for((venue or {}).get("city"), (venue or {}).get("country"), game.get("start"), bool((venue or {}).get("indoor")))
+        if weather:
+            game["weather"] = weather
+            changed = True
+            print("美式足球天氣", game.get("id"), weather)
+    if changed:
+        site["nflDayAfter"] = later
+        (DATA / "phase1-site.json").write_text(json.dumps(site, ensure_ascii=False, indent=2) + "\n")
+    today = json.loads((DATA / "today.json").read_text())
+    dirty = False
+    for league in today.get("leagues") or []:
+        if league.get("sport") != "nfl":
+            continue
+        for game in league.get("games") or []:
+            if game.get("weather"):
+                continue
+            venue = espn_venue("football/nfl/summary?event=" + str(game.get("id")), "")
+            weather = weather_for((venue or {}).get("city"), (venue or {}).get("country"), game.get("start"), bool((venue or {}).get("indoor")))
+            if weather:
+                game["weather"] = weather
+                dirty = True
+                print("美式足球今日天氣", game.get("id"), weather)
+    if dirty:
+        (DATA / "today.json").write_text(json.dumps(today, ensure_ascii=False, indent=2) + "\n")
+
+
+def sync_preview():
+    pairs = [
+        (DATA / "football-v2-preview.json", DATA / "football-v2" / "games", "match"),
+        (DATA / "tennis-v2-preview.json", DATA / "tennis-v2" / "games", "match"),
+    ]
+    for preview_path, folder, key in pairs:
+        preview = json.loads(preview_path.read_text())
+        match = preview.get(key) or {}
+        gid = str(match.get("id") or "")
+        if not gid:
+            continue
+        for path in folder.glob("*.json"):
+            doc = json.loads(path.read_text())
+            if str((doc.get(key) or {}).get("id") or "") == gid and doc.get("weather"):
+                preview["weather"] = doc["weather"]
+                preview_path.write_text(json.dumps(preview, ensure_ascii=False, indent=2) + "\n")
+                print("預覽檔天氣", preview_path.name, doc["weather"])
+                break
+
+
+if __name__ == "__main__":
+    enrich_football()
+    enrich_tennis()
+    enrich_nfl()
+    sync_preview()

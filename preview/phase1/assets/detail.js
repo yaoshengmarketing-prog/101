@@ -636,7 +636,11 @@
     const name = String(value ?? '').replace(/（[^（）]+）$/, '').trim();
     return /\p{Script=Han}/u.test(name) ? esc(name) : '隊名待確認';
   };
-  const cornerHandicap = value => value === 0 ? '平手線' : `主隊${value < 0 ? '讓' : '受讓'} ${Math.abs(value)} 個`;
+  const cornerHandicap = (value, names) => {
+    if (value === 0) return '平手';
+    const giver = value < 0 ? names?.[0] : names?.[1];
+    return giver ? `${giver} -${Math.abs(value)}` : `主隊${value < 0 ? '讓' : '受讓'} ${Math.abs(value)} 個`;
+  };
   function cornerTable(headers,rows,className = '',rowHeader = 0,sides = []) {
     const sideAttr = i => sides[i] ? ` data-pa-side="${sides[i]}"` : '';
     return `<table class="corner-table ${className}">
@@ -676,7 +680,7 @@
     const markets = grid(cornerBox('運彩盤',`<p>${cornerMissing}</p>`),
       cornerBox('國際盤',line ? cornerTable(['時段','角球大小','角球讓分'],[['全場',line.full],['上半場',line.half]]
         .map(([label,row]) => [label,Number.isFinite(row?.total) ? `${row.total} 個` : '—',
-          Number.isFinite(row?.spread) ? cornerHandicap(row.spread) : '—'])) : `<p>${cornerMissing}</p>`));
+          Number.isFinite(row?.spread) ? cornerHandicap(row.spread, names) : '—'])) : `<p>${cornerMissing}</p>`));
     const intro = `<p>本季・全場為正規時間含補時</p>${markets}${caveat}`;
     if (!sides.some(side => side.totals[0])) return wrap(intro + '<p>角球資料累積中</p>');
     const direct = cornerBox('本季主客場場均角球',

@@ -115,8 +115,25 @@ function currentParams() {
           ["擋下射門", pct(g.sv)], ["場均失球", n(g.gaa)], ["完封", `${g.shutouts} 場`]])}
       </article>`;
     }
+    function givingSpread(text, away, home) {
+      const raw = String(text ?? "");
+      const received = raw.match(/主隊受讓\s*([0-9.]+)\s*球/);
+      if (received) return raw.replace(received[0], `${away} -${received[1]}`);
+      const gave = raw.match(/主隊讓\s*([0-9.]+)\s*球/);
+      if (gave) return raw.replace(gave[0], `${home} -${gave[1]}`);
+      return raw.replace("讓球平手", "平手");
+    }
+    function historySpread(text, team, opp) {
+      const raw = String(text ?? "");
+      if (raw.includes("平手")) return "平手";
+      const received = raw.match(/受讓\s*([0-9.]+)/);
+      if (received) return `${opp} -${received[1]}`;
+      const gave = raw.match(/讓\s*([0-9.]+)/);
+      if (gave) return `${team} -${gave[1]}`;
+      return raw;
+    }
     function injuryBlock(list, name) {
-      if (!list.length) return `<p>${name}目前沒有列上傷兵名單的球員</p>`;
+      if (!list.length) return `<p>${name}傷兵名單未列出球員</p>`;
       return `<div class="chips">${list.map(i => `<span class="chip ${i.status === "缺陣" ? "out" : "dtd"}">${i.name}　${i.status}　${i.part}</span>`).join("")}</div>`;
     }
     function distBlock(pack, name) {
@@ -159,7 +176,7 @@ function currentParams() {
           <div class="when">${r.date}　${r.side}場</div>
           <div class="score-block">${oddsScoreLines(team, r)}</div>
         </div>
-        <div class="match-score"><span class="score-text">${r.spreadText}</span><span class="pill">${r.spreadResult}</span></div>
+        <div class="match-score"><span class="score-text">${historySpread(r.spreadText, team, r.opp)}</span><span class="pill">${r.spreadResult}</span></div>
         <div class="match-score"><span class="score-text">${r.totalText}</span><span class="pill">${r.totalResult}</span></div>
       </article>`).join("")}</div>`;
     }
@@ -403,7 +420,7 @@ function currentParams() {
 
         <section class="block" id="odds">
           <h2>本場盤口與近十場過倒</h2>
-          ${C.oddsStats(data.odds.international)}
+          ${C.oddsStats(givingSpread(data.odds.international, data.match.away.name, data.match.home.name))}
           ${taiwanOdds(data.odds.taiwan, [awayName, homeName])}
           <p class="note">運彩盤不參與任何計算。${C.ODDS_NOTE}</p>
           ${C.marketStats(data.odds.away.text, data.odds.away.totalText, `${awayName}近 10 場國際盤`)}

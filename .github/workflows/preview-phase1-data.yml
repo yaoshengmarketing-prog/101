@@ -201,6 +201,7 @@ jobs:
           node preview/phase1/scripts/hockey-lottery.mjs
           python3 preview/phase1/scripts/v2_hub_fallback.py
           python3 preview/phase1/scripts/build-phase1-site.py
+          python3 preview/phase1/scripts/enrich-weather.py
           node preview/phase1/scripts/prerender-v2.mjs
           python3 preview/phase1/scripts/test-v2-foundations.py
           python3 preview/phase1/scripts/test-phase1-site.py
