@@ -31,34 +31,6 @@
       ]
     },
     {
-      "item": "aus.1.football.schedule.22344",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/22344/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.schedule.5321",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5321/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.5323",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5323/schedule?season=2026",
@@ -157,20 +129,6 @@
       ]
     },
     {
-      "item": "aus.1.football.summary.401892109",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892109",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_conceded_team.json",
@@ -228,27 +186,13 @@
       ]
     },
     {
-      "item": "aus.1.lineup.401892109",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892109",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 532,
+      "count": 531,
       "attempts": [
         {
           "httpStatus": 200
@@ -263,6 +207,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 225,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.periodScores.401892109",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892109",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1258,7 +1216,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1398,7 +1356,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 172,
+      "count": 119,
       "attempts": [
         {
           "httpStatus": 200
@@ -1965,13 +1923,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2066,7 +2027,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 118,
+      "count": 80,
       "attempts": [
         {
           "httpStatus": 200
