@@ -96,7 +96,7 @@
     "2026-12-31"
   ],
   "seasonStart": "2026-09-29",
-  "goalDetailsCursor": 2026020649,
+  "goalDetailsCursor": 2026020650,
   "games": [
     {
       "id": 2026020001,
@@ -52695,6 +52695,150 @@
         "faceoffs": [
           49.2,
           50.8
+        ]
+      }
+    },
+    {
+      "id": 2026020650,
+      "start": "2027-01-01T19:00:00.000Z",
+      "teams": [
+        "FLA",
+        "NSH"
+      ],
+      "score": [
+        3,
+        4
+      ],
+      "finish": "shootout",
+      "zone": "US/Central",
+      "stage": 2,
+      "regulation": [
+        3,
+        3
+      ],
+      "periods": [
+        [
+          2,
+          3
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "goals60": [
+        [
+          1,
+          1,
+          207
+        ],
+        [
+          1,
+          0,
+          224
+        ],
+        [
+          1,
+          1,
+          301
+        ],
+        [
+          1,
+          0,
+          730
+        ],
+        [
+          1,
+          1,
+          1193
+        ],
+        [
+          3,
+          0,
+          179
+        ]
+      ],
+      "lines": {
+        "taiwan": {
+          "code": "4401",
+          "availability": "closed",
+          "updatedAt": "2027-01-01T13:38:29.178Z",
+          "markets": {
+            "moneyline": {
+              "line": null,
+              "prices": {
+                "away": 2.05,
+                "draw": 3.55,
+                "home": 2.35
+              }
+            },
+            "spread": {
+              "line": 2,
+              "prices": {
+                "away": 3.45,
+                "draw": 6.25,
+                "home": 1.35
+              }
+            },
+            "total": {
+              "line": 5.5,
+              "prices": {
+                "over": 1.5,
+                "under": 2
+              }
+            }
+          }
+        },
+        "international": {
+          "regulation": {
+            "updatedAt": "2027-01-01T18:48:12.896Z",
+            "markets": {
+              "moneyline": {
+                "line": null,
+                "prices": {
+                  "home": 2.85,
+                  "away": 2.13,
+                  "draw": 4.35
+                }
+              },
+              "spread": {
+                "line": 0.5,
+                "prices": {
+                  "home": 1.77,
+                  "away": 2.13
+                }
+              },
+              "total": {
+                "line": 6,
+                "prices": {
+                  "over": 1.77,
+                  "under": 2.14
+                }
+              }
+            }
+          }
+        }
+      },
+      "stats": {
+        "shots": [
+          38,
+          26
+        ],
+        "penaltyMinutes": [
+          10,
+          10
+        ],
+        "powerPlayGoals": [
+          0,
+          1
+        ],
+        "faceoffs": [
+          44,
+          56
         ]
       }
     }
