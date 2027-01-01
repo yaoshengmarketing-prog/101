@@ -62,6 +62,76 @@ NBA_CITY = {
     "POR": "波特蘭", "SAC": "沙加緬度", "SA": "聖安東尼奧", "TOR": "多倫多", "UTAH": "鹽湖城",
     "WSH": "華盛頓",
 }
+# NBA 30 支球隊主場座標（緯度, 經度, 海拔公尺, 冬季標準時區 UTC 偏移小時）
+NBA_ARENA_META = {
+    "ATL": (33.7573, -84.3963, 320, -5),
+    "BOS": (42.3662, -71.0621, 6, -5),
+    "BKN": (40.6826, -73.9754, 18, -5),
+    "CHA": (35.2251, -80.8392, 229, -5),
+    "CHI": (41.8807, -87.6742, 182, -6),
+    "CLE": (41.4965, -81.6882, 199, -5),
+    "DAL": (32.7905, -96.8103, 131, -6),
+    "DEN": (39.7487, -105.0077, 1609, -7),
+    "DET": (42.3410, -83.0553, 183, -5),
+    "GS": (37.7680, -122.3877, 5, -8),
+    "HOU": (29.7508, -95.3621, 15, -6),
+    "IND": (39.7639, -86.1555, 218, -5),
+    "LAC": (33.9449, -118.3426, 36, -8),
+    "LAL": (34.0430, -118.2673, 87, -8),
+    "MEM": (35.1382, -90.0506, 82, -6),
+    "MIA": (25.7814, -80.1870, 3, -5),
+    "MIL": (43.0451, -87.9172, 188, -6),
+    "MIN": (44.9795, -93.2760, 256, -6),
+    "NO": (29.9490, -90.0821, 2, -6),
+    "NY": (40.7505, -73.9934, 15, -5),
+    "OKC": (35.4634, -97.5151, 366, -6),
+    "ORL": (28.5392, -81.3839, 32, -5),
+    "PHI": (39.9012, -75.1720, 12, -5),
+    "PHX": (33.4457, -112.0712, 331, -7),
+    "POR": (45.5316, -122.6668, 15, -8),
+    "SAC": (38.5802, -121.4997, 9, -8),
+    "SA": (29.4270, -98.4375, 198, -6),
+    "TOR": (43.6435, -79.3791, 79, -5),
+    "UTAH": (40.7683, -111.9011, 1288, -7),
+    "WSH": (38.8981, -77.0209, 12, -5),
+}
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> int:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return int(round(2 * r * math.asin(min(1.0, math.sqrt(a)))))
+
+
+def nba_travel_meta(last_home_key: str | None, this_home_key: str | None) -> dict:
+    out = {}
+    cur = NBA_ARENA_META.get(this_home_key or "")
+    if cur:
+        out["venueElevationM"] = cur[2]
+        out["highAltitude"] = cur[2] >= 1000
+    prev = NBA_ARENA_META.get(last_home_key or "")
+    if cur and prev:
+        out["travelKm"] = haversine_km(prev[0], prev[1], cur[0], cur[1])
+        out["tzShiftHours"] = cur[3] - prev[3]
+    return out
+
+
+def parse_clock_sec(display_val) -> float | None:
+    if display_val is None:
+        return None
+    s = str(display_val).strip()
+    if not s:
+        return None
+    try:
+        if ":" in s:
+            m, sec = s.split(":", 1)
+            return int(m) * 60.0 + float(sec)
+        return float(s)
+    except ValueError:
+        return None
 ESPN_KEY = {
     "GS": "GS", "GSW": "GS", "NO": "NO", "NOP": "NO", "NY": "NY", "NYK": "NY",
     "SA": "SA", "SAS": "SA", "UTAH": "UTAH", "UTA": "UTAH", "WSH": "WSH", "WAS": "WSH",
@@ -355,6 +425,42 @@ def team_stat_map(team_block: dict) -> dict:
     return out
 
 
+def extract_q4_last2(plays: list) -> dict | None:
+    if not plays:
+        return None
+    q4 = []
+    for p in plays:
+        if not isinstance(p, dict):
+            continue
+        per = (p.get("period") or {}).get("number")
+        if per != 4:
+            continue
+        sec = parse_clock_sec((p.get("clock") or {}).get("displayValue"))
+        if sec is None:
+            continue
+        a = p.get("awayScore")
+        h = p.get("homeScore")
+        if a is None or h is None:
+            continue
+        try:
+            q4.append((sec, int(a), int(h)))
+        except (TypeError, ValueError):
+            continue
+    if not q4:
+        return None
+    at_2min = None
+    for sec, a, h in q4:
+        if sec >= 120.0:
+            at_2min = (a, h)
+    end_a, end_h = q4[-1][1], q4[-1][2]
+    if at_2min is None:
+        return None
+    da, dh = end_a - at_2min[0], end_h - at_2min[1]
+    if da < 0 or dh < 0:
+        return None
+    return {"away": da, "home": dh}
+
+
 def parse_espn_box(summary: dict, key_fn) -> dict | None:
     try:
         header = summary["header"]["competitions"][0]
@@ -438,6 +544,7 @@ def parse_espn_box(summary: dict, key_fn) -> dict | None:
         "city": (((summary.get("gameInfo") or {}).get("venue") or {}).get("address") or {}).get("city"),
         "officials": (summary.get("gameInfo") or {}).get("officials") or [],
         "injuries": summary.get("injuries") or [],
+        "q4Last2": extract_q4_last2(summary.get("plays") or []),
     }
 
 
@@ -563,7 +670,7 @@ def accumulate_factors(games, team):
     opp_tot = defaultdict(int)
     n = 0
     paint = fast = tov_pts = opp_paint = opp_fast = opp_tov_pts = 0
-    fouls = ast = fgm = 0
+    fouls = opp_fouls = ast = opp_ast = fgm = opp_fgm = 0
     oreb = dreb = opp_oreb = opp_dreb = 0
     tov = opp_tov = 0
     paint_ok = fast_ok = tov_pts_ok = False
@@ -599,8 +706,11 @@ def accumulate_factors(games, team):
         tov += int(mine["stats"].get("totalTurnovers") or mine["stats"].get("turnovers") or 0)
         opp_tov += int(opp["stats"].get("totalTurnovers") or opp["stats"].get("turnovers") or 0)
         fouls += int(mine["stats"].get("fouls") or 0)
+        opp_fouls += int(opp["stats"].get("fouls") or 0)
         ast += int(mine["stats"].get("assists") or 0)
+        opp_ast += int(opp["stats"].get("assists") or 0)
         fgm += fgm_i
+        opp_fgm += ofgm
         if mine["stats"].get("pointsInPaint") not in (None, ""):
             paint_ok = True
             paint += int(mine["stats"].get("pointsInPaint") or 0)
@@ -616,20 +726,30 @@ def accumulate_factors(games, team):
     if not n:
         return None
     two_m, two_a = own_tot["fgm"] - own_tot["tpm"], own_tot["fga"] - own_tot["tpa"]
+    opp_two_m, opp_two_a = opp_tot["fgm"] - opp_tot["tpm"], opp_tot["fga"] - opp_tot["tpa"]
     return {
         "efg": pct(own_tot["fgm"] + 0.5 * own_tot["tpm"], own_tot["fga"]),
         "oppEfg": pct(opp_tot["fgm"] + 0.5 * opp_tot["tpm"], opp_tot["fga"]),
         "twoPct": pct(two_m, two_a),
+        "oppTwoPct": pct(opp_two_m, opp_two_a),
         "threePct": pct(own_tot["tpm"], own_tot["tpa"]),
+        "oppThreePct": pct(opp_tot["tpm"], opp_tot["tpa"]),
         "threeShare": pct(own_tot["tpa"], own_tot["fga"]),
+        "oppThreeShare": pct(opp_tot["tpa"], opp_tot["fga"]),
         "ftPct": pct(own_tot["ftm"], own_tot["fta"]),
+        "oppFtPct": pct(opp_tot["ftm"], opp_tot["fta"]),
         "ftaPerGame": rnd(own_tot["fta"] / n, 1),
+        "oppFtaPerGame": rnd(opp_tot["fta"] / n, 1),
+        "ftRate": rnd(100 * own_tot["fta"] / own_tot["fga"], 1) if own_tot["fga"] else None,
+        "oppFtRate": rnd(100 * opp_tot["fta"] / opp_tot["fga"], 1) if opp_tot["fga"] else None,
         "orbRate": pct(oreb, oreb + opp_dreb),
         "drbRate": pct(dreb, dreb + opp_oreb),
         "tovPerGame": rnd(tov / n, 1),
         "oppTovPerGame": rnd(opp_tov / n, 1),
         "foulsPerGame": rnd(fouls / n, 1) if fouls else None,
+        "oppFoulsPerGame": rnd(opp_fouls / n, 1) if opp_fouls else None,
         "astRate": pct(ast, fgm),
+        "oppAstRate": pct(opp_ast, opp_fgm) if opp_ast else None,
         "paint": rnd(paint / n, 1) if paint_ok else None,
         "oppPaint": rnd(opp_paint / n, 1) if paint_ok else None,
         "fast": rnd(fast / n, 1) if fast_ok else None,
@@ -648,7 +768,10 @@ def quarter_avgs(games, team, regulation_periods: int):
     n = 0
     q_wins = [[0, 0, 0] for _ in range(slots)]
     q1_state = [0, 0, 0]
-    ht_lead = ht_hold = ht_trail = ht_come = 0
+    ht_lead = ht_hold = ht_trail = ht_come = ht_tie = 0
+    q3_margins = []
+    q3_lead = q3_hold = q3_trail = q3_come = 0
+    l2_for = l2_against = l2_n = 0
     ot = 0
     reg_for = reg_against = 0
     full_for = full_against = 0
@@ -686,6 +809,28 @@ def quarter_avgs(games, team, regulation_periods: int):
             ht_trail += 1
             if mine["score"] > opp["score"]:
                 ht_come += 1
+        else:
+            ht_tie += 1
+        if regulation_periods >= 4 and len(mine["periods"]) >= 3 and len(opp["periods"]) >= 3:
+            q3m = sum(mine["periods"][:3]) - sum(opp["periods"][:3])
+            q3_margins.append(q3m)
+            if q3m > 0:
+                q3_lead += 1
+                if mine["score"] > opp["score"]:
+                    q3_hold += 1
+            elif q3m < 0:
+                q3_trail += 1
+                if mine["score"] > opp["score"]:
+                    q3_come += 1
+        l2 = g.get("q4Last2")
+        if isinstance(l2, dict) and l2.get("away") is not None and l2.get("home") is not None:
+            l2_n += 1
+            if g["away"]["key"] == team:
+                l2_for += l2["away"]
+                l2_against += l2["home"]
+            else:
+                l2_for += l2["home"]
+                l2_against += l2["away"]
         if g["periods"] > regulation_periods:
             ot += 1
         rf, ra = sum(mine["periods"][:need]), sum(opp["periods"][:need])
@@ -710,7 +855,22 @@ def quarter_avgs(games, team, regulation_periods: int):
         "firstHalf": scored_pair(h1_for / n, h1_against / n),
         "secondHalf": scored_pair(h2_for / n, h2_against / n),
         "q1": {"lead": q1_state[0], "trail": q1_state[1], "tie": q1_state[2]},
+        "firstHalfRecord": {"wins": ht_lead, "losses": ht_trail, "ties": ht_tie},
         "halftime": {"lead": ht_lead, "hold": ht_hold, "trail": ht_trail, "comeback": ht_come},
+        "q3End": {
+            "games": len(q3_margins),
+            "avgMargin": rnd(mean(q3_margins), 1),
+            "lead": q3_lead,
+            "hold": q3_hold,
+            "trail": q3_trail,
+            "comeback": q3_come,
+        } if q3_margins else None,
+        "last2Min": {
+            "games": l2_n,
+            "scored": rnd(l2_for / l2_n, 1),
+            "conceded": rnd(l2_against / l2_n, 1),
+            "net": rnd((l2_for - l2_against) / l2_n, 1),
+        } if l2_n else None,
         "overtime": ot,
         "regAvg": scored_pair(reg_for / n, reg_against / n),
         "fullAvg": scored_pair(full_for / n, full_against / n),
@@ -811,16 +971,26 @@ def rest_info(schedule_events, game_start, team_key):
     def ev_dt(e):
         d = datetime.fromisoformat(str(e["start"]).replace("Z", "+00:00")) if "T" in str(e["start"]) else tw_dt(e["start"])
         return d if d.tzinfo else d.replace(tzinfo=TW)
+    def ev_tw_day(e):
+        return tw_dt(e["start"]).date()
     games7 = sum(1 for e in prior if ev_dt(e) >= window7)
     games10 = sum(1 for e in prior if ev_dt(e) >= window10)
+    # 五天三戰（含今日共 5 天內打第 3 場 -> 前 4 天已有 >= 2 場）
+    prior_4d = sum(1 for e in prior if 1 <= (game_day - ev_tw_day(e)).days <= 4)
+    # 七天四戰（含今日共 7 天內打第 4 場 -> 前 6 天已有 >= 3 場）
+    prior_6d = sum(1 for e in prior if 1 <= (game_day - ev_tw_day(e)).days <= 6)
+    cup_count = sum(1 for e in prior if e.get("cup"))
     return {
         "restDays": rest_days,
         "hoursSince": rnd(hours, 1),
         "backToBack": rest_days == 0,
         "gamesLast7": games7,
         "gamesLast10": games10,
+        "threeInFive": prior_4d >= 2,
+        "fourInSeven": prior_6d >= 3,
         "last": last,
         "cupIncluded": any(e.get("cup") for e in prior[-5:]),
+        "cupCount": cup_count,
     }
 
 
@@ -851,7 +1021,63 @@ def h2h_from_box(box, regulation_periods, season_fn):
     }
 
 
-def common_opponents(away_games, home_games, away_key, home_key, team_names):
+def game_ats_outcome(g, team, lines_by_id):
+    line = (lines_by_id or {}).get(str(g["id"]))
+    if not line:
+        return {"spreadResult": None, "totalResult": None}
+    is_home = g["home"]["key"] == team
+    mine = g["home"]["score"] if is_home else g["away"]["score"]
+    opp = g["away"]["score"] if is_home else g["home"]["score"]
+    sp_res = None
+    sp = line.get("spread")
+    if isinstance(sp, dict) and sp.get("home") is not None:
+        team_sp = sp["home"] if is_home else -sp["home"]
+        diff = mine + team_sp - opp
+        sp_res = "過" if diff > 0 else "倒" if diff < 0 else "走"
+    tot_res = None
+    tot = line.get("total")
+    if isinstance(tot, dict) and tot.get("line") is not None:
+        total_pts = mine + opp
+        tot_res = "大" if total_pts > tot["line"] else "小" if total_pts < tot["line"] else "走"
+    return {"spreadResult": sp_res, "totalResult": tot_res}
+
+
+def summarize_games_with_ats(games, team, lines_by_id):
+    base = split_record(games, team)
+    sp_over = sp_under = sp_push = 0
+    t_over = t_under = t_push = 0
+    for g in games:
+        ats = game_ats_outcome(g, team, lines_by_id)
+        if ats["spreadResult"] == "過":
+            sp_over += 1
+        elif ats["spreadResult"] == "倒":
+            sp_under += 1
+        elif ats["spreadResult"] == "走":
+            sp_push += 1
+        if ats["totalResult"] == "大":
+            t_over += 1
+        elif ats["totalResult"] == "小":
+            t_under += 1
+        elif ats["totalResult"] == "走":
+            t_push += 1
+    sp_n = sp_over + sp_under + sp_push
+    t_n = t_over + t_under + t_push
+    return {
+        **base,
+        "ats": {
+            "spreadOver": sp_over,
+            "spreadUnder": sp_under,
+            "spreadPush": sp_push,
+            "spreadCounted": sp_n,
+            "totalOver": t_over,
+            "totalUnder": t_under,
+            "totalPush": t_push,
+            "totalCounted": t_n,
+        },
+    }
+
+
+def common_opponents(away_games, home_games, away_key, home_key, team_names, lines_by_id=None, before_rec=None):
     def by_opp(games, team):
         bag = defaultdict(list)
         for g in games:
@@ -860,16 +1086,18 @@ def common_opponents(away_games, home_games, away_key, home_key, team_names):
         return bag
     a = by_opp(away_games, away_key)
     h = by_opp(home_games, home_key)
-    shared = list(set(a) & set(h) - {away_key, home_key})
+    shared = [opp for opp in (set(a) & set(h) - {away_key, home_key}) if opp in team_names]
     def latest_meeting(opp):
         dates = [g["start"] for g in (a.get(opp) or []) + (h.get(opp) or [])]
         return max(dates) if dates else ""
     shared.sort(key=latest_meeting, reverse=True)
     shared = shared[:5]
     rows = []
+    all_away_shared = []
+    all_home_shared = []
     for opp in shared:
-        if opp not in team_names:
-            continue
+        all_away_shared.extend(a[opp])
+        all_home_shared.extend(h[opp])
         def summarize(games, team):
             wins = losses = 0
             scores = []
@@ -879,14 +1107,21 @@ def common_opponents(away_games, home_games, away_key, home_key, team_names):
                 other = g["home"]["score"] if g["away"]["key"] == team else g["away"]["score"]
                 wins += mine > other
                 losses += mine < other
+                ats = game_ats_outcome(g, team, lines_by_id)
+                rec = (before_rec or {}).get((g["id"], opp))
+                opp_rec_str = record_text(rec[0], rec[1]) if rec and (rec[0] + rec[1]) > 0 else None
                 scores.append({
                     "taiwanDate": tw_date(g["start"]),
                     "side": "客場" if g["away"]["key"] == team else "主場",
                     "scored": mine,
                     "conceded": other,
+                    "margin": mine - other,
                     "team": team_names.get(team),
                     "opp": team_names.get(opp),
+                    "oppRecordBefore": opp_rec_str,
                     "result": "勝" if mine > other else "敗" if mine < other else "和",
+                    "spreadResult": ats["spreadResult"],
+                    "totalResult": ats["totalResult"],
                 })
             return {"record": record_text(wins, losses), "games": scores}
         rows.append({
@@ -895,7 +1130,12 @@ def common_opponents(away_games, home_games, away_key, home_key, team_names):
             "awayTeam": summarize(a[opp], away_key),
             "homeTeam": summarize(h[opp], home_key),
         })
-    return rows
+    summary = {
+        "opponentCount": len(rows),
+        "away": summarize_games_with_ats(all_away_shared, away_key, lines_by_id),
+        "home": summarize_games_with_ats(all_home_shared, home_key, lines_by_id),
+    }
+    return rows, summary
 
 
 def records_before_game(all_boxes):
@@ -932,6 +1172,172 @@ def vs_quality(games, team, records_before):
     return {"above": split_record(above, team), "below": split_record(below, team)}
 
 
+TIER_LABELS = {"top": "前段強隊", "mid": "中段球隊", "bot": "後段球隊"}
+
+
+def tiers_before_game(all_boxes):
+    """依每場開打前的全聯盟勝率排名分三級（前1/3、中1/3、後1/3），避免拿今天排名回填。"""
+    ordered = sorted(all_boxes, key=lambda g: g["start"])
+    wins = defaultdict(int)
+    losses = defaultdict(int)
+    net = defaultdict(int)
+    out = {}
+
+    def snapshot_tiers():
+        ranked = []
+        for t in set(wins) | set(losses):
+            gp = wins[t] + losses[t]
+            if gp >= 3:
+                ranked.append((wins[t] / gp, net[t] / gp, t))
+        if len(ranked) < 6:
+            return {}
+        ranked.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        n = len(ranked)
+        c1 = n // 3
+        c2 = (2 * n) // 3
+        tiers = {}
+        for i, (_, _, t) in enumerate(ranked):
+            tiers[t] = "top" if i < c1 else "mid" if i < c2 else "bot"
+        return tiers
+
+    for g in ordered:
+        cur = snapshot_tiers()
+        ak, hk = g["away"]["key"], g["home"]["key"]
+        if ak in cur:
+            out[(g["id"], ak)] = cur[ak]
+        if hk in cur:
+            out[(g["id"], hk)] = cur[hk]
+        asc, hsc = g["away"]["score"], g["home"]["score"]
+        net[ak] += asc - hsc
+        net[hk] += hsc - asc
+        if asc > hsc:
+            wins[ak] += 1
+            losses[hk] += 1
+        elif hsc > asc:
+            wins[hk] += 1
+            losses[ak] += 1
+    current_tiers = snapshot_tiers()
+    return out, current_tiers
+
+
+def same_tier_opponents(games, team, opp_current_tier, tiers_before, lines_by_id, side_filter=None):
+    buckets = {"top": [], "mid": [], "bot": []}
+    for g in games:
+        if side_filter == "主場" and g["home"]["key"] != team:
+            continue
+        if side_filter == "客場" and g["away"]["key"] != team:
+            continue
+        opp = g["home"]["key"] if g["away"]["key"] == team else g["away"]["key"]
+        tier = tiers_before.get((g["id"], opp))
+        if tier in buckets:
+            buckets[tier].append(g)
+    by_tier = {k: summarize_games_with_ats(v, team, lines_by_id) for k, v in buckets.items()}
+    return {
+        "side": side_filter,
+        "todayOppTier": opp_current_tier,
+        "todayOppTierLabel": TIER_LABELS.get(opp_current_tier) if opp_current_tier else None,
+        "vsTodayTier": by_tier.get(opp_current_tier) if opp_current_tier else None,
+        "byTier": by_tier,
+    }
+
+
+REST_BUCKET_LABELS = {
+    "b2b": "背靠背（休 0 天）",
+    "rest1": "休 1 天",
+    "rest2": "休 2 天",
+    "rest3plus": "休 3 天以上",
+}
+
+
+def rest_bucket_for_days(days):
+    if days is None:
+        return None
+    if days <= 0:
+        return "b2b"
+    if days == 1:
+        return "rest1"
+    if days == 2:
+        return "rest2"
+    return "rest3plus"
+
+
+def same_rest_profile(games, sched, team, today_rest_days, today_side, today_streak, lines_by_id):
+    ordered = sorted(games, key=lambda g: g["start"])
+    buckets = {"b2b": [], "rest1": [], "rest2": [], "rest3plus": []}
+    road_streak_games = []
+    prev_day = None
+    cur_road_streak = 0
+    for g in ordered:
+        day = tw_dt(g["start"]).date()
+        is_away = g["away"]["key"] == team
+        if is_away:
+            cur_road_streak += 1
+        else:
+            cur_road_streak = 0
+        if prev_day is not None:
+            rd = (day - prev_day).days - 1
+            b = rest_bucket_for_days(rd)
+            if b in buckets:
+                buckets[b].append(g)
+        if is_away and cur_road_streak >= 2:
+            road_streak_games.append(g)
+        prev_day = day
+    by_bucket = {k: summarize_games_with_ats(v, team, lines_by_id) for k, v in buckets.items()}
+    today_b = rest_bucket_for_days(today_rest_days)
+    return {
+        "todayBucket": today_b,
+        "todayBucketLabel": REST_BUCKET_LABELS.get(today_b) if today_b else None,
+        "inTodayBucket": by_bucket.get(today_b) if today_b else None,
+        "byBucket": by_bucket,
+        "todayRoadStreak": today_streak if today_side == "客場" and today_streak and today_streak >= 2 else None,
+        "roadStreakStats": summarize_games_with_ats(road_streak_games, team, lines_by_id) if road_streak_games else None,
+    }
+
+
+def referee_season_stats(season_boxes):
+    by_ref = defaultdict(lambda: {"games": 0, "fouls": 0, "fta": 0})
+    tot_games = tot_fouls = tot_fta = 0
+    for g in season_boxes:
+        if g.get("cupFinal"):
+            continue
+        try:
+            fa = int(g["away"]["stats"].get("fouls") or 0)
+            fh = int(g["home"]["stats"].get("fouls") or 0)
+            _, fta_a = made_att(g["away"]["stats"].get("freeThrowsMade-freeThrowsAttempted") or "0-0")
+            _, fta_h = made_att(g["home"]["stats"].get("freeThrowsMade-freeThrowsAttempted") or "0-0")
+        except (ValueError, TypeError):
+            continue
+        if fa + fh == 0 and fta_a + fta_h == 0:
+            continue
+        tot_games += 1
+        tot_fouls += fa + fh
+        tot_fta += fta_a + fta_h
+        for o in g.get("officials") or []:
+            if not isinstance(o, dict):
+                continue
+            name = str(o.get("displayName") or o.get("fullName") or "").strip()
+            if not name:
+                continue
+            by_ref[name]["games"] += 1
+            by_ref[name]["fouls"] += fa + fh
+            by_ref[name]["fta"] += fta_a + fta_h
+    refs = {
+        name: {
+            "name": name,
+            "games": d["games"],
+            "avgTotalFouls": rnd(d["fouls"] / d["games"], 1),
+            "avgTotalFta": rnd(d["fta"] / d["games"], 1),
+        }
+        for name, d in by_ref.items() if d["games"] > 0
+    }
+    league_ref = {
+        "games": tot_games,
+        "avgTotalFouls": rnd(tot_fouls / tot_games, 1) if tot_games else None,
+        "avgTotalFta": rnd(tot_fta / tot_games, 1) if tot_games else None,
+    }
+    return refs, league_ref
+
+
 def bench_points(games, team):
     bench = total = 0
     n = 0
@@ -960,13 +1366,86 @@ def starter_change(games, team, name_fn):
     prev, last = starters(games[-2]), starters(games[-1])
     prev_ids = {p["id"] for p in prev}
     last_ids = {p["id"] for p in last}
-    entered = [name_fn(p) for p in last if p["id"] not in prev_ids and name_fn(p)]
-    left = [name_fn(p) for p in prev if p["id"] not in last_ids and name_fn(p)]
-    entered = [n for n in entered if n]
-    left = [n for n in left if n]
+    last_names = [n for n in (name_fn(p) for p in last) if n]
+    entered = [n for n in (name_fn(p) for p in last if p["id"] not in prev_ids) if n]
+    left = [n for n in (name_fn(p) for p in prev if p["id"] not in last_ids) if n]
     if not entered and not left:
-        return {"changed": False, "text": "上一場先發與前一場相同"}
-    return {"changed": True, "entered": entered, "left": left, "lastTaiwanDate": tw_date(games[-1]["start"])}
+        return {
+            "changed": False,
+            "text": "上一場先發與前一場相同",
+            "lastStarters": last_names,
+            "lastTaiwanDate": tw_date(games[-1]["start"]),
+        }
+    return {
+        "changed": True,
+        "entered": entered,
+        "left": left,
+        "lastStarters": last_names,
+        "lastTaiwanDate": tw_date(games[-1]["start"]),
+    }
+
+
+def starter_replacements(games, team, name_fn):
+    """主力先發缺陣時，誰接手先發、接手場數與平均上場時間。"""
+    if len(games) < 5:
+        return []
+    start_counts = defaultdict(int)
+    id_to_player = {}
+    for g in games:
+        side = "away" if g["away"]["key"] == team else "home"
+        for p in g["players"][side]:
+            if p.get("starter") and p.get("minutes"):
+                start_counts[p["id"]] += 1
+                id_to_player[p["id"]] = p
+    if len(start_counts) < 5:
+        return []
+    regulars = [pid for pid, cnt in sorted(start_counts.items(), key=lambda x: x[1], reverse=True)[:5] if cnt >= 4]
+    reg_set = set(regulars)
+    out = []
+    for pid in regulars:
+        fill_stats = defaultdict(lambda: {"games": 0, "mins": 0.0, "pts": 0, "player": None})
+        missed_games = 0
+        for g in games:
+            side = "away" if g["away"]["key"] == team else "home"
+            roster = g["players"][side]
+            if not roster:
+                continue
+            played = any(p["id"] == pid and not p.get("dnp") and p.get("minutes") for p in roster)
+            if played:
+                continue
+            missed_games += 1
+            for p in roster:
+                if p.get("starter") and p.get("minutes") and p["id"] not in reg_set:
+                    st = fill_stats[p["id"]]
+                    st["games"] += 1
+                    st["mins"] += float(p["minutes"] or 0)
+                    st["pts"] += int(p.get("points") or 0)
+                    st["player"] = p
+        if not missed_games or not fill_stats:
+            continue
+        top_fill = sorted(fill_stats.values(), key=lambda x: (x["games"], x["mins"]), reverse=True)[:2]
+        reg_name = readable_player_name(name_fn(id_to_player[pid]))
+        if not reg_name:
+            continue
+        reps = []
+        for f in top_fill:
+            rn = readable_player_name(name_fn(f["player"]))
+            if not rn:
+                continue
+            reps.append({
+                "name": rn,
+                "games": f["games"],
+                "mpg": rnd(f["mins"] / f["games"], 1),
+                "ppg": rnd(f["pts"] / f["games"], 1),
+            })
+        if reps:
+            out.append({
+                "absent": reg_name,
+                "missedGames": missed_games,
+                "replacements": reps,
+            })
+    out.sort(key=lambda x: x["missedGames"], reverse=True)
+    return out[:3]
 
 
 def season_label_nba(iso: str) -> str:
@@ -1102,6 +1581,8 @@ def pack_team(key, games, sched, start, this_side, team_name, badge, name_fn, li
         opp = g["away"]["score"] if g["home"]["key"] == key else g["home"]["score"]
         opp_key = g["away"]["key"] if g["home"]["key"] == key else g["home"]["key"]
         recent_scores.append({
+            "id": g["id"],
+            "oppKey": opp_key,
             "taiwanDate": tw_date(g["start"]),
             "side": "主場" if g["home"]["key"] == key else "客場",
             "opp": team_names.get(opp_key),
@@ -1157,14 +1638,18 @@ def pack_team(key, games, sched, start, this_side, team_name, badge, name_fn, li
             "backToBack": rest["backToBack"] if rest else None,
             "gamesLast7": rest["gamesLast7"] if rest else None,
             "gamesLast10": rest["gamesLast10"] if rest else None,
+            "threeInFive": rest.get("threeInFive", False) if rest else False,
+            "fourInSeven": rest.get("fourInSeven", False) if rest else False,
             "lastTaiwanDate": tw_date(rest["last"]["start"]) if rest else None,
             "lastSide": last_side,
             "lastOpp": last_opp,
             "lastOvertime": last_ot,
             "lastCity": last_loc,
+            "lastHomeKey": last_game["home"]["key"] if last_game else None,
             "thisSide": this_side,
             "venueStreak": consec,
             "cupSeen": rest["cupIncluded"] if rest else False,
+            "cupCount": rest.get("cupCount", 0) if rest else 0,
         } if rest else None,
         "distinctLast5": len({(g["away"]["key"] if g["home"]["key"] == key else g["home"]["key"]) for g in last5}),
         "ats": ats_line(games, key, lines_by_id, 10) if lines_by_id else None,
@@ -1202,8 +1687,45 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
     home = pack_team(home_key, home_games, home_sched, start, "主場", team_names[home_key], meta.get("homeBadge"), name_fn, lines_by_id, regulation, team_names)
     season_boxes = [g for g in boxes_by_id.values() if season_label_generic(g["start"]) == season_label_generic(start)]
     before_rec = records_before_game(season_boxes)
+    tiers_before, current_tiers = tiers_before_game([g for g in season_boxes if g["start"] < start])
     away["quality"] = vs_quality(away_games, away_key, before_rec)
     home["quality"] = vs_quality(home_games, home_key, before_rec)
+    away["sameTier"] = same_tier_opponents(away_games, away_key, current_tiers.get(home_key), tiers_before, lines_by_id)
+    home["sameTier"] = same_tier_opponents(home_games, home_key, current_tiers.get(away_key), tiers_before, lines_by_id)
+    away["venueTierCross"] = same_tier_opponents(away_games, away_key, current_tiers.get(home_key), tiers_before, lines_by_id, side_filter="客場")
+    home["venueTierCross"] = same_tier_opponents(home_games, home_key, current_tiers.get(away_key), tiers_before, lines_by_id, side_filter="主場")
+    away["sameRest"] = same_rest_profile(
+        away_games, away_sched, away_key,
+        away["rest"]["restDays"] if away.get("rest") else None,
+        "客場", away["rest"]["venueStreak"] if away.get("rest") else None, lines_by_id,
+    )
+    home["sameRest"] = same_rest_profile(
+        home_games, home_sched, home_key,
+        home["rest"]["restDays"] if home.get("rest") else None,
+        "主場", home["rest"]["venueStreak"] if home.get("rest") else None, lines_by_id,
+    )
+    away["starterReplacements"] = starter_replacements(away_games, away_key, name_fn)
+    home["starterReplacements"] = starter_replacements(home_games, home_key, name_fn)
+    for pack in (away, home):
+        for r in pack.get("recentScores") or []:
+            rec = before_rec.get((r.get("id"), r.get("oppKey")))
+            if rec and (rec[0] + rec[1]) > 0:
+                r["oppRecordBefore"] = record_text(rec[0], rec[1])
+            r.pop("id", None)
+            r.pop("oppKey", None)
+        if meta["leagueId"] == "nba" and pack.get("rest"):
+            tm = nba_travel_meta(pack["rest"].pop("lastHomeKey", None), home_key)
+            pack["rest"].update(tm)
+        elif pack.get("rest"):
+            pack["rest"].pop("lastHomeKey", None)
+    common_rows, common_summary = common_opponents(away_games, home_games, away_key, home_key, team_names, lines_by_id=lines_by_id, before_rec=before_rec)
+    ref_obj = dict(meta.get("referee") or {"status": "待公布", "crew": []})
+    if meta["leagueId"] == "nba":
+        ref_map, league_ref = referee_season_stats([g for g in season_boxes if g["start"] < start])
+        ref_obj["leagueAvgFouls"] = league_ref.get("avgTotalFouls")
+        ref_obj["leagueAvgFta"] = league_ref.get("avgTotalFta")
+        ref_obj["leagueGames"] = league_ref.get("games")
+        ref_obj["crewStats"] = [ref_map[c] for c in (ref_obj.get("crew") or []) if c in ref_map]
     for pack, games, key in ((away, away_games, away_key), (home, home_games, home_key)):
         players = player_season(games, key, name_fn)
         if players:
@@ -1261,12 +1783,14 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
         },
         "h2h": h2h,
         "h2hAverageTotal": rnd(mean([g["total"] for g in h2h_same]), 1) if h2h_same else None,
+        "h2hAverageCount": len(h2h_same),
         "away": away,
         "home": home,
-        "commonOpponents": common_opponents(away_games, home_games, away_key, home_key, team_names),
+        "commonOpponents": common_rows,
+        "commonOpponentsSummary": common_summary,
         "leagueAverage": league_avg,
         "leagueAverageNote": "聯盟平均",
-        "referee": meta.get("referee") or {"status": "待公布", "crew": []},
+        "referee": ref_obj,
         "injuryUpdated": tw_time(injury_stamp) if injury_stamp else None,
         "missingNotes": extra_notes,
         "notes": {
@@ -2433,8 +2957,12 @@ def build():
         })
         failures.append((name, built_at, err))
 
+    only_leagues = {x.strip().lower() for x in os.environ.get("BBALL_V2_LEAGUES", "").split(",") if x.strip()}
+
     # NBA
     try:
+        if only_leagues and "nba" not in only_leagues:
+            raise RuntimeError("略過（僅更新指定聯賽）")
         nba_games = collect_nba(dates_tw)
         badges, standings_games, new_standings = nba_standings()
         snaps = build_espn_league(
@@ -2457,6 +2985,8 @@ def build():
 
     # NCAA
     try:
+        if only_leagues and "ncaam" not in only_leagues:
+            raise RuntimeError("略過（僅更新指定聯賽）")
         ncaa_games, ncaa_teams = collect_ncaa(dates_tw)
         try:
             listing = fetch_json(
@@ -2505,6 +3035,8 @@ def build():
 
     # EuroLeague
     try:
+        if only_leagues and "euroleague" not in only_leagues:
+            raise RuntimeError("略過（僅更新指定聯賽）")
         snaps = build_euroleague(dates_tw)
         save_result(LEAGUES[2], snaps)
     except Exception as err:
@@ -2512,6 +3044,8 @@ def build():
 
     # CBA
     try:
+        if only_leagues and "cba" not in only_leagues:
+            raise RuntimeError("略過（僅更新指定聯賽）")
         snaps = build_cba(dates_tw)
         save_result(LEAGUES[3], snaps)
     except Exception as err:
@@ -2519,6 +3053,8 @@ def build():
 
     # EASL
     try:
+        if only_leagues and "easl" not in only_leagues:
+            raise RuntimeError("略過（僅更新指定聯賽）")
         snaps = build_easl(dates_tw)
         save_result(LEAGUES[4], snaps)
     except Exception as err:
