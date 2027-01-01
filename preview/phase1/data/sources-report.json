@@ -1244,7 +1244,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1258,7 +1258,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1286,7 +1286,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1398,7 +1398,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 605,
+      "count": 564,
       "attempts": [
         {
           "httpStatus": 200
@@ -1412,7 +1412,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 249,
+      "count": 242,
       "attempts": [
         {
           "httpStatus": 200
@@ -2125,7 +2125,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 364,
+      "count": 333,
       "attempts": [
         {
           "httpStatus": 200
@@ -2139,7 +2139,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 92,
+      "count": 24,
       "attempts": [
         {
           "httpStatus": 200
@@ -2273,6 +2273,20 @@
       ]
     },
     {
+      "item": "nba.tipoff.401910231",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910231",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.history-scoreboard.2026-12",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=202612&limit=500",
@@ -2280,146 +2294,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/10",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=10&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/11",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=11&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 13,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/12",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=12&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/13",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=13&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 14,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/14",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=14&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/15",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=15&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/16",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=16&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.market-week.2026/17",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week=17&limit=100",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.odds.markets",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/markets/straight",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 1683,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.odds.matchups",
-      "source": "Pinnacle",
-      "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/889/matchups",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 758,
       "attempts": [
         {
           "httpStatus": 200
@@ -2476,62 +2350,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.summary.401873156",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873156",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.BAL",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/33/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.team-schedule.CIN",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/4/schedule?season=2026&seasontype=2",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 15,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873116",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873116",
-      "status": "failed",
-      "httpStatus": 200,
-      "error": "NFL 達陣摘要得分順序不符",
-      "count": 0,
       "attempts": [
         {
           "httpStatus": 200

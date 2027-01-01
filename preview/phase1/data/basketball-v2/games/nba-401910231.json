@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T01:12:58Z",
+  "builtAt": "2027-01-01T01:26:08Z",
   "game": {
     "id": "401910231",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Golden 1 Center",
     "city": "沙加緬度",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T23:00Z",
-      "status": "進行中",
-      "awayScore": "116",
-      "homeScore": "97",
+      "status": "已結束",
+      "awayScore": 129,
+      "homeScore": 105,
       "period": 4,
-      "clock": "4:57"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 25,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 41,
+          "home": 21
+        },
+        {
+          "period": 3,
+          "away": 31,
+          "home": 24
+        },
+        {
+          "period": 4,
+          "away": 32,
+          "home": 29
+        }
+      ]
     },
     "away": {
       "key": "BKN",
@@ -602,7 +624,7 @@
       "lastOvertime": false,
       "lastCity": "波特蘭",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -679,7 +701,7 @@
         "net": null
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1103,7 +1125,7 @@
       "lastOvertime": false,
       "lastCity": "沙加緬度",
       "thisSide": "主場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1126,11 +1148,6 @@
       "missLabel": "倒"
     },
     "injuries": [
-      {
-        "name": "多曼塔斯·沙波尼斯",
-        "status": "出賽待定",
-        "updated": "2027-01-01T00:55Z"
-      },
       {
         "name": "狄安德烈·杭特",
         "status": "缺陣",
@@ -1200,7 +1217,7 @@
         "net": null
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
@@ -1470,7 +1487,7 @@
     "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2027/01/01 08:55",
+  "injuryUpdated": "2027/01/01 02:19",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
