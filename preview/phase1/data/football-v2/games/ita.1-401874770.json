@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:26",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401874770",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 17 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "22:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stadio Friuli",
+    "city": "Udine",
     "homeAway": "主客場",
     "away": {
       "id": "105",
@@ -23,9 +23,13 @@
       "played": 16,
       "remaining": 22,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 10 分",
-        "relegationGap": "領先降級區 11 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 10 分",
+        "europeGap": "距歐會資格賽區差 4 分",
+        "relegationGap": "領先第 18 名 11 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "118",
@@ -35,15 +39,20 @@
       "played": 16,
       "remaining": 22,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 21 分",
-        "relegationGap": "距安全區差 0 分"
-      }
+        "tableZone": "降級區",
+        "top4Gap": "距歐冠區差 21 分",
+        "europeGap": "距歐會資格賽區差 15 分",
+        "relegationGap": "距降級線差 0 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 278,
-      "elevationM": 114,
+      "awayOriginCity": "Bergamo",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "毛里齊奧·薩里",
+      "startDate": "2026-06-15",
+      "previous": "拉斐爾·帕拉迪諾",
+      "changed": true,
+      "games": 16,
+      "record": "6 勝 5 和 5 敗",
+      "venueGames": 7,
+      "venueRecord": "2 勝 2 和 3 敗",
+      "scope": "本季義甲已收錄完賽，開賽前",
+      "source": "https://en.atalanta.it/news/atalanta-appoint-maurizio-sarri-as-head-coach-welcome-mister"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "保羅·扎內蒂",
+      "startDate": "2026-11-02",
+      "previous": "科斯塔·倫亞伊奇",
+      "changed": true,
+      "games": 6,
+      "record": "2 勝 1 和 3 敗",
+      "venueGames": 2,
+      "venueRecord": "1 勝 0 和 1 敗",
+      "scope": "本季義甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q2798#P286"
     }
   },
   "forms": {
@@ -17312,7 +17335,7 @@
   },
   "odds": {
     "international": "亞特蘭大讓半球、大小 2.5 球；獨贏 亞特蘭大 2.05、和局 3.55、烏迪內斯 3.25",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "亞特蘭大讓半球",
@@ -17326,10 +17349,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18427,7 +18450,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18439,7 +18462,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -18599,7 +18622,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18611,7 +18634,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

@@ -448,9 +448,17 @@ def check_stat_chips(htmls: dict[str, str]) -> None:
         if football["players"][side]["top2"]:
             assert ("合計", f"{football['players'][side]['top2Goals']} 球") in soccer_cells
         for injury in football["injuries"][side]:
-            assert ("出場", str(injury["apps"])) in soccer_cells
-            assert ("先發", str(injury["starts"])) in soccer_cells
-            assert ("進球", str(injury["goals"])) in soccer_cells
+            for label, key in (("出場", "apps"), ("先發", "starts"), ("進球", "goals")):
+                value = injury.get(key)
+                if value is not None:
+                    assert (label, str(value)) in soccer_cells, (injury.get("name"), label, value)
+                else:
+                    articles = [a for a in re.findall(r'<article class="stat-person">(.*?)</article>', htmls["football-v2-preview.html"], re.S)
+                                if injury["name"] in a.split("</h4>", 1)[0]]
+                    assert articles, injury
+                    for article in articles:
+                        if '<span class="stat-scope">全季</span>' in article:
+                            assert not any(v in ("None", "null", "undefined", "未提供") for _, v in cells(article)), article
     tennis_html = htmls["tennis-v2-preview.html"]
     assert re.search(
         r'<strong class="stat-value">\d+(?:\.\d+)?％<wbr><span class="stat-fraction">（\d+／\d+）</span></strong>',
@@ -548,7 +556,7 @@ def main() -> int:
 
     football = htmls["football-v2-preview.html"]
     block = football.split("傷停與先發變動摘要", 1)[-1].split("主客場近況", 1)[0]
-    if not (block.find("先發") < block.find("目前主帥")):
+    if not (block.find("先發") < block.find("賽前主帥")):
         return fail("足球傷停摘要未把先發／傷停放在主帥之前")
 
     mixed = "今日無賽事。暫無此項資料"
@@ -563,7 +571,7 @@ def main() -> int:
     ):
         text = (ROOT / rel).read_text(encoding="utf-8")
         if "資料載入失敗" not in text and rel.endswith("hub.html"):
-            return fail(f"{rel} 載入失敗未改為暫無此項資料")
+            return fail(f"{rel} 載入失敗未顯示失敗訊息")
         if 'innerHTML = "<p>今日無賽事</p>"' in text or "innerHTML = '<p>今日無賽事</p>'" in text:
             return fail(f"{rel} 載入失敗仍顯示今日無賽事")
         if mixed in text:

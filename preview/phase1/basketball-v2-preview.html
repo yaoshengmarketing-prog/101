@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         .then(data => BasketballV2.renderGame(data, document.getElementById("app")));
     })
     .catch(() => {
-      document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+      document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
     });
 });
 </script>
@@ -107,8 +107,8 @@ document.addEventListener("DOMContentLoaded",()=>{
       </div>
 </div>
       <div class="sticky-score" data-sticky-score aria-hidden="true"></div>
-        <div class="meta"><span>城市　波特蘭</span></div>
-        <div class="lines"><span>運彩盤　待公布</span></div>
+        <div class="meta"><span>場館　Moda Center</span><span>城市　波特蘭</span></div>
+        <div class="lines"></div>
         <p class="note">國際盤與台灣運彩結算口徑不同</p>
       </header>
 
@@ -1014,7 +1014,6 @@ document.addEventListener("DOMContentLoaded",()=>{
       <div class="lab">失誤後得分</div>
       <div class="val home"><span class="stat-grid"><span class="stat-cell"><span class="stat-label">得分</span><strong class="stat-value">18.5</strong></span><span class="stat-cell"><span class="stat-label">失分</span><strong class="stat-value">16.7</strong></span></span></div>
     </div>
-          <p class="note">二次進攻得分目前公開技術統計未提供，暫不列出。</p>
         <h3>全季得分主力有打與沒打</h3>
           <h4>塞爾提克・傑森·塔圖姆</h4><span class="stat-scope">有打</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">23 勝 7 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">30</strong></span><span class="stat-cell"><span class="stat-label">場均得分</span><strong class="stat-value">115</strong></span><span class="stat-cell"><span class="stat-label">場均失分</span><strong class="stat-value">104.6</strong></span><span class="stat-cell"><span class="stat-label">平均淨勝</span><strong class="stat-value">+10.4</strong></span></span><span class="stat-scope">沒打</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">2 勝 1 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">3</strong></span><span class="stat-cell"><span class="stat-label">場均得分</span><strong class="stat-value">113</strong></span><span class="stat-cell"><span class="stat-label">場均失分</span><strong class="stat-value">100.7</strong></span><span class="stat-cell"><span class="stat-label">平均淨勝</span><strong class="stat-value">+12.3</strong></span></span>
           <h4>拓荒者・德尼·阿夫迪亞</h4><span class="stat-scope">有打</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">17 勝 14 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">31</strong></span><span class="stat-cell"><span class="stat-label">場均得分</span><strong class="stat-value">112.9</strong></span><span class="stat-cell"><span class="stat-label">場均失分</span><strong class="stat-value">110.8</strong></span><span class="stat-cell"><span class="stat-label">平均淨勝</span><strong class="stat-value">+2</strong></span></span><span class="stat-scope">沒打</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">戰績</span><strong class="stat-value">1 勝 1 敗</strong></span><span class="stat-cell"><span class="stat-label">場次</span><strong class="stat-value">2</strong></span><span class="stat-cell"><span class="stat-label">場均得分</span><strong class="stat-value">114.5</strong></span><span class="stat-cell"><span class="stat-label">場均失分</span><strong class="stat-value">110</strong></span><span class="stat-cell"><span class="stat-label">平均淨勝</span><strong class="stat-value">+4.5</strong></span></span>
@@ -1037,7 +1036,7 @@ document.addEventListener("DOMContentLoaded",()=>{
           <span class="stat-scope">塞爾提克</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">連續客場</span><strong class="stat-value">第 2 場</strong></span><span class="stat-cell"><span class="stat-label">上一場延長</span><strong class="stat-value">沒有</strong></span><span class="stat-cell"><span class="stat-label">傑森·塔圖姆上場</span><strong class="stat-value">35 分鐘</strong></span><span class="stat-cell"><span class="stat-label">德瑞克·懷特上場</span><strong class="stat-value">28 分鐘</strong></span><span class="stat-cell"><span class="stat-label">佩頓·普里查德上場</span><strong class="stat-value">35 分鐘</strong></span><span class="stat-cell"><span class="stat-label">上一場</span><strong class="stat-value">2026/12/31 客場 對 公牛</strong></span><span class="stat-cell"><span class="stat-label">上一場城市</span><strong class="stat-value">芝加哥</strong></span><span class="stat-cell"><span class="stat-label">移動距離</span><strong class="stat-value">2819 公里</strong></span><span class="stat-cell"><span class="stat-label">跨時區時差</span><strong class="stat-value">向西 -2 小時</strong></span><span class="stat-cell"><span class="stat-label">本場海拔</span><strong class="stat-value">15 公尺</strong></span></span>
           <span class="stat-scope">拓荒者</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">連續主場</span><strong class="stat-value">第 2 場</strong></span><span class="stat-cell"><span class="stat-label">上一場延長</span><strong class="stat-value">沒有</strong></span><span class="stat-cell"><span class="stat-label">圖馬尼·卡馬拉上場</span><strong class="stat-value">37 分鐘</strong></span><span class="stat-cell"><span class="stat-label">德尼·阿夫迪亞上場</span><strong class="stat-value">36 分鐘</strong></span><span class="stat-cell"><span class="stat-label">多諾萬·克林根上場</span><strong class="stat-value">29 分鐘</strong></span><span class="stat-cell"><span class="stat-label">上一場</span><strong class="stat-value">2026/12/30 主場 對 籃網</strong></span><span class="stat-cell"><span class="stat-label">上一場城市</span><strong class="stat-value">波特蘭</strong></span><span class="stat-cell"><span class="stat-label">移動距離</span><strong class="stat-value">0 公里</strong></span><span class="stat-cell"><span class="stat-label">跨時區時差</span><strong class="stat-value">同時區</strong></span><span class="stat-cell"><span class="stat-label">本場海拔</span><strong class="stat-value">15 公尺</strong></span></span>
         <h3>裁判組（本季執法統計）</h3>
-      <p>本場裁判組：待公布（通常開賽前約 1–2 小時公布）。</p>
+      
       
       <span class="stat-scope">NBA 本季聯盟平均基準</span><span class="stat-grid"><span class="stat-cell"><span class="stat-label">聯盟場均合計犯規</span><strong class="stat-value">42.5 次</strong></span><span class="stat-cell"><span class="stat-label">聯盟場均合計罰球</span><strong class="stat-value">48.1 次</strong></span><span class="stat-cell"><span class="stat-label">本季樣本場數</span><strong class="stat-value">505 場</strong></span></span>
         <button class="more" type="button" data-less="details" aria-expanded="true">收合 ▲</button>

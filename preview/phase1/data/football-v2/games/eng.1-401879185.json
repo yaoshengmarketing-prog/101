@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401879185",
     "scoreboard": {
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 20 分",
-        "relegationGap": "距安全區差 3 分"
-      }
+        "tableZone": "降級區",
+        "top4Gap": "距歐冠區差 20 分",
+        "europeGap": "距歐霸區差 17 分",
+        "relegationGap": "距降級線差 3 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "359",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
+        "tableZone": "歐冠區",
         "top4Gap": "領先第 5 名 11 分",
-        "relegationGap": "領先降級區 28 分"
-      }
+        "europeGap": "領先第 6 名 12 分",
+        "relegationGap": "領先第 18 名 28 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 107,
-      "elevationM": 23,
+      "awayOriginCity": "伊普斯維奇",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "蓋瑞·奧尼爾",
+      "startDate": "2026-06-23",
+      "previous": "基蘭·麥肯納",
+      "changed": true,
+      "games": 18,
+      "record": "3 勝 4 和 11 敗",
+      "venueGames": 9,
+      "venueRecord": "1 勝 1 和 7 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q9653#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "米克爾·阿特塔",
+      "startDate": "2019-12-22",
+      "previous": "弗雷德里克·永貝里",
+      "changed": true,
+      "games": 18,
+      "record": "12 勝 5 和 1 敗",
+      "venueGames": 8,
+      "venueRecord": "7 勝 1 和 0 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.premierleague.com/en/news/4325264/list-of-202627-premier-league-club-managers"
     }
   },
   "forms": {
@@ -16762,8 +16785,8 @@
     }
   },
   "odds": {
-    "international": "兵工廠讓兩球半、大小 3.5 球；獨贏 伊普斯維奇 16.00、和局 8.00、兵工廠 1.15",
-    "taiwan": "待公布",
+    "international": "兵工廠讓兩球半、大小 3.5 球；獨贏 伊普斯維奇 14.00、和局 8.00、兵工廠 1.17",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "兵工廠讓兩球半",
@@ -16779,7 +16802,7 @@
     "status": "本場主裁判 羅伯特・瓊斯",
     "domestic": "本季 10 場，場均黃牌 3.40 張、紅牌 0.00 張",
     "international": "本季 1 場，場均黃牌 9.00 張、紅牌 1.00 張",
-    "cup": "未提供",
+    "cup": "",
     "detail": "本季 10 場，場均黃牌 3.40 張、紅牌 0.00 張",
     "name": "羅伯特・瓊斯",
     "stats": {
@@ -18080,7 +18103,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18092,7 +18115,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

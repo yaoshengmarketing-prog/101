@@ -237,13 +237,13 @@ test('一次抓台北今天和明天，略過其他聯盟，兩套 NHL 單場頁
     assert.match(markup,/<th scope="col">大<\/th><th scope="col">小<\/th>/);
     for (const [label,line,away,home,stamp,display] of [
       ['讓分','主 +1 球','2.65','1.45',at,'01/01 00:15'],
-      ['不讓分','—','2.15','2.25',at,'01/01 00:15'],
+      ['不讓分','','2.15','2.25',at,'01/01 00:15'],
       ['大小分','6.5 球','1.98','1.62',older,'12/31 23:00'],
       ['第一節大小','1.5 球','1.65','1.89',older,'12/31 23:00']
     ]) {
       const row = marketRow(markup,label);
       assert.ok(row,label);
-      assert.deepEqual([...row.matchAll(/<td>([^<]+)<\/td>/g)].map(([,value]) => value),[line,away,home]);
+      assert.deepEqual([...row.matchAll(/<td>([^<]*)<\/td>/g)].map(([,value]) => value),[line,away,home]);
       assert.deepEqual(times(row),[[stamp,display]]);
     }
     assert.doesNotMatch(markup,/\[object Object\]/);
@@ -266,8 +266,8 @@ test('同時間只顯示一次，保留和局、單隊大小及各玩法缺少�
     assert.match(markup,/<span>停開<\/span>/);
     assert.match(markup,/<th scope="col">和局<\/th>/);
     assert.match(marketRow(markup,'不讓分'),/<td>4\.50<\/td>/);
-    assert.match(marketRow(markup,'客隊大小'),/<td>1\.75<\/td><td>—<\/td>/);
-    assert.match(marketRow(markup,'主隊大小'),/<td>—<\/td><td>1\.95<\/td>/);
+    assert.match(marketRow(markup,'客隊大小'),/<td>1\.75<\/td><td><\/td>/);
+    assert.match(marketRow(markup,'主隊大小'),/<td><\/td><td>1\.95<\/td>/);
   }
   const explicit = Object.fromEntries(Object.entries(markets).map(([kind,row]) =>
     [kind,{...row,updatedAt:at}]));
@@ -278,7 +278,7 @@ test('同時間只顯示一次，保留和局、單隊大小及各玩法缺少�
     spread:{...markets.spread,updatedAt:older}, total:markets.total
   }})) {
     assert.deepEqual(times(markup),[[older,'12/31 23:00']]);
-    assert.match(marketRow(markup,'大小分'),/<small>未提供<\/small>/);
+    assert.doesNotMatch(marketRow(markup,'大小分'),/<small>/);
     assert.doesNotMatch(markup,/擷取時間 <time/);
   }
   for (const markup of render({code,availability:'recorded',updatedAt:at,markets})) {

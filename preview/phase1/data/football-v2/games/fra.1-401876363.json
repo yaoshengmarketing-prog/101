@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:27",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401876363",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 15 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "04:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stade Louis II",
+    "city": "Monaco",
     "homeAway": "主客場",
     "away": {
       "id": "2502",
@@ -23,9 +23,13 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 3 分",
-        "relegationGap": "領先降級區 7 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 3 分",
+        "europeGap": "距歐會資格賽區差 2 分",
+        "relegationGap": "領先第 17 名 9 分",
+        "playoffGap": "領先第 16 名 7 分"
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "174",
@@ -35,15 +39,20 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 0 分",
-        "relegationGap": "領先降級區 10 分"
-      }
+        "tableZone": "歐霸區",
+        "top4Gap": "距歐冠區差 0 分",
+        "europeGap": "領先第 8 名 1 分",
+        "relegationGap": "領先第 17 名 12 分",
+        "playoffGap": "領先第 16 名 10 分"
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 13,
-      "elevationM": 44,
+      "awayOriginCity": "Nice",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "奧利維耶·龐塔洛尼",
+      "startDate": "2026-06-17",
+      "previous": "克勞德·普埃爾",
+      "changed": true,
+      "games": 14,
+      "record": "6 勝 2 和 6 敗",
+      "venueGames": 6,
+      "venueRecord": "2 勝 0 和 4 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q185163#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "菲利佩·路易斯·卡斯米爾斯基",
+      "startDate": "2026-07-06",
+      "previous": "塞巴斯蒂安·波科尼奧利",
+      "changed": true,
+      "games": 14,
+      "record": "6 勝 5 和 3 敗",
+      "venueGames": 6,
+      "venueRecord": "3 勝 3 和 0 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q180305#P286"
     }
   },
   "forms": {
@@ -16915,7 +16938,7 @@
   },
   "odds": {
     "international": "摩納哥讓半球、大小 2.5 球；獨贏 尼斯 3.65、和局 3.80、摩納哥 1.95",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "摩納哥讓半球",
@@ -16929,10 +16952,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -17930,7 +17953,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -17942,7 +17965,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -18030,7 +18053,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18042,7 +18065,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -18102,7 +18125,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -18114,7 +18137,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -18202,7 +18225,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18214,7 +18237,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

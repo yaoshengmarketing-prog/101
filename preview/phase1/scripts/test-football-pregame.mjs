@@ -378,7 +378,7 @@ test('足球盤口獨立顯示、保留四分之一線、只用國際盤判半�
     '運彩 主隊 -0.75｜大小 2.75',
     '國際 主隊 -1.25（目前客隊半過）｜大小 3.25｜目前 3 球',
   ]);
-  assert.deepEqual(format.lineProgress({...game,odds:{international:game.odds.international}},{football:true})[0],'運彩 尚無資料');
+  assert.match(format.lineProgress({...game,odds:{international:game.odds.international}},{football:true})[0], /^國際 /);
   assert.deepEqual(format.lineProgress({...game,odds:null},{football:true}),[]);
 });
 
@@ -522,8 +522,8 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
     assert.match(html,/<details class="fp-history"[^>]+>\s*<summary>對賽往績/);
     assert.doesNotMatch(html,/<details class="fp-history"[^>]*\bopen\b/);
     assert.doesNotMatch(html,/ESPN|football-data|FPL|sportsgambler|來源|更新於|資料時間/i);
-    assert.match(html,/先發尚未公布/);
-    assert.match(html,/國際 尚無資料/);
+    assert.doesNotMatch(html,/先發尚未公布/);
+    assert.doesNotMatch(html,/國際 尚無資料/);
     assert.doesNotMatch(html,/運彩（參考）・讓球過盤率|本場門檻/);
     assert.doesNotMatch(html,/亞盤過盤率（本季）/);
     assert.doesNotMatch(html,/大球開出率|大 2\.5 開出率/);

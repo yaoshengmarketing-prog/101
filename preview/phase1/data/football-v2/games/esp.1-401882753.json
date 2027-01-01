@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:25",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401882753",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 18 輪",
     "taiwanDate": "2027/01/02",
     "taiwanTime": "23:15",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Estadi Ciutat de València",
+    "city": "Manises",
     "homeAway": "主客場",
     "away": {
       "id": "94",
@@ -23,9 +23,13 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 14 分",
-        "relegationGap": "領先降級區 4 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 12 分",
+        "europeGap": "距歐霸區差 4 分",
+        "relegationGap": "領先第 18 名 4 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "1538",
@@ -35,15 +39,20 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 18 分",
-        "relegationGap": "距安全區差 1 分"
-      }
+        "tableZone": "降級區",
+        "top4Gap": "距歐冠區差 16 分",
+        "europeGap": "距歐霸區差 8 分",
+        "relegationGap": "距降級線差 1 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 0,
-      "elevationM": 54,
+      "awayOriginCity": "Manises",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "哈維爾·阿吉雷",
+      "startDate": "2026-09-23",
+      "previous": "Óscar Sánchez Fuentes",
+      "changed": true,
+      "games": 10,
+      "record": "3 勝 4 和 3 敗",
+      "venueGames": 5,
+      "venueRecord": "3 勝 2 和 0 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q10333#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Luís Manuel Ferreira de Castro",
+      "startDate": "2025-12-20",
+      "previous": "Julián Calero Fernández",
+      "changed": true,
+      "games": 17,
+      "record": "2 勝 7 和 8 敗",
+      "venueGames": 8,
+      "venueRecord": "2 勝 3 和 3 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q8823#P286"
     }
   },
   "forms": {
@@ -17194,7 +17217,7 @@
   },
   "odds": {
     "international": "萊萬特讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.70、和局 3.30、萊萬特 2.65",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "萊萬特讓半球",
@@ -17208,10 +17231,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18309,7 +18332,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18321,7 +18344,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -18481,7 +18504,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18493,7 +18516,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

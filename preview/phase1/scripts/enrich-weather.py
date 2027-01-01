@@ -4,23 +4,33 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 
+from football_venues import venue_city
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-UA = {"User-Agent": "Mozilla/5.0"}
+UA = {"User-Agent": "Uncai101-Preview/1.0 (public venue and weather batch)"}
+BLOCKED_HOSTS = set()
 
 
 def get_json(url: str):
+    host = urllib.parse.urlsplit(url).hostname
+    if host in BLOCKED_HOSTS:
+        raise RuntimeError(f"本次已停止請求 {host}")
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        if resp.status == 403:
-            raise RuntimeError("403 " + url)
-        return json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as err:
+        if err.code in (403, 429):
+            BLOCKED_HOSTS.add(host)
+        raise
 
 
 @lru_cache(maxsize=128)
@@ -118,7 +128,7 @@ def espn_venue(sport_path: str, event_id: str, cached: Path | None = None):
     address = venue.get("address") or {}
     return {
         "name": venue.get("fullName"),
-        "city": address.get("city"),
+        "city": venue_city(venue),
         "country": address.get("country"),
         "indoor": venue.get("indoor") is True,
     }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:27",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401876364",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 15 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "04:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stade du Moustoir - Yves Allainmat",
+    "city": "Lorient",
     "homeAway": "主客場",
     "away": {
       "id": "172",
@@ -23,9 +23,13 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 10 分",
-        "relegationGap": "距安全區差 0 分"
-      }
+        "tableZone": "升降級附加賽區",
+        "top4Gap": "距歐冠區差 10 分",
+        "europeGap": "距歐會資格賽區差 9 分",
+        "relegationGap": "領先第 17 名 2 分",
+        "playoffGap": "距安全區差 0 分"
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "273",
@@ -35,15 +39,20 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 1 分",
-        "relegationGap": "領先降級區 9 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 1 分",
+        "europeGap": "距歐會資格賽區差 0 分",
+        "relegationGap": "領先第 17 名 11 分",
+        "playoffGap": "領先第 16 名 9 分"
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": null,
-      "elevationM": 13,
+      "awayDistanceKm": 519,
+      "awayOriginCity": "Auxerre",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "威廉·斯蒂爾",
+      "startDate": "2026-06-12",
+      "previous": "克裡斯託夫·佩利西耶",
+      "changed": true,
+      "games": 14,
+      "record": "3 勝 4 和 7 敗",
+      "venueGames": 7,
+      "venueRecord": "1 勝 2 和 4 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q182876#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "杜熱",
+      "startDate": "2026-06-09",
+      "previous": "奧利維耶·龐塔洛尼",
+      "changed": true,
+      "games": 14,
+      "record": "6 勝 4 和 4 敗",
+      "venueGames": 7,
+      "venueRecord": "3 勝 2 和 2 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q48911#P286"
     }
   },
   "forms": {
@@ -16353,8 +16376,8 @@
     }
   },
   "odds": {
-    "international": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.75、和局 3.90、洛里昂 1.62",
-    "taiwan": "待公布",
+    "international": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.00、和局 3.75、洛里昂 1.71",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "洛里昂讓半球",
@@ -16368,10 +16391,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -17369,7 +17392,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -17381,7 +17404,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -17469,7 +17492,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17481,7 +17504,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -17541,7 +17564,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -17553,7 +17576,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -17641,7 +17664,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17653,7 +17676,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

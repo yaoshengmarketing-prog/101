@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:25",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401882747",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 18 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "21:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "陶瓷球場",
+    "city": "比利亞雷亞爾",
     "homeAway": "主客場",
     "away": {
       "id": "243",
@@ -23,9 +23,13 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 2 分",
-        "relegationGap": "領先降級區 16 分"
-      }
+        "tableZone": "歐冠區",
+        "top4Gap": "領先第 6 名 2 分",
+        "europeGap": "領先第 11 名 8 分",
+        "relegationGap": "領先第 18 名 16 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "102",
@@ -35,15 +39,20 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 4 分",
-        "relegationGap": "領先降級區 14 分"
-      }
+        "tableZone": "歐會資格賽區",
+        "top4Gap": "距歐冠區差 2 分",
+        "europeGap": "領先第 11 名 6 分",
+        "relegationGap": "領先第 18 名 14 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 584,
-      "elevationM": 172,
+      "awayOriginCity": "塞維亞",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "路易斯·加西亞·普拉薩",
+      "startDate": "2026-03-25",
+      "previous": "馬蒂亞斯·阿爾梅達",
+      "changed": true,
+      "games": 17,
+      "record": "8 勝 5 和 4 敗",
+      "venueGames": 8,
+      "venueRecord": "3 勝 3 和 2 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q10329#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "伊尼戈.佩雷斯",
+      "startDate": "2026-06-01",
+      "previous": "馬塞利諾·加西亞",
+      "changed": true,
+      "games": 17,
+      "record": "8 勝 3 和 6 敗",
+      "venueGames": 8,
+      "venueRecord": "4 勝 1 和 3 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q12297#P286"
     }
   },
   "forms": {
@@ -17060,7 +17083,7 @@
   },
   "odds": {
     "international": "比亞雷亞爾讓半球、大小 2.5 球；獨贏 塞維亞 3.70、和局 3.85、比亞雷亞爾 1.91",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "比亞雷亞爾讓半球",
@@ -17074,10 +17097,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18175,7 +18198,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18187,7 +18210,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

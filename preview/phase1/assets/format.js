@@ -147,7 +147,7 @@
     if (rows.every(row => row === null)) return [];
     const code = withCode && rows[0] && game.odds.taiwan.code ? ' #' + game.odds.taiwan.code : '';
     if (hideMissing) return rows.flatMap((row,i) => row ? [`${i ? '國際盤' : '運彩盤' + code} ${row}`] : []);
-    return ['運彩' + code + ' ' + (rows[0] ?? '尚無資料'),'國際 ' + (rows[1] ?? '尚無資料')];
+    return rows.flatMap((row, i) => row ? [`${i ? '國際' : '運彩' + code} ${row}`] : []);
   }
 
   // 抽樣誤差約 ±50/√n 個百分點。10 場約 ±15.8，8 場約 ±17.7，20 場約 ±11。
@@ -239,10 +239,10 @@
   }
 
   function statGrid(entries, scope) {
-    const escape = value => String(value ?? '未提供').replace(/[&<>"']/g,char =>
+    const escape = value => String(value ?? '').replace(/[&<>"']/g,char =>
       ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-    const cells = entries.map(([label,value]) => `<span class="stat-cell"><span class="stat-label">${escape(label)}</span><strong class="stat-value">${escape(value)}</strong></span>`).join('');
-    return `${scope ? `<span class="stat-scope">${escape(scope)}</span>` : ''}<span class="stat-grid">${cells}</span>`;
+    const cells = entries.filter(([,value]) => value != null && value !== "").map(([label,value]) => `<span class="stat-cell"><span class="stat-label">${escape(label)}</span><strong class="stat-value">${escape(value)}</strong></span>`).join('');
+    return cells ? `${scope ? `<span class="stat-scope">${escape(scope)}</span>` : ''}<span class="stat-grid">${cells}</span>` : '';
   }
 
   const format = { statGrid, meetingRecord, nbaCardNotes, nbaCardContext, injurySummary, oddsSummary, marketDetails, marketLines, lineProgress, asianOutcome,

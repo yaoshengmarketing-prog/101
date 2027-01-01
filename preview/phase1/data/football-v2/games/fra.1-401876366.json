@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:27",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401876366",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 15 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "22:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stade Marie-Marvingt",
+    "city": "Le Mans",
     "homeAway": "主客場",
     "away": {
       "id": "167",
@@ -23,9 +23,13 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
+        "tableZone": "歐冠資格賽區",
         "top4Gap": "領先第 5 名 0 分",
-        "relegationGap": "領先降級區 10 分"
-      }
+        "europeGap": "領先第 8 名 1 分",
+        "relegationGap": "領先第 17 名 12 分",
+        "playoffGap": "領先第 16 名 10 分"
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "2697",
@@ -35,15 +39,20 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 8 分",
-        "relegationGap": "領先降級區 2 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 8 分",
+        "europeGap": "距歐會資格賽區差 7 分",
+        "relegationGap": "領先第 17 名 4 分",
+        "playoffGap": "領先第 16 名 2 分"
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": null,
-      "elevationM": 62,
+      "awayDistanceKm": 431,
+      "awayOriginCity": "里昂",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -67,14 +76,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Carlos Vicens",
+      "startDate": "2026-11-09",
+      "previous": "保羅·豐塞卡",
+      "changed": true,
+      "games": 4,
+      "record": "2 勝 0 和 2 敗",
+      "venueGames": 2,
+      "venueRecord": "2 勝 0 和 0 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q704#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Patrick Videira",
+      "startDate": "2024-05-31",
+      "previous": "馬提約·沙貝爾",
+      "changed": true,
+      "games": 14,
+      "record": "3 勝 6 和 5 敗",
+      "venueGames": 6,
+      "venueRecord": "2 勝 3 和 1 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.lemansfc.fr/index.php?actu=3019&section=actualites-contenu"
     }
   },
   "forms": {
@@ -3754,8 +3777,8 @@
     "newcastleWins": 0,
     "draws": 0,
     "matches": [],
-    "detail": "暫無資料來源",
-    "compNote": "暫無資料來源"
+    "detail": "",
+    "compNote": ""
   },
   "periods": {
     "labels": [
@@ -16859,7 +16882,7 @@
   },
   "odds": {
     "international": "里昂讓半球、大小 2.5 球；獨贏 里昂 2.00、和局 3.55、勒芒 3.80",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "里昂讓半球",
@@ -16873,10 +16896,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18046,7 +18069,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -18058,7 +18081,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -18146,7 +18169,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18158,7 +18181,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

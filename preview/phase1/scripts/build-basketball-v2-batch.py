@@ -1562,7 +1562,7 @@ def pack_team(key, games, sched, start, this_side, team_name, badge, name_fn, li
         last_opp = team_names.get(last_opp_key)
         last_ot = last_game["periods"] > regulation_periods
         raw_city = last_game.get("city")
-        last_loc = NBA_CITY.get(last_game["home"]["key"]) or (raw_city if raw_city and not has_latin(raw_city) else None)
+        last_loc = NBA_CITY.get(last_game["home"]["key"]) or raw_city
     streak_side = None
     streak = 0
     for ev in reversed([e for e in sched if e.get("completed")]):

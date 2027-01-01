@@ -296,7 +296,7 @@ def main() -> int:
                 return 1
         if empty:
             hub_all = render_hub_all_tabs("http://127.0.0.1:8768/basketball-v2-hub.html")
-            if "今日無賽事" not in hub_all and "暫無此項資料" not in hub_all:
+            if "今日無賽事" not in hub_all and "資料載入失敗" not in hub_all:
                 print("無賽程聯賽未標註")
                 return 1
             words = visible_english(hub_all, source_names)
@@ -346,8 +346,8 @@ def main() -> int:
             if hit:
                 print("單場出現已刪或舊名稱：", hit, url)
                 return 1
-            if "倒" not in text and "本聯賽未提供該項公開統計" not in text:
-                print("單場缺少過盤用詞或降級說明", url)
+            if any(mark in text for mark in ("暫無傷兵資料來源", "本聯賽未提供該項公開統計")):
+                print("單場仍顯示缺值文字", url)
                 return 1
             score_err = check_visible_scores(text, game_names)
             if score_err:

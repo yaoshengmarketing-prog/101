@@ -470,12 +470,12 @@ def main() -> int:
             return fail("網球排名頁未先隱藏未選取的 WTA 榜")
 
     nhl = htmls["nhl-standings-v2.html"]
-    if "暫無此項資料（來源未提供）" not in nhl and "國際盤過盤率" in nhl:
+    if "國際盤過盤率" in nhl and "空白欄位代表來源缺值" not in nhl:
         # NHL currently has no league-wide ATS table; the toggle may still show the missing label after click.
         pass
 
     methodology = htmls["methodology-v2.html"]
-    for phrase in ("不做勝負預測", "國際盤與台灣運彩結算口徑不同", "全季", "主場", "客場", "近十場", "不會寫成 0", "每日自動"):
+    for phrase in ("不做勝負預測", "國際盤與台灣運彩結算口徑不同", "全季", "主場", "客場", "近十場", "缺值留空", "每日自動"):
         if phrase not in methodology:
             return fail("方法頁缺少 " + phrase)
 

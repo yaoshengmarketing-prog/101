@@ -17,7 +17,7 @@ from v2_hub_fallback import football_name_map, football_recent
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 TW = timezone(timedelta(hours=8))
-MISSING = "暫無此項資料（來源未提供）"
+MISSING = ""
 NO_GAME = "今日無賽事"
 ODDS_NOTE = "國際盤與台灣運彩結算口徑不同"
 
@@ -846,15 +846,16 @@ def injury_headline(payload: dict, sport: str) -> str:
             names = injury_names(injuries.get(side))
             if names:
                 bits.append(f"{label}{'、'.join(names)}")
-        lineups = as_dict(payload.get("lineups"))
-        if lineups.get("announced") is False:
-            bits.append("先發尚未公布")
+        if as_dict(payload.get("lineups")).get("announced") is True:
+            bits.append("先發已公布")
         return "；".join(bits) if bits else MISSING
     if sport == "hockey":
         bits = []
-        status = payload.get("goalieStatus")
-        if status:
-            bits.append(f"本場先發門將：{status}")
+        starters = as_dict(payload.get("startingGoalies"))
+        goalies = [f"{label}{starters[side]}" for side, label in (("away", "客隊"), ("home", "主隊"))
+                   if starters.get(side)]
+        if goalies:
+            bits.append(f"本場先發門將：{'、'.join(goalies)}")
         injuries = as_dict(payload.get("injuries"))
         for side, label in (("away", "客隊"), ("home", "主隊")):
             names = injury_names(injuries.get(side))
@@ -888,7 +889,7 @@ def odds_line(payload: dict, sport: str) -> str:
         unpublished = (not source) or ("尚未" in source) or ("未公布" in source) or ("未提供" in source)
         if bits and not unpublished:
             return "、".join(bits)
-        return "尚未公布"
+        return MISSING
     return MISSING
 
 

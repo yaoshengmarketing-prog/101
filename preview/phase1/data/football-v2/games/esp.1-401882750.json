@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:25",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401882750",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 19 輪",
     "taiwanDate": "2027/01/02",
     "taiwanTime": "21:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Estadio de Vallecas",
+    "city": "馬德里",
     "homeAway": "主客場",
     "away": {
       "id": "1068",
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "領先第 5 名 9 分",
-        "relegationGap": "領先降級區 25 分"
-      }
+        "tableZone": "歐冠區",
+        "top4Gap": "領先第 6 名 11 分",
+        "europeGap": "領先第 11 名 17 分",
+        "relegationGap": "領先第 18 名 25 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "101",
@@ -35,15 +39,20 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 10 分",
-        "relegationGap": "領先降級區 8 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 8 分",
+        "europeGap": "距歐霸區差 0 分",
+        "relegationGap": "領先第 18 名 8 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 465,
-      "elevationM": 651,
+      "awayOriginCity": "維戈",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "迭戈·西蒙尼",
+      "startDate": "2011-12-23",
+      "previous": "格雷戈裡奧·曼薩諾",
+      "changed": true,
+      "games": 18,
+      "record": "12 勝 2 和 4 敗",
+      "venueGames": 10,
+      "venueRecord": "8 勝 0 和 2 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q8701#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Beñat San José",
+      "startDate": "2026-06-18",
+      "previous": "伊尼戈·佩雷斯",
+      "changed": true,
+      "games": 17,
+      "record": "6 勝 3 和 8 敗",
+      "venueGames": 9,
+      "venueRecord": "5 勝 1 和 3 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.rayovallecano.es/noticias/benat-san-jose-nuevo-entrenador-del-rayo-vallecano"
     }
   },
   "forms": {
@@ -16754,7 +16777,7 @@
   },
   "odds": {
     "international": "馬德里競技讓半球、大小 2.5 球；獨贏 馬德里競技 1.69、和局 4.00、巴列卡諾閃電 4.80",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "馬德里競技讓半球",
@@ -16768,10 +16791,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18041,7 +18064,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18053,7 +18076,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

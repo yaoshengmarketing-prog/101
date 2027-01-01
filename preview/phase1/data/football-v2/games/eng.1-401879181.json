@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401879181",
     "scoreboard": {
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 17 分",
-        "relegationGap": "領先降級區 3 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 17 分",
+        "europeGap": "距歐霸區差 14 分",
+        "relegationGap": "領先第 18 名 3 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "364",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
+        "tableZone": "歐冠區",
         "top4Gap": "領先第 5 名 3 分",
-        "relegationGap": "領先降級區 20 分"
-      }
+        "europeGap": "領先第 6 名 4 分",
+        "relegationGap": "領先第 18 名 20 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 149,
-      "elevationM": 29,
+      "awayOriginCity": "考文垂",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -67,14 +76,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "法蘭克・林柏特",
+      "startDate": "2024-11-28",
+      "previous": "Rhys Carr（代理）",
+      "changed": true,
+      "games": 18,
+      "record": "5 勝 1 和 12 敗",
+      "venueGames": 8,
+      "venueRecord": "1 勝 1 和 6 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.ccfc.co.uk/news/2024/november/28/-hopefully-i-can-create-many-more-moments-at-this-club--/"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "安多尼·伊勞拉",
+      "startDate": "2026-06-04",
+      "previous": "阿爾內·斯洛特",
+      "changed": true,
+      "games": 18,
+      "record": "9 勝 6 和 3 敗",
+      "venueGames": 9,
+      "venueRecord": "4 勝 3 和 2 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.liverpoolfc.com/news/liverpool-fc-appoint-andoni-iraola-new-head-coach"
     }
   },
   "forms": {
@@ -4166,8 +4189,8 @@
     "newcastleWins": 0,
     "draws": 0,
     "matches": [],
-    "detail": "暫無資料來源",
-    "compNote": "暫無資料來源"
+    "detail": "",
+    "compNote": ""
   },
   "periods": {
     "labels": [
@@ -4620,7 +4643,7 @@
       {
         "name": "Luke Woolfenden",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4630,7 +4653,7 @@
       {
         "name": "Josh Eccles",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4640,7 +4663,7 @@
       {
         "name": "哈吉·萊特",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4662,7 +4685,7 @@
       {
         "name": "亞羅什",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4677,12 +4700,12 @@
         "goals": 0,
         "assists": 0,
         "minutes": 1260,
-        "note": "膝部受傷・預計上場機會 25%"
+        "note": "膝部受傷・預計上場機會 50%"
       },
       {
         "name": "布拉德利",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4701,18 +4724,18 @@
       },
       {
         "name": "格拉芬貝赫",
-        "status": "出賽未定",
+        "status": "傷缺",
         "apps": null,
         "starts": 4,
         "goals": 0,
         "assists": 1,
         "minutes": 341,
-        "note": "腳部受傷・預計上場機會 50%"
+        "note": "腳部受傷・復出日期未定"
       },
       {
         "name": "Endo Wataru",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4732,7 +4755,7 @@
       {
         "name": "埃基蒂克",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -16201,7 +16224,7 @@
   },
   "odds": {
     "international": "利物浦讓一球半、大小 3.5 球；獨贏 科芬特里城 10.50、和局 7.00、利物浦 1.24",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "利物浦讓一球半",
@@ -16215,10 +16238,10 @@
   },
   "referee": {
     "status": "本場主裁判 東尼・哈靈頓",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": "東尼・哈靈頓",
     "stats": {
       "domestic": {
@@ -17398,7 +17421,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17410,7 +17433,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

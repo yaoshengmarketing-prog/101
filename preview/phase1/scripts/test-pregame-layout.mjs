@@ -439,14 +439,14 @@ test('主裁平均用四欄表，累積中合併後三欄，明細保留主客�
   assert.match(averages,/<td[^>]*colspan="3"><span class="pa-muted">累積中<\/span><\/td>/);
   assert.doesNotMatch(words(averages),/\b4 場|9\.0 張|8\.0 張/);
   assert.match(words(section(html,'cards')),/巴洛特 國內聯賽與國際賽事（本季＋上季）執法 38 場客隊每場吃牌主隊每場吃牌2\.1 張1\.5 張/);
-  for (const [assignment,label] of [[null,'裁判尚未公布'],[{pendingTranslation:true},'本場主裁資料整理中'],
-    [{name:'Michael Oliver'},'本場主裁資料整理中']]) {
+  for (const assignment of [null, {pendingTranslation:true}]) {
     data.cards.referee = assignment;
     const unassigned = summary(render(football,footballLeague,data),'cards');
-    assert.ok(words(unassigned).includes(label));
-    assert.doesNotMatch(unassigned,/pa-card-referee/);
-    assert.doesNotMatch(unassigned,/Michael Oliver/);
+    assert.doesNotMatch(unassigned,/pa-card-referee|裁判尚未公布|本場主裁資料整理中/);
   }
+  data.cards.referee = {...referee, name:'Michael Oliver'};
+  const named = summary(render(football,footballLeague,data),'cards');
+  assert.match(named,/<caption>本場主裁 <strong>Michael Oliver<\/strong><\/caption>/);
 });
 
 test('建置後盤口順序、比分分布、跳球與站長覆寫',async t => {

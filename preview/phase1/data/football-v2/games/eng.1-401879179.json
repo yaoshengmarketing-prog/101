@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401879179",
     "scoreboard": {
@@ -12,7 +12,7 @@
     "round": "第 19 輪",
     "taiwanDate": "2027/01/02",
     "taiwanTime": "23:00",
-    "venue": "未提供",
+    "venue": "城市球場",
     "city": "諾丁漢",
     "homeAway": "主客場",
     "away": {
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 20 分",
-        "relegationGap": "距安全區差 3 分"
-      }
+        "tableZone": "降級區",
+        "top4Gap": "距歐冠區差 20 分",
+        "europeGap": "距歐霸區差 17 分",
+        "relegationGap": "距降級線差 3 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "393",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 14 分",
-        "relegationGap": "領先降級區 6 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 14 分",
+        "europeGap": "距歐霸區差 11 分",
+        "relegationGap": "領先第 18 名 6 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 176,
-      "elevationM": 51,
+      "awayOriginCity": "倫敦",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "阿爾瓦羅·阿韋洛亞",
+      "startDate": "2026-07-08",
+      "previous": "馬爾科·席爾瓦",
+      "changed": true,
+      "games": 18,
+      "record": "2 勝 7 和 9 敗",
+      "venueGames": 9,
+      "venueRecord": "1 勝 5 和 3 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q18708#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "奧利弗·格拉斯納",
+      "startDate": "2026-07-06",
+      "previous": "佩雷拉",
+      "changed": true,
+      "games": 18,
+      "record": "4 勝 7 和 7 敗",
+      "venueGames": 8,
+      "venueRecord": "3 勝 2 和 3 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q19490#P286"
     }
   },
   "forms": {
@@ -4789,7 +4812,7 @@
       {
         "name": "勒孔特",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -4851,7 +4874,7 @@
       {
         "name": "薩沃納",
         "status": "傷缺",
-        "apps": null,
+        "apps": 0,
         "starts": 0,
         "goals": 0,
         "assists": 0,
@@ -16453,7 +16476,7 @@
   },
   "odds": {
     "international": "諾丁漢森林讓半球、大小 2.5 球；獨贏 富勒姆 4.20、和局 3.60、諾丁漢森林 1.87",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "諾丁漢森林讓半球",
@@ -16469,7 +16492,7 @@
     "status": "本場主裁判 賈瑞德・吉列特",
     "domestic": "本季 12 場，場均黃牌 5.17 張、紅牌 0.00 張",
     "international": "本季 3 場，場均黃牌 6.67 張、紅牌 0.33 張",
-    "cup": "未提供",
+    "cup": "",
     "detail": "本季 12 場，場均黃牌 5.17 張、紅牌 0.00 張",
     "name": "賈瑞德・吉列特",
     "stats": {
@@ -17801,7 +17824,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17813,7 +17836,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -17973,7 +17996,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17985,7 +18008,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

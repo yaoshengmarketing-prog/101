@@ -1,6 +1,5 @@
 (function (global) {
   const C = global.V2Common;
-  const MISSING = "暫無此項資料（來源未提供）";
   const NO_GAME = "今日無賽事";
   const THEME_KEY = "yc101-theme";
   const FOOTBALL_LEAGUE_PAGES = C.FOOTBALL_LEAGUE_PAGES;
@@ -129,7 +128,7 @@
     const standings = pack.standings || [];
     const upcoming = pack.upcoming || [];
     if (!results.length && !standings.length && !upcoming.length) {
-      return `<div class="status-box">${NO_GAME}</div><p class="note">${MISSING}</p>`;
+      return `<div class="status-box">${NO_GAME}</div>`;
     }
     const tennis = sportLabel === "網球";
     const intro = tennis
@@ -281,6 +280,9 @@
   function analysisCard(row) {
     const awayTag = row.awayLabel || "客";
     const homeTag = row.homeLabel || "主";
+    const injury = C.missingText(row.injury).split("；").filter(text =>
+      text !== "先發尚未公布" && text !== "本場先發門將：尚未公布").join("；");
+    const odds = C.oddsStats(givingSpreadText(row.odds, row.away, row.home));
     return `<a class="analysis-card" href="${row.href}">
       <span class="badge">${row.league}</span>
       <span class="when">${row.taiwanDate}　${row.taiwanTime}　台灣時間</span>
@@ -288,9 +290,9 @@
       <div class="pair">
         ${analysisStats(row, "away", awayTag)}
         ${analysisStats(row, "home", homeTag)}
-      </div>
-      <p class="note">${row.injuryLabel || "傷兵／先發"}：${row.injury}</p>
-      ${C.oddsStats(givingSpreadText(row.odds, row.away, row.home))}
+      </div>${injury ? `
+      <p class="note">${row.injuryLabel || "傷兵／先發"}：${injury}</p>` : ""}${odds ? `
+      ${odds}` : ""}
       <p class="note">${row.oddsNote}</p>
     </a>`;
   }
@@ -418,7 +420,7 @@
           results.length && `<h3>最近完賽</h3><div class="game-list">${results.slice(0, 8).map(resultCard).join("")}</div>`,
           upcoming.length && `<h3>即將開打</h3><div class="game-list">${upcoming.slice(0, 8).map(scoreLink).join("")}</div>`,
           standings.length ? `<h3>${tennis ? "世界排名（官方週榜）" : "目前排名"}</h3><div class="chips">${standings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>`
-            : `<p class="note">${MISSING}</p>`,
+            : "",
         ].filter(Boolean).join("\n          ");
       }
     }
@@ -451,18 +453,21 @@
 
   function standingsTable(rows, view, showPoints) {
     const cells = (row) => {
-      if (view === "home") return [row.homeRecord || MISSING, avgPair(row.homeAvgFor, row.homeAvgAgainst), row.atsHome || row.ats || MISSING];
-      if (view === "away") return [row.awayRecord || MISSING, avgPair(row.awayAvgFor, row.awayAvgAgainst), row.atsAway || row.ats || MISSING];
+      if (view === "home" || view === "away") {
+        const spread = C.missingText(view === "home" ? row.atsHome : row.atsAway) ||
+          C.statGrid(C.marketCounts(row.ats, { 過: "過", 倒: "倒", 走: "走" }, "讓分"), "全季");
+        return [C.missingText(row[view + "Record"]), avgPair(row[view + "AvgFor"], row[view + "AvgAgainst"]), spread];
+      }
       if (view === "ats") {
-        const rate = (text, percent, labels, title) => text && text !== MISSING
-          ? C.statGrid([...C.marketCounts(text, labels, title), ...(percent != null ? [["比例", `${percent}%`]] : [])])
-          : MISSING;
+        const rate = (text, percent, labels, title) => C.statGrid([
+          ...C.marketCounts(text, labels, title), ...(percent != null ? [["比例", `${percent}%`]] : []),
+        ]);
         const ats = rate(row.ats, row.atsPercent, { 過: "過", 倒: "倒", 走: "走" }, "過盤");
         const ou = rate(row.ou, row.ouPercent, { 大: "開大", 小: "開小", 走: "走" }, "大小");
         return [ats, ou, avgPair(row.avgFor, row.avgAgainst)];
       }
-      const base = [row.record || MISSING];
-      if (showPoints) base.push(row.points != null ? `${row.points} 分` : MISSING);
+      const base = [C.missingText(row.record)];
+      if (showPoints) base.push(row.points != null ? `${row.points} 分` : "");
       base.push(avgPair(row.avgFor, row.avgAgainst));
       return base;
     };
@@ -484,7 +489,7 @@
             return `<tr>
               <td data-label="名次">${row.conference || ""}${row.rank ? `第 ${row.rank} 名` : ""}</td>
               <td data-label="球隊">${row.name}</td>
-              ${heads.map((head, idx) => `<td data-label="${head}">${extra[idx] || ""}</td>`).join("")}
+              ${heads.map((head, idx) => `<td data-label="${head}">${C.missingText(extra[idx])}</td>`).join("")}
             </tr>`;
           }).join("")}
         </tbody>
@@ -493,7 +498,6 @@
   }
 
   function avgPair(scored, conceded) {
-    if (scored == null || conceded == null) return MISSING;
     return C.statGrid([["得", scored], ["失", conceded]]);
   }
 
@@ -511,7 +515,7 @@
       <header class="hero">
         <div class="kicker"><span>${title}</span><span>本季公開戰績</span></div>
         <h1>${C.pageSeo(page).h1}</h1>
-        <p class="note">同一頁可切換總戰績、主場、客場與國際盤過盤率。來源未提供的項目會直接標明，不寫成 0。</p>
+        <p class="note">同一頁可切換總戰績、主場、客場與國際盤過盤率。空白欄位代表來源缺值。</p>
         <div class="switcher" role="tablist" aria-label="排名看法">
           <button type="button" data-view="all" aria-selected="${selected === "all" ? "true" : "false"}">總戰績</button>
           <button type="button" data-view="home" aria-selected="${selected === "home" ? "true" : "false"}">主場</button>
@@ -520,8 +524,7 @@
         </div>
       </header>
       <section class="block">
-        ${list.length ? standingsTable(list, selected, key !== "nba") : `<p class="note">${MISSING}</p>`}
-        ${selected === "ats" && list.length && list.every(r => r.ats === MISSING) ? `<p class="note">${MISSING}</p>` : ""}
+        ${list.length ? standingsTable(list, selected, key !== "nba") : ""}
       </section>`;
     C.setHead({
       title: C.pageSeo(page).title,
@@ -541,7 +544,7 @@
     return `<section class="block" data-rank-panel="${tour}" ${tour === selected ? "" : "hidden"}>
         <h2>${label}　世界排名（官方週榜）</h2>
         ${rankDate ? `<p class="note">官方週榜日期 ${rankDate}</p>` : ""}
-        ${ranks.length ? `<ol class="game-list">${ranks.map(r => `<li class="game-link"><strong>第 ${r.rank} 名　${r.name}</strong></li>`).join("")}</ol>` : `<p class="note">${MISSING}</p>`}
+        ${ranks.length ? `<ol class="game-list">${ranks.map(r => `<li class="game-link"><strong>第 ${r.rank} 名　${r.name}</strong></li>`).join("")}</ol>` : ""}
       </section>`;
   }
 
@@ -583,13 +586,13 @@
       </header>
       <section class="block prose">
         <h2>我們整理什麼</h2>
-        <p>頁面上的比分、戰績、得失分、排名與國際盤過盤紀錄，都來自本站每日更新的公開資料。沒有來源的項目會寫「暫無此項資料（來源未提供）」，不會寫成 0。</p>
+        <p>頁面上的比分、戰績、得失分、排名與國際盤過盤紀錄，都來自本站每日更新的公開資料。缺值留空。</p>
         <h2>國際盤與台灣運彩</h2>
-        <p>國際盤與台灣運彩結算口徑不同。國際盤過盤以「過／倒」表示，走盤另計。台灣運彩若尚未公布，頁面會直接寫待公布。</p>
+        <p>國際盤與台灣運彩結算口徑不同。國際盤過盤以「過／倒」表示，走盤另計。台灣運彩有開盤資料才顯示。</p>
         <h2>統計範圍</h2>
         <p>全季是本季已完成比賽。主場、客場只計算該隊在該場地的比賽。近十場是最近十場已完成比賽。足球比分以正規時間含補時為準；冰球過盤若有資料，會依該頁說明是否含延長賽與射門決勝。</p>
         <h2>沒有比賽與資料不足</h2>
-        <p>當天沒有公開賽程時，頁面寫「今日無賽事」，並改列最近完賽與排名。讀取失敗時寫「暫無此項資料（資料載入失敗）」。這兩種情況不會混在同一句。</p>
+        <p>當天沒有公開賽程時，頁面寫「今日無賽事」，並改列最近完賽與排名。讀取失敗時會提示「資料載入失敗」。</p>
         <h2>更新時間</h2>
         <p>預覽資料由每日自動排程更新。頁面會預先寫入可閱讀的靜態內容，之後再以同一份資料重繪。</p>
       </section>`;
@@ -776,7 +779,6 @@
       ongoing.length && `<h3>進行中</h3><div class="score-list">${ongoing.map(scoreCard).join("")}</div>`,
       upcoming.length && `<h3>即將開打</h3><div class="score-list">${upcoming.map(scoreCard).join("")}</div>`,
       recent.length && `<h3>最近完賽</h3><div class="score-list">${recent.map(scoreCard).join("")}</div>`,
-      !recent.length && !(FOOTBALL_LEAGUE_PAGES[scope] && (upcoming.length || ongoing.length)) && `<p class="note">${MISSING}</p>`,
     ].filter(Boolean).join("\n      ");
     return `<div data-score-list>
       ${list}
@@ -809,7 +811,7 @@
       <header class="hero">
         <div class="live-page-title">
           <h1>${C.pageSeo(page).h1}</h1>
-          <p class="note" data-updated-at>資料更新時間：${escapeHtml(stamp || "來源未提供")}（台灣時間）</p>
+          <p class="note" data-updated-at>${stamp ? `資料更新時間：${escapeHtml(stamp)}（台灣時間）` : ""}</p>
         </div>
         ${liveScoreNav(page)}
         <div class="filters" role="group" aria-label="比賽狀態篩選">
@@ -858,7 +860,7 @@
         paintedHtml = html;
       }
       const stamp = root.querySelector("[data-updated-at]");
-      stamp.textContent = `資料更新時間：${data.updatedAtTaiwan || "來源未提供"}（台灣時間）`;
+      stamp.textContent = data.updatedAtTaiwan ? `資料更新時間：${data.updatedAtTaiwan}（台灣時間）` : "";
     }
 
     function mergeStatic(snapshot) {
@@ -948,7 +950,7 @@
           renderLiveScores(data, root, scope);
           startLivePoll(scope, root, livePageSnapshot(data, scope));
         }).catch(() => {
-          root.innerHTML = `${nav("")}<p>暫無此項資料（資料載入失敗）</p>`;
+          root.innerHTML = `${nav("")}<p>資料載入失敗</p>`;
           bindTheme();
         });
       }
@@ -970,7 +972,7 @@
       else if (kind === "standings") renderStandings(data, root, key);
       else if (kind === "tennis-rankings") renderTennisRankings(data, root);
     }).catch(() => {
-      root.innerHTML = `${nav("")}<p>暫無此項資料（資料載入失敗）</p>`;
+      root.innerHTML = `${nav("")}<p>資料載入失敗</p>`;
       bindTheme();
     });
   }

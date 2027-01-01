@@ -375,6 +375,36 @@
       ],
       "requiredDataFields": [
         {
+          "path": "match.venue",
+          "label": "球場",
+          "when": "present"
+        },
+        {
+          "path": "match.city",
+          "label": "城市",
+          "when": "present"
+        },
+        {
+          "path": "match.travel.awayDistanceKm",
+          "label": "客隊直線距離",
+          "when": "present"
+        },
+        {
+          "path": "match.travel.awayOriginCity",
+          "label": "客隊上一場城市",
+          "when": "present"
+        },
+        {
+          "path": "coaches.away",
+          "label": "客隊主帥與帶隊戰績",
+          "when": "present"
+        },
+        {
+          "path": "coaches.home",
+          "label": "主隊主帥與帶隊戰績",
+          "when": "present"
+        },
+        {
           "path": "match.drawRule",
           "label": "正規時間規則",
           "when": "present"

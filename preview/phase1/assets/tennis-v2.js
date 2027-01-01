@@ -34,11 +34,12 @@ function currentParams() {
     ];
     let RANGE_KEYS = DEFAULT_RANGE_KEYS;
 
-    const n1 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(1).replace(/\.0$/, "");
-    const n2 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "未提供" : Number(v).toFixed(2).replace(/\.00$/, "");
-    const ni = (v) => (v === null || v === undefined || v === "") ? "未提供" : String(v);
-    const minutesText = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) ? "未提供" : `${v} 分`;
-    const signed = (v) => (v === null || v === undefined) ? "未提供" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2).replace(/\.00$/, "")}`;
+    const n1 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "" : Number(v).toFixed(1).replace(/\.0$/, "");
+    const n2 = (v) => (v === null || v === undefined || Number.isNaN(v)) ? "" : Number(v).toFixed(2).replace(/\.00$/, "");
+    const ni = value => C.missingText(value);
+    const unit = (value, suffix) => C.hasValue(value) ? value + suffix : "";
+    const minutesText = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) ? "" : `${v} 分`;
+    const signed = (v) => (v === null || v === undefined) ? "" : `${v > 0 ? "+" : ""}${Number(v).toFixed(2).replace(/\.00$/, "")}`;
 
     function compareHead(data) {
       return `<div class="compare-head">
@@ -48,11 +49,12 @@ function currentParams() {
       </div>`;
     }
     function keepFrac(text) {
-      const value = String(text ?? "");
+      const value = C.missingText(text);
       if (value.includes('<span class="stat-grid">')) return value;
       return value.replace(/（[^）]*）/g, m => `<span class="nowrap">${m}</span>`);
     }
     function metric(label, left, right, note, className = "") {
+      if (!C.hasValue(left) && !C.hasValue(right)) return "";
       return `<div class="metric${className ? " " + className : ""}">
         <div class="val away">${keepFrac(left)}</div>
         <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
@@ -113,7 +115,7 @@ function currentParams() {
             <td>${r.opp}${r.oppRank ? `（當時第 ${r.oppRank} 名）` : ""}</td>
             <td class="score">${recentScore(r)}</td>
             <td>${r.result}</td>
-            <td class="num">${r.minutes ? r.minutes + " 分" : "未提供"}</td>
+            <td class="num">${minutesText(r.minutes)}</td>
           </tr>`).join("")}</tbody>
         </table></div>`;
     }
@@ -156,7 +158,7 @@ function currentParams() {
           <div class="meta">
             <span>${data.match.surface}</span>
             <span>${data.match.format}｜${data.match.decider}</span>
-            <span>${data.match.venue}　${data.match.city}</span>
+            ${C.locationText(data.match.venue, data.match.city) ? `<span>${C.locationText(data.match.venue, data.match.city)}</span>` : ""}
             <span>甲：${data.jia.entry}｜乙：${data.yi.entry}</span>
           </div>
           <p class="note">${data.cutoffNote}</p>
@@ -176,14 +178,14 @@ function currentParams() {
           ${compareHead(data)}
           ${metric("世界排名", rankStats(data.jia), rankStats(data.yi), "", "rank-metric")}
           ${metric(heading, recordStats(jd.record), recordStats(yd.record), sampleNote(data.jia, key))}
-          ${metric("常打的對手排名", ja.oppRankMedian === null ? "未提供" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian === null ? "未提供" : `第 ${n1(ya.oppRankMedian)} 名`)}
+          ${metric("常打的對手排名", ja.oppRankMedian == null ? "" : `第 ${n1(ja.oppRankMedian)} 名`, ya.oppRankMedian == null ? "" : `第 ${n1(ya.oppRankMedian)} 名`)}
           ${metric("自己發球局守住比例 配 破掉對手發球局比例", C.statGrid([["保發", jd.hold], ["破發", jd.break]]), C.statGrid([["保發", yd.hold], ["破發", yd.break]]))}
           ${tourHold(data)}
           ${metric("發球得分比例 配 接發球得分比例", C.statGrid([["發球得分", jd.serveWon], ["接發球得分", jd.returnWon]]), C.statGrid([["發球得分", yd.serveWon], ["接發球得分", yd.returnWon]]), "接發球得分計入對手雙發失誤")}
           ${metric("贏局 配 失局", C.statGrid([["贏局", ja.gamesWon], ["失局", ja.gamesLost]]), C.statGrid([["贏局", ya.gamesWon], ["失局", ya.gamesLost]]))}
           ${metric("平均每場贏局 配 平均每場輸局", C.statGrid([["贏局", n2(jd.avgGamesWon)], ["輸局", n2(jd.avgGamesLost)]]), C.statGrid([["贏局", n2(yd.avgGamesWon)], ["輸局", n2(yd.avgGamesLost)]]))}
           ${metric("平均每場多贏／少贏幾局", signed(ja.avgNet), signed(ya.avgNet))}
-          ${metric("常見總局數", ni(jd.medianTotal) + " 局", ni(yd.medianTotal) + " 局", jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
+          ${metric("常見總局數", unit(ni(jd.medianTotal), " 局"), unit(ni(yd.medianTotal), " 局"), jd.totalRange ? `甲區間 ${jd.totalRange}` : "")}
           ${metric("總局數分布", totalDistText(rangeRows(data.jia, key), data.jia, key), totalDistText(rangeRows(data.yi, key), data.yi, key), "依實際完賽總局數統計")}
           ${metric("最近七日", workload(data.jia.rest.last7), workload(data.yi.rest.last7))}
           ${metric("最近十四日", workload(data.jia.rest.last14), workload(data.yi.rest.last14))}
@@ -207,7 +209,7 @@ function currentParams() {
             ${compareHead(data)}
             ${metric("交手第一盤", `${data.h2h.firstSetJia} 勝 ${data.h2h.firstSetYi} 敗`, `${data.h2h.firstSetYi} 勝 ${data.h2h.firstSetJia} 敗`)}
             ${metric("交手搶七", `${data.h2h.tbJia} 勝 ${data.h2h.tbYi} 敗`, `${data.h2h.tbYi} 勝 ${data.h2h.tbJia} 敗`)}
-            ${metric("交手平均總局", n1(data.h2h.avgTotal) + " 局", n1(data.h2h.avgTotal) + " 局")}
+            ${metric("交手平均總局", unit(n1(data.h2h.avgTotal), " 局"), unit(n1(data.h2h.avgTotal), " 局"))}
             <button class="more" type="button" data-close="h2h-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
@@ -216,14 +218,11 @@ function currentParams() {
           <h2>近期戰績（最近十場，不分場地）</h2>
           <p class="note">固定比較</p>
           ${compareHead(data)}
-          ${metric("最近五場合計多贏／少贏幾局", signed(data.jia.last5Net) + " 局", signed(data.yi.last5Net) + " 局")}
+          ${metric("最近五場合計多贏／少贏幾局", unit(signed(data.jia.last5Net), " 局"), unit(signed(data.yi.last5Net), " 局"))}
           ${metric("最近十場戰績", recordStats(data.jia.ranges.last10.display.record), recordStats(data.yi.ranges.last10.display.record), "不分場地")}
           ${metric("本季至今硬地", recordStats(data.jia.yearHard.record), recordStats(data.yi.yearHard.record), "含室內與室外硬地")}
           ${recentTable(data.jia.recent, data.jia.name)}
           ${recentTable(data.yi.recent, data.yi.name)}
-          <div class="footline">
-            近況國際盤讓局（局數讓分）：歷史讓局線不足，整塊隱藏。總局數見上方總局數分布。
-          </div>
           <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
           <div class="detail" id="form-detail" hidden>
             ${compareHead(data)}
@@ -238,13 +237,13 @@ function currentParams() {
         <section class="block" id="sets">
           <h2>盤局結構與搶七紀錄（${j.label}）</h2>
           <p class="note">隨範圍更新</p>
-          ${C.statGrid([["每盤平均", `${n1(data.venueSpeed.avgGamesPerSet)} 局`],
-            ["搶七率", data.venueSpeed.tiebreakRateDenom ? `${(data.venueSpeed.tiebreakRateNumer / data.venueSpeed.tiebreakRateDenom * 100).toFixed(1)}％` : "未提供"],
+          ${C.statGrid([["每盤平均", unit(n1(data.venueSpeed.avgGamesPerSet), " 局")],
+            ["搶七率", data.venueSpeed.tiebreakRateDenom ? `${(data.venueSpeed.tiebreakRateNumer / data.venueSpeed.tiebreakRateDenom * 100).toFixed(1)}％` : ""],
             ["搶七盤數／總盤數", `${data.venueSpeed.tiebreakRateNumer}／${data.venueSpeed.tiebreakRateDenom} 盤`]], data.venueSpeed.years)}
           ${compareHead(data)}
           ${metric("贏盤 配 失盤", C.statGrid([["贏盤", ja.setsWon], ["失盤", ja.setsLost]]), C.statGrid([["贏盤", ya.setsWon], ["失盤", ya.setsLost]]))}
           ${metric("每盤平均局數", n1(ja.avgGamesPerSet), n1(ya.avgGamesPerSet))}
-          ${metric("第一盤平均總局數", n2(jd.avgFirstSetTotal) + " 局", n2(yd.avgFirstSetTotal) + " 局")}
+          ${metric("第一盤平均總局數", unit(n2(jd.avgFirstSetTotal), " 局"), unit(n2(yd.avgFirstSetTotal), " 局"))}
           ${metric("直落二盤 配 打滿三盤", C.statGrid([["直落二盤", `${ja.straight}／${ja.completedMatches} 場`], ["打滿三盤", `${ja.distance}／${ja.completedMatches} 場`]]), C.statGrid([["直落二盤", `${ya.straight}／${ya.completedMatches} 場`], ["打滿三盤", `${ya.distance}／${ya.completedMatches} 場`]]))}
           ${metric("第一盤戰績", C.statGrid([["勝", ja.firstWins], ["敗", ja.firstLosses]]), C.statGrid([["勝", ya.firstWins], ["敗", ya.firstLosses]]))}
           ${metric("第一盤贏局 配 失局", C.statGrid([["贏局", ja.firstGamesWon], ["失局", ja.firstGamesLost]]), C.statGrid([["贏局", ya.firstGamesWon], ["失局", ya.firstGamesLost]]))}
@@ -259,8 +258,8 @@ function currentParams() {
           <div class="detail" id="sets-detail" hidden>
             ${compareHead(data)}
             ${metric("決勝盤戰績", C.statGrid([["勝", ja.decidingWins], ["敗", ja.decidingLosses]]), C.statGrid([["勝", ya.decidingWins], ["敗", ya.decidingLosses]]))}
-            ${metric("打兩盤常見總局數", ni(ja.medianTwoSet) + " 局", ni(ya.medianTwoSet) + " 局")}
-            ${metric("打三盤常見總局數", ni(ja.medianThreeSet) + " 局", ni(ya.medianThreeSet) + " 局")}
+            ${metric("打兩盤常見總局數", unit(ni(ja.medianTwoSet), " 局"), unit(ni(ya.medianTwoSet), " 局"))}
+            ${metric("打三盤常見總局數", unit(ni(ja.medianThreeSet), " 局"), unit(ni(ya.medianThreeSet), " 局"))}
             ${metric("贏球卻輸總局數", `${ja.wonButLostGames} 場`, `${ya.wonButLostGames} 場`)}
             ${metric("先贏第一盤後勝", `${ja.afterFirstWin.win}／${ja.afterFirstWin.n} 場`, `${ya.afterFirstWin.win}／${ya.afterFirstWin.n} 場`)}
             ${metric("先輸第一盤後逆轉", `${ja.afterFirstLoss.win}／${ja.afterFirstLoss.n} 場`, `${ya.afterFirstLoss.win}／${ya.afterFirstLoss.n} 場`)}
@@ -318,9 +317,12 @@ function currentParams() {
         <section class="block" id="odds">
           <h2>國際盤參考</h2>
           <p class="note">固定比較</p>
-          <p>國際盤：獨贏尚未公布｜讓局（局數讓分）尚未公布｜大小局尚未公布</p>
-          <p class="note">本場運彩盤　${data.odds.taiwan}。運彩盤不參與任何計算。</p>
-          <p class="note">近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏。</p>
+          ${C.hasValue(data.odds?.source) && !/尚未|未公布/.test(data.odds.source) ? C.statGrid([
+            ["甲獨贏", data.odds.jia], ["乙獨贏", data.odds.yi], ["甲讓局", data.odds.spreadJia],
+            ["大小局", data.odds.total],
+          ], "國際盤") : ""}
+          ${C.statGrid([["台灣運彩盤", data.odds?.taiwan]])}
+          <p class="note">運彩盤不參與任何計算。</p>
           <p class="note">${C.ODDS_NOTE}</p>
         </section>
 
@@ -361,7 +363,7 @@ function currentParams() {
         counts[row.total] = (counts[row.total] || 0) + 1;
       }
       const parts = Object.entries(counts).sort((a, b) => Number(a[0]) - Number(b[0])).map(([total, n]) => [`${total} 局`, `${n} 場`]);
-      return parts.length ? C.statGrid(parts) : "來源未提供";
+      return parts.length ? C.statGrid(parts) : "";
     }
     function load(url) {
       return fetch(url, { cache: "no-store" }).then(r => {
@@ -395,13 +397,13 @@ function currentParams() {
         </header>
         <section class="hub-card" data-panel="all" ${selected === "all" ? "" : "hidden"}>
           <h2>全部</h2>
-          ${listed.length ? C.renderHubGameGroups(listed, gameLink) : `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`}
+          ${listed.length ? C.renderHubGameGroups(listed, gameLink) : `<div class="status-box">今日無賽事</div>`}
           ${tours.map(tour => (tour.rankings || []).length ? `<h3>${tour.name}　目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : "").join("")}
         </section>
         ${tours.map(tour => `<section class="hub-card" data-panel="${tour.id}" ${selected === tour.id ? "" : "hidden"}>
           <h2>${tour.name}</h2>
           ${tourGames(tour).length ? C.renderHubGameGroups(tourGames(tour), gameLink) : `<div class="status-box">今日無賽事${tour.reason ? `。${tour.reason}` : ""}</div>`}
-          ${tour.games && tour.games.length ? "" : ((tour.rankings || []).length ? `<h3>目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`)}
+          ${tour.games && tour.games.length ? "" : ((tour.rankings || []).length ? `<h3>目前排名</h3><div class="chips">${tour.rankings.map(r => `<span class="chip">第 ${r.rank} 名　${r.name}</span>`).join("")}</div>` : "")}
         </section>`).join("")}
       `;
       C.bindHubTabs(root);
@@ -428,14 +430,14 @@ function currentParams() {
           render(featured, { range: featured.jia.defaultSampleKey, missingGame: true });
         });
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+        document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
       });
     }
     function bootHub() {
       load("data/tennis-v2/hub.json").then(data => {
         renderHub(data, document.getElementById("app"));
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+        document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
       });
     }
 

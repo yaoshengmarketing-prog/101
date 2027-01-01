@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:26",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401874793",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 17 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "19:30",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "聖西羅球場",
+    "city": "米蘭",
     "homeAway": "主客場",
     "away": {
       "id": "3997",
@@ -23,9 +23,13 @@
       "played": 16,
       "remaining": 22,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 18 分",
-        "relegationGap": "領先降級區 3 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 18 分",
+        "europeGap": "距歐會資格賽區差 12 分",
+        "relegationGap": "領先第 18 名 3 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "110",
@@ -35,15 +39,20 @@
       "played": 16,
       "remaining": 22,
       "zoneGaps": {
+        "tableZone": "歐冠區",
         "top4Gap": "領先第 5 名 4 分",
-        "relegationGap": "領先降級區 25 分"
-      }
+        "europeGap": "領先第 8 名 12 分",
+        "relegationGap": "領先第 18 名 25 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": null,
-      "elevationM": 624,
+      "awayDistanceKm": 142,
+      "awayOriginCity": "Reggio Emilia",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "羅伯托·達維爾薩",
+      "startDate": "2026-11-10",
+      "previous": "阿爾貝托·阿奎拉尼",
+      "changed": true,
+      "games": 5,
+      "record": "2 勝 1 和 2 敗",
+      "venueGames": 2,
+      "venueRecord": "1 勝 0 和 1 敗",
+      "scope": "本季義甲已收錄完賽，開賽前",
+      "source": "https://www.sassuolocalcio.it/en/featured/roberto-daversa-is-the-new-mens-first-team-coach/"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "克裡斯蒂安·基伏",
+      "startDate": "2025-06-09",
+      "previous": "西蒙尼·英薩吉",
+      "changed": true,
+      "games": 16,
+      "record": "11 勝 4 和 1 敗",
+      "venueGames": 8,
+      "venueRecord": "7 勝 1 和 0 敗",
+      "scope": "本季義甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q631#P286"
     }
   },
   "forms": {
@@ -17745,8 +17768,8 @@
     }
   },
   "odds": {
-    "international": "國際米蘭讓一球半、大小 3.5 球；獨贏 薩索羅 9.00、和局 6.50、國際米蘭 1.22",
-    "taiwan": "待公布",
+    "international": "國際米蘭讓一球半、大小 3.5 球；獨贏 薩索羅 9.50、和局 6.50、國際米蘭 1.21",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "國際米蘭讓一球半",
@@ -17760,10 +17783,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18861,7 +18884,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18873,7 +18896,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
