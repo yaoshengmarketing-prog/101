@@ -3,7 +3,7 @@
 
 Uses ESPN public JSON, Wikidata, Open-Meteo and existing repo snapshots.
 Never invents a number. Missing fields stay blank.
-Hard-stops on HTTP 403, 429, or captcha pages.
+HTTP 403/429 backs off and retries; after bounded retries only that run keeps saved data.
 """
 from __future__ import annotations
 
@@ -19,11 +19,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
-from threading import Event
+from threading import Condition, Event, RLock, get_ident
 from zoneinfo import ZoneInfo
 
 from football_coaches import coach_display, refresh_coaches
 from football_venues import VenueCoordinates, coordinate_pair, venue_city
+import football_espn_state as espn_state
+from football_espn_state import STOP_MARKER, persistent_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -34,8 +36,17 @@ CACHE = Path(os.environ.get("FOOTBALL_V2_BATCH_CACHE", "/tmp/football-v2-batch")
 TW = timezone(timedelta(hours=8))
 UA = "Uncai101-Preview/1.0 (public football data batch)"
 ESPN_OFFLINE = os.environ.get("FOOTBALL_V2_ESPN_OFFLINE") == "1"
-WORKERS = 6
+WORKERS = 4
 ESPN_STOPPED = Event()
+ESPN_GATE = Condition(RLock())
+ESPN_REQUEST_INTERVAL = 0.15  # Global limit: at most about 6.7 new ESPN requests per second.
+ESPN_NEXT_REQUEST = 0.0
+ESPN_BACKOFF_SECONDS = (30, 60)
+ESPN_MAX_RETRY_WAIT = 120
+ESPN_BACKOFF = {"active": False, "cycles": 0, "generation": 0, "laterDelay": 0}
+FETCH_STATS = {}
+RUN_RESULT = {}
+PARTIAL_ERRORS = []
 
 
 def as_dict(value) -> dict:
@@ -155,14 +166,129 @@ def dump_json(path: Path, payload) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def retry_after_seconds(headers) -> float | None:
+    if not headers:
+        return None
+    raw = headers.get("Retry-After")
+    if not raw:
+        return None
+    try:
+        return max(0.0, float(raw))
+    except (TypeError, ValueError):
+        try:
+            from email.utils import parsedate_to_datetime
+            when = parsedate_to_datetime(raw)
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+
+def count_stat(name: str, amount: int = 1):
+    with ESPN_GATE:
+        FETCH_STATS[name] = FETCH_STATS.get(name, 0) + amount
+
+
+def stop_espn(reason: str):
+    with ESPN_GATE:
+        ESPN_STOPPED.set()
+        ESPN_GATE.notify_all()
+    if persistent_dir():
+        try:
+            STOP_MARKER.write_text(reason, encoding="utf-8")
+        except OSError:
+            pass
+
+
+def wait_espn_turn() -> int:
+    global ESPN_NEXT_REQUEST
+    with ESPN_GATE:
+        while True:
+            if ESPN_STOPPED.is_set():
+                raise RuntimeError("ESPN 已停止本次網路請求")
+            if ESPN_BACKOFF["active"]:
+                ESPN_GATE.wait(timeout=1)
+                continue
+            now = time.monotonic()
+            if now >= ESPN_NEXT_REQUEST:
+                ESPN_NEXT_REQUEST = now + ESPN_REQUEST_INTERVAL
+                FETCH_STATS["espnRequests"] = FETCH_STATS.get("espnRequests", 0) + 1
+                return ESPN_BACKOFF["generation"]
+            ESPN_GATE.wait(timeout=ESPN_NEXT_REQUEST - now)
+
+
+def fetch_espn(url: str) -> bytes:
+    while True:
+        generation = wait_espn_turn()
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.1"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read()
+        except urllib.error.HTTPError as err:
+            if err.code not in (403, 429):
+                raise
+            requested = retry_after_seconds(err.headers)
+            with ESPN_GATE:
+                FETCH_STATS[f"http{err.code}"] = FETCH_STATS.get(f"http{err.code}", 0) + 1
+                # Another in-flight request may already have started or completed a backoff.
+                while ESPN_BACKOFF["active"] and not ESPN_STOPPED.is_set():
+                    ESPN_GATE.wait(timeout=1)
+                if ESPN_STOPPED.is_set():
+                    raise RuntimeError(f"來源拒絕或失敗 {err.code} {url}") from err
+                if generation != ESPN_BACKOFF["generation"]:
+                    continue
+                cycle = ESPN_BACKOFF["cycles"]
+                if cycle >= len(ESPN_BACKOFF_SECONDS) or (requested is not None and requested > ESPN_MAX_RETRY_WAIT):
+                    if requested is not None:
+                        ESPN_BACKOFF["laterDelay"] = max(float(ESPN_BACKOFF["laterDelay"]), requested)
+                    print(f"::warning::ESPN HTTP {err.code}，本次退避後仍無法更新；僅本次保留已存資料，稍後排程重新抓取。{url}", flush=True)
+                    stop_espn(f"HTTP {err.code}")
+                    raise RuntimeError(f"來源拒絕或失敗 {err.code} {url}") from err
+                delay = max(float(ESPN_BACKOFF_SECONDS[cycle]), requested or 0.0)
+                ESPN_BACKOFF["active"] = True
+                ESPN_BACKOFF["cycles"] = cycle + 1
+            print(f"::warning::ESPN HTTP {err.code}，等待 {delay:.0f} 秒後以相同請求方式重試（{cycle + 1}/{len(ESPN_BACKOFF_SECONDS)}）。{url}", flush=True)
+            try:
+                time.sleep(delay)
+            finally:
+                with ESPN_GATE:
+                    # Slow down for the remainder of this run after a refusal.
+                    global ESPN_REQUEST_INTERVAL
+                    ESPN_REQUEST_INTERVAL = min(max(ESPN_REQUEST_INTERVAL * 2, ESPN_REQUEST_INTERVAL + 0.1), 1.0)
+                    ESPN_BACKOFF["active"] = False
+                    ESPN_BACKOFF["generation"] += 1
+                    ESPN_GATE.notify_all()
+            continue
+        if body[:2] == b"\x1f\x8b":
+            import gzip
+            body = gzip.decompress(body)
+        text = body[:200].decode("utf-8", "replace").lower()
+        if "captcha" in text or "verify you are human" in text or body[:200].decode("utf-8", "replace").lstrip().startswith("<"):
+            print(f"::warning::ESPN 回傳驗證頁或非資料內容，本次不重試；僅本次保留已存資料，稍後排程再檢查。{url}", flush=True)
+            stop_espn("verification page")
+            raise RuntimeError(f"來源回傳驗證頁 {url}")
+        count_stat("espnResponses")
+        return body
+
+
 def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
+    from urllib.parse import urlsplit
+    is_espn = (urlsplit(url).hostname or "").endswith("espn.com")
     if dest and dest.exists() and dest.stat().st_size > 20:
+        if is_espn:
+            count_stat("espnCacheHits")
         return dest.read_bytes()
     if ESPN_OFFLINE:
         raise FileNotFoundError(dest or url)
-    is_espn = url.startswith("https://site.api.espn.com/")
-    if is_espn and ESPN_STOPPED.is_set():
-        raise RuntimeError("ESPN 已停止本次網路請求")
+    if is_espn:
+        body = fetch_espn(url)
+        if dest:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dest.with_name(dest.name + f".{get_ident()}.tmp")
+            tmp.write_bytes(body)
+            tmp.replace(dest)
+        return body
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.1"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -172,14 +298,10 @@ def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
                 body = gzip.decompress(body)
     except urllib.error.HTTPError as err:
         if err.code in (403, 429):
-            if is_espn:
-                ESPN_STOPPED.set()
             raise RuntimeError(f"來源拒絕或失敗 {err.code} {url}") from err
         raise
     text = body[:200].decode("utf-8", "replace").lower()
     if "captcha" in text or "verify you are human" in text:
-        if is_espn:
-            ESPN_STOPPED.set()
         raise RuntimeError(f"來源回傳驗證頁 {url}")
     if dest:
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -562,6 +684,7 @@ def collect_league_games(league: dict, dates_tw: list[str]) -> list[dict]:
             raise
         except Exception as err:
             print("  賽程失敗", league["id"], date, err)
+            PARTIAL_ERRORS.append(f"{league['id']} {date}: {err}")
             continue
         for ev in payload.get("events") or []:
             parsed = parse_schedule_event(ev, league["id"])
@@ -2465,6 +2588,25 @@ def build_league(league, games, lines, history, corners, cards, coaches, coordin
     def fetch_box(item):
         gid, ev = item
         summary = espn_summary(ev["league"], gid)
+        if persistent_dir():
+            try:
+                comp = summary["header"]["competitions"][0]
+                sides = {c.get("homeAway"): c for c in comp.get("competitors") or []}
+                changed = (
+                    ev.get("homeScore") is not None and score_value((sides.get("home") or {}).get("score")) != ev.get("homeScore")
+                    or ev.get("awayScore") is not None and score_value((sides.get("away") or {}).get("score")) != ev.get("awayScore")
+                    or not ((comp.get("status") or {}).get("type") or {}).get("completed")
+                )
+            except (KeyError, IndexError, TypeError, AttributeError):
+                changed = False
+            if changed and ev.get("completed"):
+                dest = CACHE / "espn" / ev["league"] / "summary" / f"{gid}.json"
+                store = persistent_dir()
+                saved = store / "espn" / ev["league"] / "summary" / f"{gid}.json.gz"
+                if saved.exists() and dest.exists() and abs(saved.stat().st_mtime - dest.stat().st_mtime) < 0.01:
+                    saved.unlink(missing_ok=True)
+                    dest.unlink(missing_ok=True)
+                    summary = espn_summary(ev["league"], gid)
         box = parse_summary(summary, ev["league"], history, corners, cards)
         if box and ev.get("season") and not box.get("season"):
             box["season"] = ev.get("season")
@@ -2496,6 +2638,8 @@ def build_league(league, games, lines, history, corners, cards, coaches, coordin
             domestic_tables.update({extra[i]: table for i, table in fetched.items() if table})
     out = []
     for game in games:
+        if ESPN_STOPPED.is_set():
+            raise RuntimeError("ESPN 已停止本次網路請求")
         try:
             summary = espn_summary(league["id"], game["id"])
         except RuntimeError:
@@ -2581,6 +2725,8 @@ def build():
             print(league["name"], "失敗", err)
             hub["leagues"].append(league_status(league["name"], [], err))
 
+    if ESPN_STOPPED.is_set():
+        raise RuntimeError("ESPN 已停止本次網路請求；不寫入不完整的足球資料")
     coordinates.save()
     if snapshots:
         for snap in snapshots:
@@ -2625,6 +2771,11 @@ def build():
     elif not snapshots:
         print("窗內沒有場次，保留既有 football-v2-preview.json")
     print("wrote", HUB_OUT, "games", len(snapshots))
+    RUN_RESULT["refreshedGames"] = len(snapshots)
+    RUN_RESULT["expectedGames"] = sum(len(games) for _, games in league_games)
+    RUN_RESULT["complete"] = not any(
+        row.get("status") == "暫無此項資料" for row in hub["leagues"]
+    ) and len(snapshots) == RUN_RESULT["expectedGames"]
     for lg in hub["leagues"]:
         print(lg["name"], lg["status"], len(lg["games"]), lg.get("reason") or "")
     import subprocess
@@ -2636,7 +2787,7 @@ def build():
 
 def refresh_saved_football():
     """ESPN refused access: keep saved games and refresh coaches from allowed sources."""
-    print("::warning::ESPN 拒絕存取，停止向 ESPN 請求；保留已存足球資料，並更新維基數據主帥")
+    print("::warning::ESPN 本次暫時拒絕存取；僅本次保留已存足球資料，稍後排程會重新抓取賽程、賽果、先發、傷兵與統計")
     league_map = {row["id"]: row for row in LEAGUES}
     paths = sorted((OUT_DIR / "games").glob("*.json"))
     if PREVIEW_OUT.exists():
@@ -2699,10 +2850,28 @@ def refresh_saved_football():
     subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 
 
-if __name__ == "__main__":
+def run():
+    """每次都先嘗試正常抓取 ESPN；上一次的健康紀錄不會停用抓取。"""
     try:
         build()
-    except RuntimeError:
-        if not ESPN_STOPPED.is_set() or not any((OUT_DIR / "games").glob("*.json")):
+    except Exception as err:
+        espn_state.record(False, FETCH_STATS, error=err, retry_delay=ESPN_BACKOFF["laterDelay"])
+        if not isinstance(err, RuntimeError) or not ESPN_STOPPED.is_set() or not any((OUT_DIR / "games").glob("*.json")):
             raise
         refresh_saved_football()
+        print("足球 ESPN 請求統計", json.dumps(FETCH_STATS, ensure_ascii=False), "本次全新建立 0 場", flush=True)
+        return
+    refreshed = int(RUN_RESULT.get("refreshedGames") or 0)
+    complete = bool(RUN_RESULT.get("complete"))
+    fresh = ESPN_OFFLINE or int(FETCH_STATS.get("espnResponses") or 0) > 0
+    success = complete and fresh and not PARTIAL_ERRORS
+    if not ESPN_OFFLINE:
+        espn_state.record(success, FETCH_STATS, refreshed=refreshed if success else 0,
+                          error=None if success else f"足球批次未完整更新：{RUN_RESULT}；{PARTIAL_ERRORS[:3]}")
+    print("足球 ESPN 請求統計", json.dumps(FETCH_STATS, ensure_ascii=False),
+          f"本次建立 {refreshed}/{RUN_RESULT.get('expectedGames', 0)} 場",
+          "成功更新" if success else "更新不完整", flush=True)
+
+
+if __name__ == "__main__":
+    run()
