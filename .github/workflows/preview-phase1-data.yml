@@ -156,13 +156,20 @@ jobs:
           FORCE_V2_BATCH: ${{ inputs.force_v2_batch }}
         run: |
           python3 preview/phase1/scripts/test-v2-batch-freshness.py
+          python3 preview/phase1/scripts/test-football-espn.py
           decision=$(python3 preview/phase1/scripts/v2-batch-freshness.py)
           echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          football="$decision"
+          if [ "$decision" = skip ] && python3 -c 'import sys; sys.path.insert(0, "preview/phase1/scripts"); from football_espn_state import football_retry_due; sys.exit(0 if football_retry_due() else 1)'; then
+            football=run
+            echo '足球上次未完整更新，本次只重新抓取足球'
+          fi
+          echo "football=$football" >> "$GITHUB_OUTPUT"
           if [ "$decision" = skip ]; then
             echo '冬季運動 v2 批次仍新鮮，略過本次建置'
           fi
       - name: 安裝冬季運動 v2 批次依賴
-        if: steps.v2_gate.outputs.decision == 'run'
+        if: steps.v2_gate.outputs.decision == 'run' || steps.v2_gate.outputs.football == 'run'
         run: python3 -m pip install --disable-pip-version-check zhconv
       - name: 還原籃球 v2 完賽盒資料
         if: steps.v2_gate.outputs.decision == 'run'
@@ -178,12 +185,34 @@ jobs:
         continue-on-error: true
         timeout-minutes: 35
         run: python3 -u preview/phase1/scripts/build-basketball-v2-batch.py
+      - name: 讀取足球 v2 歷史快取
+        id: football_cache
+        if: steps.v2_gate.outputs.football == 'run'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: /tmp/football-v2-persistent
+          key: football-v2-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: football-v2-history-v1-${{ runner.os }}-
       - name: 足球 v2 每日批次
         id: v2_football
-        if: steps.v2_gate.outputs.decision == 'run'
+        if: steps.v2_gate.outputs.football == 'run'
         continue-on-error: true
-        timeout-minutes: 10
-        run: python3 preview/phase1/scripts/build-football-v2-batch.py
+        timeout-minutes: 20
+        env:
+          FOOTBALL_V2_PERSISTENT_CACHE: /tmp/football-v2-persistent
+          PYTHONUNBUFFERED: "1"
+        run: |
+          trap 'python3 preview/phase1/scripts/football_espn_state.py save' EXIT
+          python3 preview/phase1/scripts/football_espn_state.py restore
+          python3 -u preview/phase1/scripts/build-football-v2-batch.py
+      - name: 保存足球 v2 歷史快取
+        if: ${{ !cancelled() && steps.v2_gate.outputs.football == 'run' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /tmp/football-v2-persistent
+          key: football-v2-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 冰球 v2 每日批次
         id: v2_hockey
         if: steps.v2_gate.outputs.decision == 'run'
@@ -279,3 +308,6 @@ jobs:
           check_result NFL "$NFL_RESULT"
           check_result NHL "$NHL_RESULT"
           exit "$failed"
+      - name: 足球 ESPN 更新健康檢查
+        if: ${{ !cancelled() }}
+        run: python3 preview/phase1/scripts/football_espn_state.py check
