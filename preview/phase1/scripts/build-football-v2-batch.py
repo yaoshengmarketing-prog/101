@@ -375,11 +375,40 @@ _FPL_INJ_CACHE = None
 FPL_TO_ESPN = {
     "arsenal": "359", "aston villa": "362", "bournemouth": "349", "brentford": "337",
     "brighton": "331", "burnley": "379", "chelsea": "363", "crystal palace": "384",
-    "everton": "368", "fulham": "370", "ipswich": "373", "leeds": "357",
+    "everton": "368", "fulham": "370", "ipswich": "373", "ipswich town": "373", "leeds": "357",
+    "coventry city": "388", "hull city": "306",
     "leicester": "375", "liverpool": "364", "man city": "382", "man utd": "360",
     "newcastle": "361", "nott'm forest": "393", "southampton": "376", "spurs": "367",
     "sunderland": "366", "west ham": "371", "wolves": "380",
 }
+
+
+def translate_injury_news(news):
+    news = str(news or "").strip()
+    phrases = {
+        "Knock": "碰撞受傷", "Illness": "身體不適", "Thigh injury": "大腿受傷",
+        "Hamstring injury": "大腿後側受傷", "Calf injury": "小腿受傷", "Hip injury": "髖部受傷",
+        "Knee injury": "膝部受傷", "Ankle injury": "腳踝受傷", "Foot injury": "腳部受傷",
+        "Muscle injury": "肌肉受傷", "Back injury": "背部受傷", "Head injury": "頭部受傷",
+        "Unspecified injury": "受傷", "Concussion": "腦震盪", "Suspended": "停賽",
+        "Unknown return date": "復出日期未定",
+    }
+    def translate(part):
+        if part in phrases:
+            return phrases[part]
+        chance = re.fullmatch(r"(\d+)% chance of playing", part)
+        if chance:
+            return f"預計上場機會 {chance[1]}%"
+        date = re.fullmatch(r"(Expected back|Suspended until) (\d+) ([A-Za-z]{3})", part)
+        if date:
+            months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+            if date[3] in months:
+                label = "預計復出" if date[1] == "Expected back" else "停賽至"
+                return f"{label} {months.index(date[3]) + 1} 月 {date[2]} 日"
+        return part
+    parts = news.split(" - ")
+    translated = [translate(part) for part in parts]
+    return news if translated == parts else "・".join(translated)
 
 
 def fpl_injuries_by_espn_id() -> dict[str, list[dict]]:
@@ -403,10 +432,12 @@ def fpl_injuries_by_espn_id() -> dict[str, list[dict]]:
             out[eid].append({
                 "name": zh,
                 "status": st,
-                "apps": int(el.get("starts") or 0),
-                "starts": int(el.get("starts") or 0),
-                "goals": int(el.get("goals_scored") or 0),
-                "note": str(el.get("news") or "").strip(),
+                "apps": None,
+                "starts": el.get("starts"),
+                "goals": el.get("goals_scored"),
+                "assists": el.get("assists"),
+                "minutes": el.get("minutes"),
+                "note": translate_injury_news(el.get("news")),
             })
     except Exception:
         pass
@@ -487,6 +518,7 @@ def parse_schedule_event(ev: dict, league: str, season: int | None = None) -> di
         "live": status.get("state") == "in",
         "clock": game_status.get("displayClock") or "",
         "period": game_status.get("period"),
+        "neutralSite": comp.get("neutralSite"),
         "winnerSide": next((side for side in ("away", "home") if sides[side].get("winner")), ""),
         "venue": ((comp.get("venue") or {}).get("fullName")),
         "city": (((comp.get("venue") or {}).get("address") or {}).get("city")),
@@ -578,25 +610,80 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
     teams_box = {str((t.get("team") or {}).get("id")): t for t in (summary.get("boxscore") or {}).get("teams") or []}
     home_stats = stat_map(teams_box.get(home_id) or {})
     away_stats = stat_map(teams_box.get(away_id) or {})
+    for stats in (home_stats, away_stats):
+        for key in ("blockedShots", "saves", "foulsCommitted", "penaltyKickShots", "penaltyKickGoals"):
+            stats[key] = as_num(stats.get(key))
     events = summary.get("keyEvents") or []
     goals = []
+    event_stats = {side: defaultdict(int) for side in ("home", "away")}
+    red_events, pen_players = [], defaultdict(int)
+    substitutions = {"home": [], "away": []}
+    player_times = defaultdict(dict)
+    running = {"home": 0, "away": 0}
+    for ev in events:
+        kind = as_dict(ev.get("type")).get("type") or ""
+        tid = str(as_dict(ev.get("team")).get("id") or "")
+        side = {home_id: "home", away_id: "away"}.get(tid)
+        if not side:
+            continue
+        clock = as_dict(ev.get("clock")).get("displayValue")
+        period = as_dict(ev.get("period")).get("number")
+        if period and period > 4:
+            continue
+        minute = re.match(r"\d+", clock or "")
+        athletes = [as_dict(part.get("athlete")) for part in ev.get("participants") or []]
+        player = athletes[0] if athletes else {}
+        counts = event_stats[side]
+        if ev.get("scoringPlay") or kind.startswith("goal") or kind in {"own-goal", "penalty---scored"}:
+            running[side] += 1
+        if kind == "penalty---scored" and player.get("id"):
+            pen_players[str(player["id"])] += 1
+        if kind == "yellow-card" and period == 1:
+            counts["htYellow"] += 1
+        if "red-card" in kind or "second-yellow" in kind:
+            second = kind in {"yellow-red-card", "second-yellow-card"} or "second yellow" in (ev.get("text") or "").lower()
+            counts["secondYellow" if second else "directRed"] += 1
+            if second and period == 1:
+                counts["htYellow"] += 1
+            red_events.append({
+                "side": side, "minute": clock, "scoreAtRed": f"{running['away']} : {running['home']}" if events[0].get("type", {}).get("type") == "kickoff" else None,
+                "player": names().player(tid, player.get("displayName") or "") or player.get("displayName"),
+            })
+        if kind == "substitution" and minute:
+            value = int(minute.group())
+            substitutions[side].append(value)
+            for athlete, key in zip(athletes, ("subInMin", "subOutMin")):
+                if athlete.get("id"):
+                    player_times[str(athlete["id"])][key] = value
+    full_events = any(as_dict(ev.get("type")).get("type") == "end-regular-time" for ev in events)
+    end_event = next((ev for ev in reversed(events)
+                      if as_dict(ev.get("type")).get("type") in {"end-regular-time", "match-end", "end-extra-time"}
+                      and ev.get("wallclock")), {})
+    status = as_dict(header.get("status"))
+    detail = str(as_dict(status.get("type")).get("detail") or "").upper()
+    status_name = str(as_dict(status.get("type")).get("name") or "").upper()
+    extra_time = bool(re.search(r"\b(AET|FT-PENS|PEN|PENS)\b|AFTER EXTRA TIME|PENALTY SHOOTOUT", detail)
+                      or re.search(r"(?:AET|_ET|EXTRA_TIME|_PEN)", status_name)
+                      or (as_num(status.get("period")) or 0) > 2)
     red_home = red_away = 0
     own_home = own_away = 0
     for ev in events:
         kind = ((ev.get("type") or {}).get("type") or "")
         team_id = str(((ev.get("team") or {}).get("id") or ""))
-        if kind == "goal" or ev.get("scoringPlay"):
+        if kind.startswith("goal") or kind in {"own-goal", "penalty---scored"} or ev.get("scoringPlay"):
             clock = ((ev.get("clock") or {}).get("displayValue"))
             period = ((ev.get("period") or {}).get("number"))
             text = (ev.get("text") or "") + " " + (ev.get("shortText") or "")
-            own = "own goal" in text.lower() or "烏龍" in text
+            if period and period > 4:
+                continue
+            own = kind == "own-goal" or "own goal" in text.lower() or "烏龍" in text
             goals.append({"teamId": team_id, "clock": clock, "period": period, "own": own})
             if own:
                 if team_id == home_id:
                     own_home += 1
                 elif team_id == away_id:
                     own_away += 1
-        if "red" in kind:
+        if "red" in kind or "second-yellow" in kind:
             if team_id == home_id:
                 red_home += 1
             elif team_id == away_id:
@@ -606,6 +693,7 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
         first_goal = goals[0]["teamId"]
     players = {"home": [], "away": []}
     starters = {"home": [], "away": []}
+    rosters = {"home": [], "away": []}
     for block in summary.get("rosters") or []:
         side = block.get("homeAway")
         if side not in players:
@@ -620,6 +708,12 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
                 "english": ath.get("displayName") or ath.get("fullName") or "",
                 "name": names().player(team_id, ath.get("displayName") or ath.get("fullName") or "") or (ath.get("displayName") or ath.get("fullName") or ""),
                 "starter": bool(item.get("starter")),
+                "active": item.get("active"),
+                "subbedIn": bool(item.get("subbedIn")),
+                "subbedOut": bool(item.get("subbedOut")),
+                "fouls": as_num(stats.get("foulsCommitted")),
+                "subInMin": None, "subOutMin": None,
+                **player_times.get(str(ath.get("id")), {}),
                 "apps": 1 if apps or item.get("starter") or item.get("subbedIn") else 0,
                 "goals": int(as_num(stats.get("totalGoals")) or 0),
                 "assists": int(as_num(stats.get("goalAssists")) or 0),
@@ -629,6 +723,7 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
                 "red": int(as_num(stats.get("redCards")) or 0),
                 "own": int(as_num(stats.get("ownGoals")) or 0),
             }
+            rosters[side].append(row)
             if row["apps"] or row["starter"]:
                 players[side].append(row)
             if row["starter"] and row["name"]:
@@ -647,6 +742,7 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
         "id": gid,
         "league": league,
         "start": header.get("date"),
+        "endedAt": header.get("endDate") or end_event.get("wallclock"),
         "homeId": home_id,
         "awayId": away_id,
         "homeScore": score_value(home.get("score")) if score_value(home.get("score")) is not None else (hist.get("score") or [None, None])[0],
@@ -656,11 +752,20 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
         "homeStats": home_stats,
         "awayStats": away_stats,
         "goals": goals,
+        "neutralSite": header.get("neutralSite"),
+        "extraTime": extra_time,
+        "rosters": rosters,
+        "redEvents": red_events,
+        "penGoalPlayers": dict(pen_players),
+        "eventsComplete": full_events,
+        **{f"{key}{side.title()}": event_stats[side][key] if full_events or key in event_stats[side] else None
+           for side in event_stats for key in ("htYellow", "directRed", "secondYellow")},
+        **{f"subMinutes{side.title()}": values for side, values in substitutions.items()},
         "firstGoal": str(first_goal) if first_goal else None,
         "players": players,
         "starters": starters,
-        "redHome": red_home or (card_row.get("red") or [None, None])[0],
-        "redAway": red_away or (card_row.get("red") or [None, None])[1],
+        "redHome": red_home if red_home or full_events else (card_row.get("red") or [None, None])[0],
+        "redAway": red_away if red_away or full_events else (card_row.get("red") or [None, None])[1],
         "ownHome": own_home,
         "ownAway": own_away,
         "cornersHome": (corner_row.get("full") or [None, None])[0],
@@ -686,7 +791,7 @@ def team_side_view(box: dict, team_id: str) -> dict | None:
         corners, corners_against = box["cornersHome"], box["cornersAway"]
         ht_c, ht_c_against = box["cornersHtHome"], box["cornersHtAway"]
         red, red_against = box["redHome"], box["redAway"]
-        own_for = box["ownAway"]
+        own_for = box["ownHome"]
     elif box["awayId"] == team_id:
         mine, opp = "away", "home"
         gf, ga = box["awayScore"], box["homeScore"]
@@ -695,7 +800,7 @@ def team_side_view(box: dict, team_id: str) -> dict | None:
         corners, corners_against = box["cornersAway"], box["cornersHome"]
         ht_c, ht_c_against = box["cornersHtAway"], box["cornersHtHome"]
         red, red_against = box["redAway"], box["redHome"]
-        own_for = box["ownHome"]
+        own_for = box["ownAway"]
     else:
         return None
     if gf is None or ga is None:
@@ -724,7 +829,21 @@ def team_side_view(box: dict, team_id: str) -> dict | None:
         "redAgainst": red_against if red_against is not None else as_num(opp_stats.get("redCards")),
         "penFor": as_num(stats.get("penaltyKickGoals")),
         "penAgainst": as_num(opp_stats.get("penaltyKickGoals")),
-        "ownFor": own_for,
+        "ownFor": own_for if box.get("eventsComplete") or own_for else None,
+        "ownAgainst": box.get(f"own{opp.title()}") if box.get("eventsComplete") or box.get(f"own{opp.title()}") else None,
+        "blockedFor": as_num(stats.get("blockedShots")),
+        "blockedAgainst": as_num(opp_stats.get("blockedShots")),
+        "savesFor": as_num(stats.get("saves")),
+        "savesAgainst": as_num(opp_stats.get("saves")),
+        "fouls": as_num(stats.get("foulsCommitted")),
+        "foulsAgainst": as_num(opp_stats.get("foulsCommitted")),
+        "penWon": as_num(stats.get("penaltyKickShots")),
+        "penConceded": as_num(opp_stats.get("penaltyKickShots")),
+        "directRed": box.get(f"directRed{mine.title()}"),
+        "secondYellow": box.get(f"secondYellow{mine.title()}"),
+        "htYellowFor": box.get(f"htYellow{mine.title()}"),
+        "htYellowAgainst": box.get(f"htYellow{opp.title()}"),
+        "extraTime": box.get("extraTime"),
         "players": box["players"][mine],
         "starters": box["starters"][mine],
         "oppId": box["awayId"] if mine == "home" else box["homeId"],
@@ -799,7 +918,46 @@ def form_pack(rows: list[dict], team_name: str) -> dict:
             "opp": r["opp"],
         } for r in rows],
     }
+    def total(key):
+        values = [r[key] for r in rows if r.get(key) is not None]
+        return sum(values) if values else None
+
+    def count_known(key):
+        values = [r[key] for r in rows if r.get(key) is not None]
+        return sum(v > 0 for v in values) if values else None
+
+    def pct(sot, shots):
+        pairs = [(r[sot], r[shots]) for r in rows if r.get(sot) is not None and r.get(shots) is not None]
+        attempts = sum(t for _, t in pairs)
+        return rnd(100 * sum(on for on, _ in pairs) / attempts, 1) if attempts else None
+
+    halves = [(r["htFor"] + r["htAgainst"], r["gf"] + r["ga"] - r["htFor"] - r["htAgainst"]) for r in ht_rows]
+    pen_matches = [r for r in rows if r.get("penWon") is not None and r.get("penConceded") is not None or r.get("penWon") or r.get("penConceded")]
+    pack.update({
+        **{k: total(k) for k in ("red", "redAgainst", "penFor", "penAgainst")},
+        "sotPct": pct("sot", "shots"), "oppSotPct": pct("sotAgainst", "shotsAgainst"),
+        **{k: avg_field(k) for k in ("blockedFor", "blockedAgainst", "savesFor", "savesAgainst", "foulsAgainst", "htYellowFor", "htYellowAgainst")},
+        "foulsFor": avg_field("fouls"),
+        "redGames": count_known("red"), "redAgainstGames": count_known("redAgainst"),
+        **{k: total(k) for k in ("directRed", "secondYellow", "penWon", "penConceded", "ownFor", "ownAgainst")},
+        "penGames": sum(bool(r.get("penWon") or r.get("penConceded")) for r in pen_matches) if pen_matches else None,
+        "totalGoalsDist": bucket_counts([r["gf"] + r["ga"] for r in rows], 4),
+        "scoredDist": bucket_counts([r["gf"] for r in rows], 3),
+        "concededDist": bucket_counts([r["ga"] for r in rows], 3),
+        "htTotalDist": bucket_counts([first for first, _ in halves], 2),
+        "htBtts": sum(r["htFor"] > 0 and r["htAgainst"] > 0 for r in ht_rows) if ht_rows else None,
+        "moreGoalsHalf": {"first": sum(f > s for f, s in halves), "second": sum(s > f for f, s in halves),
+                          "equal": sum(f == s for f, s in halves)} if halves else {},
+        "scoredBothHalves": sum(0 < r["htFor"] < r["gf"] for r in ht_rows) if ht_rows else None,
+        "concededBothHalves": sum(0 < r["htAgainst"] < r["ga"] for r in ht_rows) if ht_rows else None,
+        "matchBreakdown": [{k: r.get(k) for k in ("date", "side", "opp", "gf", "ga", "shots", "sot", "corners", "cornersAgainst", "yellow", "red", "fouls")} for r in rows],
+    })
     return pack
+
+
+def bucket_counts(values, cap):
+    return {f"{n} 球" + ("以上" if n == cap else ""): sum(min(value, cap) == n for value in values)
+            for n in range(cap + 1)} if values else {}
 
 
 def dist_pack(rows: list[dict]) -> dict:
@@ -885,12 +1043,12 @@ def count_text(counts: dict, keys: list[str]) -> str:
     return " ".join(bits) if bits else "未提供"
 
 
-def ats_ou_for_team(league_rows: list[dict], team_id: str, team_name: str, lines: dict) -> tuple[dict, dict]:
+def ats_ou_for_team(league_rows: list[dict], team_id: str, team_name: str, lines: dict, limit=10) -> tuple[dict, dict]:
     ats_rows = []
     ou_rows = []
     ats_counts = {"過": 0, "倒": 0, "走": 0, "半過": 0, "半倒": 0}
     ou_counts = {"開大": 0, "開小": 0, "走": 0, "半開大": 0, "半開小": 0}
-    sample = league_rows[-10:]
+    sample = league_rows[-limit:] if limit else league_rows
     for row in sample:
         repo = lines.get(row["id"]) or {}
         spread = repo.get("spread")
@@ -899,21 +1057,20 @@ def ats_ou_for_team(league_rows: list[dict], team_id: str, team_name: str, lines
             spread = row.get("spreadHome")
         if total is None:
             total = row.get("totalLine")
-        if spread is None:
-            continue
-        home_spread = float(spread)
-        team_line = home_spread if row["homeId"] == team_id else -home_spread
-        result = settle_spread(row["gf"], row["ga"], team_line)
-        ats_counts[result] = ats_counts.get(result, 0) + 1
-        ats_rows.append({
-            "date": row["date"],
-            "side": row["side"],
-            "opp": row["opp"],
-            "score": f"{row['gf']} 比 {row['ga']}",
-            "line": team_line,
-            "result": result,
-        })
-        if total is None:
+        if as_num(spread) is not None:
+            home_spread = float(spread)
+            team_line = home_spread if row["homeId"] == team_id else -home_spread
+            result = settle_spread(row["gf"], row["ga"], team_line)
+            ats_counts[result] = ats_counts.get(result, 0) + 1
+            ats_rows.append({
+                "date": row["date"],
+                "side": row["side"],
+                "opp": row["opp"],
+                "score": f"{row['gf']} 比 {row['ga']}",
+                "line": team_line,
+                "result": result,
+            })
+        if as_num(total) is None:
             continue
         total_line = float(total)
         goals = row["gf"] + row["ga"]
@@ -1027,7 +1184,7 @@ def standings_map(league_id: str) -> dict:
             except (TypeError, ValueError):
                 points = None
             if tid:
-                out[tid] = {"rank": rank, "points": points}
+                out[tid] = {"rank": rank, "points": points, "played": as_num(stats.get("gamesPlayed"))}
     return out
 
 
@@ -1090,30 +1247,46 @@ def player_season(boxes: list[dict], team_id: str) -> dict:
 
 
 def periods_pack(boxes: list[dict], team_id: str) -> dict:
-    scored = [0] * 6
-    conceded = [0] * 6
-    matches = 0
-    missing = 0
+    scored, conceded, for_games, against_games, first = ([0] * 6 for _ in range(5))
+    stoppage_for, stoppage_against = [0, 0], [0, 0]
+    matches = missing = 0
     for box in boxes:
         view = team_side_view(box, team_id)
         if not view:
             continue
-        if not box.get("goals") and (view["gf"] or view["ga"]):
+        goals = [goal for goal in box.get("goals", []) if goal.get("period") in (None, 1, 2)]
+        if not goals and (view["gf"] or view["ga"]):
             missing += 1
             continue
         matches += 1
-        for goal in box.get("goals") or []:
+        hit_for, hit_against = set(), set()
+        for i, goal in enumerate(goals):
             bucket = minute_bucket(goal.get("clock"), goal.get("period"))
             if bucket is None:
                 continue
-            scoring_team = goal.get("teamId")
-            if goal.get("own"):
-                scoring_team = box["awayId"] if scoring_team == box["homeId"] else box["homeId"]
-            if scoring_team == team_id:
-                scored[bucket] += 1
-            else:
-                conceded[bucket] += 1
-    return {"for": scored, "against": conceded, "matches": matches, "missing": missing}
+            if i == 0:
+                first[bucket] += 1
+            own = goal.get("teamId") == team_id
+            (scored if own else conceded)[bucket] += 1
+            (hit_for if own else hit_against).add(bucket)
+            if "+" in str(goal.get("clock")):
+                (stoppage_for if own else stoppage_against)[int(bucket >= 3)] += 1
+        for bucket in hit_for:
+            for_games[bucket] += 1
+        for bucket in hit_against:
+            against_games[bucket] += 1
+    note = None
+    total = sum(scored)
+    peak = max(range(6), key=scored.__getitem__)
+    if total and scored[peak] / total >= .4:
+        note = f"全季有時間資料的進球，{PERIOD_LABELS[peak]}占 {round(100 * scored[peak] / total)}%。"
+    elif total:
+        for label, amount in (("上半場", sum(scored[:3])), ("下半場", sum(scored[3:]))):
+            if amount / total >= .65:
+                note = f"全季有時間資料的進球，{label}占 {round(100 * amount / total)}%。"
+    return {"for": scored, "against": conceded, "matches": matches, "missing": missing,
+            "forGames": for_games, "againstGames": against_games, "firstGoalPeriodDist": first,
+            "stoppageFor": stoppage_for, "stoppageAgainst": stoppage_against, "concentrationNote": note}
 
 
 def corners_pack(rows: list[dict]) -> dict:
@@ -1141,6 +1314,12 @@ def corners_pack(rows: list[dict]) -> dict:
         "avgShFor": rnd(mean(sh_for), 2) if sh_for else None,
         "avgShAgainst": rnd(mean(sh_against), 2) if sh_against else None,
         "sample": len(totals),
+        "totalDist": dict(zip(("8 角以下", "9–10 角", "11–12 角", "13 角以上"),
+                              (sum(t <= 8 for t in totals), sum(9 <= t <= 10 for t in totals),
+                               sum(11 <= t <= 12 for t in totals), sum(t >= 13 for t in totals)))) if totals else {},
+        "moreTieLess": {key: sum(compare(r["corners"], r["cornersAgainst"]) for r in rows
+                                  if r.get("corners") is not None and r.get("cornersAgainst") is not None)
+                        for key, compare in (("more", lambda a,b: a > b), ("tie", lambda a,b: a == b), ("less", lambda a,b: a < b))} if totals else {},
     }
 
 
@@ -1156,6 +1335,7 @@ def last_lineup(boxes: list[dict], team_id: str) -> dict:
 def rest_pack(all_rows: list[dict], team_name: str, game_start: str) -> dict:
     if not all_rows:
         return {
+            "lastExtraTime": None,
             "lastDate": "未提供", "lastLeague": "未提供", "lastSide": "未提供", "lastOpp": "未提供",
             "lastScore": "未提供", "restDays": None, "hours": None, "matchesLast14": 0,
             "matchesLast14Note": "未提供", "lastScoreText": "未提供",
@@ -1168,6 +1348,7 @@ def rest_pack(all_rows: list[dict], team_name: str, game_start: str) -> dict:
     window_start = start - timedelta(days=14)
     last14 = [r for r in all_rows if tw_dt(r["start"]) >= window_start]
     return {
+        "lastExtraTime": last.get("extraTime"),
         "lastDate": last["date"],
         "lastLeague": last["leagueName"],
         "lastSide": last["side"],
@@ -1227,11 +1408,16 @@ def h2h_pack(boxes: list[dict], away_id: str, home_id: str, away_name: str, home
             "ftHome": int(box["homeScore"]),
             "ftAway": int(box["awayScore"]),
             "ht": f"{ht_home} 比 {ht_away}" if ht_home is not None and ht_away is not None else "未提供",
-            "htHome": ht_home if ht_home is not None else 0,
-            "htAway": ht_away if ht_away is not None else 0,
-            "redHome": int(box.get("redHome") or 0),
-            "redAway": int(box.get("redAway") or 0),
-            "extra": None,
+            "htHome": ht_home,
+            "htAway": ht_away,
+            "redHome": box.get("redHome") if box.get("redHome") is not None else as_num(box["homeStats"].get("redCards")),
+            "redAway": box.get("redAway") if box.get("redAway") is not None else as_num(box["awayStats"].get("redCards")),
+            "extra": "含延長賽" if box.get("extraTime") else None,
+            **{key: [as_num(box[f"{side}Stats"].get(stat)) for side in ("away", "home")]
+               for key, stat in (("shots", "totalShots"), ("sot", "shotsOnTarget"), ("yellow", "yellowCards"))},
+            "corners": [box.get(f"corners{side.title()}") if box.get(f"corners{side.title()}") is not None
+                        else as_num(box[f"{side}Stats"].get("wonCorners")) for side in ("away", "home")],
+            "redEvents": box.get("redEvents", []),
         })
     away_wins = draws = home_wins = 0
     for m in matches:
@@ -1249,7 +1435,7 @@ def h2h_pack(boxes: list[dict], away_id: str, home_id: str, away_name: str, home
     league_counts = defaultdict(int)
     for m in matches:
         league_counts[m["league"]] += 1
-    detail = "、".join(f"{name} {count} 場" for name, count in league_counts.items()) or "沒有交手樣本"
+    detail = "、".join(f"{name} {count} 場" for name, count in league_counts.items()) or "暫無資料來源"
     return {
         "awayWins": away_wins,
         "homeWins": home_wins,
@@ -1257,9 +1443,532 @@ def h2h_pack(boxes: list[dict], away_id: str, home_id: str, away_name: str, home
         "newcastleWins": home_wins,
         "draws": draws,
         "matches": matches,
-        "detail": f"這 {len(matches)} 場都在 90 分鐘含補時內結束，沒有延長賽或十二碼。" if matches else "近三年沒有公開交手紀錄。",
-        "compNote": f"其中{detail}。每場上半場比分與紅牌已列在上方。" if matches else "沒有交手明細。",
+        "detail": f"近三年交手 {len(matches)} 場。" if matches else "暫無資料來源",
+        "compNote": f"其中{detail}。每場上半場比分與紅牌已列在上方。" if matches else "暫無資料來源",
     }
+
+
+SEASON_TOTALS = {"eng.1": 38, "esp.1": 38, "ita.1": 38, "ger.1": 34, "fra.1": 34,
+                 "aus.1": 26, "uefa.champions": 8}
+TIER_LABELS = {"top": "前段強隊", "mid": "中段球隊", "bot": "後段球隊"}
+REST_LABELS = {"short": "短休 0–3 天", "normal": "正常休 4–5 天", "long": "充裕休 6 天以上"}
+
+
+def comparison_history(league, boxes, standings, lines):
+    path = ROOT / "ledger" / f"{league['id']}-2026.json"
+    ledger = load_json(path).get("games", []) if path.exists() else []
+    games, markets = {}, dict(lines)
+    teams = set(standings)
+    for entry in ledger:
+        gid, away, home = str(entry["id"]), str(entry["away"]), str(entry["home"])
+        teams.update((away, home))
+        score = entry.get("espn")
+        if isinstance(score, list) and len(score) == 2 and all(isinstance(n, int) for n in score):
+            games[gid] = (tw_dt(entry["start"]), gid, away, home, *score)
+        international = as_dict(entry.get("international"))
+        market = {key: as_num(international.get(key)) for key in ("spread", "total")}
+        market.update({k: v for k, v in as_dict(lines.get(gid)).items() if v is not None})
+        markets[gid] = market
+    for gid, box in boxes.items():
+        if box.get("league") != league["id"] or box.get("season") != league["espnSeasons"][-1]:
+            continue
+        away, home = box["awayId"], box["homeId"]
+        teams.update((away, home))
+        if box.get("completed") and not box.get("extraTime") and None not in (box.get("awayScore"), box.get("homeScore")):
+            games[gid] = (tw_dt(box["start"]), gid, away, home, box["awayScore"], box["homeScore"])
+    return sorted(games.values()), teams, markets
+
+
+def comparison_packs(league, boxes, standings, lines, start, away_id, home_id, schedules):
+    games, teams, markets = comparison_history(league, boxes, standings, lines)
+    card_matches = football_cards_raw().get("matches") or {}
+    def known_by(game):
+        start, gid = game[:2]
+        card = as_dict(card_matches.get(f"{league['id']}/{gid}"))
+        finish = as_dict(boxes.get(gid)).get("endedAt") or card.get("endedAt")
+        if finish and start < tw_dt(finish):
+            return tw_dt(finish)
+        # A ledger kickoff with no finish timestamp cannot establish an early
+        # same-day result. Make it eligible on the following UTC date.
+        return (start.astimezone(timezone.utc) + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    # Points, goal difference, goals scored, wins, draws, losses.
+    table = {tid: [0] * 6 for tid in teams}
+    rows = {away_id: [], home_id: []}
+
+    def ranks():
+        order = sorted(table, key=lambda tid: tuple(-v for v in table[tid][:3]))
+        result = {}
+        for i, tid in enumerate(order):
+            result[tid] = result[order[i - 1]] if i and table[tid][:3] == table[order[i - 1]][:3] else i + 1
+        return result
+
+    def tier(rank):
+        if rank is None:
+            return None
+        # Round up each cutoff. Equal points, difference and goals share a rank.
+        return "top" if rank <= math.ceil(len(teams) / 3) else "mid" if rank <= math.ceil(len(teams) * 2 / 3) else "bot"
+
+    def rest_context(when, schedule):
+        prior = [box for box in schedule if tw_dt(box["start"]) < when]
+        days = max(0, (when.date() - tw_dt(prior[-1]["start"]).date()).days - 1) if prior else None
+        after_euro = any(box["league"].startswith("uefa.") and tw_dt(box["start"]).astimezone(timezone.utc).weekday() in (1, 2, 3)
+                         and when - tw_dt(box["start"]) <= timedelta(days=4) for box in prior)
+        return (None if days is None else "short" if days <= 3 else "normal" if days <= 5 else "long"), after_euro
+
+    kickoff = tw_dt(start)
+    by_time = defaultdict(list)
+    candidates = ((known_by(game), game) for game in games if game[0] < kickoff)
+    settled = sorted((finish, game) for finish, game in candidates if finish <= kickoff)
+    for _, game in settled:
+        by_time[game[0]].append(game)
+    timeline = iter(settled)
+    pending = next(timeline, None)
+
+    def advance(until):
+        nonlocal pending
+        while pending and pending[0] <= until:
+            _, (_, _, away, home, ag, hg) = pending
+            for tid, gf, ga in ((away, ag, hg), (home, hg, ag)):
+                wins, draws, losses = int(gf > ga), int(gf == ga), int(gf < ga)
+                for j, value in enumerate((3 * wins + draws, gf - ga, gf, wins, draws, losses)):
+                    table[tid][j] += value
+            pending = next(timeline, None)
+
+    for when, same_time in sorted(by_time.items()):
+        advance(when)
+        before = ranks() if any(sum(rec[3:]) for rec in table.values()) else {}
+        for _, gid, away, home, ag, hg in same_time:
+            box = boxes.get(gid) or {}
+            for tid, opp, gf, ga, side in ((away, home, ag, hg, "客"), (home, away, hg, ag, "主")):
+                if tid not in rows:
+                    continue
+                bucket, euro = rest_context(when, schedules[tid])
+                rows[tid].append({
+                    "id": gid, "date": when.strftime("%Y/%m/%d"), "start": when.isoformat(),
+                    "side": side, "oppId": opp, "opp": names().team(opp) or "暫無資料來源", "gf": gf, "ga": ga,
+                    "oppRankBefore": before.get(opp), "oppRecordBefore": record_text(*table[opp][3:]),
+                    "tier": tier(before.get(opp)), "bucket": bucket, "euro": euro, "homeId": home,
+                    "spreadHome": box.get("spreadHome"), "totalLine": box.get("total"),
+                })
+    advance(kickoff)
+
+    def summary(sample, tid):
+        wins = sum(r["gf"] > r["ga"] for r in sample)
+        draws = sum(r["gf"] == r["ga"] for r in sample)
+        losses = len(sample) - wins - draws
+        ats, ou = ats_ou_for_team(sample, tid, names().team(tid) or "", markets, limit=None)
+        ats.pop("rows")
+        ou.pop("rows")
+        return {"games": len(sample), "wins": wins, "draws": draws, "losses": losses,
+                "record": record_text(wins, draws, losses) if sample else None,
+                "avgFor": rnd(mean([r["gf"] for r in sample])),
+                "avgAgainst": rnd(mean([r["ga"] for r in sample])),
+                "net": rnd(mean([r["gf"] - r["ga"] for r in sample])), "ats": ats, "ou": ou}
+
+    today = ranks() if by_time else {}
+    same_tier, venue_tier, same_rest = {}, {}, {}
+    grouped = {}
+    for side, tid, opp, venue in (("away", away_id, home_id, "客"), ("home", home_id, away_id, "主")):
+        sample = rows[tid]
+        opp_tier = tier(today.get(opp))
+        grouped[tid] = defaultdict(list)
+        for row in sample:
+            if row["oppId"] != opp:
+                grouped[tid][row["oppId"]].append(row)
+        same_tier[side] = {
+            "todayOppTier": opp_tier, "todayOppTierLabel": TIER_LABELS.get(opp_tier),
+            "vsTodayTier": summary([r for r in sample if opp_tier and r["tier"] == opp_tier], tid),
+            "byTier": {key: summary([r for r in sample if r["tier"] == key], tid) for key in TIER_LABELS},
+        }
+        venue_tier[side] = summary([r for r in sample if opp_tier and r["tier"] == opp_tier and r["side"] == venue], tid)
+        bucket, euro = rest_context(kickoff, schedules[tid])
+        buckets = {key: summary([r for r in sample if r["bucket"] == key], tid) for key in REST_LABELS}
+        same_rest[side] = {
+            "todayBucket": bucket, "todayBucketLabel": REST_LABELS.get(bucket), "todayAfterEuro": euro,
+            "inTodayBucket": buckets[bucket] if bucket else summary([], tid), "byBucket": buckets,
+            "afterEuroStats": summary([r for r in sample if r["euro"]], tid),
+        }
+    common = grouped[away_id].keys() & grouped[home_id].keys()
+    common = sorted(common, key=lambda opp: (max(grouped[away_id][opp][-1]["start"], grouped[home_id][opp][-1]["start"]), opp), reverse=True)[:5]
+    details, totals = [], {"opponentCount": len(common)}
+    for opp in common:
+        item = {"oppId": opp, "oppName": names().team(opp) or "暫無資料來源"}
+        for side, tid in (("away", away_id), ("home", home_id)):
+            records = grouped[tid][opp]
+            matches = []
+            for r in records:
+                match_ats, match_ou = ats_ou_for_team([r], tid, names().team(tid) or "", markets)
+                matches.append({**{k: r[k] for k in ("date", "side", "oppRankBefore", "oppRecordBefore")},
+                                "scoreText": f"{names().team(tid)} {r['gf']} : {r['ga']} {item['oppName']}",
+                                "winner": names().team(tid) if r["gf"] > r["ga"] else item["oppName"] if r["gf"] < r["ga"] else "和",
+                                "net": r["gf"] - r["ga"],
+                                "spreadResult": match_ats["rows"][0]["result"] if match_ats["rows"] else None,
+                                "totalResult": match_ou["rows"][0]["result"] if match_ou["rows"] else None})
+            item[side] = {k: v for k, v in summary(records, tid).items() if k in ("games", "record")}
+            item[side]["matches"] = matches
+        details.append(item)
+    for side, tid in (("away", away_id), ("home", home_id)):
+        totals[side] = summary([r for r in rows[tid] if r["oppId"] in common], tid)
+    return {"commonOpponents": details, "commonOpponentsSummary": totals, "sameTier": same_tier,
+            "venueSameTier": venue_tier, "sameRest": same_rest}
+
+
+def zone_gaps(standings, team, league):
+    by_rank = {row["rank"]: row["points"] for row in standings.values() if row.get("rank") and row.get("points") is not None}
+    rank, points = team.get("rank"), team.get("points")
+    result = {"top4Gap": None, "relegationGap": None}
+    if rank is None or points is None:
+        return result
+    if league == "uefa.champions":
+        upper, lower, upper_name, lower_name, label = 8, 24, "前 8", "晉級區", "淘汰區"
+    elif len(by_rank) in (18, 20) and league in SEASON_TOTALS:
+        upper, lower, upper_name, lower_name, label = 4, len(by_rank) - 3, "前 4", "安全區", "降級區"
+    else:
+        return result
+    if rank <= upper and upper + 1 in by_rank:
+        result["top4Gap"] = f"領先第 {upper + 1} 名 {points - by_rank[upper + 1]} 分"
+    elif rank > upper and upper in by_rank:
+        result["top4Gap"] = f"距{upper_name} 差 {by_rank[upper] - points} 分"
+    if rank <= lower and lower + 1 in by_rank:
+        result["relegationGap"] = f"領先{label} {points - by_rank[lower + 1]} 分"
+    elif rank > lower and lower in by_rank:
+        result["relegationGap"] = f"距{lower_name}差 {by_rank[lower] - points} 分"
+    return result
+
+
+# City-centre coordinates for estimating straight-line travel between venues.
+CITY_POINTS = {
+    "Hull": (53.7457, -0.3367), "Ipswich": (52.0567, 1.1482), "Coventry": (52.4068, -1.5197),
+    "Getafe": (40.3083, -3.7324), "Pamplona": (42.8125, -1.6458), "Vigo": (42.2406, -8.7207),
+    "Elche": (38.2699, -0.7126), "Vitoria-Gasteiz": (42.8467, -2.6727),
+    "Udine": (46.0711, 13.2346), "Lecce": (40.3515, 18.1750), "Como": (45.8081, 9.0852),
+    "Parma": (44.8015, 10.3279), "Monza": (45.5845, 9.2744), "Cagliari": (39.2238, 9.1217),
+    "Brentford": (51.4880, -0.3090), "Falmer": (50.8640, -0.0770),
+    "London": (51.5074, -0.1278), "Manchester": (53.4808, -2.2426), "Liverpool": (53.4084, -2.9916),
+    "Newcastle upon Tyne": (54.9783, -1.6178), "Birmingham": (52.4862, -1.8904),
+    "Nottingham": (52.9548, -1.1581), "Leeds": (53.8008, -1.5491), "Sunderland": (54.9069, -1.3838),
+    "Brighton": (50.8225, -0.1372), "Bournemouth": (50.7192, -1.8808), "Wolverhampton": (52.587, -2.1288),
+    "Burnley": (53.7893, -2.2405), "Madrid": (40.4168, -3.7038), "Barcelona": (41.3851, 2.1734),
+    "Sevilla": (37.3891, -5.9845), "Valencia": (39.4699, -0.3763), "Bilbao": (43.263, -2.935),
+    "Villarreal": (39.9383, -0.1009), "Girona": (41.9794, 2.8214), "San Sebastián": (43.3183, -1.9812),
+    "Rome": (41.9028, 12.4964), "Milano": (45.4642, 9.1900), "Turin": (45.0703, 7.6869),
+    "Naples": (40.8518, 14.2681), "Florence": (43.7696, 11.2558), "Bergamo": (45.6983, 9.6773),
+    "Bologna": (44.4949, 11.3426), "Genoa": (44.4056, 8.9463),
+    "Munich": (48.1351, 11.582), "Dortmund": (51.5136, 7.4653), "Berlin": (52.52, 13.405),
+    "Leipzig": (51.3397, 12.3731), "Frankfurt": (50.1109, 8.6821), "Leverkusen": (51.0459, 7.0192),
+    "Paris": (48.8566, 2.3522), "Marseille": (43.2965, 5.3698), "Lyon": (45.764, 4.8357),
+    "Lille": (50.6292, 3.0573), "Nice": (43.7102, 7.262), "Monaco": (43.7384, 7.4246),
+    "Sydney": (-33.8688, 151.2093), "Melbourne": (-37.8136, 144.9631), "Perth": (-31.9523, 115.8613),
+    "Adelaide": (-34.9285, 138.6007), "Brisbane": (-27.4698, 153.0251), "Newcastle": (-32.9283, 151.7817),
+    "Gosford": (-33.4267, 151.3417), "Wellington": (-41.2866, 174.7756), "Auckland": (-36.8509, 174.7645),
+}
+CITY_ALIASES = {"Newcastle-upon-Tyne": "Newcastle upon Tyne", "San Sebastian": "San Sebastián",
+                "Manises": "Valencia", "Genova": "Genoa", "Newcastle, New South Wales": "Newcastle",
+                "Leganés, Madrid": "Madrid", "Milan": "Milano", "Torino": "Turin", "Roma": "Rome", "Napoli": "Naples",
+                "Munchen": "Munich", "München": "Munich", "Seville": "Sevilla", "Firenze": "Florence",
+                "Campbelltown": "Sydney", "Parramatta": "Sydney", "Moore Park": "Sydney"}
+
+
+def travel_pack(venue, city, prior, team_id):
+    def point(place):
+        return CITY_POINTS.get(CITY_ALIASES.get(place, place))
+    origin = point(prior[-1].get("city")) if prior else None
+    if not origin:
+        origin = next((point(box.get("city")) for box in reversed(prior)
+                       if box["homeId"] == team_id and not box.get("neutralSite") and point(box.get("city"))), None)
+    destination = point(city)
+    distance = None
+    if origin and destination:
+        a, b = map(math.radians, origin)
+        c, d = map(math.radians, destination)
+        hav = math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2
+        distance = round(6371 * 2 * math.asin(min(1, math.sqrt(hav))))
+    surface = str(venue.get("surface") or venue.get("grass") or "").lower()
+    pitch = {"hybrid": "混合草皮", "grass": "天然草皮", "natural grass": "天然草皮", "true": "天然草皮",
+             "artificial": "人工草皮", "artificial turf": "人工草皮"}.get(surface)
+    elevation = as_num(venue.get("elevationM"))
+    return {"awayDistanceKm": distance, "elevationM": round(elevation) if elevation is not None else None,
+            "pitchType": pitch}
+
+
+def referee_stats(referee, league, start, boxes, team_ids):
+    rows = {}
+    for year in (2025, 2026):
+        path = DATA / "football-cards" / f"{year}.json"
+        if path.exists():
+            rows.update(load_json(path).get("matches") or {})
+    for box in boxes.values():
+        if not box.get("completed"):
+            continue
+        key = f"{box['league']}/{box['id']}"
+        row = rows.setdefault(key, {"league": box["league"], "start": box["start"],
+                                   "teams": [box["homeId"], box["awayId"]]})
+        if box.get("referee"):
+            row = {**row, "referee": {"name": box["referee"]}}
+            rows[key] = row
+        for field, stat in (("yellow", "yellowCards"), ("red", "redCards"), ("fouls", "foulsCommitted"), ("pen", "penaltyKickShots")):
+            pair = [as_num(box[f"{side}Stats"].get(stat)) for side in ("home", "away")]
+            if None not in pair:
+                row[field] = pair
+
+    def counts(sample):
+        def pair_rows(key):
+            return [row[key] for row in sample if isinstance(row.get(key), list) and len(row[key]) == 2 and None not in row[key]]
+        yellows, reds, fouls = (pair_rows(key) for key in ("yellow", "red", "fouls"))
+        return {"games": len(sample), "avgYellow": rnd(mean(list(map(sum, yellows)))),
+                "avgRed": rnd(mean(list(map(sum, reds)))), "redGames": sum(sum(p) > 0 for p in reds) if reds else None,
+                "homeYellow": rnd(mean([y[0] for y in yellows])), "awayYellow": rnd(mean([y[1] for y in yellows])),
+                "avgFouls": rnd(mean(list(map(sum, fouls))))}
+
+    valid = sorted((row for row in rows.values() if row.get("start") and tw_dt(row["start"]) < tw_dt(start)),
+                   key=lambda row: tw_dt(row["start"]), reverse=True)
+    season_start = datetime(2026, 8, 1, tzinfo=TW)
+    personal = [row for row in valid if referee and str(as_dict(row.get("referee")).get("name") or "").casefold() == referee.casefold()]
+    def listing(row):
+        teams = row.get("teams") or []
+        return {"date": tw_date(row["start"]), "league": LEAGUE_NAME.get(row["league"]),
+                "teams": [names().team(str(tid)) for tid in teams], "yellow": row.get("yellow"),
+                "red": row.get("red"), "fouls": row.get("fouls")}
+    penalties = [sum(row["pen"]) for row in personal if row.get("pen")]
+    return {
+        "domestic": counts([row for row in personal if re.search(r"\.\d+$", row["league"])]),
+        "international": counts([row for row in personal if row["league"].startswith("uefa.")]),
+        "cup": counts([row for row in personal if not row["league"].startswith("uefa.") and not re.search(r"\.\d+$", row["league"])]),
+        "penGames": sum(p > 0 for p in penalties) if penalties else None, "avgPen": rnd(mean(penalties)),
+        "recentMatches": [listing(row) for row in personal[:5]],
+        "teamMatches": [listing(row) for row in personal if set(map(str, row.get("teams") or [])) & team_ids],
+        "leagueAvg": counts([row for row in valid if row["league"] == league and tw_dt(row["start"]) >= season_start]),
+    }
+
+
+def international_move(summary, away, home):
+    def first(*values):
+        return next((as_num(value) for value in values if as_num(value) is not None), None)
+
+    for odds in as_list(as_dict(summary).get("pickcenter")):
+        opening, current = as_dict(odds.get("open")), as_dict(odds.get("current"))
+        spread_market = as_dict(as_dict(odds.get("pointSpread")).get("home"))
+        total_market = as_dict(as_dict(odds.get("total")).get("over"))
+        os = first(odds.get("openSpread"), opening.get("spread"), as_dict(spread_market.get("open")).get("line"))
+        cs = first(current.get("spread"), odds.get("spread"), as_dict(spread_market.get("close")).get("line"))
+        ot = first(odds.get("openOverUnder"), opening.get("overUnder"), str(as_dict(total_market.get("open")).get("line") or "").lstrip("oO"))
+        ct = first(current.get("overUnder"), odds.get("overUnder"), str(as_dict(total_market.get("close")).get("line") or "").lstrip("oO"))
+        def favored(line):
+            return handicap_text(away, -line) if line > 0 else handicap_text(home, line)
+        spread = {"open": favored(os), "current": favored(cs)} if None not in (os, cs) else None
+        total = {"open": ot, "current": ct} if None not in (ot, ct) else None
+        if spread or total:
+            return {"spread": spread, "total": total}
+    return None
+
+
+_FPL_PLAYERS = None
+_FPL_FIXTURES = None
+
+
+def fpl_players(team_id):
+    global _FPL_PLAYERS
+    if _FPL_PLAYERS is None:
+        _FPL_PLAYERS = defaultdict(list)
+        try:
+            data = fetch_json("https://fantasy.premierleague.com/api/bootstrap-static/", CACHE / "fpl-bootstrap.json")
+        except Exception:
+            return []
+        teams = {row["id"]: FPL_TO_ESPN.get(row["name"].strip().lower()) for row in data.get("teams", [])}
+        for row in data.get("elements", []):
+            tid = teams.get(row.get("team"))
+            if tid:
+                full = f"{row.get('first_name') or ''} {row.get('second_name') or ''}".strip()
+                _FPL_PLAYERS[tid].append({**row, "name": names().player(tid, full) or names().player(tid, row.get("web_name") or "") or full,
+                                          "english": full})
+    return _FPL_PLAYERS.get(team_id, [])
+
+
+def fpl_round(game):
+    global _FPL_FIXTURES
+    if _FPL_FIXTURES is None:
+        try:
+            data = fetch_json("https://fantasy.premierleague.com/api/bootstrap-static/", CACHE / "fpl-bootstrap.json")
+            teams = {row["id"]: FPL_TO_ESPN.get(row["name"].strip().lower()) for row in data.get("teams", [])}
+            fixtures = fetch_json("https://fantasy.premierleague.com/api/fixtures/", CACHE / "fpl-fixtures.json")
+            _FPL_FIXTURES = {(teams.get(row.get("team_a")), teams.get(row.get("team_h")), tw_dt(row["kickoff_time"])): row.get("event")
+                             for row in fixtures if row.get("kickoff_time")}
+        except Exception:
+            _FPL_FIXTURES = {}
+    return _FPL_FIXTURES.get((game["awayId"], game["homeId"], tw_dt(game["start"])))
+
+
+def lineup_changes(boxes, tid):
+    def side(box):
+        return "home" if box["homeId"] == tid else "away"
+    last = boxes[-1] if boxes else {}
+    prev = boxes[-2] if len(boxes) > 1 else {}
+    last_roster = last.get("rosters", {}).get(side(last), []) if last else []
+    prev_roster = prev.get("rosters", {}).get(side(prev), []) if prev else []
+    last_starters = [p["name"] for p in last_roster if p.get("starter") and p.get("name")]
+    prev_starters = [p["name"] for p in prev_roster if p.get("starter") and p.get("name")]
+    entered = [name for name in last_starters if name not in prev_starters] if prev_starters else []
+    left = [name for name in prev_starters if name not in last_starters] if last_starters else []
+    absent = {p["id"] or p["name"] for p in prev_roster if p.get("active") or p.get("apps")}
+    returning = [p["name"] for p in last_roster if p.get("apps") and (p["id"] or p["name"]) not in absent] if prev_roster else []
+    return {
+        "lastStarters": last_starters,
+        "changes": {"changed": bool(entered or left) if last_starters and prev_starters else None,
+                    "entered": entered, "left": left, "lastDate": tw_date(last["start"]) if last else None,
+                    "prevDate": tw_date(prev["start"]) if prev else None},
+        "bench": [p["name"] for p in last_roster if not p.get("starter") and (p.get("active") or p.get("subbedIn"))],
+    }, returning
+
+
+def enhance_players(pack, boxes, tid, league):
+    stats = defaultdict(list)
+    unused = defaultdict(int)
+    first_subs, recent_subs = [], []
+    totals = defaultdict(int)
+    fpl = fpl_players(tid) if league == "eng.1" else []
+    fpl_names = {row["name"]: row for row in fpl}
+    for box in boxes:
+        side = "home" if box["homeId"] == tid else "away"
+        end = 120 if box.get("extraTime") else 90
+        subs = box.get(f"subMinutes{side.title()}") or []
+        if subs:
+            first_subs.append(min(subs))
+        if subs or box.get("eventsComplete"):
+            recent_subs.append({"date": tw_date(box["start"]), "minutes": subs})
+        for p in box.get("rosters", {}).get(side, box["players"][side]):
+            if not p.get("apps"):
+                if p.get("active"):
+                    unused[p["name"]] += 1
+                continue
+            sub_in = 0 if p.get("starter") else p.get("subInMin")
+            sub_out = p.get("subOutMin")
+            if sub_out is None and p.get("red"):
+                reds = [r for r in box.get("redEvents", []) if r["side"] == side and r["player"] == p["name"]]
+                clock = re.match(r"\d+", str(reds[0]["minute"])) if reds else None
+                sub_out = int(clock.group()) if clock else None
+            minutes = None if sub_in is None or sub_out is None and (p.get("subbedOut") or p.get("red")) else max(0, (sub_out if sub_out is not None else end) - sub_in)
+            pen = box.get("penGoalPlayers", {}).get(p["id"], 0)
+            side_pen = as_num(box[f"{side}Stats"].get("penaltyKickGoals"))
+            if not pen and not (side_pen == 0 or p["goals"] == 0 or box.get("eventsComplete")):
+                pen = None
+            totals[p["name"]] += pen or 0
+            stats[p["name"]].append({
+                "date": tw_date(box["start"]), "side": "主" if side == "home" else "客",
+                "opp": names().team(box["awayId" if side == "home" else "homeId"]),
+                "starter": p["starter"], "subOutMin": p.get("subOutMin"), "minutes": minutes, "penGoals": pen,
+                **{key: p.get(key) for key in ("goals", "assists", "shots", "sot", "yellow", "red", "fouls")},
+            })
+    for player in pack["players"]:
+        name = player["name"]
+        games = stats[name]
+        fpl_row = fpl_names.get(name, {})
+        exact = fpl_row.get("minutes") if (fpl_row.get("starts"), fpl_row.get("goals_scored")) == (player["starts"], player["goals"]) else None
+        minutes = exact if exact is not None else sum(r["minutes"] for r in games) if games and all(r["minutes"] is not None for r in games) else None
+        pens = sum(r["penGoals"] for r in games) if games and all(r["penGoals"] is not None for r in games) else None
+        def split(starter):
+            picked = [r for r in games if r["starter"] == starter]
+            return {"apps": len(picked), **{key: sum(r[key] or 0 for r in picked) for key in ("goals", "assists", "shots", "sot")}}
+        player.update({
+            "subIns": player["apps"] - player["starts"], "unused": unused[name], "minutes": minutes,
+            "minutesEstimated": exact is None and minutes is not None,
+            "avgSubOffMin": rnd(mean([r["subOutMin"] for r in games])),
+            "goalGames": sum(r["goals"] > 0 for r in games), "braceGames": sum(r["goals"] >= 2 for r in games),
+            "cardGames": sum(bool(r["yellow"] or r["red"]) for r in games),
+            "penGoals": pens, "nonPenGoals": player["goals"] - pens if pens is not None else None,
+            "goalShare": rnd(100 * player["goals"] / pack["teamGoals"], 1) if pack["teamGoals"] else None,
+            **{out: rnd(90 * player[key] / minutes) if minutes else None
+               for out, key in (("per90Goals", "goals"), ("per90Shots", "shots"), ("per90Sot", "sot"))},
+            "avgFouls": rnd(mean([r["fouls"] for r in games])),
+            "asStarter": split(True), "asSub": split(False), "recentGames": games[-5:][::-1],
+        })
+    choice = next((row["name"] for row in fpl if row.get("penalties_order") == 1), None)
+    scorers = sorted((name for name in totals if totals[name]), key=lambda name: (-totals[name], name))
+    pack["penaltyTaker"] = choice or (scorers[0] if scorers and (len(scorers) == 1 or totals[scorers[0]] > totals[scorers[1]]) else None)
+    pack["penaltyTakerSource"] = "第一順位" if choice else "本季十二碼進球最多" if pack["penaltyTaker"] else None
+    pack["subTiming"] = {"avgFirstMin": rnd(mean(first_subs), 1), "recent": recent_subs[-5:][::-1]}
+
+
+def complete_snapshot(payload, game, league, boxes, standings, summary, prior, referee):
+    match = payload["match"]
+    away, home = (match[side]["id"] for side in ("away", "home"))
+    venue = as_dict(as_dict(as_dict(summary).get("gameInfo")).get("venue"))
+    header = (as_dict(as_dict(summary).get("header")).get("competitions") or [{}])[0]
+    neutral = header.get("neutralSite", game.get("neutralSite"))
+    league_id = league["id"]
+    domestic = bool(re.search(r"\.\d+$", league_id))
+    match["homeAway"] = "中立場" if neutral is True else "主客場"
+    match["drawRule"] = "90 分鐘含補時，平手各得 1 分" if domestic else "90 分鐘含補時（盤口以正規時間結算）"
+    match["firstLeg"] = None
+    if not domestic and not any("league phase" in str(note.get("text", "")).lower() for note in header.get("notes") or []):
+        for box in reversed(prior[away]):
+            delta = tw_dt(game["start"]) - tw_dt(box["start"])
+            if delta > timedelta(days=30):
+                break
+            if box["league"] == league_id and box.get("season") == league["espnSeasons"][-1] and {box["awayId"], box["homeId"]} == {away, home} and None not in (box["awayScore"], box["homeScore"]):
+                match["firstLeg"] = f"{names().team(box['awayId'])} {box['awayScore']} : {box['homeScore']} {names().team(box['homeId'])}"
+                break
+    match["travel"] = travel_pack(venue, game.get("city"), prior[away], away)
+    match["venueRecord"] = {}
+    payload["yellowSuspensionRisk"] = {}
+    payload["injuries"]["returning"] = {}
+    for side, tid in (("away", away), ("home", home)):
+        team = match[side]
+        played = standings.get(tid, {}).get("played")
+        season_total = SEASON_TOTALS.get(league_id)
+        team.update(played=int(played) if played is not None else None,
+                    remaining=max(0, season_total - int(played)) if season_total and played is not None else None,
+                    zoneGaps=zone_gaps(standings, standings.get(tid, {}), league_id))
+        stadium = game.get("venue") or venue.get("fullName")
+        at_venue = [team_side_view(box, tid) for box in prior[tid] if stadium and box.get("venue") == stadium]
+        at_venue = [row for row in at_venue if row]
+        if at_venue:
+            wins = sum(row["gf"] > row["ga"] for row in at_venue)
+            draws = sum(row["gf"] == row["ga"] for row in at_venue)
+            match["venueRecord"][side] = {"games": len(at_venue), "record": record_text(wins, draws, len(at_venue) - wins - draws)}
+        else:
+            match["venueRecord"][side] = None
+        season = [box for box in prior[tid] if box["league"] == league_id and box.get("season") in (None, league["espnSeasons"][-1])]
+        lineup, returning = lineup_changes(prior[tid], tid)
+        # Keep the existing league lineup field and also identify the most recent match.
+        payload["lineups"][side].update(lineup)
+        payload["injuries"]["returning"][side] = sorted(set(returning + [
+            row["name"] for row in fpl_players(tid) if row.get("news") and (row.get("chance_of_playing_next_round") or 0) >= 75
+        ])) if league_id == "eng.1" else returning
+        risk = {"eng.1": 4, "esp.1": 4, "ita.1": 4, "ger.1": 4, "fra.1": 2}.get(league_id)
+        players = payload["players"][side]
+        payload["yellowSuspensionRisk"][side] = [row["name"] for row in players["players"] if row["yellow"] == risk] if risk else []
+        enhance_players(players, season, tid, league_id)
+        appearances = {row["name"]: row["apps"] for row in players["players"]}
+        payload["injuries"][side] = [
+            {**row, "apps": appearances.get(row["name"])} for row in payload["injuries"][side]
+        ]
+        no_red = []
+        for box in season:
+            row = team_side_view(box, tid)
+            if row and row["red"] == 0:
+                row.update(date=tw_date(box["start"]), opp=names().team(row["oppId"]) or "暫無資料來源")
+                no_red.append(row)
+        payload["forms"][side]["noRed"] = form_pack(no_red, team["name"])
+    played = [match[side]["played"] for side in ("away", "home")]
+    if not game.get("round") and domestic:
+        event = fpl_round(game) if league_id == "eng.1" else None
+        if event is None and None not in played:
+            # A completed match may already be included in the standings.
+            event = max(played) + (0 if game.get("completed") else 1)
+        if event is not None:
+            match["round"] = f"第 {event} 輪"
+    match["dataCompleteness"] = [label for label, present in (
+        ("交手", payload["h2h"]["matches"]),
+        ("角球", any(payload["corners"][side]["sample"] for side in ("away", "home"))),
+        ("黃紅牌", any(payload["forms"][side]["all"]["yellow"] is not None or payload["forms"][side]["all"]["redGames"] is not None for side in ("away", "home"))),
+        ("共同對手", payload["commonOpponents"]),
+        ("先發", any(payload["lineups"][side]["lastStarters"] for side in ("away", "home"))),
+    ) if present]
+    payload["referee"]["name"] = names().referee(referee) or referee
+    if referee:
+        payload["referee"]["status"] = f"本場主裁判 {payload['referee']['name']}"
+    payload["referee"]["stats"] = referee_stats(referee, league_id, game["start"], boxes, {away, home})
+    payload["odds"]["internationalMove"] = international_move(summary, match["away"]["name"], match["home"]["name"])
 
 
 def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standings, lines, upcoming_summary):
@@ -1274,14 +1983,14 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
     def before_boxes(team_id, league_only=False):
         rows = []
         for box in team_boxes.get(team_id) or []:
-            if box["start"] >= start or not box.get("completed"):
+            if not box.get("completed") or tw_dt(box["start"]) >= tw_dt(start):
                 continue
             if league_only and box["league"] != league["id"]:
                 continue
             if league_only and box.get("season") not in (None, current_season):
                 continue
             rows.append(box)
-        rows.sort(key=lambda b: b["start"])
+        rows.sort(key=lambda b: tw_dt(b["start"]))
         return rows
 
     def league_views(team_id):
@@ -1352,6 +2061,8 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         officials = ((upcoming_summary.get("gameInfo") or {}).get("officials") or [])
         if officials:
             referee_en = officials[0].get("displayName") or officials[0].get("fullName")
+    assignment = as_dict(as_dict(football_cards_raw().get("assignments")).get(f"{league['id']}/{game['id']}"))
+    referee_en = referee_en or as_dict(assignment.get("referee")).get("name")
     referee_zh = names().referee(referee_en)
     current_box = boxes_by_id.get(game["id"]) if game.get("completed") else None
     scoreboard = {
@@ -1391,8 +2102,8 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         },
         "compareHeader": {"away": f"{away_name}（客）", "home": f"{home_name}（主）"},
         "coaches": {
-            "away": {"name": "未提供", "changed": False, "previous": "未提供"},
-            "home": {"name": "未提供", "changed": False, "previous": "未提供"},
+            "away": {"name": "未提供", "changed": None, "previous": "未提供"},
+            "home": {"name": "未提供", "changed": None, "previous": "未提供"},
         },
         "forms": {
             "away": {
@@ -1466,6 +2177,14 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         },
         "ou": {"away": ou_a, "home": ou_h},
     }
+    prior = {tid: before_boxes(tid) for tid in (away_id, home_id)}
+    complete_schedule = {}
+    for tid in (away_id, home_id):
+        events = {row["id"]: row for row in team_sched.get(tid, []) if row.get("completed") and row.get("start")}
+        events.update({row["id"]: row for row in prior[tid]})
+        complete_schedule[tid] = sorted(events.values(), key=lambda row: tw_dt(row["start"]))
+    payload.update(comparison_packs(league, boxes_by_id, standings, lines, start, away_id, home_id, complete_schedule))
+    complete_snapshot(payload, game, league, boxes_by_id, standings, upcoming_summary, prior, referee_en)
     return payload
 
 
@@ -1619,10 +2338,25 @@ def build():
         "leagues": [],
     }
     snapshots = []
+    filter_ids = {value.strip() for value in os.environ.get("FOOTBALL_V2_LEAGUES", "").split(",") if value.strip()}
     for league in LEAGUES:
+        if filter_ids and league["id"] not in filter_ids:
+            continue
         print("收集", league["name"])
         try:
             games = collect_league_games(league, dates_tw)
+            for game in games:
+                saved = history.get(f"{league['id']}/{game['id']}") or {}
+                score = saved.get("score")
+                if (not game["completed"] and isinstance(score, list) and len(score) == 2
+                        and all(isinstance(value, int) for value in score)
+                        and saved.get("teams") == [game["homeId"], game["awayId"]]
+                        and saved.get("start") and tw_dt(saved["start"]) == tw_dt(game["start"])):
+                    # An earlier cached scoreboard can still show this verified final as live.
+                    home, away = score
+                    winner = "home" if home > away else "away" if away > home else ""
+                    game.update(completed=True, live=False, homeScore=home, awayScore=away,
+                                winnerSide=winner, clock="", period=None)
             snaps = build_league(league, games, lines, history, corners, cards)
             snapshots.extend(snaps)
             hub["leagues"].append(league_status(league["name"], [hub_game_row(s) for s in snaps]))
@@ -1632,17 +2366,39 @@ def build():
             print(league["name"], "失敗", err)
             hub["leagues"].append(league_status(league["name"], [], err))
 
-    clear_old_games()
+    if snapshots:
+        for snap in snapshots:
+            match = snap["match"]
+            previous_path = OUT_DIR / "games" / f"{match['leagueId']}-{match['id']}.json"
+            if not previous_path.exists():
+                continue
+            previous = load_json(previous_path)
+            previous_start = as_dict(previous.get("match")).get("scoreboard", {}).get("start")
+            if previous_start and tw_dt(previous_start) == tw_dt(match["scoreboard"]["start"]) and previous.get("weather"):
+                snap["weather"] = previous["weather"]
+                match["dataCompleteness"].append("天氣")
+        if filter_ids:
+            for old in (OUT_DIR / "games").glob("*.json"):
+                if any(old.name.startswith(f"{league_id}-") for league_id in filter_ids):
+                    old.unlink()
+        else:
+            clear_old_games()
+    if filter_ids and HUB_OUT.exists():
+        updated = {league["league"] if "league" in league else league["name"]: league for league in hub["leagues"]}
+        previous = load_json(HUB_OUT).get("leagues", [])
+        hub["leagues"] = list({**{row.get("league", row.get("name")): row for row in previous}, **updated}.values())
     for snap in snapshots:
         file_id = f"{snap['match']['leagueId']}-{snap['match']['id']}"
         dump_json(OUT_DIR / "games" / f"{file_id}.json", snap)
 
     dump_json(HUB_OUT, hub)
-    if snapshots:
+    previous_featured = as_dict(load_json(PREVIEW_OUT).get("match")) if PREVIEW_OUT.exists() else {}
+    keep_featured = filter_ids and previous_featured.get("leagueId") not in filter_ids and previous_featured.get("leagueId")
+    if snapshots and not keep_featured:
         featured = sorted(snapshots, key=lambda s: (s["match"]["taiwanDate"], s["match"]["taiwanTime"]))[0]
         dump_json(PREVIEW_OUT, featured)
         print("featured", featured["match"]["away"]["name"], featured["match"]["home"]["name"])
-    else:
+    elif not snapshots:
         print("窗內沒有場次，保留既有 football-v2-preview.json")
     print("wrote", HUB_OUT, "games", len(snapshots))
     for lg in hub["leagues"]:

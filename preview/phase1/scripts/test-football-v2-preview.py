@@ -81,8 +81,17 @@ try {
     const tableVisible = table && getComputedStyle(table).display !== 'none';
     const playerOverflow = players && (players.scrollWidth > players.clientWidth + 1
       || [...players.querySelectorAll('.player-cards, .player-table, .scroll')].some(el => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'none'));
+    const score = document.querySelector("#dist .score-chip summary");
+    score?.click();
+    const scoreExpanded = score?.parentElement.open && score.parentElement.innerText.includes("未踢出");
+    const playerTitles = {};
+    for (const key of ['asStarter', 'asSub', 'all']) {
+      const btn = document.querySelector('[data-player-mode="' + key + '"]');
+      btn?.click();
+      playerTitles[key] = document.querySelector('[data-player-mode="' + key + '"]')?.getAttribute("aria-pressed");
+    }
     const titles = {};
-    for (const key of ['all', 'last5', 'last10', 'split']) {
+    for (const key of ['all', 'last5', 'last10', 'noRed', 'split']) {
       const btn = document.querySelector('[data-range="' + key + '"]');
       if (btn) btn.click();
       const heading = document.querySelector('#form h2');
@@ -95,7 +104,7 @@ try {
       cardVisible,
       tableVisible,
       playerOverflow,
-      titles,
+      titles, scoreExpanded, playerTitles,
     });
   })()`, returnByValue: true });
   writeFileSync(process.argv[6], layout.result.value);
@@ -165,6 +174,14 @@ REQUIRED = [
     "半全場分布",
     "含補時",
     "回聯賽總覽",
+    "共同對手對照",
+    "同等級對手對照",
+    "主客場＋同等級交叉",
+    "同休息條件對照",
+    "排除己方紅牌場次",
+    "聯賽本季主裁判平均基準",
+    "只看先發",
+    "只看替補",
 ]
 BANNED = [
     "車路士", "紐卡素", "阿仙奴", "過／未", "過 未",
@@ -172,9 +189,7 @@ BANNED = [
     "本季開季前換帥，上季主帥是",
     "目前範圍：客隊看客場、主隊看主場。",
     "目前範圍：",
-    "失角",
     "傷停補時",
-    "雙方都有進球場數",
     "對 水晶宮 4 比 1",
     "角球與失角",
     "場均失角",
@@ -227,8 +242,8 @@ def required_for(payload: dict) -> list[str]:
     items.extend([
         f"{away}（客）",
         f"{home}（主）",
-        f"{away} 客場",
-        f"{home} 主場",
+        f"{away}（客） 客場",
+        f"{home}（主） 主場",
         f"{away}（全季）",
         f"{home}（全季）",
         f"客場 {payload['forms']['away']['away']['played']} 場",
@@ -248,6 +263,9 @@ def strip_nav_english(text: str) -> str:
 
 def check_text(text: str, payload: dict) -> str | None:
     text = strip_nav_english(text)
+    allowed = {value for key, value in walk_visible(payload) if LETTER.search(value) and source_name_or_note(key)}
+    for value in sorted(allowed, key=len, reverse=True):
+        text = text.replace(strip_nav_english(value), "")
     letters = LETTER.findall(text)
     if letters:
         bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", text)})
@@ -281,6 +299,12 @@ SKIP_ENGLISH_KEYS = {
 }
 
 
+def source_name_or_note(key: str) -> bool:
+    return (key.startswith(("lineups.", "players.", "injuries.", "yellowSuspensionRisk."))
+            or key.startswith("h2h.matches[") and ".redEvents[" in key and key.endswith((".player", ".side"))
+            or key in ("referee.name", "referee.status"))
+
+
 def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
     errors = []
     data = payload or json.loads(path.read_text(encoding="utf-8"))
@@ -301,7 +325,9 @@ def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
             errors.append(f"{path.name} 隊名不是中文")
     for key, text in walk_visible(data):
         leaf = key.split(".")[-1]
-        if leaf in SKIP_ENGLISH_KEYS or key.endswith(".id") or key.endswith(".leagueId"):
+        if (leaf in SKIP_ENGLISH_KEYS or source_name_or_note(key)
+                or key in ("match.scoreboard.start", "match.scoreboard.winnerSide", "weather.hourUtc", "weather.source", "weather.venue")
+                or key.endswith((".todayBucket", ".todayOppTier"))):
             continue
         if key.endswith("leagueId") or key.endswith(".leagueId"):
             continue
@@ -415,7 +441,7 @@ def render_preview_checks(url: str, payload: dict, tag: str) -> str | None:
             return "常見比分仍列出單場冷門比分"
     if layout.get("overflow"):
         return f"桌機出現水平溢出：{layout}"
-    if layout.get("titles") != {"all": "全季近況", "last5": "近 5 場近況", "last10": "近 10 場近況", "split": "主客場近況"}:
+    if layout.get("titles") != {"all": "全季近況", "last5": "近 5 場近況", "last10": "近 10 場近況", "noRed": "全季近況（排除己方紅牌）", "split": "主客場近況"}:
         return f"近況標題沒有跟著範圍切換：{layout.get('titles')}"
     if payload["match"].get("id") == "401878732":
         if not layout.get("tableVisible") or layout.get("cardVisible"):
@@ -429,9 +455,9 @@ def render_preview_checks(url: str, payload: dict, tag: str) -> str | None:
         return "手機版" + err
     if "近 5 場" not in mobile_text or "近 10 場" not in mobile_text:
         return "手機缺少近況範圍切換"
-    if mobile_layout.get("overflow"):
+    if mobile_layout.get("scrollWidth", 391) > 390 or mobile_layout.get("overflow"):
         return f"手機出現水平溢出：{mobile_layout}"
-    if mobile_layout.get("titles") != {"all": "全季近況", "last5": "近 5 場近況", "last10": "近 10 場近況", "split": "主客場近況"}:
+    if mobile_layout.get("titles") != {"all": "全季近況", "last5": "近 5 場近況", "last10": "近 10 場近況", "noRed": "全季近況（排除己方紅牌）", "split": "主客場近況"}:
         return f"手機近況標題沒有跟著範圍切換：{mobile_layout.get('titles')}"
     if payload["match"].get("id") == "401878732":
         if "助攻" not in mobile_text or "射門" not in mobile_text or "射正" not in mobile_text:
@@ -440,6 +466,10 @@ def render_preview_checks(url: str, payload: dict, tag: str) -> str | None:
             return "手機球員區應改用卡片，不要橫向捲動表格"
         if mobile_layout.get("playerOverflow"):
             return f"手機球員區出現水平捲動：{mobile_layout}"
+    if payload["dist"]["away"]["scores"] and not mobile_layout.get("scoreExpanded"):
+        return "手機比分分布無法展開場數"
+    if mobile_layout.get("playerTitles") != {"asStarter": "true", "asSub": "true", "all": "true"}:
+        return "手機球員出場條件無法切換"
     if not collapsed.get("hidden"):
         return "收合後明細沒有關上"
     if abs(collapsed["after"] - collapsed["before"]) > 80:

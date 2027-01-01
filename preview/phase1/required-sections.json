@@ -358,12 +358,162 @@
           "when": "always"
         },
         {
+          "id": "comparisons",
+          "title": "本季對手與休息條件對照",
+          "when": "always"
+        },
+        {
+          "id": "common-opponents",
+          "title": "共同對手對照",
+          "when": "always"
+        },
+        {
           "id": "weather",
           "title": "開賽天氣",
           "when": "when_data_present"
         }
       ],
       "requiredDataFields": [
+        {
+          "path": "match.drawRule",
+          "label": "正規時間規則",
+          "when": "present"
+        },
+        {
+          "path": "match.firstLeg",
+          "label": "首回合",
+          "when": "present"
+        },
+        {
+          "path": "match.dataCompleteness",
+          "label": "已收錄資料",
+          "when": "present"
+        },
+        {
+          "path": "match.venueRecord",
+          "label": "相同球場戰績",
+          "when": "present"
+        },
+        {
+          "path": "match.travel",
+          "label": "移動距離與球場",
+          "when": "present"
+        },
+        {
+          "path": "commonOpponents",
+          "label": "共同對手",
+          "when": "present"
+        },
+        {
+          "path": "commonOpponentsSummary.away.ats",
+          "label": "共同對手讓球紀錄",
+          "when": "present"
+        },
+        {
+          "path": "sameTier.away.byTier.top",
+          "label": "客隊同等級對手",
+          "when": "present"
+        },
+        {
+          "path": "sameTier.home.byTier.bot",
+          "label": "主隊同等級對手",
+          "when": "present"
+        },
+        {
+          "path": "venueSameTier.away",
+          "label": "客場同等級",
+          "when": "present"
+        },
+        {
+          "path": "venueSameTier.home",
+          "label": "主場同等級",
+          "when": "present"
+        },
+        {
+          "path": "sameRest.away.afterEuroStats",
+          "label": "週中歐戰後",
+          "when": "present"
+        },
+        {
+          "path": "sameRest.home.byBucket.long",
+          "label": "充裕休息",
+          "when": "present"
+        },
+        {
+          "path": "lineups.away.changes",
+          "label": "先發變動",
+          "when": "present"
+        },
+        {
+          "path": "lineups.home.bench",
+          "label": "替補名單",
+          "when": "present"
+        },
+        {
+          "path": "injuries.returning",
+          "label": "復出球員",
+          "when": "present"
+        },
+        {
+          "path": "yellowSuspensionRisk",
+          "label": "黃牌停賽提醒",
+          "when": "present"
+        },
+        {
+          "path": "forms.away.noRed",
+          "label": "排除己方紅牌",
+          "when": "present"
+        },
+        {
+          "path": "forms.home.all.totalGoalsDist",
+          "label": "總進球分布",
+          "when": "present"
+        },
+        {
+          "path": "forms.home.all.matchBreakdown",
+          "label": "逐場明細",
+          "when": "present"
+        },
+        {
+          "path": "forms.away.all.htTotalDist",
+          "label": "半場總進球分布",
+          "when": "present"
+        },
+        {
+          "path": "periods.away.firstGoalPeriodDist",
+          "label": "首球時段",
+          "when": "present"
+        },
+        {
+          "path": "corners.away.moreTieLess",
+          "label": "角球多寡",
+          "when": "present"
+        },
+        {
+          "path": "referee.stats.leagueAvg",
+          "label": "聯賽裁判基準",
+          "when": "present"
+        },
+        {
+          "path": "players.away.subTiming",
+          "label": "換人時間",
+          "when": "present"
+        },
+        {
+          "path": "players.home.penaltyTaker",
+          "label": "十二碼主罰",
+          "when": "present"
+        },
+        {
+          "path": "rest.away.lastExtraTime",
+          "label": "上一場延長賽",
+          "when": "present"
+        },
+        {
+          "path": "odds.internationalMove",
+          "label": "國際盤變動",
+          "when": "present"
+        },
         {
           "path": "match.away.name",
           "label": "客隊台灣譯名",
