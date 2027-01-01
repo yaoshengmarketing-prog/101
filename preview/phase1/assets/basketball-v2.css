@@ -503,3 +503,9 @@ html[data-theme="dark"] .mini-tag.tag-neg { background: #7c2d12; color: #ffedd5;
   .scroll .referee-table th, .scroll .referee-table td { white-space: normal; overflow-wrap: anywhere; padding: 6px 3px; }
   .referee-table th:first-child { width: 34%; }
 }
+
+@media (max-width: 640px) {
+  .game-list { grid-template-columns: minmax(0, 1fr); }
+  .game-link { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  .game-link * { white-space: normal !important; overflow-wrap: anywhere; }
+}

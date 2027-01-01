@@ -379,8 +379,35 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     }
 
     function comparisonStats(entries) {
-      return compactTable(["條件", "場數", "勝和敗", "場均進球", "場均失球", "場均淨勝球", "讓球", "大小"],
-        entries.map(([label, stats]) => [label, stats?.games, stats?.record, stats?.avgFor, stats?.avgAgainst, stats?.net, stats?.ats?.text, stats?.ou?.text]));
+      if (!entries.length) return compactTable([], []);
+      const cell = (label, value, cls = "") => "<div class='" + cls + "'><small>" + label + "</small><b>" + escapeCell(value) + "</b></div>";
+      return '<div class="fc-list">' + entries.map(([label, stats]) => {
+        const head = '<div class="fc-head"><b>' + escapeCell(label) + '</b><span>' + (stats?.games == null ? missing : escapeCell(stats.games) + " 場") + '</span></div>';
+        if (stats?.games === 0) return '<div class="fc-row">' + head + '</div>';
+        return '<div class="fc-row">' + head + '<div class="fc-grid">' +
+          cell("勝和敗", stats?.record, "fc-three") +
+          cell("場均進球", stats?.avgFor) +
+          cell("場均失球", stats?.avgAgainst) +
+          cell("場均淨勝球", stats?.net, "fc-two") +
+          cell("國際讓球", stats?.ats?.text, "fc-two") +
+          cell("國際大小", stats?.ou?.text, "fc-two") +
+          '</div></div>';
+      }).join("") + '</div>';
+    }
+
+    function commonMatchList(opp, side) {
+      return '<div class="fc-list">' + opp[side].matches.map(m => {
+        const where = m.side === "主" ? "主場" : m.side === "客" ? "客場" : m.side;
+        const draw = ["和", "和局", "平手"].includes(m.winner);
+        const winner = m.winner ? (draw ? "和" : m.winner + "勝") : null;
+        const net = typeof m.net === "number" && m.net > 0 ? "+" + m.net : m.net;
+        return '<div class="fc-row"><div class="fc-meta"><span>' + escapeCell(m.date) + '</span><span>' + escapeCell(where) + '</span></div>' +
+          '<div class="fc-meta"><span>對手賽前名次：' + escapeCell(m.oppRankBefore) + '</span><span>對手賽前勝和敗：' + escapeCell(m.oppRecordBefore) + '</span></div>' +
+          '<div class="fc-score">' + escapeCell(m.scoreText) + '<small>' + escapeCell(winner) + '</small></div>' +
+          '<div class="fc-grid fc-grid3"><div><small>淨勝球</small><b>' + escapeCell(net) + '</b></div>' +
+          '<div><small>國際讓球</small><b>' + escapeCell(m.spreadResult) + '</b></div>' +
+          '<div><small>國際大小</small><b>' + escapeCell(m.totalResult) + '</b></div></div></div>';
+      }).join("") + '</div>';
     }
 
     function comparisons(data) {
@@ -414,8 +441,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
         ])) : "<p>本季暫無共同對手</p>"}
         ${opponents.length ? detailBlock("common-opponents-detail", opponents.map(opp => `<h3>${escapeCell(opp.oppName)}</h3>` +
           teamCards(data, side => `<p class="note">${escapeCell(opp[side].record)}・${opp[side].games} 場</p>` +
-            compactTable(["日期", "主客", "對手賽前名次", "對手賽前勝和敗", "比分", "勝方", "淨勝球", "讓球", "大小"],
-              opp[side].matches.map(m => [m.date, m.side, m.oppRankBefore, m.oppRecordBefore, m.scoreText, m.winner, m.net, m.spreadResult, m.totalResult])))).join("")) : ""}
+            commonMatchList(opp, side))).join("")) : ""}
       </section>`;
     }
 
