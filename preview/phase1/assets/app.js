@@ -691,13 +691,14 @@
   function nbaLineupHtml(game,playerLabel) {
     if (hasPendingTeam(game)) return '';
     const lineup = game.pregame?.lineup?.teams;
-    const teams = lineup?.some(Boolean) ? `<div class="nba-sides">${nbaTeams.map((_,i) => {
+    if (!lineup?.some(Boolean)) return '';
+    const teams = nbaTeams.map((_, i) => {
       const row = lineup[i];
-      if (!row && playerLabel) return '';
-      return `<div><h3>${nbaTeamTitle(game,i)}</h3>${row ? `<div class="nba-lineup-status"><b>${row.confirmed ? '確認' : '預計'}</b></div>
-        <ul>${row.players.map(player => `<li>${esc(playerLabel?.(player) ?? player)}</li>`).join('')}</ul>` : '<p>尚未公布</p>'}</div>`;
-    }).join('')}</div>` : '<p>尚未公布</p>';
-    return `<section class="nba-section nba-lineup"><h2>先發陣容</h2>${teams}</section>`;
+      if (!row) return '';
+      return `<div><h3>${nbaTeamTitle(game, i)}</h3><div class="nba-lineup-status"><b>${row.confirmed ? '確認' : '預計'}</b></div>
+        <ul>${row.players.map(player => `<li>${esc(playerLabel?.(player) ?? player)}</li>`).join('')}</ul></div>`;
+    }).join('');
+    return `<section class="nba-section nba-lineup"><h2>先發陣容</h2><div class="nba-sides">${teams}</div></section>`;
   }
 
   function changesFor(game) {
@@ -843,7 +844,7 @@
     }).join('');
     const lines = fmt()?.lineProgress(game,{football:true,opening:true,hideMissing:expanded,showPrices:expanded,names:[nameFor(game.away),nameFor(game.home)]}) ?? [];
     const starters = byTeam((side,index) => {
-      const players = lineup?.value?.[index]?.filter(name => !euro || !/[A-Za-z]/.test(name));
+      const players = lineup?.value?.[index];
       const formation = lineup?.formations?.[index];
       const injured = !euro && side?.injuries?.map(row => `${esc(row.name)}（${esc(row.status)}${
         row.chance != null ? '，出賽機率 ' + esc(row.chance) + '%' : ''}${
@@ -878,7 +879,7 @@
       ${section('盤口對照',lines.map(line => `<p>${esc(line)}</p>`).join(''))}
       ${footballMarketData(sides,[nameFor(game.away),nameFor(game.home)],pendingHistory)}
       ${corners}
-      ${section(euro ? '先發陣容' : '先發和傷兵',(lineup || expanded && game.status === 'final' ? '' : '<p>先發尚未公布</p>') + starters)}
+      ${section(euro ? '先發陣容' : '先發和傷兵',starters)}
       ${section('近 5 場',byTeam(side => side?.recent ? list(side.recent.map(row =>
         `${esc(md(row.date))}・${row.home ? '主' : '客'}・${row.opponent ? nameFor(row.opponent) + ' ' : ''}${esc(row.scored)}–${esc(row.conceded)} ${esc(row.result)}`)) : ''))}
       ${!euro ? section('主客場戰績與場均進失球',byTeam((side,index) => {
@@ -1157,7 +1158,7 @@
     const marketColumns = Number(spreadColumn) + Number(totalColumn);
     const spreadNotes = [];
     const value = (market, spreadCell = false) => {
-      if (!market) return '<span class="market-empty">–</span>';
+      if (!market) return '';
       const note = spreadCell && market.result && market.result !== '暫停' ? market.result : '';
       if (note) spreadNotes.push(note);
       const inline = market.result ? ` <span class="market-result">${esc(market.result)}</span>` : '';
@@ -1168,7 +1169,7 @@
       if (!row && hideMissing) return '';
       if (hideMissing) label += '盤';
       if (!marketColumns) return `<tr class="market-moneyline"><th scope="row">${label}</th><td>${esc(row.moneyline)}</td></tr>`;
-      const spread = !row && !always ? '<span class="market-empty">尚無資料</span>' : value(row?.spread, true);
+      const spread = value(row?.spread, true);
       return `<tr class="market-row"><th scope="row">${label}</th>${spreadColumn ? `<td>${spread}</td>` : ''}${
         totalColumn ? `<td class="market-total">${value(row?.total)}</td>` : ''}</tr>${
         row?.moneyline ? `<tr class="market-moneyline"><td></td><td colspan="${marketColumns}">不讓分 ${esc(row.moneyline)}</td></tr>` : ''}`;
@@ -1281,10 +1282,7 @@
 
   function gameBody(game, league, full = false, simulatedInjury) {
     const key = gameKey(game,league);
-    const original = cardModel(game,league);
-    const model = europe(league.id) ? {...original,events:original.events?.map(event => ({
-      ...event,player:/[A-Za-z]/.test(event.player ?? '') ? '' : event.player,
-    }))} : original;
+    const model = cardModel(game,league);
     const names = [game.away,game.home].map(shownName);
     const body = ['live','final'].includes(game.status);
     const nba = league.sport === 'nba';

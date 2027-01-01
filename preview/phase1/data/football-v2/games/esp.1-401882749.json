@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:25",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401882749",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 19 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "23:15",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "聖地牙哥伯納烏球場",
+    "city": "馬德里",
     "homeAway": "主客場",
     "away": {
       "id": "2922",
@@ -23,9 +23,13 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 15 分",
-        "relegationGap": "領先降級區 3 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 13 分",
+        "europeGap": "距歐霸區差 5 分",
+        "relegationGap": "領先第 18 名 3 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "86",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "領先第 5 名 14 分",
-        "relegationGap": "領先降級區 30 分"
-      }
+        "tableZone": "歐冠區",
+        "top4Gap": "領先第 6 名 16 分",
+        "europeGap": "領先第 11 名 22 分",
+        "relegationGap": "領先第 18 名 30 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 12,
-      "elevationM": 651,
+      "awayOriginCity": "Getafe",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "何塞·博爾達拉斯",
+      "startDate": "2023-04-29",
+      "previous": "科利斯",
+      "changed": true,
+      "games": 17,
+      "record": "4 勝 4 和 9 敗",
+      "venueGames": 8,
+      "venueRecord": "0 勝 1 和 7 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q8806#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "荷塞·穆里尼奧",
+      "startDate": "2026-07-13",
+      "previous": "阿爾瓦羅·阿韋洛亞",
+      "changed": true,
+      "games": 18,
+      "record": "14 勝 1 和 3 敗",
+      "venueGames": 8,
+      "venueRecord": "7 勝 0 和 1 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.realmadrid.com/en-US/news/club/latest-news/comunicado-oficial-mourinho-11-06-2026"
     }
   },
   "forms": {
@@ -16523,7 +16546,7 @@
   },
   "odds": {
     "international": "皇家馬德里讓兩球半、大小 3.5 球；獨贏 赫塔菲 23.00、和局 12.00、皇家馬德里 1.08",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "皇家馬德里讓兩球半",
@@ -16537,10 +16560,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -17649,7 +17672,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17661,7 +17684,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

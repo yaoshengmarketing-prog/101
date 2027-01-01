@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:27",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401876361",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 15 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "04:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stadium Municipal de Toulouse",
+    "city": "Toulouse",
     "homeAway": "主客場",
     "away": {
       "id": "7868",
@@ -23,9 +23,13 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 12 分",
-        "relegationGap": "距安全區差 2 分"
-      }
+        "tableZone": "降級區",
+        "top4Gap": "距歐冠區差 12 分",
+        "europeGap": "距歐會資格賽區差 11 分",
+        "relegationGap": "距降級線差 2 分",
+        "playoffGap": "距安全區差 2 分"
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "179",
@@ -35,15 +39,20 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 5 分",
-        "relegationGap": "領先降級區 5 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 5 分",
+        "europeGap": "距歐會資格賽區差 4 分",
+        "relegationGap": "領先第 17 名 7 分",
+        "playoffGap": "領先第 16 名 5 分"
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": null,
-      "elevationM": 149,
+      "awayDistanceKm": 235,
+      "awayOriginCity": "Bayonne",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Stéphane Gilli",
+      "startDate": "2026-06-09",
+      "previous": "杜熱",
+      "changed": true,
+      "games": 14,
+      "record": "3 勝 2 和 9 敗",
+      "venueGames": 6,
+      "venueRecord": "1 勝 1 和 4 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q845137#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Jens Berthel Askou",
+      "startDate": "2026-05-21",
+      "previous": "卡萊斯·馬丁內斯·諾維爾",
+      "changed": true,
+      "games": 14,
+      "record": "4 勝 6 和 4 敗",
+      "venueGames": 7,
+      "venueRecord": "3 勝 1 和 3 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q19518#P286"
     }
   },
   "forms": {
@@ -15757,7 +15780,7 @@
   },
   "odds": {
     "international": "圖盧茲讓一球半、大小 2.5 球；獨贏 昂傑 6.00、和局 4.60、圖盧茲 1.50",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "圖盧茲讓一球半",
@@ -15771,10 +15794,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -16772,7 +16795,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -16784,7 +16807,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -16805,7 +16828,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -16817,7 +16840,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -16872,7 +16895,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -16884,7 +16907,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -16944,7 +16967,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -16956,7 +16979,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -17044,7 +17067,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17056,7 +17079,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

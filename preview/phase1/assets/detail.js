@@ -631,7 +631,6 @@
       (plays ? `<section><h3>得分過程</h3><ol class="nfl-scoring">${plays}</ol></section>` : '');
   }
 
-  const cornerMissing = '本場角球線尚未收錄';
   const cornerName = value => {
     const name = String(value ?? '').replace(/（[^（）]+）$/, '').trim();
     return /\p{Script=Han}/u.test(name) ? esc(name) : '隊名待確認';
@@ -677,10 +676,11 @@
       renderDetail(title,caption(description),html,disclosure('corners/' + id + '/' + key));
     const grid = (...html) => `<div class="corner-grid">${html.join('')}</div>`;
     const line = model.line;
-    const markets = grid(cornerBox('運彩盤',`<p>${cornerMissing}</p>`),
-      cornerBox('國際盤',line ? cornerTable(['時段','角球大小','角球讓分'],[['全場',line.full],['上半場',line.half]]
-        .map(([label,row]) => [label,Number.isFinite(row?.total) ? `${row.total} 個` : '—',
-          Number.isFinite(row?.spread) ? cornerHandicap(row.spread, names) : '—'])) : `<p>${cornerMissing}</p>`));
+    const quoted = [['全場',line?.full],['上半場',line?.half]]
+      .filter(([,row]) => Number.isFinite(row?.total) || Number.isFinite(row?.spread))
+      .map(([label,row]) => [label,Number.isFinite(row.total) ? `${row.total} 個` : '',
+        Number.isFinite(row.spread) ? cornerHandicap(row.spread, names) : '']);
+    const markets = quoted.length ? grid(cornerBox('國際盤', cornerTable(['時段','角球大小','角球讓分'], quoted))) : '';
     const intro = `<p>本季・全場為正規時間含補時</p>${markets}${caveat}`;
     if (!sides.some(side => side.totals[0])) return wrap(intro + '<p>角球資料累積中</p>');
     const direct = cornerBox('本季主客場場均角球',

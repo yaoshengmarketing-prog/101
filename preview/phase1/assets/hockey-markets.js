@@ -36,9 +36,9 @@
       return `<table class="hockey-market-table" aria-label="${escape(title)}">
         <thead><tr><th scope="col">玩法${showRowTime ? "<small>擷取時間</small>" : ""}</th><th scope="col">盤口</th>
           ${headings.map(heading => `<th scope="col">${heading}</th>`).join("")}</tr></thead>
-        <tbody>${group.map(row => `<tr><th scope="row">${row.title}${showRowTime
-          ? `<small>${Number.isFinite(row.at) ? time(row.at) : "未提供"}</small>` : ""}</th><td>${row.line || "—"}</td>
-          ${sides.map(side => `<td>${Number.isFinite(row.prices[side]) ? row.prices[side].toFixed(2) : "—"}</td>`).join("")}</tr>`).join("")}</tbody>
+        <tbody>${group.map(row => `<tr><th scope="row">${row.title}${showRowTime && Number.isFinite(row.at)
+          ? `<small>${time(row.at)}</small>` : ""}</th><td>${row.line || ""}</td>
+          ${sides.map(side => `<td>${Number.isFinite(row.prices[side]) ? row.prices[side].toFixed(2) : ""}</td>`).join("")}</tr>`).join("")}</tbody>
       </table>`;
     }
 

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401878728",
     "scoreboard": {
@@ -13,7 +13,7 @@
     "taiwanDate": "2027/01/02",
     "taiwanTime": "20:30",
     "venue": "美國運通球場",
-    "city": "布萊頓",
+    "city": "法爾默",
     "homeAway": "主客場",
     "away": {
       "id": "360",
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 16 分",
-        "relegationGap": "領先降級區 4 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 16 分",
+        "europeGap": "距歐霸區差 13 分",
+        "relegationGap": "領先第 18 名 4 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "331",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
+        "tableZone": "歐冠區",
         "top4Gap": "領先第 5 名 4 分",
-        "relegationGap": "領先降級區 21 分"
-      }
+        "europeGap": "領先第 6 名 5 分",
+        "relegationGap": "領先第 18 名 21 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 326,
-      "elevationM": 105,
+      "awayOriginCity": "曼徹斯特",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "毛裡西奧·波切蒂諾",
+      "startDate": "2026-11-18",
+      "previous": "麥可·卡裡克",
+      "changed": true,
+      "games": 8,
+      "record": "3 勝 0 和 5 敗",
+      "venueGames": 4,
+      "venueRecord": "0 勝 0 和 4 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q18656#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "法比安·許爾策勒",
+      "startDate": "2024-07-01",
+      "previous": "羅伯託·德澤爾比",
+      "changed": true,
+      "games": 18,
+      "record": "10 勝 4 和 4 敗",
+      "venueGames": 8,
+      "venueRecord": "6 勝 1 和 1 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q19453#P286"
     }
   },
   "forms": {
@@ -17160,7 +17183,7 @@
   },
   "odds": {
     "international": "布萊頓讓半球、大小 3.5 球；獨贏 曼聯 3.95、和局 4.00、布萊頓 1.83",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "布萊頓讓半球",
@@ -17175,8 +17198,8 @@
   "referee": {
     "status": "本場主裁判 保羅・泰亞尼",
     "domestic": "本季 9 場，場均黃牌 4.22 張、紅牌 0.11 張",
-    "international": "未提供",
-    "cup": "未提供",
+    "international": "",
+    "cup": "",
     "detail": "本季 9 場，場均黃牌 4.22 張、紅牌 0.11 張",
     "name": "保羅・泰亞尼",
     "stats": {
@@ -18589,7 +18612,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18601,7 +18624,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

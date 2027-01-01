@@ -216,7 +216,7 @@ function basketball() {
     ...hubPage,
     css: ["assets/basketball-v2.css", "assets/v2-match.css"],
     scripts: ["assets/v2-common.js", "assets/v2-live-engine.js", "assets/basketball-v2.js"],
-    extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>暫無此項資料（資料載入失敗）</p>";});});</script>`,
+    extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>{fetch("data/basketball-v2/hub.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw new Error("load"); return r.json();}).then(data=>BasketballV2.renderHub(data,document.getElementById("app"))).catch(()=>{document.getElementById("app").innerHTML="<p>資料載入失敗</p>";});});</script>`,
   });
   const gamePage = renderSport(
     ["assets/v2-common.js", "assets/basketball-v2.js"],
@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded",()=>{
         .then(data => BasketballV2.renderGame(data, document.getElementById("app")));
     })
     .catch(() => {
-      document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+      document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
     });
 });
 </script>`,

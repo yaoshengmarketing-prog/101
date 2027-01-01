@@ -22,7 +22,7 @@
 | 共同對手戰績對照 | 採用 | 有 | `basketball-v2-preview.html` `#core` | 合理 | 已上站。 |
 | 5 分內勝負、10/15 分以上勝負、延長賽次數與灌水分數、近 5 vs 前 5 淨分 | 採用（放明細） | 有 | `basketball-v2-preview.html` `#details`（看更多明細） | 合理（次要收合） | 已上站。 |
 | 各節得失分與投籃細項（命中率、三分、罰球、籃板、失誤） | 採用（放明細） | 有 | `basketball-v2-preview.html` `#details` | 合理 | 已上站。 |
-| 主力球員數據（場均得分、籃板、助攻、上場時間） | 採用（放明細） | NBA／CBA 有；NCAA 刻意隱藏英文 | `basketball-v2-preview.html` `#details` | 合理 | NCAA 在 `build-basketball-v2-batch.py` 設定 `player_namer=lambda p: None`；若允許保留英文原名（比照 PR #286），ESPN boxscore 已有完整真實球員數據，無需新來源，並以 NCAA.com stats 核對。 |
+| 主力球員數據（場均得分、籃板、助攻、上場時間） | 採用（放明細） | NBA／CBA 有；NCAA 保留英文原名 | `basketball-v2-preview.html` `#details` | 合理 | NCAA 在 `build-basketball-v2-batch.py` 設定 `player_namer=lambda p: None`；若允許保留英文原名（比照 PR #286），ESPN boxscore 已有完整真實球員數據，無需新來源，並以 NCAA.com stats 核對。 |
 | 賽程休息天數、背靠背、客場連戰與上一場城市 | 採用（放明細） | 有 | `basketball-v2-preview.html` `#details` | 合理 | 已上站。 |
 | 本場裁判組名單 | 採用（放明細） | **已補回**（開賽前公布時顯示） | `basketball-v2-preview.html` `#details` | 合理 | 先前程式檢查完 ESPN `officials` 卻將 `crew` 寫死為 `[]`，本次已補回真實名單；第二來源可核對 NBA Official Assignments 頁面（`official.nba.com/referee-assignments/`）。 |
 | 裁判個人吹哨傾向（場均犯規、主隊勝率、大小分傾向） | 雙 AI 建議 | 無（還沒做） | 尚未上站 | 若補上放 `#details` | **允許來源**：Basketball-Reference 裁判頁面（`basketball-reference.com/referees/`）或由本季已收錄 ESPN 完賽 summary 的 `gameInfo.officials` 自行彙總每場犯規與總分，並與 NBA Official 統計核對。 |
@@ -36,7 +36,9 @@
 | 項目 | 雙 AI 判定 | 目前網站有無顯示 | 頁面與區塊 | 位置是否合理 | 未顯示原因／缺項真實來源與取得方式 |
 |---|---|---|---|---|---|
 | 傷停與先發變動摘要＋傷停明細 | 採用 | **已補回（英超 7/7 場）**；西義德法澳暫缺 | `football-v2-preview.html` `#coach`、`#lineup` | 合理（第一眼摘要＋中段明細） | 先前在 PR #255 被寫死為空陣列；本次已接回 **英超官方 Fantasy Premier League API**（`fantasy.premierleague.com/api/bootstrap-static/`，含傷缺／出賽未定／停賽與傷情備註），並以 ESPN 賽前新聞核對。西／義／德／法缺項可評估 API-Football 公開頁或各聯賽官方傷停公告＋Transfermarkt 傷停頁（確認 robots 規範後）作第二來源核對。 |
-| 目前主帥與是否換帥 | 採用 | 欄位在，值「未提供」 | `football-v2-preview.html` `#coach` | 合理 | 還沒做：`build-football-v2-batch.py` 寫死 `"未提供"`。**允許來源**：Wikidata SPARQL（`P286` 總教練屬性，CC0 授權）或各聯賽官網球隊頁，搭配 Wikipedia 英文頁第二來源核對。 |
+| 賽前主帥、上任、前任與帶隊勝和敗 | 採用 | 有 | `football-v2-preview.html` `#coach` | 賽前摘要 | Wikidata P286、P580、P582，搭配球會或聯賽公告。男子一隊以已核對的條目和 ESPN 球隊 ID 配對。以本季該項賽事開賽前已完成的比分計算，主客場優先。 |
+| 球場、城市與客隊移動 | 採用 | 有 | 頁首、`#schedule` | 場地與休息摘要 | ESPN 場館原始資料、站內 `europe-venues.json` 譯名、Open-Meteo／GeoNames 同國城市座標。公里數取上一場比賽地到本場比賽地的直線估算。 |
+| 目前積分榜區域、歐戰資格與升降級分差 | 採用 | 有 | `#form` | 積分榜摘要 | 歐冠、歐霸、歐會依 ESPN 積分榜標記。歐冠頁另外用同一 ESPN 球隊 ID 對照國內聯賽排名。沒有可靠標記或對照時留空。 |
 | 主客場近況（全季／客隊客場／主隊主場／近 5／近 10 切換） | 採用 | 有 | `football-v2-preview.html` `#form` | 合理（前段） | 已上站。 |
 | 兩隊近三年交手（比分、上半場比分、紅牌） | 採用 | 有 | `football-v2-preview.html` `#h2h` | 合理（前段） | 已上站。 |
 | 全季上下半場得失球與先進球統計 | 採用 | 有 | `football-v2-preview.html` `#half` | 合理 | 已上站。 |

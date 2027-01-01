@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401879183",
     "scoreboard": {
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 7 分",
-        "relegationGap": "領先降級區 13 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 7 分",
+        "europeGap": "距歐霸區差 4 分",
+        "relegationGap": "領先第 18 名 13 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "363",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 4 分",
-        "relegationGap": "領先降級區 16 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 4 分",
+        "europeGap": "距歐霸區差 1 分",
+        "relegationGap": "領先第 18 名 16 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 398,
-      "elevationM": 23,
+      "awayOriginCity": "紐卡索",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "馬蒂亞斯·亞斯勒",
+      "startDate": "2026-08-05",
+      "previous": "埃迪·霍維",
+      "changed": true,
+      "games": 18,
+      "record": "7 勝 5 和 6 敗",
+      "venueGames": 8,
+      "venueRecord": "5 勝 1 和 2 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q18716#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "哈維·阿隆索",
+      "startDate": "2026-07-01",
+      "previous": "卡林·麥法倫",
+      "changed": true,
+      "games": 18,
+      "record": "9 勝 2 和 7 敗",
+      "venueGames": 9,
+      "venueRecord": "5 勝 1 和 3 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q9616#P286"
     }
   },
   "forms": {
@@ -17505,7 +17528,7 @@
   },
   "odds": {
     "international": "切爾西讓半球、大小 3.5 球；獨贏 紐卡索聯 4.20、和局 4.10、切爾西 1.77",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "切爾西讓半球",
@@ -17519,10 +17542,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18620,7 +18643,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18632,7 +18655,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -18792,7 +18815,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18804,7 +18827,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

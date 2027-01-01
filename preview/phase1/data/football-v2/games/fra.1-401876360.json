@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:27",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401876360",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 15 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "04:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stade de l'Aube",
+    "city": "Troyes",
     "homeAway": "主客場",
     "away": {
       "id": "169",
@@ -23,9 +23,13 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 0 分",
-        "relegationGap": "領先降級區 10 分"
-      }
+        "tableZone": "歐霸區",
+        "top4Gap": "距歐冠區差 0 分",
+        "europeGap": "領先第 8 名 1 分",
+        "relegationGap": "領先第 17 名 12 分",
+        "playoffGap": "領先第 16 名 10 分"
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "170",
@@ -35,15 +39,20 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 9 分",
-        "relegationGap": "領先降級區 1 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 9 分",
+        "europeGap": "距歐會資格賽區差 8 分",
+        "relegationGap": "領先第 17 名 3 分",
+        "playoffGap": "領先第 16 名 1 分"
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": null,
-      "elevationM": 43,
+      "awayDistanceKm": 332,
+      "awayOriginCity": "Sablé-sur-Sarthe",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -67,14 +76,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "瓦利德·雷格拉吉",
+      "startDate": "2026-12-14",
+      "previous": "Sébastien Tambouret（代理）",
+      "changed": true,
+      "games": 0,
+      "record": "0 勝 0 和 0 敗",
+      "venueGames": 0,
+      "venueRecord": "0 勝 0 和 0 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.staderennais.com/actualites/club/reorganisation-du-stade-rennais-fc"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "斯泰凡·迪蒙",
+      "startDate": "2024-08-12",
+      "previous": "大衛·蓋恩",
+      "changed": true,
+      "games": 14,
+      "record": "4 勝 2 和 8 敗",
+      "venueGames": 7,
+      "venueRecord": "2 勝 1 和 4 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.estac.fr/effectifs/stephane-dumont/"
     }
   },
   "forms": {
@@ -3622,8 +3645,8 @@
     "newcastleWins": 0,
     "draws": 0,
     "matches": [],
-    "detail": "暫無資料來源",
-    "compNote": "暫無資料來源"
+    "detail": "",
+    "compNote": ""
   },
   "periods": {
     "labels": [
@@ -16396,7 +16419,7 @@
   },
   "odds": {
     "international": "雷恩讓半球、大小 3.5 球；獨贏 雷恩 2.00、和局 3.90、特魯瓦 3.45",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "雷恩讓半球",
@@ -16410,10 +16433,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -17305,7 +17328,7 @@
       "avgAgainst": null,
       "net": null,
       "ats": {
-        "text": "未提供",
+        "text": "",
         "counts": {
           "過": 0,
           "倒": 0,
@@ -17317,7 +17340,7 @@
         "sample": 0
       },
       "ou": {
-        "text": "未提供",
+        "text": "",
         "counts": {
           "開大": 0,
           "開小": 0,
@@ -17583,7 +17606,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -17595,7 +17618,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -17683,7 +17706,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17695,7 +17718,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

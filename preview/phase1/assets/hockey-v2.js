@@ -14,15 +14,15 @@ function currentParams() {
     }
     const FALLBACK_URL = "data/hockey-v2-preview.json";
     const n = (v, d = 2) => {
-      if (v === null || v === undefined || Number.isNaN(Number(v))) return "未提供";
+      if (v === null || v === undefined || v === "" || Number.isNaN(Number(v))) return "";
       const num = Number(v);
       if (Number.isInteger(num) && d === 0) return String(num);
       return num.toFixed(d).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
     };
-    const pct = (v) => (v === null || v === undefined) ? "未提供" : `${Number(v).toFixed(1)}％`;
+    const pct = (v) => !C.hasValue(v) ? "" : `${Number(v).toFixed(1)}％`;
     function taiwanOdds(source, names) {
       if (!/^\d{4}$/.test(source?.code) || source.availability === "recorded") {
-        return C.statGrid([["台灣運彩盤", typeof source === "string" ? source : "尚未開盤"]]);
+        return C.statGrid([["台灣運彩盤", typeof source === "string" ? source : ""]]);
       }
       return `<h3 class="hockey-market-heading">台灣運彩盤（正規 60 分鐘）</h3>
         ${global.HockeyMarkets.render(source, names, "台灣運彩盤", {lottery:true})}`;
@@ -51,6 +51,9 @@ function currentParams() {
       </div>`;
     }
     function metric(label, left, right, note) {
+      left = C.missingText(left);
+      right = C.missingText(right);
+      if (!left && !right) return "";
       return `<div class="metric">
         <div class="val away">${left}</div>
         <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
@@ -241,7 +244,7 @@ function currentParams() {
           <h1 class="match-heading">${C.matchHeading(heading, game, C.leagueLabel(data.match.league || "NHL 北美冰球"))}</h1>
           ${C.matchBoard(game, badges)}
           <div class="meta">
-            <span>${data.match.city}　${data.match.venue}</span>
+            ${C.locationText(data.match.city, data.match.venue) ? `<span>${C.locationText(data.match.city, data.match.venue)}</span>` : ""}
             <span>當場日期 ${data.match.localDate}</span>
             <span>60 分鐘正規時間</span>
           </div>
@@ -250,7 +253,7 @@ function currentParams() {
 
         <section class="block" id="starters">
           <h2>本場先發門將</h2>
-          <p>本場先發門將：${data.startingGoalies && (data.startingGoalies.away || data.startingGoalies.home) ? `${awayName} ${data.startingGoalies.away || "尚未公布"}，${homeName} ${data.startingGoalies.home || "尚未公布"}` : (data.goalieStatus === "尚未公布" || !data.goalieStatus ? "尚未公布" : data.goalieStatus)}</p>
+          ${C.statGrid([[awayName, data.startingGoalies?.away], [homeName, data.startingGoalies?.home]], "本場先發門將")}
         </section>
 
         <section class="block" id="goalies">
@@ -283,8 +286,8 @@ function currentParams() {
           ${metric("正規時間平手", `${aForm.ties} 場`, `${hForm.ties} 場`)}
           ${metric("打進延長賽場數", `${aForm.otGames} 場`, `${hForm.otGames} 場`)}
           ${metric("打進射門決勝場數", `${aForm.soGames} 場`, `${hForm.soGames} 場`)}
-          ${metric("平均進球", `${n(aForm.avgFor)}（${sample(aForm.played)}）`, `${n(hForm.avgFor)}（${sample(hForm.played)}）`)}
-          ${metric("平均失球", `${n(aForm.avgAgainst)}（${sample(aForm.played)}）`, `${n(hForm.avgAgainst)}（${sample(hForm.played)}）`)}
+          ${metric("平均進球", C.hasValue(aForm.avgFor) ? `${n(aForm.avgFor)}（${sample(aForm.played)}）` : "", C.hasValue(hForm.avgFor) ? `${n(hForm.avgFor)}（${sample(hForm.played)}）` : "")}
+          ${metric("平均失球", C.hasValue(aForm.avgAgainst) ? `${n(aForm.avgAgainst)}（${sample(aForm.played)}）` : "", C.hasValue(hForm.avgAgainst) ? `${n(hForm.avgAgainst)}（${sample(hForm.played)}）` : "")}
           <button class="more" type="button" data-open="venue-detail" aria-expanded="false" aria-controls="venue-detail">看更多明細 ▼</button>
           <div class="detail" id="venue-detail" hidden>
             <div class="split">
@@ -334,8 +337,8 @@ function currentParams() {
           ${metric("全季正規時間平手", `${aS.ties} 場`, `${hS.ties} 場`)}
           ${metric("全季打進延長賽場數", `${aS.otGames} 場`, `${hS.otGames} 場`)}
           ${metric("全季打進射門決勝場數", `${aS.soGames} 場`, `${hS.soGames} 場`)}
-          ${metric("全季平均進球", `${n(aS.avgFor)}（${sample(aS.played)}）`, `${n(hS.avgFor)}（${sample(hS.played)}）`)}
-          ${metric("全季平均失球", `${n(aS.avgAgainst)}（${sample(aS.played)}）`, `${n(hS.avgAgainst)}（${sample(hS.played)}）`)}
+          ${metric("全季平均進球", C.hasValue(aS.avgFor) ? `${n(aS.avgFor)}（${sample(aS.played)}）` : "", C.hasValue(hS.avgFor) ? `${n(hS.avgFor)}（${sample(hS.played)}）` : "")}
+          ${metric("全季平均失球", C.hasValue(aS.avgAgainst) ? `${n(aS.avgAgainst)}（${sample(aS.played)}）` : "", C.hasValue(hS.avgAgainst) ? `${n(hS.avgAgainst)}（${sample(hS.played)}）` : "")}
           <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
           <div class="detail" id="form-detail" hidden>
             <div class="split">
@@ -432,7 +435,7 @@ function currentParams() {
             ${oddsRows(data.odds.away.rows, awayName)}
             <h3>${homeName}近十場</h3>
             ${oddsRows(data.odds.home.rows, homeName)}
-            <p class="note">${data.notes.odds}</p>
+            <p class="note">${data.notes.odds?.replace("本場國際盤與台灣運彩盤若尚未開盤會直接標明。", "") || ""}</p>
             <button class="more" type="button" data-close="odds-detail" aria-expanded="true">收合 ▲</button>
           </div>
         </section>
@@ -465,14 +468,14 @@ function currentParams() {
       const results = lg.recentResults || [];
       const table = lg.standings || [];
       const league = lg.name || "";
-      if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div>`;
       return `${withIntro === false ? "" : `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>`}
-        ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}最近完賽：來源未提供</p>`}
-        ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.conference || ""}${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}目前排名：來源未提供</p>`}`;
+        ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : ""}
+        ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.conference || ""}${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>` : ""}`;
     }
     function allFallback(leagues) {
       const blocks = (leagues || []).filter(lg => (lg.recentResults || []).length || (lg.standings || []).length);
-      if (!blocks.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      if (!blocks.length) return `<div class="status-box">今日無賽事</div>`;
       return `<div class="status-box">今日無賽事。以下為各聯賽最近完賽與目前排名。</div>${blocks.map(lg => fallbackBlock(lg, false)).join("")}`;
     }
     function renderHub(hub, root) {
@@ -525,14 +528,14 @@ function currentParams() {
           render(featured);
         });
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+        document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
       });
     }
     function bootHub() {
       load("data/hockey-v2/hub.json").then(data => {
         renderHub(data, document.getElementById("app"));
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+        document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
       });
     }
 

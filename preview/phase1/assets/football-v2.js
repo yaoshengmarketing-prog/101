@@ -51,13 +51,8 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       if (!row || !row.played) return "";
       return `${row.record}<small>　${row.played} 場</small>`;
     };
-    const coachKnown = (coach) => coach && coach.name && coach.name !== "未提供";
-    const coachChange = (coach) => {
-      if (!coachKnown(coach) || coach.changed == null) return "暫無資料來源";
-      return coach.changed ? "開季前換帥" : "本季未換帥";
-    };
     function weatherBlock(weather) {
-      if (!weather) return `<section class="block" id="weather"><h2>開賽天氣</h2><p>${missing}</p></section>`;
+      if (!weather) return '<section class="block" id="weather" hidden></section>';
       if (weather.indoor) return `<section class="block" id="weather"><h2>開賽天氣</h2><p>室內</p></section>`;
       const cells = [];
       if (weather.tempC !== null && weather.tempC !== undefined) cells.push(["氣溫", `${weather.tempC} 度`]);
@@ -70,14 +65,14 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     }
     function injuryChips(list, status) {
       const rows = (list || []).filter(i => status ? i.status === status : i.status !== "停賽");
-      if (!rows.length) return `<span class="chip">來源未提供</span>`;
+      if (!rows.length) return "";
       return rows.map(i => `<span class="chip ${i.status === "出賽未定" ? "dtd" : "out"}">${i.name}　${i.status}</span>`).join("");
     }
-    const rankText = (team) => (team.rank == null || team.points == null) ? "排名未提供" : `第 ${team.rank} 名　${team.points} 分`;
-    const listOrMissing = (rows) => (rows && rows.length) ? rows : ["未提供"];
-    const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "未提供" : String(v);
-    const avg = (v, sample) => v === null || v === undefined ? "未提供" : `${n(v)}（${sample}）`;
+    const rankText = (team) => [team.rank == null ? "" : `第 ${team.rank} 名`, team.points == null ? "" : `${team.points} 分`].filter(Boolean).join("　");
+    const n = (v) => (v === null || v === undefined || Number.isNaN(Number(v))) ? "" : String(v);
+    const avg = (v, sample) => v === null || v === undefined ? "" : `${n(v)}（${sample}）`;
     const lineText = (line, team, opp) => {
+      if (!C.hasValue(line)) return "";
       const v = Number(line);
       if (!Number.isFinite(v) || Math.abs(v) < 1e-9) return "平手";
       const shown = String(Math.abs(v)).replace(/\.0$/, "");
@@ -85,8 +80,9 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       return giver ? `${giver} -${shown}` : (v < 0 ? `讓 ${shown} 球` : `${opp || "對手"} -${shown}`);
     };
     const totalLineText = (line) => {
+      if (!C.hasValue(line)) return "";
       const v = Number(line);
-      if (!Number.isFinite(v)) return "未提供";
+      if (!Number.isFinite(v)) return "";
       return `大小 ${String(v).replace(/\.0$/, "")} 球`;
     };
     const bareName = (name) => String(name).replace(/（主）|（客）|（全季）/g, "");
@@ -120,6 +116,9 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       return "主客場近況";
     }
     function metric(label, left, right, note) {
+      left = C.missingText(left);
+      right = C.missingText(right);
+      if (!left && !right) return "";
       return `<div class="metric">
         <div class="val away">${left}</div>
         <div class="lab">${label}${note ? `<small>${note}</small>` : ""}</div>
@@ -240,7 +239,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
         ${playerBlock(players)}
         ${(pack.top2 || []).length ? C.statGrid([
           ...pack.top2.map(p => [p.name, `${p.goals} 球`]), ["合計", `${pack.top2Goals} 球`],
-          ["全隊", `${pack.teamGoals} 球`], ["佔全隊", `${pack.top2Share}％`]], "前兩名射手") : '<p class="note">未提供</p>'}
+          ["全隊", `${pack.teamGoals} 球`], ["佔全隊", `${pack.top2Share}％`]], "前兩名射手") : ""}
         ${pack.ownGoalNote ? `<p class="note">${pack.ownGoalNote}。</p>` : ""}`;
     }
     function distBlock(dist, name, team) {
@@ -296,7 +295,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     }
     function nextGames(name, rows) {
       return `<div><h4>${name}</h4>${rows?.length ? `<ul>${rows.map(g =>
-        `<li>${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}</li>`).join("")}</ul>` : "<p>未提供</p>"}</div>`;
+        `<li>${g.date} ${g.time}　${g.league}　${g.side}場對 ${g.opp}</li>`).join("")}</ul>` : ""}</div>`;
     }
     function injuryDetail(i) {
       return `<article class="stat-person">
@@ -323,8 +322,8 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             <p>${match[2]}</p>`;
     }
 
-    const missing = "暫無資料來源";
-    const shown = (value) => value == null || value === "" || value === "未提供" ? missing : value;
+    const missing = "";
+    const shown = (value) => C.hasValue(value) ? value : missing;
     const escapeCell = (value) => String(shown(value)).replace(/[&<>"']/g, c => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     })[c]);
@@ -347,8 +346,8 @@ const FALLBACK_URL = "data/football-v2-preview.json";
 
     function diffRows(fields, away, home) {
       return fields.map(([label, key, suffix = ""]) => metric(label,
-        away?.[key] == null ? missing : `${escapeCell(away[key])}${suffix}`,
-        home?.[key] == null ? missing : `${escapeCell(home[key])}${suffix}`)).join("");
+        !C.hasValue(away?.[key]) ? missing : `${escapeCell(away[key])}${suffix}`,
+        !C.hasValue(home?.[key]) ? missing : `${escapeCell(home[key])}${suffix}`)).join("");
     }
 
     function distributions(away, home, labels = {}) {
@@ -366,7 +365,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
     function lineupCards(data) {
       return teamCards(data, side => {
         const lineup = data.lineups[side], changes = lineup.changes;
-        const list = values => values?.filter(v => v && v !== "未提供").map(escapeCell).join("、") || missing;
+        const list = values => values?.filter(C.hasValue).map(escapeCell).join("、") || missing;
         return `<dl class="lineup-list">
           <dt>上一場先發 ${escapeCell(changes?.lastDate || lineup.date)}</dt><dd>${list(lineup.lastStarters?.length ? lineup.lastStarters : lineup.starters)}</dd>
           <dt>新進先發</dt><dd>${changes?.changed === false ? "與前一場相同" : list(changes?.entered)}</dd>
@@ -438,7 +437,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       return `<section class="block" id="common-opponents"><h2>共同對手對照（本季最近 5 支）</h2>
         ${opponents.length ? teamCards(data, side => comparisonStats([
           [`共同對手 ${data.commonOpponentsSummary?.opponentCount} 支`, data.commonOpponentsSummary?.[side]],
-        ])) : "<p>本季暫無共同對手</p>"}
+        ])) : "<p>本季共同對手 0 支</p>"}
         ${opponents.length ? detailBlock("common-opponents-detail", opponents.map(opp => `<h3>${escapeCell(opp.oppName)}</h3>` +
           teamCards(data, side => `<p class="note">${escapeCell(opp[side].record)}・${opp[side].games} 場</p>` +
             commonMatchList(opp, side))).join("")) : ""}
@@ -502,11 +501,11 @@ const FALLBACK_URL = "data/football-v2-preview.json";
         ${C.siteNav("football-v2-preview.html")}
         <header class="hero">
           <p class="note"><a href="football-v2-hub.html">回聯賽總覽</a></p>
-          <div class="league"><span>${data.match.league}　${data.match.season}　${data.match.round}</span><span>${data.match.homeAway === "中立場" ? "中立場" : `${data.match.home.name}主場`}</span></div>
+          <div class="league"><span>${data.match.league}　${data.match.season}${C.hasValue(data.match.round) ? `　${escapeCell(data.match.round)}` : ""}</span><span>${data.match.homeAway === "中立場" ? "中立場" : `${data.match.home.name}主場`}</span></div>
           <h1 class="match-heading">${C.matchHeading(applyGameHead(data), game, C.leagueLabel(data.match.leagueId || data.match.league))}</h1>
           ${C.matchBoard(game, badges)}
           <div class="meta">
-            <span>${data.match.venue}　${data.match.city}</span>
+            ${C.locationText(data.match.venue, data.match.city) ? `<span>${C.locationText(data.match.venue, data.match.city)}</span>` : ""}
             <span>${escapeCell(data.match.drawRule || "本場 90 分鐘含補時")}</span>${data.match.firstLeg ? `<span>首回合 ${escapeCell(data.match.firstLeg)}</span>` : ""}${data.match.dataCompleteness?.length ? `<span>已收錄 ${escapeCell(data.match.dataCompleteness.join("、"))}</span>` : ""}
           </div>
         </header>
@@ -516,7 +515,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <h2>傷停與先發變動摘要</h2>
           ${compareHead(data)}
           ${lineupCards(data)}
-          <p class="note">${data.lineups.announced ? "本場先發已公布。" : "本場先發尚未公布，先列上一場名單。"}</p>
+          ${data.lineups.announced ? '<p class="note">本場先發已公布。</p>' : ""}
           <h3>${data.match.away.name}傷停</h3>
           <div class="chips">${injuryChips(data.injuries.away)}</div>
           <h3>${data.match.home.name}傷停</h3>
@@ -525,9 +524,18 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <div class="chips">${injuryChips(data.injuries.away, "停賽")}</div>
           <h3>${data.match.home.name}停賽</h3>
           <div class="chips">${injuryChips(data.injuries.home, "停賽")}</div>
-          ${metric("目前主帥", data.coaches.away.name, data.coaches.home.name)}
-          ${metric("換帥", coachChange(data.coaches.away), coachChange(data.coaches.home))}
-          ${metric("上季主帥", data.coaches.away.previous, data.coaches.home.previous)}
+          ${sides.some(side => C.hasValue(data.coaches?.[side]?.name)) ? `<h3>賽前主帥</h3>
+            ${teamCards(data, side => {
+              const coach = data.coaches?.[side];
+              if (!C.hasValue(coach?.name)) return "";
+              return C.statGrid([["主帥", coach.name], ["上任日期", coach.startDate], ["前任主帥", coach.previous]]) +
+                C.statGrid([
+                  [side === "away" ? "客場場次" : "主場場次", coach.venueGames == null ? "" : `${coach.venueGames} 場`],
+                  [side === "away" ? "客場勝和敗" : "主場勝和敗", coach.venueRecord],
+                  ["全部場次", coach.games == null ? "" : `${coach.games} 場`], ["全部勝和敗", coach.record],
+                ], coach.scope ? coach.scope + "・現任主帥任內" : "");
+            })}` : ""}
+
         </section>
 
         <section class="block" id="form">
@@ -558,7 +566,15 @@ const FALLBACK_URL = "data/football-v2-preview.json";
             return row ? `${escapeCell(row.record)}（${row.games} 場）` : missing;
           }))}
           ${diffRows([["全季已踢", "played", " 場"], ["全季剩餘", "remaining", " 場"]], data.match.away, data.match.home)}
-          ${diffRows([["歐戰區／直升區", "top4Gap"], ["降級區／淘汰區", "relegationGap"]], data.match.away.zoneGaps, data.match.home.zoneGaps)}
+          ${diffRows([[data.match.leagueId === "uefa.champions" ? "歐冠聯賽階段區域" : "目前積分榜區域", "tableZone"],
+            [{ "uefa.champions": "歐冠直接晉級線", "aus.1": "直接進四強線" }[data.match.leagueId] || "歐冠區／前四線", "top4Gap"],
+            ["歐戰區末席線", "europeGap"], [data.match.leagueId === "aus.1" ? "季後賽線" : "附加賽線", "playoffGap"],
+            ["降級線", "relegationGap"]], data.match.away.zoneGaps, data.match.home.zoneGaps)}
+          ${metric("本季國內聯賽排名", ...sides.map(side => {
+            const domestic = data.match[side].domesticTable;
+            return domestic ? escapeCell(domestic.league + (domestic.rank == null ? "" : ` 第 ${domestic.rank} 名`)) : "";
+          }))}
+          ${sides.some(side => data.match[side].zoneGaps?.tableZone?.startsWith("歐")) ? '<p class="note">區域依目前積分榜標記，席次仍視盃賽與歐戰資格而定。</p>' : ""}
           <button class="more" type="button" data-open="form-detail" aria-expanded="false" aria-controls="form-detail">看更多明細 ▼</button>
           <div class="detail" id="form-detail" hidden>
             <h3>逐場比分</h3>
@@ -617,14 +633,14 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <h2>最近比賽與休息天數</h2>
           ${compareHead(data)}
           ${metric("上一場", `${data.rest.away.lastDate}<br>${data.rest.away.lastScoreText.replace(" 比 ", " : ").replace(/（([^）]+)勝）/, '<span class="winner">（$1勝）</span>')}`, `${data.rest.home.lastDate}<br>${data.rest.home.lastScoreText.replace(" 比 ", " : ").replace(/（([^）]+)勝）/, '<span class="winner">（$1勝）</span>')}`)}
-          ${metric("距本場相隔", `${data.rest.away.restDays} 天`, `${data.rest.home.restDays} 天`)}
-          ${metric("最近 14 天踢幾場", `${data.rest.away.matchesLast14} 場`, `${data.rest.home.matchesLast14} 場`, data.rest.window)}
+          ${diffRows([["距本場相隔", "restDays", " 天"]], data.rest.away, data.rest.home)}
+          ${diffRows([["最近 14 天踢幾場", "matchesLast14", " 場"]], data.rest.away, data.rest.home)}
           <div class="split">
             <div>${recentTable(data.recent.away, data.match.away.name)}</div>
             <div>${recentTable(data.recent.home, data.match.home.name)}</div>
           </div>
           ${metric("上一場延長賽", ...sides.map(side => data.rest[side].lastExtraTime == null ? missing : data.rest[side].lastExtraTime ? "有" : "90 分鐘結束"))}
-          ${C.statGrid([["客隊移動直線距離", data.match.travel?.awayDistanceKm == null ? missing : `${data.match.travel.awayDistanceKm} 公里`],
+          ${C.statGrid([["客隊上一場城市", data.match.travel?.awayOriginCity], ["客隊移動直線距離", data.match.travel?.awayDistanceKm == null ? missing : `${data.match.travel.awayDistanceKm} 公里`],
             ["本場海拔", data.match.travel?.elevationM == null ? missing : `${data.match.travel.elevationM} 公尺`], ["草皮種類", shown(data.match.travel?.pitchType)]], "本場")}
           <h3>接下來賽程</h3>
           <div class="split">
@@ -636,12 +652,11 @@ const FALLBACK_URL = "data/football-v2-preview.json";
 
         <section class="block" id="lineup">
           <h2>先發名單與傷停明細</h2>
-          <p class="note">本場先發尚未公布。以下是上一場先發。</p>
           ${lineupCards(data)}
           <h3>${data.match.away.name}缺席與未定</h3>
-          ${(data.injuries.away || []).length ? data.injuries.away.map(injuryDetail).join("") : "<p>未提供</p>"}
+          ${(data.injuries.away || []).length ? data.injuries.away.map(injuryDetail).join("") : ""}
           <h3>${data.match.home.name}缺席與未定</h3>
-          ${(data.injuries.home || []).length ? data.injuries.home.map(injuryDetail).join("") : "<p>未提供</p>"}
+          ${(data.injuries.home || []).length ? data.injuries.home.map(injuryDetail).join("") : ""}
         </section>
 
         <section class="block" id="shots">
@@ -708,10 +723,9 @@ const FALLBACK_URL = "data/football-v2-preview.json";
 
         <section class="block" id="referee">
           <h2>主裁判紀錄</h2>
-          <p>${data.referee.status}。</p>
-          <p>國際賽事　${data.referee.international || data.referee.detail}</p>
-          <p>國內聯賽　${data.referee.domestic || data.referee.detail}</p>
-          <p>國內盃賽　${data.referee.cup || data.referee.detail}</p>
+          ${C.hasValue(data.referee.status) && data.referee.status !== "本場主裁判尚未公布" ? `<p>${data.referee.status}。</p>` : ""}
+          ${C.statGrid([["國際賽事", data.referee.international], ["國內聯賽", data.referee.domestic],
+            ["國內盃賽", data.referee.cup]])}
           ${refereeTable(data.referee)}
         </section>
 
@@ -800,15 +814,15 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       const table = lg.standings || [];
       const league = lg.name || lg.leagueName || "";
       if (!results.length && !table.length) {
-        return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+        return `<div class="status-box">今日無賽事</div>`;
       }
       return `${withIntro === false ? "" : `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>`}
-        ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}最近完賽：來源未提供</p>`}
-        ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">${league ? `${league}　` : ""}目前排名：來源未提供</p>`}`;
+        ${results.length ? `<h3>${league ? `${league}　` : ""}最近完賽</h3><div class="game-list">${results.map(r => `<article class="game-link"><span class="when">${r.taiwanDate}　${r.taiwanTime}</span><strong>${resultLine(r)}</strong></article>`).join("")}</div>` : ""}
+        ${table.length ? `<h3>${league ? `${league}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.points != null ? `　${r.points} 分` : ""}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : ""}`;
     }
     function allFallback(leagues) {
       const blocks = (leagues || []).filter(lg => (lg.recentResults || []).length || (lg.standings || []).length);
-      if (!blocks.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      if (!blocks.length) return `<div class="status-box">今日無賽事</div>`;
       return `<div class="status-box">今日無賽事。以下為各聯賽最近完賽與目前排名。</div>${blocks.map(lg => fallbackBlock(lg, false)).join("")}`;
     }
     function renderHub(hub, root) {
@@ -851,14 +865,14 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       resolveData().then(data => {
         render(data, { range: "split" });
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+        document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
       });
     }
     function bootHub() {
       loadJson("data/football-v2/hub.json").then(data => {
         renderHub(data, document.getElementById("app"));
       }).catch(() => {
-        document.getElementById("app").innerHTML = "<p>暫無此項資料（資料載入失敗）</p>";
+        document.getElementById("app").innerHTML = "<p>資料載入失敗</p>";
       });
     }
   global.FootballV2 = { render, renderHub, bootPreview, bootHub, resolveData, applyGameHead };

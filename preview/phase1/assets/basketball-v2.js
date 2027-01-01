@@ -8,7 +8,7 @@
   };
   const withUnit = (value, unit) => value == null ? null : `${value} ${unit}`;
   const ni = (v) => (v === null || v === undefined) ? null : String(v);
-  const has = (v) => v !== null && v !== undefined && v !== "";
+  const has = (v) => global.V2Common.hasValue(v);
   const pair = (obj) => obj && has(obj.scored) && has(obj.conceded) ? stats([["得分", n(obj.scored)], ["失分", n(obj.conceded)]]) : null;
   const dualStat = (own, opp, suffix = "") => {
     if (!has(own) && !has(opp)) return null;
@@ -219,7 +219,7 @@
       chunks.push(`<p class="note">近三場突然沒上場（未列傷兵名單）：${extraMissed.join("、")}</p>`);
     }
     if (chunks.length) return chunks.join("");
-    if (["ncaam", "cba", "easl"].includes(leagueId)) return `<p class="empty">${team.name}：暫無傷兵資料來源</p>`;
+    if (["ncaam", "cba", "easl"].includes(leagueId)) return "";
     return `<p class="empty">${team.name}目前沒有列上傷兵名單的球員</p>`;
   }
 
@@ -227,7 +227,7 @@
     const r = team.rest;
     if (!r || r.restDays === null || r.restDays === undefined) return "";
     const previous = r.lastTaiwanDate ? `${r.lastTaiwanDate} ${r.lastSide || ""} 對 ${r.lastOpp || ""}` : "";
-    const city = r.lastCity && !/[A-Za-z]/.test(r.lastCity) ? r.lastCity : "";
+    const city = global.V2Common.missingText(r.lastCity);
     const items = [
       ["完整休息", `${r.restDays} 天`],
       ["距上一場", withUnit(n(r.hoursSince), "小時")],
@@ -288,16 +288,11 @@
   function lineText(data) {
     const line = data.lines?.international || {};
     const spread = line.spreadHome;
-    if (spread !== null && spread !== undefined && line.total) {
-      const side = spread < 0 ? `${data.game.home.name} -${Math.abs(spread)}` : spread > 0 ? `${data.game.away.name} -${spread}` : "平手";
-      return `<span>${stats([["讓分", side], ["大小", `${line.total} 分`]], "國際盤")}</span>`;
-    }
-    return "";
+    const side = !has(spread) ? "" : spread < 0 ? `${data.game.home.name} -${Math.abs(spread)}`
+      : spread > 0 ? `${data.game.away.name} -${spread}` : "平手";
+    return stats([["讓分", side], ["大小", withUnit(line.total, "分")]], "國際盤");
   }
 
-  function missingNote(data, text) {
-    return (data.missingNotes || []).some(x => x.includes(text)) ? `<p class="note">本聯賽未提供該項公開統計</p>` : "";
-  }
 
   function estimatedNote(text) {
     if (!text) return "";
@@ -481,7 +476,7 @@
     rows.push(["上一場延長", r.lastOvertime ? "有" : "沒有"]);
     for (const p of (team.players || []).slice(0, 3)) rows.push([displayName(p.name) + "上場", withUnit(n(p.lastGameMinutes), "分鐘")]);
     if (r.lastTaiwanDate) rows.push(["上一場", `${r.lastTaiwanDate} ${r.lastSide || ""} 對 ${r.lastOpp || ""}${r.lastOvertime ? "（延長）" : ""}`]);
-    if (r.lastCity && !/[A-Za-z]/.test(r.lastCity)) rows.push(["上一場城市", r.lastCity]);
+    if (has(r.lastCity)) rows.push(["上一場城市", r.lastCity]);
     if (has(r.travelKm)) rows.push(["移動距離", `${r.travelKm} 公里`]);
     if (has(r.tzShiftHours)) rows.push(["跨時區時差", r.tzShiftHours === 0 ? "同時區" : `${r.tzShiftHours > 0 ? "向東 +" : "向西 "}${r.tzShiftHours} 小時`]);
     if (has(r.venueElevationM)) rows.push(["本場海拔", `${r.venueElevationM} 公尺${r.highAltitude ? "（高海拔）" : ""}`]);
@@ -497,7 +492,7 @@
     const leagueItems = [];
     if (has(ref.leagueAvgFouls)) leagueItems.push(["聯盟場均合計犯規", `${n(ref.leagueAvgFouls)} 次`]);
     if (has(ref.leagueAvgFta)) leagueItems.push(["聯盟場均合計罰球", `${n(ref.leagueAvgFta)} 次`]);
-    if (ref.leagueGames) leagueItems.push(["本季樣本場數", `${ref.leagueGames} 場`]);
+    if (has(ref.leagueGames)) leagueItems.push(["本季樣本場數", `${ref.leagueGames} 場`]);
     const crewHtml = crewStats.length ? `<div class="scroll"><table class="referee-table">
       <thead><tr><th>裁判</th><th class="num">本季場數</th><th class="num">場均合計犯規</th><th class="num">場均合計罰球</th></tr></thead>
       <tbody>${crewStats.map(c => `<tr>
@@ -505,7 +500,7 @@
       </tr>`).join("")}</tbody>
     </table></div>` : "";
     return `<h3>裁判組（本季執法統計）</h3>
-      <p>本場裁判組：${ref.status}${crew.length ? `（${crew.join("、")}）` : "（通常開賽前約 1–2 小時公布）"}。</p>
+      ${crew.length ? stats([["本場裁判組", crew.join("、")]]) : ""}
       ${crewHtml}
       ${leagueItems.length ? stats(leagueItems, "NBA 本季聯盟平均基準") : ""}`;
   }
@@ -540,8 +535,8 @@
         <div class="league"><span>${league}　${data.game.season}</span><span>${data.game.format}</span></div>
         <h1 class="match-heading">${C.matchHeading(heading, game, C.leagueLabel(data.game.leagueId || data.game.league))}</h1>
         ${C.matchBoard(game, badges)}
-        <div class="meta">${data.game.venue && !/[A-Za-z]/.test(data.game.venue) ? `<span>場館　${data.game.venue}</span>` : ""}${data.game.city && !/[A-Za-z]/.test(data.game.city) ? `<span>城市　${data.game.city}</span>` : ""}${data.away.rest?.highAltitude ? `<span class="chip dtd">高海拔主場 ${data.away.rest.venueElevationM} 公尺</span>` : ""}</div>
-        <div class="lines">${line}<span>運彩盤　${data.lines?.taiwan?.status || "待公布"}</span></div>
+        <div class="meta">${has(data.game.venue) ? `<span>場館　${C.locationText(data.game.venue)}</span>` : ""}${has(data.game.city) ? `<span>城市　${C.locationText(data.game.city)}</span>` : ""}${data.away.rest?.highAltitude ? `<span class="chip dtd">高海拔主場 ${data.away.rest.venueElevationM} 公尺</span>` : ""}</div>
+        <div class="lines">${line}${C.statGrid([["台灣運彩盤", data.lines?.taiwan?.status]])}</div>
         <p class="note">${C.ODDS_NOTE}</p>
       </header>
 
@@ -564,7 +559,7 @@
         ${injuryBlock(data.away, data.game.leagueId)}
         <h3>${data.home.name}傷兵</h3>
         ${injuryBlock(data.home, data.game.leagueId)}
-        ${data.injuryUpdated ? `<p class="note">傷兵更新時間　${data.injuryUpdated}</p>` : missingNote(data, "傷兵")}
+        ${data.injuryUpdated ? `<p class="note">傷兵更新時間　${data.injuryUpdated}</p>` : ""}
         <div class="split">
           <div>
             ${seasonStats(data.away)}
@@ -612,11 +607,11 @@
         ${qA && qH ? `<h3>全季各節與上下半場平均得失分</h3>${compareHead(data)}
           ${qA.quarters.map((q, i) => metric(qLabels[i] || `第${i + 1}節`, pair(q), pair(qH.quarters[i]))).join("")}
           ${metric("上半場", pair(qA.firstHalf), pair(qH.firstHalf))}
-          ${metric("下半場", pair(qA.secondHalf), pair(qH.secondHalf))}` : missingNote(data, "逐節")}
+          ${metric("下半場", pair(qA.secondHalf), pair(qH.secondHalf))}` : ""}
         ${data.away.players?.length || data.home.players?.length ? `<h3>全季主力近況與出手量</h3>
           ${data.away.players?.length ? `<p class="note">${data.away.name}全季</p>${playerTable(data.away)}` : ""}
-          ${data.home.players?.length ? `<p class="note">${data.home.name}全季</p>${playerTable(data.home)}` : ""}` : `<p class="note">本聯賽未提供該項公開統計</p>`}
-        ${atsAway || atsHome ? `<div class="footline">${atsAway}${atsHome}<p class="note">只用國際盤，不含走地盤。</p></div>` : `<p class="note">本聯賽未提供該項公開統計</p>`}
+          ${data.home.players?.length ? `<p class="note">${data.home.name}全季</p>${playerTable(data.home)}` : ""}` : ""}
+        ${atsAway || atsHome ? `<div class="footline">${atsAway}${atsHome}<p class="note">只用國際盤，不含走地盤。</p></div>` : ""}
         <button class="more" type="button" data-more="details" aria-expanded="false">看更多明細 ▼</button>
       </section>
 
@@ -653,8 +648,7 @@
         ${fA.paint !== null || fH.paint !== null ? `<h3>全季禁區、快攻、失誤後得分</h3>${compareHead(data)}
           ${metric("禁區得分", fA.paint !== null ? stats([["得分", n(fA.paint)], ["失分", n(fA.oppPaint)]]) : null, fH.paint !== null ? stats([["得分", n(fH.paint)], ["失分", n(fH.oppPaint)]]) : null)}
           ${metric("快攻得分", fA.fast !== null ? stats([["得分", n(fA.fast)], ["失分", n(fA.oppFast)]]) : null, fH.fast !== null ? stats([["得分", n(fH.fast)], ["失分", n(fH.oppFast)]]) : null)}
-          ${metric("失誤後得分", fA.ptsOffTov !== null ? stats([["得分", n(fA.ptsOffTov)], ["失分", n(fA.oppPtsOffTov)]]) : null, fH.ptsOffTov !== null ? stats([["得分", n(fH.ptsOffTov)], ["失分", n(fH.oppPtsOffTov)]]) : null)}
-          <p class="note">二次進攻得分目前公開技術統計未提供，暫不列出。</p>` : ""}` : `<p class="note">本聯賽未提供該項公開統計</p>`}
+          ${metric("失誤後得分", fA.ptsOffTov !== null ? stats([["得分", n(fA.ptsOffTov)], ["失分", n(fA.oppPtsOffTov)]]) : null, fH.ptsOffTov !== null ? stats([["得分", n(fH.ptsOffTov)], ["失分", n(fH.oppPtsOffTov)]]) : null)}` : ""}` : ""}
         ${data.away.scoreLeadWithWithout && data.home.scoreLeadWithWithout ? `<h3>全季得分主力有打與沒打</h3>
           ${withWithoutStats(data.away.name, data.away.scoreLead, data.away.scoreLeadWithWithout)}
           ${withWithoutStats(data.home.name, data.home.scoreLead, data.home.scoreLeadWithWithout)}` : ""}
@@ -692,14 +686,14 @@
     const fallback = (lg) => {
       const table = lg.standings || [];
       const results = lg.recentResults || [];
-      if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div><p class="note">暫無此項資料（來源未提供）</p>`;
+      if (!results.length && !table.length) return `<div class="status-box">今日無賽事</div>`;
       return `<div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
         ${results.length ? `<h3>${lg.name ? `${lg.name}　` : ""}最近完賽</h3>
           <div class="game-list">${results.map(row => `<article class="game-link">
             <span class="when">${row.taiwanDate}　${C.clockOf(row.taiwanTime)}　已完賽</span>
             <strong>${namedScore(row.away, row.awayScore, row.home, row.homeScore)}</strong>
           </article>`).join("")}</div>` : ""}
-        ${table.length ? `<h3>${lg.name ? `${lg.name}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.name}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : `<p class="note">目前排名：來源未提供</p>`}`;
+        ${table.length ? `<h3>${lg.name ? `${lg.name}　` : ""}目前排名</h3><div class="chips">${table.map(r => `<span class="chip">${r.name}${r.record ? `　${r.record}` : ""}</span>`).join("")}</div>` : ""}`;
     };
     root.innerHTML = `
       ${C.siteNav("basketball-v2-hub.html")}

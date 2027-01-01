@@ -166,8 +166,6 @@ REQUIRED = [
     "開大",
     "開小",
     "看更多明細",
-    "未提供",
-    "上季主帥",
     "常見比分",
     "上半場常見比分",
     "贏幾球／輸幾球分布",
@@ -239,6 +237,13 @@ def required_for(payload: dict) -> list[str]:
     away = payload["match"]["away"]["name"]
     home = payload["match"]["home"]["name"]
     items = list(REQUIRED)
+    for coach in payload.get("coaches", {}).values():
+        if coach.get("name"):
+            items.append("賽前主帥")
+        if coach.get("startDate"):
+            items.append("上任日期")
+        if coach.get("previous"):
+            items.append("前任主帥")
     items.extend([
         f"{away}（客）",
         f"{home}（主）",
@@ -262,6 +267,8 @@ def strip_nav_english(text: str) -> str:
 
 
 def check_text(text: str, payload: dict) -> str | None:
+    if re.search(r"未提供|(?:暫|尚)?無(?:此項|傷兵)?資料(?:來源)?|待公布", text):
+        return "出現缺值文字"
     text = strip_nav_english(text)
     allowed = {value for key, value in walk_visible(payload) if LETTER.search(value) and source_name_or_note(key)}
     for value in sorted(allowed, key=len, reverse=True):
@@ -300,6 +307,10 @@ SKIP_ENGLISH_KEYS = {
 
 
 def source_name_or_note(key: str) -> bool:
+    if key in ("match.venue", "match.city", "match.travel.awayOriginCity"):
+        return True
+    if key.startswith("coaches.") and key.endswith((".name", ".previous", ".source")):
+        return True
     return (key.startswith(("lineups.", "players.", "injuries.", "yellowSuspensionRisk."))
             or key.startswith("h2h.matches[") and ".redEvents[" in key and key.endswith((".player", ".side"))
             or key in ("referee.name", "referee.status"))
@@ -340,7 +351,7 @@ def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
             if not isinstance(row.get("gf"), int) or not isinstance(row.get("ga"), int):
                 errors.append(f"{path.name} 比分不是整數")
         last = ((data.get("rest") or {}).get(side) or {}).get("lastScoreText") or ""
-        if last and last != "未提供" and not SCORE_LINE.search(last):
+        if last and not SCORE_LINE.search(last):
             errors.append(f"{path.name} 上一場比分格式不正確")
         ats = ((data.get("ats") or {}).get(side) or {})
         if ats.get("text") and "未" == ats.get("text"):
@@ -432,9 +443,9 @@ def render_preview_checks(url: str, payload: dict, tag: str) -> str | None:
     err = check_text(text + "\n" + opened, payload)
     if err:
         return err
-    if "讓" not in opened and "受讓" not in opened and "平手" not in opened and "未提供" not in opened:
+    if "讓" in payload["odds"]["international"] and not any(term in opened for term in ("讓", "平手")):
         return "展開過盤明細缺少讓球線"
-    if "大小" not in opened and "未提供" not in opened:
+    if "大小" in payload["odds"]["international"] and "大小" not in opened:
         return "展開大小明細缺少國際盤大小線"
     if payload["match"].get("id") == "401878732":
         if "曼城 5 比 3 對手" in text or "紐卡索聯 3 比 0 對手" in text:
@@ -532,7 +543,7 @@ def main() -> int:
             err = render_preview_checks(game_url, game_payload, "game")
             if err:
                 return fail("單場頁" + err)
-        print("可見文字沒有英文字母，必要區塊、過／倒、總覽、零場次與單場載入都通過。")
+        print("原文姓名與地名、必要區塊、過／倒、總覽、零場次與單場載入都通過。")
         return 0
     finally:
         server.terminate()

@@ -548,7 +548,7 @@ def main() -> int:
 
     football = htmls["football-v2-preview.html"]
     block = football.split("傷停與先發變動摘要", 1)[-1].split("主客場近況", 1)[0]
-    if not (block.find("先發") < block.find("目前主帥")):
+    if not (block.find("先發") < block.find("賽前主帥")):
         return fail("足球傷停摘要未把先發／傷停放在主帥之前")
 
     mixed = "今日無賽事。暫無此項資料"
@@ -563,7 +563,7 @@ def main() -> int:
     ):
         text = (ROOT / rel).read_text(encoding="utf-8")
         if "資料載入失敗" not in text and rel.endswith("hub.html"):
-            return fail(f"{rel} 載入失敗未改為暫無此項資料")
+            return fail(f"{rel} 載入失敗未顯示失敗訊息")
         if 'innerHTML = "<p>今日無賽事</p>"' in text or "innerHTML = '<p>今日無賽事</p>'" in text:
             return fail(f"{rel} 載入失敗仍顯示今日無賽事")
         if mixed in text:

@@ -3,7 +3,7 @@
 
 Discovers ATP and WTA singles from ESPN public JSON and official United Cup
 schedules. Uses the existing Sackmann / Tennis Abstract calculation engine.
-Never invents a number. Missing fields stay marked 未提供.
+Never invents a number. Missing fields stay blank.
 Hard-stops on HTTP 403 or captcha. Does not fetch forbidden live-score sites.
 """
 from __future__ import annotations
@@ -243,13 +243,13 @@ def parse_united_cup_day(html: str, year: int = 2027) -> list[dict]:
                     "cutoff": date_key,
                     "taiwanDate": f"{tw.year}/{tw.month}/{tw.day}",
                     "taiwanTime": f"{tw.year}/{tw.month}/{tw.day} {tw.strftime('%H:%M')}",
-                    "venue": VENUE_ZH.get(venue or "", "未提供"),
+                    "venue": VENUE_ZH.get(venue, venue) or "",
                     "city": CITY_ZH[city],
                     "surface": "室外硬地",
                     "surfacePref": "outdoorHard",
                     "bestOf": 3,
-                    "jiaEntry": f"{COUNTRY_ZH.get(home, '未提供')}隊{'女' if tour == 'wta' else '男'}單",
-                    "yiEntry": f"{COUNTRY_ZH.get(away, '未提供')}隊{'女' if tour == 'wta' else '男'}單",
+                    "jiaEntry": f"{COUNTRY_ZH.get(home, home)}隊{'女' if tour == 'wta' else '男'}單",
+                    "yiEntry": f"{COUNTRY_ZH.get(away, away)}隊{'女' if tour == 'wta' else '男'}單",
                     "previewKind": "聯合盃女單賽前數據" if tour == "wta" else "聯合盃男單賽前數據",
                     "includeSackmann2026": not (left == "Coco Gauff" and right == "Yulia Putintseva"),
                     "source": "unitedcup",
@@ -329,8 +329,7 @@ def discover_espn(dates: list[str]) -> list[dict]:
         payload = fetch_json(url, dest)
         for ev in payload.get("events") or []:
             event_name = ev.get("name") or ""
-            venue = ((ev.get("venue") or {}).get("displayName") or "")
-            city = venue.split(",")[0].strip() if venue else "未提供"
+            event_venue = ev.get("venue") or {}
             want = "Men's Singles" if tour == "atp" else "Women's Singles"
             for grouping in ev.get("groupings") or []:
                 gname = ((grouping.get("grouping") or {}).get("displayName") or "")
@@ -358,6 +357,15 @@ def discover_espn(dates: list[str]) -> list[dict]:
                         continue
                     seen.add(key)
                     rnd = ((comp.get("round") or {}).get("displayName") or "主戰表")
+                    venue = comp.get("venue") or event_venue
+                    venue_name = venue.get("fullName") or venue.get("shortName") or ""
+                    city = (venue.get("address") or {}).get("city") or ""
+                    # ESPN event venue display names can be a city/country pair.
+                    location = venue.get("displayName") or ""
+                    if "," in location and not city:
+                        city = location.split(",", 1)[0].strip()
+                    elif not venue_name:
+                        venue_name = location
                     found.append({
                         "id": mid,
                         "scoreboard": espn_score_fields(comp, competitors),
@@ -372,8 +380,8 @@ def discover_espn(dates: list[str]) -> list[dict]:
                         "cutoff": tw.strftime("%Y%m%d"),
                         "taiwanDate": taiwan_date,
                         "taiwanTime": f"{taiwan_date} {tw.strftime('%H:%M')}",
-                        "venue": "未提供",
-                        "city": city if not re.search(r"[A-Za-z]", city) else "未提供",
+                        "venue": VENUE_ZH.get(venue_name, venue_name),
+                        "city": CITY_ZH.get(city, city),
                         "surface": "室外硬地",
                         "surfacePref": "outdoorHard",
                         "bestOf": 3,
@@ -464,8 +472,8 @@ def build_one(spec: dict) -> dict:
     payload["match"]["round"] = spec.get("round") or payload["match"]["round"]
     payload["match"]["taiwanTime"] = spec["taiwanTime"]
     payload["match"]["taiwanDate"] = spec["taiwanDate"]
-    payload["match"]["venue"] = spec.get("venue") or "未提供"
-    payload["match"]["city"] = spec.get("city") or "未提供"
+    payload["match"]["venue"] = spec.get("venue") or ""
+    payload["match"]["city"] = spec.get("city") or ""
     payload["previewKind"] = spec.get("previewKind") or payload["previewKind"]
     if spec.get("jia") == "Coco Gauff" and spec.get("yi") == "Yulia Putintseva":
         payload["notes"]["scopeRule"] = "上方範圍按鈕會同步更改戰績標題。同場地指室外硬地；近五十二週全場地、最近十場與生涯皆不分場地。"

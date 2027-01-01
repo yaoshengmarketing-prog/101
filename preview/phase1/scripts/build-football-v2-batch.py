@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Batch-build football v2 preview snapshots for Taiwan today and tomorrow.
+"""Batch-build football v2 preview snapshots for Taiwan today through the day after tomorrow.
 
-Uses only allowed public sources: ESPN public JSON and existing repo snapshots.
-Never invents a number. Missing blocks stay empty or 未提供.
+Uses ESPN public JSON, Wikidata, Open-Meteo and existing repo snapshots.
+Never invents a number. Missing fields stay blank.
 Hard-stops on HTTP 403, 429, or captcha pages.
 """
 from __future__ import annotations
@@ -17,7 +17,13 @@ import urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
+from threading import Event
+from zoneinfo import ZoneInfo
+
+from football_coaches import coach_display, refresh_coaches
+from football_venues import VenueCoordinates, coordinate_pair, venue_city
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -26,8 +32,10 @@ HUB_OUT = OUT_DIR / "hub.json"
 PREVIEW_OUT = DATA / "football-v2-preview.json"
 CACHE = Path(os.environ.get("FOOTBALL_V2_BATCH_CACHE", "/tmp/football-v2-batch"))
 TW = timezone(timedelta(hours=8))
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+UA = "Uncai101-Preview/1.0 (public football data batch)"
+ESPN_OFFLINE = os.environ.get("FOOTBALL_V2_ESPN_OFFLINE") == "1"
 WORKERS = 6
+ESPN_STOPPED = Event()
 
 
 def as_dict(value) -> dict:
@@ -95,6 +103,7 @@ VENUE_ZH = {
     "Hill Dickinson Stadium": ("希爾迪金森球場", "利物浦"),
     "Molineux Stadium": ("摩連納斯", "伍爾弗漢普頓"),
     "City Ground": ("城市球場", "諾丁漢"),
+    "The City Ground": ("城市球場", "諾丁漢"),
     "King Power Stadium": ("王權球場", "萊斯特"),
     "Turf Moor": ("草坪球場", "伯恩利"),
     "Stadium of Light": ("光明球場", "桑德蘭"),
@@ -107,8 +116,11 @@ CITY_ZH = {
     "Manchester": "曼徹斯特",
     "Birmingham": "伯明罕",
     "Liverpool": "利物浦",
+    "Newcastle upon Tyne": "紐卡索",
     "London": "倫敦",
     "Brighton": "布萊頓",
+    "Falmer": "法爾默",
+    "Brentford": "布倫特福德",
     "Leeds": "里茲",
     "Hull": "赫爾",
     "Sunderland": "桑德蘭",
@@ -118,6 +130,10 @@ CITY_ZH = {
     "Wolverhampton": "伍爾弗漢普頓",
     "Coventry": "考文垂",
     "Burnley": "伯恩利",
+    "San Sebastian": "聖塞巴斯提安",
+    "Milano": "米蘭",
+    "Torino": "都靈",
+    "Roma": "羅馬",
 }
 PERIOD_LABELS = [
     "1 至 15 分",
@@ -142,6 +158,11 @@ def dump_json(path: Path, payload) -> None:
 def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
     if dest and dest.exists() and dest.stat().st_size > 20:
         return dest.read_bytes()
+    if ESPN_OFFLINE:
+        raise FileNotFoundError(dest or url)
+    is_espn = url.startswith("https://site.api.espn.com/")
+    if is_espn and ESPN_STOPPED.is_set():
+        raise RuntimeError("ESPN 已停止本次網路請求")
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.1"})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -151,10 +172,14 @@ def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
                 body = gzip.decompress(body)
     except urllib.error.HTTPError as err:
         if err.code in (403, 429):
+            if is_espn:
+                ESPN_STOPPED.set()
             raise RuntimeError(f"來源拒絕或失敗 {err.code} {url}") from err
         raise
     text = body[:200].decode("utf-8", "replace").lower()
     if "captcha" in text or "verify you are human" in text:
+        if is_espn:
+            ESPN_STOPPED.set()
         raise RuntimeError(f"來源回傳驗證頁 {url}")
     if dest:
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -459,7 +484,7 @@ def football_cards_raw() -> dict:
 
 def referee_season_detail(ref_en: str | None) -> dict:
     if not ref_en:
-        return {"domestic": "未提供", "international": "未提供", "cup": "未提供", "detail": "未提供"}
+        return {"domestic": "", "international": "", "cup": "", "detail": ""}
     key = ref_en.strip().lower()
     dom_y = dom_r = dom_n = 0
     intl_y = intl_r = intl_n = 0
@@ -475,10 +500,10 @@ def referee_season_detail(ref_en: str | None) -> dict:
         else:
             dom_n += 1; dom_y += y; dom_r += r
     def fmt(n, y, r):
-        return f"本季 {n} 場，場均黃牌 {y/n:.2f} 張、紅牌 {r/n:.2f} 張" if n else "未提供"
+        return f"本季 {n} 場，場均黃牌 {y/n:.2f} 張、紅牌 {r/n:.2f} 張" if n else ""
     dom = fmt(dom_n, dom_y, dom_r)
     intl = fmt(intl_n, intl_y, intl_r)
-    return {"domestic": dom, "international": intl, "cup": "未提供", "detail": dom if dom != "未提供" else intl}
+    return {"domestic": dom, "international": intl, "cup": "", "detail": dom or intl}
 
 
 def espn_standings(league: str):
@@ -520,8 +545,9 @@ def parse_schedule_event(ev: dict, league: str, season: int | None = None) -> di
         "period": game_status.get("period"),
         "neutralSite": comp.get("neutralSite"),
         "winnerSide": next((side for side in ("away", "home") if sides[side].get("winner")), ""),
-        "venue": ((comp.get("venue") or {}).get("fullName")),
-        "city": (((comp.get("venue") or {}).get("address") or {}).get("city")),
+        "venueInfo": comp.get("venue") or {},
+        "venue": (comp.get("venue") or {}).get("fullName"),
+        "city": venue_city(comp.get("venue") or {}),
         "season": season or (ev.get("season") or {}).get("year"),
     }
 
@@ -772,8 +798,9 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
         "cornersAway": (corner_row.get("full") or [None, None])[1],
         "cornersHtHome": (corner_row.get("half") or [None, None])[0],
         "cornersHtAway": (corner_row.get("half") or [None, None])[1],
+        "venueInfo": venue,
         "venue": venue.get("fullName"),
-        "city": (venue.get("address") or {}).get("city"),
+        "city": venue_city(venue),
         "referee": referee,
         "completed": bool(((header.get("status") or {}).get("type") or {}).get("completed")),
         "spreadHome": odds.get("spread"),
@@ -879,7 +906,7 @@ def form_pack(rows: list[dict], team_name: str) -> dict:
         return rnd(mean(vals), 2) if vals else None
     pack = {
         "played": played,
-        "record": record_text(wins, draws, losses) if played else "未提供",
+        "record": record_text(wins, draws, losses) if played else "",
         "wins": wins,
         "draws": draws,
         "losses": losses,
@@ -908,7 +935,7 @@ def form_pack(rows: list[dict], team_name: str) -> dict:
         "redAgainst": rnd(sum(r["redAgainst"] or 0 for r in rows), 1) if rows else None,
         "penFor": int(sum(r["penFor"] or 0 for r in rows)) if rows else None,
         "penAgainst": int(sum(r["penAgainst"] or 0 for r in rows)) if rows else None,
-        "sampleNote": f"全季 {played} 場" if played else "未提供",
+        "sampleNote": f"全季 {played} 場" if played else "",
         "rows": [{
             "date": r["date"],
             "side": r["side"],
@@ -1040,7 +1067,7 @@ def settle_total(goals: int, line: float) -> str:
 
 def count_text(counts: dict, keys: list[str]) -> str:
     bits = [f"{counts[k]} {k}" for k in keys if counts.get(k)]
-    return " ".join(bits) if bits else "未提供"
+    return " ".join(bits) if bits else ""
 
 
 def ats_ou_for_team(league_rows: list[dict], team_id: str, team_name: str, lines: dict, limit=10) -> tuple[dict, dict]:
@@ -1088,14 +1115,14 @@ def ats_ou_for_team(league_rows: list[dict], team_id: str, team_name: str, lines
             "result": ou_result,
         })
     ats = {
-        "text": count_text(ats_counts, ["過", "半過", "走", "半倒", "倒"]) if ats_rows else "未提供",
+        "text": count_text(ats_counts, ["過", "半過", "走", "半倒", "倒"]) if ats_rows else "",
         "counts": ats_counts,
         "rows": ats_rows,
         "missing": max(0, len(sample) - len(ats_rows)),
         "sample": len(ats_rows),
     }
     ou = {
-        "text": count_text(ou_counts, ["開大", "半開大", "走", "半開小", "開小"]) if ou_rows else "未提供",
+        "text": count_text(ou_counts, ["開大", "半開大", "走", "半開小", "開小"]) if ou_rows else "",
         "counts": ou_counts,
         "rows": ou_rows,
         "sample": len(ou_rows),
@@ -1126,19 +1153,18 @@ def handicap_text(team: str, line: float) -> str:
 
 def upcoming_odds(summary: dict | None, away_name: str, home_name: str) -> str:
     if not summary:
-        return "未提供"
+        return ""
     block = ((summary.get("pickcenter") or summary.get("odds") or [None])[0]) or {}
     if not block:
-        return "未提供"
-    spread = block.get("spread")
-    total = block.get("overUnder")
+        return ""
+    spread, total = (as_num(block.get(key)) for key in ("spread", "overUnder"))
     away_ml = american_to_decimal(((block.get("awayTeamOdds") or {}).get("moneyLine")))
     home_ml = american_to_decimal(((block.get("homeTeamOdds") or {}).get("moneyLine")))
-    draw_ml = american_to_decimal(((block.get("drawOdds") or {}).get("moneyLine") or block.get("draw")))
+    draw_ml = american_to_decimal(((block.get("drawOdds") or {}).get("moneyLine", block.get("draw"))))
     bits = []
     if spread is not None:
         # ESPN soccer spread is home handicap
-        home_line = float(spread)
+        home_line = spread
         if home_line < 0:
             bits.append(handicap_text(home_name, home_line))
         elif home_line > 0:
@@ -1146,7 +1172,7 @@ def upcoming_odds(summary: dict | None, away_name: str, home_name: str) -> str:
         else:
             bits.append("平手")
     if total is not None:
-        bits.append(f"大小 {str(total).replace('.0', '')} 球")
+        bits.append(f"大小 {total:g} 球")
     money = []
     if away_ml:
         money.append(f"{away_name} {away_ml:.2f}")
@@ -1154,46 +1180,70 @@ def upcoming_odds(summary: dict | None, away_name: str, home_name: str) -> str:
         money.append(f"和局 {draw_ml:.2f}")
     if home_ml:
         money.append(f"{home_name} {home_ml:.2f}")
-    text = "、".join(bits) if bits else "未提供"
-    if money:
-        text += "；獨贏 " + "、".join(money)
-    return text if not has_latin(text) else "未提供"
+    return "；".join(filter(None, ["、".join(bits), "獨贏 " + "、".join(money) if money else ""]))
 
 
-def standings_map(league_id: str) -> dict:
+TABLE_NOTES = {
+    "champions league": "歐冠區",
+    "champions league qualifying": "歐冠資格賽區",
+    "europa league": "歐霸區",
+    "europa league qualifying": "歐霸資格賽區",
+    "conference league": "歐會區",
+    "conference league qualifying": "歐會資格賽區",
+    "europa conference league qualifying": "歐會資格賽區",
+    "relegation playoff": "升降級附加賽區",
+    "relegation play-off": "升降級附加賽區",
+    "relegation": "降級區", "relegated": "降級區",
+}
+
+
+def parse_standings(payload):
+    groups = payload.get("children") or [payload]
+    entries = [entry for group in groups for entry in as_list(as_dict(group.get("standings")).get("entries"))]
     out = {}
+    for entry in entries:
+        tid = str(as_dict(entry.get("team")).get("id") or "")
+        stats = {row.get("name"): row.get("value") if row.get("value") is not None else row.get("displayValue")
+                 for row in entry.get("stats") or []}
+        if not tid:
+            continue
+        rank, points = (as_num(stats.get(key)) for key in ("rank", "points"))
+        note = str(as_dict(entry.get("note")).get("description") or "").strip().casefold()
+        out[tid] = {"rank": int(rank) if rank is not None else None,
+                    "points": int(points) if points is not None else None,
+                    "played": as_num(stats.get("gamesPlayed")), "zone": TABLE_NOTES.get(note)}
+    return out
+
+
+@lru_cache(maxsize=None)
+def standings_map(league_id: str) -> dict:
     try:
-        payload = espn_standings(league_id)
+        result = parse_standings(espn_standings(league_id))
+        if result:
+            return result
     except RuntimeError:
         raise
     except Exception as err:
         print("  積分榜失敗", league_id, err)
-        return out
-    groups = payload.get("children") or [payload]
-    for group in groups:
-        for entry in ((group.get("standings") or {}).get("entries") or []):
-            team = entry.get("team") or {}
-            tid = str(team.get("id") or "")
-            stats = {s.get("name"): s.get("displayValue") or s.get("value") for s in entry.get("stats") or []}
-            try:
-                rank = int(float(stats.get("rank")))
-            except (TypeError, ValueError):
-                rank = None
-            try:
-                points = int(float(stats.get("points")))
-            except (TypeError, ValueError):
-                points = None
-            if tid:
-                out[tid] = {"rank": rank, "points": points, "played": as_num(stats.get("gamesPlayed"))}
-    return out
+    today = load_json(DATA / "today.json") if (DATA / "today.json").exists() else {}
+    for league in today.get("leagues", []):
+        if league.get("id") == league_id:
+            return {str(row["team"]["id"]): {key: row.get(key) for key in ("rank", "points", "played")}
+                    for row in as_list(as_dict(league.get("standings")).get("value"))
+                    if as_dict(row.get("team")).get("id")}
+    return {}
 
 
-def venue_pair(venue: str | None, city: str | None) -> tuple[str, str]:
-    if venue and venue in VENUE_ZH:
-        return VENUE_ZH[venue]
-    city_zh = CITY_ZH.get(city or "")
-    venue_zh = venue if venue and not has_latin(venue) else "未提供"
-    return venue_zh, city_zh or "未提供"
+@lru_cache(maxsize=1)
+def venue_catalog():
+    return load_json(DATA / "europe-venues.json")
+
+
+def venue_pair(venue: str | None, city: str | None, venue_id=None) -> tuple[str, str]:
+    known = VENUE_ZH.get(venue) or venue_catalog()["venues"].get(str(venue_id)) or ("", "")
+    city_name = CITY_ZH.get(city) or venue_catalog()["cities"].get(city)
+    # Catalog corrections and translations use the venue's exact ESPN ID.
+    return known[0] or venue or "", city_name or city or known[1] or ""
 
 
 def player_season(boxes: list[dict], team_id: str) -> dict:
@@ -1325,20 +1375,20 @@ def corners_pack(rows: list[dict]) -> dict:
 
 def last_lineup(boxes: list[dict], team_id: str) -> dict:
     if not boxes:
-        return {"date": "未提供", "starters": ["未提供"]}
+        return {"date": "", "starters": []}
     last = boxes[-1]
     view = team_side_view(last, team_id)
     starters = (view or {}).get("starters") or []
-    return {"date": tw_date(last["start"]), "starters": starters or ["未提供"]}
+    return {"date": tw_date(last["start"]), "starters": starters or []}
 
 
 def rest_pack(all_rows: list[dict], team_name: str, game_start: str) -> dict:
     if not all_rows:
         return {
             "lastExtraTime": None,
-            "lastDate": "未提供", "lastLeague": "未提供", "lastSide": "未提供", "lastOpp": "未提供",
-            "lastScore": "未提供", "restDays": None, "hours": None, "matchesLast14": 0,
-            "matchesLast14Note": "未提供", "lastScoreText": "未提供",
+            "lastDate": "", "lastLeague": "", "lastSide": "", "lastOpp": "",
+            "lastScore": "", "restDays": None, "hours": None, "matchesLast14": None,
+            "matchesLast14Note": "", "lastScoreText": "",
         }
     last = all_rows[-1]
     start = tw_dt(game_start)
@@ -1374,7 +1424,7 @@ def next_games(schedule: list[dict], team_id: str, game_start: str, limit: int =
         rows.append({
             "date": tw_date(ev["start"]),
             "time": tw_clock(ev["start"]),
-            "league": LEAGUE_NAME.get(ev["league"], "未提供"),
+            "league": LEAGUE_NAME.get(ev["league"], ""),
             "side": "主" if ev["homeId"] == team_id else "客",
             "opp": opp,
         })
@@ -1402,12 +1452,12 @@ def h2h_pack(boxes: list[dict], away_id: str, home_id: str, away_name: str, home
         matches.append({
             "date": tw_date(box["start"]),
             "year": tw_dt(box["start"]).strftime("%Y"),
-            "league": LEAGUE_NAME.get(box["league"], "未提供"),
+            "league": LEAGUE_NAME.get(box["league"], ""),
             "home": home_name_m,
             "away": away_name_m,
             "ftHome": int(box["homeScore"]),
             "ftAway": int(box["awayScore"]),
-            "ht": f"{ht_home} 比 {ht_away}" if ht_home is not None and ht_away is not None else "未提供",
+            "ht": f"{ht_home} 比 {ht_away}" if ht_home is not None and ht_away is not None else "",
             "htHome": ht_home,
             "htAway": ht_away,
             "redHome": box.get("redHome") if box.get("redHome") is not None else as_num(box["homeStats"].get("redCards")),
@@ -1435,7 +1485,7 @@ def h2h_pack(boxes: list[dict], away_id: str, home_id: str, away_name: str, home
     league_counts = defaultdict(int)
     for m in matches:
         league_counts[m["league"]] += 1
-    detail = "、".join(f"{name} {count} 場" for name, count in league_counts.items()) or "暫無資料來源"
+    detail = "、".join(f"{name} {count} 場" for name, count in league_counts.items()) or ""
     return {
         "awayWins": away_wins,
         "homeWins": home_wins,
@@ -1443,8 +1493,8 @@ def h2h_pack(boxes: list[dict], away_id: str, home_id: str, away_name: str, home
         "newcastleWins": home_wins,
         "draws": draws,
         "matches": matches,
-        "detail": f"近三年交手 {len(matches)} 場。" if matches else "暫無資料來源",
-        "compNote": f"其中{detail}。每場上半場比分與紅牌已列在上方。" if matches else "暫無資料來源",
+        "detail": f"近三年交手 {len(matches)} 場。" if matches else "",
+        "compNote": f"其中{detail}。每場上半場比分與紅牌已列在上方。" if matches else "",
     }
 
 
@@ -1545,7 +1595,7 @@ def comparison_packs(league, boxes, standings, lines, start, away_id, home_id, s
                 bucket, euro = rest_context(when, schedules[tid])
                 rows[tid].append({
                     "id": gid, "date": when.strftime("%Y/%m/%d"), "start": when.isoformat(),
-                    "side": side, "oppId": opp, "opp": names().team(opp) or "暫無資料來源", "gf": gf, "ga": ga,
+                    "side": side, "oppId": opp, "opp": names().team(opp) or "", "gf": gf, "ga": ga,
                     "oppRankBefore": before.get(opp), "oppRecordBefore": record_text(*table[opp][3:]),
                     "tier": tier(before.get(opp)), "bucket": bucket, "euro": euro, "homeId": home,
                     "spreadHome": box.get("spreadHome"), "totalLine": box.get("total"),
@@ -1592,7 +1642,7 @@ def comparison_packs(league, boxes, standings, lines, start, away_id, home_id, s
     common = sorted(common, key=lambda opp: (max(grouped[away_id][opp][-1]["start"], grouped[home_id][opp][-1]["start"]), opp), reverse=True)[:5]
     details, totals = [], {"opponentCount": len(common)}
     for opp in common:
-        item = {"oppId": opp, "oppName": names().team(opp) or "暫無資料來源"}
+        item = {"oppId": opp, "oppName": names().team(opp) or ""}
         for side, tid in (("away", away_id), ("home", home_id)):
             records = grouped[tid][opp]
             matches = []
@@ -1614,26 +1664,63 @@ def comparison_packs(league, boxes, standings, lines, start, away_id, home_id, s
 
 
 def zone_gaps(standings, team, league):
-    by_rank = {row["rank"]: row["points"] for row in standings.values() if row.get("rank") and row.get("points") is not None}
+    by_rank = {row["rank"]: row for row in standings.values() if row.get("rank") and row.get("points") is not None}
     rank, points = team.get("rank"), team.get("points")
-    result = {"top4Gap": None, "relegationGap": None}
+    result = dict.fromkeys(("tableZone", "top4Gap", "europeGap", "relegationGap", "playoffGap"))
     if rank is None or points is None:
         return result
-    if league == "uefa.champions":
-        upper, lower, upper_name, lower_name, label = 8, 24, "前 8", "晉級區", "淘汰區"
-    elif len(by_rank) in (18, 20) and league in SEASON_TOTALS:
-        upper, lower, upper_name, lower_name, label = 4, len(by_rank) - 3, "前 4", "安全區", "降級區"
-    else:
-        return result
-    if rank <= upper and upper + 1 in by_rank:
-        result["top4Gap"] = f"領先第 {upper + 1} 名 {points - by_rank[upper + 1]} 分"
-    elif rank > upper and upper in by_rank:
-        result["top4Gap"] = f"距{upper_name} 差 {by_rank[upper] - points} 分"
-    if rank <= lower and lower + 1 in by_rank:
-        result["relegationGap"] = f"領先{label} {points - by_rank[lower + 1]} 分"
-    elif rank > lower and lower in by_rank:
-        result["relegationGap"] = f"距{lower_name}差 {by_rank[lower] - points} 分"
+
+    def gap(boundary, name):
+        if rank <= boundary and boundary + 1 in by_rank:
+            return f"領先第 {boundary + 1} 名 {points - by_rank[boundary + 1]['points']} 分"
+        if rank > boundary and boundary in by_rank:
+            return f"距{name}差 {by_rank[boundary]['points'] - points} 分"
+        return None
+
+    if league == "uefa.champions" and set(by_rank) == set(range(1, 37)):
+        result.update(tableZone="直接晉級區" if rank <= 8 else "淘汰賽附加賽區" if rank <= 24 else "淘汰區",
+                      top4Gap=gap(8, "前 8"), playoffGap=gap(24, "附加賽區"))
+    elif league == "aus.1" and set(by_rank) == set(range(1, 13)):
+        result.update(tableZone="直接進四強區" if rank <= 2 else "季後賽區" if rank <= 6 else "季後賽區外",
+                      top4Gap=gap(2, "前 2"), playoffGap=gap(6, "季後賽區"))
+    elif league in DOMESTIC_LEAGUES and set(by_rank) == set(range(1, SEASON_TOTALS[league] // 2 + 2)):
+        zones = {r: row["zone"] for r, row in by_rank.items() if row.get("zone")}
+        playoff_rank = next((r for r, zone in zones.items() if zone == "升降級附加賽區"), None)
+        relegation_rank = min((r for r, zone in zones.items() if zone == "降級區"), default=len(by_rank) - 2)
+        # The French and German leagues use the 16th-place promotion/relegation playoff.
+        if league in {"fra.1", "ger.1"}:
+            playoff_rank = playoff_rank or 16
+            relegation_rank = max(relegation_rank, 17)
+        europe = [r for r, zone in zones.items() if zone.startswith("歐")]
+        champions = [r for r, zone in zones.items() if zone.startswith("歐冠")]
+        result.update(tableZone=zones.get(rank) or ("降級區" if rank >= relegation_rank else
+                           "升降級附加賽區" if rank == playoff_rank else
+                           "區外" if europe else "前四區" if rank <= 4 else "中段"),
+                      top4Gap=gap(max(champions, default=4), "歐冠區" if champions else "前 4"),
+                      relegationGap=gap(relegation_rank - 1, "降級線"))
+        if europe and max(europe) > max(champions, default=4):
+            result["europeGap"] = gap(max(europe), zones[max(europe)])
+        if playoff_rank:
+            result["playoffGap"] = gap(playoff_rank - 1, "安全區")
     return result
+
+
+DOMESTIC_LEAGUES = ("eng.1", "esp.1", "ita.1", "ger.1", "fra.1")
+CROSS_TIER_LEAGUES = {
+    **{league: LEAGUE_NAME[league] for league in DOMESTIC_LEAGUES},
+    "por.1": "葡超", "ned.1": "荷甲", "bel.1": "比甲", "sco.1": "蘇超",
+    "aut.1": "奧甲", "gre.1": "希超", "tur.1": "土超", "sui.1": "瑞士超",
+    "cze.1": "捷甲", "den.1": "丹超", "nor.1": "挪超", "pol.1": "波甲",
+    "ukr.1": "烏超", "cro.1": "克甲", "srb.1": "塞超",
+}
+
+
+def domestic_context(team_id, tables):
+    matches = [(league, table[team_id]) for league, table in tables.items() if team_id in table]
+    if len(matches) != 1:
+        return None
+    league, team = matches[0]
+    return {"league": CROSS_TIER_LEAGUES[league], "rank": team.get("rank")}
 
 
 # City-centre coordinates for estimating straight-line travel between venues.
@@ -1669,25 +1756,38 @@ CITY_ALIASES = {"Newcastle-upon-Tyne": "Newcastle upon Tyne", "San Sebastian": "
                 "Campbelltown": "Sydney", "Parramatta": "Sydney", "Moore Park": "Sydney"}
 
 
-def travel_pack(venue, city, prior, team_id):
-    def point(place):
-        return CITY_POINTS.get(CITY_ALIASES.get(place, place))
-    origin = point(prior[-1].get("city")) if prior else None
-    if not origin:
-        origin = next((point(box.get("city")) for box in reversed(prior)
-                       if box["homeId"] == team_id and not box.get("neutralSite") and point(box.get("city"))), None)
-    destination = point(city)
-    distance = None
-    if origin and destination:
-        a, b = map(math.radians, origin)
-        c, d = map(math.radians, destination)
-        hav = math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2
-        distance = round(6371 * 2 * math.asin(min(1, math.sqrt(hav))))
+def travel_pack(venue, city, prior, coordinates):
+    def point(info, city_name):
+        location = as_dict(info.get("coordinates")) or as_dict(info.get("location"))
+        lat = location.get("latitude", info.get("latitude"))
+        lon = location.get("longitude", info.get("longitude"))
+        country = as_dict(info.get("address")).get("country")
+        if city_name == "Newcastle" and country in {"England", "United Kingdom"}:
+            city_name = "Newcastle upon Tyne"
+        stored_city = CITY_ALIASES.get(city_name, city_name)
+        known = CITY_POINTS.get(stored_city)
+        return coordinate_pair(lat, lon) or known or coordinates.geocode(city_name, country)
+
+    distance, origin_city = None, None
+    # Last actual venue only. A home stadium is not a substitute for a
+    # missing away-trip leg.
+    if prior:
+        previous = prior[-1]
+        previous_venue = as_dict(previous.get("venueInfo"))
+        origin = point(previous_venue, venue_city(previous_venue) or previous.get("city"))
+        destination = point(venue, city)
+        if origin and destination:
+            a, b = map(math.radians, origin)
+            c, d = map(math.radians, destination)
+            hav = math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2
+            distance = round(6371 * 2 * math.asin(min(1, math.sqrt(hav))))
+            origin_city = venue_pair(previous_venue.get("fullName"), venue_city(previous_venue) or previous.get("city"),
+                                     previous_venue.get("id"))[1] or None
     surface = str(venue.get("surface") or venue.get("grass") or "").lower()
     pitch = {"hybrid": "混合草皮", "grass": "天然草皮", "natural grass": "天然草皮", "true": "天然草皮",
              "artificial": "人工草皮", "artificial turf": "人工草皮"}.get(surface)
     elevation = as_num(venue.get("elevationM"))
-    return {"awayDistanceKm": distance, "elevationM": round(elevation) if elevation is not None else None,
+    return {"awayDistanceKm": distance, "awayOriginCity": origin_city, "elevationM": round(elevation) if elevation is not None else None,
             "pitchType": pitch}
 
 
@@ -1888,10 +1988,11 @@ def enhance_players(pack, boxes, tid, league):
     pack["subTiming"] = {"avgFirstMin": rnd(mean(first_subs), 1), "recent": recent_subs[-5:][::-1]}
 
 
-def complete_snapshot(payload, game, league, boxes, standings, summary, prior, referee):
+def complete_snapshot(payload, game, league, boxes, standings, summary, prior, referee,
+                      coordinates, domestic_tables):
     match = payload["match"]
     away, home = (match[side]["id"] for side in ("away", "home"))
-    venue = as_dict(as_dict(as_dict(summary).get("gameInfo")).get("venue"))
+    venue = game.get("venueInfo") or as_dict(as_dict(as_dict(summary).get("gameInfo")).get("venue"))
     header = (as_dict(as_dict(summary).get("header")).get("competitions") or [{}])[0]
     neutral = header.get("neutralSite", game.get("neutralSite"))
     league_id = league["id"]
@@ -1907,7 +2008,7 @@ def complete_snapshot(payload, game, league, boxes, standings, summary, prior, r
             if box["league"] == league_id and box.get("season") == league["espnSeasons"][-1] and {box["awayId"], box["homeId"]} == {away, home} and None not in (box["awayScore"], box["homeScore"]):
                 match["firstLeg"] = f"{names().team(box['awayId'])} {box['awayScore']} : {box['homeScore']} {names().team(box['homeId'])}"
                 break
-    match["travel"] = travel_pack(venue, game.get("city"), prior[away], away)
+    match["travel"] = travel_pack(venue, game.get("city"), prior[away], coordinates)
     match["venueRecord"] = {}
     payload["yellowSuspensionRisk"] = {}
     payload["injuries"]["returning"] = {}
@@ -1917,7 +2018,8 @@ def complete_snapshot(payload, game, league, boxes, standings, summary, prior, r
         season_total = SEASON_TOTALS.get(league_id)
         team.update(played=int(played) if played is not None else None,
                     remaining=max(0, season_total - int(played)) if season_total and played is not None else None,
-                    zoneGaps=zone_gaps(standings, standings.get(tid, {}), league_id))
+                    zoneGaps=zone_gaps(standings, standings.get(tid, {}), league_id),
+                    domesticTable=domestic_context(tid, domestic_tables) if league_id == "uefa.champions" else None)
         stadium = game.get("venue") or venue.get("fullName")
         at_venue = [team_side_view(box, tid) for box in prior[tid] if stadium and box.get("venue") == stadium]
         at_venue = [row for row in at_venue if row]
@@ -1946,7 +2048,7 @@ def complete_snapshot(payload, game, league, boxes, standings, summary, prior, r
         for box in season:
             row = team_side_view(box, tid)
             if row and row["red"] == 0:
-                row.update(date=tw_date(box["start"]), opp=names().team(row["oppId"]) or "暫無資料來源")
+                row.update(date=tw_date(box["start"]), opp=names().team(row["oppId"]) or "")
                 no_red.append(row)
         payload["forms"][side]["noRed"] = form_pack(no_red, team["name"])
     played = [match[side]["played"] for side in ("away", "home")]
@@ -1971,7 +2073,55 @@ def complete_snapshot(payload, game, league, boxes, standings, summary, prior, r
     payload["odds"]["internationalMove"] = international_move(summary, match["away"]["name"], match["home"]["name"])
 
 
-def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standings, lines, upcoming_summary):
+COACH_TIMEZONES = {"eng.1": "Europe/London", "esp.1": "Europe/Madrid", "ita.1": "Europe/Rome",
+                   "ger.1": "Europe/Berlin", "fra.1": "Europe/Paris", "jpn.1": "Asia/Tokyo",
+                   "aus.1": "Australia/Sydney"}
+
+
+@lru_cache(maxsize=1)
+def official_coaches():
+    path = OUT_DIR / "coach-official.json"
+    return load_json(path) if path.exists() else {}
+
+
+def coach_pack(team, game, league, team_id, schedule, boxes, official=None):
+    result = dict.fromkeys(("name", "startDate", "previous", "changed", "games", "record", "venueGames", "venueRecord", "scope", "source"))
+    zone = ZoneInfo(COACH_TIMEZONES.get(league["id"], "UTC"))
+    kickoff = tw_dt(game["start"])
+    coach = coach_display(team, kickoff.astimezone(zone).date().isoformat(), official)
+    if not coach:
+        return result
+    result.update(name=coach["name"], startDate=coach["startDate"], previous=coach["previous"],
+                  changed=True if coach["previous"] else None, source=coach["source"])
+    season = league["espnSeasons"][-1]
+    rows = {}
+    season_seen = False
+    for ev in [*schedule, *boxes.values()]:
+        if ev["league"] != league["id"] or ev.get("season") != season or team_id not in (ev["awayId"], ev["homeId"]):
+            continue
+        season_seen = True
+        start = tw_dt(ev["start"])
+        if (ev.get("completed") and start < kickoff and start.astimezone(zone).date().isoformat() >= coach["countFrom"]
+                and None not in (ev.get("awayScore"), ev.get("homeScore"))):
+            rows[ev["id"]] = ev
+    if season_seen:
+        def record(events):
+            scores = [(ev["awayScore"], ev["homeScore"]) if team_id == ev["awayId"]
+                      else (ev["homeScore"], ev["awayScore"]) for ev in events]
+            wins = sum(gf > ga for gf, ga in scores)
+            draws = sum(gf == ga for gf, ga in scores)
+            return record_text(wins, draws, len(scores) - wins - draws)
+
+        venue_key = "awayId" if team_id == game["awayId"] else "homeId"
+        venue_rows = [ev for ev in rows.values() if ev[venue_key] == team_id and not ev.get("neutralSite")]
+        result.update(games=len(rows), record=record(rows.values()),
+                      venueGames=len(venue_rows), venueRecord=record(venue_rows),
+                      scope=f"本季{league['name']}已收錄完賽，開賽前")
+    return result
+
+
+def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standings, lines, upcoming_summary,
+                      coaches, coordinates, domestic_tables):
     away_id, home_id = game["awayId"], game["homeId"]
     away_name, home_name = names().team(away_id), names().team(home_id)
     if not away_name or not home_name:
@@ -2029,7 +2179,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
                 "start": box["start"],
                 "date": tw_date(box["start"]),
                 "opp": opp,
-                "leagueName": LEAGUE_NAME.get(box["league"], "未提供"),
+                "leagueName": LEAGUE_NAME.get(box["league"], ""),
             })
             rows.append(view)
         return rows
@@ -2040,7 +2190,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
     home_all = all_views(home_id)
     away_home_rows = [r for r in away_league if r["side"] == "客"]
     home_home_rows = [r for r in home_league if r["side"] == "主"]
-    venue, city = venue_pair(game.get("venue") or as_dict(as_dict(as_dict(upcoming_summary).get("gameInfo")).get("venue")).get("fullName"), game.get("city"))
+    venue, city = venue_pair(game.get("venue"), game.get("city"), as_dict(game.get("venueInfo")).get("id"))
     stand_a = standings.get(away_id) or {}
     stand_h = standings.get(home_id) or {}
     h2h_boxes = []
@@ -2091,7 +2241,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
             "league": league["name"],
             "leagueId": league["id"],
             "season": league["season"],
-            "round": game.get("round") or "未提供",
+            "round": game.get("round") or "",
             "taiwanDate": tw_date(start),
             "taiwanTime": tw_clock(start),
             "venue": venue,
@@ -2102,8 +2252,9 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         },
         "compareHeader": {"away": f"{away_name}（客）", "home": f"{home_name}（主）"},
         "coaches": {
-            "away": {"name": "未提供", "changed": None, "previous": "未提供"},
-            "home": {"name": "未提供", "changed": None, "previous": "未提供"},
+            side: coach_pack(coaches.get(team_id, {}), game, league, team_id, team_sched.get(team_id, []), boxes_by_id,
+                             official_coaches().get(team_id))
+            for side, team_id in (("away", away_id), ("home", home_id))
         },
         "forms": {
             "away": {
@@ -2160,7 +2311,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         "ats": {"away": ats_a, "home": ats_h},
         "odds": {
             "international": upcoming_odds(upcoming_summary, away_name, home_name),
-            "taiwan": "待公布",
+            "taiwan": "",
         },
         "referee": {
             "status": f"本場主裁判 {referee_zh}" if referee_zh else "本場主裁判尚未公布",
@@ -2184,13 +2335,13 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         events.update({row["id"]: row for row in prior[tid]})
         complete_schedule[tid] = sorted(events.values(), key=lambda row: tw_dt(row["start"]))
     payload.update(comparison_packs(league, boxes_by_id, standings, lines, start, away_id, home_id, complete_schedule))
-    complete_snapshot(payload, game, league, boxes_by_id, standings, upcoming_summary, prior, referee_en)
+    complete_snapshot(payload, game, league, boxes_by_id, standings, upcoming_summary, prior, referee_en, coordinates, domestic_tables)
     return payload
 
 
 def league_status(name, games, error=None):
     if error:
-        return {"name": name, "status": "暫無此項資料", "reason": "來源未提供", "games": []}
+        return {"name": name, "status": "暫無此項資料", "reason": "", "games": []}
     if not games:
         return {"name": name, "status": "今日無賽事", "reason": "今日與明日沒有公開賽程", "games": []}
     return {"name": name, "status": "有賽程", "reason": None, "games": games}
@@ -2214,7 +2365,7 @@ def hub_game_row(snap):
     }
 
 
-def build_league(league, games, lines, history, corners, cards):
+def build_league(league, games, lines, history, corners, cards, coaches, coordinates):
     if not games:
         return []
     involved = {g["awayId"] for g in games} | {g["homeId"] for g in games}
@@ -2295,6 +2446,13 @@ def build_league(league, games, lines, history, corners, cards):
         team_boxes[key].sort(key=lambda b: b["start"])
 
     standings = standings_map(league["id"])
+    domestic_tables = {}
+    if league["id"] == "uefa.champions":
+        domestic_tables = {comp: standings_map(comp) for comp in DOMESTIC_LEAGUES}
+        if involved - set().union(*(table.keys() for table in domestic_tables.values())):
+            extra = [comp for comp in CROSS_TIER_LEAGUES if comp not in domestic_tables]
+            fetched = map_pool(extra, standings_map)
+            domestic_tables.update({extra[i]: table for i, table in fetched.items() if table})
     out = []
     for game in games:
         try:
@@ -2306,10 +2464,13 @@ def build_league(league, games, lines, history, corners, cards):
             summary = None
         if summary:
             venue = ((summary.get("gameInfo") or {}).get("venue") or {})
-            game["venue"] = venue.get("fullName") or game.get("venue")
-            game["city"] = ((venue.get("address") or {}).get("city")) or game.get("city")
+            if venue:
+                game["venueInfo"] = {**game.get("venueInfo", {}), **venue}
+                game["venue"] = venue.get("fullName") or game.get("venue")
+                game["city"] = venue_city(game["venueInfo"]) or game.get("city")
         try:
-            snap = snapshot_for_game(game, league, boxes, team_boxes, team_sched, standings, lines, summary)
+            snap = snapshot_for_game(game, league, boxes, team_boxes, team_sched, standings, lines, summary,
+                                     coaches, coordinates, domestic_tables)
         except RuntimeError as err:
             print("  略過場次", game["id"], err)
             continue
@@ -2339,6 +2500,7 @@ def build():
     }
     snapshots = []
     filter_ids = {value.strip() for value in os.environ.get("FOOTBALL_V2_LEAGUES", "").split(",") if value.strip()}
+    league_games = []
     for league in LEAGUES:
         if filter_ids and league["id"] not in filter_ids:
             continue
@@ -2357,7 +2519,19 @@ def build():
                     winner = "home" if home > away else "away" if away > home else ""
                     game.update(completed=True, live=False, homeScore=home, awayScore=away,
                                 winnerSide=winner, clock="", period=None)
-            snaps = build_league(league, games, lines, history, corners, cards)
+            league_games.append((league, games))
+        except RuntimeError:
+            raise
+        except Exception as err:
+            print(league["name"], "失敗", err)
+            hub["leagues"].append(league_status(league["name"], [], err))
+
+    team_ids = {game[key] for _, games in league_games for game in games for key in ("awayId", "homeId")}
+    coaches = refresh_coaches(OUT_DIR / "coaches.json", team_ids)
+    coordinates = VenueCoordinates(OUT_DIR / "venue-coordinates.json")
+    for league, games in league_games:
+        try:
+            snaps = build_league(league, games, lines, history, corners, cards, coaches, coordinates)
             snapshots.extend(snaps)
             hub["leagues"].append(league_status(league["name"], [hub_game_row(s) for s in snaps]))
         except RuntimeError:
@@ -2366,6 +2540,7 @@ def build():
             print(league["name"], "失敗", err)
             hub["leagues"].append(league_status(league["name"], [], err))
 
+    coordinates.save()
     if snapshots:
         for snap in snapshots:
             match = snap["match"]

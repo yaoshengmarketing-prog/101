@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:25",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401882754",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 19 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "04:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "RCDE Stadium",
+    "city": "巴塞隆納",
     "homeAway": "主客場",
     "away": {
       "id": "83",
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "領先第 5 名 22 分",
-        "relegationGap": "領先降級區 38 分"
-      }
+        "tableZone": "歐冠區",
+        "top4Gap": "領先第 6 名 24 分",
+        "europeGap": "領先第 11 名 30 分",
+        "relegationGap": "領先第 18 名 38 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "88",
@@ -35,15 +39,20 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 10 分",
-        "relegationGap": "領先降級區 8 分"
-      }
+        "tableZone": "歐霸區",
+        "top4Gap": "距歐冠區差 8 分",
+        "europeGap": "領先第 11 名 0 分",
+        "relegationGap": "領先第 18 名 8 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 0,
-      "elevationM": 44,
+      "awayOriginCity": "巴塞隆納",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "漢西·弗利克",
+      "startDate": "2024-05-29",
+      "previous": "哈維·赫南德茲",
+      "changed": true,
+      "games": 18,
+      "record": "17 勝 0 和 1 敗",
+      "venueGames": 8,
+      "venueRecord": "8 勝 0 和 0 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.fcbarcelona.com/en/news/4049699/hansi-flick-2024-"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Eder Sarabia",
+      "startDate": "2026-10-28",
+      "previous": "Manolo González",
+      "changed": true,
+      "games": 7,
+      "record": "3 勝 4 和 0 敗",
+      "venueGames": 3,
+      "venueRecord": "0 勝 3 和 0 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q8780#P286"
     }
   },
   "forms": {
@@ -17477,7 +17500,7 @@
   },
   "odds": {
     "international": "巴塞隆納讓兩球半、大小 3.5 球；獨贏 巴塞隆納 1.17、和局 8.00、西班牙人 14.00",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "巴塞隆納讓一球半",
@@ -17491,10 +17514,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18764,7 +18787,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18776,7 +18799,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

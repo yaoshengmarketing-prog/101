@@ -15,7 +15,7 @@
     'cards':'罰牌','nba-meetings':'兩隊交手','tab-periods':'上半場・單節','tab-players':'陣容與球員',
   };
   const nbaLogoKeys = {GSW:'gs',NOP:'no',NYK:'ny',SAS:'sa',UTA:'utah',WAS:'wsh'};
-  const cleanName = value => typeof value === 'string' && !/尚未收錄|尚未對照|隊名待確認/.test(value) ? value.trim() : '';
+  const cleanName = value => typeof value === 'string' && !/尚未收錄|尚未對照|尚未提供|隊名待確認/.test(value) ? value.trim() : '';
   const teamName = value => cleanName(value).replace(/（[^（）]+）$/, '');
   const teamTitle = (name,i,count) =>
     '<span class="pa-team" data-pa-side="'+sides[i]+'"><span class="pa-team-name">'+escape(name)+'</span> '+
@@ -366,15 +366,13 @@
     const totalsMarket = market('total',[['大','over'],['小','under']]);
     const spreadsMarket = market('spread',[['客','away'],['主','home']]);
     const ref = data?.cards?.referee;
-    const name = typeof ref?.name === 'string' && /\p{Script=Han}/u.test(ref.name) &&
-      !/\p{Script=Latin}/u.test(ref.name) ? escape(ref.name) : '';
+    const name = escape(cleanName(ref?.name));
     const seasons = '（本季＋上季）';
     const average = (scope,sample) => [nowrap(scope)+'<small class="pa-nowrap">'+seasons+'</small>',
       ...(sample?.n >= 5 ? [sample.n+' 場',unit(sample.yellow),unit(sample.red)].map(nowrap) : [{text:accumulate,colspan:3}])];
     const referee = name ? table(['範圍','執法場數','每場黃牌','每場紅牌'],[
       average('國際賽事',ref.international),average('國內聯賽',ref.domestic),
-    ],{type:'pa-card-referee pa-card-referee-averages',caption:'本場主裁 <strong>'+name+'</strong>'}) :
-      '<p>'+(ref ? '本場主裁資料整理中' : '裁判尚未公布')+'</p>';
+    ],{type:'pa-card-referee pa-card-referee-averages',caption:'本場主裁 <strong>'+name+'</strong>'}) : '';
     const refereeSides = ref?.sides;
     const refereeDetails = name && refereeSides?.n >= 5 ? table(['客隊每場吃牌','主隊每場吃牌'],[
       refereeSides.values.toReversed().map(value => nowrap(unit(value))),
@@ -484,7 +482,7 @@
       const players = rows.map(row => {
         const activity = (byPlayer.get(row.name) ?? []).map(change => '<small class="pa-injury-change">'+
           stamp(change.at)+' '+escape(change.from ?? '未列名')+' → '+escape(change.to ?? '移出傷兵名單')+'</small>');
-        return '<li><div><span>'+escape(cleanName(row.name) || '姓名尚未提供')+'</span>'+activity.join('')+'</div>'+
+        return '<li><div><span>'+escape(cleanName(row.name) || '')+'</span>'+activity.join('')+'</div>'+
           (row.status ? '<span class="pa-injury-status">'+escape(row.status)+'</span>' : '')+'</li>';
       });
       return '<div class="pa-injury-team" data-pa-side="'+sides[i]+'"><h3>'+teamTitle(names[i],i)+'</h3>'+
@@ -520,7 +518,7 @@
         const contribution = absent && season.n ? (season.n < 5 ? '<p>缺陣球員本季 '+accumulate+'</p>' :
           globalThis.Phase1Format.statGrid([["場均上場", decimals(season.values[0],true)+' 分鐘'],
             ["場均得分", decimals(season.values[1],true)+' 分'], ["場次", games(season.n)]], "缺陣球員本季")) : '';
-        return '<div class="pa-player"><h4>'+escape(cleanName(player.name) || '姓名尚未提供')+'</h4>'+
+        return '<div class="pa-player"><h4>'+escape(cleanName(player.name) || '')+'</h4>'+
           (rows.length ? table(['近 '+recent.n+' 場','場均'],rows) : '<p>'+accumulate+'</p>')+contribution+'</div>';
       });
       return '<div class="pa-player-list" data-pa-side="'+sides[i]+'"><h3>'+teamTitle(names[i],i)+

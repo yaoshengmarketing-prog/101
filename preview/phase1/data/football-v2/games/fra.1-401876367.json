@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:27",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401876367",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 15 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "00:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stade Francis-Le Blé",
+    "city": "Brest",
     "homeAway": "主客場",
     "away": {
       "id": "176",
@@ -23,9 +23,13 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
+        "tableZone": "歐冠區",
         "top4Gap": "領先第 5 名 4 分",
-        "relegationGap": "領先降級區 14 分"
-      }
+        "europeGap": "領先第 8 名 5 分",
+        "relegationGap": "領先第 17 名 16 分",
+        "playoffGap": "領先第 16 名 14 分"
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "6997",
@@ -35,15 +39,20 @@
       "played": 14,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 2 分",
-        "relegationGap": "領先降級區 8 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 2 分",
+        "europeGap": "距歐會資格賽區差 1 分",
+        "relegationGap": "領先第 17 名 10 分",
+        "playoffGap": "領先第 16 名 8 分"
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": null,
-      "elevationM": 55,
+      "awayDistanceKm": 702,
+      "awayOriginCity": "Toulouse",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "布魯諾·熱內西奧",
+      "startDate": "2026-07-01",
+      "previous": "哈比·比耶",
+      "changed": true,
+      "games": 14,
+      "record": "9 勝 0 和 5 敗",
+      "venueGames": 7,
+      "venueRecord": "5 勝 0 和 2 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q132885#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Julien Lachuer",
+      "startDate": "2026-06-27",
+      "previous": "埃裡克·魯瓦",
+      "changed": true,
+      "games": 14,
+      "record": "6 勝 3 和 5 敗",
+      "venueGames": 7,
+      "venueRecord": "3 勝 1 和 3 敗",
+      "scope": "本季法甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q218372#P286"
     }
   },
   "forms": {
@@ -15543,7 +15566,7 @@
   },
   "odds": {
     "international": "馬賽讓半球、大小 2.5 球；獨贏 馬賽 2.45、和局 3.60、布雷斯特 2.75",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "馬賽讓半球",
@@ -15557,10 +15580,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -16730,7 +16753,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -16742,7 +16765,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -16830,7 +16853,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -16842,7 +16865,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

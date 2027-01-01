@@ -310,7 +310,7 @@
       if (chineseName(byName)) return byName;
       const english = /\p{Script=Latin}/u.test(original ?? '') ? original : players[id];
       onMissing?.(english,id);
-      return english || '姓名尚未提供';
+      return english || '';
     };
   }
 

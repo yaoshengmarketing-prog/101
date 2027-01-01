@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401879184",
     "scoreboard": {
@@ -13,7 +13,7 @@
     "taiwanDate": "2027/01/02",
     "taiwanTime": "23:00",
     "venue": "吉科技社區球場",
-    "city": "倫敦",
+    "city": "布倫特福德",
     "homeAway": "主客場",
     "away": {
       "id": "384",
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 20 分",
-        "relegationGap": "距安全區差 3 分"
-      }
+        "tableZone": "降級區",
+        "top4Gap": "距歐冠區差 20 分",
+        "europeGap": "距歐霸區差 17 分",
+        "relegationGap": "距降級線差 3 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "337",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 4 分",
-        "relegationGap": "領先降級區 16 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 4 分",
+        "europeGap": "距歐霸區差 1 分",
+        "relegationGap": "領先第 18 名 16 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 13,
-      "elevationM": 396,
+      "awayOriginCity": "倫敦",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "託馬斯·法蘭克",
+      "startDate": "2026-11-16",
+      "previous": "Pierre Sage",
+      "changed": true,
+      "games": 8,
+      "record": "1 勝 3 和 4 敗",
+      "venueGames": 4,
+      "venueRecord": "0 勝 2 和 2 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q19467#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "基夫·安德魯斯",
+      "startDate": "2025-06-27",
+      "previous": "託馬斯·法蘭克",
+      "changed": true,
+      "games": 18,
+      "record": "7 勝 8 和 3 敗",
+      "venueGames": 9,
+      "venueRecord": "4 勝 3 和 2 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q19571#P286"
     }
   },
   "forms": {
@@ -17328,8 +17351,8 @@
     }
   },
   "odds": {
-    "international": "布倫特福德讓半球、大小 2.5 球；獨贏 水晶宮 5.25、和局 4.30、布倫特福德 1.61",
-    "taiwan": "待公布",
+    "international": "布倫特福德讓半球、大小 3.5 球；獨贏 水晶宮 5.25、和局 4.30、布倫特福德 1.61",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "布倫特福德讓半球",
@@ -17337,15 +17360,15 @@
       },
       "total": {
         "open": 3.5,
-        "current": 2.5
+        "current": 3.5
       }
     }
   },
   "referee": {
     "status": "本場主裁判 路易斯・史密斯",
     "domestic": "本季 2 場，場均黃牌 4.00 張、紅牌 0.00 張",
-    "international": "未提供",
-    "cup": "未提供",
+    "international": "",
+    "cup": "",
     "detail": "本季 2 場，場均黃牌 4.00 張、紅牌 0.00 張",
     "name": "路易斯・史密斯",
     "stats": {
@@ -18501,7 +18524,7 @@
           "avgAgainst": null,
           "net": null,
           "ats": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "過": 0,
               "倒": 0,
@@ -18513,7 +18536,7 @@
             "sample": 0
           },
           "ou": {
-            "text": "未提供",
+            "text": "",
             "counts": {
               "開大": 0,
               "開小": 0,
@@ -18740,7 +18763,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18752,7 +18775,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

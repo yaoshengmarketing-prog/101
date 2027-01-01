@@ -431,7 +431,7 @@
 
   function basketballH2hText(data) {
     const rows = Array.isArray(data && data.h2h) ? data.h2h : [];
-    if (!rows.length) return "三年交手：來源未提供。";
+    if (!rows.length) return "";
     const awayKey = data.game.away.key;
     const homeKey = data.game.home.key;
     let awayWins = 0;
@@ -458,7 +458,7 @@
 
   function footballH2hText(data) {
     const matches = (data && data.h2h && data.h2h.matches) || [];
-    if (!matches.length) return "三年交手：來源未提供。";
+    if (!matches.length) return "";
     const away = data.match.away.name;
     const home = data.match.home.name;
     let awayWins = 0;
@@ -490,7 +490,7 @@
   function hockeyH2hText(data) {
     const h2h = (data && data.h2h) || {};
     const played = h2h.played ?? ((h2h.games || []).length);
-    if (!played) return "三年交手：來源未提供。";
+    if (!played) return "";
     return `三年交手 ${played} 場，${data.match.away.name} ${h2h.awayWins ?? 0} 勝、${data.match.home.name} ${h2h.homeWins ?? 0} 勝。`;
   }
 
@@ -509,7 +509,7 @@
 
   function tennisH2hText(data) {
     const career = data && data.h2h && data.h2h.career;
-    if (!career || !career.matches) return "生涯交手：來源未提供。";
+    if (!career || !career.matches) return "";
     return `生涯交手 ${career.matches} 場，${data.jia.name} ${career.jia} 勝、${data.yi.name} ${career.yi} 勝。`;
   }
 
@@ -661,11 +661,19 @@
     }
   }
 
-  function missingText(value, fallback) {
-    if (value === null || value === undefined || value === "" || value === "null" || value === "undefined") {
-      return fallback || "來源未提供";
-    }
-    return String(value);
+  // Older preview snapshots can still contain missing-value labels.
+  const emptyValue = /^(?:[-–—]+|null|undefined|NaN|N\/A|(?:排名|姓名)?(?:尚)?未提供|(?:暫|尚)?無(?:此項|傷兵)?資料(?:來源)?(?:（來源未提供）)?|(?:資料)?來源未提供[。]?|待公布|尚未公布|尚未開盤)$/i;
+
+  function hasValue(value) {
+    return value != null && String(value).trim() !== "" && !emptyValue.test(String(value).trim());
+  }
+
+  function missingText(value, fallback = "") {
+    return hasValue(value) ? String(value) : fallback;
+  }
+
+  function locationText(...parts) {
+    return parts.filter(hasValue).map(escapeHtml).join("　");
   }
 
   function scoreLineNamed(left, lg, rg, right) {
@@ -1149,23 +1157,22 @@
   }
 
   function statGrid(entries, scope) {
-    const cells = entries.map(([label, value]) => {
-      const text = escapeHtml(value === "" || value == null ? "未提供" : value)
+    const cells = entries.filter(([, value]) => hasValue(value)).map(([label, value]) => {
+      const text = escapeHtml(value)
         .replace(/％(（\d+／\d+）)/g, '％<wbr><span class="stat-fraction">$1</span>');
       return `<span class="stat-cell"><span class="stat-label">${escapeHtml(label)}</span><strong class="stat-value">${text}</strong></span>`;
     }).join("");
-    return `${scope ? `<span class="stat-scope">${escapeHtml(scope)}</span>` : ""}<span class="stat-grid">${cells}</span>`;
+    return cells ? `${scope ? `<span class="stat-scope">${escapeHtml(scope)}</span>` : ""}<span class="stat-grid">${cells}</span>` : "";
   }
 
   function oddsStats(text) {
-    const [main, win] = String(text ?? "").split("；獨贏 ");
-    const [spread, total] = main.split(/、大小 |　大小 /);
-    if (total == null) return statGrid([["盤口", text]], "國際盤");
+    const [main, win] = missingText(text).split(/(?:^|；)獨贏 /);
+    const [spread, total] = main.split(/(?:^|、|　)大小 /);
     const wins = win ? win.split("、").map(line => {
       const match = /^(.*) (\d+(?:\.\d+)?)$/.exec(line);
       return match ? [`獨贏・${match[1]}`, match[2]] : ["獨贏", line];
     }) : [];
-    return statGrid([["讓分", spread], ["大小", total], ...wins], "國際盤");
+    return statGrid([[total ? "讓分" : "盤口", spread], ["大小", total], ...wins], "國際盤");
   }
 
   function marketCounts(text, labels, fallback) {
@@ -1189,6 +1196,6 @@
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
     numericLotteryCode, basketballTitle, footballTitle, hockeyTitle, tennisTitle,
     basketballSeo, footballSeo, hockeySeo, tennisSeo, matchHeading,
-    gameTitle, gameHeading, hubTitle, absUrl, setHead, missingText, scoreLineNamed,
+    gameTitle, gameHeading, hubTitle, absUrl, setHead, hasValue, missingText, locationText, scoreLineNamed,
   };
 })(typeof window !== "undefined" ? window : globalThis);

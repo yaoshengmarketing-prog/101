@@ -7,7 +7,7 @@ Sources:
 - Hugging Face weekly Sackmann-format 2026 file, used only for tour averages
 - WTA / United Cup official pages for fixture, ranking, and head-to-head checks
 
-Never invents a number. Missing fields stay marked 未提供.
+Never invents a number. Missing fields stay blank.
 Does not fetch forbidden live-score sites. Stops on HTTP 403.
 """
 from __future__ import annotations
@@ -237,7 +237,7 @@ def record_text(wins, losses):
 
 def fmt_pct(numer, denom, sample_matches):
     if denom in (None, 0) or numer is None:
-        return "未提供"
+        return ""
     if sample_matches is not None and 1 <= sample_matches <= 4:
         return f"{int(numer)}／{int(denom)}"
     return f"{numer / denom * 100:.1f}％（{int(numer)}／{int(denom)}）"
@@ -1337,10 +1337,10 @@ def retirement_block(matches, player):
 def display_pack(agg: dict) -> dict:
     n = agg["matches"]
     s = agg["serve"]
-    hold = fmt_pct(s.get("holds"), s.get("svg"), n) if s else "未提供"
-    brk = fmt_pct(s.get("breaks"), s.get("oppSvg"), n) if s else "未提供"
-    spw = fmt_pct(s.get("serveWon"), s.get("svpt"), n) if s else "未提供"
-    rpw = fmt_pct(s.get("returnWon"), s.get("oppSvpt"), n) if s else "未提供"
+    hold = fmt_pct(s.get("holds"), s.get("svg"), n) if s else ""
+    brk = fmt_pct(s.get("breaks"), s.get("oppSvg"), n) if s else ""
+    spw = fmt_pct(s.get("serveWon"), s.get("svpt"), n) if s else ""
+    rpw = fmt_pct(s.get("returnWon"), s.get("oppSvpt"), n) if s else ""
     return {
         "record": record_text(agg["wins"], agg["losses"]) + f"，共 {n} 場",
         "hold": hold,
@@ -1358,12 +1358,12 @@ def display_pack(agg: dict) -> dict:
         "avgTotal": None if agg["avgTotal"] is None else round(agg["avgTotal"], 2),
         "totalRange": None if agg["minTotal"] is None else f"{agg['minTotal']} 至 {agg['maxTotal']} 局",
         "overUnder": f"過 {agg['over']} 場、倒 {agg['under']} 場",
-        "firstServeIn": fmt_pct(s.get("firstIn"), s.get("svpt"), n) if s else "未提供",
+        "firstServeIn": fmt_pct(s.get("firstIn"), s.get("svpt"), n) if s else "",
         "acePer100": None if not s or not s.get("svpt") else round(s["ace"] * 100 / s["svpt"], 1),
         "dfPer100Second": None if not s or not s.get("secondPts") else round(s["df"] * 100 / s["secondPts"], 1),
         "oppAcePer100": None if not s or not s.get("oppSvpt") else round(s["oppAce"] * 100 / s["oppSvpt"], 1),
-        "bpSaved": fmt_pct(s.get("bpSaved"), s.get("bpFaced"), n) if s else "未提供",
-        "bpConv": fmt_pct(s.get("bpConverted"), s.get("bpOppFaced"), n) if s else "未提供",
+        "bpSaved": fmt_pct(s.get("bpSaved"), s.get("bpFaced"), n) if s else "",
+        "bpConv": fmt_pct(s.get("bpConverted"), s.get("bpOppFaced"), n) if s else "",
         "small": agg["sampleSmall"],
         "hasServe": bool(s),
     }
@@ -1488,8 +1488,8 @@ def build_snapshot(spec: dict | None = None) -> dict:
             "round": meta.get("round") or "主戰表",
             "taiwanTime": meta.get("taiwanTime") or "",
             "taiwanDate": meta.get("taiwanDate") or "",
-            "venue": meta.get("venue") or "未提供",
-            "city": meta.get("city") or "未提供",
+            "venue": meta.get("venue") or "",
+            "city": meta.get("city") or "",
             "surface": meta.get("surface") or ("室內硬地" if SURFACE_PREF == "indoorHard" else "室外硬地"),
             "roof": meta.get("roof") or meta.get("surface") or "室外硬地",
             "format": "五盤三勝" if BEST_OF == 5 else "三盤兩勝",
@@ -1510,7 +1510,7 @@ def build_snapshot(spec: dict | None = None) -> dict:
             "spreadJia": None,
             "total": OU_LINE,
             "source": "本場公開賽前盤口尚未穩定公布",
-            "taiwan": "待公布",
+            "taiwan": "",
             "historySpreadAvailable": False,
             "historyNote": "近況缺少足夠的歷史讓局線，過盤紀錄整塊隱藏。",
         },

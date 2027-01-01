@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:24",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401879178",
     "scoreboard": {
@@ -23,9 +23,13 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 8 分",
-        "relegationGap": "領先降級區 12 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 8 分",
+        "europeGap": "距歐霸區差 5 分",
+        "relegationGap": "領先第 18 名 12 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "366",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 16 分",
-        "relegationGap": "領先降級區 4 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 16 分",
+        "europeGap": "距歐霸區差 13 分",
+        "relegationGap": "領先第 18 名 4 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 146,
-      "elevationM": 36,
+      "awayOriginCity": "赫爾",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "沙基·約基洛域",
+      "startDate": "2025-06-11",
+      "previous": "魯本·塞萊斯",
+      "changed": true,
+      "games": 18,
+      "record": "6 勝 7 和 5 敗",
+      "venueGames": 8,
+      "venueRecord": "3 勝 1 和 4 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.premierleague.com/en/news/4814885/preview-sunderland-start-2027-against-hull"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "雷吉斯·勒布裡斯",
+      "startDate": "2024-07-01",
+      "previous": "邁克·多茲",
+      "changed": true,
+      "games": 18,
+      "record": "4 勝 5 和 9 敗",
+      "venueGames": 8,
+      "venueRecord": "2 勝 3 和 3 敗",
+      "scope": "本季英超已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q18739#P286"
     }
   },
   "forms": {
@@ -4589,6 +4612,16 @@
         "note": "大腿後側受傷・復出日期未定"
       },
       {
+        "name": "科伊爾",
+        "status": "出賽未定",
+        "apps": 15,
+        "starts": 14,
+        "goals": 0,
+        "assists": 0,
+        "minutes": 1027,
+        "note": "腦震盪・預計上場機會 75%"
+      },
+      {
         "name": "馬塔佐",
         "status": "傷缺",
         "apps": null,
@@ -4640,13 +4673,13 @@
       },
       {
         "name": "Elliot Stroud",
-        "status": "出賽未定",
+        "status": "傷缺",
         "apps": 11,
         "starts": 10,
         "goals": 0,
         "assists": 1,
         "minutes": 700,
-        "note": "小腿受傷・預計上場機會 50%"
+        "note": "小腿受傷・復出日期未定"
       },
       {
         "name": "Nobel Mendy",
@@ -4678,7 +4711,7 @@
         "goals": 0,
         "assists": 1,
         "minutes": 724,
-        "note": "Muscular injury・預計上場機會 50%"
+        "note": "Muscular injury・預計上場機會 25%"
       },
       {
         "name": "迪亞拉",
@@ -4702,13 +4735,13 @@
       },
       {
         "name": "蒙德爾",
-        "status": "出賽未定",
+        "status": "傷缺",
         "apps": null,
         "starts": 0,
         "goals": 0,
         "assists": 0,
         "minutes": 1,
-        "note": "膝部受傷・預計上場機會 50%"
+        "note": "膝部受傷・預計復出 1 月 2 日"
       },
       {
         "name": "Chris Rigg",
@@ -4718,7 +4751,7 @@
         "goals": 0,
         "assists": 0,
         "minutes": 520,
-        "note": "受傷・預計上場機會 75%"
+        "note": "受傷・預計上場機會 50%"
       },
       {
         "name": "Chemsdine Talbi",
@@ -4764,10 +4797,10 @@
     "returning": {
       "away": [
         "Ryan Giles",
-        "吉亞比"
+        "吉亞比",
+        "科伊爾"
       ],
       "home": [
-        "Chris Rigg",
         "Enzo Le Fée",
         "阿爾德雷特"
       ]
@@ -17877,7 +17910,7 @@
   },
   "odds": {
     "international": "桑德蘭讓半球、大小 2.5 球；獨贏 赫爾城 3.95、和局 3.30、桑德蘭 2.05",
-    "taiwan": "待公布",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "桑德蘭讓半球",
@@ -17893,7 +17926,7 @@
     "status": "本場主裁判 山繆・巴洛特",
     "domestic": "本季 13 場，場均黃牌 3.46 張、紅牌 0.08 張",
     "international": "本季 3 場，場均黃牌 4.33 張、紅牌 0.00 張",
-    "cup": "未提供",
+    "cup": "",
     "detail": "本季 13 場，場均黃牌 3.46 張、紅牌 0.08 張",
     "name": "山繆・巴洛特",
     "stats": {
@@ -19154,7 +19187,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -19166,7 +19199,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

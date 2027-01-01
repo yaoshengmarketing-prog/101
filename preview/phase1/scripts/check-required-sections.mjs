@@ -16,8 +16,17 @@ function getByPath(obj, dotPath) {
   return dotPath.split(".").reduce((cur, k) => (cur && typeof cur === "object" ? cur[k] : undefined), obj);
 }
 
+const missingValue = /未提供|(?:暫|尚)?無(?:此項|傷兵)?資料(?:來源)?|待公布/;
+const previewDir = path.join(REPO_ROOT, "preview/phase1");
+for (const file of fs.readdirSync(previewDir).filter(file => file.endsWith(".html"))) {
+  const html = fs.readFileSync(path.join(previewDir, file), "utf8");
+  if (missingValue.test(html)) errors.push(`[預覽缺值] ${file} 含缺值文字`);
+  else checksPassed++;
+}
+
 function isNonEmpty(val) {
-  if (val === null || val === undefined || val === "" || val === "尚未提供" || val === "—") return false;
+  if (val == null) return false;
+  if (typeof val === "string") return Boolean(val.trim()) && !missingValue.test(val) && !/^[-–—]+$/.test(val.trim());
   if (Array.isArray(val)) return val.length > 0;
   if (typeof val === "object") {
     return Object.values(val).some((v) => isNonEmpty(v));
@@ -123,7 +132,14 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
           if (!["all", "away", "home", "noRed"].every(scope => hasFields(forms?.[scope], scopeKeys))) {
             missing.push(`${side} 全季與主客場統計`);
           }
-          if (!hasFields(data.match?.[side], ["played", "remaining", "zoneGaps"]) ||
+          const table = data.match?.[side];
+          const coach = data.coaches?.[side];
+          if (!hasFields(coach, ["name", "startDate", "previous", "games", "record", "venueGames", "venueRecord", "scope", "source"]) ||
+              (coach.games != null && (!coach.record || !coach.scope || !coach.name))) {
+            missing.push(`${side} 主帥資料與統計口徑`);
+          }
+          if (!hasFields(table, ["played", "remaining", "zoneGaps", "domesticTable"]) ||
+              !hasFields(table.zoneGaps, ["tableZone", "top4Gap", "europeGap", "relegationGap", "playoffGap"]) ||
               !hasFields(data.lineups?.[side]?.changes, ["changed", "entered", "left", "prevDate", "lastDate"]) ||
               !hasFields(data.periods?.[side], ["forGames", "againstGames", "firstGoalPeriodDist", "stoppageFor",
                 "stoppageAgainst", "concentrationNote"])) {
@@ -229,7 +245,7 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
   const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
   const basketball = read("preview/phase1/assets/basketball-v2.js");
   const football = read("preview/phase1/assets/football-v2.js");
-  for (const marker of ["本季暫無共同對手", "週中踢過歐戰", "排除己方紅牌場次", "逐場射門明細", "逐場角球明細", "逐場牌數明細",
+  for (const marker of ["本季共同對手 0 支", "目前積分榜區域", "本季國內聯賽排名", "上任日期", "前任主帥", "週中踢過歐戰", "排除己方紅牌場次", "逐場射門明細", "逐場角球明細", "逐場牌數明細",
     "聯賽本季主裁判平均基準", "只看先發", "只看替補", "球員近五場明細", "未踢出", "humidityPct", "windDirDeg"]) {
     if (football.includes(marker)) checksPassed++;
     else errors.push(`[足球單場頁] 缺少完整版顯示 ${marker}`);
@@ -238,7 +254,6 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
   const tennis = read("preview/phase1/assets/tennis-v2.js");
   const app = read("preview/phase1/assets/app.js");
   need(basketball.includes('id="stored-form"') && basketball.includes("對勝率五成以上球隊") && basketball.includes("近三場出手") && basketball.includes("先發變動"), "[第一批] 籃球頁缺少對強弱隊、先發變動或近期出手");
-  need(basketball.includes("暫無傷兵資料來源"), "[第一批] 其他籃球聯賽缺少「暫無傷兵資料來源」");
   need(!football.includes("沒有換帥"), "[第一批] 足球教練仍寫「沒有換帥」");
   need(football.includes("先進球後戰績") && football.includes("先失球後戰績"), "[第一批] 足球頁缺少先進球後戰績");
   need(football.includes('id="weather"') && tennis.includes('id="weather"') && app.includes("開賽天氣"), "[第一批] 足球、網球或美式足球頁缺少開賽天氣");

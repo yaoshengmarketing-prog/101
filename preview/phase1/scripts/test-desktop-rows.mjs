@@ -99,7 +99,7 @@ test('390px、599px、1023px 方格有兩盤與對齊的讓分、大小欄，保
     const html = renderMarkup(width);
     const upcomingRow = rowIn(html,upcoming.id);
     assert.match(upcomingRow,marketHeaders);
-    assert.match(upcomingRow,/<th scope="row">運彩<\/th><td><span class="market-empty">尚無資料<\/span><\/td>/);
+    assert.match(upcomingRow,/<th scope="row">運彩<\/th><td><\/td>/);
     assert.match(upcomingRow,/<th scope="row">國際<\/th><td>.*<span class=\"market-team\">拓荒者<\/span> <b>-10\.5<\/b>.*<\/td><td class="market-total"><span class="market-value"><b>226\.5<\/b><\/span><\/td>/);
     assert.match(upcomingRow,/<svg aria-hidden="true"/);
     assert.match(rowIn(html,live.id),/<div class="nba-card-notes"><p>本季首次交手<\/p><p>主要缺陣　客：莫布里 等 2 人　主：威爾森<\/p><\/div>/);
@@ -213,10 +213,10 @@ test('桌面從 1024px 起使用五欄，分節、缺盤、傷兵沿用既有資
   assert.deepEqual(headers(shootout.id),['上半','下半','延長','點球']);
   assert.equal([...row(upcoming.id).matchAll(/<td>–<\/td>/g)].length,10);
   assert.match(row(upcoming.id),marketHeaders);
-  assert.match(row(upcoming.id),/<th scope="row">運彩<\/th><td><span class="market-empty">–<\/span><\/td>/);
+  assert.match(row(upcoming.id),/<th scope="row">運彩<\/th><td><\/td>/);
   assert.match(row(upcoming.id),/<th scope="row">國際<\/th><td>.*<span class=\"market-team\">拓荒者<\/span> <b>-10\.5<\/b>.*<\/td><td class="market-total"><span class="market-value"><b>226\.5<\/b><\/span><\/td>/);
-  assert.match(row(football.id),/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span><\/td>/);
-  assert.equal([...row(postponed.id).matchAll(/<span class="market-empty">–<\/span>/g)].length,4);
+  assert.match(row(football.id),/<th scope="row">國際<\/th><td><\/td>/);
+  assert.equal([...row(postponed.id).matchAll(/<td(?: class="market-total")?><\/td>/g)].length,4);
   assert.match(row(live.id),/nba-card-notes.*本季首次交手.*主要缺陣　客：莫布里 等 2 人　主：威爾森/);
   assert.doesNotMatch(row(live.id),/scoreboard-injuries|Evan Mobley|Caleb Wilson/);
   assert.doesNotMatch(row(football.id),/scoreboard-injuries/);
@@ -519,7 +519,7 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       assert.ok(Math.abs(parseFloat(first.font)-expectedFont) < 0.02);
       const markets = cards.first().getByRole('table',{name:'盤口'});
       assert.equal(await markets.getByRole('columnheader',{name:'大小'}).count(),1);
-      assert.equal(await markets.getByRole('row').filter({hasText:'運彩'}).getByRole('cell',{name:'尚無資料'}).count(),1);
+      assert.equal(await markets.getByRole('row').filter({hasText:'運彩'}).getByRole('cell',{name:'',exact:true}).count(),2);
       const total = markets.getByRole('row').filter({hasText:'國際'}).getByRole('cell',{name:'226.5'});
       assert.equal(await total.evaluate(cell => cell.cellIndex),2);
       assert.equal(await page.locator('[data-game="101"] .nba-card-notes').isVisible(),true);

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:25",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401882748",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 19 輪",
     "taiwanDate": "2027/01/03",
     "taiwanTime": "01:30",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "皇家競技場",
+    "city": "聖塞巴斯提安",
     "homeAway": "主客場",
     "away": {
       "id": "97",
@@ -23,9 +23,13 @@
       "played": 17,
       "remaining": 21,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 12 分",
-        "relegationGap": "領先降級區 6 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 10 分",
+        "europeGap": "距歐霸區差 2 分",
+        "relegationGap": "領先第 18 名 6 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "89",
@@ -35,15 +39,20 @@
       "played": 18,
       "remaining": 20,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 6 分",
-        "relegationGap": "領先降級區 12 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 4 分",
+        "europeGap": "領先第 11 名 4 分",
+        "relegationGap": "領先第 18 名 12 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
       "awayDistanceKm": 62,
-      "elevationM": 76,
+      "awayOriginCity": "Pamplona",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "雅格巴·阿拉薩特",
+      "startDate": "2026-10-12",
+      "previous": "路易斯·米格爾·拉米斯",
+      "changed": true,
+      "games": 9,
+      "record": "3 勝 2 和 4 敗",
+      "venueGames": 4,
+      "venueRecord": "0 勝 1 和 3 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q10286#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "佩萊格裡諾·馬塔拉佐",
+      "startDate": "2025-12-20",
+      "previous": "Sergio Francisco",
+      "changed": true,
+      "games": 18,
+      "record": "8 勝 1 和 9 敗",
+      "venueGames": 9,
+      "venueRecord": "5 勝 1 和 3 敗",
+      "scope": "本季西甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q10315#P286"
     }
   },
   "forms": {
@@ -17727,8 +17750,8 @@
     }
   },
   "odds": {
-    "international": "皇家社會讓半球、大小 2.5 球；獨贏 奧薩蘇納 4.90、和局 4.20、皇家社會 1.65",
-    "taiwan": "待公布",
+    "international": "皇家社會讓半球、大小 2.5 球；獨贏 奧薩蘇納 5.00、和局 4.30、皇家社會 1.62",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "皇家社會讓半球",
@@ -17742,10 +17765,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -18854,7 +18877,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -18866,7 +18889,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,

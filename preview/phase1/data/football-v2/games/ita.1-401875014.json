@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/01 23:26",
+  "updatedAt": "2027/01/02 00:10",
   "match": {
     "id": "401875014",
     "scoreboard": {
@@ -12,8 +12,8 @@
     "round": "第 17 輪",
     "taiwanDate": "2027/01/02",
     "taiwanTime": "22:00",
-    "venue": "未提供",
-    "city": "未提供",
+    "venue": "Stadio Artemio Franchi",
+    "city": "Firenze",
     "homeAway": "主客場",
     "away": {
       "id": "112",
@@ -23,9 +23,13 @@
       "played": 16,
       "remaining": 22,
       "zoneGaps": {
+        "tableZone": "歐冠區",
         "top4Gap": "領先第 5 名 9 分",
-        "relegationGap": "領先降級區 30 分"
-      }
+        "europeGap": "領先第 8 名 17 分",
+        "relegationGap": "領先第 18 名 30 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "home": {
       "id": "109",
@@ -35,15 +39,20 @@
       "played": 16,
       "remaining": 22,
       "zoneGaps": {
-        "top4Gap": "距前 4 差 21 分",
-        "relegationGap": "領先降級區 0 分"
-      }
+        "tableZone": "區外",
+        "top4Gap": "距歐冠區差 21 分",
+        "europeGap": "距歐會資格賽區差 15 分",
+        "relegationGap": "領先第 18 名 0 分",
+        "playoffGap": null
+      },
+      "domesticTable": null
     },
     "drawRule": "90 分鐘含補時，平手各得 1 分",
     "firstLeg": null,
     "travel": {
-      "awayDistanceKm": 231,
-      "elevationM": 60,
+      "awayDistanceKm": 292,
+      "awayOriginCity": "Frosinone",
+      "elevationM": null,
       "pitchType": null
     },
     "venueRecord": {
@@ -71,14 +80,28 @@
   },
   "coaches": {
     "away": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "詹納羅·加圖索",
+      "startDate": "2026-06-23",
+      "previous": "毛裡齊奧·薩裡",
+      "changed": true,
+      "games": 16,
+      "record": "13 勝 3 和 0 敗",
+      "venueGames": 8,
+      "venueRecord": "7 勝 1 和 0 敗",
+      "scope": "本季義甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q2609#P286"
     },
     "home": {
-      "name": "未提供",
-      "changed": null,
-      "previous": "未提供"
+      "name": "Paolo Vanoli",
+      "startDate": "2026-09-07",
+      "previous": "法比奧·格羅索",
+      "changed": true,
+      "games": 13,
+      "record": "3 勝 3 和 7 敗",
+      "venueGames": 6,
+      "venueRecord": "1 勝 3 和 2 敗",
+      "scope": "本季義甲已收錄完賽，開賽前",
+      "source": "https://www.wikidata.org/wiki/Q2052#P286"
     }
   },
   "forms": {
@@ -16347,8 +16370,8 @@
     }
   },
   "odds": {
-    "international": "拉齊歐讓半球、大小 2.5 球；獨贏 拉齊歐 2.00、和局 3.70、佛倫提那 3.20",
-    "taiwan": "待公布",
+    "international": "拉齊歐讓半球、大小 2.5 球；獨贏 拉齊歐 1.91、和局 3.75、佛倫提那 3.45",
+    "taiwan": "",
     "internationalMove": {
       "spread": {
         "open": "拉齊歐讓半球",
@@ -16362,10 +16385,10 @@
   },
   "referee": {
     "status": "本場主裁判尚未公布",
-    "domestic": "未提供",
-    "international": "未提供",
-    "cup": "未提供",
-    "detail": "未提供",
+    "domestic": "",
+    "international": "",
+    "cup": "",
+    "detail": "",
     "name": null,
     "stats": {
       "domestic": {
@@ -17463,7 +17486,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17475,7 +17498,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
@@ -17635,7 +17658,7 @@
         "avgAgainst": null,
         "net": null,
         "ats": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "過": 0,
             "倒": 0,
@@ -17647,7 +17670,7 @@
           "sample": 0
         },
         "ou": {
-          "text": "未提供",
+          "text": "",
           "counts": {
             "開大": 0,
             "開小": 0,
