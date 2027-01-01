@@ -259,10 +259,10 @@
       "item": "aus.1.lineup.401892109",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/adelaide-united-vs-auckland-fc/hdeo9ehq",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -276,7 +276,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 533,
+      "count": 534,
       "attempts": [
         {
           "httpStatus": 200
@@ -1325,13 +1325,13 @@
       "item": "hockey.check.injuries.nhl-2026020654",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774999",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 38,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -1412,7 +1412,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 527,
+      "count": 516,
       "attempts": [
         {
           "httpStatus": 200
@@ -2010,16 +2010,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -2100,7 +2097,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 261,
+      "count": 236,
       "attempts": [
         {
           "httpStatus": 200
