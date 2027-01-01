@@ -187,5 +187,29 @@ class CompleteFootballTests(unittest.TestCase):
         self.assertEqual(weather["hourUtc"], "2027-01-01T12:00")
 
 
+    def test_weather_refresh_preserves_elevation_and_original_venue(self):
+        enrich = WEATHER["enrich_football"]
+        start = "2027-01-01T12:00Z"
+        for fresh in (None, {"indoor": False, "tempC": 10, "elevationM": None, "hourUtc": "2027-01-01T12:00"}):
+            with self.subTest(fresh=fresh), tempfile.TemporaryDirectory() as tmp:
+                data = Path(tmp)
+                folder = data / "football-v2" / "games"
+                folder.mkdir(parents=True)
+                path = folder / "eng.1-1.json"
+                doc = {
+                    "match": {"id": "1", "leagueId": "eng.1", "city": "London",
+                              "scoreboard": {"start": start}, "travel": {"awayDistanceKm": 0, "elevationM": None}},
+                    "weather": {"indoor": False, "tempC": 9, "elevationM": 0,
+                                "hourUtc": "2027-01-01T12:00", "venue": "Original Stadium"},
+                }
+                path.write_text(json.dumps(doc))
+                with patch.dict(enrich.__globals__, DATA=data, espn_venue=lambda *a: None,
+                                weather_for=lambda *a: fresh), patch("builtins.print"):
+                    enrich()
+                result = json.loads(path.read_text())
+                self.assertEqual(result["match"]["travel"]["elevationM"], 0)
+                self.assertEqual(result["weather"]["venue"], "Original Stadium")
+                self.assertEqual(result["weather"]["elevationM"], 0)
+
 if __name__ == "__main__":
     unittest.main()

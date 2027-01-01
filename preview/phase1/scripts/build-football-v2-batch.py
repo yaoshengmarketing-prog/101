@@ -2593,6 +2593,14 @@ def build():
             if previous_start and tw_dt(previous_start) == tw_dt(match["scoreboard"]["start"]) and previous.get("weather"):
                 snap["weather"] = previous["weather"]
                 match["dataCompleteness"].append("天氣")
+            if previous_start and tw_dt(previous_start) == tw_dt(match["scoreboard"]["start"]):
+                travel = match.get("travel")
+                if isinstance(travel, dict) and travel.get("elevationM") is None:
+                    for value in (as_dict(as_dict(previous.get("match")).get("travel")).get("elevationM"),
+                                  as_dict(previous.get("weather")).get("elevationM")):
+                        if as_num(value) is not None:
+                            travel["elevationM"] = round(as_num(value))
+                            break
         if filter_ids:
             for old in (OUT_DIR / "games").glob("*.json"):
                 if any(old.name.startswith(f"{league_id}-") for league_id in filter_ids):
@@ -2644,6 +2652,9 @@ def refresh_saved_football():
         league = league_map.get(match.get("leagueId"))
         start = as_dict(match.get("scoreboard")).get("start")
         weather = as_dict(d.get("weather"))
+        travel = match.get("travel")
+        if isinstance(travel, dict) and travel.get("elevationM") is None and as_num(weather.get("elevationM")) is not None:
+            travel["elevationM"] = round(as_num(weather["elevationM"]))
         if not match.get("venue") or match.get("venue") == "未提供":
             original = weather.get("venue")
             match["venue"] = VENUE_ZH[original][0] if original in VENUE_ZH else (original or "")

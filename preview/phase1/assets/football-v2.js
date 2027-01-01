@@ -641,7 +641,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           </div>
           ${metric("上一場延長賽", ...sides.map(side => data.rest[side].lastExtraTime == null ? missing : data.rest[side].lastExtraTime ? "有" : "90 分鐘結束"))}
           ${C.statGrid([["客隊上一場城市", data.match.travel?.awayOriginCity], ["客隊移動直線距離", data.match.travel?.awayDistanceKm == null ? missing : `${data.match.travel.awayDistanceKm} 公里`],
-            ["本場海拔", data.match.travel?.elevationM == null ? missing : `${data.match.travel.elevationM} 公尺`], ["草皮種類", shown(data.match.travel?.pitchType)]], "本場")}
+            ["本場海拔", data.match.travel?.elevationM != null ? `${data.match.travel.elevationM} 公尺` : typeof data.weather?.elevationM === "number" ? `${Math.round(data.weather.elevationM)} 公尺` : missing], ["草皮種類", shown(data.match.travel?.pitchType)]], "本場")}
           <h3>接下來賽程</h3>
           <div class="split">
             ${nextGames(data.match.away.name, data.next.away)}
