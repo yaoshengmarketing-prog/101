@@ -37,25 +37,27 @@ class FallbackTests(unittest.TestCase):
         nhl = {**game, "status": "live", "score": None}
         nba = {"id": "401910201", "status": "scheduled", "score": None}
         self.write("hockey.json", {"games": [nhl]})
-        self.write("today.json", {"leagues": [{"id": "nba", "games": [nba]}]})
+        self.write("today.json", {"date": "2026-12-06", "leagues": [{"id": "nba", "games": [nba]}]})
         self.write("hockey-v2/hub.json", {"leagues": [{"games": [final]}]})
         self.write("basketball-v2/hub.json", {"upcoming": [
             {"id": nba["id"], "leagueId": "nba", "status": "已結束"},
             {"id": nba["id"], "leagueId": "nba", "status": "進行中"},
         ]})
 
-        fallback.sync_schedule_status()
+        fallback.sync_schedule_status(expected_date='2026-12-06')
         self.assertEqual(self.read("hockey.json")["games"], [game])
         self.assertEqual(self.read("today.json")["leagues"][0]["games"], [{**nba, "status": "live"}])
+        self.assertEqual(self.read("daily/2026-12-06.json"), self.read("today.json"))
+        self.assertTrue((self.data / "today.js").is_file())
         self.write("hockey-v2/hub.json", {"upcoming": [{**final, "status": "進行中"}]})
         with patch.object(fallback, "dump_json") as dump:
-            fallback.sync_schedule_status()
+            fallback.sync_schedule_status(expected_date='2026-12-06')
             dump.assert_not_called()
 
         incomplete = {**nhl, "hockey": {**nhl["hockey"], "score": None}}
         self.write("hockey.json", {"games": [incomplete]})
         self.write("hockey-v2/hub.json", {"upcoming": [final]})
-        fallback.sync_schedule_status()
+        fallback.sync_schedule_status(expected_date='2026-12-06')
         self.assertEqual(self.read("hockey.json")["games"], [incomplete])
 
     def test_empty_tennis_games_use_existing_then_weekly_rankings(self):

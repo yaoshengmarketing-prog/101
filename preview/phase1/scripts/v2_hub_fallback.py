@@ -6,6 +6,8 @@ Reads existing repo snapshots only. Never invents scores or ranks.
 from __future__ import annotations
 
 import json
+import hashlib
+import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -366,7 +368,8 @@ def enrich_tennis() -> None:
     dump_json(path, hub)
 
 
-def sync_schedule_status() -> None:
+def sync_schedule_status(expected_date: str | None = None) -> None:
+    expected_date = expected_date or datetime.now(TW).date().isoformat()
     states = {"live": "live", "in": "live", "進行中": "live", "比賽中": "live",
               "final": "final", "finished": "final", "post": "final",
               "已結束": "final", "已完賽": "final", "完賽": "final"}
@@ -403,8 +406,12 @@ def sync_schedule_status() -> None:
 
     for filename in ("hockey.json", "today.json"):
         path = DATA / filename
-        snapshot = load_json(path)
+        original = path.read_bytes() if path.exists() else None
+        snapshot = json.loads(original) if original is not None else None
         if not snapshot:
+            continue
+        if filename == "today.json" and snapshot.get("date") != expected_date:
+            print(f"::warning::v2 當日快照日期 {snapshot.get('date')} 不是 {expected_date}，沿用原封存")
             continue
         blocks = [{"id": "nhl", "games": snapshot.get("games")}] if filename == "hockey.json" else snapshot.get("leagues") or []
         changed = False
@@ -427,7 +434,16 @@ def sync_schedule_status() -> None:
                     game["score"] = score
                 changed = True
         if changed:
-            dump_json(path, snapshot)
+            if filename == "today.json":
+                # Node owns JSON.stringify semantics, so use its exact encoder
+                # for the daily snapshot and offline JS as well as today.json.
+                payload = {"snapshot": snapshot, "expectedDate": expected_date,
+                           "expectedSha256": hashlib.sha256(original).hexdigest()}
+                subprocess.run(["node", str(Path(__file__).with_name("phase1-snapshot-output.mjs")), str(DATA)],
+                               input=json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8"),
+                               check=True)
+            else:
+                dump_json(path, snapshot)
 
 
 def enrich_preview_ids() -> None:

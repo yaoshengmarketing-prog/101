@@ -1,3 +1,4 @@
+import {jsText} from './phase1-snapshot-output.mjs';
 import {cardFixtureDirectory} from './football-card-fixtures.mjs';
 import {cardDirectories} from './football-cards.mjs';
 import { cornerDirectories, cornerPair, cornerLeagues } from './football-corners.mjs';
@@ -73,7 +74,6 @@ const snapshotSignature = snapshot => JSON.stringify(snapshot,function (key,valu
   }
   return value;
 });
-const jsText = value => 'window.__PHASE1__=' + JSON.stringify(value).replaceAll('<','\\u003c') + ';\n';
 const jsonText = value => JSON.stringify(value,null,2) + '\n';
 
 async function read(file) {
@@ -1152,9 +1152,15 @@ export async function verify(dataDir = directory) {
     }
   }
   const daily = await read(join(dataDir,'daily',today.date + '.json'));
-  if (!same(today,daily) || (await readFile(join(dataDir,'today.js'),'utf8')) !== jsText(today)) {
-    throw new Error('當日 JSON、每日封存或離線 JS 不一致');
-  }
+  const offline = await readFile(join(dataDir,'today.js'),'utf8').catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  const feedErrors = [
+    !same(today,daily) && 'today.json / daily/' + today.date + '.json',
+    offline !== jsText(today) && 'today.json / today.js',
+  ].filter(Boolean);
+  if (feedErrors.length) throw new Error(today.date + ' 輸出不一致：' + feedErrors.join('；'));
   const changes = await read(join(dataDir,'nba-changes.json'));
   if (!isDeepStrictEqual(changes ?? [],today.nbaChanges ?? [])) {
     throw new Error('NBA 賽前異動與當日資料不一致');
