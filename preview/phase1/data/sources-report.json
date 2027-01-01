@@ -220,7 +220,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 423,
+      "count": 424,
       "attempts": [
         {
           "httpStatus": 200
@@ -1314,7 +1314,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1342,7 +1342,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1549,13 +1549,13 @@
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 160,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
