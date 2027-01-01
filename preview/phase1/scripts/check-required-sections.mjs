@@ -155,6 +155,12 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
       }
     }
 
+    if (cfg.requiredDataFields.some(field => field.path === "match.travel.elevationM")) {
+      const lost = docs.filter(({ data }) => data.weather?.elevationM != null && data.match?.travel?.elevationM == null);
+      if (lost.length) errors.push(`[${cfg.label}] ${lost.length} 場已有天氣海拔資料，但未寫入球場海拔，範例：${lost[0].file}`);
+      else checksPassed++;
+    }
+
     for (const field of cfg.requiredDataFields) {
       if (field.when === "always") {
         const missing = docs.filter(({ data }) => !isNonEmpty(getByPath(data, field.path)));

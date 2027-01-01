@@ -175,8 +175,14 @@ def enrich_football():
         start = (match.get("scoreboard") or {}).get("start")
         weather = weather_for(city, country, start, bool((venue or {}).get("indoor")))
         if weather:
+            previous = doc.get("weather") if isinstance(doc.get("weather"), dict) else {}
+            weather = dict(weather)
             if venue and venue.get("name"):
                 weather["venue"] = venue["name"]
+            elif previous.get("venue") and previous.get("hourUtc") == weather.get("hourUtc"):
+                weather["venue"] = previous["venue"]
+            if weather.get("elevationM") is None and previous.get("hourUtc") == weather.get("hourUtc") and previous.get("elevationM") is not None:
+                weather["elevationM"] = previous["elevationM"]
             doc["weather"] = weather
             if isinstance(match.get("travel"), dict) and match["travel"].get("elevationM") is None and weather.get("elevationM") is not None:
                 match["travel"]["elevationM"] = round(weather["elevationM"])
@@ -185,6 +191,11 @@ def enrich_football():
             path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
             print("足球天氣", path.name, weather.get("indoor"), weather.get("tempC"))
         else:
+            previous = doc.get("weather") if isinstance(doc.get("weather"), dict) else {}
+            travel = match.get("travel")
+            if isinstance(travel, dict) and travel.get("elevationM") is None and previous.get("elevationM") is not None:
+                travel["elevationM"] = round(previous["elevationM"])
+                path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
             print("足球天氣留空", path.name, city)
 
 
