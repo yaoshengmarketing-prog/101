@@ -383,3 +383,111 @@ html[data-theme="dark"] .tabs button[aria-selected="true"] {
   background: var(--accent-soft);
   color: var(--ink);
 }
+
+/* NBA complete v2: dual cards, starters, common opponents, mobile anti-wrap */
+.rec-nowrap { white-space: nowrap; }
+.dual-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+.dual-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: var(--card);
+}
+.dual-card.away { background: var(--away-soft); }
+.dual-card.home { background: var(--home-soft); }
+.dual-who {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.dual-card.away .dual-who { color: var(--away); }
+.dual-card.home .dual-who { color: var(--home); }
+.starter-row {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+.starter-lab {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.starter-same {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.mini-chips .chip {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.chip.in-chip {
+  background: #d8f0df;
+  color: #15572c;
+}
+.rep-item {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.rep-item:first-of-type { margin-top: 2px; padding-top: 0; border-top: 0; }
+.rep-absent { font-size: 12px; margin-bottom: 4px; color: var(--ink); }
+.common-cards-always {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.co-summary { margin-bottom: 8px; }
+.co-game {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.co-game:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.co-meta { font-size: 11px; color: var(--muted); }
+.co-score { font-size: 13px; color: var(--ink); margin-top: 2px; }
+.co-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.mini-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mini-tag.tag-pos { background: #d8f0df; color: #15572c; border-color: transparent; }
+.mini-tag.tag-neg { background: #f3ddd4; color: #7a2e16; border-color: transparent; }
+.sub-split { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.small-empty { margin: 4px 0 0; font-size: 12px; }
+h4 { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
+.metric { grid-template-columns: minmax(0, 1fr) minmax(72px, auto) minmax(0, 1fr); }
+@media (max-width: 640px) {
+  .recent-table { display: none; }
+  .recent-cards { display: grid; gap: 8px; }
+  .dual-cards { grid-template-columns: 1fr; }
+  .common-sides { grid-template-columns: 1fr; }
+  .metric .val { font-size: 15px; }
+  .metric .lab { font-size: 12px; }
+  .nums b { font-size: 18px; }
+}
+html[data-theme="dark"] .dual-card.away,
+html[data-theme="dark"] .dual-card.home { background: var(--accent-soft); }
+html[data-theme="dark"] .chip.in-chip,
+html[data-theme="dark"] .mini-tag.tag-pos { background: #14532d; color: #dcfce7; }
+html[data-theme="dark"] .mini-tag.tag-neg { background: #7c2d12; color: #ffedd5; }
+
+.metric .val, .metric .lab { min-width: 0; }
+.dual-card .stat-value { white-space: nowrap; }
+.val .stat-value { white-space: nowrap; font-size: 0.82rem; }
+@media (max-width: 520px) {
+  .metric { gap: 5px; }
+  .val .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
