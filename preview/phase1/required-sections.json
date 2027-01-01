@@ -81,6 +81,16 @@
           "id": "stored-form",
           "title": "對強弱隊、先發變動與近況變化",
           "when": "always"
+        },
+        {
+          "id": "comparisons",
+          "title": "同等級、主客場與同休息條件對照",
+          "when": "always"
+        },
+        {
+          "id": "common-opponents",
+          "title": "共同對手對照",
+          "when": "always"
         }
       ],
       "requiredDataFields": [
@@ -138,6 +148,136 @@
           "path": "away.players",
           "label": "NCAA 主力球員（英文原名）",
           "when": "when_league_in:ncaam"
+        },
+        {
+          "path": "commonOpponentsSummary",
+          "label": "共同對手對照上方彙總",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.sameTier.vsTodayTier",
+          "label": "客隊同等級對手對照（賽前分級）",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "home.sameTier.vsTodayTier",
+          "label": "主隊同等級對手對照（賽前分級）",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.venueTierCross.vsTodayTier",
+          "label": "客隊客場對同等級對手交叉",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "home.venueTierCross.vsTodayTier",
+          "label": "主隊主場對同等級對手交叉",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.sameRest.inTodayBucket",
+          "label": "客隊同休息條件對照",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "home.sameRest.inTodayBucket",
+          "label": "主隊同休息條件對照",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.starters.lastStarters",
+          "label": "客隊上一場先發名單",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "home.starters.lastStarters",
+          "label": "主隊上一場先發名單",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.starterReplacements",
+          "label": "客隊主力缺陣接手先發",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppTwoPct",
+          "label": "對手兩分命中率",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppThreePct",
+          "label": "對手三分命中率",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppThreeShare",
+          "label": "對手三分出手比例",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppFtPct",
+          "label": "對手罰球命中率",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppFtaPerGame",
+          "label": "對手場均罰球出手",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.ftRate",
+          "label": "每百次投籃換罰球",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppFtRate",
+          "label": "對手每百次投籃換罰球",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.factors.oppFoulsPerGame",
+          "label": "對手場均犯規",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.quarters.halftime",
+          "label": "半場領先守住與落後逆轉",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.quarters.q3End",
+          "label": "第三節結束分差與翻盤",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.quarters.last2Min",
+          "label": "第四節最後兩分鐘得失分",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.last10Quarters.firstHalfRecord",
+          "label": "近十場上半場贏分次數",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.rest.travelKm",
+          "label": "上一場至本場移動距離",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.rest.venueElevationM",
+          "label": "本場球場海拔",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "referee.leagueAvgFouls",
+          "label": "裁判組聯盟場均犯規基準",
+          "when": "when_league_in:nba"
+        },
+        {
+          "path": "referee.leagueAvgFta",
+          "label": "裁判組聯盟場均罰球基準",
+          "when": "when_league_in:nba"
         }
       ]
     },

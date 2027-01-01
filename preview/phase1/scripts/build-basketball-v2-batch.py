@@ -3071,12 +3071,19 @@ def build():
     preview_path = DATA / "basketball-v2-preview.json"
     featured = as_dict(load_json(preview_path).get("game")) if preview_path.exists() else {}
     featured_id = featured.get("leagueId"), str(featured.get("id") or "")
+    featured_written = False
     for snap in snapshots:
         gid = snap["game"]["id"]
         lid = snap["game"]["leagueId"]
         dump_json(OUT_DIR / "games" / f"{lid}-{gid}.json", snap)
         if (lid, str(gid)) == featured_id:
             dump_json(preview_path, snap)
+            featured_written = True
+    if not featured_written:
+        nba_snaps = [s for s in snapshots if s["game"]["leagueId"] == "nba"]
+        pick = next((s for s in nba_snaps if s["game"].get("status") == "未開賽"), nba_snaps[0] if nba_snaps else None)
+        if pick:
+            dump_json(preview_path, pick)
 
     if standings_snapshot is not None:
         dump_json(OUT_DIR / "standings.json", standings_snapshot)
