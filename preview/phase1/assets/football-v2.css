@@ -310,3 +310,37 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
   .team h1, .team-name { font-size: 22px; letter-spacing: 0.01em; }
   .tip { min-width: 72px; }
 }
+
+.complete-split, .split, .compare-head, .metric, .h2h-grid {
+  min-width: 0;
+}
+.complete-split > *, .split > *, .compare-head > *, .metric > *, .h2h-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.complete-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+}
+.complete-card h3 { margin-top: 0; }
+.complete-table { width: 100%; font-size: 13px; }
+.complete-table th, .complete-table td { padding: 6px 8px; white-space: nowrap; }
+.scroll { max-width: 100%; min-width: 0; }
+.lineup-list { margin: 0; }
+.lineup-list dt { font-weight: 700; margin-top: 6px; }
+.lineup-list dd { margin: 0; }
+.score-chip { max-width: 100%; text-align: center; }
+.score-chip summary { cursor: pointer; white-space: normal; }
+.game .score, .score-line { text-align: center; overflow-wrap: anywhere; word-break: normal; }
+#app .team-name { white-space: normal; overflow-wrap: anywhere; }
+
+@media (min-width: 760px) {
+  .complete-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .metric { grid-template-columns: minmax(0, 1fr) minmax(0, 8.5em) minmax(0, 1fr); }
+  .pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .split, .h2h-grid { grid-template-columns: minmax(0, 1fr); }
+  .complete-table { min-width: max-content; }
+}

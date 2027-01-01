@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import urllib.parse
 import urllib.request
+from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,6 +23,7 @@ def get_json(url: str):
         return json.load(resp)
 
 
+@lru_cache(maxsize=128)
 def geocode(city: str, country: str | None = None):
     if not city:
         return None
@@ -49,7 +52,7 @@ def forecast(lat: float, lon: float, start_iso: str):
     query = urllib.parse.urlencode({
         "latitude": f"{lat:.4f}",
         "longitude": f"{lon:.4f}",
-        "hourly": "temperature_2m,precipitation,wind_speed_10m",
+        "hourly": "temperature_2m,precipitation,wind_speed_10m,relative_humidity_2m,wind_direction_10m",
         "timezone": "UTC",
         "start_date": day,
         "end_date": day,
@@ -74,13 +77,18 @@ def forecast(lat: float, lon: float, start_iso: str):
     temp = pick("temperature_2m")
     rain = pick("precipitation")
     wind = pick("wind_speed_10m")
-    if temp is None and rain is None and wind is None:
+    humidity = pick("relative_humidity_2m")
+    direction = pick("wind_direction_10m")
+    if all(value is None for value in (temp, rain, wind, humidity, direction)):
         return None
     return {
         "indoor": False,
         "tempC": None if temp is None else round(float(temp), 1),
         "rainMm": None if rain is None else round(float(rain), 1),
         "windKmh": None if wind is None else round(float(wind), 1),
+        "elevationM": payload.get("elevation"),
+        "humidityPct": None if humidity is None else round(float(humidity)),
+        "windDirDeg": None if direction is None else round(float(direction)),
         "hourUtc": target,
         "source": "Open-Meteo",
     }
@@ -99,10 +107,10 @@ CITY_ZH = {
 }
 
 
-def espn_venue(sport_path: str, event_id: str):
+def espn_venue(sport_path: str, event_id: str, cached: Path | None = None):
     url = f"https://site.api.espn.com/apis/site/v2/sports/{sport_path}" if not event_id else f"https://site.api.espn.com/apis/site/v2/sports/{sport_path}/{event_id}"
     try:
-        payload = get_json(url)
+        payload = json.loads(cached.read_text()) if cached and cached.exists() else get_json(url)
     except Exception as err:
         print("場館失敗", event_id, err)
         return None
@@ -147,7 +155,9 @@ def enrich_football():
         sport = FOOTBALL_PATH.get(league)
         venue = None
         if sport and match.get("id"):
-            venue = espn_venue(f"{sport}/summary?event={match["id"]}", "")
+            event = match["id"]
+            cache = Path(os.environ.get("FOOTBALL_V2_BATCH_CACHE", "/tmp/football-v2-batch"))
+            venue = espn_venue(f"{sport}/summary?event={event}", "", cache / "espn" / league / "summary" / f"{event}.json")
         city = (venue or {}).get("city")
         country = (venue or {}).get("country")
         if not city and match.get("city") not in (None, "", "未提供"):
@@ -158,6 +168,10 @@ def enrich_football():
             if venue and venue.get("name"):
                 weather["venue"] = venue["name"]
             doc["weather"] = weather
+            if isinstance(match.get("travel"), dict) and match["travel"].get("elevationM") is None and weather.get("elevationM") is not None:
+                match["travel"]["elevationM"] = round(weather["elevationM"])
+            if "dataCompleteness" in match and "天氣" not in match["dataCompleteness"]:
+                match["dataCompleteness"].append("天氣")
             path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n")
             print("足球天氣", path.name, weather.get("indoor"), weather.get("tempC"))
         else:
@@ -286,6 +300,10 @@ def sync_preview():
             doc = json.loads(path.read_text())
             if str((doc.get(key) or {}).get("id") or "") == gid and doc.get("weather"):
                 preview["weather"] = doc["weather"]
+                if key == "match" and "dataCompleteness" in (doc.get(key) or {}):
+                    preview[key]["dataCompleteness"] = doc[key]["dataCompleteness"]
+                    if "travel" in doc[key]:
+                        preview[key]["travel"] = doc[key]["travel"]
                 preview_path.write_text(json.dumps(preview, ensure_ascii=False, indent=2) + "\n")
                 print("預覽檔天氣", preview_path.name, doc["weather"])
                 break

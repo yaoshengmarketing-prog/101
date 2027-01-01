@@ -102,6 +102,43 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
       data: JSON.parse(fs.readFileSync(path.join(dirFull, f), "utf8")),
     }));
 
+    if (key === "football-single") {
+      const hasFields = (row, fields) => row && fields.every(field => Object.hasOwn(row, field));
+      for (const { file, data } of docs) {
+        const missing = [];
+        if (!Array.isArray(data.commonOpponents) || data.commonOpponents.length > 5 ||
+            data.commonOpponentsSummary?.opponentCount !== data.commonOpponents.length) {
+          missing.push("共同對手與場次");
+        }
+        if (!data.h2h?.matches?.every(row => hasFields(row, ["shots", "sot", "corners", "yellow", "redEvents"]))) {
+          missing.push("交手明細");
+        }
+        for (const side of ["away", "home"]) {
+          const forms = data.forms?.[side];
+          const scopeKeys = ["sotPct", "oppSotPct", "blockedFor", "blockedAgainst", "savesFor", "savesAgainst",
+            "foulsFor", "foulsAgainst", "redGames", "redAgainstGames", "directRed", "secondYellow", "htYellowFor",
+            "htYellowAgainst", "penWon", "penConceded", "penGames", "ownFor", "ownAgainst", "totalGoalsDist",
+            "scoredDist", "concededDist", "htTotalDist", "htBtts", "moreGoalsHalf", "scoredBothHalves",
+            "concededBothHalves", "matchBreakdown"];
+          if (!["all", "away", "home", "noRed"].every(scope => hasFields(forms?.[scope], scopeKeys))) {
+            missing.push(`${side} 全季與主客場統計`);
+          }
+          if (!hasFields(data.match?.[side], ["played", "remaining", "zoneGaps"]) ||
+              !hasFields(data.lineups?.[side]?.changes, ["changed", "entered", "left", "prevDate", "lastDate"]) ||
+              !hasFields(data.periods?.[side], ["forGames", "againstGames", "firstGoalPeriodDist", "stoppageFor",
+                "stoppageAgainst", "concentrationNote"])) {
+            missing.push(`${side} 積分、先發與進球時段`);
+          }
+          if (!data.players?.[side]?.players?.every(row => hasFields(row, ["subIns", "unused", "minutes", "avgSubOffMin",
+            "penGoals", "nonPenGoals", "goalShare", "per90Goals", "per90Shots", "per90Sot", "asStarter", "asSub", "recentGames"]))) {
+            missing.push(`${side} 球員明細`);
+          }
+        }
+        if (missing.length) errors.push(`[${cfg.label}] ${file} 缺少 ${missing.join("、")}`);
+        else checksPassed++;
+      }
+    }
+
     for (const field of cfg.requiredDataFields) {
       if (field.when === "always") {
         const missing = docs.filter(({ data }) => !isNonEmpty(getByPath(data, field.path)));
@@ -109,6 +146,13 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
           errors.push(
             `[${cfg.label}] 必備欄位 ${field.path}（${field.label}）在 ${missing.length}/${docs.length} 場為空，範例：${missing[0].file}`
           );
+        } else {
+          checksPassed++;
+        }
+      } else if (field.when === "present") {
+        const missing = docs.filter(({ data }) => getByPath(data, field.path) === undefined);
+        if (missing.length) {
+          errors.push(`[${cfg.label}] 缺少欄位 ${field.path}（${field.label}），範例：${missing[0].file}`);
         } else {
           checksPassed++;
         }
@@ -185,6 +229,11 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
   const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
   const basketball = read("preview/phase1/assets/basketball-v2.js");
   const football = read("preview/phase1/assets/football-v2.js");
+  for (const marker of ["本季暫無共同對手", "週中踢過歐戰", "排除己方紅牌場次", "逐場射門明細", "逐場角球明細", "逐場牌數明細",
+    "聯賽本季主裁判平均基準", "只看先發", "只看替補", "球員近五場明細", "未踢出", "humidityPct", "windDirDeg"]) {
+    if (football.includes(marker)) checksPassed++;
+    else errors.push(`[足球單場頁] 缺少完整版顯示 ${marker}`);
+  }
   const hockey = read("preview/phase1/assets/hockey-v2.js");
   const tennis = read("preview/phase1/assets/tennis-v2.js");
   const app = read("preview/phase1/assets/app.js");
