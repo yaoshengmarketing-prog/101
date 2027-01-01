@@ -739,7 +739,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1770,
+      "count": 1769,
       "attempts": [
         {
           "httpStatus": 200
@@ -753,7 +753,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 861,
+      "count": 860,
       "attempts": [
         {
           "httpStatus": 200
@@ -1813,20 +1813,6 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020651",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020651/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.history.2026-12-28",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-28",
@@ -1931,7 +1917,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 37,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1945,7 +1931,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2037,20 +2023,6 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020651",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020651/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 8,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2027-01-01",
@@ -2107,20 +2079,6 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020651",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020651/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2141,7 +2099,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 813,
+      "count": 787,
       "attempts": [
         {
           "httpStatus": 200
@@ -2155,7 +2113,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 228,
+      "count": 215,
       "attempts": [
         {
           "httpStatus": 200
@@ -2226,20 +2184,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020651",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401893043",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 19,
       "attempts": [
         {
           "httpStatus": 200
@@ -2974,16 +2918,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3120,7 +3061,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 730,
+      "count": 744,
       "attempts": [
         {
           "httpStatus": 200
@@ -3134,7 +3075,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 201,
+      "count": 210,
       "attempts": [
         {
           "httpStatus": 200

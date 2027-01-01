@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T23:03:42Z",
+  "builtAt": "2027-01-01T23:22:03Z",
   "game": {
     "id": "401910237",
     "leagueId": "nba",
@@ -2463,12 +2463,35 @@
   },
   "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
-    "crew": [],
+    "status": "已公布",
+    "crew": [
+      "Karl Lane",
+      "Tre Maddox",
+      "Simone Jelks"
+    ],
     "leagueAvgFouls": 42.5,
     "leagueAvgFta": 48.1,
     "leagueGames": 505,
-    "crewStats": []
+    "crewStats": [
+      {
+        "name": "Karl Lane",
+        "games": 25,
+        "avgTotalFouls": 42.5,
+        "avgTotalFta": 49.4
+      },
+      {
+        "name": "Tre Maddox",
+        "games": 24,
+        "avgTotalFouls": 43.4,
+        "avgTotalFta": 49.4
+      },
+      {
+        "name": "Simone Jelks",
+        "games": 15,
+        "avgTotalFouls": 40.3,
+        "avgTotalFta": 44.7
+      }
+    ]
   },
   "injuryUpdated": "2027/01/02 06:54",
   "missingNotes": [],
