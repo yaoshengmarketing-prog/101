@@ -478,7 +478,7 @@ function currentParams() {
     function renderHub(hub, root) {
       const leagues = hub.leagues || [];
       const selected = currentParams().get("league") || "all";
-      const allGames = C.sortByKickoff(leagues.flatMap(lg => (lg.games || []).map(g => ({ ...g, leagueName: lg.name }))));
+      const allGames = C.sortUpcomingFirst(leagues.flatMap(lg => (lg.games || []).map(g => ({ ...g, leagueName: lg.name }))));
       root.innerHTML = `
         ${C.siteNav("hockey-v2-hub.html")}
         <header class="hero">
@@ -493,11 +493,11 @@ function currentParams() {
         </header>
         <section class="hub-card" data-panel="all" ${selected === "all" ? "" : "hidden"}>
           <h2>全部</h2>
-          ${allGames.length ? `<div class="game-list">${allGames.map(g => C.liveGameLink(C.liveGame(g, "hockey", hub.builtAt), `hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}`, g.leagueName || g.league || "")).join("")}</div>` : allFallback(leagues)}
+          ${allGames.length ? C.renderHubGameGroups(allGames, g => C.liveGameLink(C.liveGame(g, "hockey", hub.builtAt), `hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}`, g.leagueName || g.league || "")) : allFallback(leagues)}
         </section>
         ${leagues.map(lg => `<section class="hub-card" data-panel="${lg.name}" ${selected === lg.name ? "" : "hidden"}>
           <h2>${lg.name}</h2>
-          ${lg.games && lg.games.length ? `<div class="game-list">${lg.games.map(g => C.liveGameLink(C.liveGame(g, "hockey", hub.builtAt), `hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}`, "")).join("")}</div>` : fallbackBlock(lg)}
+          ${lg.games && lg.games.length ? C.renderHubGameGroups(lg.games, g => C.liveGameLink(C.liveGame(g, "hockey", hub.builtAt), `hockey-v2-preview.html?game=${encodeURIComponent((g.leagueId || "nhl") + "-" + g.id)}`, "")) : fallbackBlock(lg)}
         </section>`).join("")}
       `;
       C.bindHubTabs(root);

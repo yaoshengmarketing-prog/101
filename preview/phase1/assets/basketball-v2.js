@@ -688,7 +688,7 @@
     const C = global.V2Common;
     const leagues = (hub.leagues || []).map(lg => ({ ...lg, name: C.leagueLabel(lg.name) }));
     const selected = new URLSearchParams(location.search).get("league") || "all";
-    const allGames = C.sortByKickoff(leagues.flatMap(lg => (lg.games || []).map(g => ({ ...g, leagueName: C.leagueLabel(g.leagueId || lg.name) }))));
+    const allGames = C.sortUpcomingFirst(leagues.flatMap(lg => (lg.games || []).map(g => ({ ...g, leagueName: C.leagueLabel(g.leagueId || lg.name) }))));
     const fallback = (lg) => {
       const table = lg.standings || [];
       const results = lg.recentResults || [];
@@ -715,11 +715,11 @@
       </header>
       <section class="hub-card" role="tabpanel" data-panel="all" ${selected === "all" ? "" : "hidden"}>
         <h2>全部</h2>
-        ${allGames.length ? `<div class="game-list">${allGames.map(g => C.liveGameLink(C.liveGame(g, "basketball", hub.builtAt), `basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}`, g.leagueName || g.league || "")).join("")}</div>` : fallback({ standings: leagues.flatMap(lg => lg.standings || []), recentResults: leagues.flatMap(lg => lg.recentResults || []) })}
+        ${allGames.length ? C.renderHubGameGroups(allGames, g => C.liveGameLink(C.liveGame(g, "basketball", hub.builtAt), `basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}`, g.leagueName || g.league || "")) : fallback({ standings: leagues.flatMap(lg => lg.standings || []), recentResults: leagues.flatMap(lg => lg.recentResults || []) })}
       </section>
       ${leagues.map(lg => `<section class="hub-card" role="tabpanel" data-panel="${lg.name}" ${selected === lg.name ? "" : "hidden"}>
         <h2>${lg.name}</h2>
-        ${lg.games && lg.games.length ? `<div class="game-list">${C.sortByKickoff(lg.games).map(g => C.liveGameLink(C.liveGame(g, "basketball", hub.builtAt), `basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}`, "")).join("")}</div>` : fallback(lg)}
+        ${lg.games && lg.games.length ? C.renderHubGameGroups(lg.games, g => C.liveGameLink(C.liveGame(g, "basketball", hub.builtAt), `basketball-v2-preview.html?league=${encodeURIComponent(g.leagueId)}&game=${encodeURIComponent(g.id)}`, "")) : fallback(lg)}
       </section>`).join("")}
     `;
     C.bindHubTabs(root);

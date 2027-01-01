@@ -237,6 +237,27 @@ if (warnings.length) {
   for (const w of warnings) console.log("  -", w);
 }
 
+
+// 7. 球種總覽頁預設先列還沒開打的比賽（不可把已完賽排在未開賽前面）
+{
+  const need = (ok, message) => { if (ok) checksPassed++; else errors.push(message); };
+  for (const [label, jsFile, htmlFile] of [
+    ["籃球總覽", "preview/phase1/assets/basketball-v2.js", "preview/phase1/basketball-v2-hub.html"],
+    ["足球總覽", "preview/phase1/assets/football-v2.js", "preview/phase1/football-v2-hub.html"],
+    ["冰球總覽", "preview/phase1/assets/hockey-v2.js", "preview/phase1/hockey-v2-hub.html"],
+    ["網球總覽", "preview/phase1/assets/tennis-v2.js", "preview/phase1/tennis-v2-hub.html"],
+  ]) {
+    const js = fs.readFileSync(path.join(REPO_ROOT, jsFile), "utf8");
+    need(js.includes("renderHubGameGroups") && js.includes("sortUpcomingFirst"), `[即將開打] ${label} 渲染程式未套用未開賽優先排序`);
+    const html = fs.readFileSync(path.join(REPO_ROOT, htmlFile), "utf8");
+    const panelMatch = html.match(/data-panel="all"[\s\S]*?<\/section>/);
+    const panel = panelMatch ? panelMatch[0] : html;
+    const firstFinished = panel.search(/已完賽|已結束/);
+    const lastUpcoming = panel.lastIndexOf("未開賽");
+    need(!(firstFinished !== -1 && lastUpcoming !== -1 && firstFinished < lastUpcoming), `[即將開打] ${label} 頁面的已完賽比賽排在未開賽比賽前面`);
+  }
+}
+
 if (errors.length) {
   console.error(`FAIL: 必備數據清單檢查未通過（${errors.length} 項錯誤，${checksPassed} 項通過）：`);
   for (const e of errors) console.error("  ✗", e);
