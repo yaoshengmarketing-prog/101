@@ -3,20 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.13696",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/13696/schedule?season=2026",
@@ -245,20 +231,6 @@
       "item": "aus.1.lineup.401892109",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892109",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892109",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/adelaide-united-vs-auckland-fc/hdeo9ehq",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -276,7 +248,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 534,
+      "count": 533,
       "attempts": [
         {
           "httpStatus": 200
@@ -1325,13 +1297,13 @@
       "item": "hockey.check.injuries.nhl-2026020654",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774999",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -1412,7 +1384,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 516,
+      "count": 507,
       "attempts": [
         {
           "httpStatus": 200
@@ -2010,13 +1982,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2097,7 +2072,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 236,
+      "count": 195,
       "attempts": [
         {
           "httpStatus": 200
