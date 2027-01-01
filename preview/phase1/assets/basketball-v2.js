@@ -388,7 +388,7 @@
         ${data.away.rest || data.home.rest ? `<h3>客場連戰與上一場</h3>
           ${previousStats(data.away)}
           ${previousStats(data.home)}` : ""}
-        ${data.referee ? `<h3>裁判組</h3><p>本場裁判組${data.referee.status}。</p>` : ""}
+        ${data.referee ? `<h3>裁判組</h3><p>本場裁判組${data.referee.status}${(data.referee.crew || []).length ? `：${data.referee.crew.join("、")}` : ""}。</p>` : ""}
         <button class="more" type="button" data-less="details" aria-expanded="true">收合 ▲</button>
       </section>
 

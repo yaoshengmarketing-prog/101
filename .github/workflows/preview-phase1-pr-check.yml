@@ -1,0 +1,33 @@
+name: preview-phase1-pr-check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'preview/phase1/**'
+      - '.github/workflows/preview-phase1-*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 離線單元測試（關鍵 SEO、格式、即時比分）
+        run: |
+          node --test preview/phase1/scripts/test-seo-titles.mjs preview/phase1/scripts/test-v2-live-engine.mjs preview/phase1/scripts/test-format.mjs preview/phase1/scripts/test-schedule-results.mjs
+      - name: 冬季運動 v2 與全站多頁基礎測試
+        run: |
+          python3 preview/phase1/scripts/test-v2-foundations.py
+          python3 preview/phase1/scripts/test-phase1-site.py
+      - name: 每頁必備數據清單與定案規則檢查
+        run: node preview/phase1/scripts/check-required-sections.mjs

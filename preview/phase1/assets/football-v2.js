@@ -468,9 +468,9 @@ const FALLBACK_URL = "data/football-v2-preview.json";
         <section class="block" id="referee">
           <h2>主裁判紀錄</h2>
           <p>${data.referee.status}。</p>
-          <p>國際賽事　${data.referee.detail}</p>
-          <p>國內聯賽　${data.referee.detail}</p>
-          <p>國內盃賽　${data.referee.detail}</p>
+          <p>國際賽事　${data.referee.international || data.referee.detail}</p>
+          <p>國內聯賽　${data.referee.domestic || data.referee.detail}</p>
+          <p>國內盃賽　${data.referee.cup || data.referee.detail}</p>
           <p class="note">裁判未公布時只標未提供，不拿聯賽平均代替個人紀錄。</p>
         </section>
 

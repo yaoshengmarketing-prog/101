@@ -311,10 +311,10 @@
       if (rows.length) body = `<div class="game-list">${rows.map(scoreLink).join("")}</div>`;
       else {
         const results = league.fallbackResults || [];
-        const upcoming = league.upcoming || [];
+        const upcoming = (league.upcoming && league.upcoming.length) ? league.upcoming : (league.tomorrow || []);
         const standings = league.fallbackStandings || [];
         const tennis = league.sport === "tennis";
-        const intro = tennis ? `${NO_GAME}。以下列出即將開打場次與世界排名（官方週榜）。` : `${NO_GAME}。以下為最近完賽與目前排名。`;
+        const intro = tennis ? `${NO_GAME}。以下列出即將開打場次與世界排名（官方週榜）。` : (upcoming.length ? `${NO_GAME}。以下列出即將開打的明日賽程、最近完賽與目前排名。` : `${NO_GAME}。以下為最近完賽與目前排名。`);
         body = [
           `<div class="status-box">${intro}</div>`,
           results.length && `<h3>最近完賽</h3><div class="game-list">${results.slice(0, 8).map(resultCard).join("")}</div>`,

@@ -644,7 +644,7 @@
     const panels = content(game,archive,catalog,playerNames,names,options);
     const labels = [
       ['players','球員近 5 次出賽'],
-      ['recent','近況與攻防效率'],
+      ['recent','近況與進攻節奏'],
       ['open','開局細項'],
       ['periods','半場與各節細項'],
     ];
