@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T08:19:34Z",
+  "builtAt": "2027-01-01T08:58:34Z",
   "game": {
     "id": "401910244",
     "leagueId": "nba",
@@ -826,9 +826,9 @@
       "loss11plus": 12
     },
     "pace": 103.5,
-    "ortg": 107.5,
+    "ortg": 107.6,
     "drtg": 114.0,
-    "netRtg": -6.5,
+    "netRtg": -6.4,
     "factors": {
       "efg": 50.3,
       "oppEfg": 55.1,
@@ -837,7 +837,7 @@
       "threeShare": 33.9,
       "ftPct": 79.0,
       "ftaPerGame": 30.0,
-      "orbRate": 26.4,
+      "orbRate": 26.5,
       "drbRate": 71.6,
       "tovPerGame": 15.3,
       "oppTovPerGame": 16.0,
@@ -846,7 +846,7 @@
       "paint": 52.7,
       "oppPaint": 49.3,
       "fast": 15.8,
-      "oppFast": 17.1,
+      "oppFast": 17.2,
       "ptsOffTov": 18.5,
       "oppPtsOffTov": 19.0,
       "games": 36,
@@ -1006,7 +1006,7 @@
         "tpm": 0.5,
         "last3Minutes": 33.7,
         "lastGameMinutes": 32.0,
-        "last3Fga": 44,
+        "last3Fga": 45,
         "prev3Fga": 36
       },
       {
@@ -1048,7 +1048,7 @@
         "tpm": 0.8,
         "last3Minutes": 19.0,
         "lastGameMinutes": 17.0,
-        "last3Fga": 13,
+        "last3Fga": 14,
         "prev3Fga": 7
       },
       {
@@ -1081,7 +1081,6 @@
       }
     ],
     "recentMissed": [
-      "小麥可·波特",
       "德安德烈·喬丹",
       "皮爾",
       "強森",
@@ -1211,56 +1210,6 @@
   },
   "commonOpponents": [
     {
-      "oppKey": "LAL",
-      "oppName": "湖人",
-      "awayTeam": {
-        "record": "0 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/03",
-            "side": "客場",
-            "scored": 117,
-            "conceded": 138,
-            "team": "熱火",
-            "opp": "湖人",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "0 勝 3 敗",
-        "games": [
-          {
-            "taiwanDate": "2027/01/01",
-            "side": "主場",
-            "scored": 111,
-            "conceded": 116,
-            "team": "鵜鶘",
-            "opp": "湖人",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/12/15",
-            "side": "客場",
-            "scored": 103,
-            "conceded": 111,
-            "team": "鵜鶘",
-            "opp": "湖人",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/12/03",
-            "side": "主場",
-            "scored": 123,
-            "conceded": 129,
-            "team": "鵜鶘",
-            "opp": "湖人",
-            "result": "敗"
-          }
-        ]
-      }
-    },
-    {
       "oppKey": "OKC",
       "oppName": "雷霆",
       "awayTeam": {
@@ -1305,6 +1254,56 @@
             "conceded": 126,
             "team": "鵜鶘",
             "opp": "雷霆",
+            "result": "敗"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "LAL",
+      "oppName": "湖人",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/03",
+            "side": "客場",
+            "scored": 117,
+            "conceded": 138,
+            "team": "熱火",
+            "opp": "湖人",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "0 勝 3 敗",
+        "games": [
+          {
+            "taiwanDate": "2027/01/01",
+            "side": "主場",
+            "scored": 111,
+            "conceded": 116,
+            "team": "鵜鶘",
+            "opp": "湖人",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/12/15",
+            "side": "客場",
+            "scored": 103,
+            "conceded": 111,
+            "team": "鵜鶘",
+            "opp": "湖人",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/12/03",
+            "side": "主場",
+            "scored": 123,
+            "conceded": 129,
+            "team": "鵜鶘",
+            "opp": "湖人",
             "result": "敗"
           }
         ]
