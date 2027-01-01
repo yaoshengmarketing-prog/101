@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T20:39:12Z",
+  "builtAt": "2027-01-01T20:56:52Z",
   "game": {
     "id": "401924034",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "G.B. Hodge Center",
     "city": "Spartanburg",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T19:00Z",
-      "status": "進行中",
-      "awayScore": "63",
-      "homeScore": "70",
+      "status": "已結束",
+      "awayScore": 68,
+      "homeScore": 76,
       "period": 2,
-      "clock": "2:15"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 31,
+          "home": 39
+        },
+        {
+          "period": 2,
+          "away": 37,
+          "home": 37
+        }
+      ]
     },
     "away": {
       "key": "2427",
@@ -546,7 +558,7 @@
       "lastOvertime": false,
       "lastCity": "Asheville",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -868,7 +880,7 @@
           }
         }
       },
-      "todayRoadStreak": null,
+      "todayRoadStreak": 2,
       "roadStreakStats": {
         "games": 3,
         "wins": 0,
@@ -1371,7 +1383,7 @@
       "lastOvertime": false,
       "lastCity": "Coral Gables",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },

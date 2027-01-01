@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T20:38:22Z",
+  "builtAt": "2027-01-01T20:56:08Z",
   "game": {
     "id": "401910235",
     "leagueId": "nba",
@@ -2499,12 +2499,35 @@
   },
   "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
-    "crew": [],
+    "status": "已公布",
+    "crew": [
+      "Ray Acosta",
+      "Jason Goldenberg",
+      "Tyler Ricks"
+    ],
     "leagueAvgFouls": 42.5,
     "leagueAvgFta": 48.1,
     "leagueGames": 505,
-    "crewStats": []
+    "crewStats": [
+      {
+        "name": "Ray Acosta",
+        "games": 27,
+        "avgTotalFouls": 40.7,
+        "avgTotalFta": 47.7
+      },
+      {
+        "name": "Jason Goldenberg",
+        "games": 24,
+        "avgTotalFouls": 42.8,
+        "avgTotalFta": 50.2
+      },
+      {
+        "name": "Tyler Ricks",
+        "games": 15,
+        "avgTotalFouls": 46.1,
+        "avgTotalFta": 48.8
+      }
+    ]
   },
   "injuryUpdated": "2027/01/02 01:32",
   "missingNotes": [],
