@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T20:56:51Z",
+  "builtAt": "2027-01-01T21:15:28Z",
   "game": {
     "id": "401924865",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "M&T Bank Arena",
     "city": "Hamden",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T19:00Z",
-      "status": "進行中",
-      "awayScore": "58",
-      "homeScore": "61",
+      "status": "已結束",
+      "awayScore": 60,
+      "homeScore": 61,
       "period": 2,
-      "clock": "0:10"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 33
+        },
+        {
+          "period": 2,
+          "away": 31,
+          "home": 28
+        }
+      ]
     },
     "away": {
       "key": "2612",
@@ -516,7 +528,7 @@
       "lastOvertime": false,
       "lastCity": "Jersey City",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -838,7 +850,7 @@
           }
         }
       },
-      "todayRoadStreak": null,
+      "todayRoadStreak": 2,
       "roadStreakStats": {
         "games": 3,
         "wins": 1,
@@ -1381,7 +1393,7 @@
       "lastOvertime": false,
       "lastCity": "Lawrenceville",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },

@@ -739,7 +739,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1899,
+      "count": 1856,
       "attempts": [
         {
           "httpStatus": 200
@@ -753,7 +753,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 920,
+      "count": 904,
       "attempts": [
         {
           "httpStatus": 200
@@ -1188,7 +1188,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1486,
+      "count": 1487,
       "attempts": [
         {
           "httpStatus": 200
@@ -1202,7 +1202,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 541,
+      "count": 542,
       "attempts": [
         {
           "httpStatus": 200
@@ -1813,34 +1813,6 @@
       ]
     },
     {
-      "item": "hockey.check.injuries.nhl-2026020652",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774997",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.check.injuries.nhl-2026020653",
-      "source": "365Scores",
-      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774998",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 39,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.injuries.nhl-2026020654",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4774999",
@@ -2141,7 +2113,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 486,
+      "count": 775,
       "attempts": [
         {
           "httpStatus": 200
@@ -2155,7 +2127,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 296,
+      "count": 310,
       "attempts": [
         {
           "httpStatus": 200
@@ -2988,13 +2960,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -3002,13 +2977,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3131,7 +3109,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 238,
+      "count": 196,
       "attempts": [
         {
           "httpStatus": 200
