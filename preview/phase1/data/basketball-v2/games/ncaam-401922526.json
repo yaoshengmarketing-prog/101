@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T22:45:09Z",
+  "builtAt": "2027-01-01T23:04:47Z",
   "game": {
     "id": "401922526",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "CFSB Center",
     "city": "Murray",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T21:00Z",
-      "status": "進行中",
-      "awayScore": "63",
-      "homeScore": "77",
+      "status": "已結束",
+      "awayScore": 67,
+      "homeScore": 88,
       "period": 2,
-      "clock": "4:27"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 40,
+          "home": 41
+        },
+        {
+          "period": 2,
+          "away": 27,
+          "home": 47
+        }
+      ]
     },
     "away": {
       "key": "2181",
@@ -538,7 +550,7 @@
       "lastOvertime": false,
       "lastCity": "Terre Haute",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -863,7 +875,7 @@
           }
         }
       },
-      "todayRoadStreak": 2,
+      "todayRoadStreak": 3,
       "roadStreakStats": {
         "games": 3,
         "wins": 1,
@@ -1375,7 +1387,7 @@
       "lastOvertime": false,
       "lastCity": "Murray",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },

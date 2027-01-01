@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T22:45:09Z",
+  "builtAt": "2027-01-01T23:04:47Z",
   "game": {
     "id": "401924033",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "The Dedmon Center",
     "city": "Radford",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T21:00Z",
-      "status": "進行中",
-      "awayScore": "53",
-      "homeScore": "68",
+      "status": "已結束",
+      "awayScore": 69,
+      "homeScore": 77,
       "period": 2,
-      "clock": "3:28"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 36
+        },
+        {
+          "period": 2,
+          "away": 40,
+          "home": 41
+        }
+      ]
     },
     "away": {
       "key": "2506",
@@ -570,7 +582,7 @@
       "lastOvertime": false,
       "lastCity": "Clinton",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -889,7 +901,7 @@
           }
         }
       },
-      "todayRoadStreak": null,
+      "todayRoadStreak": 2,
       "roadStreakStats": {
         "games": 4,
         "wins": 0,
@@ -1375,7 +1387,7 @@
       "lastOvertime": false,
       "lastCity": "College Park",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },

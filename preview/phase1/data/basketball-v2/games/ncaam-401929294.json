@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T22:45:08Z",
+  "builtAt": "2027-01-01T23:04:43Z",
   "game": {
     "id": "401929294",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "Dee Glen Smith Spectrum",
     "city": "Logan",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T21:00Z",
-      "status": "進行中",
-      "awayScore": "54",
-      "homeScore": "85",
+      "status": "已結束",
+      "awayScore": 57,
+      "homeScore": 87,
       "period": 2,
-      "clock": "1:33"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 28,
+          "home": 38
+        },
+        {
+          "period": 2,
+          "away": 29,
+          "home": 49
+        }
+      ]
     },
     "away": {
       "key": "224",
@@ -442,7 +454,7 @@
       "lastOvertime": false,
       "lastCity": "Las Vegas",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -731,7 +743,7 @@
           }
         }
       },
-      "todayRoadStreak": 2,
+      "todayRoadStreak": 3,
       "roadStreakStats": null
     },
     "starterReplacements": [],
@@ -1191,7 +1203,7 @@
       "lastOvertime": false,
       "lastCity": "Logan",
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0
     },
