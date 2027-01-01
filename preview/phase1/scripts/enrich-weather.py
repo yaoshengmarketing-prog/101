@@ -191,6 +191,54 @@ def enrich_tennis():
             print("網球天氣留空", path.name, match.get("city"), start)
 
 
+def sync_has_nfl_weather(today):
+    for league in today.get("leagues") or []:
+        if league.get("sport") == "nfl":
+            for game in league.get("games") or []:
+                weather = game.get("weather") or {}
+                if isinstance(weather, dict) and (weather.get("source") == "Open-Meteo" or weather.get("indoor") is True):
+                    return True
+    return False
+
+
+def today_synced(today):
+    import subprocess
+    daily = DATA / "daily" / (str(today["date"]) + ".json")
+    js = DATA / "today.js"
+    try:
+        if json.loads(daily.read_text(encoding="utf-8")) != today:
+            return False
+        script = r"""
+const fs = require('fs');
+const value = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const escaped = String.fromCharCode(92) + 'u003c';
+const text = JSON.stringify(value).replaceAll('<', escaped);
+process.stdout.write('window.__PHASE1__=' + text + ';' + String.fromCharCode(10));
+"""
+        expected = subprocess.check_output(["node", "-e", script, str(DATA / "today.json")])
+        return js.read_bytes() == expected
+    except (OSError, ValueError):
+        return False
+
+
+def sync_today(today):
+    """今日資料、每日封存與離線 JS 必須保持一致。"""
+    import subprocess
+    data = DATA / "today.json"
+    data.write_text(json.dumps(today, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    daily = DATA / "daily" / (str(today["date"]) + ".json")
+    daily.parent.mkdir(parents=True, exist_ok=True)
+    daily.write_bytes(data.read_bytes())
+    script = r"""
+const fs = require('fs');
+const value = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+const escaped = String.fromCharCode(92) + 'u003c';
+const text = JSON.stringify(value).replaceAll('<', escaped);
+fs.writeFileSync(process.argv[2], 'window.__PHASE1__=' + text + ';' + String.fromCharCode(10));
+"""
+    subprocess.run(["node", "-e", script, str(data), str(DATA / "today.js")], check=True)
+
+
 def enrich_nfl():
     paths = [DATA / "today.json", DATA / "phase1-site.json"]
     site = json.loads((DATA / "phase1-site.json").read_text())
@@ -220,9 +268,8 @@ def enrich_nfl():
                 game["weather"] = weather
                 dirty = True
                 print("美式足球今日天氣", game.get("id"), weather)
-    if dirty:
-        (DATA / "today.json").write_text(json.dumps(today, ensure_ascii=False, indent=2) + "\n")
-
+    if dirty or (sync_has_nfl_weather(today) and not today_synced(today)):
+        sync_today(today)
 
 def sync_preview():
     pairs = [
