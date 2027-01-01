@@ -362,6 +362,93 @@ def espn_schedule(league: str, team_id: str, season: int):
     )
 
 
+def espn_fixtures(league: str, team_id: str, season: int):
+    dest = CACHE / "espn" / league / "sched" / f"{team_id}-{season}-fixtures.json"
+    return fetch_json(
+        f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/teams/{team_id}/schedule?season={season}&fixture=true",
+        dest,
+    )
+
+
+_FPL_INJ_CACHE = None
+FPL_TO_ESPN = {
+    "arsenal": "359", "aston villa": "362", "bournemouth": "349", "brentford": "337",
+    "brighton": "331", "burnley": "379", "chelsea": "363", "crystal palace": "384",
+    "everton": "368", "fulham": "370", "ipswich": "373", "leeds": "357",
+    "leicester": "375", "liverpool": "364", "man city": "382", "man utd": "360",
+    "newcastle": "361", "nott'm forest": "393", "southampton": "376", "spurs": "367",
+    "sunderland": "366", "west ham": "371", "wolves": "380",
+}
+
+
+def fpl_injuries_by_espn_id() -> dict[str, list[dict]]:
+    global _FPL_INJ_CACHE
+    if _FPL_INJ_CACHE is not None:
+        return _FPL_INJ_CACHE
+    out: dict[str, list[dict]] = defaultdict(list)
+    try:
+        data = fetch_json("https://fantasy.premierleague.com/api/bootstrap-static/", CACHE / "fpl-bootstrap.json")
+        teams = {t["id"]: (t.get("name") or "").strip().lower() for t in (data.get("teams") or [])}
+        st_map = {"i": "傷缺", "d": "出賽未定", "s": "停賽"}
+        for el in data.get("elements") or []:
+            st = st_map.get(el.get("status"))
+            if not st:
+                continue
+            eid = FPL_TO_ESPN.get(teams.get(el.get("team"), ""))
+            if not eid:
+                continue
+            full = f"{el.get('first_name') or ''} {el.get('second_name') or ''}".strip() or (el.get("web_name") or "")
+            zh = names().player(eid, full) or names().player(eid, el.get("web_name") or "") or full
+            out[eid].append({
+                "name": zh,
+                "status": st,
+                "apps": int(el.get("starts") or 0),
+                "starts": int(el.get("starts") or 0),
+                "goals": int(el.get("goals_scored") or 0),
+                "note": str(el.get("news") or "").strip(),
+            })
+    except Exception:
+        pass
+    _FPL_INJ_CACHE = out
+    return out
+
+
+_CARDS_CACHE = None
+
+
+def football_cards_raw() -> dict:
+    global _CARDS_CACHE
+    if _CARDS_CACHE is not None:
+        return _CARDS_CACHE
+    p = DATA / "football-cards" / "2026.json"
+    _CARDS_CACHE = load_json(p) if p.exists() else {}
+    return _CARDS_CACHE
+
+
+def referee_season_detail(ref_en: str | None) -> dict:
+    if not ref_en:
+        return {"domestic": "未提供", "international": "未提供", "cup": "未提供", "detail": "未提供"}
+    key = ref_en.strip().lower()
+    dom_y = dom_r = dom_n = 0
+    intl_y = intl_r = intl_n = 0
+    for row in (football_cards_raw().get("matches") or {}).values():
+        ref = row.get("referee") or {}
+        rkey = str(ref.get("key") or ref.get("name") or "").strip().lower()
+        if rkey != key:
+            continue
+        y = sum(row.get("yellow") or [0, 0])
+        r = sum(row.get("red") or [0, 0])
+        if str(row.get("league") or "").startswith("uefa."):
+            intl_n += 1; intl_y += y; intl_r += r
+        else:
+            dom_n += 1; dom_y += y; dom_r += r
+    def fmt(n, y, r):
+        return f"本季 {n} 場，場均黃牌 {y/n:.2f} 張、紅牌 {r/n:.2f} 張" if n else "未提供"
+    dom = fmt(dom_n, dom_y, dom_r)
+    intl = fmt(intl_n, intl_y, intl_r)
+    return {"domestic": dom, "international": intl, "cup": "未提供", "detail": dom if dom != "未提供" else intl}
+
+
 def espn_standings(league: str):
     dest = CACHE / "espn" / f"standings-{league}.json"
     return fetch_json(f"https://site.api.espn.com/apis/v2/sports/soccer/{league}/standings", dest)
@@ -530,7 +617,7 @@ def parse_summary(summary: dict, league: str, history: dict, corners: dict, card
             row = {
                 "id": str(ath.get("id") or ""),
                 "english": ath.get("displayName") or ath.get("fullName") or "",
-                "name": names().player(team_id, ath.get("displayName") or ath.get("fullName") or ""),
+                "name": names().player(team_id, ath.get("displayName") or ath.get("fullName") or "") or (ath.get("displayName") or ath.get("fullName") or ""),
                 "starter": bool(item.get("starter")),
                 "apps": 1 if apps or item.get("starter") or item.get("subbedIn") else 0,
                 "goals": int(as_num(stats.get("totalGoals")) or 0),
@@ -1334,7 +1421,10 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
             "away": last_lineup(before_boxes(away_id, True), away_id),
             "home": last_lineup(before_boxes(home_id, True), home_id),
         },
-        "injuries": {"away": [], "home": []},
+        "injuries": {
+            "away": (fpl_injuries_by_espn_id().get(away_id, []) if league["id"] == "eng.1" else []),
+            "home": (fpl_injuries_by_espn_id().get(home_id, []) if league["id"] == "eng.1" else []),
+        },
         "players": {"away": away_players, "home": home_players},
         "dist": {"away": dist_pack(away_league), "home": dist_pack(home_league)},
         "ats": {"away": ats_a, "home": ats_h},
@@ -1344,7 +1434,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         },
         "referee": {
             "status": f"本場主裁判 {referee_zh}" if referee_zh else "本場主裁判尚未公布",
-            "detail": "未提供",
+            **referee_season_detail(referee_en),
         },
         "notes": {
             "sample": f"近況、射門、角球、牌數與球員數據都用本季{league['name']}已賽場次，只計 90 分鐘含補時。",
@@ -1416,6 +1506,15 @@ def build_league(league, games, lines, history, corners, cards):
             parsed = parse_schedule_event(ev, comp, season)
             if parsed:
                 rows.append(parsed)
+        if season == league["espnSeasons"][-1]:
+            try:
+                fix = espn_fixtures(comp, team_id, season)
+                for ev in fix.get("events") or []:
+                    parsed = parse_schedule_event(ev, comp, season)
+                    if parsed:
+                        rows.append(parsed)
+            except Exception:
+                pass
         return rows
 
     fetched = map_pool(sched_jobs, fetch_sched)

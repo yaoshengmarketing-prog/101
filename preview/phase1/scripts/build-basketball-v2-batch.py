@@ -1519,15 +1519,32 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
             "homeBadge": standings_badges.get(g["homeKey"]),
             "h2hBoxes": h2h_boxes,
             "officialSeasonGames": standings_games,
-            "referee": {"status": "已公布" if summary and ((summary.get("gameInfo") or {}).get("officials")) else "待公布", "crew": []},
+            "referee": {
+                "status": "已公布" if summary and ((summary.get("gameInfo") or {}).get("officials")) else "待公布",
+                "crew": [
+                    str(o.get("displayName") or o.get("fullName") or "").strip()
+                    for o in ((summary.get("gameInfo") or {}).get("officials") or [])
+                    if isinstance(o, dict) and str(o.get("displayName") or o.get("fullName") or "").strip()
+                ] if summary else [],
+            },
         }
         notes = []
         if league["id"] != "nba":
             notes.append("本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。")
             notes.append("本聯賽未提供該項公開統計：國際盤過盤底帳。")
+        computed_avg = league_avg
+        if computed_avg is None and league["id"] == "nba":
+            pace_vals = [
+                p for b in boxes.values()
+                if not b.get("cupFinal") and b.get("start") and b["start"] < g["start"]
+                for p in (game_pace(b, 48),)
+                if p is not None
+            ]
+            if pace_vals:
+                computed_avg = {"pace": rnd(mean(pace_vals), 1)}
         snap = snapshot_for_game(
             meta, boxes, team_games, sched_map, team_names, lines_by_id, line_now,
-            league_avg, injuries, stamp, player_namer, notes,
+            computed_avg, injuries, stamp, player_namer, notes,
         )
         out.append(snap)
     return out

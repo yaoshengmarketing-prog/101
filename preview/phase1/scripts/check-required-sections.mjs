@@ -1,0 +1,172 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "../../..");
+const SPEC_PATH = path.join(REPO_ROOT, "preview/phase1/required-sections.json");
+
+const spec = JSON.parse(fs.readFileSync(SPEC_PATH, "utf8"));
+const errors = [];
+const warnings = [];
+let checksPassed = 0;
+
+function getByPath(obj, dotPath) {
+  return dotPath.split(".").reduce((cur, k) => (cur && typeof cur === "object" ? cur[k] : undefined), obj);
+}
+
+function isNonEmpty(val) {
+  if (val === null || val === undefined || val === "" || val === "尚未提供" || val === "—") return false;
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === "object") {
+    return Object.values(val).some((v) => isNonEmpty(v));
+  }
+  return true;
+}
+
+// 1. Global rules check (decisions-log alignment)
+// 1a. Live score refresh interval must stay 5000ms
+for (const liveFile of ["preview/phase1/assets/v2-live-engine.js", "preview/phase1/assets/live.js"]) {
+  const full = path.join(REPO_ROOT, liveFile);
+  const src = fs.readFileSync(full, "utf8");
+  const expected = spec.globalRules.liveScoreRefreshMs;
+  if (!src.includes(String(expected))) {
+    errors.push(`[即時比分秒數] ${liveFile} 未設定 ${expected}ms 更新間隔`);
+  } else {
+    checksPassed++;
+  }
+}
+
+// 1b. Banned jargon check across UI JS assets (ignoring explicit .replace(...) sanitization lines)
+const assetsDir = path.join(REPO_ROOT, "preview/phase1/assets");
+for (const fname of fs.readdirSync(assetsDir).filter((f) => f.endsWith(".js"))) {
+  const lines = fs.readFileSync(path.join(assetsDir, fname), "utf8").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.includes(".replace(")) continue;
+    for (const term of spec.globalRules.bannedTermsInUi) {
+      if (line.includes(term)) {
+        errors.push(`[禁用術語] preview/phase1/assets/${fname}:${i + 1} 出現禁用詞「${term}」`);
+      }
+    }
+  }
+}
+checksPassed++;
+
+// 1c. Decisions log file exists
+if (!fs.existsSync(path.join(REPO_ROOT, spec.decisionsLogRef))) {
+  errors.push(`[定案紀錄] 找不到 ${spec.decisionsLogRef}`);
+} else {
+  checksPassed++;
+}
+
+// 2. Check each page group
+for (const [key, cfg] of Object.entries(spec.pages)) {
+  // 2a. Single-game pages with requiredSectionIds and dataGlob
+  if (cfg.htmlFile && cfg.requiredSectionIds) {
+    const htmlPath = path.join(REPO_ROOT, cfg.htmlFile);
+    if (!fs.existsSync(htmlPath)) {
+      errors.push(`[${cfg.label}] 缺少預渲染頁面 ${cfg.htmlFile}`);
+      continue;
+    }
+    const html = fs.readFileSync(htmlPath, "utf8");
+    const rendererSrc = cfg.renderer ? fs.readFileSync(path.join(REPO_ROOT, cfg.renderer), "utf8") : "";
+    for (const sec of cfg.requiredSectionIds) {
+      const idMarker = `id="${sec.id}"`;
+      if (!html.includes(idMarker) && !rendererSrc.includes(idMarker)) {
+        errors.push(`[${cfg.label}] 缺少必備區塊 #${sec.id}（${sec.title}）`);
+      } else if (!html.includes(idMarker)) {
+        errors.push(`[${cfg.label}] 預渲染頁 ${cfg.htmlFile} 未包含 #${sec.id}（${sec.title}）`);
+      } else {
+        checksPassed++;
+      }
+    }
+  }
+
+  // 2b. Data glob checks
+  if (cfg.dataGlob && cfg.requiredDataFields) {
+    const dirRel = cfg.dataGlob.replace(/\/\*\.json$/, "");
+    const dirFull = path.join(REPO_ROOT, dirRel);
+    if (!fs.existsSync(dirFull)) {
+      errors.push(`[${cfg.label}] 缺少資料目錄 ${dirRel}`);
+      continue;
+    }
+    const files = fs.readdirSync(dirFull).filter((f) => f.endsWith(".json")).sort();
+    if (files.length === 0) {
+      warnings.push(`[${cfg.label}] ${dirRel} 今日無比賽 JSON（略過資料內容檢查）`);
+      continue;
+    }
+    const docs = files.map((f) => ({
+      file: f,
+      data: JSON.parse(fs.readFileSync(path.join(dirFull, f), "utf8")),
+    }));
+
+    for (const field of cfg.requiredDataFields) {
+      if (field.when === "always") {
+        const missing = docs.filter(({ data }) => !isNonEmpty(getByPath(data, field.path)));
+        if (missing.length > 0) {
+          errors.push(
+            `[${cfg.label}] 必備欄位 ${field.path}（${field.label}）在 ${missing.length}/${docs.length} 場為空，範例：${missing[0].file}`
+          );
+        } else {
+          checksPassed++;
+        }
+      } else if (field.when === "when_data_present") {
+        const filled = docs.filter(({ data }) => isNonEmpty(getByPath(data, field.path)));
+        if (filled.length === 0) {
+          errors.push(`[${cfg.label}] 條件必備欄位 ${field.path}（${field.label}）在全部 ${docs.length} 場皆為空（疑似抓取斷線或寫死空陣列）`);
+        } else {
+          checksPassed++;
+        }
+      } else if (field.when.startsWith("when_league_in:")) {
+        const allowed = new Set(field.when.slice("when_league_in:".length).split(","));
+        const scoped = docs.filter(({ data }) => {
+          const lid = data?.game?.leagueId || data?.match?.leagueId || "";
+          return allowed.has(lid);
+        });
+        if (scoped.length === 0) continue;
+        const filled = scoped.filter(({ data }) => isNonEmpty(getByPath(data, field.path)));
+        if (filled.length === 0) {
+          errors.push(
+            `[${cfg.label}] 指定聯賽（${[...allowed].join("/")}）必備欄位 ${field.path}（${field.label}）全部 ${scoped.length} 場皆為空`
+          );
+        } else {
+          checksPassed++;
+        }
+      }
+    }
+  }
+
+  // 2c. Multi-page HTML checks (live scores, hubs, standings, classic)
+  if (cfg.htmlFiles && cfg.requiredElements) {
+    for (const rel of cfg.htmlFiles) {
+      const full = path.join(REPO_ROOT, rel);
+      if (!fs.existsSync(full)) {
+        errors.push(`[${cfg.label}] 缺少頁面 ${rel}`);
+        continue;
+      }
+      const html = fs.readFileSync(full, "utf8");
+      for (const marker of cfg.requiredElements) {
+        if (!html.includes(marker)) {
+          errors.push(`[${cfg.label}] ${rel} 缺少必要元素 ${marker}`);
+        } else {
+          checksPassed++;
+        }
+      }
+    }
+  }
+}
+
+if (warnings.length) {
+  console.log("WARN:");
+  for (const w of warnings) console.log("  -", w);
+}
+
+if (errors.length) {
+  console.error(`FAIL: 必備數據清單檢查未通過（${errors.length} 項錯誤，${checksPassed} 項通過）：`);
+  for (const e of errors) console.error("  ✗", e);
+  process.exit(1);
+}
+
+console.log(`PASS: 必備數據清單與定案規則檢查全部通過（共 ${checksPassed} 項檢查）。`);

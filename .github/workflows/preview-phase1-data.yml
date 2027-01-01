@@ -205,6 +205,7 @@ jobs:
           python3 preview/phase1/scripts/test-v2-foundations.py
           python3 preview/phase1/scripts/test-phase1-site.py
           node --test preview/phase1/scripts/test-seo-titles.mjs
+          node preview/phase1/scripts/check-required-sections.mjs
       - name: 冬季運動 v2 批次摘要
         if: steps.v2_gate.outputs.decision == 'run'
         env:
