@@ -79,7 +79,7 @@ for attempt in 1 2 3 4; do
   fi
 
   # Even a clean rebase could publish data built by an older generator.
-  if [ "$COMMIT_PLAN" = full ] && ! git diff --quiet "$base" "$upstream" -- . ":(exclude)$data_dir"; then
+  if [ "$COMMIT_PLAN" = full ] && ! git diff --quiet "$base" "$upstream" -- . ":(exclude)$data_dir" ":(exclude)football/official-odds-snapshots.json"; then
     retry_workflow
     exit 0
   fi

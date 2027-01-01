@@ -204,6 +204,34 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
   need(!basketballHtml.includes("目前沒有列上傷兵名單的球員") || basketballHtml.includes("NBA"), "[第一批] 籃球預渲染頁傷兵寫法需再核對");
 }
 
+// NBA 完整版：新數據與原本已有的籃球明細都必須保留
+{
+  const renderer = fs.readFileSync(path.join(REPO_ROOT, "preview/phase1/assets/basketball-v2.js"), "utf8");
+  const html = fs.readFileSync(path.join(REPO_ROOT, "preview/phase1/basketball-v2-preview.html"), "utf8");
+  const labels = [
+    ["主場場次", "客場場次"],
+    ["上一場延長", "上場"],
+    ["贏 1–5 分", "輸 11 分以上"],
+    ["有打", "場均得分", "場均失分"],
+    ["共同對手對照"],
+    ["同等級對手對照"],
+    ["主客場＋同等級交叉"],
+    ["同休息條件對照"],
+    ["上一場先發", "變動狀態"],
+    ["本隊", "讓對手"],
+    ["移動距離", "時差變化", "本場海拔"],
+    ["裁判組（本季執法統計）"],
+  ];
+  for (const group of labels) {
+    const missing = group.filter((label) => !renderer.includes(label) || !html.includes(label));
+    if (missing.length) {
+      errors.push("[NBA 完整版] 籃球頁缺少 " + missing.join("、"));
+    } else {
+      checksPassed++;
+    }
+  }
+}
+
 if (warnings.length) {
   console.log("WARN:");
   for (const w of warnings) console.log("  -", w);
