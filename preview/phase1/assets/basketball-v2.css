@@ -491,3 +491,15 @@ html[data-theme="dark"] .mini-tag.tag-neg { background: #7c2d12; color: #ffedd5;
   .metric { gap: 5px; }
   .val .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (max-width: 640px) {
+  .pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; }
+  .pair .side { min-width: 0; padding: 7px 5px; }
+  .pair .nums { gap: 3px; }
+  .pair .nums div { min-width: 0; }
+  .pair .nums b { font-size: 15px; }
+  .pair .mid { letter-spacing: 0.08em; }
+  .scroll table.referee-table { width: 100%; min-width: 0; max-width: 100%; table-layout: fixed; font-size: 12px; }
+  .scroll .referee-table th, .scroll .referee-table td { white-space: normal; overflow-wrap: anywhere; padding: 6px 3px; }
+  .referee-table th:first-child { width: 34%; }
+}

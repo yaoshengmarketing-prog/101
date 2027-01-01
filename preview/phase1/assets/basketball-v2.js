@@ -492,13 +492,13 @@
 
   function refereeBlock(ref) {
     if (!ref) return "";
-    const crew = ref.crew || [];
-    const crewStats = ref.crewStats || [];
+    const crew = [...new Set(ref.crew || [])];
+    const crewStats = (ref.crewStats || []).filter((c, i, all) => all.findIndex(x => x.name === c.name) === i);
     const leagueItems = [];
     if (has(ref.leagueAvgFouls)) leagueItems.push(["聯盟場均合計犯規", `${n(ref.leagueAvgFouls)} 次`]);
     if (has(ref.leagueAvgFta)) leagueItems.push(["聯盟場均合計罰球", `${n(ref.leagueAvgFta)} 次`]);
     if (ref.leagueGames) leagueItems.push(["本季樣本場數", `${ref.leagueGames} 場`]);
-    const crewHtml = crewStats.length ? `<div class="scroll"><table>
+    const crewHtml = crewStats.length ? `<div class="scroll"><table class="referee-table">
       <thead><tr><th>裁判</th><th class="num">本季場數</th><th class="num">場均合計犯規</th><th class="num">場均合計罰球</th></tr></thead>
       <tbody>${crewStats.map(c => `<tr>
         <td>${c.name}</td><td class="num">${c.games}</td><td class="num">${n(c.avgTotalFouls)}</td><td class="num">${n(c.avgTotalFta)}</td>
