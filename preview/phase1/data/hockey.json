@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2027-01-02",
   "tomorrow": "2027-01-03",
-  "updatedAt": "2027-01-01T23:20:21.413Z",
+  "updatedAt": "2027-01-01T23:39:18.003Z",
   "games": [
     {
       "id": "nhl-2026020650",
@@ -202,7 +202,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -2074,7 +2074,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "detailsChecked": true,
         "rest": [
           {
@@ -3747,7 +3747,7 @@
     {
       "id": "nhl-2026020652",
       "start": "2027-01-01T21:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "NJD",
@@ -3759,16 +3759,39 @@
       },
       "score": [
         1,
-        2
+        3
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "regulation": [
+            1,
+            3
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
               27,
-              14,
+              15,
               0
             ],
             "home": [
@@ -3778,23 +3801,23 @@
             ],
             "away": [
               11,
-              8,
+              9,
               0
             ],
             "lastTen": [
-              4,
-              6,
+              3,
+              7,
               0
             ]
           },
           {
             "overall": [
-              19,
+              20,
               19,
               3
             ],
             "home": [
-              10,
+              11,
               8,
               2
             ],
@@ -3804,14 +3827,31 @@
               1
             ],
             "lastTen": [
-              5,
-              4,
+              6,
+              3,
               1
             ]
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            32,
+            20
+          ],
+          "penaltyMinutes": [
+            0,
+            2
+          ],
+          "powerPlay": [
+            "0/1",
+            "0/0"
+          ],
+          "faceoffs": [
+            46.9,
+            53.1
+          ]
+        },
         "taiwan": {
           "code": "4405",
           "availability": "closed",
@@ -3897,7 +3937,8 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 2,
@@ -5592,7 +5633,7 @@
     {
       "id": "nhl-2026020653",
       "start": "2027-01-01T21:00:00.000Z",
-      "status": "live",
+      "status": "final",
       "sport": "hockey",
       "away": {
         "key": "PHI",
@@ -5607,12 +5648,35 @@
         1
       ],
       "hockey": {
-        "score": null,
-        "goalie": [],
+        "score": {
+          "periods": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "regulation": [
+            2,
+            1
+          ],
+          "finish": "regulation"
+        },
+        "goalie": [
+          null,
+          null
+        ],
         "standings": [
           {
             "overall": [
-              15,
+              16,
               19,
               7
             ],
@@ -5622,25 +5686,25 @@
               4
             ],
             "away": [
-              6,
+              7,
               12,
               3
             ],
             "lastTen": [
-              5,
-              4,
+              6,
+              3,
               1
             ]
           },
           {
             "overall": [
               21,
-              19,
+              20,
               3
             ],
             "home": [
               11,
-              7,
+              8,
               1
             ],
             "away": [
@@ -5649,14 +5713,31 @@
               2
             ],
             "lastTen": [
-              8,
-              2,
+              7,
+              3,
               0
             ]
           }
         ],
         "injury": [],
-        "stats": {},
+        "stats": {
+          "shots": [
+            25,
+            23
+          ],
+          "penaltyMinutes": [
+            4,
+            4
+          ],
+          "powerPlay": [
+            "0/2",
+            "0/2"
+          ],
+          "faceoffs": [
+            44.2,
+            55.8
+          ]
+        },
         "taiwan": {
           "code": "4404",
           "availability": "closed",
@@ -5742,7 +5823,8 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
+        "detailsChecked": true,
         "rest": [
           {
             "days": 2,
@@ -7435,10 +7517,7 @@
         "key": "PIT",
         "name": "匹茲堡企鵝"
       },
-      "score": [
-        0,
-        0
-      ],
+      "score": null,
       "hockey": {
         "score": null,
         "goalie": [],
@@ -7575,7 +7654,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 3,
@@ -9309,7 +9388,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -9336,7 +9415,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -9362,7 +9441,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 1,
@@ -10669,7 +10748,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -11136,7 +11215,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -11163,7 +11242,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -11189,7 +11268,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 2,
@@ -12496,7 +12575,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -12963,7 +13042,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -12990,7 +13069,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -13016,7 +13095,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 2,
@@ -14336,7 +14415,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -14793,7 +14872,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -14820,7 +14899,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -14846,7 +14925,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 1,
@@ -16137,7 +16216,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -16588,7 +16667,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -16615,7 +16694,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -16641,7 +16720,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 0,
@@ -17942,7 +18021,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -18401,7 +18480,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 0,
@@ -19678,7 +19757,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -20140,7 +20219,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 1,
@@ -21445,7 +21524,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -21905,7 +21984,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -21932,7 +22011,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -21958,7 +22037,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 1,
@@ -23263,7 +23342,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -23698,12 +23777,12 @@
           {
             "overall": [
               21,
-              19,
+              20,
               3
             ],
             "home": [
               11,
-              7,
+              8,
               1
             ],
             "away": [
@@ -23712,8 +23791,8 @@
               2
             ],
             "lastTen": [
-              8,
-              2,
+              7,
+              3,
               0
             ]
           }
@@ -23725,7 +23804,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 2,
@@ -23973,6 +24052,29 @@
           ],
           [
             {
+              "id": 2026020653,
+              "start": "2027-01-01T21:00:00.000Z",
+              "teams": [
+                {
+                  "key": "PHI",
+                  "name": "費城飛人"
+                },
+                {
+                  "key": "SJS",
+                  "name": "聖荷西鯊魚"
+                }
+              ],
+              "score": [
+                2,
+                1
+              ],
+              "finish": "regulation",
+              "regulation": [
+                2,
+                1
+              ]
+            },
+            {
               "id": 2026020632,
               "start": "2026-12-30T01:00:00.000Z",
               "teams": [
@@ -24177,29 +24279,6 @@
               "regulation": [
                 4,
                 4
-              ]
-            },
-            {
-              "id": 2026020476,
-              "start": "2026-12-06T20:00:00.000Z",
-              "teams": [
-                {
-                  "key": "SJS",
-                  "name": "聖荷西鯊魚"
-                },
-                {
-                  "key": "PIT",
-                  "name": "匹茲堡企鵝"
-                }
-              ],
-              "score": [
-                2,
-                3
-              ],
-              "finish": "overtime",
-              "regulation": [
-                2,
-                2
               ]
             }
           ]
@@ -24634,14 +24713,15 @@
           },
           {
             "final": {
-              "count": 42,
+              "count": 43,
               "record": {
                 "wins": 20,
                 "draws": 0,
-                "losses": 22
+                "losses": 23
               },
-              "both": 39,
+              "both": 40,
               "goalTotals": [
+                3,
                 6,
                 7,
                 7,
@@ -24685,12 +24765,12 @@
                 9,
                 7
               ],
-              "odd": 34,
+              "odd": 35,
               "totals": {
                 "5": 10,
                 "6": 3,
                 "7": 14,
-                "0–4": 5,
+                "0–4": 6,
                 "8 以上": 10
               },
               "top": [
@@ -24746,10 +24826,11 @@
                   }
                 },
                 {
-                  "count": 19,
-                  "scored": 3.05,
-                  "allowed": 3.11,
+                  "count": 20,
+                  "scored": 2.95,
+                  "allowed": 3.05,
                   "goalMargins": [
+                    -1,
                     1,
                     3,
                     3,
@@ -24772,7 +24853,7 @@
                   ],
                   "margins": {
                     "0": 0,
-                    "1": 9,
+                    "1": 10,
                     "2": 3,
                     "3": 6,
                     "4 以上": 1
@@ -24781,14 +24862,15 @@
               ]
             },
             "regulation": {
-              "count": 42,
+              "count": 43,
               "record": {
                 "wins": 10,
                 "draws": 13,
-                "losses": 19
+                "losses": 20
               },
-              "both": 39,
+              "both": 40,
               "goalTotals": [
+                3,
                 6,
                 6,
                 7,
@@ -24832,12 +24914,12 @@
                 8,
                 6
               ],
-              "odd": 21,
+              "odd": 22,
               "totals": {
                 "5": 5,
                 "6": 8,
                 "7": 9,
-                "0–4": 10,
+                "0–4": 11,
                 "8 以上": 10
               },
               "top": [
@@ -24893,10 +24975,11 @@
                   }
                 },
                 {
-                  "count": 19,
-                  "scored": 2.79,
-                  "allowed": 3.05,
+                  "count": 20,
+                  "scored": 2.7,
+                  "allowed": 3,
                   "goalMargins": [
+                    -1,
                     0,
                     3,
                     3,
@@ -24919,7 +25002,7 @@
                   ],
                   "margins": {
                     "0": 6,
-                    "1": 3,
+                    "1": 4,
                     "2": 3,
                     "3": 6,
                     "4 以上": 1
@@ -24929,14 +25012,14 @@
             },
             "periods": [
               {
-                "count": 42,
-                "scored": 0.74,
+                "count": 43,
+                "scored": 0.72,
                 "allowed": 1.4,
-                "combined": 2.14,
+                "combined": 2.12,
                 "result": {
                   "wins": 7,
                   "draws": 12,
-                  "losses": 23
+                  "losses": 24
                 },
                 "sides": [
                   {
@@ -24945,26 +25028,26 @@
                     "allowed": 1.65
                   },
                   {
-                    "count": 19,
-                    "scored": 0.84,
-                    "allowed": 1.11
+                    "count": 20,
+                    "scored": 0.8,
+                    "allowed": 1.1
                   }
                 ],
                 "atEnd": {
                   "wins": 7,
                   "draws": 12,
-                  "losses": 23
+                  "losses": 24
                 }
               },
               {
-                "count": 42,
-                "scored": 0.95,
+                "count": 43,
+                "scored": 0.93,
                 "allowed": 1.02,
-                "combined": 1.98,
+                "combined": 1.95,
                 "result": {
                   "wins": 15,
                   "draws": 11,
-                  "losses": 16
+                  "losses": 17
                 },
                 "sides": [
                   {
@@ -24973,24 +25056,24 @@
                     "allowed": 1.13
                   },
                   {
-                    "count": 19,
-                    "scored": 0.79,
-                    "allowed": 0.89
+                    "count": 20,
+                    "scored": 0.75,
+                    "allowed": 0.9
                   }
                 ],
                 "atEnd": {
                   "wins": 14,
                   "draws": 5,
-                  "losses": 23
+                  "losses": 24
                 }
               },
               {
-                "count": 42,
+                "count": 43,
                 "scored": 0.98,
-                "allowed": 1.21,
-                "combined": 2.19,
+                "allowed": 1.19,
+                "combined": 2.16,
                 "result": {
-                  "wins": 12,
+                  "wins": 13,
                   "draws": 10,
                   "losses": 20
                 },
@@ -25001,34 +25084,34 @@
                     "allowed": 1.35
                   },
                   {
-                    "count": 19,
-                    "scored": 1.16,
-                    "allowed": 1.05
+                    "count": 20,
+                    "scored": 1.15,
+                    "allowed": 1
                   }
                 ],
                 "atEnd": {
                   "wins": 10,
                   "draws": 13,
-                  "losses": 19
+                  "losses": 20
                 }
               }
             ],
             "performance": {
               "shots": {
-                "count": 9,
-                "average": 27.33
+                "count": 10,
+                "average": 26.9
               },
               "penaltyMinutes": {
-                "count": 9,
-                "average": 11.89
+                "count": 10,
+                "average": 11.1
               },
               "powerPlayGoals": {
-                "count": 9,
-                "average": 0.89
+                "count": 10,
+                "average": 0.8
               },
               "faceoffs": {
-                "count": 9,
-                "average": 45.48
+                "count": 10,
+                "average": 46.51
               }
             },
             "overtime": 13,
@@ -25038,7 +25121,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -25238,7 +25321,7 @@
             },
             {
               "regulation": {
-                "count": 42,
+                "count": 43,
                 "scored": [
                   3,
                   4,
@@ -25281,6 +25364,7 @@
                   2,
                   5,
                   3,
+                  1,
                   1
                 ],
                 "allowed": [
@@ -25325,9 +25409,10 @@
                   1,
                   2,
                   3,
-                  5
+                  5,
+                  2
                 ],
-                "odd": 21,
+                "odd": 22,
                 "top": [
                   [
                     "2 : 2",
@@ -25344,11 +25429,11 @@
                 ]
               },
               "firstPeriod": {
-                "count": 42,
+                "count": 43,
                 "result": {
                   "wins": 7,
                   "draws": 12,
-                  "losses": 23
+                  "losses": 24
                 },
                 "goalTotals": [
                   1,
@@ -25392,41 +25477,42 @@
                   1,
                   2,
                   2,
-                  2
+                  2,
+                  1
                 ],
-                "combined": 2.14
+                "combined": 2.12
               },
               "highestPeriod": {
-                "count": 42,
+                "count": 43,
                 "results": {
                   "1": 8,
                   "2": 11,
                   "3": 11,
-                  "tied": 12
+                  "tied": 13
                 }
               },
               "goals": {
-                "count": 42,
+                "count": 43,
                 "first": {
                   "team": 12,
-                  "opponent": 30,
+                  "opponent": 31,
                   "none": 0
                 },
                 "last": {
-                  "team": 17,
+                  "team": 18,
                   "opponent": 25,
                   "none": 0
                 }
               },
               "venueGoals": {
-                "count": 19,
+                "count": 20,
                 "first": {
                   "team": 6,
-                  "opponent": 13,
+                  "opponent": 14,
                   "none": 0
                 },
                 "last": {
-                  "team": 10,
+                  "team": 11,
                   "opponent": 9,
                   "none": 0
                 }
@@ -25509,7 +25595,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 0,
@@ -26796,7 +26882,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -27194,7 +27280,7 @@
           {
             "overall": [
               27,
-              14,
+              15,
               0
             ],
             "home": [
@@ -27204,12 +27290,12 @@
             ],
             "away": [
               11,
-              8,
+              9,
               0
             ],
             "lastTen": [
-              4,
-              6,
+              3,
+              7,
               0
             ]
           },
@@ -27243,7 +27329,7 @@
         "stats": {},
         "taiwan": null,
         "international": {},
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 0,
@@ -27258,6 +27344,29 @@
         ],
         "recent": [
           [
+            {
+              "id": 2026020652,
+              "start": "2027-01-01T21:00:00.000Z",
+              "teams": [
+                {
+                  "key": "NJD",
+                  "name": "紐澤西魔鬼"
+                },
+                {
+                  "key": "ANA",
+                  "name": "安納罕鴨"
+                }
+              ],
+              "score": [
+                1,
+                3
+              ],
+              "finish": "regulation",
+              "regulation": [
+                1,
+                3
+              ]
+            },
             {
               "id": 2026020634,
               "start": "2026-12-30T02:00:00.000Z",
@@ -27463,29 +27572,6 @@
               "regulation": [
                 5,
                 3
-              ]
-            },
-            {
-              "id": 2026020496,
-              "start": "2026-12-10T00:00:00.000Z",
-              "teams": [
-                {
-                  "key": "DET",
-                  "name": "底特律紅翼"
-                },
-                {
-                  "key": "NJD",
-                  "name": "紐澤西魔鬼"
-                }
-              ],
-              "score": [
-                1,
-                7
-              ],
-              "finish": "regulation",
-              "regulation": [
-                1,
-                7
               ]
             }
           ],
@@ -27750,14 +27836,15 @@
         "form": [
           {
             "final": {
-              "count": 41,
+              "count": 42,
               "record": {
                 "wins": 27,
                 "draws": 0,
-                "losses": 14
+                "losses": 15
               },
-              "both": 39,
+              "both": 40,
               "goalTotals": [
+                4,
                 7,
                 5,
                 6,
@@ -27805,7 +27892,7 @@
                 "5": 11,
                 "6": 6,
                 "7": 8,
-                "0–4": 4,
+                "0–4": 5,
                 "8 以上": 12
               },
               "top": [
@@ -27824,10 +27911,11 @@
               ],
               "sides": [
                 {
-                  "count": 19,
-                  "scored": 4.05,
-                  "allowed": 3.58,
+                  "count": 20,
+                  "scored": 3.9,
+                  "allowed": 3.55,
                   "goalMargins": [
+                    -2,
                     -3,
                     -4,
                     -1,
@@ -27851,7 +27939,7 @@
                   "margins": {
                     "0": 0,
                     "1": 4,
-                    "2": 3,
+                    "2": 4,
                     "3": 6,
                     "4 以上": 6
                   }
@@ -27895,14 +27983,15 @@
               ]
             },
             "regulation": {
-              "count": 41,
+              "count": 42,
               "record": {
                 "wins": 21,
                 "draws": 6,
-                "losses": 14
+                "losses": 15
               },
-              "both": 39,
+              "both": 40,
               "goalTotals": [
+                4,
                 7,
                 5,
                 6,
@@ -27950,7 +28039,7 @@
                 "5": 9,
                 "6": 7,
                 "7": 7,
-                "0–4": 6,
+                "0–4": 7,
                 "8 以上": 12
               },
               "top": [
@@ -27969,10 +28058,11 @@
               ],
               "sides": [
                 {
-                  "count": 19,
-                  "scored": 3.89,
-                  "allowed": 3.58,
+                  "count": 20,
+                  "scored": 3.75,
+                  "allowed": 3.55,
                   "goalMargins": [
+                    -2,
                     -3,
                     -4,
                     -1,
@@ -27996,7 +28086,7 @@
                   "margins": {
                     "0": 3,
                     "1": 1,
-                    "2": 3,
+                    "2": 4,
                     "3": 6,
                     "4 以上": 6
                   }
@@ -28041,20 +28131,20 @@
             },
             "periods": [
               {
-                "count": 41,
-                "scored": 1.22,
-                "allowed": 0.83,
-                "combined": 2.05,
+                "count": 42,
+                "scored": 1.19,
+                "allowed": 0.81,
+                "combined": 2,
                 "result": {
                   "wins": 18,
-                  "draws": 15,
+                  "draws": 16,
                   "losses": 8
                 },
                 "sides": [
                   {
-                    "count": 19,
-                    "scored": 1.11,
-                    "allowed": 1.05
+                    "count": 20,
+                    "scored": 1.05,
+                    "allowed": 1
                   },
                   {
                     "count": 22,
@@ -28064,25 +28154,25 @@
                 ],
                 "atEnd": {
                   "wins": 18,
-                  "draws": 15,
+                  "draws": 16,
                   "losses": 8
                 }
               },
               {
-                "count": 41,
-                "scored": 1.44,
-                "allowed": 1,
-                "combined": 2.44,
+                "count": 42,
+                "scored": 1.43,
+                "allowed": 0.98,
+                "combined": 2.4,
                 "result": {
-                  "wins": 21,
+                  "wins": 22,
                   "draws": 9,
                   "losses": 11
                 },
                 "sides": [
                   {
-                    "count": 19,
-                    "scored": 1.68,
-                    "allowed": 1.26
+                    "count": 20,
+                    "scored": 1.65,
+                    "allowed": 1.2
                   },
                   {
                     "count": 22,
@@ -28091,26 +28181,26 @@
                   }
                 ],
                 "atEnd": {
-                  "wins": 25,
+                  "wins": 26,
                   "draws": 6,
                   "losses": 10
                 }
               },
               {
-                "count": 41,
-                "scored": 1,
-                "allowed": 1.1,
-                "combined": 2.1,
+                "count": 42,
+                "scored": 0.98,
+                "allowed": 1.14,
+                "combined": 2.12,
                 "result": {
                   "wins": 16,
                   "draws": 10,
-                  "losses": 15
+                  "losses": 16
                 },
                 "sides": [
                   {
-                    "count": 19,
-                    "scored": 1.11,
-                    "allowed": 1.26
+                    "count": 20,
+                    "scored": 1.05,
+                    "allowed": 1.35
                   },
                   {
                     "count": 22,
@@ -28121,26 +28211,26 @@
                 "atEnd": {
                   "wins": 21,
                   "draws": 6,
-                  "losses": 14
+                  "losses": 15
                 }
               }
             ],
             "performance": {
               "shots": {
-                "count": 11,
-                "average": 28.45
+                "count": 12,
+                "average": 28.75
               },
               "penaltyMinutes": {
-                "count": 11,
-                "average": 9.27
+                "count": 12,
+                "average": 8.5
               },
               "powerPlayGoals": {
-                "count": 11,
-                "average": 0.64
+                "count": 12,
+                "average": 0.58
               },
               "faceoffs": {
-                "count": 9,
-                "average": 46.08
+                "count": 10,
+                "average": 46.16
               }
             },
             "overtime": 6,
@@ -28536,11 +28626,11 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
-                "count": 41,
+                "count": 42,
                 "scored": [
                   2,
                   0,
@@ -28582,7 +28672,8 @@
                   2,
                   1,
                   1,
-                  2
+                  2,
+                  1
                 ],
                 "allowed": [
                   2,
@@ -28625,7 +28716,8 @@
                   3,
                   5,
                   4,
-                  5
+                  5,
+                  3
                 ],
                 "odd": 22,
                 "top": [
@@ -28644,10 +28736,10 @@
                 ]
               },
               "firstPeriod": {
-                "count": 41,
+                "count": 42,
                 "result": {
                   "wins": 18,
-                  "draws": 15,
+                  "draws": 16,
                   "losses": 8
                 },
                 "goalTotals": [
@@ -28691,42 +28783,43 @@
                   0,
                   2,
                   2,
-                  2
+                  2,
+                  0
                 ],
-                "combined": 2.05
+                "combined": 2
               },
               "highestPeriod": {
-                "count": 41,
+                "count": 42,
                 "results": {
                   "1": 10,
                   "2": 14,
-                  "3": 10,
+                  "3": 11,
                   "tied": 7
                 }
               },
               "goals": {
-                "count": 41,
+                "count": 42,
                 "first": {
-                  "team": 24,
+                  "team": 25,
                   "opponent": 17,
                   "none": 0
                 },
                 "last": {
                   "team": 21,
-                  "opponent": 20,
+                  "opponent": 21,
                   "none": 0
                 }
               },
               "venueGoals": {
-                "count": 19,
+                "count": 20,
                 "first": {
-                  "team": 12,
+                  "team": 13,
                   "opponent": 7,
                   "none": 0
                 },
                 "last": {
                   "team": 11,
-                  "opponent": 8,
+                  "opponent": 9,
                   "none": 0
                 }
               }
@@ -28990,7 +29083,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -29017,7 +29110,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -29043,7 +29136,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 2,
@@ -30377,7 +30470,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -30843,7 +30936,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -30870,7 +30963,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -30896,7 +30989,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 1,
@@ -32173,7 +32266,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -32635,7 +32728,7 @@
         "taiwan": null,
         "international": {
           "regulation": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -32662,7 +32755,7 @@
             }
           },
           "includingExtra": {
-            "updatedAt": "2027-01-01T23:20:48.785Z",
+            "updatedAt": "2027-01-01T23:39:45.527Z",
             "markets": {
               "moneyline": {
                 "line": null,
@@ -32688,7 +32781,7 @@
             }
           }
         },
-        "updatedAt": "2027-01-01T23:20:21.413Z",
+        "updatedAt": "2027-01-01T23:39:18.003Z",
         "rest": [
           {
             "days": 2,
@@ -33953,7 +34046,7 @@
         "formScope": "regularSeason",
         "marketForm": {
           "locked": false,
-          "updatedAt": "2027-01-01T23:20:21.413Z",
+          "updatedAt": "2027-01-01T23:39:18.003Z",
           "teams": [
             {
               "regulation": {
@@ -34364,28 +34457,28 @@
       },
       {
         "team": {
-          "key": "NJD",
-          "name": "紐澤西魔鬼"
-        },
-        "conference": "East",
-        "rank": 3,
-        "played": 41,
-        "wins": 27,
-        "losses": 14,
-        "otLosses": 0,
-        "points": 54
-      },
-      {
-        "team": {
           "key": "FLA",
           "name": "佛羅里達美洲豹"
         },
         "conference": "East",
-        "rank": 4,
+        "rank": 3,
         "played": 41,
         "wins": 24,
         "losses": 11,
         "otLosses": 6,
+        "points": 54
+      },
+      {
+        "team": {
+          "key": "NJD",
+          "name": "紐澤西魔鬼"
+        },
+        "conference": "East",
+        "rank": 4,
+        "played": 42,
+        "wins": 27,
+        "losses": 15,
+        "otLosses": 0,
         "points": 54
       },
       {
@@ -34499,11 +34592,11 @@
         },
         "conference": "East",
         "rank": 13,
-        "played": 41,
-        "wins": 15,
+        "played": 42,
+        "wins": 16,
         "losses": 19,
         "otLosses": 7,
-        "points": 37
+        "points": 39
       },
       {
         "team": {
@@ -34668,9 +34761,9 @@
         },
         "conference": "West",
         "rank": 10,
-        "played": 43,
+        "played": 44,
         "wins": 21,
-        "losses": 19,
+        "losses": 20,
         "otLosses": 3,
         "points": 45
       },
@@ -34681,11 +34774,11 @@
         },
         "conference": "West",
         "rank": 11,
-        "played": 41,
-        "wins": 19,
+        "played": 42,
+        "wins": 20,
         "losses": 19,
         "otLosses": 3,
-        "points": 41
+        "points": 43
       },
       {
         "team": {
@@ -34753,6 +34846,6 @@
         "points": 20
       }
     ],
-    "updatedAt": "2027-01-01T23:20:21.413Z"
+    "updatedAt": "2027-01-01T23:39:18.003Z"
   }
 }
