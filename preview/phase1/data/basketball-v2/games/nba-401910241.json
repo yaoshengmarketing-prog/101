@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T19:04:35Z",
+  "builtAt": "2027-01-01T19:43:34Z",
   "game": {
     "id": "401910241",
     "leagueId": "nba",
@@ -2442,77 +2442,103 @@
       }
     },
     {
-      "oppKey": "MIA",
-      "oppName": "熱火",
+      "oppKey": "WSH",
+      "oppName": "巫師",
       "awayTeam": {
-        "record": "0 勝 3 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/11",
-            "side": "客場",
-            "scored": 89,
-            "conceded": 139,
-            "margin": -50,
-            "team": "騎士",
-            "opp": "熱火",
-            "oppRecordBefore": "14 勝 8 敗",
-            "result": "敗",
-            "spreadResult": "倒",
-            "totalResult": "小"
-          },
-          {
-            "taiwanDate": "2026/11/30",
-            "side": "主場",
-            "scored": 119,
-            "conceded": 124,
-            "margin": -5,
-            "team": "騎士",
-            "opp": "熱火",
-            "oppRecordBefore": "11 勝 7 敗",
-            "result": "敗",
-            "spreadResult": "倒",
-            "totalResult": "大"
-          },
-          {
-            "taiwanDate": "2026/11/14",
-            "side": "客場",
-            "scored": 121,
-            "conceded": 133,
-            "margin": -12,
-            "team": "騎士",
-            "opp": "熱火",
-            "oppRecordBefore": "5 勝 6 敗",
-            "result": "敗",
-            "spreadResult": "倒",
-            "totalResult": "大"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "2 勝 0 敗",
+        "record": "3 勝 0 敗",
         "games": [
           {
             "taiwanDate": "2026/12/28",
+            "side": "主場",
+            "scored": 123,
+            "conceded": 104,
+            "margin": 19,
+            "team": "騎士",
+            "opp": "巫師",
+            "oppRecordBefore": "12 勝 20 敗",
+            "result": "勝",
+            "spreadResult": "過",
+            "totalResult": "小"
+          },
+          {
+            "taiwanDate": "2026/12/24",
             "side": "客場",
-            "scored": 129,
-            "conceded": 123,
-            "margin": 6,
-            "team": "黃蜂",
-            "opp": "熱火",
-            "oppRecordBefore": "20 勝 11 敗",
+            "scored": 125,
+            "conceded": 112,
+            "margin": 13,
+            "team": "騎士",
+            "opp": "巫師",
+            "oppRecordBefore": "11 勝 19 敗",
             "result": "勝",
             "spreadResult": "過",
             "totalResult": "大"
           },
           {
-            "taiwanDate": "2026/10/25",
+            "taiwanDate": "2026/10/29",
+            "side": "主場",
+            "scored": 121,
+            "conceded": 111,
+            "margin": 10,
+            "team": "騎士",
+            "opp": "巫師",
+            "oppRecordBefore": "2 勝 2 敗",
+            "result": "勝",
+            "spreadResult": "走",
+            "totalResult": "小"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "3 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/13",
+            "side": "客場",
+            "scored": 96,
+            "conceded": 90,
+            "margin": 6,
+            "team": "黃蜂",
+            "opp": "巫師",
+            "oppRecordBefore": "9 勝 15 敗",
+            "result": "勝",
+            "spreadResult": "過",
+            "totalResult": "小"
+          },
+          {
+            "taiwanDate": "2026/12/01",
             "side": "主場",
             "scored": 115,
-            "conceded": 110,
-            "margin": 5,
+            "conceded": 103,
+            "margin": 12,
             "team": "黃蜂",
-            "opp": "熱火",
-            "oppRecordBefore": "0 勝 2 敗",
+            "opp": "巫師",
+            "oppRecordBefore": "7 勝 13 敗",
+            "result": "勝",
+            "spreadResult": "過",
+            "totalResult": "大"
+          },
+          {
+            "taiwanDate": "2026/10/31",
+            "side": "客場",
+            "scored": 79,
+            "conceded": 95,
+            "margin": -16,
+            "team": "黃蜂",
+            "opp": "巫師",
+            "oppRecordBefore": "2 勝 3 敗",
+            "result": "敗",
+            "spreadResult": "倒",
+            "totalResult": "小"
+          },
+          {
+            "taiwanDate": "2026/10/27",
+            "side": "主場",
+            "scored": 110,
+            "conceded": 103,
+            "margin": 7,
+            "team": "黃蜂",
+            "opp": "巫師",
+            "oppRecordBefore": "2 勝 1 敗",
             "result": "勝",
             "spreadResult": "過",
             "totalResult": "小"
@@ -2525,44 +2551,44 @@
     "opponentCount": 5,
     "away": {
       "games": 8,
-      "wins": 2,
-      "losses": 6,
-      "record": "2 勝 6 敗",
+      "wins": 5,
+      "losses": 3,
+      "record": "5 勝 3 敗",
       "avg": {
-        "scored": 116.5,
-        "conceded": 125.0
+        "scored": 121.5,
+        "conceded": 116.4
       },
-      "net": -8.5,
+      "net": 5.1,
       "ats": {
-        "spreadOver": 2,
-        "spreadUnder": 5,
-        "spreadPush": 1,
+        "spreadOver": 4,
+        "spreadUnder": 2,
+        "spreadPush": 2,
         "spreadCounted": 8,
-        "totalOver": 7,
-        "totalUnder": 1,
+        "totalOver": 6,
+        "totalUnder": 2,
         "totalPush": 0,
         "totalCounted": 8
       }
     },
     "home": {
-      "games": 9,
-      "wins": 5,
-      "losses": 4,
-      "record": "5 勝 4 敗",
+      "games": 11,
+      "wins": 6,
+      "losses": 5,
+      "record": "6 勝 5 敗",
       "avg": {
-        "scored": 106.8,
-        "conceded": 107.1
+        "scored": 101.5,
+        "conceded": 102.0
       },
-      "net": -0.3,
+      "net": -0.5,
       "ats": {
-        "spreadOver": 6,
-        "spreadUnder": 3,
+        "spreadOver": 7,
+        "spreadUnder": 4,
         "spreadPush": 0,
-        "spreadCounted": 9,
+        "spreadCounted": 11,
         "totalOver": 4,
-        "totalUnder": 5,
+        "totalUnder": 7,
         "totalPush": 0,
-        "totalCounted": 9
+        "totalCounted": 11
       }
     }
   },
