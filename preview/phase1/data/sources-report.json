@@ -231,10 +231,10 @@
       "item": "aus.1.lineup.401892108",
       "source": "FotMob",
       "url": "https://www.fotmob.com/matches/western-sydney-wanderers-fc-vs-macarthur-fc/f0dkk05e",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -767,7 +767,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1878,
+      "count": 1770,
       "attempts": [
         {
           "httpStatus": 200
@@ -781,7 +781,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 905,
+      "count": 906,
       "attempts": [
         {
           "httpStatus": 200
@@ -1370,7 +1370,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2077,13 +2077,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
