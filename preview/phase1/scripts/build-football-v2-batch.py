@@ -1988,6 +1988,47 @@ def enhance_players(pack, boxes, tid, league):
     pack["subTiming"] = {"avgFirstMin": rnd(mean(first_subs), 1), "recent": recent_subs[-5:][::-1]}
 
 
+def injury_appearances(row, tid, season, appearances):
+    """Find an injured player's recorded appearances, including translated aliases."""
+    exact = appearances.get(row["name"])
+    if exact is not None:
+        return exact
+    from unicodedata import normalize, combining
+
+    def norm(value):
+        text = "".join(c for c in normalize("NFKD", str(value or "").casefold()) if not combining(c))
+        return " ".join("".join(c if c.isalnum() else " " for c in text).split())
+
+    aliases = {norm(row["name"])} - {""}
+    surnames = set()
+    fpl = fpl_players(tid)
+    for f in fpl:
+        if f.get("name") == row["name"]:
+            for value in (f.get("english"), f.get("web_name"), f.get("known_name")):
+                if norm(value):
+                    aliases.add(norm(value))
+            if norm(f.get("second_name")):
+                surnames.add(norm(f.get("second_name")))
+    players = {}
+    for box in season:
+        view = team_side_view(box, tid)
+        for item in (view or {}).get("players") or []:
+            key = item.get("id") or item.get("name")
+            if key:
+                rec = players.setdefault(key, {"names": set(), "apps": 0})
+                rec["names"].update({norm(item.get("name")), norm(item.get("english"))} - {""})
+                rec["apps"] += 1
+    matches = [k for k, v in players.items() if v["names"] & aliases]
+    if not matches:
+        matches = [k for k, v in players.items()
+                   if any(n.split()[-1] in surnames for n in v["names"] if n)]
+    if len(matches) == 1:
+        return players[matches[0]]["apps"]
+    if not matches and row.get("minutes") == 0 and row.get("starts") == 0 and row.get("goals") == 0:
+        return 0
+    return None
+
+
 def complete_snapshot(payload, game, league, boxes, standings, summary, prior, referee,
                       coordinates, domestic_tables):
     match = payload["match"]
@@ -2042,7 +2083,7 @@ def complete_snapshot(payload, game, league, boxes, standings, summary, prior, r
         enhance_players(players, season, tid, league_id)
         appearances = {row["name"]: row["apps"] for row in players["players"]}
         payload["injuries"][side] = [
-            {**row, "apps": appearances.get(row["name"])} for row in payload["injuries"][side]
+            {**row, "apps": injury_appearances(row, tid, season, appearances)} for row in payload["injuries"][side]
         ]
         no_red = []
         for box in season:

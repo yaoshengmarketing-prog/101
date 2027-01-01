@@ -448,9 +448,17 @@ def check_stat_chips(htmls: dict[str, str]) -> None:
         if football["players"][side]["top2"]:
             assert ("合計", f"{football['players'][side]['top2Goals']} 球") in soccer_cells
         for injury in football["injuries"][side]:
-            assert ("出場", str(injury["apps"])) in soccer_cells
-            assert ("先發", str(injury["starts"])) in soccer_cells
-            assert ("進球", str(injury["goals"])) in soccer_cells
+            for label, key in (("出場", "apps"), ("先發", "starts"), ("進球", "goals")):
+                value = injury.get(key)
+                if value is not None:
+                    assert (label, str(value)) in soccer_cells, (injury.get("name"), label, value)
+                else:
+                    articles = [a for a in re.findall(r'<article class="stat-person">(.*?)</article>', htmls["football-v2-preview.html"], re.S)
+                                if injury["name"] in a.split("</h4>", 1)[0]]
+                    assert articles, injury
+                    for article in articles:
+                        if '<span class="stat-scope">全季</span>' in article:
+                            assert not any(v in ("None", "null", "undefined", "未提供") for _, v in cells(article)), article
     tennis_html = htmls["tennis-v2-preview.html"]
     assert re.search(
         r'<strong class="stat-value">\d+(?:\.\d+)?％<wbr><span class="stat-fraction">（\d+／\d+）</span></strong>',
