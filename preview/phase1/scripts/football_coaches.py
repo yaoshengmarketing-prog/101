@@ -121,7 +121,11 @@ def display_label(entity):
     for key in ("zh-tw", "zh-hant", "zh"):
         if key in labels and (convert or key != "zh"):
             name = labels[key]["value"]
-            return convert(name, "zh-tw") if convert else name
+            converted = convert(name, "zh-tw") if convert else name
+            # Keep transliteration characters that are also valid in Traditional Chinese.
+            if len(converted) == len(name):
+                converted = "".join(src if src in "里托" else dst for src, dst in zip(name, converted))
+            return converted
     return labels.get("en", {}).get("value")
 
 
@@ -221,10 +225,16 @@ def coach_display(team, day, official=None):
         if not newer:
             return official
     if coach:
-        name = coach["name"]
-        prior_name = previous["name"] if previous else None
-        return {"name": convert(name, "zh-tw") if convert else name,
+        def traditional(value):
+            if not value or not convert:
+                return value
+            converted = convert(value, "zh-tw")
+            if len(converted) == len(value):
+                return "".join(src if src in "里托" else dst for src, dst in zip(value, converted))
+            return converted
+
+        return {"name": traditional(coach["name"]),
                 "startDate": coach["start"], "countFrom": coach["start"],
-                "previous": convert(prior_name, "zh-tw") if prior_name and convert else prior_name,
+                "previous": traditional(previous["name"]) if previous else None,
                 "source": f"https://www.wikidata.org/wiki/{team['club']}#P286"}
     return {}
