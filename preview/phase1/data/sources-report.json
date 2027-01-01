@@ -3,34 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "aus.1.football.schedule.13696",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/13696/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.schedule.19340",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/19340/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.5323",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5323/schedule?season=2026",
@@ -115,20 +87,6 @@
       ]
     },
     {
-      "item": "aus.1.football.summary.401892108",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892108",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/113/season/1000000464/expected_goals_conceded_team.json",
@@ -200,27 +158,13 @@
       ]
     },
     {
-      "item": "aus.1.lineup.401892108",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892108",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 423,
+      "count": 493,
       "attempts": [
         {
           "httpStatus": 200
@@ -234,7 +178,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 179,
+      "count": 205,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.periodScores.401892108",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892108",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -739,7 +697,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1879,
+      "count": 1877,
       "attempts": [
         {
           "httpStatus": 200
@@ -753,7 +711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 906,
+      "count": 905,
       "attempts": [
         {
           "httpStatus": 200
@@ -1328,7 +1286,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1454,7 +1412,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 154,
+      "count": 152,
       "attempts": [
         {
           "httpStatus": 200
@@ -1549,13 +1507,13 @@
       "item": "ita.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/I1.csv",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 160,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
