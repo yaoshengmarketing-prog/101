@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T04:38:00Z",
+  "builtAt": "2027-01-01T04:49:43Z",
   "game": {
     "id": "401910234",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Mortgage Matchup Center",
     "city": "鳳凰城",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T02:00Z",
-      "status": "進行中",
-      "awayScore": "100",
-      "homeScore": "120",
+      "status": "已結束",
+      "awayScore": 102,
+      "homeScore": 121,
       "period": 4,
-      "clock": "59.2"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 25,
+          "home": 33
+        },
+        {
+          "period": 2,
+          "away": 27,
+          "home": 38
+        },
+        {
+          "period": 3,
+          "away": 29,
+          "home": 23
+        },
+        {
+          "period": 4,
+          "away": 21,
+          "home": 27
+        }
+      ]
     },
     "away": {
       "key": "NY",
@@ -602,7 +624,7 @@
       "lastOvertime": false,
       "lastCity": "鹽湖城",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -702,7 +724,7 @@
         "net": -7.0
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1125,7 +1147,7 @@
       "lastOvertime": false,
       "lastCity": "鳳凰城",
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1217,10 +1239,51 @@
         "net": null
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
+    {
+      "oppKey": "PHI",
+      "oppName": "76人",
+      "awayTeam": {
+        "record": "0 勝 2 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/10/31",
+            "side": "客場",
+            "scored": 93,
+            "conceded": 98,
+            "team": "尼克",
+            "opp": "76人",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/10/21",
+            "side": "主場",
+            "scored": 100,
+            "conceded": 106,
+            "team": "尼克",
+            "opp": "76人",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/31",
+            "side": "主場",
+            "scored": 123,
+            "conceded": 117,
+            "team": "太陽",
+            "opp": "76人",
+            "result": "勝"
+          }
+        ]
+      }
+    },
     {
       "oppKey": "UTAH",
       "oppName": "爵士",
@@ -1266,47 +1329,6 @@
             "conceded": 101,
             "team": "太陽",
             "opp": "爵士",
-            "result": "勝"
-          }
-        ]
-      }
-    },
-    {
-      "oppKey": "PHI",
-      "oppName": "76人",
-      "awayTeam": {
-        "record": "0 勝 2 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/10/31",
-            "side": "客場",
-            "scored": 93,
-            "conceded": 98,
-            "team": "尼克",
-            "opp": "76人",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/10/21",
-            "side": "主場",
-            "scored": 100,
-            "conceded": 106,
-            "team": "尼克",
-            "opp": "76人",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/31",
-            "side": "主場",
-            "scored": 123,
-            "conceded": 117,
-            "team": "太陽",
-            "opp": "76人",
             "result": "勝"
           }
         ]
