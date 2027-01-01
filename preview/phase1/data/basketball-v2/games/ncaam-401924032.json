@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T21:15:27Z",
+  "builtAt": "2027-01-01T21:51:46Z",
   "game": {
     "id": "401924032",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "Winthrop Coliseum",
     "city": "Rock Hill",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T19:00Z",
-      "status": "進行中",
-      "awayScore": "72",
-      "homeScore": "90",
+      "status": "已結束",
+      "awayScore": 72,
+      "homeScore": 90,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 42,
+          "home": 44
+        },
+        {
+          "period": 2,
+          "away": 30,
+          "home": 46
+        }
+      ]
     },
     "away": {
       "key": "2241",
@@ -538,7 +550,7 @@
       "lastOvertime": false,
       "lastCity": "Lexington",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -854,7 +866,7 @@
           }
         }
       },
-      "todayRoadStreak": 3,
+      "todayRoadStreak": 4,
       "roadStreakStats": {
         "games": 3,
         "wins": 0,
@@ -1340,7 +1352,7 @@
       "lastOvertime": false,
       "lastCity": "Rock Hill",
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0
     },

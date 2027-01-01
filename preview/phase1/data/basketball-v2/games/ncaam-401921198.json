@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T21:16:56Z",
+  "builtAt": "2027-01-01T21:53:14Z",
   "game": {
     "id": "401921198",
     "leagueId": "ncaam",
@@ -896,15 +896,15 @@
     "name": "艾奧納學院蓋爾人",
     "badge": null,
     "season": {
-      "games": 15,
+      "games": 16,
       "wins": 6,
-      "losses": 9,
-      "record": "6 勝 9 敗",
+      "losses": 10,
+      "record": "6 勝 10 敗",
       "avg": {
-        "scored": 66.0,
-        "conceded": 68.8
+        "scored": 66.3,
+        "conceded": 69.8
       },
-      "net": -2.8
+      "net": -3.4
     },
     "home": {
       "games": 7,
@@ -918,15 +918,15 @@
       "net": 7.0
     },
     "away": {
-      "games": 8,
+      "games": 9,
       "wins": 0,
-      "losses": 8,
-      "record": "0 勝 8 敗",
+      "losses": 9,
+      "record": "0 勝 9 敗",
       "avg": {
-        "scored": 67.8,
-        "conceded": 79.1
+        "scored": 68.1,
+        "conceded": 79.7
       },
-      "net": -11.4
+      "net": -11.6
     },
     "sameVenue": {
       "games": 7,
@@ -942,14 +942,14 @@
     "sameVenueLabel": "主場",
     "last5": {
       "games": 5,
-      "wins": 2,
-      "losses": 3,
-      "record": "2 勝 3 敗",
+      "wins": 1,
+      "losses": 4,
+      "record": "1 勝 4 敗",
       "avg": {
-        "scored": 66.6,
-        "conceded": 66.8
+        "scored": 69.4,
+        "conceded": 72.6
       },
-      "net": -0.2
+      "net": -3.2
     },
     "last10": {
       "games": 10,
@@ -957,33 +957,23 @@
       "losses": 6,
       "record": "4 勝 6 敗",
       "avg": {
-        "scored": 66.6,
-        "conceded": 68.4
+        "scored": 67.0,
+        "conceded": 69.3
       },
-      "net": -1.8
+      "net": -2.3
     },
     "prev5": {
       "games": 5,
-      "wins": 2,
-      "losses": 3,
-      "record": "2 勝 3 敗",
+      "wins": 3,
+      "losses": 2,
+      "record": "3 勝 2 敗",
       "avg": {
-        "scored": 66.6,
-        "conceded": 70.0
+        "scored": 64.6,
+        "conceded": 66.0
       },
-      "net": -3.4
+      "net": -1.4
     },
     "recentScores": [
-      {
-        "taiwanDate": "2026/12/07",
-        "side": "主場",
-        "opp": "瑪利亞學院紅狐狸",
-        "scored": 57,
-        "conceded": 55,
-        "overtime": false,
-        "result": "勝",
-        "oppRecordBefore": "3 勝 5 敗"
-      },
       {
         "taiwanDate": "2026/12/13",
         "side": "主場",
@@ -1023,94 +1013,104 @@
         "overtime": false,
         "result": "敗",
         "oppRecordBefore": "5 勝 8 敗"
+      },
+      {
+        "taiwanDate": "2027/01/02",
+        "side": "客場",
+        "opp": "錫耶納學院聖徒",
+        "scored": 71,
+        "conceded": 84,
+        "overtime": false,
+        "result": "敗",
+        "oppRecordBefore": "11 勝 4 敗"
       }
     ],
     "winMargin": 8.7,
-    "lossMargin": 10.4,
+    "lossMargin": 10.7,
     "marginDist": {
       "win1to5": 4,
       "win6to10": 0,
       "win11plus": 2,
       "loss1to5": 3,
       "loss6to10": 3,
-      "loss11plus": 3
+      "loss11plus": 4
     },
-    "pace": 65.4,
+    "pace": 65.7,
     "ortg": 101.0,
-    "drtg": 105.2,
-    "netRtg": -4.2,
+    "drtg": 106.2,
+    "netRtg": -5.2,
     "factors": {
-      "efg": 47.1,
-      "oppEfg": 48.6,
-      "twoPct": 46.0,
-      "oppTwoPct": 47.5,
-      "threePct": 32.3,
-      "oppThreePct": 33.1,
-      "threeShare": 46.7,
-      "oppThreeShare": 49.0,
-      "ftPct": 74.3,
-      "oppFtPct": 71.1,
-      "ftaPerGame": 17.7,
-      "oppFtaPerGame": 17.5,
-      "ftRate": 31.5,
-      "oppFtRate": 30.2,
-      "orbRate": 31.9,
+      "efg": 47.0,
+      "oppEfg": 49.1,
+      "twoPct": 45.8,
+      "oppTwoPct": 48.0,
+      "threePct": 32.2,
+      "oppThreePct": 33.5,
+      "threeShare": 47.0,
+      "oppThreeShare": 49.8,
+      "ftPct": 73.7,
+      "oppFtPct": 71.2,
+      "ftaPerGame": 17.4,
+      "oppFtaPerGame": 17.8,
+      "ftRate": 30.5,
+      "oppFtRate": 30.6,
+      "orbRate": 32.1,
       "drbRate": 69.9,
-      "tovPerGame": 13.5,
+      "tovPerGame": 13.3,
       "oppTovPerGame": 10.5,
-      "foulsPerGame": 17.5,
-      "oppFoulsPerGame": 15.7,
-      "astRate": 53.8,
-      "oppAstRate": 62.2,
-      "paint": 24.0,
+      "foulsPerGame": 17.4,
+      "oppFoulsPerGame": 15.6,
+      "astRate": 53.2,
+      "oppAstRate": 61.5,
+      "paint": 24.1,
       "oppPaint": 25.2,
-      "fast": 7.3,
-      "oppFast": 6.9,
-      "ptsOffTov": 11.1,
-      "oppPtsOffTov": 15.5,
-      "games": 15,
+      "fast": 7.4,
+      "oppFast": 7.3,
+      "ptsOffTov": 10.9,
+      "oppPtsOffTov": 15.2,
+      "games": 16,
       "estimated": true
     },
     "quarters": {
-      "games": 15,
+      "games": 16,
       "quarters": [
         {
-          "scored": 30.9,
-          "conceded": 32.9,
+          "scored": 31.1,
+          "conceded": 33.8,
           "wins": 5,
-          "losses": 9,
+          "losses": 10,
           "ties": 1
         },
         {
-          "scored": 33.2,
-          "conceded": 34.1,
-          "wins": 6,
+          "scored": 33.4,
+          "conceded": 34.2,
+          "wins": 7,
           "losses": 8,
           "ties": 1
         }
       ],
       "firstHalf": {
-        "scored": 30.9,
-        "conceded": 32.9
+        "scored": 31.1,
+        "conceded": 33.8
       },
       "secondHalf": {
-        "scored": 33.2,
-        "conceded": 34.1
+        "scored": 33.4,
+        "conceded": 34.2
       },
       "q1": {
         "lead": 5,
-        "trail": 9,
+        "trail": 10,
         "tie": 1
       },
       "firstHalfRecord": {
         "wins": 5,
-        "losses": 9,
+        "losses": 10,
         "ties": 1
       },
       "halftime": {
         "lead": 5,
         "hold": 4,
-        "trail": 9,
+        "trail": 10,
         "comeback": 2
       },
       "q3End": null,
@@ -1122,42 +1122,42 @@
       },
       "overtime": 2,
       "regAvg": {
-        "scored": 64.1,
-        "conceded": 67.0
+        "scored": 64.6,
+        "conceded": 68.1
       },
       "fullAvg": {
-        "scored": 66.0,
-        "conceded": 68.8
+        "scored": 66.3,
+        "conceded": 69.8
       },
       "close5": 7,
-      "blow10": 5,
+      "blow10": 6,
       "slots": 2
     },
     "last10Quarters": {
       "games": 10,
       "quarters": [
         {
-          "scored": 32.4,
-          "conceded": 32.6,
+          "scored": 33.1,
+          "conceded": 34.4,
           "wins": 4,
           "losses": 5,
           "ties": 1
         },
         {
-          "scored": 32.2,
-          "conceded": 34.2,
-          "wins": 3,
-          "losses": 7,
+          "scored": 31.9,
+          "conceded": 33.3,
+          "wins": 4,
+          "losses": 6,
           "ties": 0
         }
       ],
       "firstHalf": {
-        "scored": 32.4,
-        "conceded": 32.6
+        "scored": 33.1,
+        "conceded": 34.4
       },
       "secondHalf": {
-        "scored": 32.2,
-        "conceded": 34.2
+        "scored": 31.9,
+        "conceded": 33.3
       },
       "q1": {
         "lead": 4,
@@ -1184,115 +1184,115 @@
       },
       "overtime": 1,
       "regAvg": {
-        "scored": 64.6,
-        "conceded": 66.8
+        "scored": 65.0,
+        "conceded": 67.7
       },
       "fullAvg": {
-        "scored": 66.6,
-        "conceded": 68.4
+        "scored": 67.0,
+        "conceded": 69.3
       },
       "close5": 5,
-      "blow10": 3,
+      "blow10": 4,
       "slots": 2
     },
     "players": [
       {
         "name": "Kevon Vanderhorst",
-        "games": 15,
-        "starts": 15,
-        "mpg": 34.0,
-        "ppg": 15.1,
-        "rpg": 3.1,
-        "apg": 3.5,
-        "tpm": 2.2,
-        "last3Minutes": 36.3,
-        "lastGameMinutes": 36.0,
-        "last3Fga": 42,
-        "prev3Fga": 48
+        "games": 16,
+        "starts": 16,
+        "mpg": 33.9,
+        "ppg": 14.9,
+        "rpg": 3.3,
+        "apg": 3.6,
+        "tpm": 2.1,
+        "last3Minutes": 35.0,
+        "lastGameMinutes": 33.0,
+        "last3Fga": 39,
+        "prev3Fga": 43
       },
       {
         "name": "Keyshawn Mitchell",
-        "games": 15,
-        "starts": 15,
+        "games": 16,
+        "starts": 16,
         "mpg": 26.5,
-        "ppg": 10.1,
-        "rpg": 8.7,
+        "ppg": 9.9,
+        "rpg": 8.5,
         "apg": 1.3,
-        "tpm": 1.1,
-        "last3Minutes": 30.0,
-        "lastGameMinutes": 31.0,
-        "last3Fga": 19,
-        "prev3Fga": 22
-      },
-      {
-        "name": "Aiden Disu",
-        "games": 15,
-        "starts": 15,
-        "mpg": 22.5,
-        "ppg": 5.3,
-        "rpg": 4.1,
-        "apg": 0.7,
-        "tpm": 0.1,
-        "last3Minutes": 17.7,
-        "lastGameMinutes": 19.0,
-        "last3Fga": 15,
-        "prev3Fga": 15
-      },
-      {
-        "name": "Luke Jungers",
-        "games": 15,
-        "starts": 6,
-        "mpg": 21.4,
-        "ppg": 8.6,
-        "rpg": 2.7,
-        "apg": 0.5,
-        "tpm": 2.1,
-        "last3Minutes": 26.7,
-        "lastGameMinutes": 27.0,
-        "last3Fga": 27,
-        "prev3Fga": 17
-      },
-      {
-        "name": "Ore Odutayo",
-        "games": 12,
-        "starts": 4,
-        "mpg": 25.4,
-        "ppg": 7.8,
-        "rpg": 4.4,
-        "apg": 0.9,
-        "tpm": 0.8,
-        "last3Minutes": 22.3,
-        "lastGameMinutes": 17.0,
-        "last3Fga": 8,
-        "prev3Fga": 28
-      },
-      {
-        "name": "Nathan Kirk",
-        "games": 13,
-        "starts": 2,
-        "mpg": 19.7,
-        "ppg": 4.6,
-        "rpg": 2.2,
-        "apg": 2.4,
-        "tpm": 0.4,
-        "last3Minutes": 28.7,
-        "lastGameMinutes": 28.0,
-        "last3Fga": 17,
+        "tpm": 1.0,
+        "last3Minutes": 27.7,
+        "lastGameMinutes": 26.0,
+        "last3Fga": 18,
         "prev3Fga": 25
       },
       {
-        "name": "Sadiku Ibine Ayo",
-        "games": 15,
-        "starts": 8,
-        "mpg": 16.5,
-        "ppg": 5.1,
-        "rpg": 1.9,
+        "name": "Aiden Disu",
+        "games": 16,
+        "starts": 16,
+        "mpg": 21.6,
+        "ppg": 5.3,
+        "rpg": 3.9,
+        "apg": 0.7,
+        "tpm": 0.1,
+        "last3Minutes": 14.7,
+        "lastGameMinutes": 9.0,
+        "last3Fga": 13,
+        "prev3Fga": 16
+      },
+      {
+        "name": "Luke Jungers",
+        "games": 16,
+        "starts": 7,
+        "mpg": 20.8,
+        "ppg": 8.2,
+        "rpg": 2.6,
         "apg": 0.4,
-        "tpm": 0.7,
-        "last3Minutes": 18.0,
-        "lastGameMinutes": 17.0,
+        "tpm": 2.0,
+        "last3Minutes": 21.7,
+        "lastGameMinutes": 11.0,
+        "last3Fga": 24,
+        "prev3Fga": 19
+      },
+      {
+        "name": "Ore Odutayo",
+        "games": 13,
+        "starts": 4,
+        "mpg": 23.8,
+        "ppg": 7.2,
+        "rpg": 4.1,
+        "apg": 0.8,
+        "tpm": 0.8,
+        "last3Minutes": 10.7,
+        "lastGameMinutes": 4.0,
+        "last3Fga": 6,
+        "prev3Fga": 23
+      },
+      {
+        "name": "Nathan Kirk",
+        "games": 14,
+        "starts": 3,
+        "mpg": 19.9,
+        "ppg": 4.8,
+        "rpg": 2.3,
+        "apg": 2.4,
+        "tpm": 0.4,
+        "last3Minutes": 27.0,
+        "lastGameMinutes": 22.0,
+        "last3Fga": 20,
+        "prev3Fga": 23
+      },
+      {
+        "name": "Sadiku Ibine Ayo",
+        "games": 16,
+        "starts": 8,
+        "mpg": 16.8,
+        "ppg": 5.4,
+        "rpg": 2.4,
+        "apg": 0.4,
+        "tpm": 0.8,
+        "last3Minutes": 19.7,
+        "lastGameMinutes": 22.0,
         "last3Fga": 17,
-        "prev3Fga": 9
+        "prev3Fga": 16
       }
     ],
     "recentMissed": [
@@ -1301,9 +1301,9 @@
       "Oliver Sassella"
     ],
     "bench": {
-      "bench": 23.1,
-      "share": 35.1,
-      "games": 15
+      "bench": 24.1,
+      "share": 36.3,
+      "games": 16
     },
     "starters": {
       "changed": false,
@@ -1315,21 +1315,21 @@
         "Nathan Kirk",
         "Kevon Vanderhorst"
       ],
-      "lastTaiwanDate": "2026/12/30"
+      "lastTaiwanDate": "2027/01/02"
     },
     "rest": {
-      "restDays": 4,
-      "hoursSince": 113.5,
+      "restDays": 1,
+      "hoursSince": 46.0,
       "backToBack": false,
-      "gamesLast7": 1,
-      "gamesLast10": 1,
+      "gamesLast7": 2,
+      "gamesLast10": 2,
       "threeInFive": false,
       "fourInSeven": false,
-      "lastTaiwanDate": "2026/12/30",
+      "lastTaiwanDate": "2027/01/02",
       "lastSide": "客場",
-      "lastOpp": "梅里馬克學院戰士",
+      "lastOpp": "錫耶納學院聖徒",
       "lastOvertime": false,
-      "lastCity": "North Andover",
+      "lastCity": "Albany",
       "thisSide": "主場",
       "venueStreak": 1,
       "cupSeen": false,
@@ -1339,18 +1339,18 @@
     "ats": null,
     "injuries": [],
     "playersAvailable": true,
-    "scheduleSeasonGames": 15,
+    "scheduleSeasonGames": 16,
     "quality": {
       "above": {
-        "games": 6,
+        "games": 7,
         "wins": 2,
-        "losses": 4,
-        "record": "2 勝 4 敗",
+        "losses": 5,
+        "record": "2 勝 5 敗",
         "avg": {
-          "scored": 69.0,
-          "conceded": 76.3
+          "scored": 69.3,
+          "conceded": 77.4
         },
-        "net": -7.3
+        "net": -8.1
       },
       "below": {
         "games": 8,
@@ -1391,15 +1391,15 @@
       },
       "byTier": {
         "top": {
-          "games": 2,
+          "games": 3,
           "wins": 0,
-          "losses": 2,
-          "record": "0 勝 2 敗",
+          "losses": 3,
+          "record": "0 勝 3 敗",
           "avg": {
-            "scored": 73.0,
-            "conceded": 83.5
+            "scored": 72.3,
+            "conceded": 83.7
           },
-          "net": -10.5,
+          "net": -11.3,
           "ats": {
             "spreadOver": 0,
             "spreadUnder": 0,
@@ -1544,18 +1544,18 @@
       }
     },
     "sameRest": {
-      "todayBucket": "rest3plus",
-      "todayBucketLabel": "休 3 天以上",
+      "todayBucket": "rest1",
+      "todayBucketLabel": "休 1 天",
       "inTodayBucket": {
-        "games": 5,
-        "wins": 3,
-        "losses": 2,
-        "record": "3 勝 2 敗",
+        "games": 2,
+        "wins": 1,
+        "losses": 1,
+        "record": "1 勝 1 敗",
         "avg": {
-          "scored": 70.0,
-          "conceded": 67.6
+          "scored": 64.5,
+          "conceded": 66.5
         },
-        "net": 2.4,
+        "net": -2.0,
         "ats": {
           "spreadOver": 0,
           "spreadUnder": 0,
@@ -1608,15 +1608,15 @@
           }
         },
         "rest2": {
-          "games": 7,
+          "games": 8,
           "wins": 1,
-          "losses": 6,
-          "record": "1 勝 6 敗",
+          "losses": 7,
+          "record": "1 勝 7 敗",
           "avg": {
-            "scored": 65.0,
-            "conceded": 72.3
+            "scored": 65.8,
+            "conceded": 73.8
           },
-          "net": -7.3,
+          "net": -8.0,
           "ats": {
             "spreadOver": 0,
             "spreadUnder": 0,
@@ -1652,15 +1652,15 @@
       },
       "todayRoadStreak": null,
       "roadStreakStats": {
-        "games": 5,
+        "games": 6,
         "wins": 0,
-        "losses": 5,
-        "record": "0 勝 5 敗",
+        "losses": 6,
+        "record": "0 勝 6 敗",
         "avg": {
-          "scored": 66.8,
-          "conceded": 72.4
+          "scored": 67.5,
+          "conceded": 74.3
         },
-        "net": -5.6,
+        "net": -6.8,
         "ats": {
           "spreadOver": 0,
           "spreadUnder": 0,
@@ -1677,15 +1677,15 @@
     "scoreLead": "Kevon Vanderhorst",
     "scoreLeadWithWithout": {
       "with": {
-        "games": 15,
+        "games": 16,
         "wins": 6,
-        "losses": 9,
-        "record": "6 勝 9 敗",
+        "losses": 10,
+        "record": "6 勝 10 敗",
         "avg": {
-          "scored": 66.0,
-          "conceded": 68.8
+          "scored": 66.3,
+          "conceded": 69.8
         },
-        "net": -2.8
+        "net": -3.4
       },
       "without": {
         "games": 0,
@@ -1700,6 +1700,46 @@
     "priorSeasonH2hGames": 1
   },
   "commonOpponents": [
+    {
+      "oppKey": "2561",
+      "oppName": "錫耶納學院聖徒",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/30",
+            "side": "主場",
+            "scored": 72,
+            "conceded": 79,
+            "margin": -7,
+            "team": "費爾菲爾德大學牡鹿",
+            "opp": "錫耶納學院聖徒",
+            "oppRecordBefore": "10 勝 4 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2027/01/02",
+            "side": "客場",
+            "scored": 71,
+            "conceded": 84,
+            "margin": -13,
+            "team": "艾奧納學院蓋爾人",
+            "opp": "錫耶納學院聖徒",
+            "oppRecordBefore": "11 勝 4 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
+          }
+        ]
+      }
+    },
     {
       "oppKey": "2771",
       "oppName": "梅里馬克學院戰士",
@@ -1862,17 +1902,17 @@
     }
   ],
   "commonOpponentsSummary": {
-    "opponentCount": 4,
+    "opponentCount": 5,
     "away": {
-      "games": 4,
+      "games": 5,
       "wins": 2,
-      "losses": 2,
-      "record": "2 勝 2 敗",
+      "losses": 3,
+      "record": "2 勝 3 敗",
       "avg": {
-        "scored": 64.5,
-        "conceded": 66.2
+        "scored": 66.0,
+        "conceded": 68.8
       },
-      "net": -1.8,
+      "net": -2.8,
       "ats": {
         "spreadOver": 0,
         "spreadUnder": 0,
@@ -1885,15 +1925,15 @@
       }
     },
     "home": {
-      "games": 4,
+      "games": 5,
       "wins": 2,
-      "losses": 2,
-      "record": "2 勝 2 敗",
+      "losses": 3,
+      "record": "2 勝 3 敗",
       "avg": {
-        "scored": 65.2,
-        "conceded": 62.8
+        "scored": 66.4,
+        "conceded": 67.0
       },
-      "net": 2.5,
+      "net": -0.6,
       "ats": {
         "spreadOver": 0,
         "spreadUnder": 0,

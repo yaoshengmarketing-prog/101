@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T21:15:26Z",
+  "builtAt": "2027-01-01T21:51:44Z",
   "game": {
     "id": "401924849",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "William H. Pitt Center",
     "city": "Fairfield",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T19:00Z",
-      "status": "進行中",
-      "awayScore": "72",
-      "homeScore": "89",
+      "status": "已結束",
+      "awayScore": 72,
+      "homeScore": 89,
       "period": 2,
-      "clock": "0:00"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 28,
+          "home": 41
+        },
+        {
+          "period": 2,
+          "away": 44,
+          "home": 48
+        }
+      ]
     },
     "away": {
       "key": "315",
@@ -548,7 +560,7 @@
       "lastOvertime": false,
       "lastCity": "Pittsburgh",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -873,7 +885,7 @@
           }
         }
       },
-      "todayRoadStreak": 2,
+      "todayRoadStreak": 3,
       "roadStreakStats": {
         "games": 3,
         "wins": 1,
@@ -1352,7 +1364,7 @@
       "lastOvertime": false,
       "lastCity": "Lexington",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },

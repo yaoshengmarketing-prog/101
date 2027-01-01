@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T21:15:27Z",
+  "builtAt": "2027-01-01T21:51:42Z",
   "game": {
     "id": "401921197",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "MVP Arena",
     "city": "Albany",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T20:00Z",
-      "status": "進行中",
-      "awayScore": "47",
-      "homeScore": "59",
+      "status": "已結束",
+      "awayScore": 71,
+      "homeScore": 84,
       "period": 2,
-      "clock": "13:59"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 34,
+          "home": 48
+        },
+        {
+          "period": 2,
+          "away": 37,
+          "home": 36
+        }
+      ]
     },
     "away": {
       "key": "314",
@@ -548,7 +560,7 @@
       "lastOvertime": false,
       "lastCity": "North Andover",
       "thisSide": "客場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -870,7 +882,7 @@
           }
         }
       },
-      "todayRoadStreak": 4,
+      "todayRoadStreak": 5,
       "roadStreakStats": {
         "games": 5,
         "wins": 0,
@@ -1349,7 +1361,7 @@
       "lastOvertime": false,
       "lastCity": "Fairfield",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },
