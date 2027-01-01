@@ -1230,7 +1230,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1412,7 +1412,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 618,
+      "count": 607,
       "attempts": [
         {
           "httpStatus": 200
@@ -1426,7 +1426,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 242,
+      "count": 246,
       "attempts": [
         {
           "httpStatus": 200
@@ -2021,13 +2021,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2150,7 +2153,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 444,
+      "count": 418,
       "attempts": [
         {
           "httpStatus": 200
@@ -2164,7 +2167,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 101,
+      "count": 65,
       "attempts": [
         {
           "httpStatus": 200
@@ -2291,20 +2294,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910230",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910230",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2444,7 +2433,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1604,
+      "count": 1681,
       "attempts": [
         {
           "httpStatus": 200
@@ -2458,7 +2447,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 741,
+      "count": 757,
       "attempts": [
         {
           "httpStatus": 200

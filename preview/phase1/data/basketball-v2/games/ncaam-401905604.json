@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2026-12-31T23:39:48Z",
+  "builtAt": "2027-01-01T00:05:12Z",
   "game": {
     "id": "401905604",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Pete Mathews Coliseum",
     "city": "Jacksonville",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2026-12-31T22:00Z",
-      "status": "進行中",
-      "awayScore": "56",
-      "homeScore": "56",
+      "status": "已結束",
+      "awayScore": 61,
+      "homeScore": 62,
       "period": 2,
-      "clock": "2:55"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 34,
+          "home": 29
+        },
+        {
+          "period": 2,
+          "away": 27,
+          "home": 33
+        }
+      ]
     },
     "away": {
       "key": "2393",
@@ -368,7 +380,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -692,7 +704,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
