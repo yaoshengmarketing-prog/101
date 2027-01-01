@@ -1813,20 +1813,6 @@
       ]
     },
     {
-      "item": "hockey.check.goalies.nhl-2026020650",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020650/boxscore",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 20,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.history.2026-12-28",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2026-12-28",
@@ -1875,7 +1861,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -2051,20 +2037,6 @@
       ]
     },
     {
-      "item": "hockey.check.periods.nhl-2026020650",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020650/right-rail",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.check.schedule",
       "source": "NHL",
       "url": "https://api-web.nhle.com/v1/schedule/2027-01-01",
@@ -2121,20 +2093,6 @@
       ]
     },
     {
-      "item": "hockey.history.goals.2026020650",
-      "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/gamecenter/2026020650/landing",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 6,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2169,7 +2127,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 793,
+      "count": 779,
       "attempts": [
         {
           "httpStatus": 200
@@ -2183,7 +2141,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 263,
+      "count": 260,
       "attempts": [
         {
           "httpStatus": 200
@@ -2282,20 +2240,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.summary.nhl-2026020650",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=401893042",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -3030,16 +2974,13 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "UND_ERR_CONNECT_TIMEOUT",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 30,
       "attempts": [
         {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
-        },
-        {
-          "error": "UND_ERR_CONNECT_TIMEOUT"
+          "httpStatus": 200
         }
       ]
     },
@@ -3047,16 +2988,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -3151,7 +3089,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 784,
+      "count": 749,
       "attempts": [
         {
           "httpStatus": 200
@@ -3165,7 +3103,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 238,
+      "count": 239,
       "attempts": [
         {
           "httpStatus": 200
