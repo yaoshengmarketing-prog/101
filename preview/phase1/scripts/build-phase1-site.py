@@ -1552,6 +1552,12 @@ def main() -> int:
     upcoming += [{k: v for k, v in row.items() if k != "feedGame"} for row in nfl_rows if row["taiwanDate"] == dates["dayAfter"] or row["id"] not in known_nfl]
     upcoming.sort(key=kickoff_key)
     snapshot["upcoming"] = upcoming
+    previous = load_json(DATA / "phase1-site.json") or {}
+    kept = {str(game.get("id")): game.get("weather") for game in previous.get("nflDayAfter") or [] if game.get("weather")}
+    for game in snapshot["nflDayAfter"]:
+        weather = kept.get(str(game.get("id")))
+        if weather and not game.get("weather"):
+            game["weather"] = weather
     dump_json(DATA / "phase1-site.json", snapshot)
     print("已寫入全站預覽快照")
     return 0

@@ -253,6 +253,8 @@ NAME_DOT_OVERRIDES = {
 def readable_player_name(name: str | None) -> str | None:
     if not name:
         return name
+    if has_latin(str(name)):
+        return str(name)
     text = str(name).replace("・", "·").replace("．", "·")
     if text in NAME_DOT_OVERRIDES:
         return NAME_DOT_OVERRIDES[text]
@@ -723,8 +725,11 @@ def player_season(games, team, name_fn):
     for g in games:
         side = "away" if g["away"]["key"] == team else "home"
         for p in g["players"][side]:
+            raw_name = name_fn(p) or p.get("name")
+            kept_english = bool(raw_name) and has_latin(str(raw_name))
             rec = store.setdefault(p["id"], {
-                "id": p["id"], "english": p["english"], "name": readable_player_name(name_fn(p) or p.get("name")),
+                "id": p["id"], "english": p["english"],
+                "name": str(raw_name).strip() if kept_english else readable_player_name(raw_name),
                 "games": 0, "starts": 0, "minutes": 0.0, "points": 0, "rebounds": 0,
                 "assists": 0, "tpm": 0, "fga": 0, "logs": [],
             })
@@ -751,7 +756,9 @@ def player_season(games, team, name_fn):
             })
     rows = []
     for rec in store.values():
-        if not rec["games"] or not rec["name"] or has_latin(rec["name"]):
+        if not rec["games"] or not rec["name"]:
+            continue
+        if has_latin(rec["name"]) and not rec.get("english"):
             continue
         rec["mpg"] = rnd(rec["minutes"] / rec["games"], 1)
         rec["ppg"] = rnd(rec["points"] / rec["games"], 1)
@@ -955,8 +962,8 @@ def starter_change(games, team, name_fn):
     last_ids = {p["id"] for p in last}
     entered = [name_fn(p) for p in last if p["id"] not in prev_ids and name_fn(p)]
     left = [name_fn(p) for p in prev if p["id"] not in last_ids and name_fn(p)]
-    entered = [n for n in entered if n and not has_latin(n)]
-    left = [n for n in left if n and not has_latin(n)]
+    entered = [n for n in entered if n]
+    left = [n for n in left if n]
     if not entered and not left:
         return {"changed": False, "text": "上一場先發與前一場相同"}
     return {"changed": True, "entered": entered, "left": left, "lastTaiwanDate": tw_date(games[-1]["start"])}
@@ -1409,6 +1416,31 @@ def parse_espn_schedule(payload, team_key, key_fn):
     return rows
 
 
+
+def ncaa_poll_badges() -> dict:
+    """ESPN 教練票選前 25。抓不到就留空，不寫成沒有排名。"""
+    try:
+        payload = fetch_json(
+            "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings",
+            CACHE / "espn" / "ncaa-rankings.json",
+        )
+    except Exception as err:
+        print("  NCAA 排名失敗", err)
+        return {}
+    badges = {}
+    for poll in payload.get("rankings") or []:
+        name = str(poll.get("name") or "")
+        if "Coach" not in name and "教練" not in name:
+            continue
+        for row in poll.get("ranks") or []:
+            team_id = str((row.get("team") or {}).get("id") or "")
+            rank = row.get("current")
+            if team_id and isinstance(rank, int):
+                badges[team_id] = f"教練票選第 {rank}"
+        if badges:
+            break
+    return badges
+
 def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, player_namer, lines_by_id, daily_lines, standings_badges, league_avg, standings_games=None, team_details=None):
     standings_games = standings_games or {}
     if not games:
@@ -1543,7 +1575,10 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
             },
         }
         notes = []
-        if league["id"] != "nba":
+        if league["id"] == "ncaam":
+            notes.append("本聯賽主力球員保留英文原名。")
+            notes.append("本聯賽未提供該項公開統計：國際盤過盤底帳。")
+        elif league["id"] != "nba":
             notes.append("本聯賽未提供完整中文球員譯名，主力球員區不列英文姓名。")
             notes.append("本聯賽未提供該項公開統計：國際盤過盤底帳。")
         computed_avg = league_avg
@@ -2457,10 +2492,10 @@ def build():
             team_namer=ncaa_namer,
             espn_path="basketball/mens-college-basketball",
             seasons=[2026, 2027],
-            player_namer=lambda p: None,
+            player_namer=lambda p: (p.get("english") or "").strip() or None,
             lines_by_id={},
             daily_lines={},
-            standings_badges={},
+            standings_badges=ncaa_poll_badges(),
             league_avg=None,
             team_details=ncaa_teams,
         )

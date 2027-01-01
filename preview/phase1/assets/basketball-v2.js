@@ -7,6 +7,7 @@
   const pair = (obj) => obj && has(obj.scored) && has(obj.conceded) ? stats([["得分", n(obj.scored)], ["失分", n(obj.conceded)]]) : null;
   const displayName = (name) => {
     if (!name) return "";
+    if (/[A-Za-z]/.test(String(name))) return String(name);
     const text = String(name).replace(/・/g, "·").replace(/．/g, "·");
     if (text.includes("·") || text.length < 6) return text;
     const cut = text.length <= 7 ? 3 : 4;
@@ -88,7 +89,51 @@
     return `${table}${cards}`;
   }
 
-  function injuryBlock(team) {
+
+  function qualityCell(pack) {
+    if (!pack || !pack.games) return "";
+    const avg = pack.avg || {};
+    return stats([
+      ["戰績", pack.record],
+      ["平均得分", n(avg.scored)],
+      ["平均失分", n(avg.conceded)],
+      ["場數", `${pack.games} 場`],
+    ]);
+  }
+
+  function starterText(team) {
+    const st = team.starters;
+    if (!st) return "";
+    if (!st.changed) return st.text || "上一場先發與前一場相同";
+    const bits = [];
+    if (st.entered && st.entered.length) bits.push(`新進先發 ${st.entered.map(displayName).join("、")}`);
+    if (st.left && st.left.length) bits.push(`退出先發 ${st.left.map(displayName).join("、")}`);
+    return bits.join("；") || "先發有變動";
+  }
+
+  function storedBasketballBlock(data) {
+    const away = data.away, home = data.home;
+    const quality = (away.quality && (away.quality.above || away.quality.below)) || (home.quality && (home.quality.above || home.quality.below));
+    const starters = away.starters || home.starters;
+    const prev = away.prev5 || home.prev5;
+    if (!quality && !starters && !prev) return "";
+    return `<section class="block" id="stored-form">
+      <h2>對強弱隊、先發變動與近況變化</h2>
+      ${quality ? `<h3>對勝率五成以上球隊</h3>${compareHead(data)}
+        ${metric("全季戰績", qualityCell(away.quality && away.quality.above), qualityCell(home.quality && home.quality.above))}
+        <h3>對勝率五成以下球隊</h3>${compareHead(data)}
+        ${metric("全季戰績", qualityCell(away.quality && away.quality.below), qualityCell(home.quality && home.quality.below))}` : ""}
+      ${starters ? `<h3>先發變動</h3>${compareHead(data)}
+        ${metric("上一場對前一場", starterText(away), starterText(home))}` : ""}
+      ${prev ? `<h3>近五場與前五場</h3>${compareHead(data)}
+        ${metric("近五場戰績", away.last5 ? away.last5.record : "", home.last5 ? home.last5.record : "")}
+        ${metric("近五場淨勝分", away.last5 ? n(away.last5.net) : "", home.last5 ? n(home.last5.net) : "")}
+        ${metric("前五場戰績", away.prev5 ? away.prev5.record : "", home.prev5 ? home.prev5.record : "")}
+        ${metric("前五場淨勝分", away.prev5 ? n(away.prev5.net) : "", home.prev5 ? n(home.prev5.net) : "")}` : ""}
+    </section>`;
+  }
+
+  function injuryBlock(team, leagueId) {
     if (team.injuries && team.injuries.length) {
       return `<div class="chips">${team.injuries.map(i =>
         `<span class="chip ${i.status === "缺陣" ? "out" : "dtd"}">${displayName(i.name)}　${i.status}</span>`
@@ -97,6 +142,7 @@
     if (team.recentMissed && team.recentMissed.length) {
       return `<p>近三場突然沒上場：${team.recentMissed.map(displayName).join("、")}</p>`;
     }
+    if (["ncaam", "cba", "easl"].includes(leagueId)) return `<p class="empty">${team.name}：暫無傷兵資料來源</p>`;
     return `<p class="empty">${team.name}目前沒有列上傷兵名單的球員</p>`;
   }
 
@@ -123,11 +169,12 @@
   function playerTable(team) {
     if (!team.players || !team.players.length) return "";
     return `<div class="scroll"><table>
-      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th><th class="num">近三場分鐘</th></tr></thead>
+      <thead><tr><th>球員</th><th class="num">場次</th><th class="num">先發</th><th class="num">分鐘</th><th class="num">得分</th><th class="num">籃板</th><th class="num">助攻</th><th class="num">三分命中</th><th class="num">近三場分鐘</th><th class="num">近三場出手</th><th class="num">前三場出手</th></tr></thead>
       <tbody>${team.players.map(p => `<tr>
         <td>${displayName(p.name)}</td><td class="num">${p.games}</td><td class="num">${p.starts}</td>
         <td class="num">${n(p.mpg) || ""}</td><td class="num">${n(p.ppg) || ""}</td><td class="num">${n(p.rpg) || ""}</td>
         <td class="num">${n(p.apg) || ""}</td><td class="num">${n(p.tpm) || ""}</td><td class="num">${n(p.last3Minutes) || ""}</td>
+        <td class="num">${p.last3Fga ?? ""}</td><td class="num">${p.prev3Fga ?? ""}</td>
       </tr>`).join("")}</tbody>
     </table></div>`;
   }
@@ -152,7 +199,7 @@
     const line = data.lines?.international || {};
     const spread = line.spreadHome;
     if (spread !== null && spread !== undefined && line.total) {
-      const side = spread < 0 ? `${data.game.home.name}讓 ${Math.abs(spread)} 分` : spread > 0 ? `${data.game.away.name}讓 ${spread} 分` : "讓分平手";
+      const side = spread < 0 ? `${data.game.home.name} -${Math.abs(spread)}` : spread > 0 ? `${data.game.away.name} -${spread}` : "平手";
       return `<span>${stats([["讓分", side], ["大小", `${line.total} 分`]], "國際盤")}</span>`;
     }
     return "";
@@ -294,9 +341,9 @@
       <section class="block" id="form">
         <h2>傷兵名單與近況</h2>
         <h3>${data.away.name}傷兵</h3>
-        ${injuryBlock(data.away)}
+        ${injuryBlock(data.away, data.game.leagueId)}
         <h3>${data.home.name}傷兵</h3>
-        ${injuryBlock(data.home)}
+        ${injuryBlock(data.home, data.game.leagueId)}
         ${data.injuryUpdated ? `<p class="note">傷兵更新時間　${data.injuryUpdated}</p>` : missingNote(data, "傷兵")}
         <div class="split">
           <div>
@@ -325,6 +372,8 @@
           <button class="more" type="button" data-less="form-detail" aria-expanded="true">收合 ▲</button>
         </div>
       </section>
+
+      ${storedBasketballBlock(data)}
 
       <section class="block" id="core">
         <h2>分差、節奏與共同對手</h2>

@@ -733,6 +733,22 @@ def team_side_view(box: dict, team_id: str) -> dict | None:
     }
 
 
+
+def first_goal_record(rows: list[dict], scored_first: bool) -> dict | None:
+    picked = [r for r in rows if (r.get("firstGoal") if scored_first else r.get("firstAgainst"))]
+    if not picked:
+        return None
+    wins = sum(1 for r in picked if r["gf"] > r["ga"])
+    draws = sum(1 for r in picked if r["gf"] == r["ga"])
+    losses = sum(1 for r in picked if r["gf"] < r["ga"])
+    return {
+        "played": len(picked),
+        "wins": wins,
+        "draws": draws,
+        "losses": losses,
+        "record": record_text(wins, draws, losses),
+    }
+
 def form_pack(rows: list[dict], team_name: str) -> dict:
     played = len(rows)
     wins = sum(1 for r in rows if r["gf"] > r["ga"])
@@ -759,6 +775,8 @@ def form_pack(rows: list[dict], team_name: str) -> dict:
         "shAvgAgainst": rnd(mean([r["ga"] - r["htAgainst"] for r in ht_rows]), 2) if ht_rows else None,
         "firstFor": sum(1 for r in rows if r.get("firstGoal")),
         "firstAgainst": sum(1 for r in rows if r.get("firstAgainst")),
+        "afterFirstFor": first_goal_record(rows, True),
+        "afterFirstAgainst": first_goal_record(rows, False),
         "shots": avg_field("shots"),
         "shotsAgainst": avg_field("shotsAgainst"),
         "sot": avg_field("sot"),

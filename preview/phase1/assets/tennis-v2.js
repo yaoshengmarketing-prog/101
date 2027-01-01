@@ -1,5 +1,17 @@
 (function (global) {
   const C = global.V2Common;
+  function weatherBlock(weather) {
+    if (!weather) return "";
+    if (weather.indoor) return `<section class="block" id="weather"><h2>開賽天氣</h2><p>室內</p></section>`;
+    const cells = [];
+    if (weather.tempC !== null && weather.tempC !== undefined) cells.push(["氣溫", `${weather.tempC} 度`]);
+    if (weather.rainMm !== null && weather.rainMm !== undefined) cells.push(["降雨", `${weather.rainMm} 毫米`]);
+    if (weather.windKmh !== null && weather.windKmh !== undefined) cells.push(["風速", `${weather.windKmh} 公里／小時`]);
+    if (!cells.length) return "";
+    return `<section class="block" id="weather"><h2>開賽天氣</h2>${C.statGrid(cells, "開賽時")}</section>`;
+  }
+
+
 function currentParams() {
       return new URLSearchParams((global.location && global.location.search) || "");
     }
@@ -154,6 +166,7 @@ function currentParams() {
           ${C.statGrid([[data.jia.name, `${j.label}共 ${j.agg.matches} 場`], [data.yi.name, `${y.label}共 ${y.agg.matches} 場`]], "目前範圍")}
           ${[j, y].some(pack => pack.agg.matches >= 1 && pack.agg.matches <= 4) ? '<p class="note">樣本只有一至四場，只寫次數不寫百分比</p>' : ""}<p class="note">上方範圍切換會更新標示「隨範圍更新」的區塊。標示「固定比較」的區塊不隨近況範圍改變。</p>
         </header>
+        ${weatherBlock(data.weather)}
 
         <section class="block" id="first">
           <h2>第一眼必看</h2>

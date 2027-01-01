@@ -262,6 +262,22 @@
     ])}</div>`;
   }
 
+  function givingSpreadText(text, away, home) {
+    const raw = String(text ?? "");
+    const received = raw.match(/主隊受讓\s*([0-9.]+)\s*球/);
+    if (received) return raw.replace(received[0], `${away} -${received[1]}`);
+    const gave = raw.match(/主隊讓\s*([0-9.]+)\s*球/);
+    if (gave) return raw.replace(gave[0], `${home} -${gave[1]}`);
+    const basket = raw.match(/主隊讓分\s*(-?[0-9.]+)/);
+    if (basket) {
+      const spread = Number(basket[1]);
+      if (spread === 0) return raw.replace(basket[0], "平手");
+      const giver = spread < 0 ? home : away;
+      return raw.replace(basket[0], `${giver} -${Math.abs(spread)}`);
+    }
+    return raw;
+  }
+
   function analysisCard(row) {
     const awayTag = row.awayLabel || "客";
     const homeTag = row.homeLabel || "主";
@@ -274,7 +290,7 @@
         ${analysisStats(row, "home", homeTag)}
       </div>
       <p class="note">${row.injuryLabel || "傷兵／先發"}：${row.injury}</p>
-      ${C.oddsStats(row.odds)}
+      ${C.oddsStats(givingSpreadText(row.odds, row.away, row.home))}
       <p class="note">${row.oddsNote}</p>
     </a>`;
   }
@@ -692,7 +708,7 @@
     const draw = football && scored && !winner;
     const detail = state === "進行中" ? progressText(game) : state === "已完賽" ? game.finish || (draw ? "和局" : "") : mdClock(game);
     const statusText = escapeHtml(state === "未開賽" && detail ? detail : [state, detail].filter(Boolean).join("・"));
-    const odds = String(game.oddsLine || "").split(/[；;]|獨贏/)[0].replace(/[、，\s]+$/, "");
+    const odds = givingSpreadText(String(game.oddsLine || "").split(/[；;]|獨贏/)[0].replace(/[、，\s]+$/, ""), sides.away, sides.home);
     const row = (side, label) => {
       const wins = state === "已完賽" && winner === side;
       const breakdown = (game.periodScores || []).map(line => line[side] ?? "–").join(" · ");

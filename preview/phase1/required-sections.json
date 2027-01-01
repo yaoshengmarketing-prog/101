@@ -76,6 +76,11 @@
           "id": "details",
           "title": "看更多明細（各節得分、主力球員、客場連戰與裁判）",
           "when": "always"
+        },
+        {
+          "id": "stored-form",
+          "title": "對強弱隊、先發變動與近況變化",
+          "when": "always"
         }
       ],
       "requiredDataFields": [
@@ -113,6 +118,26 @@
           "path": "leagueAverage.pace",
           "label": "NBA 聯盟平均節奏",
           "when": "when_league_in:nba"
+        },
+        {
+          "path": "away.quality",
+          "label": "客隊對強弱隊戰績",
+          "when": "when_data_present"
+        },
+        {
+          "path": "home.quality",
+          "label": "主隊對強弱隊戰績",
+          "when": "when_data_present"
+        },
+        {
+          "path": "away.starters",
+          "label": "客隊先發變動",
+          "when": "when_data_present"
+        },
+        {
+          "path": "away.players",
+          "label": "NCAA 主力球員（英文原名）",
+          "when": "when_league_in:ncaam"
         }
       ]
     },
@@ -191,6 +216,11 @@
           "id": "odds",
           "title": "本場盤口與近十場過盤",
           "when": "always"
+        },
+        {
+          "id": "weather",
+          "title": "開賽天氣",
+          "when": "when_data_present"
         }
       ],
       "requiredDataFields": [
@@ -243,6 +273,21 @@
           "path": "corners.home",
           "label": "主隊角球統計",
           "when": "always"
+        },
+        {
+          "path": "forms.away.all.afterFirstFor",
+          "label": "客隊先進球後戰績",
+          "when": "when_data_present"
+        },
+        {
+          "path": "forms.home.all.afterFirstFor",
+          "label": "主隊先進球後戰績",
+          "when": "when_data_present"
+        },
+        {
+          "path": "weather",
+          "label": "足球開賽天氣",
+          "when": "when_data_present"
         }
       ]
     },
@@ -396,6 +441,11 @@
           "id": "odds",
           "title": "國際盤參考",
           "when": "always"
+        },
+        {
+          "id": "weather",
+          "title": "開賽天氣",
+          "when": "when_data_present"
         }
       ],
       "requiredDataFields": [
@@ -418,6 +468,11 @@
           "path": "tourAverage",
           "label": "巡迴賽場地平均基準",
           "when": "always"
+        },
+        {
+          "path": "weather",
+          "label": "網球開賽天氣",
+          "when": "when_data_present"
         }
       ]
     },

@@ -561,8 +561,8 @@ test('運彩三項讓球單獨列示，改本場與歷史運彩盤不會改比�
   const html = section(render(football,footballLeague,original),'spread');
   assert.match(html,/運彩盤 三項讓球/);
   assert.match(html,/國際盤 亞洲讓球/);
-  assert.match(html,/主隊讓 1 球/);
-  assert.match(html,/<span class="pa-nowrap">主隊讓 0\.25 球<small class="pa-quarter-line">（四分之一球）<\/small><\/span>/);
+  assert.match(html,/甲隊 -1/);
+  assert.match(html,/<span class="pa-nowrap">甲隊 -0\.25<small class="pa-quarter-line">（四分之一球）<\/small><\/span>/);
   assert.equal([...summary(html,'spread').matchAll(/<table /g)].length,2);
   await writeMarkets(-3);
   await writePregameData(root,now);
@@ -571,7 +571,7 @@ test('運彩三項讓球單獨列示，改本場與歷史運彩盤不會改比�
   assert.deepEqual(changed.baseline,original.baseline);
   assert.notDeepEqual(changed.current.spread.taiwan,original.current.spread.taiwan);
   assert.deepEqual(changed.current.spread.international,original.current.spread.international);
-  assert.match(section(render(football,footballLeague,changed),'spread'),/主隊讓 3 球/);
+  assert.match(section(render(football,footballLeague,changed),'spread'),/甲隊 -3/);
 });
 
 test('讓球與讓分明細按本季同場地原始比分分組，換本場與歷史盤口後仍相同',async t => {
