@@ -137,3 +137,13 @@ for (const status of [403,429]) {
     await assert.rejects(captureLotteryLines({...options,sports:['nba'],fetcher:() => assert.fail('不可重送')}),/已暫停連線/);
   });
 }
+
+test('布里斯本獅吼與布里斯班獅吼都配對同一支布里斯班隊',async () => {
+  const {pairLotteryGame}=await import('./fetch-lottery-lines.mjs');
+  const game={league:'aus.1',espnId:'401892106',start:'2027-01-02T08:40:00.000Z',status:'scheduled',
+    away:{id:'5326'},home:{id:'5327'}};
+  for(const away of ['布里斯本獅吼','布里斯班獅吼']) {
+    const result=pairLotteryGame({away,home:'雪梨FC',start:game.start},[game],'aus.1','2027-01-01T10:30:00.000Z');
+    assert.equal(result.game,game);
+  }
+});
