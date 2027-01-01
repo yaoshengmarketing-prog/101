@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2027-01-01T02:16:52Z",
-  "updatedAt": "2027-01-01T02:05:25.043Z",
-  "updatedAtTaiwan": "2027/01/01 10:05",
+  "builtAt": "2027-01-01T02:29:49Z",
+  "updatedAt": "2027-01-01T02:18:57.795Z",
+  "updatedAtTaiwan": "2027/01/01 10:18",
   "dates": {
     "yesterday": "2026/12/31",
     "today": "2027/01/01",
@@ -636,7 +636,7 @@
       "home": "渥太華參議員",
       "href": "hockey-v2-preview.html?game=nhl-2026020642",
       "file": "data/hockey-v2/games/nhl-2026020642.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "渥太華參議員"
     },
     {
@@ -684,7 +684,7 @@
       "home": "底特律紅翼",
       "href": "hockey-v2-preview.html?game=nhl-2026020643",
       "file": "data/hockey-v2/games/nhl-2026020643.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "卡羅萊納颶風"
     },
     {
@@ -733,7 +733,7 @@
       "home": "坦帕灣閃電",
       "href": "hockey-v2-preview.html?game=nhl-2026020644",
       "file": "data/hockey-v2/games/nhl-2026020644.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "蒙特婁加拿大人"
     },
     {
@@ -782,7 +782,7 @@
       "home": "哥倫布藍衣",
       "href": "hockey-v2-preview.html?game=nhl-2026020645",
       "file": "data/hockey-v2/games/nhl-2026020645.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "華盛頓首都"
     },
     {
@@ -1121,7 +1121,7 @@
       "home": "維加斯金騎士",
       "href": "hockey-v2-preview.html?game=nhl-2026020646",
       "file": "data/hockey-v2/games/nhl-2026020646.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "聖路易藍調"
     },
     {
@@ -1984,15 +1984,27 @@
       "home": "猶他猛獁",
       "href": "hockey-v2-preview.html?game=nhl-2026020647",
       "file": "data/hockey-v2/games/nhl-2026020647.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "猶他猛獁"
     },
     {
       "start": "2027-01-01T00:00Z",
-      "awayScore": 69,
-      "homeScore": 48,
-      "clock": "4:06",
+      "awayScore": 72,
+      "homeScore": 60,
+      "clock": "0:00",
       "period": 2,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 35,
+          "home": 24
+        },
+        {
+          "period": 2,
+          "away": 37,
+          "home": 36
+        }
+      ],
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NCAA 美國大學籃球",
@@ -2000,7 +2012,7 @@
       "id": "401920583",
       "taiwanDate": "2027/01/01",
       "taiwanTime": "08:00",
-      "status": "進行中",
+      "status": "已結束",
       "away": "康乃狄克大學愛斯基摩犬",
       "home": "巴特勒大學鬥牛犬",
       "href": "basketball-v2-preview.html?league=ncaam&game=401920583",
@@ -2010,9 +2022,9 @@
     },
     {
       "start": "2027-01-01T01:00Z",
-      "awayScore": 68,
-      "homeScore": 57,
-      "clock": "19.6",
+      "awayScore": 69,
+      "homeScore": 59,
+      "clock": "0.0",
       "period": 2,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -2034,15 +2046,16 @@
         "NO",
         "New Orleans Pelicans"
       ],
+      "espnId": "401910232",
       "winner": "湖人",
       "finish": "",
       "oddsLine": "主隊讓分 11、大小 226"
     },
     {
       "start": "2027-01-01T01:00Z",
-      "awayScore": 48,
-      "homeScore": 48,
-      "clock": "2:16",
+      "awayScore": 54,
+      "homeScore": 56,
+      "clock": "0.0",
       "period": 2,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -2064,16 +2077,17 @@
         "OKC",
         "Oklahoma City Thunder"
       ],
-      "winner": "",
+      "espnId": "401910233",
+      "winner": "雷霆",
       "finish": "",
       "oddsLine": "主隊讓分 -2.5、大小 224.5"
     },
     {
       "start": "2027-01-01T01:00Z",
-      "awayScore": 38,
-      "homeScore": 42,
-      "clock": "0:00",
-      "period": 1,
+      "awayScore": 40,
+      "homeScore": 44,
+      "clock": "19:08",
+      "period": 2,
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NCAA 美國大學籃球",
@@ -2091,10 +2105,10 @@
     },
     {
       "start": "2027-01-01T01:00Z",
-      "awayScore": 44,
-      "homeScore": 57,
-      "clock": "0:00",
-      "period": 1,
+      "awayScore": 46,
+      "homeScore": 66,
+      "clock": "16:06",
+      "period": 2,
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NCAA 美國大學籃球",
@@ -2121,7 +2135,7 @@
         "Calgary Flames"
       ],
       "awayScore": 0,
-      "homeScore": 2,
+      "homeScore": 3,
       "clock": "",
       "period": 2,
       "finish": "",
@@ -2138,14 +2152,14 @@
       "home": "卡加利火焰",
       "href": "hockey-v2-preview.html?game=nhl-2026020648",
       "file": "data/hockey-v2/games/nhl-2026020648.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
+      "updatedAt": "2027-01-01T02:18:16.632Z",
       "winner": "卡加利火焰"
     },
     {
       "start": "2027-01-01T01:45Z",
-      "awayScore": 8,
-      "homeScore": 5,
-      "clock": "14:00",
+      "awayScore": 20,
+      "homeScore": 19,
+      "clock": "7:59",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -2164,6 +2178,10 @@
     },
     {
       "start": "2027-01-01T02:00Z",
+      "awayScore": 11,
+      "homeScore": 8,
+      "clock": "8:02",
+      "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
       "league": "NBA 美國職籃",
@@ -2171,7 +2189,7 @@
       "id": "401910234",
       "taiwanDate": "2027/01/01",
       "taiwanTime": "10:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "尼克",
       "home": "太陽",
       "href": "basketball-v2-preview.html?league=nba&game=401910234",
@@ -2185,19 +2203,15 @@
         "Phoenix Suns"
       ],
       "espnId": "401910234",
-      "awayScore": null,
-      "homeScore": null,
-      "winner": "",
+      "winner": "尼克",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "主隊讓分 1.5、大小 215"
     },
     {
       "start": "2027-01-01T02:00Z",
-      "awayScore": 2,
-      "homeScore": 9,
-      "clock": "17:19",
+      "awayScore": 6,
+      "homeScore": 18,
+      "clock": "11:45",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -2216,9 +2230,9 @@
     },
     {
       "start": "2027-01-01T02:00Z",
-      "awayScore": 8,
-      "homeScore": 3,
-      "clock": "17:46",
+      "awayScore": 19,
+      "homeScore": 24,
+      "clock": "10:16",
       "period": 1,
       "sport": "basketball",
       "sportLabel": "籃球",
@@ -2232,11 +2246,11 @@
       "home": "愛達荷大學汪達爾人",
       "href": "basketball-v2-preview.html?league=ncaam&game=401913427",
       "file": "data/basketball-v2/games/ncaam-401913427.json",
-      "winner": "猶他科技大學拓荒者",
+      "winner": "愛達荷大學汪達爾人",
       "finish": ""
     },
     {
-      "start": "2027-01-01T02:00:00.000Z",
+      "start": "2027-01-01T02:00:00Z",
       "awayAliases": [
         "NYR",
         "New York Rangers"
@@ -2245,8 +2259,8 @@
         "DAL",
         "Dallas Stars"
       ],
-      "awayScore": 0,
-      "homeScore": 0,
+      "awayScore": 1,
+      "homeScore": 1,
       "clock": "",
       "period": 1,
       "finish": "",
@@ -2263,7 +2277,6 @@
       "home": "達拉斯星辰",
       "href": "hockey-v2-preview.html?game=nhl-2026020649",
       "file": "data/hockey-v2/games/nhl-2026020649.json",
-      "updatedAt": "2027-01-01T02:04:43.744Z",
       "winner": ""
     },
     {
@@ -5032,16 +5045,16 @@
       "odds": "暫無此項資料（來源未提供）",
       "away": "科羅拉多雪崩",
       "home": "猶他猛獁",
-      "awayAvg": "客場場均得 3.3、失 3.2",
-      "homeAvg": "主場場均得 3.1、失 2.5",
-      "awaySeason": "全季場均得 3.8、失 2.7",
-      "homeSeason": "全季場均得 3、失 3.2",
-      "awayForm": "2 勝 5 和 3 敗",
-      "homeForm": "4 勝 3 和 3 敗",
-      "awayAts": "1 過 4 倒",
-      "homeAts": "4 過 4 倒",
-      "awayOu": "4 開大 2 開小",
-      "homeOu": "1 開大 7 開小"
+      "awayAvg": "客場場均得 3.1、失 3.1",
+      "homeAvg": "主場場均得 3.1、失 2.4",
+      "awaySeason": "全季場均得 3.7、失 2.7",
+      "homeSeason": "全季場均得 3、失 3.1",
+      "awayForm": "2 勝 4 和 4 敗",
+      "homeForm": "5 勝 3 和 2 敗",
+      "awayAts": "1 過 5 倒",
+      "homeAts": "5 過 4 倒",
+      "awayOu": "4 開大 3 開小",
+      "homeOu": "1 開大 8 開小"
     },
     {
       "sport": "basketball",
@@ -6241,7 +6254,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊肯塔維奧斯·考德威爾波普（出賽待定）、艾奇康（出賽待定）；主隊萊恩·羅林斯（出賽待定）、凱爾·庫茲馬（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "暫無此項資料（來源未提供）",
+      "odds": "主隊讓分 11.5、大小 224.5",
       "away": "76人",
       "home": "公鹿",
       "awayAvg": "客場場均得 112.2、失 111.3",
@@ -7936,9 +7949,9 @@
         },
         {
           "start": "2027-01-01T01:00Z",
-          "awayScore": 68,
-          "homeScore": 57,
-          "clock": "19.6",
+          "awayScore": 69,
+          "homeScore": 59,
+          "clock": "0.0",
           "period": 2,
           "sport": "basketball",
           "sportLabel": "籃球",
@@ -7960,15 +7973,16 @@
             "NO",
             "New Orleans Pelicans"
           ],
+          "espnId": "401910232",
           "winner": "湖人",
           "finish": "",
           "oddsLine": "主隊讓分 11、大小 226"
         },
         {
           "start": "2027-01-01T01:00Z",
-          "awayScore": 48,
-          "homeScore": 48,
-          "clock": "2:16",
+          "awayScore": 54,
+          "homeScore": 56,
+          "clock": "0.0",
           "period": 2,
           "sport": "basketball",
           "sportLabel": "籃球",
@@ -7990,12 +8004,17 @@
             "OKC",
             "Oklahoma City Thunder"
           ],
-          "winner": "",
+          "espnId": "401910233",
+          "winner": "雷霆",
           "finish": "",
           "oddsLine": "主隊讓分 -2.5、大小 224.5"
         },
         {
           "start": "2027-01-01T02:00Z",
+          "awayScore": 11,
+          "homeScore": 8,
+          "clock": "8:02",
+          "period": 1,
           "sport": "basketball",
           "sportLabel": "籃球",
           "league": "NBA 美國職籃",
@@ -8003,7 +8022,7 @@
           "id": "401910234",
           "taiwanDate": "2027/01/01",
           "taiwanTime": "10:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "尼克",
           "home": "太陽",
           "href": "basketball-v2-preview.html?league=nba&game=401910234",
@@ -8017,12 +8036,8 @@
             "Phoenix Suns"
           ],
           "espnId": "401910234",
-          "awayScore": null,
-          "homeScore": null,
-          "winner": "",
+          "winner": "尼克",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "主隊讓分 1.5、大小 215"
         }
       ],
@@ -8145,7 +8160,8 @@
           "winner": "",
           "finish": "",
           "clock": "",
-          "period": ""
+          "period": "",
+          "oddsLine": "主隊讓分 11.5、大小 224.5"
         },
         {
           "start": "2027-01-02T01:30Z",
@@ -9653,7 +9669,7 @@
           "home": "渥太華參議員",
           "href": "hockey-v2-preview.html?game=nhl-2026020642",
           "file": "data/hockey-v2/games/nhl-2026020642.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "渥太華參議員"
         },
         {
@@ -9701,7 +9717,7 @@
           "home": "底特律紅翼",
           "href": "hockey-v2-preview.html?game=nhl-2026020643",
           "file": "data/hockey-v2/games/nhl-2026020643.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "卡羅萊納颶風"
         },
         {
@@ -9750,7 +9766,7 @@
           "home": "坦帕灣閃電",
           "href": "hockey-v2-preview.html?game=nhl-2026020644",
           "file": "data/hockey-v2/games/nhl-2026020644.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "蒙特婁加拿大人"
         },
         {
@@ -9799,7 +9815,7 @@
           "home": "哥倫布藍衣",
           "href": "hockey-v2-preview.html?game=nhl-2026020645",
           "file": "data/hockey-v2/games/nhl-2026020645.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "華盛頓首都"
         },
         {
@@ -9847,7 +9863,7 @@
           "home": "維加斯金騎士",
           "href": "hockey-v2-preview.html?game=nhl-2026020646",
           "file": "data/hockey-v2/games/nhl-2026020646.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "聖路易藍調"
         },
         {
@@ -9896,7 +9912,7 @@
           "home": "猶他猛獁",
           "href": "hockey-v2-preview.html?game=nhl-2026020647",
           "file": "data/hockey-v2/games/nhl-2026020647.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "猶他猛獁"
         },
         {
@@ -9910,7 +9926,7 @@
             "Calgary Flames"
           ],
           "awayScore": 0,
-          "homeScore": 2,
+          "homeScore": 3,
           "clock": "",
           "period": 2,
           "finish": "",
@@ -9927,11 +9943,11 @@
           "home": "卡加利火焰",
           "href": "hockey-v2-preview.html?game=nhl-2026020648",
           "file": "data/hockey-v2/games/nhl-2026020648.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "卡加利火焰"
         },
         {
-          "start": "2027-01-01T02:00:00.000Z",
+          "start": "2027-01-01T02:00:00Z",
           "awayAliases": [
             "NYR",
             "New York Rangers"
@@ -9940,8 +9956,8 @@
             "DAL",
             "Dallas Stars"
           ],
-          "awayScore": 0,
-          "homeScore": 0,
+          "awayScore": 1,
+          "homeScore": 1,
           "clock": "",
           "period": 1,
           "finish": "",
@@ -9958,7 +9974,6 @@
           "home": "達拉斯星辰",
           "href": "hockey-v2-preview.html?game=nhl-2026020649",
           "file": "data/hockey-v2/games/nhl-2026020649.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
           "winner": ""
         }
       ],
@@ -9991,7 +10006,7 @@
           "home": "納許維爾掠奪者",
           "href": "hockey-v2-preview.html?game=nhl-2026020650",
           "file": "data/hockey-v2/games/nhl-2026020650.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10023,7 +10038,7 @@
           "home": "芝加哥黑鷹",
           "href": "hockey-v2-preview.html?game=nhl-2026020651",
           "file": "data/hockey-v2/games/nhl-2026020651.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10056,7 +10071,7 @@
           "home": "安納罕鴨",
           "href": "hockey-v2-preview.html?game=nhl-2026020652",
           "file": "data/hockey-v2/games/nhl-2026020652.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         },
@@ -10089,7 +10104,7 @@
           "home": "聖荷西鯊魚",
           "href": "hockey-v2-preview.html?game=nhl-2026020653",
           "file": "data/hockey-v2/games/nhl-2026020653.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "",
           "oddsLine": "主隊讓 1.5 球　大小 6.5 球"
         },
@@ -10121,7 +10136,7 @@
           "home": "匹茲堡企鵝",
           "href": "hockey-v2-preview.html?game=nhl-2026020654",
           "file": "data/hockey-v2/games/nhl-2026020654.json",
-          "updatedAt": "2027-01-01T02:04:43.744Z",
+          "updatedAt": "2027-01-01T02:18:16.632Z",
           "winner": "",
           "oddsLine": "主隊受讓 1.5 球　大小 6.5 球"
         }
@@ -12835,15 +12850,15 @@
         "key": "COL",
         "rank": 4,
         "conference": "西區",
-        "played": 38,
+        "played": 39,
         "points": 51,
-        "record": "23 勝 10 敗 5 延長敗",
-        "homeRecord": "10 勝 8 敗 1 延長敗",
+        "record": "23 勝 11 敗 5 延長敗",
+        "homeRecord": "10 勝 9 敗 1 延長敗",
         "awayRecord": "13 勝 2 敗 4 延長敗",
-        "avgFor": 3.87,
-        "avgAgainst": 2.87,
-        "homeAvgFor": 3.42,
-        "homeAvgAgainst": 3.21,
+        "avgFor": 3.79,
+        "avgAgainst": 2.85,
+        "homeAvgFor": 3.3,
+        "homeAvgAgainst": 3.15,
         "awayAvgFor": 4.32,
         "awayAvgAgainst": 2.53,
         "ats": "暫無此項資料（來源未提供）",
@@ -12869,9 +12884,28 @@
         "ou": "暫無此項資料（來源未提供）"
       },
       {
+        "name": "猶他猛獁",
+        "key": "UTA",
+        "rank": 6,
+        "conference": "西區",
+        "played": 42,
+        "points": 49,
+        "record": "22 勝 15 敗 5 延長敗",
+        "homeRecord": "10 勝 12 敗 2 延長敗",
+        "awayRecord": "12 勝 3 敗 3 延長敗",
+        "avgFor": 3.12,
+        "avgAgainst": 3.26,
+        "homeAvgFor": 3.04,
+        "homeAvgAgainst": 3.79,
+        "awayAvgFor": 3.22,
+        "awayAvgAgainst": 2.56,
+        "ats": "暫無此項資料（來源未提供）",
+        "ou": "暫無此項資料（來源未提供）"
+      },
+      {
         "name": "聖路易藍調",
         "key": "STL",
-        "rank": 6,
+        "rank": 7,
         "conference": "西區",
         "played": 42,
         "points": 48,
@@ -12890,7 +12924,7 @@
       {
         "name": "達拉斯星辰",
         "key": "DAL",
-        "rank": 7,
+        "rank": 8,
         "conference": "西區",
         "played": 38,
         "points": 47,
@@ -12902,25 +12936,6 @@
         "homeAvgFor": 3.06,
         "homeAvgAgainst": 2.89,
         "awayAvgFor": 3.1,
-        "awayAvgAgainst": 2.65,
-        "ats": "暫無此項資料（來源未提供）",
-        "ou": "暫無此項資料（來源未提供）"
-      },
-      {
-        "name": "猶他猛獁",
-        "key": "UTA",
-        "rank": 8,
-        "conference": "西區",
-        "played": 41,
-        "points": 47,
-        "record": "21 勝 15 敗 5 延長敗",
-        "homeRecord": "10 勝 12 敗 2 延長敗",
-        "awayRecord": "11 勝 3 敗 3 延長敗",
-        "avgFor": 3.15,
-        "avgAgainst": 3.32,
-        "homeAvgFor": 3.04,
-        "homeAvgAgainst": 3.79,
-        "awayAvgFor": 3.29,
         "awayAvgAgainst": 2.65,
         "ats": "暫無此項資料（來源未提供）",
         "ou": "暫無此項資料（來源未提供）"
