@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T03:18:47Z",
+  "builtAt": "2027-01-01T03:43:55Z",
   "game": {
     "id": "401910232",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/01",
     "venue": "Smoothie King Center",
     "city": "紐奧良",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T01:00Z",
-      "status": "進行中",
-      "awayScore": "102",
-      "homeScore": "93",
+      "status": "已結束",
+      "awayScore": 116,
+      "homeScore": 111,
       "period": 4,
-      "clock": "4:03"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 32,
+          "home": 28
+        },
+        {
+          "period": 2,
+          "away": 37,
+          "home": 31
+        },
+        {
+          "period": 3,
+          "away": 21,
+          "home": 19
+        },
+        {
+          "period": 4,
+          "away": 26,
+          "home": 33
+        }
+      ]
     },
     "away": {
       "key": "LAL",
@@ -769,7 +791,7 @@
       "lastOvertime": false,
       "lastCity": "洛杉磯",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -854,7 +876,7 @@
         "net": 3.7
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 7
   },
   "home": {
@@ -1285,7 +1307,7 @@
       "lastOvertime": false,
       "lastCity": "底特律",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1375,7 +1397,7 @@
         "net": -21.8
       }
     },
-    "officialSeasonGames": 35,
+    "officialSeasonGames": 36,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [

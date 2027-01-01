@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T03:19:07Z",
+  "builtAt": "2027-01-01T03:44:13Z",
   "game": {
     "id": "401927753",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/01",
     "venue": "Charles Koch Arena",
     "city": "Wichita",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T01:00Z",
-      "status": "進行中",
-      "awayScore": "78",
-      "homeScore": "78",
+      "status": "已結束",
+      "awayScore": 78,
+      "homeScore": 80,
       "period": 2,
-      "clock": "0:14"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 38,
+          "home": 42
+        },
+        {
+          "period": 2,
+          "away": 40,
+          "home": 38
+        }
+      ]
     },
     "away": {
       "key": "249",
@@ -368,7 +380,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -692,7 +704,7 @@
       "lastOvertime": false,
       "lastCity": null,
       "thisSide": "主場",
-      "venueStreak": 4,
+      "venueStreak": 5,
       "cupSeen": false
     },
     "distinctLast5": 5,

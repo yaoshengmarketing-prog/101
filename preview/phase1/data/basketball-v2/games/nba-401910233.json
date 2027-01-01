@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T03:18:48Z",
+  "builtAt": "2027-01-01T03:43:55Z",
   "game": {
     "id": "401910233",
     "leagueId": "nba",
@@ -11,19 +11,41 @@
     "taiwanDate": "2027/01/01",
     "venue": "Paycom Center",
     "city": "奧克拉荷馬市",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T01:00Z",
-      "status": "進行中",
-      "awayScore": "98",
-      "homeScore": "100",
+      "status": "已結束",
+      "awayScore": 109,
+      "homeScore": 114,
       "period": 4,
-      "clock": "5:35"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 24,
+          "home": 23
+        },
+        {
+          "period": 2,
+          "away": 30,
+          "home": 33
+        },
+        {
+          "period": 3,
+          "away": 33,
+          "home": 30
+        },
+        {
+          "period": 4,
+          "away": 22,
+          "home": 28
+        }
+      ]
     },
     "away": {
       "key": "MIA",
       "name": "熱火",
-      "badge": "東區第 3"
+      "badge": "東區第 5"
     },
     "home": {
       "key": "OKC",
@@ -216,7 +238,7 @@
   "away": {
     "key": "MIA",
     "name": "熱火",
-    "badge": "東區第 3",
+    "badge": "東區第 5",
     "season": {
       "games": 33,
       "wins": 20,
@@ -634,7 +656,7 @@
       "lastOvertime": false,
       "lastCity": "達拉斯",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 4,
@@ -714,7 +736,7 @@
         "net": -9.0
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1151,7 +1173,7 @@
       "lastOvertime": false,
       "lastCity": "奧克拉荷馬市",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false
     },
     "distinctLast5": 5,
@@ -1251,51 +1273,10 @@
         "net": 3.5
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
-    {
-      "oppKey": "MIL",
-      "oppName": "公鹿",
-      "awayTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/11/19",
-            "side": "主場",
-            "scored": 137,
-            "conceded": 130,
-            "team": "熱火",
-            "opp": "公鹿",
-            "result": "勝"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 1 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/30",
-            "side": "主場",
-            "scored": 116,
-            "conceded": 104,
-            "team": "雷霆",
-            "opp": "公鹿",
-            "result": "勝"
-          },
-          {
-            "taiwanDate": "2026/11/29",
-            "side": "客場",
-            "scored": 111,
-            "conceded": 119,
-            "team": "雷霆",
-            "opp": "公鹿",
-            "result": "敗"
-          }
-        ]
-      }
-    },
     {
       "oppKey": "DAL",
       "oppName": "獨行俠",
@@ -1332,6 +1313,47 @@
             "conceded": 120,
             "team": "雷霆",
             "opp": "獨行俠",
+            "result": "敗"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "MIL",
+      "oppName": "公鹿",
+      "awayTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/11/19",
+            "side": "主場",
+            "scored": 137,
+            "conceded": 130,
+            "team": "熱火",
+            "opp": "公鹿",
+            "result": "勝"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/30",
+            "side": "主場",
+            "scored": 116,
+            "conceded": 104,
+            "team": "雷霆",
+            "opp": "公鹿",
+            "result": "勝"
+          },
+          {
+            "taiwanDate": "2026/11/29",
+            "side": "客場",
+            "scored": 111,
+            "conceded": 119,
+            "team": "雷霆",
+            "opp": "公鹿",
             "result": "敗"
           }
         ]

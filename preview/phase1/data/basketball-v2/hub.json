@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T03:18:39Z",
+  "builtAt": "2027-01-01T03:43:48Z",
   "dates": [
     "2027/01/01",
     "2027/01/02"
@@ -245,12 +245,34 @@
           "league": "NBA 美國職籃",
           "taiwanTime": "2027/01/01 09:00",
           "taiwanDate": "2027/01/01",
-          "status": "進行中",
+          "status": "已結束",
           "start": "2027-01-01T01:00Z",
-          "awayScore": "102",
-          "homeScore": "93",
+          "awayScore": 116,
+          "homeScore": 111,
           "period": 4,
-          "clock": "4:03",
+          "clock": "0.0",
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 32,
+              "home": 28
+            },
+            {
+              "period": 2,
+              "away": 37,
+              "home": 31
+            },
+            {
+              "period": 3,
+              "away": 21,
+              "home": 19
+            },
+            {
+              "period": 4,
+              "away": 26,
+              "home": 33
+            }
+          ],
           "away": "湖人",
           "home": "鵜鶘",
           "file": "data/basketball-v2/games/nba-401910232.json"
@@ -261,12 +283,34 @@
           "league": "NBA 美國職籃",
           "taiwanTime": "2027/01/01 09:00",
           "taiwanDate": "2027/01/01",
-          "status": "進行中",
+          "status": "已結束",
           "start": "2027-01-01T01:00Z",
-          "awayScore": "98",
-          "homeScore": "100",
+          "awayScore": 109,
+          "homeScore": 114,
           "period": 4,
-          "clock": "5:35",
+          "clock": "0.0",
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 24,
+              "home": 23
+            },
+            {
+              "period": 2,
+              "away": 30,
+              "home": 33
+            },
+            {
+              "period": 3,
+              "away": 33,
+              "home": 30
+            },
+            {
+              "period": 4,
+              "away": 22,
+              "home": 28
+            }
+          ],
           "away": "熱火",
           "home": "雷霆",
           "file": "data/basketball-v2/games/nba-401910233.json"
@@ -279,10 +323,10 @@
           "taiwanDate": "2027/01/01",
           "status": "進行中",
           "start": "2027-01-01T02:00Z",
-          "awayScore": "52",
-          "homeScore": "71",
-          "period": 2,
-          "clock": "0.0",
+          "awayScore": "66",
+          "homeScore": "78",
+          "period": 3,
+          "clock": "7:06",
           "away": "尼克",
           "home": "太陽",
           "file": "data/basketball-v2/games/nba-401910234.json"
@@ -367,22 +411,6 @@
       "reason": null,
       "games": [
         {
-          "id": "401927753",
-          "leagueId": "ncaam",
-          "league": "NCAA 美國大學籃球",
-          "taiwanTime": "2027/01/01 09:00",
-          "taiwanDate": "2027/01/01",
-          "status": "進行中",
-          "start": "2027-01-01T01:00Z",
-          "awayScore": "78",
-          "homeScore": "78",
-          "period": 2,
-          "clock": "0:14",
-          "away": "北德克薩斯大學蠻橫格林",
-          "home": "威奇塔州立大學割麥者",
-          "file": "data/basketball-v2/games/ncaam-401927753.json"
-        },
-        {
           "id": "401911711",
           "leagueId": "ncaam",
           "league": "NCAA 美國大學籃球",
@@ -390,10 +418,10 @@
           "taiwanDate": "2027/01/01",
           "status": "進行中",
           "start": "2027-01-01T01:45Z",
-          "awayScore": "54",
-          "homeScore": "45",
+          "awayScore": "74",
+          "homeScore": "65",
           "period": 2,
-          "clock": "9:56",
+          "clock": "1:29",
           "away": "田納西州立大學老虎",
           "home": "南印第安納大學尖叫鷹",
           "file": "data/basketball-v2/games/ncaam-401911711.json"
@@ -406,10 +434,10 @@
           "taiwanDate": "2027/01/01",
           "status": "進行中",
           "start": "2027-01-01T02:00Z",
-          "awayScore": "40",
-          "homeScore": "38",
+          "awayScore": "52",
+          "homeScore": "52",
           "period": 2,
-          "clock": "12:55",
+          "clock": "4:29",
           "away": "加利福尼亞大學聖塔芭芭拉分校高卓人",
           "home": "加州浸會大學槍騎兵",
           "file": "data/basketball-v2/games/ncaam-401917389.json"
@@ -422,10 +450,10 @@
           "taiwanDate": "2027/01/01",
           "status": "進行中",
           "start": "2027-01-01T02:00Z",
-          "awayScore": "44",
-          "homeScore": "63",
+          "awayScore": "70",
+          "homeScore": "91",
           "period": 2,
-          "clock": "12:12",
+          "clock": "2:12",
           "away": "猶他科技大學拓荒者",
           "home": "愛達荷大學汪達爾人",
           "file": "data/basketball-v2/games/ncaam-401913427.json"
@@ -1620,6 +1648,34 @@
           "away": "西肯塔基大學山頂人",
           "home": "肯尼索州立大學貓頭鷹",
           "file": "data/basketball-v2/games/ncaam-401905605.json"
+        },
+        {
+          "id": "401927753",
+          "leagueId": "ncaam",
+          "league": "NCAA 美國大學籃球",
+          "taiwanTime": "2027/01/01 09:00",
+          "taiwanDate": "2027/01/01",
+          "status": "已結束",
+          "start": "2027-01-01T01:00Z",
+          "awayScore": 78,
+          "homeScore": 80,
+          "period": 2,
+          "clock": "0:00",
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 38,
+              "home": 42
+            },
+            {
+              "period": 2,
+              "away": 40,
+              "home": 38
+            }
+          ],
+          "away": "北德克薩斯大學蠻橫格林",
+          "home": "威奇塔州立大學割麥者",
+          "file": "data/basketball-v2/games/ncaam-401927753.json"
         },
         {
           "id": "401924727",
