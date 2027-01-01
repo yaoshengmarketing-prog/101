@@ -206,7 +206,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 503,
+      "count": 432,
       "attempts": [
         {
           "httpStatus": 200
@@ -220,7 +220,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 220,
+      "count": 217,
       "attempts": [
         {
           "httpStatus": 200
@@ -291,6 +291,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.stats.401892109",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892109",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -711,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1877,
+      "count": 1878,
       "attempts": [
         {
           "httpStatus": 200
@@ -1412,7 +1426,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 326,
+      "count": 430,
       "attempts": [
         {
           "httpStatus": 200
@@ -2021,13 +2035,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2136,7 +2153,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 69,
+      "count": 117,
       "attempts": [
         {
           "httpStatus": 200
@@ -2150,7 +2167,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 5,
+      "count": 53,
       "attempts": [
         {
           "httpStatus": 200
