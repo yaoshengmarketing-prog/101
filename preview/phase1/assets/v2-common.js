@@ -72,6 +72,35 @@
     return [...(games || [])].sort((a, b) => kickoffStamp(a).localeCompare(kickoffStamp(b), "zh-Hant"));
   }
 
+  function isFinishedGame(game) {
+    const st = String(game?.status || "").trim();
+    const state = String(game?.state || "").trim().toLowerCase();
+    return state === "post" || /^(已結束|已完賽|完賽|final|post|ft|aet|pen)/i.test(st);
+  }
+
+  function sortUpcomingFirst(games) {
+    return [...(games || [])].sort((a, b) => {
+      const fa = isFinishedGame(a) ? 1 : 0;
+      const fb = isFinishedGame(b) ? 1 : 0;
+      if (fa !== fb) return fa - fb;
+      return kickoffStamp(a).localeCompare(kickoffStamp(b), "zh-Hant");
+    });
+  }
+
+  function renderHubGameGroups(games, renderItem) {
+    const sorted = sortUpcomingFirst(games);
+    const upcoming = sorted.filter(g => !isFinishedGame(g));
+    const finished = sorted.filter(g => isFinishedGame(g));
+    let html = "";
+    if (upcoming.length) {
+      html += `<div class="game-list">${upcoming.map(renderItem).join("")}</div>`;
+    }
+    if (finished.length) {
+      html += `<h3>已結束　${finished.length} 場</h3><div class="game-list">${finished.map(renderItem).join("")}</div>`;
+    }
+    return html;
+  }
+
   const TITLE_WIDTH_LIMIT = 640;
   const FOOTBALL_LEAGUE_PAGES = {
     epl: "eng.1",
@@ -1156,7 +1185,7 @@
     bindHubTabs, siteNav, bindTheme, applyTheme,
     liveGame, previewGame, matchBoard, liveGameLink, watchHub, watchMatch, watchGames, paintGameLinks, bindMatchDetails,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, FOOTBALL_LEAGUE_PAGES, PAGE_SEO, TITLE_WIDTH_LIMIT,
-    leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff,
+    leagueLabel, mdDate, isoDate, kickoffStamp, sortByKickoff, isFinishedGame, sortUpcomingFirst, renderHubGameGroups,
     pageSeo, serpWidth, fitTitle, headingFromTitle, clockOf, taiwanStamp, tennisLeagueLabel,
     numericLotteryCode, basketballTitle, footballTitle, hockeyTitle, tennisTitle,
     basketballSeo, footballSeo, hockeySeo, tennisSeo, matchHeading,
