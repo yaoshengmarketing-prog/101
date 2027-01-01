@@ -76,12 +76,17 @@ function storeHistoryGame(archive,row) {
 
 const orderedGames = archive => Object.values(archive).sort((a,b) => a.start.localeCompare(b.start) || a.id-b.id);
 const indexedGames = history => Object.fromEntries((history?.games ?? []).map(row => [row.id,row]));
+// 官方每週賽程可跨查詢範圍重疊；只去除完全相同的同 ID 觀測。
+// 同 ID 但時間、比分、球季等衝突，仍保留兩筆讓擴窗核對拒絕。
+const distinctOfficial = rows => [...new Map(rows.map(row => [
+  JSON.stringify([row.id,row.start,row.teams,row.status,row.stage,row.season,row.finish,row.score,row.zone]),row
+])).values()];
 
-export function repairHockeyHistory(history, primary, official, seasonStart) {
+export function repairHockeyHistory(history, primary, official, seasonStart, primaryCandidates = primary) {
   if (!seasonStart) return {history,backfilled:[],corrected:[]};
   const checks = new Map(official.filter(row => row.status === 'final').map(row => [gameKey(row),row]));
   const verified = primary.flatMap(game => {
-    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks,primary,official,seasonStart));
+    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks,primaryCandidates,official,seasonStart));
     return row && easternDay(row.start) >= seasonStart ? [row] : [];
   });
   const prior = history?.seasonStart === seasonStart ? history : null;
@@ -106,7 +111,7 @@ export async function sweepHockeyHistory(history,games,request,log = console.log
   if (!official.complete) log('::warning::NHL 部分官方賽程未取得或達到掃描上限，沿用已核對的比分');
   const seasonStart = official.seasonStart?.startsWith(String(latest)) ?
     official.seasonStart : saved?.seasonStart;
-  const result = repairHockeyHistory(history,needsCheck,official.games,seasonStart);
+  const result = repairHockeyHistory(history,needsCheck,official.games,seasonStart,games.filter(game => game.season === latest));
   return {...result,complete:official.complete};
 }
 
@@ -126,20 +131,22 @@ export async function collectSeasonHistory({seasonStart,firstEastern,previous,pr
     loadEspn(needed),Promise.all(weeks.map(loadOfficial)),
   ]);
   const covered = new Set(official.flatMap(source => source.data?.dates ?? []));
-  const officialByDate = Map.groupBy([...official.flatMap(source => source.data?.games ?? []),...officialGames],
+  const officialByDate = Map.groupBy(distinctOfficial([...official.flatMap(source => source.data?.games ?? []),...officialGames]),
     game => easternDay(game.start));
   needed.forEach((date,i) => {
     if (!covered.has(date) || !boards[i].data) return;
-    const checks = new Map((officialByDate.get(date) ?? []).filter(row => row.status === 'final')
+    const candidates = officialByDate.get(date) ?? [];
+    const primary = boards[i].data;
+    const checks = new Map(candidates.filter(row => row.status === 'final')
       .map(row => [gameKey(row),row]));
     // 只鎖定雙方已對全的日期，漏掉的日期下一輪可再補。
     const completed = new Set();
-    for (const game of boards[i].data) {
+    for (const game of primary) {
       if (![2,3].includes(game.stage) || !['final','postponed','cancelled','abandoned'].includes(game.status)) {
         if ([2,3].includes(game.stage)) return;
         continue;
       }
-      const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
+      const row = verifiedHistoryGame(game,matchHistoryGame(game,checks,primary,candidates,seasonStart));
       if (row) {
         storeHistoryGame(archive,row);
         completed.add(row.id);
@@ -148,9 +155,10 @@ export async function collectSeasonHistory({seasonStart,firstEastern,previous,pr
     if ([...checks.values()].filter(row => [2,3].includes(row.stage)).every(row => completed.has(row.id)) &&
         boards[i].data.filter(game => game.status === 'final' && [2,3].includes(game.stage)).length === completed.size) checked.add(date);
   });
-  const checks = new Map(officialGames.map(row => [gameKey(row),row]));
+  const candidates = distinctOfficial(officialGames);
+  const checks = new Map(candidates.map(row => [gameKey(row),row]));
   for (const game of primaryGames) {
-    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks));
+    const row = verifiedHistoryGame(game,matchHistoryGame(game,checks,primaryGames,candidates,seasonStart));
     if (row) storeHistoryGame(archive,row);
   }
   return {schema:1,...prior,seasonStart,checked:[...checked].sort(),

@@ -30,11 +30,15 @@ export function espnHockey(payload) {
     const teams = sides.map(side => competition?.competitors?.find(team => team.homeAway === side));
     const type = competition?.status?.type ?? event.status?.type;
     const status = gameStatus(type?.name);
+    // ESPN NHL 的 year 指球季結束年（例如 2027 為 2026–27 球季）。
+    const endYear = /^\d{4}$/.test(String(event.season?.year ?? '')) ? Number(event.season.year) : null;
+    const season = endYear === null || endYear < 1901 ? null : endYear - 1;
     const row = {
       id:String(event.id), start:timeOf(competition?.date ?? event.date),
       teams:teams.map(side => teamKey(side?.team?.abbreviation)),
       teamIds:teams.map(side => String(side?.team?.id ?? '')),
       stage:event.season?.type, status,
+      ...(season === null ? {} : {season}),
       score:['final','live'].includes(status) ? scorePair(...teams.map(team => team?.score)) : null,
       finish:status === 'final' ? finishType(type.shortDetail ?? '') : null,
       periods:Array.from({length:3},(_,i) => scorePair(...teams.map(team => team?.linescores?.find(item => item.period === i+1)?.value))),
