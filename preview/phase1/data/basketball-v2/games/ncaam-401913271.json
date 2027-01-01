@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T13:06:05Z",
+  "builtAt": "2027-01-01T14:08:29Z",
   "game": {
     "id": "401913271",
     "leagueId": "ncaam",
@@ -103,6 +103,7 @@
     }
   ],
   "h2hAverageTotal": 123.5,
+  "h2hAverageCount": 2,
   "away": {
     "key": "311",
     "name": "緬因大學黑熊",
@@ -193,7 +194,8 @@
         "scored": 50,
         "conceded": 65,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "6 勝 2 敗"
       },
       {
         "taiwanDate": "2026/12/09",
@@ -202,7 +204,8 @@
         "scored": 52,
         "conceded": 74,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "7 勝 2 敗"
       },
       {
         "taiwanDate": "2026/12/13",
@@ -211,7 +214,8 @@
         "scored": 49,
         "conceded": 75,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "7 勝 4 敗"
       },
       {
         "taiwanDate": "2026/12/22",
@@ -220,7 +224,8 @@
         "scored": 56,
         "conceded": 72,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "4 勝 8 敗"
       },
       {
         "taiwanDate": "2026/12/30",
@@ -229,7 +234,8 @@
         "scored": 46,
         "conceded": 62,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "4 勝 7 敗"
       }
     ],
     "winMargin": 10.8,
@@ -250,16 +256,25 @@
       "efg": 49.2,
       "oppEfg": 46.9,
       "twoPct": 49.5,
+      "oppTwoPct": 48.2,
       "threePct": 32.5,
+      "oppThreePct": 30.1,
       "threeShare": 45.2,
+      "oppThreeShare": 41.0,
       "ftPct": 67.8,
+      "oppFtPct": 75.4,
       "ftaPerGame": 19.6,
+      "oppFtaPerGame": 20.9,
+      "ftRate": 37.5,
+      "oppFtRate": 34.6,
       "orbRate": 21.4,
       "drbRate": 63.8,
       "tovPerGame": 14.0,
       "oppTovPerGame": 11.7,
       "foulsPerGame": 17.7,
+      "oppFoulsPerGame": 18.7,
       "astRate": 67.4,
+      "oppAstRate": 61.7,
       "paint": 24.8,
       "oppPaint": 32.4,
       "fast": 8.8,
@@ -300,12 +315,19 @@
         "trail": 8,
         "tie": 0
       },
+      "firstHalfRecord": {
+        "wins": 8,
+        "losses": 8,
+        "ties": 0
+      },
       "halftime": {
         "lead": 8,
         "hold": 4,
         "trail": 8,
         "comeback": 1
       },
+      "q3End": null,
+      "last2Min": null,
       "overtime": 1,
       "regAvg": {
         "scored": 64.1,
@@ -350,12 +372,19 @@
         "trail": 5,
         "tie": 0
       },
+      "firstHalfRecord": {
+        "wins": 5,
+        "losses": 5,
+        "ties": 0
+      },
       "halftime": {
         "lead": 5,
         "hold": 3,
         "trail": 5,
         "comeback": 0
       },
+      "q3End": null,
+      "last2Min": null,
       "overtime": 1,
       "regAvg": {
         "scored": 63.5,
@@ -482,7 +511,15 @@
     },
     "starters": {
       "changed": false,
-      "text": "上一場先發與前一場相同"
+      "text": "上一場先發與前一場相同",
+      "lastStarters": [
+        "Ace Flagg",
+        "Ayden Evans",
+        "Hudson Franz",
+        "Darius Lopes",
+        "DeAndre Williams"
+      ],
+      "lastTaiwanDate": "2026/12/30"
     },
     "rest": {
       "restDays": 3,
@@ -490,6 +527,8 @@
       "backToBack": false,
       "gamesLast7": 1,
       "gamesLast10": 1,
+      "threeInFive": false,
+      "fourInSeven": false,
       "lastTaiwanDate": "2026/12/30",
       "lastSide": "客場",
       "lastOpp": "布朗大學熊",
@@ -497,7 +536,8 @@
       "lastCity": null,
       "thisSide": "客場",
       "venueStreak": 2,
-      "cupSeen": false
+      "cupSeen": false,
+      "cupCount": 0
     },
     "distinctLast5": 5,
     "ats": null,
@@ -528,6 +568,322 @@
         "net": -6.1
       }
     },
+    "sameTier": {
+      "side": null,
+      "todayOppTier": "bot",
+      "todayOppTierLabel": "後段球隊",
+      "vsTodayTier": {
+        "games": 6,
+        "wins": 2,
+        "losses": 4,
+        "record": "2 勝 4 敗",
+        "avg": {
+          "scored": 67.5,
+          "conceded": 73.7
+        },
+        "net": -6.2,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      },
+      "byTier": {
+        "top": {
+          "games": 2,
+          "wins": 0,
+          "losses": 2,
+          "record": "0 勝 2 敗",
+          "avg": {
+            "scored": 51.0,
+            "conceded": 69.5
+          },
+          "net": -18.5,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "mid": {
+          "games": 3,
+          "wins": 1,
+          "losses": 2,
+          "record": "1 勝 2 敗",
+          "avg": {
+            "scored": 58.3,
+            "conceded": 74.7
+          },
+          "net": -16.3,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "bot": {
+          "games": 6,
+          "wins": 2,
+          "losses": 4,
+          "record": "2 勝 4 敗",
+          "avg": {
+            "scored": 67.5,
+            "conceded": 73.7
+          },
+          "net": -6.2,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        }
+      }
+    },
+    "venueTierCross": {
+      "side": "客場",
+      "todayOppTier": "bot",
+      "todayOppTierLabel": "後段球隊",
+      "vsTodayTier": {
+        "games": 3,
+        "wins": 2,
+        "losses": 1,
+        "record": "2 勝 1 敗",
+        "avg": {
+          "scored": 68.3,
+          "conceded": 71.7
+        },
+        "net": -3.3,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      },
+      "byTier": {
+        "top": {
+          "games": 1,
+          "wins": 0,
+          "losses": 1,
+          "record": "0 勝 1 敗",
+          "avg": {
+            "scored": 52.0,
+            "conceded": 74.0
+          },
+          "net": -22.0,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "mid": {
+          "games": 2,
+          "wins": 1,
+          "losses": 1,
+          "record": "1 勝 1 敗",
+          "avg": {
+            "scored": 63.0,
+            "conceded": 74.5
+          },
+          "net": -11.5,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "bot": {
+          "games": 3,
+          "wins": 2,
+          "losses": 1,
+          "record": "2 勝 1 敗",
+          "avg": {
+            "scored": 68.3,
+            "conceded": 71.7
+          },
+          "net": -3.3,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        }
+      }
+    },
+    "sameRest": {
+      "todayBucket": "rest3plus",
+      "todayBucketLabel": "休 3 天以上",
+      "inTodayBucket": {
+        "games": 7,
+        "wins": 2,
+        "losses": 5,
+        "record": "2 勝 5 敗",
+        "avg": {
+          "scored": 60.6,
+          "conceded": 70.4
+        },
+        "net": -9.9,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      },
+      "byBucket": {
+        "b2b": {
+          "games": 2,
+          "wins": 1,
+          "losses": 1,
+          "record": "1 勝 1 敗",
+          "avg": {
+            "scored": 81.0,
+            "conceded": 81.0
+          },
+          "net": 0.0,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "rest1": {
+          "games": 3,
+          "wins": 1,
+          "losses": 2,
+          "record": "1 勝 2 敗",
+          "avg": {
+            "scored": 68.7,
+            "conceded": 69.0
+          },
+          "net": -0.3,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "rest2": {
+          "games": 3,
+          "wins": 1,
+          "losses": 2,
+          "record": "1 勝 2 敗",
+          "avg": {
+            "scored": 62.7,
+            "conceded": 71.3
+          },
+          "net": -8.7,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "rest3plus": {
+          "games": 7,
+          "wins": 2,
+          "losses": 5,
+          "record": "2 勝 5 敗",
+          "avg": {
+            "scored": 60.6,
+            "conceded": 70.4
+          },
+          "net": -9.9,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        }
+      },
+      "todayRoadStreak": 2,
+      "roadStreakStats": {
+        "games": 4,
+        "wins": 3,
+        "losses": 1,
+        "record": "3 勝 1 敗",
+        "avg": {
+          "scored": 72.5,
+          "conceded": 76.8
+        },
+        "net": -4.2,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      }
+    },
+    "starterReplacements": [],
     "scoreLead": "Darius Lopes",
     "scoreLeadWithWithout": {
       "with": {
@@ -643,7 +999,8 @@
         "scored": 42,
         "conceded": 75,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "6 勝 3 敗"
       },
       {
         "taiwanDate": "2026/12/11",
@@ -652,7 +1009,8 @@
         "scored": 60,
         "conceded": 77,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "10 勝 2 敗"
       },
       {
         "taiwanDate": "2026/12/21",
@@ -661,7 +1019,8 @@
         "scored": 99,
         "conceded": 94,
         "overtime": true,
-        "result": "勝"
+        "result": "勝",
+        "oppRecordBefore": "8 勝 4 敗"
       },
       {
         "taiwanDate": "2026/12/23",
@@ -670,7 +1029,8 @@
         "scored": 63,
         "conceded": 77,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "10 勝 2 敗"
       },
       {
         "taiwanDate": "2026/12/30",
@@ -679,7 +1039,8 @@
         "scored": 51,
         "conceded": 75,
         "overtime": false,
-        "result": "敗"
+        "result": "敗",
+        "oppRecordBefore": "1 勝 9 敗"
       }
     ],
     "winMargin": 12.0,
@@ -700,16 +1061,25 @@
       "efg": 48.0,
       "oppEfg": 50.9,
       "twoPct": 53.0,
+      "oppTwoPct": 47.9,
       "threePct": 29.0,
+      "oppThreePct": 38.4,
       "threeShare": 53.3,
+      "oppThreeShare": 30.9,
       "ftPct": 69.3,
+      "oppFtPct": 65.2,
       "ftaPerGame": 15.7,
+      "oppFtaPerGame": 20.5,
+      "ftRate": 27.0,
+      "oppFtRate": 35.7,
       "orbRate": 27.5,
       "drbRate": 71.5,
       "tovPerGame": 11.9,
       "oppTovPerGame": 10.8,
       "foulsPerGame": 17.7,
+      "oppFoulsPerGame": 16.0,
       "astRate": 63.1,
+      "oppAstRate": 48.4,
       "paint": 24.9,
       "oppPaint": 32.9,
       "fast": 6.5,
@@ -750,11 +1120,23 @@
         "trail": 11,
         "tie": 0
       },
+      "firstHalfRecord": {
+        "wins": 5,
+        "losses": 11,
+        "ties": 0
+      },
       "halftime": {
         "lead": 5,
         "hold": 3,
         "trail": 11,
         "comeback": 3
+      },
+      "q3End": null,
+      "last2Min": {
+        "games": 1,
+        "scored": 11.0,
+        "conceded": 15.0,
+        "net": -4.0
       },
       "overtime": 2,
       "regAvg": {
@@ -800,11 +1182,23 @@
         "trail": 6,
         "tie": 0
       },
+      "firstHalfRecord": {
+        "wins": 4,
+        "losses": 6,
+        "ties": 0
+      },
       "halftime": {
         "lead": 4,
         "hold": 3,
         "trail": 6,
         "comeback": 1
+      },
+      "q3End": null,
+      "last2Min": {
+        "games": 1,
+        "scored": 11.0,
+        "conceded": 15.0,
+        "net": -4.0
       },
       "overtime": 1,
       "regAvg": {
@@ -933,7 +1327,15 @@
     },
     "starters": {
       "changed": false,
-      "text": "上一場先發與前一場相同"
+      "text": "上一場先發與前一場相同",
+      "lastStarters": [
+        "Roi Behar",
+        "Andre Pasha",
+        "Onyx Nnani",
+        "Keegan Harvey",
+        "Ty Tabales"
+      ],
+      "lastTaiwanDate": "2026/12/30"
     },
     "rest": {
       "restDays": 3,
@@ -941,6 +1343,8 @@
       "backToBack": false,
       "gamesLast7": 1,
       "gamesLast10": 1,
+      "threeInFive": false,
+      "fourInSeven": false,
       "lastTaiwanDate": "2026/12/30",
       "lastSide": "主場",
       "lastOpp": "哈佛大學深紅",
@@ -948,7 +1352,8 @@
       "lastCity": null,
       "thisSide": "主場",
       "venueStreak": 2,
-      "cupSeen": false
+      "cupSeen": false,
+      "cupCount": 0
     },
     "distinctLast5": 5,
     "ats": null,
@@ -979,6 +1384,347 @@
         "net": -6.0
       }
     },
+    "sameTier": {
+      "side": null,
+      "todayOppTier": "bot",
+      "todayOppTierLabel": "後段球隊",
+      "vsTodayTier": {
+        "games": 4,
+        "wins": 1,
+        "losses": 3,
+        "record": "1 勝 3 敗",
+        "avg": {
+          "scored": 63.8,
+          "conceded": 68.0
+        },
+        "net": -4.2,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      },
+      "byTier": {
+        "top": {
+          "games": 4,
+          "wins": 1,
+          "losses": 3,
+          "record": "1 勝 3 敗",
+          "avg": {
+            "scored": 66.0,
+            "conceded": 80.8
+          },
+          "net": -14.8,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "mid": {
+          "games": 1,
+          "wins": 1,
+          "losses": 0,
+          "record": "1 勝 0 敗",
+          "avg": {
+            "scored": 83.0,
+            "conceded": 79.0
+          },
+          "net": 4.0,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "bot": {
+          "games": 4,
+          "wins": 1,
+          "losses": 3,
+          "record": "1 勝 3 敗",
+          "avg": {
+            "scored": 63.8,
+            "conceded": 68.0
+          },
+          "net": -4.2,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        }
+      }
+    },
+    "venueTierCross": {
+      "side": "主場",
+      "todayOppTier": "bot",
+      "todayOppTierLabel": "後段球隊",
+      "vsTodayTier": {
+        "games": 3,
+        "wins": 1,
+        "losses": 2,
+        "record": "1 勝 2 敗",
+        "avg": {
+          "scored": 66.0,
+          "conceded": 71.3
+        },
+        "net": -5.3,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      },
+      "byTier": {
+        "top": {
+          "games": 1,
+          "wins": 1,
+          "losses": 0,
+          "record": "1 勝 0 敗",
+          "avg": {
+            "scored": 99.0,
+            "conceded": 94.0
+          },
+          "net": 5.0,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "mid": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "record": null,
+          "avg": null,
+          "net": null,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "bot": {
+          "games": 3,
+          "wins": 1,
+          "losses": 2,
+          "record": "1 勝 2 敗",
+          "avg": {
+            "scored": 66.0,
+            "conceded": 71.3
+          },
+          "net": -5.3,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        }
+      }
+    },
+    "sameRest": {
+      "todayBucket": "rest3plus",
+      "todayBucketLabel": "休 3 天以上",
+      "inTodayBucket": {
+        "games": 6,
+        "wins": 3,
+        "losses": 3,
+        "record": "3 勝 3 敗",
+        "avg": {
+          "scored": 69.2,
+          "conceded": 75.5
+        },
+        "net": -6.3,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      },
+      "byBucket": {
+        "b2b": {
+          "games": 0,
+          "wins": 0,
+          "losses": 0,
+          "record": null,
+          "avg": null,
+          "net": null,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "rest1": {
+          "games": 4,
+          "wins": 1,
+          "losses": 3,
+          "record": "1 勝 3 敗",
+          "avg": {
+            "scored": 66.5,
+            "conceded": 71.8
+          },
+          "net": -5.2,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "rest2": {
+          "games": 5,
+          "wins": 1,
+          "losses": 4,
+          "record": "1 勝 4 敗",
+          "avg": {
+            "scored": 61.0,
+            "conceded": 66.8
+          },
+          "net": -5.8,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        },
+        "rest3plus": {
+          "games": 6,
+          "wins": 3,
+          "losses": 3,
+          "record": "3 勝 3 敗",
+          "avg": {
+            "scored": 69.2,
+            "conceded": 75.5
+          },
+          "net": -6.3,
+          "ats": {
+            "spreadOver": 0,
+            "spreadUnder": 0,
+            "spreadPush": 0,
+            "spreadCounted": 0,
+            "totalOver": 0,
+            "totalUnder": 0,
+            "totalPush": 0,
+            "totalCounted": 0
+          }
+        }
+      },
+      "todayRoadStreak": null,
+      "roadStreakStats": {
+        "games": 3,
+        "wins": 1,
+        "losses": 2,
+        "record": "1 勝 2 敗",
+        "avg": {
+          "scored": 64.7,
+          "conceded": 76.0
+        },
+        "net": -11.3,
+        "ats": {
+          "spreadOver": 0,
+          "spreadUnder": 0,
+          "spreadPush": 0,
+          "spreadCounted": 0,
+          "totalOver": 0,
+          "totalUnder": 0,
+          "totalPush": 0,
+          "totalCounted": 0
+        }
+      }
+    },
+    "starterReplacements": [
+      {
+        "absent": "Eric Chatfield Jr.",
+        "missedGames": 6,
+        "replacements": [
+          {
+            "name": "Ty Tabales",
+            "games": 5,
+            "mpg": 25.0,
+            "ppg": 5.8
+          },
+          {
+            "name": "Elijah Hayeems",
+            "games": 3,
+            "mpg": 18.3,
+            "ppg": 4.0
+          }
+        ]
+      },
+      {
+        "absent": "Keegan Harvey",
+        "missedGames": 1,
+        "replacements": [
+          {
+            "name": "Duane Thompson",
+            "games": 1,
+            "mpg": 35.0,
+            "ppg": 19.0
+          }
+        ]
+      }
+    ],
     "scoreLead": "Andre Pasha",
     "scoreLeadWithWithout": {
       "with": {
@@ -1016,9 +1762,13 @@
             "side": "客場",
             "scored": 46,
             "conceded": 62,
+            "margin": -16,
             "team": "緬因大學黑熊",
             "opp": "布朗大學熊",
-            "result": "敗"
+            "oppRecordBefore": "4 勝 7 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       },
@@ -1030,9 +1780,13 @@
             "side": "主場",
             "scored": 64,
             "conceded": 67,
+            "margin": -3,
             "team": "布萊恩特大學鬥牛犬",
             "opp": "布朗大學熊",
-            "result": "敗"
+            "oppRecordBefore": "2 勝 6 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       }
@@ -1048,9 +1802,13 @@
             "side": "客場",
             "scored": 44,
             "conceded": 76,
+            "margin": -32,
             "team": "緬因大學黑熊",
             "opp": "麻薩諸塞大學民兵",
-            "result": "敗"
+            "oppRecordBefore": "2 勝 2 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       },
@@ -1062,9 +1820,13 @@
             "side": "客場",
             "scored": 83,
             "conceded": 79,
+            "margin": 4,
             "team": "布萊恩特大學鬥牛犬",
             "opp": "麻薩諸塞大學民兵",
-            "result": "勝"
+            "oppRecordBefore": "2 勝 1 敗",
+            "result": "勝",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       }
@@ -1080,9 +1842,13 @@
             "side": "客場",
             "scored": 69,
             "conceded": 67,
+            "margin": 2,
             "team": "緬因大學黑熊",
             "opp": "昆尼皮亞克大學山貓",
-            "result": "勝"
+            "oppRecordBefore": "2 勝 3 敗",
+            "result": "勝",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       },
@@ -1094,9 +1860,13 @@
             "side": "客場",
             "scored": 56,
             "conceded": 66,
+            "margin": -10,
             "team": "布萊恩特大學鬥牛犬",
             "opp": "昆尼皮亞克大學山貓",
-            "result": "敗"
+            "oppRecordBefore": "0 勝 1 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       }
@@ -1112,9 +1882,13 @@
             "side": "客場",
             "scored": 56,
             "conceded": 83,
+            "margin": -27,
             "team": "緬因大學黑熊",
             "opp": "普羅維登斯學院修道士",
-            "result": "敗"
+            "oppRecordBefore": null,
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       },
@@ -1126,14 +1900,63 @@
             "side": "客場",
             "scored": 55,
             "conceded": 78,
+            "margin": -23,
             "team": "布萊恩特大學鬥牛犬",
             "opp": "普羅維登斯學院修道士",
-            "result": "敗"
+            "oppRecordBefore": "1 勝 1 敗",
+            "result": "敗",
+            "spreadResult": null,
+            "totalResult": null
           }
         ]
       }
     }
   ],
+  "commonOpponentsSummary": {
+    "opponentCount": 4,
+    "away": {
+      "games": 4,
+      "wins": 1,
+      "losses": 3,
+      "record": "1 勝 3 敗",
+      "avg": {
+        "scored": 53.8,
+        "conceded": 72.0
+      },
+      "net": -18.2,
+      "ats": {
+        "spreadOver": 0,
+        "spreadUnder": 0,
+        "spreadPush": 0,
+        "spreadCounted": 0,
+        "totalOver": 0,
+        "totalUnder": 0,
+        "totalPush": 0,
+        "totalCounted": 0
+      }
+    },
+    "home": {
+      "games": 4,
+      "wins": 1,
+      "losses": 3,
+      "record": "1 勝 3 敗",
+      "avg": {
+        "scored": 64.5,
+        "conceded": 72.5
+      },
+      "net": -8.0,
+      "ats": {
+        "spreadOver": 0,
+        "spreadUnder": 0,
+        "spreadPush": 0,
+        "spreadCounted": 0,
+        "totalOver": 0,
+        "totalUnder": 0,
+        "totalPush": 0,
+        "totalCounted": 0
+      }
+    }
+  },
   "leagueAverage": null,
   "leagueAverageNote": "聯盟平均",
   "referee": {

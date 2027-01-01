@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T13:13:23Z",
+  "builtAt": "2027-01-01T14:06:35Z",
   "game": {
     "id": "401910234",
     "leagueId": "nba",
@@ -716,19 +716,19 @@
     },
     "injuries": [
       {
-        "name": "奧努諾比",
-        "status": "出賽待定",
-        "updated": "2027-01-01T05:25Z"
+        "name": "克拉克森",
+        "status": "缺陣",
+        "updated": "2027-01-01T03:52Z"
       },
       {
         "name": "蘭德瑞·沙梅特",
-        "status": "出賽待定",
-        "updated": "2027-01-01T05:24Z"
+        "status": "缺陣",
+        "updated": "2026-12-31T20:07Z"
       },
       {
-        "name": "克拉克森",
-        "status": "出賽待定",
-        "updated": "2027-01-01T05:24Z"
+        "name": "奧努諾比",
+        "status": "缺陣",
+        "updated": "2026-12-31T20:04Z"
       },
       {
         "name": "麥克布萊德",
@@ -1305,12 +1305,12 @@
       "loss11plus": 9
     },
     "pace": 100.0,
-    "ortg": 112.2,
-    "drtg": 113.6,
+    "ortg": 112.3,
+    "drtg": 113.7,
     "netRtg": -1.4,
     "factors": {
       "efg": 54.3,
-      "oppEfg": 54.8,
+      "oppEfg": 54.7,
       "twoPct": 54.0,
       "oppTwoPct": 53.9,
       "threePct": 36.5,
@@ -1324,7 +1324,7 @@
       "ftRate": 25.4,
       "oppFtRate": 28.4,
       "orbRate": 27.4,
-      "drbRate": 69.2,
+      "drbRate": 69.1,
       "tovPerGame": 14.1,
       "oppTovPerGame": 15.8,
       "foulsPerGame": 21.0,
@@ -1672,8 +1672,8 @@
     "injuries": [
       {
         "name": "穆雷",
-        "status": "出賽待定",
-        "updated": "2027-01-01T05:25Z"
+        "status": "缺陣",
+        "updated": "2027-01-01T01:13Z"
       },
       {
         "name": "皮特",
@@ -2097,59 +2097,6 @@
   },
   "commonOpponents": [
     {
-      "oppKey": "PHI",
-      "oppName": "76人",
-      "awayTeam": {
-        "record": "0 勝 2 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/10/31",
-            "side": "客場",
-            "scored": 93,
-            "conceded": 98,
-            "margin": -5,
-            "team": "尼克",
-            "opp": "76人",
-            "oppRecordBefore": "4 勝 1 敗",
-            "result": "敗",
-            "spreadResult": "倒",
-            "totalResult": "小"
-          },
-          {
-            "taiwanDate": "2026/10/21",
-            "side": "主場",
-            "scored": 100,
-            "conceded": 106,
-            "margin": -6,
-            "team": "尼克",
-            "opp": "76人",
-            "oppRecordBefore": null,
-            "result": "敗",
-            "spreadResult": "倒",
-            "totalResult": "小"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/31",
-            "side": "主場",
-            "scored": 123,
-            "conceded": 117,
-            "margin": 6,
-            "team": "太陽",
-            "opp": "76人",
-            "oppRecordBefore": "22 勝 11 敗",
-            "result": "勝",
-            "spreadResult": "過",
-            "totalResult": "大"
-          }
-        ]
-      }
-    },
-    {
       "oppKey": "UTAH",
       "oppName": "爵士",
       "awayTeam": {
@@ -2226,18 +2173,26 @@
             "side": "客場",
             "scored": 93,
             "conceded": 98,
+            "margin": -5,
             "team": "尼克",
             "opp": "76人",
-            "result": "敗"
+            "oppRecordBefore": "4 勝 1 敗",
+            "result": "敗",
+            "spreadResult": "倒",
+            "totalResult": "小"
           },
           {
             "taiwanDate": "2026/10/21",
             "side": "主場",
             "scored": 100,
             "conceded": 106,
+            "margin": -6,
             "team": "尼克",
             "opp": "76人",
-            "result": "敗"
+            "oppRecordBefore": null,
+            "result": "敗",
+            "spreadResult": "倒",
+            "totalResult": "小"
           }
         ]
       },
@@ -2249,9 +2204,13 @@
             "side": "主場",
             "scored": 123,
             "conceded": 117,
+            "margin": 6,
             "team": "太陽",
             "opp": "76人",
-            "result": "勝"
+            "oppRecordBefore": "22 勝 11 敗",
+            "result": "勝",
+            "spreadResult": "過",
+            "totalResult": "大"
           }
         ]
       }
@@ -2456,8 +2415,8 @@
     "status": "已公布",
     "crew": [
       "Justin Van Duyne",
-      "Dannica Baroody",
-      "Brandon Schwab"
+      "Brandon Schwab",
+      "Dannica Baroody"
     ],
     "leagueAvgFouls": 42.5,
     "leagueAvgFta": 48.1,
@@ -2470,20 +2429,20 @@
         "avgTotalFta": 44.8
       },
       {
-        "name": "Dannica Baroody",
-        "games": 15,
-        "avgTotalFouls": 43.8,
-        "avgTotalFta": 51.3
-      },
-      {
         "name": "Brandon Schwab",
         "games": 18,
         "avgTotalFouls": 41.5,
         "avgTotalFta": 45.9
+      },
+      {
+        "name": "Dannica Baroody",
+        "games": 15,
+        "avgTotalFouls": 43.8,
+        "avgTotalFta": 51.3
       }
     ]
   },
-  "injuryUpdated": "2027/01/01 13:25",
+  "injuryUpdated": "2027/01/01 11:52",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
