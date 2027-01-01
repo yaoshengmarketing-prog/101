@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T03:43:55Z",
+  "builtAt": "2027-01-01T03:56:39Z",
   "game": {
     "id": "401910234",
     "leagueId": "nba",
@@ -15,10 +15,10 @@
     "scoreboard": {
       "start": "2027-01-01T02:00Z",
       "status": "進行中",
-      "awayScore": "66",
-      "homeScore": "78",
+      "awayScore": "71",
+      "homeScore": "88",
       "period": 3,
-      "clock": "7:06"
+      "clock": "3:38"
     },
     "away": {
       "key": "NY",
@@ -626,6 +626,11 @@
     },
     "injuries": [
       {
+        "name": "克拉克森",
+        "status": "缺陣",
+        "updated": "2027-01-01T03:46Z"
+      },
+      {
         "name": "蘭德瑞·沙梅特",
         "status": "缺陣",
         "updated": "2026-12-31T20:07Z"
@@ -644,11 +649,6 @@
         "name": "迪亞瓦拉",
         "status": "缺陣",
         "updated": "2026-12-30T23:20Z"
-      },
-      {
-        "name": "尼克爾",
-        "status": "出賽待定",
-        "updated": "2026-12-28T16:36Z"
       }
     ],
     "playersAvailable": true,
@@ -1222,47 +1222,6 @@
   },
   "commonOpponents": [
     {
-      "oppKey": "PHI",
-      "oppName": "76人",
-      "awayTeam": {
-        "record": "0 勝 2 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/10/31",
-            "side": "客場",
-            "scored": 93,
-            "conceded": 98,
-            "team": "尼克",
-            "opp": "76人",
-            "result": "敗"
-          },
-          {
-            "taiwanDate": "2026/10/21",
-            "side": "主場",
-            "scored": 100,
-            "conceded": 106,
-            "team": "尼克",
-            "opp": "76人",
-            "result": "敗"
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "taiwanDate": "2026/12/31",
-            "side": "主場",
-            "scored": 123,
-            "conceded": 117,
-            "team": "太陽",
-            "opp": "76人",
-            "result": "勝"
-          }
-        ]
-      }
-    },
-    {
       "oppKey": "UTAH",
       "oppName": "爵士",
       "awayTeam": {
@@ -1307,6 +1266,47 @@
             "conceded": 101,
             "team": "太陽",
             "opp": "爵士",
+            "result": "勝"
+          }
+        ]
+      }
+    },
+    {
+      "oppKey": "PHI",
+      "oppName": "76人",
+      "awayTeam": {
+        "record": "0 勝 2 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/10/31",
+            "side": "客場",
+            "scored": 93,
+            "conceded": 98,
+            "team": "尼克",
+            "opp": "76人",
+            "result": "敗"
+          },
+          {
+            "taiwanDate": "2026/10/21",
+            "side": "主場",
+            "scored": 100,
+            "conceded": 106,
+            "team": "尼克",
+            "opp": "76人",
+            "result": "敗"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "taiwanDate": "2026/12/31",
+            "side": "主場",
+            "scored": 123,
+            "conceded": 117,
+            "team": "太陽",
+            "opp": "76人",
             "result": "勝"
           }
         ]
@@ -1433,7 +1433,7 @@
     "status": "已公布",
     "crew": []
   },
-  "injuryUpdated": "2027/01/01 09:13",
+  "injuryUpdated": "2027/01/01 11:46",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
