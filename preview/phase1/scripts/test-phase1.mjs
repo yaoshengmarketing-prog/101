@@ -118,7 +118,7 @@ test('每日圖卡各分頁保留總場數，每日圖卡只顯示台灣隊名',
   assert.match(second,/<div class="export-score"><small>終場比分<\/small>2 : 0<\/div>/);
   assert.match(first,/<th scope="col">讓分<\/th><th scope="col" class="market-total">大小<\/th>/);
   assert.match(second,/<th scope="row">運彩<\/th>.*科芬特里城<\/span> <b>-1<\/b>.*2\.5/);
-  assert.match(first,/<th scope="row">國際<\/th><td><span class="market-empty">–<\/span>/);
+  assert.ok(first.includes('<th scope="row">國際</th><td></td><td class="market-total"></td>'));
   assert.doesNotMatch(first,/預覽版|尚無資料/);
   for (const html of [first,second]) {
     const rows = [...html.matchAll(/class="export-row"/g)].length;
