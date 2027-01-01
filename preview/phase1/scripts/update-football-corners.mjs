@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {cornerDataDir, cornerLeagues, cornerSeason, cornerPair, sameCornerGame, cornerWindow, cornerCoverage,
   completedCornerGames, readCornerJson, readCornerArchive, writeCornerJson, writeCornerStatus,
-  cornerRequester, fetchCornerSummary, storeCornerMatch} from './football-corners.mjs';
+  cornerRequester, fetchCornerSummary, storeCornerMatch, applyVerifiedCornerCorrection} from './football-corners.mjs';
 
 export async function updateFootballCorners({dataDir = cornerDataDir, now = new Date(), season = cornerSeason(now),
   backfill = false, limit = backfill ? 150 : 24, league, log = console.log, network = {}} = {}) {
@@ -22,8 +22,11 @@ export async function updateFootballCorners({dataDir = cornerDataDir, now = new 
   const rows = Object.entries(history).filter(([key]) => !league || key.startsWith(league + '/'))
     .sort(([a,first],[b,second]) => Date.parse(second.start) - Date.parse(first.start) || a.localeCompare(b));
   const [missing, saved] = [[],[]];
+  let changed = 0;
   for (const [key,row] of rows) {
-    const match = archive.matches[key];
+    const priorMatch = archive.matches[key];
+    const match = applyVerifiedCornerCorrection(key,row,priorMatch);
+    if (match !== priorMatch && storeCornerMatch(archive,key,match)) changed++;
     if (!sameCornerGame(row,match) || !cornerPair(match.full)) missing.push(key);
     else if (Date.parse(row.start) >= recentStart) saved.push(key);
   }
@@ -32,7 +35,7 @@ export async function updateFootballCorners({dataDir = cornerDataDir, now = new 
   const cursorAt = saved.indexOf(prior?.collection?.recheckAfter);
   const rotation = [...saved.slice(cursorAt + 1),...saved.slice(0,cursorAt + 1)];
   const missingKeys = new Set(missing);
-  let changed = 0, recheckAfter = prior?.collection?.recheckAfter ?? null;
+  let recheckAfter = prior?.collection?.recheckAfter ?? null;
   for (const key of [...missing,...(backfill ? [] : rotation)].slice(0,limit)) {
     const before = source.requests;
     const result = await fetchCornerSummary(source,key,history[key],season);

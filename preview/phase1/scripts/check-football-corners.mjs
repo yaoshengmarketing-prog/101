@@ -7,7 +7,7 @@ import {integrityDue} from './match-integrity.mjs';
 import {footballCsv, footballSources} from './football-pregame-sources.mjs';
 import {cornerDataDir, cornerLeagues, cornerSeason, cornerPair, sameCornerGame, cornerWindow, cornerCoverage,
   completedCornerGames, readCornerJson, readCornerArchive, writeCornerJson, writeCornerStatus,
-  cornerRequester, fetchCornerSummary, storeCornerMatch} from './football-corners.mjs';
+  cornerRequester, fetchCornerSummary, storeCornerMatch, applyVerifiedCornerCorrection} from './football-corners.mjs';
 
 const london = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
 const csvKey = (start,teams,score) => [london.format(new Date(start)),...teams,...score].join('/');
@@ -78,6 +78,11 @@ export async function checkFootballCorners({dataDir = cornerDataDir, now = new D
       };
       const csv = division && index?.[csvKey(row.start,row.teams,row.score)];
       let match = sameCornerGame(row,archive.matches[key]) ? archive.matches[key] : null;
+      const corrected = applyVerifiedCornerCorrection(key,row,match);
+      if (corrected !== match && storeCornerMatch(archive,key,corrected)) {
+        changed = true;
+        match = corrected;
+      }
       let [ours,theirs] = division ? [match?.full,csv] : weakEvidence(match);
       let awards = [];
       let commentary = null;
