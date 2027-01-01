@@ -59,7 +59,7 @@ function renderMarkup(width, render = 'renderView();', clock = now) {
   const view = {};
   const context = vm.createContext({
     document:{currentScript:null,querySelector:() => null,querySelectorAll:() => [],getElementById:id => ({main,view})[id]},
-    location:{href:'https://phase1.test/'}, URL, URLSearchParams, localStorage:{getItem:() => null},
+    location:{search:'?day=today',href:'https://phase1.test/'}, URL, URLSearchParams, localStorage:{getItem:() => null},
     Date:class extends Date { static now() { return clock; } },
     matchMedia:query => ({matches:query === '(min-width:1024px)' && width >= 1024})
   });
@@ -120,7 +120,7 @@ test('手機足球橫排卡用等寬側欄置中比分，無比分時置中顯�
   assert.doesNotMatch(grid,/justify-content:\s*space-between/);
   assert.doesNotMatch(css,/\.gt:has\(\.gd-table\) \.gt-rows\s*\{[^}]*justify-content:\s*space-between/);
   const mobile = renderMarkup(390);
-  assert.match(rowIn(mobile,football.id), /gt-matchup">\s*<span class="gt-n">富勒姆<\/span>\s*<div class="gt-matchup-score"><span[^>]*>1<\/span> : <span[^>]*>1<\/span><\/div>\s*<span class="gt-n">托特納姆熱刺<\/span>/);
+  assert.match(rowIn(mobile,football.id), /gt-matchup">\s*<span class="gt-n"><small class="side-tag">客<\/small>富勒姆<\/span>\s*<div class="gt-matchup-score"><span[^>]*>1<\/span> : <span[^>]*>1<\/span><\/div>\s*<span class="gt-n"><small class="side-tag">主<\/small>托特納姆熱刺<\/span>/);
   assert.doesNotMatch(rowIn(mobile,nextFootball.id),/gt-matchup/);
   assert.doesNotMatch(rowIn(renderMarkup(1200),football.id),/gt-matchup/);
   const noScore = renderMarkup(390,'delete data.leagues[1].games[0].score; renderView();');
@@ -298,7 +298,7 @@ async function openPage(browser, width, feed = snapshot, clock = now) {
     }
     return route.fulfill({status:404});
   });
-  await page.goto('https://phase1.test/');
+  await page.goto('https://phase1.test/?day=today');
   await page.locator('#main[aria-busy=false] .gt').first().waitFor();
   return {page,requests:() => requests,setPoints:value => { points = value; }};
 }
@@ -566,7 +566,7 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
       }));
       assert.equal(rows.length,2);
       assert.ok(rows.every(row => row.font === '12px' && row.height === 32 && row.lineFits));
-      assert.ok(rows.every(row => row.team === '門興格拉德巴赫'));
+      assert.ok(rows.every(row => row.team === '利物浦'));
       assert.equal(rows[0].totalRight,rows[1].totalRight);
     }
   });
@@ -657,7 +657,7 @@ test('Chrome 驗證桌面欄寬、手機卡片與原有互動', {skip:!browserAv
         await rows.first().waitFor();
         assert.equal(await rows.count(),2);
         for (const row of await rows.all()) {
-          assert.equal(await row.getByText('待定',{exact:true}).count(),3);
+          assert.equal(await row.getByText(/^(客|主)?待定$/).count(),3);
           assert.doesNotMatch(await row.innerText(),forbidden);
           assert.equal(await row.locator('time,.market-table').count(),0);
         }

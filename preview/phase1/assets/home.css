@@ -1031,3 +1031,31 @@ dialog::backdrop{background:#0008}
 .nba-card-notes p { margin:0; }
 .scoreboard-markets .nba-card-notes { font-size:12px; }
 .gt-nba:has(.nba-card-notes) { min-height:min-content; }
+
+/* 2027-01-01 定案：列表左邊上下兩隊一律標出「客」「主」 */
+.side-tag{display:inline-block;flex:none;min-width:1.5em;margin-inline-end:5px;padding:0 3px;border-radius:4px;font-size:11px;line-height:1.5;font-weight:600;text-align:center;color:var(--muted,#5b6472);background:rgba(100,116,139,.14);vertical-align:middle}
+.scoreboard-team .side-tag{font-size:12px}
+.gt-football .gt-matchup .gt-n .side-tag{font-size:10px}
+.up-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line,#dde3ea);border-radius:12px;background:var(--card,#fff);color:inherit;text-decoration:none}
+.up-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted,#5b6472)}
+.up-teams{display:flex;flex-direction:column;gap:3px;font-weight:650;min-width:0}
+.up-link{font-size:13px;white-space:nowrap;color:var(--muted,#5b6472)}
+.gsec-finished>summary{cursor:pointer;list-style:none}
+.gsec-finished>summary::-webkit-details-marker{display:none}
+.gsec-finished>summary h2{display:inline}
+.gsec-finished>summary::after{content:' ▼';font-size:12px;color:var(--muted,#5b6472)}
+.gsec-finished[open]>summary::after{content:' ▲'}
+.gsec-finished>summary+div{margin-top:8px}
+.side-tag{white-space:nowrap;writing-mode:horizontal-tb}
+.gt-row .side-tag,.scoreboard-team .side-tag{flex:none}
+/* 2027-01-01 定案：過盤結果寫「（誰過盤）」，窄螢幕允許換行不撐破格子 */
+.market-result,.nfl-market-result{white-space:normal;overflow-wrap:anywhere}
+.market-team{overflow-wrap:anywhere}
+
+.market-cover-note{margin:2px 0 0;color:var(--market-green);font-size:11px;font-weight:700;line-height:1.35;overflow-wrap:break-word;word-break:keep-all}
+
+.market-cover-note{display:none}
+@media (max-width:1023px){
+  .has-cover-note .market-row > td:not(.market-total) .market-result{display:none}
+  .market-cover-note{display:block}
+}

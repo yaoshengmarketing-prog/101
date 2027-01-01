@@ -21,7 +21,7 @@ const league = leagues.find(row => row.id === 'uefa.europa');
 function render(code, width = 390) {
   const roots = {main:{},view:{}};
   const context = {
-    URL, URLSearchParams, location:{href:'https://example.test/'}, matchMedia:() => ({matches:width >= 1024}),
+    URL, URLSearchParams, location:{search:'?day=today',href:'https://example.test/'}, matchMedia:() => ({matches:width >= 1024}),
     localStorage:{getItem:() => null}, document:{getElementById:id => roots[id],currentScript:null,querySelector:() => null,querySelectorAll:() => []},
   };
   for (const source of assets.slice(0,-1)) runInNewContext(source,context);

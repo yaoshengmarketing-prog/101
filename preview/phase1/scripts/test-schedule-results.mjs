@@ -113,7 +113,7 @@ test('賽程盤口表依盤別與玩法排列，賠率另起一行',() => {
   assert.match(html,/<table class="sr-markets" aria-label="盤口">/);
   assert.match(html,/<th scope="col">讓分<\/th><th scope="col">大小<\/th><th scope="col">不讓分<\/th>/);
   assert.match(html,/<tr><th scope="row">運彩盤<\/th>\s*<td>主隊名 -1<small>客 1.45 和 3.85 主 3.65<\/small><\/td>\s*<td>3.5<small>大 1.75 小 1.85<\/small><\/td><td>客 3.00 和 4.00 主 2.00<\/td>/);
-  assert.match(html,/<tr><th scope="row">國際盤<\/th>\s*<td>主隊名 平手盤<\/td>/);
+  assert.match(html,/<tr><th scope="row">國際盤<\/th>\s*<td>平手<\/td>/);
   assert.doesNotMatch(html,/過盤|開大|目前 \d+ 球/);
   assert.doesNotMatch(render([{...football,status:'scheduled',odds:{taiwan:{code:'1234'}}}],false),/<table/);
 });
@@ -169,7 +169,7 @@ test('賽程冰球盤口只列運彩盤與國際盤的 60 分鐘盤口',() => {
   }};
   const html = render(hockeyGames({games:[game]},null,'2026-12-10'),false);
   assert.match(html,/運彩盤<\/th>\s*<td>主隊名 -1<\/td>\s*<td>4.5<\/td>/);
-  assert.match(html,/國際盤<\/th>\s*<td>主隊名 平手盤<\/td>\s*<td>5.5<\/td>/);
+  assert.match(html,/國際盤<\/th>\s*<td>平手<\/td>\s*<td>5.5<\/td>/);
   assert.equal((html.match(/scope="row"/g) ?? []).length,2);
   assert.doesNotMatch(html,/含延長|射門決勝|9\.5/);
 });
@@ -204,10 +204,10 @@ test('賽程只列未開賽與進行中，賽果只列完賽，球類與聯賽�
 test('足球依順序呈現正規比分、國際盤、總進球、半場、加時點球、角球與單場標記',() => {
   const html = render([football],true,'football',corners);
   assert.match(html,/90 分鐘結算比分[\s\S]*sr-score">2 : 2/);
-  assert.match(html,/國際盤讓分：主隊名 \+0.25 半過[\s\S]*國際盤大小：4 走[\s\S]*總進球 4・平手[\s\S]*上半[\s\S]*下半[\s\S]*<small[^>]*>（加時 2:3，點球 2:4）[\s\S]*角球（客／主）：4 : 6[\s\S]*運彩盤：和局、讓分客過、開大/);
+  assert.match(html,/國際盤讓分：[\s\S]*國際盤大小：4 走[\s\S]*總進球 4・平手[\s\S]*上半[\s\S]*下半[\s\S]*<small[^>]*>（加時 2:3，點球 2:4）[\s\S]*角球（客／主）：4 : 6[\s\S]*運彩盤：和局、讓分客過、開大/);
   const zero = {...football,home:{name:'皇家貝提斯'},odds:{international:{spread:'0'}}};
-  assert.match(render([zero]),/國際盤讓分：皇家貝提斯 平手盤 走/);
-  assert.match(render([{...zero,extended:false,score:[3,2]}]),/國際盤讓分：客隊名 平手盤 過/);
+  assert.match(render([zero]),/國際盤讓分：平手 （走盤）/);
+  assert.match(render([{...zero,extended:false,score:[3,2]}]),/國際盤讓分：平手 （/);
   assert.doesNotMatch(html,/香港別名|ESPN|Pinnacle|平博|運彩官網|更新|勝率|統計|%/i);
   const home = {...football,extended:false,score:[0,1],odds:{taiwan:{moneyline:{home:2},spread:-1,total:1.5}}};
   assert.match(render([home]),/總進球 1・主隊名淨勝 1 球[\s\S]*運彩盤：主勝、讓分和過、開小/);
@@ -222,7 +222,7 @@ test('冰球以六十分鐘結算，另列射門決勝或加時',() => {
     hockey:{score:{regulation:[2,2],periods:[[1,1],[1,0],[0,1]],finish:'shootout'}},
     odds:{taiwan:{moneyline:{home:2,draw:4,away:2},spread:-1,total:4.5},international:{spread:0,total:4.5}}
   };
-  assert.match(render([game]),/60 分鐘結算比分[\s\S]*sr-score">2 : 2[\s\S]*國際盤讓分：佛羅里達美洲豹 平手盤 走[\s\S]*國際盤大小：4.5 小[\s\S]*第3節[\s\S]*<small[^>]*>（點球 2:3）[\s\S]*運彩盤：和局、讓分客過、開小/);
+  assert.match(render([game]),/60 分鐘結算比分[\s\S]*sr-score">2 : 2[\s\S]*國際盤讓分：平手 （走盤）[\s\S]*國際盤大小：4.5 小[\s\S]*第3節[\s\S]*<small[^>]*>（點球 2:3）[\s\S]*運彩盤：和局、讓分客過、開小/);
   game.hockey.score.finish = 'overtime';
   assert.match(render([game]),/<small[^>]*>（加時 2:3）/);
 });
@@ -489,7 +489,7 @@ test('冰球跨輪保存賽前盤，跨日結算及後續修補沿用封存盤',
   const recent = {...game,start:'2026-12-08T02:00Z'};
   assert.deepEqual(hockeyForm([archived],recent),hockeyForm([old],recent));
   const page = archive => render(hockeyGames(null,{games:[archive]},lotteryIce.date));
-  assert.match(page(later.history.games[0]),/60 分鐘結算比分[\s\S]*3 : 3[\s\S]*國際盤讓分：[^<]+ 平手盤 走[\s\S]*國際盤大小：6.5 小[\s\S]*運彩盤：和局、讓分客過、開小/);
+  assert.match(page(later.history.games[0]),/60 分鐘結算比分[\s\S]*3 : 3[\s\S]*國際盤讓分：平手 （走盤）[\s\S]*國際盤大小：6.5 小[\s\S]*運彩盤：和局、讓分客過、開小/);
   assert.doesNotMatch(page(old),/國際盤|運彩盤：|<td>/);
 });
 

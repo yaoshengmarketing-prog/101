@@ -35,7 +35,7 @@ function page(storage = new Map(), proxy = '') {
     addEventListener:(event,callback) => { document[event] = callback; }
   };
   const context = vm.createContext({
-    document, location:{href:'https://example.test/'}, matchMedia:() => ({}),
+    document, location:{search:'?day=today',href:'https://example.test/'}, matchMedia:() => ({}),
     URL, URLSearchParams, CSS:{escape:String}, AbortController, AbortSignal,
     Date:class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } },
     fetch:async address => ({ok:true,json:() => request(address),text:() => request(address)}),

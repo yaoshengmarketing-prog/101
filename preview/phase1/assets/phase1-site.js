@@ -173,6 +173,43 @@
         </nav>`).join("\n        ");
   }
 
+
+  // 2027-01-01 定案：預設先呈現還沒開打的比賽（今天未開賽 → 明天 → 後天），已結束退到下方。
+  const dashDate = value => String(value || "").replace(/\//g, "-");
+  function upcomingWindow(data) {
+    const dates = data.dates || {};
+    const today = dashDate(dates.today);
+    const plus = days => today ? new Date(Date.parse(today + "T00:00:00Z") + days * 86400000).toISOString().slice(0, 10) : "";
+    return [
+      [today, "今天"],
+      [dashDate(dates.tomorrow) || plus(1), "明天"],
+      [dashDate(dates.dayAfter) || plus(2), "後天"],
+    ];
+  }
+  function dayHeading(date, tag) {
+    const [, m, d] = dashDate(date).split("-");
+    return m && d ? m + "/" + d + "（" + tag + "）" : tag;
+  }
+  function upcomingRows(data) {
+    if (Array.isArray(data.upcoming) && data.upcoming.length) return data.upcoming;
+    const window = upcomingWindow(data).map(([date]) => date);
+    const pool = [...(data.todayGames || []), ...(data.analysis || [])];
+    const seen = new Set();
+    return pool.filter(g => {
+      const key = g.href || (g.taiwanDate + g.away + g.home);
+      if (seen.has(key) || !window.includes(dashDate(g.taiwanDate)) || isFinal(g.status)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  function upcomingSections(data, rows, link) {
+    return upcomingWindow(data).map(([date, tag]) => {
+      const items = rows.filter(g => dashDate(g.taiwanDate) === date && (tag !== "今天" || !isFinal(g.status) && !isLive(g.status)));
+      if (!items.length) return "";
+      const title = tag === "今天" ? "今天未開賽 " : "即將開打 ";
+      return '<section class="block" data-upcoming-day="' + date + '"><h2>' + title + dayHeading(date, tag) + '<small>　' + items.length + ' 場</small></h2><div class="game-list">' + items.map(link).join("") + "</div></section>";
+    }).join("");
+  }
   function renderIndex(data, root) {
     const dates = data.dates || {};
     const games = data.todayGames || [];
@@ -186,14 +223,13 @@
       <header class="hero">
         <div class="kicker"><span>運彩101</span><span>台灣時間</span></div>
         <h1>${C.pageSeo("index-v2.html").h1}</h1>
-        <p class="note">本頁整理今日公開賽程，並連到各場單場數據。沒有比賽的球種會改列最近完賽與排名，不補假數字。</p>
+        <p class="note">本頁先列出還沒開打的比賽（今天未開賽、明天、後天），點進去可看完整賽前數據。今天已結束的比賽收在下方。不補假數字。</p>
         ${liveQuickLink("live-scores.html", "查看今日即時比分")}
         ${liveScoreNav()}
       </header>
-      <section class="block">
-        <h2>今日賽事</h2>
-        ${games.length ? `<div class="game-list">${games.map(gameLink).join("")}</div>` : `<div class="status-box">${NO_GAME}</div>`}
-      </section>
+      ${upcomingSections(data, upcomingRows(data), gameLink) || `<section class="block"><div class="status-box">今天到後天目前沒有未開賽的比賽</div></section>`}
+      ${games.some(g => isLive(g.status)) ? `<section class="block"><h2>進行中</h2><div class="game-list">${games.filter(g => isLive(g.status)).map(gameLink).join("")}</div></section>` : ""}
+      ${games.some(g => isFinal(g.status)) ? `<details class="block finished-block"><summary><h2>今天已結束　${games.filter(g => isFinal(g.status)).length} 場</h2></summary><div class="game-list">${games.filter(g => isFinal(g.status)).map(gameLink).join("")}</div></details>` : ""}
       ${sports.map(([key, label]) => {
         const rows = games.filter(g => g.sport === key);
         if (rows.length) return "";
@@ -251,23 +287,33 @@
     const sportRows = rows.filter(r => selectedSport === "全部" || r.sportLabel === selectedSport);
     const leagues = ["全部", ...new Set(sportRows.map(r => r.league).filter(Boolean))];
     const league = leagues.includes(selectedLeague) ? selectedLeague : "全部";
-    const shown = sportRows.filter(r => league === "全部" || r.league === league);
+    const windowDates = upcomingWindow(data).map(([date]) => date);
+    const finalHrefs = new Set((data.todayGames || []).filter(g => isFinal(g.status) || isLive(g.status)).map(g => g.href));
+    const inWindow = r => windowDates.includes(dashDate(r.taiwanDate));
+    const filtered = sportRows.filter(r => league === "全部" || r.league === league);
+    const shown = filtered.filter(r => inWindow(r) && !finalHrefs.has(r.href))
+      .sort((a, b) => (dashDate(a.taiwanDate) + " " + (a.taiwanTime || "")).localeCompare(dashDate(b.taiwanDate) + " " + (b.taiwanTime || "")));
+    const finishedShown = filtered.filter(r => !shown.includes(r));
     root.innerHTML = `${nav("analysis-v2.html")}
       <header class="hero">
         <div class="kicker"><span>運彩101</span><span>賽前真實數據對照</span></div>
         <h1>${C.pageSeo("analysis-v2.html").h1}</h1>
         <p class="note">同一畫面比較多場賽前公開數字。本頁只整理已核對資料，不做勝負預測，也不提供保證。</p>
-        <div class="filters" role="group" aria-label="球種篩選">
-          ${sports.map(name => `<button type="button" data-sport="${name}" aria-pressed="${name === selectedSport ? "true" : "false"}">${name}</button>`).join("")}
-        </div>
-        <div class="filters" role="group" aria-label="聯賽篩選">
-          ${leagues.map(name => `<button type="button" data-league="${name}" aria-pressed="${name === league ? "true" : "false"}">${name}</button>`).join("")}
-        </div>
       </header>
       <section class="block">
-        <h2>多場賽前對照</h2>
-        ${shown.length ? `<div class="card-list">${shown.map(analysisCard).join("")}</div>` : `<div class="status-box">目前沒有符合篩選的場次</div>`}
-      </section>`;
+        <h2>即將開打：今天未開賽、明天與後天</h2>
+        ${upcomingWindow(data).map(([date, tag]) => {
+          const items = shown.filter(r => dashDate(r.taiwanDate) === date);
+          return items.length ? `<h3 class="day-heading" data-upcoming-day="${date}">${tag === "今天" ? "今天未開賽" : "即將開打"} ${dayHeading(date, tag)}　${items.length} 場</h3><div class="card-list">${items.map(analysisCard).join("")}</div>` : "";
+        }).join("") || `<div class="status-box">目前沒有符合篩選的未開賽場次</div>`}
+      </section>
+      <div class="filters" role="group" aria-label="球種篩選">
+        ${sports.map(name => `<button type="button" data-sport="${name}" aria-pressed="${name === selectedSport ? "true" : "false"}">${name}</button>`).join("")}
+      </div>
+      <div class="filters" role="group" aria-label="聯賽篩選">
+        ${leagues.map(name => `<button type="button" data-league="${name}" aria-pressed="${name === league ? "true" : "false"}">${name}</button>`).join("")}
+      </div>
+      ${finishedShown.length ? `<details class="block finished-block"><summary><h2>已結束與其他日期的場次　${finishedShown.length} 場</h2></summary><div class="card-list">${finishedShown.map(analysisCard).join("")}</div></details>` : ""}`;
     C.setHead({
       title: C.pageSeo("analysis-v2.html").title,
       description: C.pageSeo("analysis-v2.html").description,
@@ -290,7 +336,7 @@
 
   function renderLeague(data, root, key, day, scores) {
     const league = (data.leagues || {})[key] || {};
-    const selected = day || "today";
+    const selected = day || "upcoming";
     const page = `${key}-v2.html`;
     const name = C.leagueLabel(FOOTBALL_LEAGUE_PAGES[key]) || {
       nba: "NBA 美國職籃",
@@ -300,7 +346,43 @@
     }[key];
     const scoreLink = row => C.liveGameLink(C.liveGame(row, league.sport, data.updatedAt), row.href, row.league);
     let body = "";
-    if (selected === "yesterday") {
+    if (selected === "upcoming") {
+      const windowDates = upcomingWindow(data);
+      const rows = [...(league.today || []), ...(league.tomorrow || []), ...(league.dayAfter || []), ...(league.upcoming || [])];
+      const seen = new Set();
+      const open = rows.filter(row => {
+        const key = row.href || row.id || (row.taiwanDate + row.away + row.home);
+        if (seen.has(key) || isFinal(row.status) || isLive(row.status)) return false;
+        seen.add(key);
+        return windowDates.some(([date]) => dashDate(row.taiwanDate) === date);
+      });
+      const liveRows = (league.today || []).filter(row => isLive(row.status));
+      const doneRows = (league.today || []).filter(row => isFinal(row.status));
+      const parts = windowDates.map(([date, tag]) => {
+        const items = open.filter(row => dashDate(row.taiwanDate) === date);
+        return items.length ? `<h3 class="day-heading" data-upcoming-day="${date}">${tag === "今天" ? "今天未開賽" : "即將開打"} ${dayHeading(date, tag)}　${items.length} 場</h3><div class="game-list">${items.map(scoreLink).join("")}</div>` : "";
+      }).filter(Boolean);
+      if (liveRows.length) parts.push(`<h3>進行中</h3><div class="game-list">${liveRows.map(scoreLink).join("")}</div>`);
+      if (!parts.length) {
+        const nextRows = (league.upcoming || []).filter(row => !isFinal(row.status));
+        parts.push(`<div class="status-box">今天到後天沒有未開賽的比賽</div>`);
+        if (nextRows.length) parts.push(`<h3>之後即將開打</h3><div class="game-list">${nextRows.slice(0, 8).map(scoreLink).join("")}</div>`);
+        const recent = league.fallbackResults || [];
+        if (recent.length && !doneRows.length) parts.push(`<h3>最近完賽</h3><div class="game-list">${recent.slice(0, 6).map(resultCard).join("")}</div>`);
+      }
+      if (!(league.today || []).length) {
+        parts.unshift(`<p class="note">今日無賽事</p>`);
+        const recent = league.fallbackResults || [];
+        const standings = league.fallbackStandings || [];
+        if (recent.length) parts.push(`<details class="finished-block"><summary><h3>最近完賽</h3></summary><div class="game-list">${recent.slice(0, 8).map(resultCard).join("")}</div></details>`);
+        if (standings.length) parts.push(`<h3>目前排名</h3><div class="chips">${standings.slice(0, 8).map(r => `<span class="chip">${r.rank ? `第 ${r.rank} 名　` : ""}${r.name}${r.record ? `　${r.record}` : ""}${r.points != null ? `　${r.points} 分` : ""}</span>`).join("")}</div>`);
+      }
+      if (doneRows.length) parts.push(`<details class="finished-block"><summary><h3>今天已結束　${doneRows.length} 場</h3></summary><div class="game-list">${doneRows.map(scoreLink).join("")}</div></details>`);
+      body = parts.join("");
+    } else if (selected === "dayAfter") {
+      const rows = league.dayAfter || [];
+      body = rows.length ? `<div class="game-list">${rows.map(scoreLink).join("")}</div>` : `<div class="status-box">後天無賽事</div>`;
+    } else if (selected === "yesterday") {
       const rows = league.yesterday || [];
       body = rows.length ? `<div class="game-list">${rows.map(resultCard).join("")}</div>` : `<div class="status-box">昨日無賽事</div>`;
     } else if (selected === "tomorrow") {
@@ -328,12 +410,14 @@
       <header class="hero">
         <div class="kicker"><span>${name}</span><span>台灣時間</span></div>
         <h1>${C.pageSeo(page).h1}</h1>
-        <p class="note">昨日賽果、今日賽程與明日賽程放在同一頁切換。沒有比賽時改列最近完賽與排名。</p>
+        <p class="note">預設先列還沒開打的比賽（今天未開賽、明天、後天）；昨日賽果、今日賽程、明日與後天賽程可在同一頁切換。</p>
         ${league.standingsHref ? `<p class="note"><a href="${league.standingsHref}">查看排名或積分榜</a></p>\n        ` : ""}${liveQuickLink(leagueLiveHref(key), `查看 ${name} 即時比分`)}
         <div class="switcher" role="tablist" aria-label="日期切換">
+          <button type="button" role="tab" data-day="upcoming" aria-selected="${selected === "upcoming" ? "true" : "false"}">即將開打</button>
           <button type="button" role="tab" data-day="yesterday" aria-selected="${selected === "yesterday" ? "true" : "false"}">昨日賽果</button>
           <button type="button" role="tab" data-day="today" aria-selected="${selected === "today" ? "true" : "false"}">今日賽程</button>
           <button type="button" role="tab" data-day="tomorrow" aria-selected="${selected === "tomorrow" ? "true" : "false"}">明日賽程</button>
+          <button type="button" role="tab" data-day="dayAfter" aria-selected="${selected === "dayAfter" ? "true" : "false"}">後天賽程</button>
         </div>
       </header>
       <section class="block">${body}</section>`;
@@ -865,7 +949,7 @@
         };
         const scores = global.V2LiveEngine && C.watchGames(leagueGames(data),
           async () => leagueGames(await loadSite()), games => C.paintGameLinks(root, games));
-        renderLeague(data, root, key, "today", scores);
+        renderLeague(data, root, key, "upcoming", scores);
       }
       else if (kind === "standings") renderStandings(data, root, key);
       else if (kind === "tennis-rankings") renderTennisRankings(data, root);

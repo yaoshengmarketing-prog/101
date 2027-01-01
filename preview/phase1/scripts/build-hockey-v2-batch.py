@@ -285,7 +285,8 @@ def window_dates() -> list[str]:
     if raw:
         return [part.strip() for part in raw.split(",") if part.strip()]
     today = taiwan_today().date()
-    return [today.strftime("%Y/%m/%d"), (today + timedelta(days=1)).strftime("%Y/%m/%d")]
+    # 2027-01-01 定案：收錄今天、明天與後天，讓玩家能研究還沒開打的比賽。
+    return [(today + timedelta(days=offset)).strftime("%Y/%m/%d") for offset in (0, 1, 2)]
 
 
 def canon(abbr: str | None) -> str | None:

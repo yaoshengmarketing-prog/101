@@ -158,6 +158,26 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
   }
 }
 
+// 3. 2027-01-01 定案：預設先列還沒開打的比賽，以及客主／讓分寫法
+{
+  const app = fs.readFileSync(path.join(REPO_ROOT, "preview/phase1/assets/app.js"), "utf8");
+  const site = fs.readFileSync(path.join(REPO_ROOT, "preview/phase1/assets/phase1-site.js"), "utf8");
+  const format = fs.readFileSync(path.join(REPO_ROOT, "preview/phase1/assets/format.js"), "utf8");
+  const snap = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "preview/phase1/data/phase1-site.json"), "utf8"));
+  const need = (ok, message) => { if (ok) checksPassed++; else errors.push(message); };
+  need(app.includes("day:'upcoming'") || app.includes('day: \'upcoming\''), "[即將開打] 經典首頁預設不是即將開打");
+  need(app.includes("即將開打：今天未開賽、明天與後天"), "[即將開打] 經典首頁缺少今天未開賽、明天與後天標題");
+  need(app.includes("class=\"side-tag\"") && app.includes("'客'") && app.includes("'主'"), "[客主標示] 經典首頁卡片缺少客／主標示");
+  need(site.includes('renderLeague(data, root, key, "upcoming", scores)') || site.includes("const selected = day || \"upcoming\""), "[即將開打] 聯賽頁預設不是即將開打");
+  need(site.includes("後天") && site.includes("dayAfter"), "[即將開打] 新版頁面缺少後天賽程");
+  need(format.includes("讓分一律以「讓分方」呈現"), "[讓分寫法] 讓分沒有統一以讓分方呈現");
+  need(format.includes("平手"), "[讓分寫法] 平手盤沒有寫平手");
+  need(Boolean(snap.dates && snap.dates.dayAfter), "[即將開打] 全站資料缺少後天日期");
+  need(Array.isArray(snap.upcoming), "[即將開打] 全站資料缺少即將開打清單");
+  const log = fs.readFileSync(path.join(REPO_ROOT, spec.decisionsLogRef), "utf8");
+  need(log.includes("預設先呈現還沒開打的比賽") && log.includes("讓分一律以讓分方呈現"), "[定案紀錄] 缺少 2027-01-01 未開賽與讓分定案");
+}
+
 if (warnings.length) {
   console.log("WARN:");
   for (const w of warnings) console.log("  -", w);

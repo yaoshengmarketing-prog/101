@@ -376,7 +376,7 @@ test('足球盤口獨立顯示、保留四分之一線、只用國際盤判半�
   }};
   assert.deepEqual(format.lineProgress(game,{football:true}),[
     '運彩 主隊 -0.75｜大小 2.75',
-    '國際 客隊 +1.25 目前半過｜大小 3.25｜目前 3 球',
+    '國際 主隊 -1.25（目前客隊半過）｜大小 3.25｜目前 3 球',
   ]);
   assert.deepEqual(format.lineProgress({...game,odds:{international:game.odds.international}},{football:true})[0],'運彩 尚無資料');
   assert.deepEqual(format.lineProgress({...game,odds:null},{football:true}),[]);
@@ -486,7 +486,7 @@ test('快速查看在三種賽事狀態都能顯示盤口統計與既有資料�
   const asset = file => readFile(new URL('../assets/' + file,import.meta.url),'utf8');
   const [appCode,formatCode,detailCode] = await Promise.all(['app.js','format.js','detail.js'].map(asset));
   const context = {
-    URL,URLSearchParams,location:{href:'https://example.test/'},
+    URL,URLSearchParams,location:{search:'?day=today',href:'https://example.test/'},
     document:{currentScript:{dataset:{}},querySelector:() => null,getElementById:() => null},
     matchMedia:() => ({}),
   };

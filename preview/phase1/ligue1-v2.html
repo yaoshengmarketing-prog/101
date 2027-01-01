@@ -58,16 +58,23 @@
       <header class="hero">
         <div class="kicker"><span>法甲</span><span>台灣時間</span></div>
         <h1>法甲 運彩分析數據｜今日賽程、交手、傷兵、角球</h1>
-        <p class="note">昨日賽果、今日賽程與明日賽程放在同一頁切換。沒有比賽時改列最近完賽與排名。</p>
+        <p class="note">預設先列還沒開打的比賽（今天未開賽、明天、後天）；昨日賽果、今日賽程、明日與後天賽程可在同一頁切換。</p>
         <p class="quick-links"><a href="ligue1-live-scores.html">查看 法甲 即時比分</a></p>
         <div class="switcher" role="tablist" aria-label="日期切換">
+          <button type="button" role="tab" data-day="upcoming" aria-selected="true">即將開打</button>
           <button type="button" role="tab" data-day="yesterday" aria-selected="false">昨日賽果</button>
-          <button type="button" role="tab" data-day="today" aria-selected="true">今日賽程</button>
+          <button type="button" role="tab" data-day="today" aria-selected="false">今日賽程</button>
           <button type="button" role="tab" data-day="tomorrow" aria-selected="false">明日賽程</button>
+          <button type="button" role="tab" data-day="dayAfter" aria-selected="false">後天賽程</button>
         </div>
       </header>
-      <section class="block"><div class="status-box">今日無賽事。以下為最近完賽與目前排名。</div>
-          <h3>最近完賽</h3><div class="game-list"><article class="game-link">
+      <section class="block"><p class="note">今日無賽事</p><h3 class="day-heading" data-upcoming-day="2027-01-03">即將開打 01/03（後天）　6 場</h3><div class="game-list"><a class="game-link" href="football-v2-preview.html?game=fra.1-401876367" data-score-game="football/fra.1/401876367" data-score-context="法甲"><span class="when">2027/01/03　00:00　未開賽　法甲</span>
+      <strong>馬賽（客）對 布雷斯特（主）</strong></a><a class="game-link" href="football-v2-preview.html?game=fra.1-401876363" data-score-game="football/fra.1/401876363" data-score-context="法甲"><span class="when">2027/01/03　04:00　未開賽　法甲</span>
+      <strong>尼斯（客）對 摩納哥（主）</strong></a><a class="game-link" href="football-v2-preview.html?game=fra.1-401876364" data-score-game="football/fra.1/401876364" data-score-context="法甲"><span class="when">2027/01/03　04:00　未開賽　法甲</span>
+      <strong>歐塞爾（客）對 洛里昂（主）</strong></a><a class="game-link" href="football-v2-preview.html?game=fra.1-401876361" data-score-game="football/fra.1/401876361" data-score-context="法甲"><span class="when">2027/01/03　04:00　未開賽　法甲</span>
+      <strong>昂傑（客）對 圖盧茲（主）</strong></a><a class="game-link" href="football-v2-preview.html?game=fra.1-401876360" data-score-game="football/fra.1/401876360" data-score-context="法甲"><span class="when">2027/01/03　04:00　未開賽　法甲</span>
+      <strong>雷恩（客）對 特魯瓦（主）</strong></a><a class="game-link" href="football-v2-preview.html?game=fra.1-401876366" data-score-game="football/fra.1/401876366" data-score-context="法甲"><span class="when">2027/01/03　22:00　未開賽　法甲</span>
+      <strong>里昂（客）對 勒芒（主）</strong></a></div><details class="finished-block"><summary><h3>最近完賽</h3></summary><div class="game-list"><article class="game-link">
       <span class="when">2026/12/14　03:45</span>
       <strong><b>馬賽</b> 2 比 1 里昂<span class="winner">（馬賽勝）</span></strong>
     </article><article class="game-link">
@@ -91,8 +98,7 @@
     </article><article class="game-link">
       <span class="when">2026/12/13　00:15</span>
       <strong>巴黎FC 0 比 2 <b>巴黎聖日耳曼</b><span class="winner">（巴黎聖日耳曼勝）</span></strong>
-    </article></div>
-          <h3>目前排名</h3><div class="chips"><span class="chip">第 1 名　巴黎聖日耳曼　11 勝 2 和 1 敗　35 分</span><span class="chip">第 2 名　馬賽　9 勝 0 和 5 敗　27 分</span><span class="chip">第 3 名　巴黎FC　7 勝 3 和 4 敗　24 分</span><span class="chip">第 4 名　里昂　7 勝 2 和 5 敗　23 分</span><span class="chip">第 5 名　摩納哥　6 勝 5 和 3 敗　23 分</span><span class="chip">第 6 名　雷恩　7 勝 2 和 5 敗　23 分</span><span class="chip">第 7 名　里爾　6 勝 4 和 4 敗　22 分</span><span class="chip">第 8 名　洛里昂　6 勝 4 和 4 敗　22 分</span></div></section></div>
+    </article></div></details></section></div>
   <script src="assets/v2-common.js"></script>
   <script src="assets/v2-live-engine.js"></script>
   <script src="assets/phase1-site.js"></script>

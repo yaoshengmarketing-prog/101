@@ -66,3 +66,14 @@
 ## 10. 發布與自動化防線
 - **預覽站與正式站隔離**：所有變更合併至 `main` 即更新預覽站（`https://yaoshengmarketing-prog.github.io/101/preview/phase1/`）；絕不啟用 `production-pages`（452430426），不碰正式站 `pawpawsports.com`，不動 Cloudflare Worker `live-data-trigger`。
 - **雙重自動檢查**：PR 階段由 `.github/workflows/preview-phase1-pr-check.yml` 執行，每日資料建置由 `.github/workflows/preview-phase1-data.yml` 在發布前執行 `node preview/phase1/scripts/check-required-sections.mjs`；檢查未通過即阻止發布。
+
+## 11. 預設顯示還沒開打的比賽，以及客主與讓分寫法（2027-01-01 定案）
+- **預設先呈現還沒開打的比賽**：玩家是來分析還沒開打的比賽。首頁（`index.html`、`index-v2.html`）、運彩分析頁（`analysis-v2.html`）與各聯賽頁預設先列「今天未開賽 → 明天 → 後天」，日期標成例如 `01/02（明天）`、`01/03（後天）`。今天該球種或聯賽已全部打完時，已結束比賽收到「今天已結束」或分頁，不再佔滿首屏。點進場次可看完整賽前數據。
+- **收錄範圍**：建置流程收錄今天、明天（+1）與後天（+2）的真實賽程與賽前數據，涵蓋 NBA、足球主要聯賽、NHL、NFL、網球。只用真實公開來源，抓不到留空，不捏造。
+- **客主標示**：經典首頁列表左邊上下兩隊分別標「客」「主」，上面是客隊、下面是主隊，桌機與手機都要一眼看懂。
+- **讓分一律以讓分方呈現**：「運彩」與「國際」兩列寫同一隊，例如 `馬刺 -8.5`、`馬刺 -9`。平手盤寫 `平手`。完賽若標過盤結果，寫成 `馬刺 -9（馬刺過盤）` 或 `溜馬 -2（魔術過盤）`，不可讓運彩寫主隊、國際改寫過盤方而看起來顛倒。
+- **對應手機截圖**：
+  - 經典首頁：`decisions-shots/index-mobile.png`
+  - 新版首頁：`decisions-shots/index-v2-mobile.png`
+  - 運彩分析：`decisions-shots/analysis-v2-mobile.png`
+  - NBA 聯賽頁：`decisions-shots/nba-v2-mobile.png`

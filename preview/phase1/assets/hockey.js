@@ -84,7 +84,7 @@
       const lines = Object.entries(marketKinds).flatMap(([kind,title]) => {
         const row = source.markets?.[kind];
         if (!row) return [];
-        const line = kind === 'spread' && Number.isFinite(row.line) ? `主隊 ${row.line > 0 ? '+' : ''}${row.line} 球` :
+        const line = kind === 'spread' && Number.isFinite(row.line) ? (row.line === 0 ? '平手' : `${row.line < 0 ? names[1] : names[0]} -${Math.abs(row.line)} 球`) :
           kind === 'total' && Number.isFinite(row.line) ? `${row.line} 球` : '';
         const prices = Object.entries(selections).flatMap(([side,display]) =>
           Number.isFinite(row.prices?.[side]) ? [display + ' ' + row.prices[side].toFixed(2)] : []);

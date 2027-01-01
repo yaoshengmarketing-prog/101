@@ -179,7 +179,8 @@ def taiwan_today() -> datetime:
 
 def window_dates() -> list[str]:
     today = taiwan_today().date()
-    return [today.strftime("%Y/%m/%d"), (today + timedelta(days=1)).strftime("%Y/%m/%d")]
+    # 2027-01-01 定案：收錄今天、明天與後天，讓玩家能研究還沒開打的比賽。
+    return [(today + timedelta(days=offset)).strftime("%Y/%m/%d") for offset in (0, 1, 2)]
 
 
 def canon_nba(abbr: str) -> str:
@@ -447,6 +448,19 @@ def possessions(stats: dict) -> float | None:
     except (KeyError, ValueError, TypeError):
         return None
     return fga + 0.44 * fta - orb + tov
+
+
+def game_pace(box: dict, regulation_minutes: int = 48) -> float | None:
+    """單場節奏：兩隊平均持球回合。有延長時換算回正規時間，避免把延長回合算進聯盟平均。"""
+    poss = game_possessions(box)
+    if poss is None:
+        return None
+    periods = (box.get("away") or {}).get("periods") or []
+    extra = max(0, len(periods) - 4)
+    minutes = regulation_minutes + extra * 5
+    if minutes <= 0:
+        return poss
+    return poss * regulation_minutes / minutes
 
 
 def game_possessions(box: dict) -> float | None:

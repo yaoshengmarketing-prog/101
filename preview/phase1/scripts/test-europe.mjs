@@ -242,7 +242,7 @@ test('單場和聯賽新面板顯示中文、累積中、資料缺口、階段�
     readFile(new URL('../assets/' + name + '.js',import.meta.url),'utf8')));
   const [tie] = knockoutSeries(twoLegs([1,2],null));
   const main = {};
-  const context = {URL,URLSearchParams,location:{href:'https://example.test/?game=1',search:'?game=1'},
+  const context = {URL,URLSearchParams,location:{search:'?day=today',href:'https://example.test/?game=1',search:'?game=1'},
     matchMedia:() => ({matches:false}),localStorage:{getItem:() => null},
     document:{getElementById:() => main,currentScript:null,querySelector:() => null,querySelectorAll:() => []}};
   for (const source of assets.slice(0,3)) runInNewContext(source,context);
