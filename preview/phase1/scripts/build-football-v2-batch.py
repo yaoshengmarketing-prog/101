@@ -2626,5 +2626,72 @@ def build():
     subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 
 
+def refresh_saved_football():
+    """ESPN refused access: keep saved games and refresh coaches from allowed sources."""
+    print("::warning::ESPN 拒絕存取，停止向 ESPN 請求；保留已存足球資料，並更新維基數據主帥")
+    league_map = {row["id"]: row for row in LEAGUES}
+    paths = sorted((OUT_DIR / "games").glob("*.json"))
+    if PREVIEW_OUT.exists():
+        paths.append(PREVIEW_OUT)
+    saved = [(path, load_json(path)) for path in paths]
+    team_ids = {str(d["match"][side]["id"]) for _, d in saved for side in ("away", "home")}
+    coaches = refresh_coaches(OUT_DIR / "coaches.json", team_ids)
+    stamp = datetime.now(TW).strftime("%Y/%m/%d %H:%M")
+    changed_count = 0
+    ledger_cache = {}
+    for path, d in saved:
+        match = d["match"]
+        league = league_map.get(match.get("leagueId"))
+        start = as_dict(match.get("scoreboard")).get("start")
+        weather = as_dict(d.get("weather"))
+        if not match.get("venue") or match.get("venue") == "未提供":
+            original = weather.get("venue")
+            match["venue"] = VENUE_ZH[original][0] if original in VENUE_ZH else (original or "")
+        if league and start:
+            ledger_path = ROOT / "ledger" / f"{league['id']}-{league['espnSeasons'][-1]}.json"
+            if ledger_path not in ledger_cache:
+                ledger_cache[ledger_path] = load_json(ledger_path) if ledger_path.exists() else {}
+            schedule = []
+            ledger_games = ledger_cache[ledger_path].get("games") or []
+            entries = ledger_games.items() if isinstance(ledger_games, dict) else enumerate(ledger_games)
+            for gid, row in entries:
+                score = row.get("internationalScore") or row.get("espn") or row.get("stored") or row.get("second")
+                if row.get("excluded") or not isinstance(score, list) or len(score) != 2 or None in score:
+                    continue
+                schedule.append({"id": str(row.get("id") or gid), "league": league["id"],
+                                 "season": league["espnSeasons"][-1], "start": row["start"],
+                                 "awayId": str(row["away"]), "homeId": str(row["home"]),
+                                 "awayScore": score[0], "homeScore": score[1], "completed": True})
+            game = {"start": start, "awayId": str(match["away"]["id"]), "homeId": str(match["home"]["id"])}
+            for side in ("away", "home"):
+                tid = str(match[side]["id"])
+                fresh = coach_pack(coaches.get(tid, {}), game, league, tid, schedule, {}, official_coaches().get(tid))
+                old = as_dict(d.get("coaches")).get(side) or {}
+                same = bool(fresh.get("name")) and fresh.get("source") == old.get("source") and fresh.get("startDate") == old.get("startDate")
+                if not fresh.get("name") or not schedule:
+                    continue
+                if same and (old.get("games") or 0) > (fresh.get("games") or 0):
+                    continue
+                if same:
+                    for key in ("name", "previous"):
+                        if old.get(key):
+                            fresh[key] = old[key]
+                d.setdefault("coaches", {})[side] = fresh
+        d["coachesUpdatedAt"] = stamp
+        dump_json(path, d)
+        changed_count += 1
+    print("備援更新已存足球檔案", changed_count)
+    import subprocess
+    import sys
+    here = Path(__file__).resolve().parent
+    subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
+    subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
+
+
 if __name__ == "__main__":
-    build()
+    try:
+        build()
+    except RuntimeError:
+        if not ESPN_STOPPED.is_set() or not any((OUT_DIR / "games").glob("*.json")):
+            raise
+        refresh_saved_football()
