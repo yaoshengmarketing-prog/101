@@ -82,7 +82,6 @@ LEAGUE_NAME.update({
     "fra.coupe_de_france": "法國盃",
 })
 TEAM_LATIN_FIX = {
-    "AC米蘭": "米蘭",
     "NEC尼美根": "尼美根",
     "PSV恩荷芬": "恩荷芬",
     "AEK雅典": "雅典",
@@ -378,7 +377,70 @@ def zh_name(text: str | None) -> str | None:
     if not text:
         return None
     name = TEAM_LATIN_FIX.get(text, text)
+    # 台灣運彩票面保留「AC米蘭」，用以區分國際米蘭。
+    if name == "AC米蘭":
+        return name
     return None if has_latin(name) else name
+
+
+SAVED_TEAM_SPELLING = re.compile(r"國際米蘭|AC米蘭|米蘭達|米蘭博|米蘭|蒙札")
+SAVED_TEAM_FIELDS = {
+    "away", "home", "opp", "oppName", "lastOpp", "teams", "winner", "scoreText",
+    "lastScoreText", "firstLeg", "current", "open", "international", "odds", "oddsLine",
+}
+
+
+def update_saved_team_names(data):
+    """把已存足球頁的舊隊名改成台灣運彩名稱；地名與球員名不變。"""
+    changed = False
+
+    def visit(value, key=None, parent=None):
+        nonlocal changed
+        if isinstance(value, dict):
+            for field, item in value.items():
+                value[field] = visit(item, field, value)
+            return value
+        if isinstance(value, list):
+            for index, item in enumerate(value):
+                value[index] = visit(item, key, parent)
+            return value
+        if not isinstance(value, str) or ("米蘭" not in value and "蒙札" not in value):
+            return value
+        if key == "name":
+            team_id = str((parent or {}).get("id") or "")
+            if team_id == "103" and value == "米蘭":
+                changed = True
+                return "AC米蘭"
+            if team_id == "4007" and value == "蒙札":
+                changed = True
+                return "蒙扎"
+            return value
+        if key not in SAVED_TEAM_FIELDS:
+            return value
+
+        def replace(match):
+            text = match.group(0)
+            start, end = match.span()
+            if text not in ("米蘭", "蒙札"):
+                return text
+            before = value[start - 1] if start else ""
+            after = value[end:]
+            if before and (before.isalnum() and not before.isdigit()):
+                return text
+            if after and after[0].isalnum() and not after[0].isdigit() and not after.startswith(("讓", "受讓", "勝")):
+                return text
+            if key in ("current", "open", "international", "odds", "oddsLine"):
+                if not (after.startswith(("讓", "受讓")) or re.match(r"\s+\d", after)):
+                    return text
+            return "AC米蘭" if text == "米蘭" else "蒙扎"
+
+        result = SAVED_TEAM_SPELLING.sub(replace, value)
+        if result != value:
+            changed = True
+        return result
+
+    visit(data)
+    return changed
 
 
 def record_text(wins: int, draws: int, losses: int) -> str:
@@ -2911,6 +2973,7 @@ def refresh_saved_football():
     changed_count = 0
     ledger_cache = {}
     for path, d in saved:
+        update_saved_team_names(d)
         match = d["match"]
         league = league_map.get(match.get("leagueId"))
         start = as_dict(match.get("scoreboard")).get("start")
@@ -2954,6 +3017,10 @@ def refresh_saved_football():
         d["coachesUpdatedAt"] = stamp
         dump_json(path, d)
         changed_count += 1
+    if HUB_OUT.exists():
+        hub = load_json(HUB_OUT)
+        if update_saved_team_names(hub):
+            dump_json(HUB_OUT, hub)
     print("備援更新已存足球檔案", changed_count)
     import subprocess
     import sys
