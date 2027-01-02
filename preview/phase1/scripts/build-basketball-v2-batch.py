@@ -22,10 +22,11 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Event
+from threading import Condition, Event, RLock
 from urllib.parse import parse_qs
 
 from v2_hub_fallback import atomic_write
+import espn_persist
 
 try:
     import zhconv
@@ -158,14 +159,70 @@ def dump_json(path: Path, payload) -> None:
     atomic_write(path, json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
+FETCH_STATS = {"espnRequests": 0, "espnCacheHits": 0, "espnFailures": 0, "http403": 0, "http429": 0}
+FETCH_BY_KIND = defaultdict(int)
+ESPN_GATE = Condition(RLock())
+ESPN_STOPPED = Event()
+ESPN_REQUEST_INTERVAL = 0.12  # 全批次合計每秒最多約 8 次新的 ESPN 請求
+ESPN_NEXT_REQUEST = 0.0
+ESPN_BACKOFF_SECONDS = (20, 45)
+ESPN_BACKOFF = {"active": False, "cycles": 0, "generation": 0}
+
+
+def espn_kind(url: str) -> str:
+    path = url.split("?", 1)[0]
+    if "/summary" in path:
+        return "summary"
+    if "/schedule" in path:
+        return "team-schedule"
+    if "/scoreboard" in path:
+        return "scoreboard"
+    if "standings" in path:
+        return "standings"
+    if "rankings" in path:
+        return "rankings"
+    if "/teams" in path:
+        return "teams"
+    return "other"
+
+
+def is_espn(url: str) -> bool:
+    return ".espn.com/" in url
+
+
+def wait_espn_turn() -> int:
+    global ESPN_NEXT_REQUEST
+    with ESPN_GATE:
+        while True:
+            if ESPN_STOPPED.is_set():
+                raise SourceBlocked("ESPN 已停止本次網路請求")
+            if ESPN_BACKOFF["active"]:
+                ESPN_GATE.wait(timeout=1)
+                continue
+            now = time.monotonic()
+            if now >= ESPN_NEXT_REQUEST:
+                ESPN_NEXT_REQUEST = now + ESPN_REQUEST_INTERVAL
+                return ESPN_BACKOFF["generation"]
+            ESPN_GATE.wait(timeout=max(0.0, ESPN_NEXT_REQUEST - now))
+
+
 def fetch(url: str, dest: Path | None = None, pause: float = 0.05, headers: dict | None = None) -> bytes:
     if dest and dest.exists() and dest.stat().st_size > 20:
+        if is_espn(url):
+            FETCH_STATS["espnCacheHits"] += 1
         return dest.read_bytes()
     hdrs = {"User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.1"}
     if headers:
         hdrs.update(headers)
     req = urllib.request.Request(url, headers=hdrs)
-    for attempt in range(2):
+    espn = is_espn(url)
+    body = b""
+    attempt = 0
+    while True:
+        generation = wait_espn_turn() if espn else 0
+        if espn:
+            FETCH_STATS["espnRequests"] += 1
+            FETCH_BY_KIND[espn_kind(url)] += 1
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 if resp.headers.get("cf-mitigated") == "challenge":
@@ -176,16 +233,49 @@ def fetch(url: str, dest: Path | None = None, pause: float = 0.05, headers: dict
             break
         except urllib.error.HTTPError as err:
             if err.code in (403, 429):
+                if espn:
+                    FETCH_STATS[f"http{err.code}"] += 1
+                    # 指數退避：全部執行緒一起等待，不再連續敲；退避用完就停止本次 ESPN 請求並沿用已存資料。
+                    with ESPN_GATE:
+                        while ESPN_BACKOFF["active"] and not ESPN_STOPPED.is_set():
+                            ESPN_GATE.wait(timeout=1)
+                        if ESPN_STOPPED.is_set():
+                            raise SourceBlocked(f"來源拒絕 {err.code} {url}") from err
+                        if generation != ESPN_BACKOFF["generation"]:
+                            continue
+                        cycle = ESPN_BACKOFF["cycles"]
+                        if cycle >= len(ESPN_BACKOFF_SECONDS):
+                            ESPN_STOPPED.set()
+                            ESPN_GATE.notify_all()
+                            raise SourceBlocked(f"來源拒絕 {err.code} {url}") from err
+                        ESPN_BACKOFF["active"] = True
+                        ESPN_BACKOFF["cycles"] = cycle + 1
+                    delay = ESPN_BACKOFF_SECONDS[cycle]
+                    print(f"::warning::ESPN HTTP {err.code}，等待 {delay} 秒後重試（{cycle + 1}/{len(ESPN_BACKOFF_SECONDS)}）", flush=True)
+                    try:
+                        time.sleep(delay)
+                    finally:
+                        with ESPN_GATE:
+                            ESPN_BACKOFF["active"] = False
+                            ESPN_BACKOFF["generation"] += 1
+                            ESPN_GATE.notify_all()
+                    continue
                 raise SourceBlocked(f"來源拒絕 {err.code} {url}") from err
             if err.code < 500 or attempt:
+                if espn:
+                    FETCH_STATS["espnFailures"] += 1
                 raise
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if attempt:
+                if espn:
+                    FETCH_STATS["espnFailures"] += 1
                 raise
+        attempt += 1
         time.sleep(1)
     if dest:
         atomic_write(dest, body)
-    time.sleep(pause)
+    if not espn:
+        time.sleep(pause)
     return body
 
 
@@ -1858,6 +1948,7 @@ def collect_nba(dates_tw):
     games = []
     for us_date in scoreboard_dates(dates_tw):
         payload = espn_scoreboard("basketball/nba", us_date)
+        remember_scoreboard("basketball/nba", payload)
         for ev in payload.get("events") or []:
             start = ev.get("date")
             if tw_date(start) not in dates_tw:
@@ -1886,6 +1977,7 @@ def collect_ncaa(dates_tw):
     teams = {}
     for us_date in scoreboard_dates(dates_tw):
         payload = espn_scoreboard("basketball/mens-college-basketball", us_date, "&groups=50&limit=300")
+        remember_scoreboard("basketball/mens-college-basketball", payload)
         for ev in payload.get("events") or []:
             start = ev.get("date")
             if tw_date(start) not in dates_tw:
@@ -1944,9 +2036,10 @@ def parse_espn_schedule(payload, team_key, key_fn):
 def ncaa_poll_badges() -> dict:
     """ESPN 教練票選前 25。抓不到就留空，不寫成沒有排名。"""
     try:
-        payload = fetch_json(
+        payload = slow_fetch_json(
             "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/rankings",
             CACHE / "espn" / "ncaa-rankings.json",
+            "ncaa-rankings",
         )
     except Exception as err:
         print("  NCAA 排名失敗", err)
@@ -1965,6 +2058,58 @@ def ncaa_poll_badges() -> dict:
             break
     return badges
 
+CURRENT_SCHED_MAX_AGE = float(os.environ.get("BBALL_V2_SCHED_MAX_AGE", 3 * 86400))
+SLOW_MAX_AGE = float(os.environ.get("BBALL_V2_SLOW_MAX_AGE", 6 * 3600))
+scoreboard_events: dict[str, dict] = defaultdict(dict)
+
+
+def remember_scoreboard(path: str, payload) -> None:
+    for ev in (payload or {}).get("events") or []:
+        if isinstance(ev, dict) and ev.get("id"):
+            scoreboard_events[path][str(ev["id"])] = ev
+
+
+def overlay_scoreboard(schedule, events: dict, fetched_at: float):
+    """用本輪記分板更新已保存的本季球隊賽程：同一場以記分板為準，保存後才出現的新場次補進去。"""
+    if not isinstance(schedule, dict) or not events:
+        return schedule
+    rows = list(schedule.get("events") or [])
+    index = {str(ev.get("id")): i for i, ev in enumerate(rows) if isinstance(ev, dict)}
+    team_id = str(as_dict(schedule.get("team")).get("id") or "")
+    changed = False
+    for gid, ev in events.items():
+        comp = (ev.get("competitions") or [{}])[0]
+        ids = {str(as_dict(c.get("team")).get("id") or c.get("id") or "") for c in comp.get("competitors") or []}
+        if gid in index:
+            rows[index[gid]] = ev
+            changed = True
+        elif team_id and team_id in ids:
+            start = ev.get("date") or comp.get("date")
+            try:
+                stamp = datetime.fromisoformat(str(start).replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+            if stamp >= fetched_at - 86400:
+                rows.append(ev)
+                changed = True
+    if not changed:
+        return schedule
+    return {**schedule, "events": rows}
+
+
+def slow_fetch_json(url: str, dest: Path, key: str, max_age: float = None):
+    """積分榜、排名、球隊清單等慢變資料：保存時間內沿用，不重新抓。"""
+    store = espn_persist.basketball_dir()
+    if not dest.exists():
+        saved = espn_persist.load(store, key, SLOW_MAX_AGE if max_age is None else max_age)
+        if saved is not None:
+            FETCH_STATS["espnCacheHits"] += 1
+            return saved[0]
+    payload = fetch_json(url, dest)
+    espn_persist.save(store, key, payload)
+    return payload
+
+
 def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, player_namer, lines_by_id, daily_lines, standings_badges, league_avg, standings_games=None, team_details=None):
     standings_games = standings_games or {}
     if not games:
@@ -1982,17 +2127,26 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
     def fetch_sched(job):
         key, espn_id, season = job
         dest = CACHE / "espn" / espn_path.replace("/", "-") / f"sched-{espn_id}-{season}.json"
-        payload = fetch_json(
-            f"https://site.api.espn.com/apis/site/v2/sports/{espn_path}/teams/{espn_id}/schedule?season={season}",
-            dest,
-        )
+        url = f"https://site.api.espn.com/apis/site/v2/sports/{espn_path}/teams/{espn_id}/schedule?season={season}"
+        store = espn_persist.basketball_dir()
+        pkey = f"{espn_path.replace('/', '-')}/sched-{espn_id}-{season}"
+        # 已結束球季的賽程不再變動；本季賽程保存一段時間，期間用本輪記分板更新完賽狀態。
+        max_age = None if season < current_season else CURRENT_SCHED_MAX_AGE
+        saved = None if dest.exists() else espn_persist.load(store, pkey, max_age)
+        if saved is not None:
+            payload = saved[0]
+            if season == current_season:
+                payload = overlay_scoreboard(payload, scoreboard_events.get(espn_path) or {}, saved[1])
+        else:
+            payload = fetch_json(url, dest)
+            espn_persist.save(store, pkey, payload)
         return parse_espn_schedule(payload, key, key_fn)
 
+    current_season = seasons[-1]
     sched_map = defaultdict(list)
     started = time.monotonic()
     fetched = map_pool(sched_jobs, fetch_sched)
     print(f"  {league['name']} 球隊賽程 {len(sched_jobs)} 份，耗時 {time.monotonic() - started:.1f} 秒")
-    current_season = seasons[-1]
     need_boxes = set()
     current_ids = set()
     cup_final_ids = set()
@@ -2125,7 +2279,7 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
 
 def nba_standings():
     dest = CACHE / "espn" / "nba-standings.json"
-    payload = fetch_json("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings", dest)
+    payload = slow_fetch_json("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings", dest, "nba-standings")
     badges = {}
     games_played = {}
     records = {}
@@ -2989,9 +3143,11 @@ def build():
             raise RuntimeError("略過（僅更新指定聯賽）")
         ncaa_games, ncaa_teams = collect_ncaa(dates_tw)
         try:
-            listing = fetch_json(
+            listing = slow_fetch_json(
                 "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams?limit=500",
                 CACHE / "espn" / "ncaa-teams.json",
+                "ncaa-teams",
+                24 * 3600,
             )
             for row in (((listing.get("sports") or [{}])[0].get("leagues") or [{}])[0].get("teams") or []):
                 team = row.get("team") or row
@@ -3101,6 +3257,8 @@ def build():
         if old.name.split("-", 1)[0] in refreshed and old.name not in current_files:
             old.unlink()
     print(f"籃球 v2 批次耗時 {time.monotonic() - started:.1f} 秒")
+    print("籃球 ESPN 請求統計", json.dumps({**FETCH_STATS, "byKind": dict(FETCH_BY_KIND),
+          "persistHits": espn_persist.STATS["persistHits"]}, ensure_ascii=False), flush=True)
 
 
 def publish_preview_pages():

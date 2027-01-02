@@ -67,7 +67,7 @@ def persistent_dir():
 
 
 def eligible(relative, payload, fetched_at, now):
-    """只跨次保存三天前已完賽的明細，以及已結束球季的賽程（最多保存七天）。"""
+    """只跨次保存開賽 8 小時後才抓、已完賽的明細，以及已結束球季的賽程（最多保存七天）。"""
     parts = Path(relative).parts
     if not isinstance(payload, dict) or len(parts) != 4 or parts[0] != "espn":
         return False
@@ -83,7 +83,8 @@ def eligible(relative, payload, fetched_at, now):
             return False
         if not start or not status.get("completed"):
             return False
-        settled = start + timedelta(days=3)
+        # 完賽後約 2 小時內比賽結束，再開賽 8 小時後（結束後 6 小時以上）明細視為穩定，之後不再重抓。
+        settled = start + timedelta(hours=8)
         return fetched_at >= settled.timestamp() and age <= 30 * 86400
     if parts[2] == "sched":
         match = re.fullmatch(r"\d+-(\d{4})(?:-fixtures)?\.json", parts[3])

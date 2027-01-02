@@ -26,6 +26,7 @@ from football_coaches import coach_display, refresh_coaches
 from football_venues import VenueCoordinates, coordinate_pair, venue_city
 import football_espn_state as espn_state
 from football_espn_state import STOP_MARKER, persistent_dir
+import espn_persist
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -502,19 +503,77 @@ def espn_summary(league: str, gid: str):
     return fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/summary?event={gid}", dest)
 
 
+FOOTBALL_SCHED_MAX_AGE = float(os.environ.get("FOOTBALL_V2_SCHED_MAX_AGE", 3 * 86400))
+FOOTBALL_SLOW_MAX_AGE = float(os.environ.get("FOOTBALL_V2_SLOW_MAX_AGE", 6 * 3600))
+FOOTBALL_SCOREBOARD_EVENTS: dict[str, dict] = defaultdict(dict)
+
+
+def remember_football_scoreboard(league: str, payload) -> None:
+    for ev in (payload or {}).get("events") or []:
+        if isinstance(ev, dict) and ev.get("id"):
+            FOOTBALL_SCOREBOARD_EVENTS[league][str(ev["id"])] = ev
+
+
+def overlay_football_scoreboard(schedule, league: str, fetched_at: float):
+    """用本輪記分板更新已保存的本季球隊賽程／未來賽程：同一場以記分板為準，保存後新增的場次補進去。"""
+    events = FOOTBALL_SCOREBOARD_EVENTS.get(league) or {}
+    if not isinstance(schedule, dict) or not events:
+        return schedule
+    rows = list(schedule.get("events") or [])
+    index = {str(ev.get("id")): i for i, ev in enumerate(rows) if isinstance(ev, dict)}
+    team_id = str(as_dict(schedule.get("team")).get("id") or "")
+    changed = False
+    for gid, ev in events.items():
+        comp = (ev.get("competitions") or [{}])[0]
+        ids = {str(as_dict(c.get("team")).get("id") or c.get("id") or "") for c in comp.get("competitors") or []}
+        if gid in index:
+            rows[index[gid]] = ev
+            changed = True
+        elif team_id and team_id in ids:
+            start = ev.get("date") or comp.get("date")
+            try:
+                stamp = datetime.fromisoformat(str(start).replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+            if stamp >= fetched_at - 86400:
+                rows.append(ev)
+                changed = True
+    if not changed:
+        return schedule
+    return {**schedule, "events": rows}
+
+
+def persisted_schedule(league: str, team_id: str, season: int, fixtures: bool, dest: Path, url: str):
+    store = espn_persist.football_dir()
+    key = f"sched/{league}/{team_id}-{season}" + ("-fixtures" if fixtures else "")
+    current = season >= 2026
+    if not dest.exists():
+        saved = espn_persist.load(store, key, FOOTBALL_SCHED_MAX_AGE if current else None)
+        if saved is not None:
+            count_stat("espnCacheHits")
+            payload = saved[0]
+            if current:
+                payload = overlay_football_scoreboard(payload, league, saved[1])
+            return payload
+    payload = fetch_json(url, dest)
+    if isinstance(payload, dict):
+        espn_persist.save(store, key, payload)
+    return payload
+
+
 def espn_schedule(league: str, team_id: str, season: int):
     dest = CACHE / "espn" / league / "sched" / f"{team_id}-{season}.json"
-    return fetch_json(
+    return persisted_schedule(
+        league, team_id, season, False, dest,
         f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/teams/{team_id}/schedule?season={season}",
-        dest,
     )
 
 
 def espn_fixtures(league: str, team_id: str, season: int):
     dest = CACHE / "espn" / league / "sched" / f"{team_id}-{season}-fixtures.json"
-    return fetch_json(
+    return persisted_schedule(
+        league, team_id, season, True, dest,
         f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/teams/{team_id}/schedule?season={season}&fixture=true",
-        dest,
     )
 
 
@@ -630,7 +689,17 @@ def referee_season_detail(ref_en: str | None) -> dict:
 
 def espn_standings(league: str):
     dest = CACHE / "espn" / f"standings-{league}.json"
-    return fetch_json(f"https://site.api.espn.com/apis/v2/sports/soccer/{league}/standings", dest)
+    store = espn_persist.football_dir()
+    key = f"standings/{league}"
+    if not dest.exists():
+        saved = espn_persist.load(store, key, FOOTBALL_SLOW_MAX_AGE)
+        if saved is not None:
+            count_stat("espnCacheHits")
+            return saved[0]
+    payload = fetch_json(f"https://site.api.espn.com/apis/v2/sports/soccer/{league}/standings", dest)
+    if isinstance(payload, dict):
+        espn_persist.save(store, key, payload)
+    return payload
 
 
 def score_value(raw) -> int | None:
@@ -680,6 +749,7 @@ def collect_league_games(league: dict, dates_tw: list[str]) -> list[dict]:
     for date in utc_dates_for_window(dates_tw):
         try:
             payload = espn_scoreboard(league["id"], date)
+            remember_football_scoreboard(league["id"], payload)
         except RuntimeError:
             raise
         except Exception as err:
