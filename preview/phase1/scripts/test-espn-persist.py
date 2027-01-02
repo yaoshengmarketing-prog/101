@@ -56,6 +56,29 @@ class PersistTests(unittest.TestCase):
         first = next(e for e in out["events"] if e["id"] == "1")
         self.assertTrue(first["competitions"][0]["status"]["type"]["completed"])
 
+    def test_basketball_persists_overlay_and_finds_missed_dates(self):
+        bb = load_module("bb_batch_t117_gap", "build-basketball-v2-batch.py")
+        from datetime import datetime, timezone
+        fetched = datetime(2027, 1, 1, 0, 0, tzinfo=timezone.utc).timestamp()
+        pending = {"id": "1", "date": "2027-01-02T01:00Z", "competitions": [
+            {"status": {"type": {"completed": False, "name": "STATUS_SCHEDULED"}}, "competitors": []}]}
+        final = {"id": "1", "date": "2027-01-02T01:00Z", "competitions": [
+            {"status": {"type": {"completed": True, "name": "STATUS_FINAL"}}, "competitors": []}]}
+        postponed = {"id": "2", "date": "2027-01-02T01:00Z", "competitions": [
+            {"status": {"type": {"completed": False, "name": "STATUS_POSTPONED"}}, "competitors": []}]}
+        schedule = {"team": {"id": "5"}, "events": [pending, postponed]}
+        later = fetched + 2 * 86400
+        self.assertEqual(bb.unresolved_scoreboard_dates(schedule, {}, fetched, now=later), {"20270101"})
+        updated = bb.overlay_scoreboard(schedule, {"1": final}, fetched)
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            espn_persist.save(store, "sched", schedule, fetched_at=fetched)
+            espn_persist.save(store, "sched", updated, fetched_at=fetched)
+            saved, stamp = espn_persist.load(store, "sched", 3 * 86400, now=later)
+            self.assertEqual(stamp, fetched)
+            self.assertTrue(saved["events"][0]["competitions"][0]["status"]["type"]["completed"])
+            self.assertEqual(bb.unresolved_scoreboard_dates(saved, {}, fetched, now=later), set())
+
     def test_football_overlay_ignores_other_teams(self):
         fb = load_module("fb_batch_t117", "build-football-v2-batch.py")
         fb.FOOTBALL_SCOREBOARD_EVENTS.clear()
