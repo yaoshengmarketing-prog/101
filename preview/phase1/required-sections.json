@@ -828,6 +828,16 @@
           "id": "weather",
           "title": "開賽天氣",
           "when": "when_data_present"
+        },
+        {
+          "id": "common-opponents",
+          "title": "共同對手對照",
+          "when": "always"
+        },
+        {
+          "id": "comparisons",
+          "title": "同等級對手、場地細分與同休息條件對照",
+          "when": "always"
         }
       ],
       "requiredDataFields": [
@@ -855,6 +865,31 @@
           "path": "weather",
           "label": "網球開賽天氣",
           "when": "when_data_present"
+        },
+        {
+          "path": "commonOpponents",
+          "label": "共同對手對照",
+          "when": "always"
+        },
+        {
+          "path": "jia.bio",
+          "label": "選手甲基本資料",
+          "when": "always"
+        },
+        {
+          "path": "jia.surfaceSplits",
+          "label": "選手甲各場地細分",
+          "when": "always"
+        },
+        {
+          "path": "jia.tierSplits",
+          "label": "選手甲同等級對手對照",
+          "when": "always"
+        },
+        {
+          "path": "jia.sameRest",
+          "label": "選手甲同休息條件對照",
+          "when": "always"
         }
       ]
     },
