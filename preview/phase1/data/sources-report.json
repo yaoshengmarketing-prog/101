@@ -200,20 +200,6 @@
       ]
     },
     {
-      "item": "eng.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "eng.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/E0.csv",
@@ -225,7 +211,8 @@
         {
           "httpStatus": 200
         }
-      ]
+      ],
+      "selectedFor": "eng.1.football.xg.2026"
     },
     {
       "item": "eng.1.football.injuries.fpl",
@@ -407,8 +394,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "eng.1.football.xg.2026"
+      ]
     },
     {
       "item": "eng.1.history-scoreboard.2026-12",
@@ -442,24 +428,10 @@
       "item": "eng.1.lineup.401878729",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878729",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.lineup.401878729",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/afc-bournemouth-vs-aston-villa/2yooch",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -473,7 +445,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1628,
+      "count": 1460,
       "attempts": [
         {
           "httpStatus": 200
@@ -487,7 +459,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 814,
+      "count": 801,
       "attempts": [
         {
           "httpStatus": 200
@@ -551,20 +523,6 @@
       ]
     },
     {
-      "item": "esp.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.csv.2026",
       "source": "football-data",
       "url": "https://www.football-data.co.uk/mmz4281/2627/SP1.csv",
@@ -576,21 +534,8 @@
         {
           "httpStatus": 200
         }
-      ]
-    },
-    {
-      "item": "esp.1.football.history-match.401882765",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882765",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
+      ],
+      "selectedFor": "esp.1.football.xg.2026"
     },
     {
       "item": "esp.1.football.injuries",
@@ -929,34 +874,6 @@
       ]
     },
     {
-      "item": "esp.1.football.xg.match.5868171",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5868171",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.football.xg.match.5868172",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5868172",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "esp.1.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/87/overview/laliga",
@@ -968,8 +885,7 @@
         {
           "httpStatus": 200
         }
-      ],
-      "selectedFor": "esp.1.football.xg.2026"
+      ]
     },
     {
       "item": "esp.1.history-scoreboard.2026-12",
@@ -1003,24 +919,10 @@
       "item": "esp.1.lineup.401882748",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882748",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.lineup.401882748",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/osasuna-vs-real-sociedad/2dcesm",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1034,7 +936,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1447,
+      "count": 1382,
       "attempts": [
         {
           "httpStatus": 200
@@ -1048,7 +950,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 529,
+      "count": 500,
       "attempts": [
         {
           "httpStatus": 200
@@ -1504,20 +1406,6 @@
       ]
     },
     {
-      "item": "fra.1.football.xg.match.5803024",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/match/5803024",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "fra.1.football.xg.overview.2026",
       "source": "FotMob",
       "url": "https://www.fotmob.com/leagues/53/overview/ligue-1",
@@ -1567,7 +1455,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1291,
+      "count": 1294,
       "attempts": [
         {
           "httpStatus": 200
@@ -1581,7 +1469,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 446,
+      "count": 433,
       "attempts": [
         {
           "httpStatus": 200
@@ -1791,7 +1679,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1847,7 +1735,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1973,7 +1861,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 35,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -1987,7 +1875,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 35,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2001,7 +1889,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 35,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2015,7 +1903,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 35,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2029,7 +1917,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 35,
+      "count": 37,
       "attempts": [
         {
           "httpStatus": 200
@@ -2093,20 +1981,6 @@
       ]
     },
     {
-      "item": "hockey.history.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "hockey.injuries",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/injuries",
@@ -2141,7 +2015,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1603,
+      "count": 1605,
       "attempts": [
         {
           "httpStatus": 200
@@ -2155,7 +2029,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 843,
+      "count": 848,
       "attempts": [
         {
           "httpStatus": 200
@@ -2226,20 +2100,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/55/overview/serie-a",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -2643,24 +2503,10 @@
       "item": "ita.1.lineup.401875076",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875076",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.lineup.401875076",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/roma-vs-frosinone/2uqt4s",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -2674,7 +2520,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1382,
+      "count": 1332,
       "attempts": [
         {
           "httpStatus": 200
@@ -2688,7 +2534,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 620,
+      "count": 568,
       "attempts": [
         {
           "httpStatus": 200
@@ -3051,6 +2897,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.lineup.401910241",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910241",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -4031,146 +3891,6 @@
       "httpStatus": 200,
       "error": "NFL 達陣摘要得分順序不符",
       "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873140",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873140",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873141",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873141",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873142",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873142",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873143",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873143",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873144",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873144",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873146",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873146",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873148",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873148",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873151",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873151",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873152",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873152",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nfl.touchdowns.401873155",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873155",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
