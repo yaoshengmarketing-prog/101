@@ -17,6 +17,9 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 STATS = DATA / "espn-request-stats.json"
 DEFAULT_BUDGET = {"basketball": 350, "football": 350, "hockey": 60, "tennis": 30}
 DEFAULT_TOTAL = 600
+# 只在完全沒有跨次球隊賽程、第一次建立快取時放寬；仍有上限。
+COLD_BUDGET = {"basketball": 1500, "football": 1500}
+DEFAULT_NORMAL_TOTAL = DEFAULT_TOTAL
 LABEL = {"basketball": "籃球", "football": "足球", "hockey": "冰球", "tennis": "網球"}
 
 
@@ -34,10 +37,16 @@ def check(path: Path = STATS) -> int:
     failed = 0
     total = 0
     lines = []
+    cold_extra = 0
     for batch, row in sorted((stats.get("batches") or {}).items()):
         requests = int(row.get("espnRequests") or 0)
         total += requests
         limit = budget_for(batch)
+        if row.get("coldStart") and batch in COLD_BUDGET and os.environ.get(f"ESPN_BUDGET_{batch.upper()}") is None:
+            cold_limit = max(limit, COLD_BUDGET[batch])
+            cold_extra += cold_limit - limit
+            limit = cold_limit
+            print(f"::warning::{LABEL.get(batch, batch)} 首次建立跨次賽程快取，本輪預算放寬為 {limit}；下一輪恢復一般預算")
         hits = int(row.get("cacheHits") or 0)
         failures = int(row.get("failures") or 0)
         line = f"{LABEL.get(batch, batch)}：ESPN 請求 {requests}（預算 {limit}）、快取沿用 {hits}、失敗 {failures}"
@@ -46,7 +55,7 @@ def check(path: Path = STATS) -> int:
         if requests > limit:
             print(f"::error::{LABEL.get(batch, batch)} 批次 ESPN 請求 {requests} 次，超過預算 {limit} 次")
             failed = 1
-    total_limit = int(os.environ.get("ESPN_BUDGET_TOTAL") or DEFAULT_TOTAL)
+    total_limit = int(os.environ.get("ESPN_BUDGET_TOTAL") or (DEFAULT_TOTAL + cold_extra))
     print(f"本輪 ESPN 請求合計 {total}（預算 {total_limit}）")
     if total > total_limit:
         print(f"::error::本輪 ESPN 請求合計 {total} 次，超過預算 {total_limit} 次")

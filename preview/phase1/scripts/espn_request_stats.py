@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import espn_persist
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +21,7 @@ def write_batch(batch: str, espn_requests: int, cache_hits: int = 0, failures: i
         payload = {}
     batches = payload.setdefault("batches", {})
     batches[batch] = {
+        "coldStart": bool(espn_persist.COLD_START.get(batch, False)),
         "espnRequests": int(espn_requests),
         "cacheHits": int(cache_hits),
         "failures": int(failures),
