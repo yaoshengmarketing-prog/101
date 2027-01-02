@@ -269,6 +269,25 @@ jobs:
           path: /tmp/tennis-v2/src
           key: tennis-v2-src-cache-v1-\${{ runner.os }}-\${{ github.run_id }}-\${{ github.run_attempt }}
 
+      - name: 還原美式足球公開資料快取
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/nfl-v2/src
+          key: nfl-v2-src-cache-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nfl-v2-src-cache-v1-${{ runner.os }}-
+      - name: 美式足球 v2 每日批次
+        id: v2_nfl
+        if: steps.v2_gate.outputs.decision == 'run'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python3 preview/phase1/scripts/build-nfl-v2-batch.py
+      - name: 保存美式足球公開資料快取
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/nfl-v2/src
+          key: nfl-v2-src-cache-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: 冬季運動 v2 預先寫入可讀 HTML
         run: |
           node preview/phase1/scripts/hockey-lottery.mjs
@@ -287,13 +306,15 @@ jobs:
           FOOTBALL_OUTCOME: ${{ steps.v2_football.outcome }}
           HOCKEY_OUTCOME: ${{ steps.v2_hockey.outcome }}
           TENNIS_OUTCOME: ${{ steps.v2_tennis.outcome }}
+          NFL_OUTCOME: ${{ steps.v2_nfl.outcome }}
         run: |
           echo "籃球 v2：$BASKETBALL_OUTCOME"
           echo "足球 v2：$FOOTBALL_OUTCOME"
           echo "冰球 v2：$HOCKEY_OUTCOME"
           echo "網球 v2：$TENNIS_OUTCOME"
+          echo "美式足球 v2：$NFL_OUTCOME"
           failed=0
-          for row in "籃球:$BASKETBALL_OUTCOME" "足球:$FOOTBALL_OUTCOME" "冰球:$HOCKEY_OUTCOME" "網球:$TENNIS_OUTCOME"; do
+          for row in "籃球:$BASKETBALL_OUTCOME" "足球:$FOOTBALL_OUTCOME" "冰球:$HOCKEY_OUTCOME" "網球:$TENNIS_OUTCOME" "美式足球:$NFL_OUTCOME"; do
             sport=${row%%:*}
             outcome=${row#*:}
             if [ "$outcome" != success ]; then

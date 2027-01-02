@@ -1,0 +1,1430 @@
+{
+  "schema": "nfl-v2",
+  "builtAt": "2027/01/02 22:13",
+  "game": {
+    "id": "2026_17_pit_ten",
+    "gameId": "2026_17_PIT_TEN",
+    "espnId": "",
+    "season": 2026,
+    "gameType": "REG",
+    "week": 17,
+    "roundLabel": "例行賽 第 17 週",
+    "weekdayLabel": "週日賽",
+    "utc": "2027-01-03T18:00:00Z",
+    "taiwanDate": "2027/01/04",
+    "taiwanTime": "02:00",
+    "status": "未開賽",
+    "state": "pre",
+    "neutralSite": false,
+    "away": {
+      "abbr": "PIT",
+      "name": "匹茲堡鋼人",
+      "short": "鋼人",
+      "score": null,
+      "record": "8-6-1",
+      "conference": "AFC",
+      "division": "AFC 北區",
+      "seed": 6,
+      "playoffNote": "外卡第 6 種子（領先第 8 名 0.5 勝）",
+      "tier": "中段"
+    },
+    "home": {
+      "abbr": "TEN",
+      "name": "田納西泰坦",
+      "short": "泰坦",
+      "score": null,
+      "record": "3-12",
+      "conference": "AFC",
+      "division": "AFC 南區",
+      "seed": 15,
+      "playoffNote": "距第 7 種子差 5 勝",
+      "tier": "弱隊"
+    },
+    "overtime": false,
+    "lotteryCode": "808"
+  },
+  "venue": {
+    "stadium": "Nissan Stadium",
+    "roof": "露天球場",
+    "surface": "天然草",
+    "elevationM": 129,
+    "weather": {
+      "tempC": 12.9,
+      "humidityPct": 61,
+      "precipProbPct": 0,
+      "precipMm": 0.0,
+      "snowCm": 0.0,
+      "windKmh": 14.4,
+      "gustKmh": 32.4,
+      "windDir": "東南風"
+    }
+  },
+  "odds": {
+    "international": {
+      "spreadText": "鋼人 -2.5",
+      "spreadLine": -2.5,
+      "totalLine": 38.5,
+      "awayMl": 1.68,
+      "homeMl": 2.25
+    },
+    "taiwan": {
+      "code": "808",
+      "spreadText": "鋼人 -2.5",
+      "totalLine": 38.5,
+      "awayMl": 1.48,
+      "homeMl": 2.0
+    }
+  },
+  "form": {
+    "away": {
+      "all": {
+        "games": 15,
+        "wins": 8,
+        "losses": 6,
+        "ties": 1,
+        "record": "8-6-1",
+        "pfAvg": 18.8,
+        "paAvg": 18.1,
+        "diffAvg": 0.7,
+        "ats": "8 過 7 倒",
+        "ou": "5 大 10 小"
+      },
+      "away": {
+        "games": 7,
+        "wins": 2,
+        "losses": 5,
+        "ties": 0,
+        "record": "2-5",
+        "pfAvg": 16.0,
+        "paAvg": 22.9,
+        "diffAvg": -6.9,
+        "ats": "2 過 5 倒",
+        "ou": "3 大 4 小"
+      },
+      "home": {
+        "games": 8,
+        "wins": 6,
+        "losses": 1,
+        "ties": 1,
+        "record": "6-1-1",
+        "pfAvg": 21.2,
+        "paAvg": 14.0,
+        "diffAvg": 7.2,
+        "ats": "6 過 2 倒",
+        "ou": "2 大 6 小"
+      },
+      "last5": {
+        "games": 5,
+        "wins": 2,
+        "losses": 2,
+        "ties": 1,
+        "record": "2-2-1",
+        "pfAvg": 13.6,
+        "paAvg": 14.2,
+        "diffAvg": -0.6,
+        "ats": "2 過 3 倒",
+        "ou": "0 大 5 小"
+      },
+      "recent": [
+        {
+          "date": "12/27",
+          "site": "主",
+          "opponent": "黑豹",
+          "awayShort": "黑豹",
+          "homeShort": "鋼人",
+          "awayScore": 16,
+          "homeScore": 6,
+          "winner": "away",
+          "result": "敗",
+          "margin": -10,
+          "spreadText": "黑豹 -3",
+          "ats": "倒",
+          "ou": "小"
+        },
+        {
+          "date": "12/20",
+          "site": "主",
+          "opponent": "烏鴉",
+          "awayShort": "烏鴉",
+          "homeShort": "鋼人",
+          "awayScore": 13,
+          "homeScore": 13,
+          "winner": "tie",
+          "result": "和",
+          "margin": 0,
+          "spreadText": "鋼人 -2.5",
+          "ats": "倒",
+          "ou": "小"
+        },
+        {
+          "date": "12/14",
+          "site": "客",
+          "opponent": "美洲豹",
+          "awayShort": "鋼人",
+          "homeShort": "美洲豹",
+          "awayScore": 9,
+          "homeScore": 27,
+          "winner": "home",
+          "result": "敗",
+          "margin": -18,
+          "spreadText": "美洲豹 -5.5",
+          "ats": "倒",
+          "ou": "小"
+        },
+        {
+          "date": "12/06",
+          "site": "主",
+          "opponent": "德州人",
+          "awayShort": "德州人",
+          "homeShort": "鋼人",
+          "awayScore": 10,
+          "homeScore": 13,
+          "winner": "home",
+          "result": "勝",
+          "margin": 3,
+          "spreadText": "德州人 -2.5",
+          "ats": "過",
+          "ou": "小"
+        },
+        {
+          "date": "11/27",
+          "site": "主",
+          "opponent": "野馬",
+          "awayShort": "野馬",
+          "homeShort": "鋼人",
+          "awayScore": 5,
+          "homeScore": 27,
+          "winner": "home",
+          "result": "勝",
+          "margin": 22,
+          "spreadText": "野馬 -4.5",
+          "ats": "過",
+          "ou": "小"
+        }
+      ]
+    },
+    "home": {
+      "all": {
+        "games": 15,
+        "wins": 3,
+        "losses": 12,
+        "ties": 0,
+        "record": "3-12",
+        "pfAvg": 19.9,
+        "paAvg": 27.2,
+        "diffAvg": -7.3,
+        "ats": "7 過 8 倒",
+        "ou": "9 大 6 小"
+      },
+      "home": {
+        "games": 7,
+        "wins": 2,
+        "losses": 5,
+        "ties": 0,
+        "record": "2-5",
+        "pfAvg": 18.1,
+        "paAvg": 24.9,
+        "diffAvg": -6.7,
+        "ats": "3 過 4 倒",
+        "ou": "4 大 3 小"
+      },
+      "away": {
+        "games": 8,
+        "wins": 1,
+        "losses": 7,
+        "ties": 0,
+        "record": "1-7",
+        "pfAvg": 21.4,
+        "paAvg": 29.2,
+        "diffAvg": -7.9,
+        "ats": "4 過 4 倒",
+        "ou": "5 大 3 小"
+      },
+      "last5": {
+        "games": 5,
+        "wins": 2,
+        "losses": 3,
+        "ties": 0,
+        "record": "2-3",
+        "pfAvg": 20.2,
+        "paAvg": 23.6,
+        "diffAvg": -3.4,
+        "ats": "3 過 2 倒",
+        "ou": "3 大 2 小"
+      },
+      "recent": [
+        {
+          "date": "12/27",
+          "site": "客",
+          "opponent": "突襲者",
+          "awayShort": "泰坦",
+          "homeShort": "突襲者",
+          "awayScore": 10,
+          "homeScore": 16,
+          "winner": "home",
+          "result": "敗",
+          "margin": -6,
+          "spreadText": "突襲者 -2.5",
+          "ats": "倒",
+          "ou": "小"
+        },
+        {
+          "date": "12/20",
+          "site": "主",
+          "opponent": "小馬",
+          "awayShort": "小馬",
+          "homeShort": "泰坦",
+          "awayScore": 14,
+          "homeScore": 20,
+          "winner": "home",
+          "result": "勝",
+          "margin": 6,
+          "spreadText": "泰坦 -1.5",
+          "ats": "過",
+          "ou": "小"
+        },
+        {
+          "date": "12/13",
+          "site": "客",
+          "opponent": "獅",
+          "awayShort": "泰坦",
+          "homeShort": "獅",
+          "awayScore": 24,
+          "homeScore": 31,
+          "winner": "home",
+          "result": "敗",
+          "margin": -7,
+          "spreadText": "獅 -9.5",
+          "ats": "過",
+          "ou": "大"
+        },
+        {
+          "date": "12/06",
+          "site": "主",
+          "opponent": "司令",
+          "awayShort": "司令",
+          "homeShort": "泰坦",
+          "awayScore": 20,
+          "homeScore": 27,
+          "winner": "home",
+          "result": "勝",
+          "margin": 7,
+          "spreadText": "司令 -3.5",
+          "ats": "過",
+          "ou": "大"
+        },
+        {
+          "date": "11/29",
+          "site": "客",
+          "opponent": "美洲豹",
+          "awayShort": "泰坦",
+          "homeShort": "美洲豹",
+          "awayScore": 20,
+          "homeScore": 37,
+          "winner": "home",
+          "result": "敗",
+          "margin": -17,
+          "spreadText": "美洲豹 -13.5",
+          "ats": "倒",
+          "ou": "大"
+        }
+      ]
+    }
+  },
+  "commonOpponents": {
+    "scope": "2026 本季",
+    "count": 7,
+    "awaySummary": {
+      "games": 9,
+      "wins": 4,
+      "losses": 4,
+      "ties": 1,
+      "record": "4-4-1",
+      "pfAvg": 20.4,
+      "paAvg": 21.0,
+      "diffAvg": -0.6,
+      "ats": "4 過 5 倒",
+      "ou": "4 大 5 小"
+    },
+    "homeSummary": {
+      "games": 9,
+      "wins": 2,
+      "losses": 7,
+      "ties": 0,
+      "record": "2-7",
+      "pfAvg": 21.1,
+      "paAvg": 28.3,
+      "diffAvg": -7.2,
+      "ats": "5 過 4 倒",
+      "ou": "6 大 3 小"
+    },
+    "opponents": [
+      {
+        "opponent": "小馬",
+        "opponentRecord": "4-11",
+        "awayGames": [
+          {
+            "date": "10/11",
+            "site": "主",
+            "awayShort": "小馬",
+            "homeShort": "鋼人",
+            "awayScore": 22,
+            "homeScore": 34,
+            "winner": "home",
+            "spreadText": "鋼人 -3",
+            "totalLine": 41.5,
+            "ats": "過",
+            "ou": "大"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "10/18",
+            "site": "客",
+            "awayShort": "泰坦",
+            "homeShort": "小馬",
+            "awayScore": 26,
+            "homeScore": 20,
+            "winner": "away",
+            "spreadText": "小馬 -6.5",
+            "totalLine": 43.5,
+            "ats": "過",
+            "ou": "大"
+          },
+          {
+            "date": "12/20",
+            "site": "主",
+            "awayShort": "小馬",
+            "homeShort": "泰坦",
+            "awayScore": 14,
+            "homeScore": 20,
+            "winner": "home",
+            "spreadText": "泰坦 -1.5",
+            "totalLine": 47.5,
+            "ats": "過",
+            "ou": "小"
+          }
+        ]
+      },
+      {
+        "opponent": "烏鴉",
+        "opponentRecord": "5-10-1",
+        "awayGames": [
+          {
+            "date": "12/20",
+            "site": "主",
+            "awayShort": "烏鴉",
+            "homeShort": "鋼人",
+            "awayScore": 13,
+            "homeScore": 13,
+            "winner": "tie",
+            "spreadText": "鋼人 -2.5",
+            "totalLine": 39.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "10/04",
+            "site": "客",
+            "awayShort": "泰坦",
+            "homeShort": "烏鴉",
+            "awayScore": 18,
+            "homeScore": 24,
+            "winner": "home",
+            "spreadText": "烏鴉 -11.5",
+            "totalLine": 42.5,
+            "ats": "過",
+            "ou": "小"
+          }
+        ]
+      },
+      {
+        "opponent": "美洲豹",
+        "opponentRecord": "11-4",
+        "awayGames": [
+          {
+            "date": "12/14",
+            "site": "客",
+            "awayShort": "鋼人",
+            "homeShort": "美洲豹",
+            "awayScore": 9,
+            "homeScore": 27,
+            "winner": "home",
+            "spreadText": "美洲豹 -5.5",
+            "totalLine": 37.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "11/15",
+            "site": "主",
+            "awayShort": "美洲豹",
+            "homeShort": "泰坦",
+            "awayScore": 40,
+            "homeScore": 23,
+            "winner": "away",
+            "spreadText": "美洲豹 -10.5",
+            "totalLine": 45.5,
+            "ats": "倒",
+            "ou": "大"
+          },
+          {
+            "date": "11/29",
+            "site": "客",
+            "awayShort": "泰坦",
+            "homeShort": "美洲豹",
+            "awayScore": 20,
+            "homeScore": 37,
+            "winner": "home",
+            "spreadText": "美洲豹 -13.5",
+            "totalLine": 47.5,
+            "ats": "倒",
+            "ou": "大"
+          }
+        ]
+      },
+      {
+        "opponent": "德州人",
+        "opponentRecord": "6-9",
+        "awayGames": [
+          {
+            "date": "12/06",
+            "site": "主",
+            "awayShort": "德州人",
+            "homeShort": "鋼人",
+            "awayScore": 10,
+            "homeScore": 13,
+            "winner": "home",
+            "spreadText": "德州人 -2.5",
+            "totalLine": 36.5,
+            "ats": "過",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "10/11",
+            "site": "主",
+            "awayShort": "德州人",
+            "homeShort": "泰坦",
+            "awayScore": 26,
+            "homeScore": 3,
+            "winner": "away",
+            "spreadText": "德州人 -6.5",
+            "totalLine": 37.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ]
+      },
+      {
+        "opponent": "老鷹",
+        "opponentRecord": "4-11",
+        "awayGames": [
+          {
+            "date": "11/22",
+            "site": "客",
+            "awayShort": "鋼人",
+            "homeShort": "老鷹",
+            "awayScore": 16,
+            "homeScore": 19,
+            "winner": "home",
+            "spreadText": "鋼人 -3.5",
+            "totalLine": 37.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "09/20",
+            "site": "主",
+            "awayShort": "老鷹",
+            "homeShort": "泰坦",
+            "awayScore": 24,
+            "homeScore": 20,
+            "winner": "away",
+            "spreadText": "老鷹 -7",
+            "totalLine": 39.5,
+            "ats": "過",
+            "ou": "大"
+          }
+        ]
+      },
+      {
+        "opponent": "孟加拉虎",
+        "opponentRecord": "11-5",
+        "awayGames": [
+          {
+            "date": "09/27",
+            "site": "主",
+            "awayShort": "孟加拉虎",
+            "homeShort": "鋼人",
+            "awayScore": 27,
+            "homeScore": 30,
+            "winner": "home",
+            "spreadText": "孟加拉虎 -3.5",
+            "totalLine": 42.5,
+            "ats": "過",
+            "ou": "大"
+          },
+          {
+            "date": "11/15",
+            "site": "客",
+            "awayShort": "鋼人",
+            "homeShort": "孟加拉虎",
+            "awayScore": 18,
+            "homeScore": 38,
+            "winner": "home",
+            "spreadText": "孟加拉虎 -4.5",
+            "totalLine": 49.5,
+            "ats": "倒",
+            "ou": "大"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "11/01",
+            "site": "客",
+            "awayShort": "泰坦",
+            "homeShort": "孟加拉虎",
+            "awayScore": 36,
+            "homeScore": 43,
+            "winner": "home",
+            "spreadText": "孟加拉虎 -13.5",
+            "totalLine": 45.5,
+            "ats": "過",
+            "ou": "大"
+          }
+        ]
+      },
+      {
+        "opponent": "布朗",
+        "opponentRecord": "8-7",
+        "awayGames": [
+          {
+            "date": "10/01",
+            "site": "客",
+            "awayShort": "鋼人",
+            "homeShort": "布朗",
+            "awayScore": 24,
+            "homeScore": 27,
+            "winner": "home",
+            "spreadText": "鋼人 -2.5",
+            "totalLine": 38.5,
+            "ats": "倒",
+            "ou": "大"
+          },
+          {
+            "date": "11/01",
+            "site": "主",
+            "awayShort": "布朗",
+            "homeShort": "鋼人",
+            "awayScore": 6,
+            "homeScore": 27,
+            "winner": "home",
+            "spreadText": "鋼人 -3.5",
+            "totalLine": 38.5,
+            "ats": "過",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "10/25",
+            "site": "主",
+            "awayShort": "布朗",
+            "homeShort": "泰坦",
+            "awayScore": 27,
+            "homeScore": 24,
+            "winner": "away",
+            "spreadText": "布朗 -1.5",
+            "totalLine": 36.5,
+            "ats": "倒",
+            "ou": "大"
+          }
+        ]
+      }
+    ]
+  },
+  "tierSplits": {
+    "away": [
+      {
+        "tier": "強隊",
+        "isOppTier": false,
+        "all": {
+          "games": 5,
+          "wins": 2,
+          "losses": 3,
+          "ties": 0,
+          "record": "2-3",
+          "pfAvg": 18.0,
+          "paAvg": 22.6,
+          "diffAvg": -4.6,
+          "ats": "2 過 3 倒",
+          "ou": "2 大 3 小"
+        },
+        "site": {
+          "games": 2,
+          "wins": 0,
+          "losses": 2,
+          "ties": 0,
+          "record": "0-2",
+          "pfAvg": 13.5,
+          "paAvg": 32.5,
+          "diffAvg": -19.0,
+          "ats": "0 過 2 倒",
+          "ou": "1 大 1 小"
+        }
+      },
+      {
+        "tier": "中段",
+        "isOppTier": false,
+        "all": {
+          "games": 5,
+          "wins": 3,
+          "losses": 2,
+          "ties": 0,
+          "record": "3-2",
+          "pfAvg": 18.6,
+          "paAvg": 16.4,
+          "diffAvg": 2.2,
+          "ats": "3 過 2 倒",
+          "ou": "2 大 3 小"
+        },
+        "site": {
+          "games": 3,
+          "wins": 1,
+          "losses": 2,
+          "ties": 0,
+          "record": "1-2",
+          "pfAvg": 17.7,
+          "paAvg": 22.0,
+          "diffAvg": -4.3,
+          "ats": "1 過 2 倒",
+          "ou": "2 大 1 小"
+        }
+      },
+      {
+        "tier": "弱隊",
+        "isOppTier": true,
+        "all": {
+          "games": 5,
+          "wins": 3,
+          "losses": 1,
+          "ties": 1,
+          "record": "3-1-1",
+          "pfAvg": 19.8,
+          "paAvg": 15.4,
+          "diffAvg": 4.4,
+          "ats": "3 過 2 倒",
+          "ou": "1 大 4 小"
+        },
+        "site": {
+          "games": 2,
+          "wins": 1,
+          "losses": 1,
+          "ties": 0,
+          "record": "1-1",
+          "pfAvg": 16.0,
+          "paAvg": 14.5,
+          "diffAvg": 1.5,
+          "ats": "1 過 1 倒",
+          "ou": "0 大 2 小"
+        }
+      }
+    ],
+    "home": [
+      {
+        "tier": "強隊",
+        "isOppTier": false,
+        "all": {
+          "games": 4,
+          "wins": 0,
+          "losses": 4,
+          "ties": 0,
+          "record": "0-4",
+          "pfAvg": 25.8,
+          "paAvg": 37.8,
+          "diffAvg": -12.0,
+          "ats": "2 過 2 倒",
+          "ou": "4 大 0 小"
+        },
+        "site": {
+          "games": 1,
+          "wins": 0,
+          "losses": 1,
+          "ties": 0,
+          "record": "0-1",
+          "pfAvg": 23.0,
+          "paAvg": 40.0,
+          "diffAvg": -17.0,
+          "ats": "0 過 1 倒",
+          "ou": "1 大 0 小"
+        }
+      },
+      {
+        "tier": "中段",
+        "isOppTier": true,
+        "all": {
+          "games": 6,
+          "wins": 1,
+          "losses": 5,
+          "ties": 0,
+          "record": "1-5",
+          "pfAvg": 13.5,
+          "paAvg": 20.7,
+          "diffAvg": -7.2,
+          "ats": "1 過 5 倒",
+          "ou": "2 大 4 小"
+        },
+        "site": {
+          "games": 4,
+          "wins": 1,
+          "losses": 3,
+          "ties": 0,
+          "record": "1-3",
+          "pfAvg": 16.0,
+          "paAvg": 24.0,
+          "diffAvg": -8.0,
+          "ats": "1 過 3 倒",
+          "ou": "2 大 2 小"
+        }
+      },
+      {
+        "tier": "弱隊",
+        "isOppTier": false,
+        "all": {
+          "games": 5,
+          "wins": 2,
+          "losses": 3,
+          "ties": 0,
+          "record": "2-3",
+          "pfAvg": 22.8,
+          "paAvg": 26.6,
+          "diffAvg": -3.8,
+          "ats": "4 過 1 倒",
+          "ou": "3 大 2 小"
+        },
+        "site": {
+          "games": 2,
+          "wins": 1,
+          "losses": 1,
+          "ties": 0,
+          "record": "1-1",
+          "pfAvg": 20.0,
+          "paAvg": 19.0,
+          "diffAvg": 1.0,
+          "ats": "2 過 0 倒",
+          "ou": "1 大 1 小"
+        }
+      }
+    ]
+  },
+  "offDef": {
+    "away": {
+      "off": {
+        "yardsPerGame": 299.5,
+        "passYardsPerGame": 199.5,
+        "rushYardsPerGame": 99.0,
+        "yardsPerPass": 5.43,
+        "yardsPerRush": 3.96,
+        "epaPerPlay": -0.069,
+        "passEpa": -0.1,
+        "rushEpa": -0.043,
+        "successPct": 39.6,
+        "passSuccessPct": 38.1,
+        "rushSuccessPct": 40.3,
+        "thirdDownPct": 35.8,
+        "fourthDownPct": 55.0,
+        "redZoneTdPct": 46.2,
+        "pointsPerDrive": 1.63,
+        "scoreDrivePct": 34.6,
+        "tdDrivePct": 15.1,
+        "explosivePassPerGame": 2.9,
+        "explosiveRushPerGame": 2.1,
+        "sacksAllowedPerGame": 2.5,
+        "qbHitsAllowedPerGame": 5.7,
+        "pressureAllowedPct": 22.1,
+        "giveaways": 18,
+        "intThrown": 13,
+        "fumblesLost": 5,
+        "puntAvg": 47.1,
+        "penaltiesPerGame": 5.9,
+        "penaltyYardsPerGame": 50.9,
+        "topPenalties": [
+          {
+            "type": "進攻拉人",
+            "count": 19
+          },
+          {
+            "type": "提前移動",
+            "count": 10
+          },
+          {
+            "type": "無必要粗暴",
+            "count": 8
+          }
+        ]
+      },
+      "def": {
+        "yardsAllowedPerGame": 300.7,
+        "passYardsAllowedPerGame": 210.2,
+        "rushYardsAllowedPerGame": 89.5,
+        "yardsPerPassAllowed": 5.62,
+        "yardsPerRushAllowed": 3.6,
+        "epaAllowed": -0.064,
+        "passEpaAllowed": -0.048,
+        "rushEpaAllowed": -0.092,
+        "successAllowedPct": 41.4,
+        "passSuccessAllowedPct": 43.5,
+        "rushSuccessAllowedPct": 37.0,
+        "thirdDownAllowedPct": 31.4,
+        "fourthDownAllowedPct": 70.0,
+        "redZoneTdAllowedPct": 53.3,
+        "pointsPerDriveAllowed": 1.7,
+        "scoreDriveAllowedPct": 36.5,
+        "explosivePassAllowedPerGame": 2.8,
+        "explosiveRushAllowedPerGame": 2.1,
+        "sacksPerGame": 2.7,
+        "qbHitsPerGame": 5.3,
+        "pressurePct": 21.3,
+        "takeaways": 24,
+        "intMade": 12,
+        "fumblesRec": 12
+      },
+      "turnoverMargin": 6
+    },
+    "home": {
+      "off": {
+        "yardsPerGame": 305.1,
+        "passYardsPerGame": 199.3,
+        "rushYardsPerGame": 105.4,
+        "yardsPerPass": 5.68,
+        "yardsPerRush": 4.13,
+        "epaPerPlay": -0.021,
+        "passEpa": -0.04,
+        "rushEpa": 0.003,
+        "successPct": 45.4,
+        "passSuccessPct": 43.5,
+        "rushSuccessPct": 47.3,
+        "thirdDownPct": 38.9,
+        "fourthDownPct": 46.2,
+        "redZoneTdPct": 60.0,
+        "pointsPerDrive": 1.95,
+        "scoreDrivePct": 38.1,
+        "tdDrivePct": 20.4,
+        "explosivePassPerGame": 2.2,
+        "explosiveRushPerGame": 2.2,
+        "sacksAllowedPerGame": 2.3,
+        "qbHitsAllowedPerGame": 5.1,
+        "pressureAllowedPct": 21.1,
+        "giveaways": 16,
+        "intThrown": 7,
+        "fumblesLost": 9,
+        "puntAvg": 46.5,
+        "penaltiesPerGame": 5.5,
+        "penaltyYardsPerGame": 43.2,
+        "topPenalties": [
+          {
+            "type": "進攻拉人",
+            "count": 24
+          },
+          {
+            "type": "提前移動",
+            "count": 14
+          },
+          {
+            "type": "防守越位",
+            "count": 10
+          }
+        ]
+      },
+      "def": {
+        "yardsAllowedPerGame": 380.7,
+        "passYardsAllowedPerGame": 256.7,
+        "rushYardsAllowedPerGame": 122.9,
+        "yardsPerPassAllowed": 7.27,
+        "yardsPerRushAllowed": 4.21,
+        "epaAllowed": 0.099,
+        "passEpaAllowed": 0.16,
+        "rushEpaAllowed": 0.001,
+        "successAllowedPct": 48.2,
+        "passSuccessAllowedPct": 52.1,
+        "rushSuccessAllowedPct": 41.8,
+        "thirdDownAllowedPct": 41.7,
+        "fourthDownAllowedPct": 73.7,
+        "redZoneTdAllowedPct": 67.2,
+        "pointsPerDriveAllowed": 2.76,
+        "scoreDriveAllowedPct": 51.7,
+        "explosivePassAllowedPerGame": 3.9,
+        "explosiveRushAllowedPerGame": 2.9,
+        "sacksPerGame": 2.0,
+        "qbHitsPerGame": 4.3,
+        "pressurePct": 17.9,
+        "takeaways": 15,
+        "intMade": 9,
+        "fumblesRec": 6
+      },
+      "turnoverMargin": -1
+    }
+  },
+  "special": {
+    "away": {
+      "fgMade": 31,
+      "fgAtt": 37,
+      "fgPct": 83.8,
+      "patMade": 23,
+      "patAtt": 23,
+      "patPct": 100.0,
+      "kickRetAvg": 23.7,
+      "puntRetAvg": 8.0,
+      "puntAvg": 47.1,
+      "penaltiesPerGame": 5.9,
+      "penaltyYardsPerGame": 50.9,
+      "topPenalties": [
+        {
+          "type": "進攻拉人",
+          "count": 19
+        },
+        {
+          "type": "提前移動",
+          "count": 10
+        },
+        {
+          "type": "無必要粗暴",
+          "count": 8
+        }
+      ]
+    },
+    "home": {
+      "fgMade": 26,
+      "fgAtt": 28,
+      "fgPct": 92.9,
+      "patMade": 28,
+      "patAtt": 28,
+      "patPct": 100.0,
+      "kickRetAvg": 25.4,
+      "puntRetAvg": 11.2,
+      "puntAvg": 46.5,
+      "penaltiesPerGame": 5.5,
+      "penaltyYardsPerGame": 43.2,
+      "topPenalties": [
+        {
+          "type": "進攻拉人",
+          "count": 24
+        },
+        {
+          "type": "提前移動",
+          "count": 14
+        },
+        {
+          "type": "防守越位",
+          "count": 10
+        }
+      ]
+    }
+  },
+  "referee": null,
+  "players": {
+    "away": {
+      "qb": {
+        "name": "Will Howard",
+        "games": 1,
+        "comp": 10,
+        "att": 26,
+        "compPct": 38.5,
+        "passYds": 116,
+        "passTd": 0,
+        "passInt": 4,
+        "passEpa": -19.6,
+        "rushYds": 0,
+        "rushTd": 0
+      },
+      "rushers": [
+        {
+          "name": "Jaylen Warren",
+          "pos": "跑衛",
+          "games": 15,
+          "carries": 212,
+          "rushYds": 940,
+          "ypc": 4.4,
+          "rushTd": 2,
+          "recYds": 385
+        },
+        {
+          "name": "Rico Dowdle",
+          "pos": "跑衛",
+          "games": 12,
+          "carries": 94,
+          "rushYds": 352,
+          "ypc": 3.7,
+          "rushTd": 1,
+          "recYds": 143
+        }
+      ],
+      "receivers": [
+        {
+          "name": "DK Metcalf",
+          "pos": "外接手",
+          "games": 15,
+          "targets": 109,
+          "rec": 56,
+          "recYds": 734,
+          "recTd": 3
+        },
+        {
+          "name": "Germie Bernard",
+          "pos": "外接手",
+          "games": 14,
+          "targets": 78,
+          "rec": 52,
+          "recYds": 514,
+          "recTd": 1
+        },
+        {
+          "name": "Pat Freiermuth",
+          "pos": "近端鋒",
+          "games": 14,
+          "targets": 59,
+          "rec": 46,
+          "recYds": 432,
+          "recTd": 6
+        }
+      ]
+    },
+    "home": {
+      "qb": {
+        "name": "Cam Ward",
+        "games": 15,
+        "comp": 324,
+        "att": 490,
+        "compPct": 66.1,
+        "passYds": 3230,
+        "passTd": 17,
+        "passInt": 7,
+        "passEpa": -6.5,
+        "rushYds": 260,
+        "rushTd": 5
+      },
+      "rushers": [
+        {
+          "name": "Tony Pollard",
+          "pos": "跑衛",
+          "games": 15,
+          "carries": 282,
+          "rushYds": 1174,
+          "ypc": 4.2,
+          "rushTd": 8,
+          "recYds": 230
+        },
+        {
+          "name": "Tyjae Spears",
+          "pos": "跑衛",
+          "games": 7,
+          "carries": 22,
+          "rushYds": 94,
+          "ypc": 4.3,
+          "rushTd": 0,
+          "recYds": 75
+        }
+      ],
+      "receivers": [
+        {
+          "name": "Carnell Tate",
+          "pos": "外接手",
+          "games": 12,
+          "targets": 88,
+          "rec": 59,
+          "recYds": 932,
+          "recTd": 4
+        },
+        {
+          "name": "Elic Ayomanor",
+          "pos": "外接手",
+          "games": 15,
+          "targets": 61,
+          "rec": 38,
+          "recYds": 519,
+          "recTd": 4
+        },
+        {
+          "name": "Gunnar Helm",
+          "pos": "近端鋒",
+          "games": 14,
+          "targets": 59,
+          "rec": 39,
+          "recYds": 348,
+          "recTd": 1
+        }
+      ]
+    }
+  },
+  "injuries": {
+    "away": {
+      "week": 17,
+      "ol": [
+        {
+          "name": "Mason McCormick",
+          "pos": "G",
+          "posZh": "護鋒",
+          "isOL": true,
+          "status": "出賽未定",
+          "injury": "腳踝"
+        }
+      ],
+      "other": [
+        {
+          "name": "Mason Rudolph",
+          "pos": "QB",
+          "posZh": "四分衛",
+          "isOL": false,
+          "status": "缺陣",
+          "injury": "大腿後側"
+        },
+        {
+          "name": "Jamel Dean",
+          "pos": "CB",
+          "posZh": "角衛",
+          "isOL": false,
+          "status": "出賽未定",
+          "injury": "Quadricep"
+        }
+      ]
+    },
+    "home": {
+      "week": 17,
+      "ol": [],
+      "other": [
+        {
+          "name": "Solomon Thomas",
+          "pos": "DT",
+          "posZh": "防守截鋒",
+          "isOL": false,
+          "status": "出賽未定",
+          "injury": "膝蓋"
+        },
+        {
+          "name": "Tommy Townsend",
+          "pos": "P",
+          "posZh": "棄踢員",
+          "isOL": false,
+          "status": "出賽未定",
+          "injury": "膝蓋"
+        },
+        {
+          "name": "Cordale Flott",
+          "pos": "CB",
+          "posZh": "角衛",
+          "isOL": false,
+          "status": "缺陣",
+          "injury": "腦震盪"
+        },
+        {
+          "name": "Truman Jones",
+          "pos": "DE",
+          "posZh": "防守端鋒",
+          "isOL": false,
+          "status": "出賽未定",
+          "injury": "大腿後側"
+        },
+        {
+          "name": "James Williams",
+          "pos": "LB",
+          "posZh": "線衛",
+          "isOL": false,
+          "status": "出賽未定",
+          "injury": "鼠蹊部"
+        },
+        {
+          "name": "Kevin Winston Jr.",
+          "pos": "S",
+          "posZh": "安全衛",
+          "isOL": false,
+          "status": "出賽未定",
+          "injury": "大腿後側"
+        },
+        {
+          "name": "Carnell Tate",
+          "pos": "WR",
+          "posZh": "外接手",
+          "isOL": false,
+          "status": "缺陣",
+          "injury": "腳踝"
+        }
+      ]
+    }
+  },
+  "rest": {
+    "away": {
+      "days": 7,
+      "tags": [],
+      "shortWeekRecord": {
+        "games": 3,
+        "wins": 1,
+        "losses": 1,
+        "ties": 1,
+        "record": "1-1-1",
+        "pfAvg": 21.3,
+        "paAvg": 15.0,
+        "diffAvg": 6.3,
+        "ats": "1 過 2 倒",
+        "ou": "1 大 2 小"
+      },
+      "afterByeRecord": {
+        "games": 1,
+        "wins": 0,
+        "losses": 1,
+        "ties": 0,
+        "record": "0-1",
+        "pfAvg": 18.0,
+        "paAvg": 38.0,
+        "diffAvg": -20.0,
+        "ats": "0 過 1 倒",
+        "ou": "1 大 0 小"
+      }
+    },
+    "home": {
+      "days": 7,
+      "tags": [],
+      "shortWeekRecord": null,
+      "afterByeRecord": {
+        "games": 1,
+        "wins": 0,
+        "losses": 1,
+        "ties": 0,
+        "record": "0-1",
+        "pfAvg": 23.0,
+        "paAvg": 40.0,
+        "diffAvg": -17.0,
+        "ats": "0 過 1 倒",
+        "ou": "1 大 0 小"
+      }
+    },
+    "diff": 0
+  },
+  "changes": {
+    "away": {
+      "coach": "Mike McCarthy",
+      "prevCoach": "Mike Tomlin",
+      "coachChanged": true,
+      "qbChange": {
+        "prevQb": "Mason Rudolph",
+        "currentQb": "Will Howard",
+        "before": {
+          "games": 14,
+          "wins": 8,
+          "losses": 5,
+          "ties": 1,
+          "record": "8-5-1",
+          "pfAvg": 19.7,
+          "paAvg": 18.3,
+          "diffAvg": 1.4,
+          "ats": "8 過 6 倒",
+          "ou": "5 大 9 小"
+        },
+        "after": {
+          "games": 1,
+          "wins": 0,
+          "losses": 1,
+          "ties": 0,
+          "record": "0-1",
+          "pfAvg": 6.0,
+          "paAvg": 16.0,
+          "diffAvg": -10.0,
+          "ats": "0 過 1 倒",
+          "ou": "0 大 1 小"
+        }
+      }
+    },
+    "home": {
+      "coach": "Robert Saleh",
+      "prevCoach": "Brian Callahan",
+      "coachChanged": true,
+      "qbChange": null
+    }
+  },
+  "h2h": {
+    "scope": "近 10 季（2017–2026）",
+    "games": 4,
+    "awayWins": 4,
+    "homeWins": 0,
+    "ties": 0,
+    "avgTotal": 44.0,
+    "ou": "1 大 2 小 1 走",
+    "rows": [
+      {
+        "date": "2023/11/02",
+        "season": 2023,
+        "round": "例行賽",
+        "awayShort": "泰坦",
+        "homeShort": "鋼人",
+        "awayScore": 16,
+        "homeScore": 20,
+        "winner": "home",
+        "overtime": false,
+        "awayQb": "Will Levis",
+        "homeQb": "Kenny Pickett",
+        "spreadText": "鋼人 -3.5",
+        "totalLine": 37.0,
+        "homeAts": "過",
+        "ou": "小"
+      },
+      {
+        "date": "2021/12/19",
+        "season": 2021,
+        "round": "例行賽",
+        "awayShort": "泰坦",
+        "homeShort": "鋼人",
+        "awayScore": 13,
+        "homeScore": 19,
+        "winner": "home",
+        "overtime": false,
+        "awayQb": "Ryan Tannehill",
+        "homeQb": "Ben Roethlisberger",
+        "spreadText": "鋼人 -1",
+        "totalLine": 44.0,
+        "homeAts": "過",
+        "ou": "小"
+      },
+      {
+        "date": "2020/10/25",
+        "season": 2020,
+        "round": "例行賽",
+        "awayShort": "鋼人",
+        "homeShort": "泰坦",
+        "awayScore": 27,
+        "homeScore": 24,
+        "winner": "away",
+        "overtime": false,
+        "awayQb": "Ben Roethlisberger",
+        "homeQb": "Ryan Tannehill",
+        "spreadText": "泰坦 -1",
+        "totalLine": 51.0,
+        "homeAts": "倒",
+        "ou": "走"
+      },
+      {
+        "date": "2017/11/16",
+        "season": 2017,
+        "round": "例行賽",
+        "awayShort": "泰坦",
+        "homeShort": "鋼人",
+        "awayScore": 17,
+        "homeScore": 40,
+        "winner": "home",
+        "overtime": false,
+        "awayQb": "Marcus Mariota",
+        "homeQb": "Ben Roethlisberger",
+        "spreadText": "鋼人 -7",
+        "totalLine": 44.5,
+        "homeAts": "過",
+        "ou": "大"
+      }
+    ]
+  }
+}

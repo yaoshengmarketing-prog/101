@@ -11,6 +11,7 @@ case "${COMMIT_PLAN:?}" in
       preview/phase1/football-v2-hub.html preview/phase1/football-v2-preview.html \
       preview/phase1/hockey-v2-hub.html preview/phase1/hockey-v2-preview.html \
       preview/phase1/tennis-v2-hub.html preview/phase1/tennis-v2-preview.html \
+      preview/phase1/nfl-v2.html preview/phase1/nfl-v2-preview.html \
       preview/phase1/index-v2.html preview/phase1/analysis-v2.html \
       preview/phase1/methodology-v2.html preview/phase1/nba-v2.html \
       preview/phase1/epl-v2.html preview/phase1/laliga-v2.html \
@@ -98,12 +99,3 @@ for attempt in 1 2 3 4; do
       git rebase --abort
       retry_workflow
       exit 0
-    else
-      exit 1
-    fi
-  fi
-  if [ "$(git rev-parse HEAD)" = "$upstream" ]; then
-    exit 0
-  fi
-done
-exit 1

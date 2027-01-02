@@ -331,6 +331,33 @@ function tennis() {
   });
 }
 
+function nfl() {
+  const hub = readJson("data/nfl-v2/hub.json");
+  const preview = readJson("data/nfl-v2-preview.json");
+  const hubPage = renderSport(
+    ["assets/v2-common.js", "assets/nfl-v2.js"],
+    "",
+    (sandbox, dom) => sandbox.NflV2.renderHub(hub, dom.app),
+  );
+  writePage("nfl-v2.html", {
+    ...hubPage,
+    css: ["assets/nfl-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/nfl-v2.js"],
+    extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>NflV2.bootHub());</script>`,
+  });
+  const gamePage = renderSport(
+    ["assets/v2-common.js", "assets/nfl-v2.js"],
+    "",
+    (sandbox, dom) => sandbox.NflV2.renderSingle(preview, dom.app),
+  );
+  writePage("nfl-v2-preview.html", {
+    ...gamePage,
+    css: ["assets/nfl-v2.css", "assets/v2-match.css"],
+    scripts: ["assets/v2-common.js", "assets/nfl-v2.js"],
+    extraHead: `<script>document.addEventListener("DOMContentLoaded",()=>NflV2.bootSingle());</script>`,
+  });
+}
+
 const liveOnly = process.argv.includes("--live-only");
 if (!liveOnly) {
   const { syncV2Lottery } = await import("./v2-lottery.mjs");
@@ -340,5 +367,6 @@ if (!liveOnly) {
   football();
   hockey();
   tennis();
+  nfl();
 }
 sitePages(liveOnly);
