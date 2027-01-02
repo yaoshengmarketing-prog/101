@@ -78,6 +78,9 @@ header.hero, section.block, .hub-card {
   font-size: 13px;
 }
 .lines b { color: var(--ink); font-weight: 700; }
+.lines > .stat-scope { flex: 0 0 100%; }
+.lines > .stat-grid { flex: 1 1 100%; }
+
 section.block, .hub-card { margin-top: 16px; border-radius: var(--radius); }
 h2 {
   margin: 0 0 12px;

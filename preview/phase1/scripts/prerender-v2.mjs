@@ -333,6 +333,9 @@ function tennis() {
 
 const liveOnly = process.argv.includes("--live-only");
 if (!liveOnly) {
+  const { syncV2Lottery } = await import("./v2-lottery.mjs");
+  const updated = await syncV2Lottery(join(ROOT, "data"));
+  console.log("新版單場頁運彩盤已更新", updated.length, "個檔案");
   basketball();
   football();
   hockey();

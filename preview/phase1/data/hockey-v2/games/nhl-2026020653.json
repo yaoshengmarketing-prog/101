@@ -4909,7 +4909,36 @@
   "odds": {
     "international": "尚未開盤",
     "movement": null,
-    "taiwan": "尚未開盤",
+    "taiwan": {
+      "code": "4404",
+      "availability": "closed",
+      "updatedAt": "2027-01-01T13:38:29.178Z",
+      "markets": {
+        "moneyline": {
+          "line": null,
+          "prices": {
+            "away": 2.25,
+            "draw": 3.55,
+            "home": 2.1
+          }
+        },
+        "spread": {
+          "line": -2,
+          "prices": {
+            "away": 1.3,
+            "draw": 6.5,
+            "home": 3.65
+          }
+        },
+        "total": {
+          "line": 6.5,
+          "prices": {
+            "over": 2,
+            "under": 1.5
+          }
+        }
+      }
+    },
     "away": {
       "text": "6 過 2 倒",
       "totalText": "3 開大 4 開小 1 走",

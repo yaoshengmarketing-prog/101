@@ -3,6 +3,13 @@
   "updatedAt": "2027-01-01",
   "decisionsLogRef": "preview/phase1/docs/decisions-log.md",
   "globalRules": {
+    "v2LotteryDisplay": {
+      "sports": ["football", "basketball", "hockey", "tennis"],
+      "required": "已擷取台灣運彩盤口時必須顯示",
+      "whenAbsent": "留空",
+      "statistics": "不參與任何統計",
+      "spreadPerspective": "讓分方"
+    },
     "bannedTermsInUi": [
       "攻防效率",
       "進攻效率",
