@@ -171,6 +171,12 @@ jobs:
             echo '冰球完整版尚未由排程產生，本次只重新抓取冰球'
           fi
           echo "hockey=$hockey" >> "$GITHUB_OUTPUT"
+          nfl="$decision"
+          if [ "$decision" = skip ] && python3 -c 'import sys, json, importlib.util; from pathlib import Path; spec=importlib.util.spec_from_file_location("freshness","preview/phase1/scripts/v2-batch-freshness.py"); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); p=Path("preview/phase1/data/nfl-v2/hub.json"); d=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}; sys.exit(0 if m.hub_stale_reason(p,m.parse_now()) or d.get("workflowVersion") != 2 or not (d.get("generatedBy") or {}).get("runId") else 1)'; then
+            nfl=run
+            echo '美式足球資料尚未由排程產生或已過期，本次重新抓取美式足球'
+          fi
+          echo "nfl=$nfl" >> "$GITHUB_OUTPUT"
           if [ "$decision" = skip ]; then
             echo '冬季運動 v2 批次仍新鮮，略過本次建置'
           fi
@@ -277,7 +283,7 @@ jobs:
           restore-keys: nfl-v2-src-cache-v1-${{ runner.os }}-
       - name: 美式足球 v2 每日批次
         id: v2_nfl
-        if: steps.v2_gate.outputs.decision == 'run'
+        if: ${{ !cancelled() && (steps.v2_gate.outputs.decision == 'run' || steps.v2_gate.outputs.nfl == 'run') }}
         continue-on-error: true
         timeout-minutes: 8
         run: python3 preview/phase1/scripts/build-nfl-v2-batch.py
