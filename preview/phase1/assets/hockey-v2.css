@@ -519,3 +519,15 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
     word-break: keep-all;
   }
 }
+
+.injury-scope { margin-top: 6px; }
+.injury-scope-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+.injury-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.injury-grid .mini-cell { padding: 4px 2px; text-align: center; border-radius: 7px; min-width: 0; }
+.injury-grid .mini-cell small { font-size: 10px; white-space: nowrap; }
+.injury-grid .mini-cell strong { font-size: 12px; margin-top: 1px; }
+.injury-return, .b2b-goalies table, .referee-table { width: 100%; text-align: center; margin-top: 6px; }
+.injury-return th, .injury-return td, .b2b-goalies th, .b2b-goalies td, .referee-table th, .referee-table td { text-align: center; vertical-align: middle; padding: 4px 3px; }
+.b2b-goalies { margin-top: 8px; }
+.b2b-goalies caption { text-align: left; font-size: 12px; font-weight: 700; padding: 4px 0; }
+.injury-return tr > :first-child, .b2b-goalies tr > :first-child, .referee-table tr > :first-child { text-align: left; }

@@ -1204,7 +1204,236 @@
       ...marketCounts(total, { 大: "開大", 小: "開小", 走: "大小走" }, "大小")], scope);
   }
 
+  // 區塊標題已寫明統計範圍時，底下的細項不再重複同一個範圍。
+  function dedupeScopeLabels(html) {
+    const source = String(html ?? "");
+    const tokens = source.match(/<!--[\s\S]*?-->|<[^>]*>|[^<]+/g) || [];
+    const voids = new Set(["br","hr","img","input","meta","link","wbr","source"]);
+    const stack = [];
+    let levels = {};
+    let local = null;
+    let currentSection = null;
+    const scopeRe = /本季全季|全季|本季|上季|前季|三季|近\s*\d+\s*場|近十場/g;
+    const norm = s => s.replace(/\s+/g, "").replace("近十場","近10場");
+    function scopes(text) {
+      const t = String(text).replace(/（[主客]）/g, "");
+      const out = new Set();
+      for (const m of t.matchAll(scopeRe)) {
+        const v = norm(m[0]);
+        out.add(v === "本季全季" ? "全季" : v === "本季" ? "本季" : v);
+        if (v === "本季全季") out.add("本季");
+      }
+      return [...out];
+    }
+    function single(title) {
+      const ss = scopes(title);
+      if (!ss.length) return null;
+      if (/與全季|全季與|本季與|、上季、前季/.test(title)) {
+        // Mixed headings still distinguish items; only a single uniform scope is inherited.
+        if (!/^本季全季$/.test(title)) return {scope:"mixed", aliases:[]};
+      }
+      const distinct = new Set(ss);
+      if (title.includes("本季全季")) { distinct.delete("本季"); distinct.add("全季"); }
+      if (distinct.size > 1) return {scope:"mixed", aliases:[]};
+      const scope = [...distinct][0];
+      const aliases = scope === "全季" || scope === "本季" ? ["本季全季","全季","本季"] : [scope];
+      return {scope, aliases};
+    }
+    function active() {
+      if (local) return local;
+      const keys = Object.keys(levels).map(Number).sort((a,b)=>b-a);
+      for (const k of keys) if (levels[k]) return levels[k];
+      return null;
+    }
+    function strip(text, ctx, isHeading=false) {
+      if (!ctx || ctx.scope === "mixed") return text;
+      const t = text.trim();
+      if (!t) return text;
+      let out = t;
+      const aliases = ctx.aliases;
+      for (const a of aliases) {
+        const pat = a.replace("近", "近").replace(/(\d+)/, "$1");
+        const rxPat = /^近(\d+)場$/.test(a) ? "近\\s*" + a.match(/\d+/)[0] + "\\s*場" + (a === "近10場" ? "|近十場" : "") : pat;
+        const prefix = new RegExp("^(?:" + rxPat + ")[　\\s]*");
+        if (out === a || new RegExp("^(?:" + rxPat + ")$").test(out)) { out = ""; break; }
+        if (prefix.test(out)) {
+          const rest = out.replace(prefix, "");
+          // Keep labels such as 全季與... or 近 5 場... when they introduce another scope.
+          if (!rest || /^(與|和|、|及)/.test(rest)) return text;
+          out = rest;
+          break;
+        }
+        const paren = new RegExp("（(?:" + rxPat + ")）");
+        if (paren.test(out)) { out = out.replace(paren, ""); break; }
+        const parenPrefix = new RegExp("（(?:" + rxPat + ")[　\\s]*(?=\\d+\\s*場）)");
+        if (parenPrefix.test(out)) { out = out.replace(parenPrefix, "（"); break; }
+        const parenNumber = new RegExp("（(?:" + rxPat + ")[　\\s]*(?=\\d+\\s*場)");
+        if (parenNumber.test(out) && isHeading) { out = out.replace(parenNumber, "（"); break; }
+        const suffix = new RegExp("[　\\s]+(?:" + rxPat + ")$");
+        if (suffix.test(out)) { out = out.replace(suffix, ""); break; }
+        if (/聯盟平均基準|樣本$/.test(out)) {
+          const mid = new RegExp("(?:" + rxPat + ")");
+          if (/^(英超|西甲|義甲|意甲|德甲|法甲|歐冠|NBA)?/.test(out) && /^(?:英超|西甲|義甲|意甲|德甲|法甲|歐冠|NBA\s*)?(?:全季|本季)(?:樣本|聯盟平均基準)$/.test(out) && mid.test(out)) {
+            out = out.replace(mid, "");
+            break;
+          }
+        }
+      }
+      if (out === t) return text;
+      const start = text.indexOf(t);
+      return text.slice(0,start) + out + text.slice(start+t.length);
+    }
+
+    // Find complete heading elements first so nested text (e.g. player role) is included.
+    const headingMap = new Map();
+    for (let i=0;i<tokens.length;i++) {
+      const m = tokens[i].match(/^<(h[2-5]|div|article)\b([^>]*)>/i);
+      if (!m) continue;
+      const tag=m[1].toLowerCase();
+      const cls=(m[2].match(/\bclass="([^"]*)"/)||[])[1]||"";
+      const classes=cls.split(/\s+/);
+      let level=0;
+      if (/^h[2-5]$/.test(tag)) level=Number(tag[1]);
+      else if (classes.includes("sub-head")) level=3;
+      else if (classes.includes("dual-who")) level=5;
+      else if (classes.includes("compare-head")) level=4;
+      if (!level) continue;
+      let depth=1,j=i+1,inner="";
+      for (;j<tokens.length;j++) {
+        const o=tokens[j].match(/^<([a-z][\w-]*)\b/i);
+        const c=tokens[j].match(/^<\/([a-z][\w-]*)\b/i);
+        if (o && o[1].toLowerCase()===tag) depth++;
+        if (c && c[1].toLowerCase()===tag && --depth===0) break;
+        inner += tokens[j].startsWith("<") ? " " : tokens[j];
+      }
+      headingMap.set(i,{tag,level,end:j,title:inner.trim().replace(/\s+/g," "),compare:classes.includes("compare-head")});
+    }
+
+    for (let i=0;i<tokens.length;i++) {
+      const tok=tokens[i];
+      if (tok.startsWith("<!--")) continue;
+      const close=tok.match(/^<\/([a-z][\w-]*)/i);
+      if (close) {
+        const tag=close[1].toLowerCase();
+        for(let k=stack.length-1;k>=0;k--) if(stack[k].tag===tag){stack.length=k;break;}
+        if(tag==="section"){levels={};local=null;currentSection=null;}
+        continue;
+      }
+      const open=tok.match(/^<([a-z][\w-]*)\b([^>]*)>/i);
+      if(open){
+        const tag=open[1].toLowerCase();
+        const cls=(open[2].match(/\bclass="([^"]*)"/)||[])[1]||"";
+        if(tag==="section"){levels={};local=null;currentSection=i;}
+        const h=headingMap.get(i);
+        if(h){
+          const parent=(()=>{
+            const keys=Object.keys(levels).map(Number).filter(k=>k<h.level).sort((a,b)=>b-a);
+            for(const k of keys)if(levels[k])return levels[k];
+            return null;
+          })();
+          const own=single(h.title);
+          if(parent && parent.scope!=="mixed"){
+            for(let j=i+1;j<h.end;j++){
+              if(tokens[j].startsWith("<") || !tokens[j].trim())continue;
+              if(h.compare){
+                tokens[j]=strip(tokens[j],parent,true);
+              } else {
+                tokens[j]=strip(tokens[j],parent,true);
+              }
+            }
+          }
+          if(!h.compare){
+            for(const k of Object.keys(levels))if(Number(k)>=h.level)delete levels[k];
+            if(own)levels[h.level]=own;
+            local=null;
+          } else if(own && !parent){
+            for(const k of Object.keys(levels))if(Number(k)>=4)delete levels[k];
+            levels[4]=own;
+          }
+        }
+        if(!voids.has(tag) && !/\/\s*>$/.test(tok))stack.push({tag,cls,index:i});
+        continue;
+      }
+      if(tok.startsWith("<") || !tok.trim())continue;
+      const el=stack[stack.length-1];
+      if(!el)continue;
+      if(stack.some(x=>/^h[2-5]$/.test(x.tag)||headingMap.has(x.index)))continue;
+      const classes=el.cls.split(/\s+/);
+      const t=tok.trim();
+      const isScope=classes.includes("stat-scope");
+      if(isScope){
+        const ctx=active();
+        const own=single(t);
+        const trimmed=strip(tok,ctx);
+        tokens[i]=trimmed;
+        // A standalone repeated scope badge is removed entirely.
+        if(!trimmed.trim()){
+          const idx=el.index;
+          tokens[idx]="";tokens[i]="";
+          if(tokens[i+1] && /^<\//.test(tokens[i+1]))tokens[i+1]="";
+        }
+        if(own && own.scope!=="mixed" && ctx && ctx.scope!=="mixed" && !ctx.aliases.includes(own.scope)) local=own;
+        else if(!ctx && own && own.scope!=="mixed") {
+          // Keep the badge itself as the scope declaration for its own grid.
+          local=null;
+        } else local=null;
+        continue;
+      }
+      const ctx=active();
+      if(!ctx || ctx.scope==="mixed")continue;
+      const isValue=classes.includes("val")||classes.includes("stat-value");
+      if(ctx.aliases.includes("全季")){
+        let changed=tok;
+        if(isScope && /全季樣本$/.test(t))changed=tok.replace(/全季樣本$/,"樣本");
+const earlyIsNote=el.tag==="p"&&classes.includes("note");
+        if(earlyIsNote){
+          changed=changed.replace(/^(\s*)全季有時間資料的進球/,"$1有時間資料的進球");
+          changed=changed.replace(/樣本都是本季(.+?)全季場次。/,"樣本都是$1場次。");
+        }
+        if(!isValue && classes.includes("lab") && ["全季已踢","全季剩餘"].includes(t))changed=tok.replace("全季","");
+        if(changed!==tok){tokens[i]=changed;continue;}
+      }
+      const isLabel=el.tag==="small"||el.tag==="th"||classes.some(c=>["lab","stat-label","who","dual-who"].includes(c)) || stack.some(x=>x.cls.split(/\s+/).includes("lab"));
+      const isWhen=classes.includes("when");
+      const isNote=el.tag==="p"&&classes.includes("note");
+      if(isValue){
+        // Preserve numeric values; only remove a repeated scope from sample counts.
+        if(/（[^）]*\d+\s*場）/.test(t)){
+          let changed=tok;
+          for(const a of ctx.aliases){
+            if(["全季","本季","上季","前季"].includes(a)) changed=changed.replace(new RegExp("（"+a+"[ 　]*(?=\\d+\\s*場）)","g"),"（");
+          }
+          tokens[i]=changed;
+        }
+      } else if(isLabel){
+        const changed=strip(tok,ctx);
+        if(changed.trim())tokens[i]=changed;
+      } else if(isWhen){
+        if(/（(?:全季|本季)）$/.test(t))tokens[i]=strip(tok,ctx);
+      } else if(isNote){
+        if(ctx.aliases.includes(t)){
+          tokens[el.index]="";tokens[i]="";
+          if(tokens[i+1]&&/^<\//.test(tokens[i+1]))tokens[i+1]="";
+        } else if(t.length<30){
+          let changed=tok;
+          for(const a of ctx.aliases){
+            if(["全季","本季"].includes(a)){
+              // Team-only labels such as 「塞爾提克全季」.
+              const re=new RegExp("^(\\s*[^\\s，。：；]{2,15})"+a+"(\\s*)$");
+              if(re.test(changed) && !/[0-9]/.test(t))changed=changed.replace(re,"$1$2");
+            }
+          }
+          tokens[i]=changed;
+        }
+      } else if(classes.includes("tag-pill")){
+        // Leave descriptive pills unchanged here.
+      }
+    }
+    return tokens.join("");
+  }
+
   global.V2Common = {
+    dedupeScopeLabels,
     statGrid, oddsStats, lotteryOdds, marketCounts, marketStats,
     bindHubTabs, siteNav, bindTheme, applyTheme,
     liveGame, previewGame, matchBoard, liveGameLink, watchHub, watchMatch, watchGames, paintGameLinks, bindMatchDetails,

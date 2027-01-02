@@ -406,7 +406,7 @@
           <article class="dual-card away">
             <div class="dual-who">${awayLabel}　今日條件：${away.sameRest?.todayBucketLabel || "—"}</div>
             ${summaryCells(away.sameRest?.inTodayBucket)}
-            ${away.sameRest?.todayRoadStreak ? `<div class="sub-split"><div class="when">今日為連續客場第 ${away.sameRest.todayRoadStreak} 戰（本季連客第 2 戰起）：</div>${summaryCells(away.sameRest.roadStreakStats)}</div>` : ""}
+            ${away.sameRest?.todayRoadStreak ? `<div class="sub-split"><div class="when">今日為連續客場第 ${away.sameRest.todayRoadStreak} 戰（連客第 2 戰起）：</div>${summaryCells(away.sameRest.roadStreakStats)}</div>` : ""}
           </article>
           <article class="dual-card home">
             <div class="dual-who">${homeLabel}　今日條件：${home.sameRest?.todayBucketLabel || "—"}</div>
@@ -528,7 +528,7 @@
     const fA = data.away.factors, fH = data.home.factors;
     const qA = data.away.quarters, qH = data.home.quarters;
     const l10A = data.away.last10Quarters, l10H = data.home.last10Quarters;
-    root.innerHTML = `
+    root.innerHTML = C.dedupeScopeLabels(`
       ${C.siteNav("basketball-v2-preview.html")}
       <div class="topbar"><a href="basketball-v2-hub.html">回聯賽總覽</a><span>${league}</span></div>
       <header class="hero">
@@ -666,7 +666,7 @@
         <p>${estimatedNote(data.notes?.estimated || "")}</p>
         <p>${data.notes?.noPrediction || ""}</p>
       </footer>
-    `;
+    `);
 
     C.bindMatchDetails(root);
     C.watchMatch(root, game, badges);

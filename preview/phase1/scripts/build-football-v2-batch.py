@@ -1584,11 +1584,11 @@ def periods_pack(boxes: list[dict], team_id: str) -> dict:
     total = sum(scored)
     peak = max(range(6), key=scored.__getitem__)
     if total and scored[peak] / total >= .4:
-        note = f"全季有時間資料的進球，{PERIOD_LABELS[peak]}占 {round(100 * scored[peak] / total)}%。"
+        note = f"有時間資料的進球，{PERIOD_LABELS[peak]}占 {round(100 * scored[peak] / total)}%。"
     elif total:
         for label, amount in (("上半場", sum(scored[:3])), ("下半場", sum(scored[3:]))):
             if amount / total >= .65:
-                note = f"全季有時間資料的進球，{label}占 {round(100 * amount / total)}%。"
+                note = f"有時間資料的進球，{label}占 {round(100 * amount / total)}%。"
     return {"for": scored, "against": conceded, "matches": matches, "missing": missing,
             "forGames": for_games, "againstGames": against_games, "firstGoalPeriodDist": first,
             "stoppageFor": stoppage_for, "stoppageAgainst": stoppage_against, "concentrationNote": note}
