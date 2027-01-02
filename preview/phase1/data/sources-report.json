@@ -17,20 +17,6 @@
       ]
     },
     {
-      "item": "aus.1.football.schedule.5323",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5323/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 7,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.5326",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5326/schedule?season=2026",
@@ -73,20 +59,6 @@
       ]
     },
     {
-      "item": "aus.1.football.schedule.8352",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/8352/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.summary.401892105",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892105",
@@ -104,20 +76,6 @@
       "item": "aus.1.football.summary.401892106",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892106",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.football.summary.401892107",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -200,27 +158,13 @@
       ]
     },
     {
-      "item": "aus.1.lineup.401892107",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1766/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 359,
+      "count": 445,
       "attempts": [
         {
           "httpStatus": 200
@@ -234,7 +178,21 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 139,
+      "count": 159,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.periodScores.401892107",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -753,7 +711,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1770,
+      "count": 1769,
       "attempts": [
         {
           "httpStatus": 200
@@ -1651,7 +1609,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1279,
+      "count": 1278,
       "attempts": [
         {
           "httpStatus": 200
@@ -1861,7 +1819,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1945,7 +1903,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -3047,7 +3005,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 241,
+      "count": 285,
       "attempts": [
         {
           "httpStatus": 200
@@ -3061,7 +3019,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 12,
+      "count": 11,
       "attempts": [
         {
           "httpStatus": 200
@@ -3188,6 +3146,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910239",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910239",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3355,7 +3327,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 865,
+      "count": 866,
       "attempts": [
         {
           "httpStatus": 200

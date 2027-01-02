@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T03:52:04Z",
+  "builtAt": "2027-01-02T04:12:36Z",
   "game": {
     "id": "401910239",
     "leagueId": "nba",
@@ -11,24 +11,46 @@
     "taiwanDate": "2027/01/02",
     "venue": "Toyota Center (Houston)",
     "city": "休士頓",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-02T01:30Z",
-      "status": "進行中",
-      "awayScore": "113",
-      "homeScore": "104",
+      "status": "已結束",
+      "awayScore": 114,
+      "homeScore": 104,
       "period": 4,
-      "clock": "48.2"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 26,
+          "home": 20
+        },
+        {
+          "period": 2,
+          "away": 38,
+          "home": 27
+        },
+        {
+          "period": 3,
+          "away": 26,
+          "home": 31
+        },
+        {
+          "period": 4,
+          "away": 24,
+          "home": 26
+        }
+      ]
     },
     "away": {
       "key": "DAL",
       "name": "獨行俠",
-      "badge": "西區第 4"
+      "badge": "西區第 3"
     },
     "home": {
       "key": "HOU",
       "name": "火箭",
-      "badge": "西區第 3"
+      "badge": "西區第 4"
     }
   },
   "compareHeader": {
@@ -377,7 +399,7 @@
   "away": {
     "key": "DAL",
     "name": "獨行俠",
-    "badge": "西區第 4",
+    "badge": "西區第 3",
     "season": {
       "games": 31,
       "wins": 20,
@@ -857,7 +879,7 @@
       "lastOvertime": false,
       "lastCity": "達拉斯",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 15,
@@ -1224,7 +1246,7 @@
           }
         }
       },
-      "todayRoadStreak": null,
+      "todayRoadStreak": 2,
       "roadStreakStats": {
         "games": 7,
         "wins": 4,
@@ -1328,13 +1350,13 @@
         "net": -16.0
       }
     },
-    "officialSeasonGames": 31,
+    "officialSeasonGames": 32,
     "priorSeasonH2hGames": 8
   },
   "home": {
     "key": "HOU",
     "name": "火箭",
-    "badge": "西區第 3",
+    "badge": "西區第 4",
     "season": {
       "games": 33,
       "wins": 22,
@@ -1822,7 +1844,7 @@
       "lastOvertime": false,
       "lastCity": "舊金山",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 15,
@@ -2278,7 +2300,7 @@
         "net": 7.0
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [
