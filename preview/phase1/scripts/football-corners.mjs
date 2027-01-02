@@ -74,6 +74,30 @@ function commentary(payload, ids, names, extended) {
     endedAt:markers[1]?.wallclock ?? null};
 }
 
+// 固定於一場已有雙來源證據的官方角球勘誤。不可套用其他賽事或
+// 未核實的不同原始數字；保留 ESPN 原觀測，不猜測應移除哪次角球事件。
+const officialCornerCorrection = {
+  key:'ger.1/401884692',start:'2026-12-19T14:30Z',teams:['10388','127'],score:[1,1],
+  rawFull:[7,5],half:[3,4],full:[6,5],
+  officialUrl:'https://www.bundesliga.com/de/bundesliga/spieltag/2026-2027/14/sv-elversberg-vs-hamburger-sv/stats',
+  halfUrl:'https://www.sofascore.com/news/elversberg-1-1-hamburger-sv-19-shots-but-only-a-point-for-the-hosts',
+  rawUrl:'https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884692',
+  verifiedOn:'2027-01-01'
+};
+
+export function applyVerifiedCornerCorrection(key, archived, match) {
+  const evidence = officialCornerCorrection;
+  if (key !== evidence.key || !match || !sameCornerGame(evidence,archived) ||
+      !equalPair(archived.score,evidence.score) || !sameCornerGame(archived,match) ||
+      key !== match.league + '/' + match.eventId || match.extended ||
+      !equalPair(match.full,evidence.rawFull) || !equalPair(match.half,evidence.half)) return match;
+  return {...match,full:[...evidence.full],correction:{
+    kind:'official-full-time',rawFull:[...evidence.rawFull],rawHalf:[...evidence.half],
+    rawUrl:evidence.rawUrl,officialUrl:evidence.officialUrl,halfUrl:evidence.halfUrl,
+    verifiedOn:evidence.verifiedOn
+  }};
+}
+
 export function parseCornerSummary(payload, key, archived, season, observedAt) {
   const [league,eventId] = key.split('/');
   const header = payload?.header;
@@ -113,7 +137,7 @@ export function parseCornerSummary(payload, key, archived, season, observedAt) {
     ...(european && archived.stage && archived.stage !== 'league-phase' ? {stage:archived.stage} : {}),
     ...(extended ? {extended:true,wonCorners:cornerPair(official) ? official : null,commentaryFull:events.all} :
       (european || league === 'aus.1') && !half && events.all ? {commentaryFull:events.all} : {})};
-  return {match,awardBeforeWhistle:events.awardBeforeWhistle,commentaryAll:events.all};
+  return {match:applyVerifiedCornerCorrection(key,archived,match),awardBeforeWhistle:events.awardBeforeWhistle,commentaryAll:events.all};
 }
 
 export async function readCornerJson(dataDir, ...parts) {
