@@ -445,7 +445,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1460,
+      "count": 1411,
       "attempts": [
         {
           "httpStatus": 200
@@ -459,7 +459,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 801,
+      "count": 780,
       "attempts": [
         {
           "httpStatus": 200
@@ -936,7 +936,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1382,
+      "count": 1367,
       "attempts": [
         {
           "httpStatus": 200
@@ -950,7 +950,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
+      "count": 498,
       "attempts": [
         {
           "httpStatus": 200
@@ -1455,7 +1455,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1294,
+      "count": 1266,
       "attempts": [
         {
           "httpStatus": 200
@@ -1469,7 +1469,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 433,
+      "count": 423,
       "attempts": [
         {
           "httpStatus": 200
@@ -1735,7 +1735,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -2015,7 +2015,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1605,
+      "count": 1607,
       "attempts": [
         {
           "httpStatus": 200
@@ -2029,7 +2029,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 848,
+      "count": 847,
       "attempts": [
         {
           "httpStatus": 200
@@ -2809,13 +2809,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
