@@ -1,5 +1,6 @@
 import lotteryEnglishAliases from './lottery-football-teams.json' with { type:'json' };
 import catalog from '../data/team-names.json' with { type:'json' };
+import oddsTeamAliases from '../data/odds-team-aliases.json' with { type:'json' };
 import format from '../assets/format.js';
 import { footballOddsAliases as aliases, footballTeams } from './football-catalog.mjs';
 import { day, shift, footballKey, isKnownNbaTeam } from './sports.mjs';
@@ -268,6 +269,18 @@ export function parseOfficialFootball(payload) {
 const englishAliases = new Map(Object.entries(aliases.english).map(([key,value]) => [footballKey(key),footballKey(value)]));
 const english = name => englishAliases.get(footballKey(name)) ?? footballKey(name);
 const lotteryFootballAliases = Map.groupBy(Object.entries(lotteryEnglishAliases),([name]) => footballKey(name));
+const footballAliasesByName = new Map();
+for (const [id,row] of Object.entries(oddsTeamAliases.footballByEspnId ?? {})) {
+  for (const alias of row.aliases) {
+    footballAliasesByName.set(alias,[...new Set([...(footballAliasesByName.get(alias) ?? []),id])]);
+  }
+}
+const isFootballLeague = league => league !== 'nba' && league !== 'nfl';
+const ambiguousFootballIds = name => {
+  const value=typeof name === 'string' ? name.trim() : '';
+  return Object.hasOwn(oddsTeamAliases.ambiguousFootball ?? {},value) ? oddsTeamAliases.ambiguousFootball[value] : [];
+};
+
 function teamKeys(name, league, kind) {
   const rows = Object.entries(league === 'nba' || league === 'nfl' ? catalog[league] : footballTeams);
   name = name?.trim();
@@ -275,6 +288,12 @@ function teamKeys(name, league, kind) {
   if (kind === 'taiwan') {
     const keys = rows.filter(([,row]) => league === 'nba' ? row.taiwan && name.endsWith(row.taiwan) :
       row.taiwan === name).map(([key]) => key);
+    if (isFootballLeague(league)) {
+      // 單寫「米蘭」可能指 AC米蘭或國際米蘭，只能依該場賽事的 ESPN 球隊編號判斷。
+      if (ambiguousFootballIds(name).length) return [];
+      const byId = footballAliasesByName.get(name) ?? [];
+      if (byId.length) return [...new Set([...keys,...byId])];
+    }
     if (keys.length) return keys;
     if (league !== 'nba' && league !== 'nfl' && aliases.taiwan[name]) return [aliases.taiwan[name]];
   }
@@ -303,6 +322,24 @@ export function matchOdds(game, rows, league, kind) {
         [team.sourceName,keyByCode ? catalog[league][team.key]?.english : team.key].some(value =>
           value && english(value) === english(index ? row.home : row.away));
     };
+    if (kind === 'taiwan' && isFootballLeague(league)) {
+      const ambiguous = [ambiguousFootballIds(row.away),ambiguousFootballIds(row.home)];
+      if (ambiguous[0].length || ambiguous[1].length) {
+        if (ambiguous[0].length && ambiguous[1].length) continue;
+        const first = ambiguous[0].length ? 'away' : 'home';
+        const second = first === 'away' ? 'home' : 'away';
+        const index = first === 'away' ? 0 : 1;
+        const otherIndex = 1 - index;
+        const fits = (side,otherSide) => {
+          const team=game[side], other=game[otherSide];
+          return team && other && ambiguous[index].includes(String(team.id)) &&
+            String(team.id) !== String(other.id) && isTeam(otherSide,otherIndex);
+        };
+        if (fits(first,second)) matches.push({row,reversed:false,difference});
+        if (fits(second,first)) matches.push({row,reversed:true,difference});
+        continue;
+      }
+    }
     if (isTeam('away',0) && isTeam('home',1)) matches.push({ row, reversed:false,difference });
     if (kind === 'taiwan' && isTeam('home',0) && isTeam('away',1)) matches.push({ row,reversed:true,difference });
   }

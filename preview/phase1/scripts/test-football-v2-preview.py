@@ -273,6 +273,7 @@ def check_text(text: str, payload: dict) -> str | None:
     allowed = {value for key, value in walk_visible(payload) if LETTER.search(value) and source_name_or_note(key)}
     for value in sorted(allowed, key=len, reverse=True):
         text = text.replace(strip_nav_english(value), "")
+    text = text.replace("AC米蘭", "米蘭")
     letters = LETTER.findall(text)
     if letters:
         bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", text)})
@@ -332,7 +333,8 @@ def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
         errors.append(f"{path.name} 出現過／未")
     for side in ("away", "home"):
         name = ((match.get(side) or {}).get("name")) or ""
-        if not name or LETTER.search(name):
+        allowed_name = name == "AC米蘭" and str((match.get(side) or {}).get("id")) == "103"
+        if not name or (LETTER.search(name) and not allowed_name):
             errors.append(f"{path.name} 隊名不是中文")
     for key, text in walk_visible(data):
         leaf = key.split(".")[-1]
@@ -342,7 +344,7 @@ def check_snapshot(path: Path, payload: dict | None = None) -> list[str]:
             continue
         if key.endswith("leagueId") or key.endswith(".leagueId"):
             continue
-        if LETTER.search(text):
+        if LETTER.search(text.replace("AC米蘭", "米蘭")):
             errors.append(f"{path.name} 可見欄位有英文：{key}={text}")
             if len(errors) > 20:
                 break
@@ -519,7 +521,7 @@ def main() -> int:
             Path("/tmp/football-v2-hub-plain.txt"), Path("/tmp/football-v2-hub-opened.txt"),
             Path("/tmp/football-v2-hub-layout.json"), Path("/tmp/football-v2-hub-collapsed.json"), 1200,
         )
-        hub_clean = strip_nav_english(hub_text)
+        hub_clean = strip_nav_english(hub_text).replace("AC米蘭", "米蘭")
         if LETTER.search(hub_clean):
             bad = sorted({m.group(0) for m in re.finditer(r"[^\n]*[A-Za-z][^\n]*", hub_clean)})
             return fail("總覽發現英文字母：" + " | ".join(bad[:12]))
