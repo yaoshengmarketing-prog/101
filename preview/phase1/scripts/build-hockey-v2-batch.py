@@ -770,7 +770,7 @@ def compact_game(gid: str, allow_final_cache: bool = True) -> dict:
     if allow_final_cache and final_path.exists() and final_path.stat().st_size > 20:
         try:
             cached = json.loads(final_path.read_text(encoding="utf-8"))
-            if cached.get("v") == 2 and cached.get("final"):
+            if cached.get("v") == 3 and cached.get("final"):
                 return cached
         except Exception:
             pass
@@ -1751,7 +1751,20 @@ def build_snapshot(
     for side_k in ("away", "home"):
         for g_box in ((upcoming_c.get("goalies") or {}).get(side_k) or []):
             if g_box.get("starter") and g_box.get("name"):
-                starting_goalies[side_k] = f"{names().player(g_box['name'])}（已確認先發）"
+                team_k = away if side_k == "away" else home
+                full_name = ""
+                for row in (club_stats(team_k).get("goalies") or []):
+                    if row.get("playerId") == g_box.get("id"):
+                        full_name = f"{(row.get('firstName') or {}).get('default', '')} {(row.get('lastName') or {}).get('default', '')}".strip()
+                        break
+                if not full_name and g_box.get("id") is not None:
+                    full_name = ((rosters.get(team_k) or {}).get(int(g_box["id"])) or {}).get("english") or ""
+                if full_name:
+                    display_name = names().player(full_name)
+                else:
+                    surname = str(g_box["name"]).split(". ")[-1]
+                    display_name = names().player(surname)
+                starting_goalies[side_k] = f"{display_name}（已確認先發）"
                 goalie_confirmed = True
     ref_info = compute_referee_stats(compact_by_id, upcoming_c.get("refs") or [], names().player)
 

@@ -203,7 +203,12 @@ def extract_compact_game(landing: dict, rail: dict, boxscore: dict | None, canon
 
     # Game info: referees & head coaches
     ginfo = rail.get("gameInfo") or {}
-    refs = [(r.get("default") or "").strip() for r in (ginfo.get("referees") or []) if (r.get("default") or "").strip()]
+    refs = []
+    for r in (ginfo.get("referees") or []):
+        full = r.get("fullName") or {}
+        ref_name = ((full.get("default") if isinstance(full, dict) else str(full)) or r.get("default") or "").strip()
+        if ref_name:
+            refs.append(ref_name)
     coaches = {
         "away": (((ginfo.get("awayTeam") or {}).get("headCoach") or {}).get("default") or "").strip(),
         "home": (((ginfo.get("homeTeam") or {}).get("headCoach") or {}).get("default") or "").strip(),
@@ -246,7 +251,7 @@ def extract_compact_game(landing: dict, rail: dict, boxscore: dict | None, canon
                         skaters_played[side_key].append(int(pid))
 
     return {
-        "v": 2,
+        "v": 3,
         "final": is_final,
         "away": away,
         "home": home,
