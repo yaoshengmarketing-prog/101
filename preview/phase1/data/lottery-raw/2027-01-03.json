@@ -3,6 +3,182 @@
   "date": "2027-01-03",
   "games": [
     {
+      "idfosporttype": "BKB",
+      "tournamentname": "亞德里海籃球聯賽",
+      "listcode": "302",
+      "idfoevent": "3517584.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T01:00:00.000+08:00",
+      "name": "布杜克諾斯特 @ 波拉卡",
+      "participantname_away": "布杜克諾斯特",
+      "participantname_home": "波拉卡",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191454.1",
+          "externalreference": "219",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": false,
+          "line": null,
+          "selections": [
+            {
+              "name": "布杜克諾斯特",
+              "externalreference": "5",
+              "price": 1.03,
+              "line": null,
+              "istradable": false
+            },
+            {
+              "name": "波拉卡",
+              "externalreference": "4",
+              "price": 4.75,
+              "line": null,
+              "istradable": false
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191182.1",
+          "externalreference": "223/hcp=15.5",
+          "name": "[總分]讓分 15.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 15.5,
+          "selections": [
+            {
+              "name": "布杜克諾斯特 -15.5",
+              "externalreference": "1715",
+              "price": 1.73,
+              "line": 15.5,
+              "istradable": true
+            },
+            {
+              "name": "波拉卡\r +15.5",
+              "externalreference": "1714",
+              "price": 1.7,
+              "line": 15.5,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191178.1",
+          "externalreference": "225/total=168.5",
+          "name": "[總分]大小 168.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 168.5,
+          "selections": [
+            {
+              "name": "大 168.5",
+              "externalreference": "12",
+              "price": 1.73,
+              "line": 168.5,
+              "istradable": true
+            },
+            {
+              "name": "小 168.5",
+              "externalreference": "13",
+              "price": 1.7,
+              "line": 168.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.370Z",
+      "lastObservedAt": "2027-01-02T05:37:43.370Z"
+    },
+    {
+      "idfosporttype": "BKB",
+      "tournamentname": "土耳其超級聯賽",
+      "listcode": "303",
+      "idfoevent": "3517585.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T01:30:00.000+08:00",
+      "name": "布爾薩 @ 托法斯",
+      "participantname_away": "布爾薩",
+      "participantname_home": "托法斯",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191210.1",
+          "externalreference": "219",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "布爾薩",
+              "externalreference": "5",
+              "price": 2.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "托法斯",
+              "externalreference": "4",
+              "price": 1.3,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191214.1",
+          "externalreference": "223/hcp=-5.5",
+          "name": "[總分]讓分 -5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": -5.5,
+          "selections": [
+            {
+              "name": "布爾薩 +5.5",
+              "externalreference": "1715",
+              "price": 1.73,
+              "line": -5.5,
+              "istradable": true
+            },
+            {
+              "name": "托法斯\r -5.5",
+              "externalreference": "1714",
+              "price": 1.7,
+              "line": -5.5,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193731.1",
+          "externalreference": "225/total=165.5",
+          "name": "[總分]大小 165.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 165.5,
+          "selections": [
+            {
+              "name": "大 165.5",
+              "externalreference": "12",
+              "price": 1.73,
+              "line": 165.5,
+              "istradable": true
+            },
+            {
+              "name": "小 165.5",
+              "externalreference": "13",
+              "price": 1.7,
+              "line": 165.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:07.748Z",
+      "lastObservedAt": "2027-01-02T05:37:07.748Z"
+    },
+    {
       "idfosporttype": "FBL",
       "tournamentname": "Ligue 1 - France",
       "listcode": "1000",
@@ -310,40 +486,40 @@
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "LaLiga 2 - Spain",
+      "tournamentname": "西班牙乙級聯賽",
       "listcode": "1005",
       "idfoevent": "3517316.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T01:30:00.000+08:00",
-      "name": "Burgos CF @ Real Valladolid",
-      "participantname_away": "Burgos CF",
-      "participantname_home": "Real Valladolid",
+      "name": "布哥斯\r @ 巴亞多利德",
+      "participantname_away": "布哥斯",
+      "participantname_home": "巴亞多利德",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184351.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "Burgos CF",
+              "name": "布哥斯",
               "externalreference": "3",
-              "price": 3.5,
+              "price": 3.6,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
               "price": 3.05,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Real Valladolid",
+              "name": "巴亞多利德",
               "externalreference": "1",
               "price": 1.7,
               "line": null,
@@ -354,29 +530,29 @@
         {
           "idfomarket": "52184367.1",
           "externalreference": "14/hcp=0:1",
-          "name": "Handicap 3w 1:0",
+          "name": "讓分 1:0",
           "ismainline": true,
           "istradable": true,
           "line": -1,
           "selections": [
             {
-              "name": "Burgos CF 1:0",
+              "name": "布哥斯\r 1:0",
               "externalreference": "1713",
               "price": 1.75,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Draw 1:0",
+              "name": "和局 1:0",
               "externalreference": "1712",
               "price": 3.2,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Real Valladolid 1:0",
+              "name": "巴亞多利德\r 1:0",
               "externalreference": "1711",
-              "price": 2.95,
+              "price": 2.85,
               "line": -1,
               "istradable": true
             }
@@ -385,20 +561,20 @@
         {
           "idfomarket": "52184357.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
               "price": 1.85,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
               "price": 1.6,
               "line": 2.5,
@@ -408,7 +584,7 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
@@ -514,42 +690,42 @@
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Ligue 2 - France",
+      "tournamentname": "法國乙級聯賽",
       "listcode": "1012",
       "idfoevent": "3517318.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T02:00:00.000+08:00",
-      "name": "FC Nantes @ Dijon FCO",
-      "participantname_away": "FC Nantes",
-      "participantname_home": "Dijon FCO",
+      "name": "南特 @ 第戎",
+      "participantname_away": "南特",
+      "participantname_home": "第戎",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184437.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "FC Nantes",
+              "name": "南特",
               "externalreference": "3",
-              "price": 2.2,
+              "price": 2.25,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
-              "price": 2.85,
+              "price": 2.95,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Dijon FCO",
+              "name": "第戎",
               "externalreference": "1",
-              "price": 2.5,
+              "price": 2.45,
               "line": null,
               "istradable": true
             }
@@ -558,27 +734,27 @@
         {
           "idfomarket": "52184444.1",
           "externalreference": "14/hcp=1:0",
-          "name": "Handicap 3w 0:1",
+          "name": "讓分 0:1",
           "ismainline": true,
           "istradable": true,
           "line": 1,
           "selections": [
             {
-              "name": "FC Nantes 0:1",
+              "name": "南特 0:1",
               "externalreference": "1713",
-              "price": 4.1,
+              "price": 4.2,
               "line": 1,
               "istradable": true
             },
             {
-              "name": "Draw 0:1",
+              "name": "和局 0:1",
               "externalreference": "1712",
               "price": 3.6,
               "line": 1,
               "istradable": true
             },
             {
-              "name": "Dijon FCO 0:1",
+              "name": "第戎 0:1",
               "externalreference": "1711",
               "price": 1.4,
               "line": 1,
@@ -589,20 +765,20 @@
         {
           "idfomarket": "52184446.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
               "price": 1.75,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
               "price": 1.68,
               "line": 2.5,
@@ -612,46 +788,46 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Ligue 2 - France",
+      "tournamentname": "法國乙級聯賽",
       "listcode": "1013",
       "idfoevent": "3517319.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T02:00:00.000+08:00",
-      "name": "Pau FC @ Clermont Foot 63",
-      "participantname_away": "Pau FC",
-      "participantname_home": "Clermont Foot 63",
+      "name": "波城 @ 克萊蒙",
+      "participantname_away": "波城",
+      "participantname_home": "克萊蒙",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184469.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "Pau FC",
+              "name": "波城",
               "externalreference": "3",
-              "price": 2,
+              "price": 2.25,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
-              "price": 2.85,
+              "price": 2.9,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Clermont Foot 63",
+              "name": "克萊蒙",
               "externalreference": "1",
-              "price": 2.9,
+              "price": 2.45,
               "line": null,
               "istradable": true
             }
@@ -660,29 +836,29 @@
         {
           "idfomarket": "52184486.1",
           "externalreference": "14/hcp=1:0",
-          "name": "Handicap 3w 0:1",
+          "name": "讓分 0:1",
           "ismainline": true,
           "istradable": true,
           "line": 1,
           "selections": [
             {
-              "name": "Pau FC 0:1",
+              "name": "波城 0:1",
               "externalreference": "1713",
-              "price": 3.55,
+              "price": 4.25,
               "line": 1,
               "istradable": true
             },
             {
-              "name": "Draw 0:1",
+              "name": "和局 0:1",
               "externalreference": "1712",
-              "price": 3.45,
+              "price": 3.65,
               "line": 1,
               "istradable": true
             },
             {
-              "name": "Clermont Foot 63 0:1",
+              "name": "克萊蒙\r 0:1",
               "externalreference": "1711",
-              "price": 1.5,
+              "price": 1.4,
               "line": 1,
               "istradable": true
             }
@@ -691,22 +867,22 @@
         {
           "idfomarket": "52184493.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
-              "price": 1.8,
+              "price": 1.76,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
-              "price": 1.63,
+              "price": 1.66,
               "line": 2.5,
               "istradable": true
             }
@@ -714,44 +890,44 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Ligue 2 - France",
+      "tournamentname": "法國乙級聯賽",
       "listcode": "1017",
       "idfoevent": "3517320.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T02:00:00.000+08:00",
-      "name": "Sochaux-Montbeliard @ Grenoble Foot",
-      "participantname_away": "Sochaux-Montbeliard",
-      "participantname_home": "Grenoble Foot",
+      "name": "索肖-蒙貝利亞德\r @ 格勒諾布爾",
+      "participantname_away": "索肖-蒙貝利亞德",
+      "participantname_home": "格勒諾布爾",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184470.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "Sochaux-Montbeliard",
+              "name": "索肖-蒙貝利亞德",
               "externalreference": "3",
               "price": 2.65,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
               "price": 2.7,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Grenoble Foot",
+              "name": "格勒諾布爾",
               "externalreference": "1",
               "price": 2.2,
               "line": null,
@@ -762,27 +938,27 @@
         {
           "idfomarket": "52184489.1",
           "externalreference": "14/hcp=0:1",
-          "name": "Handicap 3w 1:0",
+          "name": "讓分 1:0",
           "ismainline": true,
           "istradable": true,
           "line": -1,
           "selections": [
             {
-              "name": "Sochaux-Montbeliard 1:0",
+              "name": "索肖-蒙貝利亞德\r 1:0",
               "externalreference": "1713",
               "price": 1.4,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Draw 1:0",
+              "name": "和局 1:0",
               "externalreference": "1712",
               "price": 3.4,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Grenoble Foot 1:0",
+              "name": "格勒諾布爾\r 1:0",
               "externalreference": "1711",
               "price": 4.35,
               "line": -1,
@@ -793,20 +969,20 @@
         {
           "idfomarket": "52184495.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
               "price": 2.1,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
               "price": 1.43,
               "line": 2.5,
@@ -816,44 +992,44 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Ligue 2 - France",
+      "tournamentname": "法國乙級聯賽",
       "listcode": "1019",
       "idfoevent": "3517321.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T02:00:00.000+08:00",
-      "name": "Red Star FC @ Rodez Aveyron Football",
-      "participantname_away": "Red Star FC",
-      "participantname_home": "Rodez Aveyron Football",
+      "name": "紅星俱樂部\r @ 羅德茲",
+      "participantname_away": "紅星俱樂部",
+      "participantname_home": "羅德茲",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184491.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "Red Star FC",
+              "name": "紅星俱樂部",
               "externalreference": "3",
               "price": 2.3,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
               "price": 3.05,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Rodez Aveyron Football",
+              "name": "羅德茲",
               "externalreference": "1",
               "price": 2.3,
               "line": null,
@@ -864,29 +1040,29 @@
         {
           "idfomarket": "52184507.1",
           "externalreference": "14/hcp=0:1",
-          "name": "Handicap 3w 1:0",
+          "name": "讓分 1:0",
           "ismainline": true,
           "istradable": true,
           "line": -1,
           "selections": [
             {
-              "name": "Red Star FC 1:0",
+              "name": "紅星俱樂部\r 1:0",
               "externalreference": "1713",
               "price": 1.4,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Draw 1:0",
+              "name": "和局 1:0",
               "externalreference": "1712",
-              "price": 3.9,
+              "price": 3.85,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Rodez Aveyron Football 1:0",
+              "name": "羅德茲\r 1:0",
               "externalreference": "1711",
-              "price": 4,
+              "price": 4.05,
               "line": -1,
               "istradable": true
             }
@@ -895,20 +1071,20 @@
         {
           "idfomarket": "52184471.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
               "price": 1.48,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
               "price": 2,
               "line": 2.5,
@@ -918,46 +1094,46 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Ligue 2 - France",
+      "tournamentname": "法國乙級聯賽",
       "listcode": "1020",
       "idfoevent": "3517322.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T02:00:00.000+08:00",
-      "name": "US Boulogne @ USL Dunkerque",
-      "participantname_away": "US Boulogne",
-      "participantname_home": "USL Dunkerque",
+      "name": "布洛涅體育\r @ 敦克爾克",
+      "participantname_away": "布洛涅體育",
+      "participantname_home": "敦克爾克",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184498.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "US Boulogne",
+              "name": "布洛涅體育",
               "externalreference": "3",
-              "price": 2.55,
+              "price": 2.45,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
               "price": 2.85,
               "line": null,
               "istradable": true
             },
             {
-              "name": "USL Dunkerque",
+              "name": "敦克爾克",
               "externalreference": "1",
-              "price": 2.2,
+              "price": 2.25,
               "line": null,
               "istradable": true
             }
@@ -966,29 +1142,29 @@
         {
           "idfomarket": "52184510.1",
           "externalreference": "14/hcp=0:1",
-          "name": "Handicap 3w 1:0",
+          "name": "讓分 1:0",
           "ismainline": true,
           "istradable": true,
           "line": -1,
           "selections": [
             {
-              "name": "US Boulogne 1:0",
+              "name": "布洛涅體育\r 1:0",
               "externalreference": "1713",
               "price": 1.4,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Draw 1:0",
+              "name": "和局 1:0",
               "externalreference": "1712",
-              "price": 3.65,
+              "price": 3.7,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "USL Dunkerque 1:0",
+              "name": "敦克爾克 1:0",
               "externalreference": "1711",
-              "price": 4,
+              "price": 4.15,
               "line": -1,
               "istradable": true
             }
@@ -997,22 +1173,22 @@
         {
           "idfomarket": "52184505.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
-              "price": 1.68,
+              "price": 1.72,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
-              "price": 1.75,
+              "price": 1.72,
               "line": 2.5,
               "istradable": true
             }
@@ -1020,46 +1196,46 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Ligue 2 - France",
+      "tournamentname": "法國乙級聯賽",
       "listcode": "1022",
       "idfoevent": "3517323.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T02:00:00.000+08:00",
-      "name": "EA Guingamp @ Montpellier HSC",
-      "participantname_away": "EA Guingamp",
-      "participantname_home": "Montpellier HSC",
+      "name": "甘岡\r @ 蒙彼利埃",
+      "participantname_away": "甘岡",
+      "participantname_home": "蒙彼利埃",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184511.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "EA Guingamp",
+              "name": "甘岡",
               "externalreference": "3",
-              "price": 3.2,
+              "price": 3.1,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
               "price": 3,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Montpellier HSC",
+              "name": "蒙彼利埃",
               "externalreference": "1",
-              "price": 1.8,
+              "price": 1.85,
               "line": null,
               "istradable": true
             }
@@ -1068,29 +1244,29 @@
         {
           "idfomarket": "52184535.1",
           "externalreference": "14/hcp=0:1",
-          "name": "Handicap 3w 1:0",
+          "name": "讓分 1:0",
           "ismainline": true,
           "istradable": true,
           "line": -1,
           "selections": [
             {
-              "name": "EA Guingamp 1:0",
+              "name": "甘岡\r 1:0",
               "externalreference": "1713",
-              "price": 1.65,
+              "price": 1.6,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Draw 1:0",
+              "name": "和局 1:0",
               "externalreference": "1712",
               "price": 3.45,
               "line": -1,
               "istradable": true
             },
             {
-              "name": "Montpellier HSC 1:0",
+              "name": "蒙彼利埃 1:0",
               "externalreference": "1711",
-              "price": 3.05,
+              "price": 3.15,
               "line": -1,
               "istradable": true
             }
@@ -1099,20 +1275,20 @@
         {
           "idfomarket": "52184517.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
               "price": 1.66,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
               "price": 1.76,
               "line": 2.5,
@@ -1122,46 +1298,46 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
-      "tournamentname": "Serie A - Italy",
+      "tournamentname": "義大利甲級聯賽",
       "listcode": "1027",
       "idfoevent": "3517331.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T03:45:00.000+08:00",
-      "name": "AC Milan @ AC Monza",
-      "participantname_away": "AC Milan",
-      "participantname_home": "AC Monza",
+      "name": "AC米蘭 @ 蒙扎",
+      "participantname_away": "AC米蘭",
+      "participantname_home": "蒙扎",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52184720.1",
           "externalreference": "1",
-          "name": "1x2",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "AC Milan",
+              "name": "AC米蘭",
               "externalreference": "3",
-              "price": 1.65,
+              "price": 1.7,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Draw",
+              "name": "和局",
               "externalreference": "2",
-              "price": 3.2,
+              "price": 3.1,
               "line": null,
               "istradable": true
             },
             {
-              "name": "AC Monza",
+              "name": "蒙扎",
               "externalreference": "1",
-              "price": 3.55,
+              "price": 3.4,
               "line": null,
               "istradable": true
             }
@@ -1170,29 +1346,29 @@
         {
           "idfomarket": "52184728.1",
           "externalreference": "14/hcp=1:0",
-          "name": "Handicap 3w 0:1",
+          "name": "讓分 0:1",
           "ismainline": true,
           "istradable": true,
           "line": 1,
           "selections": [
             {
-              "name": "AC Milan 0:1",
+              "name": "AC米蘭 0:1",
               "externalreference": "1713",
-              "price": 2.75,
+              "price": 2.95,
               "line": 1,
               "istradable": true
             },
             {
-              "name": "Draw 0:1",
+              "name": "和局 0:1",
               "externalreference": "1712",
               "price": 3.45,
               "line": 1,
               "istradable": true
             },
             {
-              "name": "AC Monza 0:1",
+              "name": "蒙扎 0:1",
               "externalreference": "1711",
-              "price": 1.8,
+              "price": 1.75,
               "line": 1,
               "istradable": true
             }
@@ -1201,22 +1377,22 @@
         {
           "idfomarket": "52184727.1",
           "externalreference": "18/total=2.5",
-          "name": "Total 2.5",
+          "name": "[總分]大小 2.5",
           "ismainline": true,
           "istradable": true,
           "line": 2.5,
           "selections": [
             {
-              "name": "Over 2.5",
+              "name": "大 2.5",
               "externalreference": "12",
-              "price": 1.62,
+              "price": 1.7,
               "line": 2.5,
               "istradable": true
             },
             {
-              "name": "Under 2.5",
+              "name": "小 2.5",
               "externalreference": "13",
-              "price": 1.82,
+              "price": 1.73,
               "line": 2.5,
               "istradable": true
             }
@@ -1224,7 +1400,7 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:07:11.716Z",
-      "lastObservedAt": "2027-01-01T13:39:43.009Z"
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
     },
     {
       "idfosporttype": "FBL",
@@ -3032,6 +3208,2352 @@
       "lastObservedAt": "2027-01-01T13:39:48.548Z"
     },
     {
+      "idfosporttype": "FBL",
+      "tournamentname": "沙烏地阿拉伯職業聯賽",
+      "listcode": "1037",
+      "idfoevent": "3517580.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T00:30:00.000+08:00",
+      "name": "阿爾卡赫利\r @ 阿爾卡迪西亞",
+      "participantname_away": "阿爾卡赫利",
+      "participantname_home": "阿爾卡迪西亞",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191114.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "阿爾卡赫利",
+              "externalreference": "3",
+              "price": 5.2,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 4.35,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "阿爾卡迪西亞",
+              "externalreference": "1",
+              "price": 1.24,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191107.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "阿爾卡赫利\r 2:0",
+              "externalreference": "1713",
+              "price": 1.75,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 3.8,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "阿爾卡迪西亞 2:0",
+              "externalreference": "1711",
+              "price": 2.55,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191100.1",
+          "externalreference": "18/total=3.5",
+          "name": "[總分]大小 3.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 3.5,
+          "selections": [
+            {
+              "name": "大 3.5",
+              "externalreference": "12",
+              "price": 1.65,
+              "line": 3.5,
+              "istradable": true
+            },
+            {
+              "name": "小 3.5",
+              "externalreference": "13",
+              "price": 1.78,
+              "line": 3.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "FBL",
+      "tournamentname": "西班牙皇家足協甲級聯賽",
+      "listcode": "1038",
+      "idfoevent": "3517581.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T00:30:00.000+08:00",
+      "name": "馬亞達洪達閃電\r @ 塔拉戈納",
+      "participantname_away": "馬亞達洪達閃電",
+      "participantname_home": "塔拉戈納",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191136.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "馬亞達洪達閃電",
+              "externalreference": "3",
+              "price": 2.85,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 2.7,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "塔拉戈納",
+              "externalreference": "1",
+              "price": 1.95,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191133.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "馬亞達洪達閃電\r 1:0",
+              "externalreference": "1713",
+              "price": 1.5,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.25,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "塔拉戈納\r 1:0",
+              "externalreference": "1711",
+              "price": 3.85,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191123.1",
+          "externalreference": "18/total=2.5",
+          "name": "[總分]大小 2.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2.5,
+          "selections": [
+            {
+              "name": "大 2.5",
+              "externalreference": "12",
+              "price": 2.07,
+              "line": 2.5,
+              "istradable": true
+            },
+            {
+              "name": "小 2.5",
+              "externalreference": "13",
+              "price": 1.45,
+              "line": 2.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "FBL",
+      "tournamentname": "西班牙皇家足協甲級聯賽",
+      "listcode": "1043",
+      "idfoevent": "3517588.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T01:45:00.000+08:00",
+      "name": "SD洛格羅內斯\r @ 尤尼恩斯塔斯",
+      "participantname_away": "SD洛格羅內斯",
+      "participantname_home": "尤尼恩斯塔斯",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191276.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "SD洛格羅內斯",
+              "externalreference": "3",
+              "price": 1.75,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 2.95,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "尤尼恩斯塔斯",
+              "externalreference": "1",
+              "price": 3.1,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191259.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "SD洛格羅內斯\r 0:1",
+              "externalreference": "1713",
+              "price": 3.1,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 3.35,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "尤尼恩斯塔斯 0:1",
+              "externalreference": "1711",
+              "price": 1.65,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191266.1",
+          "externalreference": "18/total=2.5",
+          "name": "[總分]大小 2.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2.5,
+          "selections": [
+            {
+              "name": "大 2.5",
+              "externalreference": "12",
+              "price": 1.73,
+              "line": 2.5,
+              "istradable": true
+            },
+            {
+              "name": "小 2.5",
+              "externalreference": "13",
+              "price": 1.7,
+              "line": 2.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "FBL",
+      "tournamentname": "西班牙皇家足協甲級聯賽",
+      "listcode": "1059",
+      "idfoevent": "3517589.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T01:45:00.000+08:00",
+      "name": "蓬特韋德拉\r @ 法比爾",
+      "participantname_away": "蓬特韋德拉",
+      "participantname_home": "法比爾",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191275.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "蓬特韋德拉",
+              "externalreference": "3",
+              "price": 2.4,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 2.8,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "法比爾",
+              "externalreference": "1",
+              "price": 2.2,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191269.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "蓬特韋德拉\r 1:0",
+              "externalreference": "1713",
+              "price": 1.4,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.55,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "法比爾 1:0",
+              "externalreference": "1711",
+              "price": 4.35,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191258.1",
+          "externalreference": "18/total=2.5",
+          "name": "[總分]大小 2.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2.5,
+          "selections": [
+            {
+              "name": "大 2.5",
+              "externalreference": "12",
+              "price": 1.88,
+              "line": 2.5,
+              "istradable": true
+            },
+            {
+              "name": "小 2.5",
+              "externalreference": "13",
+              "price": 1.56,
+              "line": 2.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "FBL",
+      "tournamentname": "賽普勒斯甲級聯賽",
+      "listcode": "1158",
+      "idfoevent": "3517621.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T00:00:00.000+08:00",
+      "name": "AEK拉納卡 @ 帕福斯",
+      "participantname_away": "AEK拉納卡",
+      "participantname_home": "帕福斯",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191844.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "AEK拉納卡",
+              "externalreference": "3",
+              "price": 2.4,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 2.75,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "帕福斯",
+              "externalreference": "1",
+              "price": 2.15,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191848.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "AEK拉納卡 1:0",
+              "externalreference": "1713",
+              "price": 1.4,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.5,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "帕福斯 1:0",
+              "externalreference": "1711",
+              "price": 4,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191846.1",
+          "externalreference": "18/total=2.5",
+          "name": "[總分]大小 2.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2.5,
+          "selections": [
+            {
+              "name": "大 2.5",
+              "externalreference": "12",
+              "price": 1.75,
+              "line": 2.5,
+              "istradable": true
+            },
+            {
+              "name": "小 2.5",
+              "externalreference": "13",
+              "price": 1.68,
+              "line": 2.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "FBL",
+      "tournamentname": "賽普勒斯甲級聯賽",
+      "listcode": "1159",
+      "idfoevent": "3517622.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T01:00:00.000+08:00",
+      "name": "AEL利馬索爾\r @ 新薩拉米斯法馬古斯塔",
+      "participantname_away": "AEL利馬索爾",
+      "participantname_home": "新薩拉米斯法馬古斯塔",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191878.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "AEL利馬索爾",
+              "externalreference": "3",
+              "price": 2.05,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 2.8,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "新薩拉米斯法馬古斯塔",
+              "externalreference": "1",
+              "price": 2.5,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191879.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "AEL利馬索爾\r 0:1",
+              "externalreference": "1713",
+              "price": 3.75,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 3.45,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "新薩拉米斯法馬古斯塔 0:1",
+              "externalreference": "1711",
+              "price": 1.45,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191874.1",
+          "externalreference": "18/total=2.5",
+          "name": "[總分]大小 2.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2.5,
+          "selections": [
+            {
+              "name": "大 2.5",
+              "externalreference": "12",
+              "price": 1.75,
+              "line": 2.5,
+              "istradable": true
+            },
+            {
+              "name": "小 2.5",
+              "externalreference": "13",
+              "price": 1.68,
+              "line": 2.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "FBL",
+      "tournamentname": "北愛爾蘭超級聯賽",
+      "listcode": "1160",
+      "idfoevent": "3517634.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T02:00:00.000+08:00",
+      "name": "克利夫頓維爾\r @ 格倫托蘭",
+      "participantname_away": "克利夫頓維爾",
+      "participantname_home": "格倫托蘭",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192033.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "克利夫頓維爾",
+              "externalreference": "3",
+              "price": 3.25,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.1,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "格倫托蘭",
+              "externalreference": "1",
+              "price": 1.6,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192034.1",
+          "externalreference": "14/hcp=0:1",
+          "name": "讓分 1:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -1,
+          "selections": [
+            {
+              "name": "克利夫頓維爾\r 1:0",
+              "externalreference": "1713",
+              "price": 1.75,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "和局 1:0",
+              "externalreference": "1712",
+              "price": 3.3,
+              "line": -1,
+              "istradable": true
+            },
+            {
+              "name": "格倫托蘭\r 1:0",
+              "externalreference": "1711",
+              "price": 2.65,
+              "line": -1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192028.1",
+          "externalreference": "18/total=2.5",
+          "name": "[總分]大小 2.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2.5,
+          "selections": [
+            {
+              "name": "大 2.5",
+              "externalreference": "12",
+              "price": 1.56,
+              "line": 2.5,
+              "istradable": true
+            },
+            {
+              "name": "小 2.5",
+              "externalreference": "13",
+              "price": 1.88,
+              "line": 2.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:38:40.412Z",
+      "lastObservedAt": "2027-01-02T05:38:40.412Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4403",
+      "idfoevent": "3517591.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T02:00:00.000+08:00",
+      "name": "蒙特婁加拿大人\r @ 佛羅里達美洲豹",
+      "participantname_away": "蒙特婁加拿大人",
+      "participantname_home": "佛羅里達美洲豹",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191340.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "蒙特婁加拿大人",
+              "externalreference": "3",
+              "price": 2.45,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "佛羅里達美洲豹",
+              "externalreference": "1",
+              "price": 2,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191344.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "蒙特婁加拿大人\r 2:0",
+              "externalreference": "1713",
+              "price": 1.35,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "佛羅里達美洲豹\r 2:0",
+              "externalreference": "1711",
+              "price": 3.35,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191403.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.5,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 2,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4407",
+      "idfoevent": "3517612.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T04:30:00.000+08:00",
+      "name": "愛德蒙頓油人\r @ 底特律紅翼",
+      "participantname_away": "愛德蒙頓油人",
+      "participantname_home": "底特律紅翼",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52191700.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "愛德蒙頓油人",
+              "externalreference": "3",
+              "price": 1.95,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.55,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "底特律紅翼",
+              "externalreference": "1",
+              "price": 2.5,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191708.1",
+          "externalreference": "14/hcp=2:0",
+          "name": "讓分 0:2",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2,
+          "selections": [
+            {
+              "name": "愛德蒙頓油人\r 0:2",
+              "externalreference": "1713",
+              "price": 3.3,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:2",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "底特律紅翼\r 0:2",
+              "externalreference": "1711",
+              "price": 1.35,
+              "line": 2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52191706.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.55,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 1.95,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4414",
+      "idfoevent": "3517635.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "聖路易藍調\r @ 明尼蘇達荒野",
+      "participantname_away": "聖路易藍調",
+      "participantname_home": "明尼蘇達荒野",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192047.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "聖路易藍調",
+              "externalreference": "3",
+              "price": 2.6,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.6,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "明尼蘇達荒野",
+              "externalreference": "1",
+              "price": 1.85,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192046.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "聖路易藍調\r 2:0",
+              "externalreference": "1713",
+              "price": 1.4,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "明尼蘇達荒野\r 2:0",
+              "externalreference": "1711",
+              "price": 3.05,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192040.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.97,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.53,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4415",
+      "idfoevent": "3517636.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "波士頓棕熊 @ 哥倫布藍衣",
+      "participantname_away": "波士頓棕熊",
+      "participantname_home": "哥倫布藍衣",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192065.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "波士頓棕熊",
+              "externalreference": "3",
+              "price": 2.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.6,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "哥倫布藍衣",
+              "externalreference": "1",
+              "price": 1.9,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192071.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "波士頓棕熊 2:0",
+              "externalreference": "1713",
+              "price": 1.4,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "哥倫布藍衣\r 2:0",
+              "externalreference": "1711",
+              "price": 3.1,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192057.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.88,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.62,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4422",
+      "idfoevent": "3517637.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "卡加利火焰 @ 溫尼伯噴射機",
+      "participantname_away": "卡加利火焰",
+      "participantname_home": "溫尼伯噴射機",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192058.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "卡加利火焰",
+              "externalreference": "3",
+              "price": 2.7,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.6,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "溫尼伯噴射機",
+              "externalreference": "1",
+              "price": 1.8,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192076.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "卡加利火焰 2:0",
+              "externalreference": "1713",
+              "price": 1.45,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "溫尼伯噴射機\r 2:0",
+              "externalreference": "1711",
+              "price": 3,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192064.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.5,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 2,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4423",
+      "idfoevent": "3517639.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "渥太華參議員\r @ 華盛頓首都",
+      "participantname_away": "渥太華參議員",
+      "participantname_home": "華盛頓首都",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192093.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "渥太華參議員",
+              "externalreference": "3",
+              "price": 2.4,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "華盛頓首都",
+              "externalreference": "1",
+              "price": 2,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192100.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "渥太華參議員\r 2:0",
+              "externalreference": "1713",
+              "price": 1.35,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "華盛頓首都\r 2:0",
+              "externalreference": "1711",
+              "price": 3.45,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192092.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.55,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 1.95,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4425",
+      "idfoevent": "3517640.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "水牛城軍刀\r @ 坦帕灣閃電",
+      "participantname_away": "水牛城軍刀",
+      "participantname_home": "坦帕灣閃電",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192133.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "水牛城軍刀",
+              "externalreference": "3",
+              "price": 2.3,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "坦帕灣閃電",
+              "externalreference": "1",
+              "price": 2.1,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192121.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "水牛城軍刀\r 2:0",
+              "externalreference": "1713",
+              "price": 1.3,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6.5,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "坦帕灣閃電\r 2:0",
+              "externalreference": "1711",
+              "price": 3.65,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192109.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.5,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 2,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4424",
+      "idfoevent": "3517641.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "多倫多楓葉\r @ 聖荷西鯊魚",
+      "participantname_away": "多倫多楓葉",
+      "participantname_home": "聖荷西鯊魚",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192108.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "多倫多楓葉",
+              "externalreference": "3",
+              "price": 1.9,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.55,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "聖荷西鯊魚",
+              "externalreference": "1",
+              "price": 2.5,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192140.1",
+          "externalreference": "14/hcp=2:0",
+          "name": "讓分 0:2",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2,
+          "selections": [
+            {
+              "name": "多倫多楓葉\r 0:2",
+              "externalreference": "1713",
+              "price": 3.15,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:2",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "聖荷西鯊魚\r 0:2",
+              "externalreference": "1711",
+              "price": 1.4,
+              "line": 2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192117.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.94,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.56,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4426",
+      "idfoevent": "3517642.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T08:00:00.000+08:00",
+      "name": "納許維爾掠奪者\r @ 卡羅萊納颶風",
+      "participantname_away": "納許維爾掠奪者",
+      "participantname_home": "卡羅萊納颶風",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192128.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "納許維爾掠奪者",
+              "externalreference": "3",
+              "price": 4.45,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 4.05,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "卡羅萊納颶風",
+              "externalreference": "1",
+              "price": 1.35,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192120.1",
+          "externalreference": "14/hcp=0:3",
+          "name": "讓分 3:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -3,
+          "selections": [
+            {
+              "name": "納許維爾掠奪者\r 3:0",
+              "externalreference": "1713",
+              "price": 1.55,
+              "line": -3,
+              "istradable": true
+            },
+            {
+              "name": "和局 3:0",
+              "externalreference": "1712",
+              "price": 3.85,
+              "line": -3,
+              "istradable": true
+            },
+            {
+              "name": "卡羅萊納颶風\r 3:0",
+              "externalreference": "1711",
+              "price": 3.35,
+              "line": -3,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192126.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.87,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.63,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4428",
+      "idfoevent": "3517677.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T09:00:00.000+08:00",
+      "name": "芝加哥黑鷹\r @ 達拉斯星辰",
+      "participantname_away": "芝加哥黑鷹",
+      "participantname_home": "達拉斯星辰",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52192795.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "芝加哥黑鷹",
+              "externalreference": "3",
+              "price": 3.75,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.85,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "達拉斯星辰",
+              "externalreference": "1",
+              "price": 1.5,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192807.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "芝加哥黑鷹\r 2:0",
+              "externalreference": "1713",
+              "price": 1.7,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 5.65,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "達拉斯星辰\r 2:0",
+              "externalreference": "1711",
+              "price": 2.25,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52192799.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.6,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 1.9,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4430",
+      "idfoevent": "3517683.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T10:00:00.000+08:00",
+      "name": "紐澤西魔鬼\r @ 洛杉磯國王",
+      "participantname_away": "紐澤西魔鬼",
+      "participantname_home": "洛杉磯國王",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52193105.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "紐澤西魔鬼",
+              "externalreference": "3",
+              "price": 2.25,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.55,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "洛杉磯國王",
+              "externalreference": "1",
+              "price": 2.1,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193096.1",
+          "externalreference": "14/hcp=0:2",
+          "name": "讓分 2:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -2,
+          "selections": [
+            {
+              "name": "紐澤西魔鬼\r 2:0",
+              "externalreference": "1713",
+              "price": 1.3,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "和局 2:0",
+              "externalreference": "1712",
+              "price": 6.5,
+              "line": -2,
+              "istradable": true
+            },
+            {
+              "name": "洛杉磯國王\r 2:0",
+              "externalreference": "1711",
+              "price": 3.55,
+              "line": -2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193094.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.87,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.63,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4434",
+      "idfoevent": "3517690.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T11:00:00.000+08:00",
+      "name": "溫哥華加人\r @ 猶他猛瑪象",
+      "participantname_away": "溫哥華加人",
+      "participantname_home": "猶他猛瑪象",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52193359.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "溫哥華加人",
+              "externalreference": "3",
+              "price": 4.55,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 4.05,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "猶他猛瑪象",
+              "externalreference": "1",
+              "price": 1.35,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193367.1",
+          "externalreference": "14/hcp=0:3",
+          "name": "讓分 3:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -3,
+          "selections": [
+            {
+              "name": "溫哥華加人\r 3:0",
+              "externalreference": "1713",
+              "price": 1.55,
+              "line": -3,
+              "istradable": true
+            },
+            {
+              "name": "和局 3:0",
+              "externalreference": "1712",
+              "price": 3.8,
+              "line": -3,
+              "istradable": true
+            },
+            {
+              "name": "猶他猛瑪象 3:0",
+              "externalreference": "1711",
+              "price": 3.4,
+              "line": -3,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193353.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 2,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.5,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4435",
+      "idfoevent": "3517691.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T11:00:00.000+08:00",
+      "name": "紐約島人\r @ 西雅圖海怪",
+      "participantname_away": "紐約島人",
+      "participantname_home": "西雅圖海怪",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52193374.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "紐約島人",
+              "externalreference": "3",
+              "price": 2,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.5,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "西雅圖海怪",
+              "externalreference": "1",
+              "price": 2.4,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193380.1",
+          "externalreference": "14/hcp=2:0",
+          "name": "讓分 0:2",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2,
+          "selections": [
+            {
+              "name": "紐約島人\r 0:2",
+              "externalreference": "1713",
+              "price": 3.45,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:2",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "西雅圖海怪\r 0:2",
+              "externalreference": "1711",
+              "price": 1.35,
+              "line": 2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193375.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.52,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 1.98,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "國家冰球聯盟",
+      "listcode": "4436",
+      "idfoevent": "3517692.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T11:00:00.000+08:00",
+      "name": "科羅拉多雪崩\r @ 維加斯黃金騎士",
+      "participantname_away": "科羅拉多雪崩",
+      "participantname_home": "維加斯黃金騎士",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52193394.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "科羅拉多雪崩",
+              "externalreference": "3",
+              "price": 2,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.55,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "維加斯黃金騎士",
+              "externalreference": "1",
+              "price": 2.4,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193395.1",
+          "externalreference": "14/hcp=2:0",
+          "name": "讓分 0:2",
+          "ismainline": true,
+          "istradable": true,
+          "line": 2,
+          "selections": [
+            {
+              "name": "科羅拉多雪崩\r 0:2",
+              "externalreference": "1713",
+              "price": 3.3,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:2",
+              "externalreference": "1712",
+              "price": 6.25,
+              "line": 2,
+              "istradable": true
+            },
+            {
+              "name": "維加斯黃金騎士 0:2",
+              "externalreference": "1711",
+              "price": 1.35,
+              "line": 2,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193392.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.94,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.56,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:43.923Z",
+      "lastObservedAt": "2027-01-02T05:37:43.923Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "奧地利冰球聯賽",
+      "listcode": "4444",
+      "idfoevent": "3517702.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T00:00:00.000+08:00",
+      "name": "福拉爾貝格先鋒\r @ 米蘭小熊",
+      "participantname_away": "福拉爾貝格先鋒",
+      "participantname_home": "米蘭小熊",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52193641.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "福拉爾貝格先鋒",
+              "externalreference": "3",
+              "price": 4.45,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 4.05,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "米蘭小熊",
+              "externalreference": "1",
+              "price": 1.28,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193645.1",
+          "externalreference": "14/hcp=0:3",
+          "name": "讓分 3:0",
+          "ismainline": true,
+          "istradable": true,
+          "line": -3,
+          "selections": [
+            {
+              "name": "福拉爾貝格先鋒\r 3:0",
+              "externalreference": "1713",
+              "price": 1.45,
+              "line": -3,
+              "istradable": true
+            },
+            {
+              "name": "和局 3:0",
+              "externalreference": "1712",
+              "price": 4.05,
+              "line": -3,
+              "istradable": true
+            },
+            {
+              "name": "米蘭小熊 3:0",
+              "externalreference": "1711",
+              "price": 3.05,
+              "line": -3,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193647.1",
+          "externalreference": "18/total=6.5",
+          "name": "[總分]大小 6.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 6.5,
+          "selections": [
+            {
+              "name": "大 6.5",
+              "externalreference": "12",
+              "price": 1.94,
+              "line": 6.5,
+              "istradable": true
+            },
+            {
+              "name": "小 6.5",
+              "externalreference": "13",
+              "price": 1.52,
+              "line": 6.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:24.992Z",
+      "lastObservedAt": "2027-01-02T05:37:24.992Z"
+    },
+    {
+      "idfosporttype": "HKY",
+      "tournamentname": "德國冰球聯賽",
+      "listcode": "4445",
+      "idfoevent": "3517705.1",
+      "idfoeventtype": "MATCH",
+      "tsstart": "2027-01-03T01:00:00.000+08:00",
+      "name": "科隆鯊魚 @ 伊瑟隆雄雞",
+      "participantname_away": "科隆鯊魚",
+      "participantname_home": "伊瑟隆雄雞",
+      "istradable": true,
+      "markets": [
+        {
+          "idfomarket": "52193766.1",
+          "externalreference": "1",
+          "name": "不讓分",
+          "ismainline": true,
+          "istradable": true,
+          "line": null,
+          "selections": [
+            {
+              "name": "科隆鯊魚",
+              "externalreference": "3",
+              "price": 1.9,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "和局",
+              "externalreference": "2",
+              "price": 3.45,
+              "line": null,
+              "istradable": true
+            },
+            {
+              "name": "伊瑟隆雄雞",
+              "externalreference": "1",
+              "price": 2.3,
+              "line": null,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193765.1",
+          "externalreference": "14/hcp=1:0",
+          "name": "讓分 0:1",
+          "ismainline": true,
+          "istradable": true,
+          "line": 1,
+          "selections": [
+            {
+              "name": "科隆鯊魚 0:1",
+              "externalreference": "1713",
+              "price": 2.55,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "和局 0:1",
+              "externalreference": "1712",
+              "price": 5.55,
+              "line": 1,
+              "istradable": true
+            },
+            {
+              "name": "伊瑟隆雄雞\r 0:1",
+              "externalreference": "1711",
+              "price": 1.45,
+              "line": 1,
+              "istradable": true
+            }
+          ]
+        },
+        {
+          "idfomarket": "52193764.1",
+          "externalreference": "18/total=5.5",
+          "name": "[總分]大小 5.5",
+          "ismainline": true,
+          "istradable": true,
+          "line": 5.5,
+          "selections": [
+            {
+              "name": "大 5.5",
+              "externalreference": "12",
+              "price": 1.72,
+              "line": 5.5,
+              "istradable": true
+            },
+            {
+              "name": "小 5.5",
+              "externalreference": "13",
+              "price": 1.72,
+              "line": 5.5,
+              "istradable": true
+            }
+          ]
+        }
+      ],
+      "firstObservedAt": "2027-01-02T05:37:24.991Z",
+      "lastObservedAt": "2027-01-02T05:37:24.991Z"
+    },
+    {
       "idfosporttype": "RBU",
       "tournamentname": "United Rugby Championship - Rugby Union",
       "listcode": "5207",
@@ -3315,33 +5837,33 @@
     },
     {
       "idfosporttype": "UFB",
-      "tournamentname": "NFL - USA",
+      "tournamentname": "國家美式足球聯盟",
       "listcode": "803",
       "idfoevent": "3517342.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T05:30:00.000+08:00",
-      "name": "Washington Commanders @ Jacksonville Jaguars",
-      "participantname_away": "Washington Commanders",
-      "participantname_home": "Jacksonville Jaguars",
+      "name": "華盛頓司令\r @ 傑克森維爾美洲虎",
+      "participantname_away": "華盛頓司令",
+      "participantname_home": "傑克森維爾美洲虎",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52185064.1",
           "externalreference": "219",
-          "name": "Winner (Incl. Overtime)",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "Washington Commanders",
+              "name": "華盛頓司令",
               "externalreference": "5",
               "price": 2.8,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Jacksonville Jaguars",
+              "name": "傑克森維爾美洲虎",
               "externalreference": "4",
               "price": 1.23,
               "line": null,
@@ -3352,20 +5874,20 @@
         {
           "idfomarket": "52185065.1",
           "externalreference": "223/hcp=-6.5",
-          "name": "Handicap -6.5 (Incl. Overtime)",
+          "name": "[總分]讓分 -6.5",
           "ismainline": true,
           "istradable": true,
           "line": -6.5,
           "selections": [
             {
-              "name": "Washington Commanders +6.5",
+              "name": "華盛頓司令\r +6.5",
               "externalreference": "1715",
               "price": 1.72,
               "line": -6.5,
               "istradable": true
             },
             {
-              "name": "Jacksonville Jaguars -6.5",
+              "name": "傑克森維爾美洲虎\r -6.5",
               "externalreference": "1714",
               "price": 1.72,
               "line": -6.5,
@@ -3376,22 +5898,22 @@
         {
           "idfomarket": "52185063.1",
           "externalreference": "225/total=43.5",
-          "name": "Total 43.5 (Incl. Overtime)",
+          "name": "[總分]大小 43.5",
           "ismainline": true,
           "istradable": true,
           "line": 43.5,
           "selections": [
             {
-              "name": "Over 43.5",
+              "name": "大 43.5",
               "externalreference": "12",
-              "price": 1.72,
+              "price": 1.73,
               "line": 43.5,
               "istradable": true
             },
             {
-              "name": "Under 43.5",
+              "name": "小 43.5",
               "externalreference": "13",
-              "price": 1.72,
+              "price": 1.7,
               "line": 43.5,
               "istradable": true
             }
@@ -3399,37 +5921,37 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:08:41.999Z",
-      "lastObservedAt": "2027-01-01T13:39:35.387Z"
+      "lastObservedAt": "2027-01-02T05:37:33.758Z"
     },
     {
       "idfosporttype": "UFB",
-      "tournamentname": "NFL - USA",
+      "tournamentname": "國家美式足球聯盟",
       "listcode": "804",
       "idfoevent": "3517352.1",
       "idfoeventtype": "MATCH",
       "tsstart": "2027-01-03T09:00:00.000+08:00",
-      "name": "Kansas City Chiefs @ Los Angeles Chargers",
-      "participantname_away": "Kansas City Chiefs",
-      "participantname_home": "Los Angeles Chargers",
+      "name": "堪薩斯酋長\r @ 洛杉磯電光",
+      "participantname_away": "堪薩斯酋長",
+      "participantname_home": "洛杉磯電光",
       "istradable": true,
       "markets": [
         {
           "idfomarket": "52185435.1",
           "externalreference": "219",
-          "name": "Winner (Incl. Overtime)",
+          "name": "不讓分",
           "ismainline": true,
           "istradable": true,
           "line": null,
           "selections": [
             {
-              "name": "Kansas City Chiefs",
+              "name": "堪薩斯酋長",
               "externalreference": "5",
               "price": 1.18,
               "line": null,
               "istradable": true
             },
             {
-              "name": "Los Angeles Chargers",
+              "name": "洛杉磯電光",
               "externalreference": "4",
               "price": 3.1,
               "line": null,
@@ -3440,22 +5962,22 @@
         {
           "idfomarket": "52185439.1",
           "externalreference": "223/hcp=7.5",
-          "name": "Handicap 7.5 (Incl. Overtime)",
+          "name": "[總分]讓分 7.5",
           "ismainline": true,
           "istradable": true,
           "line": 7.5,
           "selections": [
             {
-              "name": "Kansas City Chiefs -7.5",
+              "name": "堪薩斯酋長\r -7.5",
               "externalreference": "1715",
-              "price": 1.73,
+              "price": 1.76,
               "line": 7.5,
               "istradable": true
             },
             {
-              "name": "Los Angeles Chargers +7.5",
+              "name": "洛杉磯電光\r +7.5",
               "externalreference": "1714",
-              "price": 1.7,
+              "price": 1.66,
               "line": 7.5,
               "istradable": true
             }
@@ -3464,20 +5986,20 @@
         {
           "idfomarket": "52187802.1",
           "externalreference": "225/total=44.5",
-          "name": "Total 44.5 (Incl. Overtime)",
+          "name": "[總分]大小 44.5",
           "ismainline": true,
           "istradable": true,
           "line": 44.5,
           "selections": [
             {
-              "name": "Over 44.5",
+              "name": "大 44.5",
               "externalreference": "12",
               "price": 1.75,
               "line": 44.5,
               "istradable": true
             },
             {
-              "name": "Under 44.5",
+              "name": "小 44.5",
               "externalreference": "13",
               "price": 1.68,
               "line": 44.5,
@@ -3487,7 +6009,7 @@
         }
       ],
       "firstObservedAt": "2026-12-31T21:08:41.999Z",
-      "lastObservedAt": "2027-01-01T13:39:35.387Z"
+      "lastObservedAt": "2027-01-02T05:37:33.758Z"
     }
   ]
 }
