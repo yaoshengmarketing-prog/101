@@ -445,7 +445,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1411,
+      "count": 1281,
       "attempts": [
         {
           "httpStatus": 200
@@ -459,7 +459,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 780,
+      "count": 644,
       "attempts": [
         {
           "httpStatus": 200
@@ -936,7 +936,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1367,
+      "count": 1349,
       "attempts": [
         {
           "httpStatus": 200
@@ -950,7 +950,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 498,
+      "count": 497,
       "attempts": [
         {
           "httpStatus": 200
@@ -1455,7 +1455,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1266,
+      "count": 1272,
       "attempts": [
         {
           "httpStatus": 200
@@ -2015,7 +2015,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1607,
+      "count": 1605,
       "attempts": [
         {
           "httpStatus": 200
@@ -2029,7 +2029,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 847,
+      "count": 848,
       "attempts": [
         {
           "httpStatus": 200
@@ -2138,20 +2138,6 @@
       "item": "ita.1.football.schedule.103",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/103/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.football.schedule.104",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/104/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2317,20 +2303,6 @@
       ]
     },
     {
-      "item": "ita.1.football.schedule.4057",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/4057/schedule?season=2026",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 16,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.summary.401874770",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874770",
@@ -2415,20 +2387,6 @@
       ]
     },
     {
-      "item": "ita.1.football.summary.401875076",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875076",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.football.xg.expected_goals_conceded_team.2026",
       "source": "FotMob",
       "url": "https://data.fotmob.com/stats/55/season/36072/expected_goals_conceded_team.json",
@@ -2500,20 +2458,6 @@
       ]
     },
     {
-      "item": "ita.1.lineup.401875076",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875076",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ita.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2436/markets/straight",
@@ -2535,6 +2479,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 568,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.periodScores.401875076",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875076",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -2809,16 +2767,13 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "failed",
-      "httpStatus": 403,
-      "error": "HTTP 403",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 10,
       "attempts": [
         {
-          "httpStatus": 403
-        },
-        {
-          "httpStatus": 403
+          "httpStatus": 200
         }
       ]
     },
@@ -2927,7 +2882,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1283,
+      "count": 1274,
       "attempts": [
         {
           "httpStatus": 200
@@ -2941,7 +2896,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 373,
+      "count": 342,
       "attempts": [
         {
           "httpStatus": 200
