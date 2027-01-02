@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-02",
+  "date": "2027-01-03",
   "missingOddsTeams": [],
   "requests": [
     {
@@ -144,48 +144,6 @@
       ]
     },
     {
-      "item": "aus.1.periodScores.401892106",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892106",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.periodScores.401892107",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.schedule.2027-01-02",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20270102",
@@ -214,6 +172,20 @@
       ]
     },
     {
+      "item": "aus.1.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/scoreboard?dates=20270104",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/soccer/aus.1/standings",
@@ -228,27 +200,13 @@
       ]
     },
     {
-      "item": "aus.1.stats.401892106",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892106",
+      "item": "eng.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/47/overview/premier-league",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.stats.401892107",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -340,9 +298,51 @@
       ]
     },
     {
+      "item": "eng.1.football.schedule.367",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/367/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.football.schedule.382",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/382/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "eng.1.football.summary.401878729",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878729",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.football.summary.401879180",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879180",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -439,13 +439,41 @@
       ]
     },
     {
+      "item": "eng.1.lineup.401878729",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878729",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "eng.1.lineup.401878729",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/afc-bournemouth-vs-aston-villa/2yooch",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "eng.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/1980/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1931,
+      "count": 1628,
       "attempts": [
         {
           "httpStatus": 200
@@ -459,119 +487,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 905,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401878728",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878728",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401879178",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879178",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401879179",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879179",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401879181",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879181",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401879182",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879182",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401879184",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879184",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.periodScores.401879185",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879185",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 1,
+      "count": 814,
       "attempts": [
         {
           "httpStatus": 200
@@ -607,6 +523,20 @@
       ]
     },
     {
+      "item": "eng.1.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270104",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "eng.1.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings",
@@ -621,27 +551,13 @@
       ]
     },
     {
-      "item": "eng.1.stats.401878728",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878728",
+      "item": "esp.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/87/overview/laliga",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "eng.1.stats.401879182",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879182",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
+      "count": 380,
       "attempts": [
         {
           "httpStatus": 200
@@ -656,6 +572,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 172,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.history-match.401882765",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882765",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -719,6 +649,20 @@
       ]
     },
     {
+      "item": "esp.1.football.schedule.3751",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/3751/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.football.schedule.83",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/83/schedule?season=2026",
@@ -733,6 +677,20 @@
       ]
     },
     {
+      "item": "esp.1.football.schedule.85",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/85/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.football.schedule.86",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/86/schedule?season=2026",
@@ -740,6 +698,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.schedule.87",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/87/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
       "attempts": [
         {
           "httpStatus": 200
@@ -775,9 +747,51 @@
       ]
     },
     {
+      "item": "esp.1.football.schedule.90",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/90/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.schedule.93",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/93/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.football.schedule.97",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/97/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 17,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.schedule.99",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/99/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -831,9 +845,51 @@
       ]
     },
     {
+      "item": "esp.1.football.summary.401882751",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882751",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.summary.401882752",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882752",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.football.summary.401882754",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882754",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.summary.401882755",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882755",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -866,6 +922,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 20,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.xg.match.5868171",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/5868171",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.football.xg.match.5868172",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/5868172",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -916,13 +1000,41 @@
       ]
     },
     {
+      "item": "esp.1.lineup.401882748",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882748",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "esp.1.lineup.401882748",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/osasuna-vs-real-sociedad/2dcesm",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "esp.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2196/markets/straight",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1460,
+      "count": 1447,
       "attempts": [
         {
           "httpStatus": 200
@@ -936,49 +1048,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 500,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.periodScores.401882750",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882750",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.periodScores.401882753",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882753",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "esp.1.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 529,
       "attempts": [
         {
           "httpStatus": 200
@@ -1014,13 +1084,13 @@
       ]
     },
     {
-      "item": "esp.1.standings",
+      "item": "esp.1.schedule.2027-01-04",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270104",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 20,
+      "count": 1,
       "attempts": [
         {
           "httpStatus": 200
@@ -1028,13 +1098,13 @@
       ]
     },
     {
-      "item": "esp.1.stats.401882750",
+      "item": "esp.1.standings",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882750",
+      "url": "https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -1063,6 +1133,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.football.schedule.160",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/160/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.football.schedule.166",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/166/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
       "attempts": [
         {
           "httpStatus": 200
@@ -1140,9 +1238,9 @@
       ]
     },
     {
-      "item": "fra.1.football.schedule.176",
+      "item": "fra.1.football.schedule.175",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/176/schedule?season=2026",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/175/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1157,6 +1255,20 @@
       "item": "fra.1.football.schedule.179",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/179/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.football.schedule.180",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/180/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1210,9 +1322,23 @@
       ]
     },
     {
-      "item": "fra.1.football.schedule.6997",
+      "item": "fra.1.football.schedule.3236",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/6997/schedule?season=2026",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/3236/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 14,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.football.schedule.6851",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/6851/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1238,6 +1364,20 @@
       ]
     },
     {
+      "item": "fra.1.football.summary.401876359",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876359",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "fra.1.football.summary.401876360",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876360",
@@ -1255,6 +1395,20 @@
       "item": "fra.1.football.summary.401876361",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876361",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.football.summary.401876362",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876362",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1294,9 +1448,9 @@
       ]
     },
     {
-      "item": "fra.1.football.summary.401876366",
+      "item": "fra.1.football.summary.401876365",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876366",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876365",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1308,9 +1462,9 @@
       ]
     },
     {
-      "item": "fra.1.football.summary.401876367",
+      "item": "fra.1.football.summary.401876366",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876367",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876366",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1343,6 +1497,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 18,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.football.xg.match.5803024",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/match/5803024",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -1393,20 +1561,6 @@
       ]
     },
     {
-      "item": "fra.1.lineup.401876367",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876367",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "fra.1.odds.markets",
       "source": "Pinnacle",
       "url": "https://guest.api.arcadia.pinnacle.com/0.1/leagues/2036/markets/straight",
@@ -1435,13 +1589,13 @@
       ]
     },
     {
-      "item": "fra.1.schedule.2027-01-01",
+      "item": "fra.1.periodScores.401876367",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270101",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876367",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
+      "count": 4,
       "attempts": [
         {
           "httpStatus": 200
@@ -1470,6 +1624,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 4,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "fra.1.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270104",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1533,20 +1701,6 @@
       ]
     },
     {
-      "item": "ger.1.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "ger.1.schedule.2027-01-02",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20270102",
@@ -1564,6 +1718,20 @@
       "item": "ger.1.schedule.2027-01-03",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20270103",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ger.1.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20270104",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1623,7 +1791,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1799,9 +1967,79 @@
       ]
     },
     {
+      "item": "hockey.check.injuries.nhl-2026020669",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775014",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 35,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020670",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775015",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 35,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020671",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775017",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 35,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020672",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775016",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 35,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.check.injuries.nhl-2026020673",
+      "source": "365Scores",
+      "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775018",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 35,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.check.schedule",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2027-01-01",
+      "url": "https://api-web.nhle.com/v1/schedule/2027-01-02",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1813,9 +2051,9 @@
       ]
     },
     {
-      "item": "hockey.check.schedule.2026-12-26",
+      "item": "hockey.check.schedule.2026-12-27",
       "source": "NHL",
-      "url": "https://api-web.nhle.com/v1/schedule/2026-12-26",
+      "url": "https://api-web.nhle.com/v1/schedule/2026-12-27",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -1848,6 +2086,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "hockey.history.2027-01-01",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
@@ -1889,7 +2141,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1599,
+      "count": 1603,
       "attempts": [
         {
           "httpStatus": 200
@@ -1903,21 +2155,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 841,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "hockey.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 5,
+      "count": 843,
       "attempts": [
         {
           "httpStatus": 200
@@ -1953,9 +2191,23 @@
       ]
     },
     {
+      "item": "hockey.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270104",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 7,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "hockey.scores",
       "source": "365Scores",
-      "url": "https://webws.365scores.com/web/games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=02/01/2027&endDate=03/01/2027",
+      "url": "https://webws.365scores.com/web/games/?appTypeId=5&langId=1&timezoneName=Asia%2FTaipei&userCountryId=26&competitions=366&startDate=03/01/2027&endDate=04/01/2027",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2065,6 +2317,20 @@
       ]
     },
     {
+      "item": "ita.1.football.schedule.107",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/107/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 16,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.football.schedule.110",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/110/schedule?season=2026",
@@ -2079,9 +2345,51 @@
       ]
     },
     {
+      "item": "ita.1.football.schedule.111",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/111/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 16,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.football.schedule.113",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/113/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 16,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.football.schedule.114",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/114/schedule?season=2026",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 16,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.football.schedule.115",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/115/schedule?season=2026",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2219,6 +2527,34 @@
       ]
     },
     {
+      "item": "ita.1.football.summary.401875000",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875000",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "ita.1.football.summary.401875020",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875020",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "ita.1.football.summary.401875076",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875076",
@@ -2338,7 +2674,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1430,
+      "count": 1382,
       "attempts": [
         {
           "httpStatus": 200
@@ -2352,63 +2688,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 642,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.periodScores.401875014",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875014",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.periodScores.401875042",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875042",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.periodScores.401875057",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875057",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 4,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "ita.1.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 620,
       "attempts": [
         {
           "httpStatus": 200
@@ -2444,13 +2724,13 @@
       ]
     },
     {
-      "item": "ita.1.standings",
+      "item": "ita.1.schedule.2027-01-04",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270104",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 20,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -2458,13 +2738,13 @@
       ]
     },
     {
-      "item": "ita.1.stats.401875057",
+      "item": "ita.1.standings",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875057",
+      "url": "https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 2,
+      "count": 20,
       "attempts": [
         {
           "httpStatus": 200
@@ -2514,20 +2794,6 @@
       ]
     },
     {
-      "item": "jpn.1.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "jpn.1.schedule.2027-01-02",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20270102",
@@ -2545,6 +2811,20 @@
       "item": "jpn.1.schedule.2027-01-03",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20270103",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "jpn.1.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/scoreboard?dates=20270104",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -2666,13 +2946,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2803,20 +3086,6 @@
       ]
     },
     {
-      "item": "nba.schedule.2026-12-31",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 9,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nba.schedule.2027-01-01",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101",
@@ -2852,6 +3121,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 8,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270104",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 6,
       "attempts": [
         {
           "httpStatus": 200
@@ -3097,20 +3380,6 @@
       ]
     },
     {
-      "item": "nfl.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "nfl.schedule.2027-01-02",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20270102",
@@ -3139,6 +3408,20 @@
       ]
     },
     {
+      "item": "nfl.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20270104",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.standings",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/v2/sports/football/nfl/standings",
@@ -3146,6 +3429,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 32,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873157",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873157",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
       "attempts": [
         {
           "httpStatus": 200
@@ -3167,6 +3464,20 @@
       ]
     },
     {
+      "item": "nfl.summary.401873159",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873159",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.summary.401873160",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873160",
@@ -3174,6 +3485,286 @@
       "httpStatus": 200,
       "error": null,
       "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873161",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873161",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873162",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873162",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873163",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873163",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873164",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873164",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873165",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873165",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873166",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873166",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873167",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873167",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873168",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873168",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873169",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873169",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.summary.401873170",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873170",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 5,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.ARI",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/22/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.ATL",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/1/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.BUF",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/2/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.CAR",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/29/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.CHI",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/3/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.CLE",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/5/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.DAL",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/6/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.DEN",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/7/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.DET",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/8/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.IND",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/11/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
       "attempts": [
         {
           "httpStatus": 200
@@ -3223,6 +3814,202 @@
       ]
     },
     {
+      "item": "nfl.team-schedule.LAR",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/14/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.LV",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/13/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.MIA",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/15/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.MIN",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/16/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.NE",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/17/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.NO",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/18/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.NYG",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/19/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.NYJ",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/20/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.PHI",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/21/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.PIT",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/23/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.SEA",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/26/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.SF",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/25/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.TB",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/27/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.team-schedule.TEN",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/10/schedule?season=2026&seasontype=2",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "nfl.team-schedule.WSH",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/28/schedule?season=2026&seasontype=2",
@@ -3230,6 +4017,160 @@
       "httpStatus": 200,
       "error": null,
       "count": 15,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873116",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873116",
+      "status": "failed",
+      "httpStatus": 200,
+      "error": "NFL 達陣摘要得分順序不符",
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873140",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873140",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873141",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873141",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873142",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873142",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873143",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873143",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873144",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873144",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873146",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873146",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873148",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873148",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873151",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873151",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873152",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873152",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nfl.touchdowns.401873155",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873155",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -3341,20 +4282,6 @@
       ]
     },
     {
-      "item": "uefa.champions.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.champions.schedule.2027-01-02",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20270102",
@@ -3372,6 +4299,20 @@
       "item": "uefa.champions.schedule.2027-01-03",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20270103",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.champions.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20270104",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
@@ -3593,20 +4534,6 @@
       ]
     },
     {
-      "item": "uefa.europa.schedule.2027-01-01",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20270101",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "uefa.europa.schedule.2027-01-02",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20270102",
@@ -3624,6 +4551,20 @@
       "item": "uefa.europa.schedule.2027-01-03",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20270103",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "uefa.europa.schedule.2027-01-04",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/scoreboard?dates=20270104",
       "status": "ok",
       "httpStatus": 200,
       "error": null,

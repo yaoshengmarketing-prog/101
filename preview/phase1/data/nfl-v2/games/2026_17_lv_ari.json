@@ -1,10 +1,10 @@
 {
   "schema": "nfl-v2",
-  "builtAt": "2027/01/02 23:56",
+  "builtAt": "2027/01/03 00:12",
   "game": {
     "id": "2026_17_lv_ari",
     "gameId": "2026_17_LV_ARI",
-    "espnId": "",
+    "espnId": "401873168",
     "season": 2026,
     "gameType": "REG",
     "week": 17,
@@ -55,8 +55,8 @@
       "spreadText": "突襲者 -4.5",
       "spreadLine": -4.5,
       "totalLine": 46.5,
-      "awayMl": 1.43,
-      "homeMl": 2.95
+      "awayMl": 1.4,
+      "homeMl": 3.12
     },
     "taiwan": null
   },
@@ -379,6 +379,40 @@
         ]
       },
       {
+        "opponent": "噴射機",
+        "opponentRecord": "6-9",
+        "awayGames": [
+          {
+            "date": "11/01",
+            "site": "客",
+            "awayShort": "突襲者",
+            "homeShort": "噴射機",
+            "awayScore": 38,
+            "homeScore": 33,
+            "winner": "away",
+            "spreadText": "噴射機 -1.5",
+            "totalLine": 46.5,
+            "ats": "過",
+            "ou": "大"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "12/20",
+            "site": "主",
+            "awayShort": "噴射機",
+            "homeShort": "紅雀",
+            "awayScore": 35,
+            "homeScore": 14,
+            "winner": "away",
+            "spreadText": "噴射機 -4.5",
+            "totalLine": 43.5,
+            "ats": "倒",
+            "ou": "大"
+          }
+        ]
+      },
+      {
         "opponent": "野馬",
         "opponentRecord": "11-4",
         "awayGames": [
@@ -420,40 +454,6 @@
             "winner": "away",
             "spreadText": "野馬 -4.5",
             "totalLine": 44.5,
-            "ats": "倒",
-            "ou": "大"
-          }
-        ]
-      },
-      {
-        "opponent": "噴射機",
-        "opponentRecord": "6-9",
-        "awayGames": [
-          {
-            "date": "11/01",
-            "site": "客",
-            "awayShort": "突襲者",
-            "homeShort": "噴射機",
-            "awayScore": 38,
-            "homeScore": 33,
-            "winner": "away",
-            "spreadText": "噴射機 -1.5",
-            "totalLine": 46.5,
-            "ats": "過",
-            "ou": "大"
-          }
-        ],
-        "homeGames": [
-          {
-            "date": "12/20",
-            "site": "主",
-            "awayShort": "噴射機",
-            "homeShort": "紅雀",
-            "awayScore": 35,
-            "homeScore": 14,
-            "winner": "away",
-            "spreadText": "噴射機 -4.5",
-            "totalLine": 43.5,
             "ats": "倒",
             "ou": "大"
           }
@@ -1272,6 +1272,22 @@
           "isOL": true,
           "status": "缺陣",
           "injury": "腳部"
+        },
+        {
+          "name": "Jedrick Wills Jr.",
+          "pos": "OT",
+          "posZh": "截鋒",
+          "isOL": true,
+          "status": "缺陣",
+          "injury": "足部"
+        },
+        {
+          "name": "Jon Gaines II",
+          "pos": "G",
+          "posZh": "護鋒",
+          "isOL": true,
+          "status": "長期傷兵名單",
+          "injury": "腳踝"
         }
       ],
       "other": [

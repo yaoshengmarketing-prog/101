@@ -1,10 +1,10 @@
 {
   "schema": "nfl-v2",
-  "builtAt": "2027/01/02 23:56",
+  "builtAt": "2027/01/03 00:12",
   "game": {
     "id": "2026_17_pit_ten",
     "gameId": "2026_17_PIT_TEN",
-    "espnId": "",
+    "espnId": "401873166",
     "season": 2026,
     "gameType": "REG",
     "week": 17,
@@ -64,8 +64,8 @@
       "spreadText": "鋼人 -2.5",
       "spreadLine": -2.5,
       "totalLine": 38.5,
-      "awayMl": 1.68,
-      "homeMl": 2.25
+      "awayMl": 1.69,
+      "homeMl": 2.27
     },
     "taiwan": {
       "code": "808",
@@ -360,40 +360,6 @@
     },
     "opponents": [
       {
-        "opponent": "烏鴉",
-        "opponentRecord": "5-10-1",
-        "awayGames": [
-          {
-            "date": "12/20",
-            "site": "主",
-            "awayShort": "烏鴉",
-            "homeShort": "鋼人",
-            "awayScore": 13,
-            "homeScore": 13,
-            "winner": "tie",
-            "spreadText": "鋼人 -2.5",
-            "totalLine": 39.5,
-            "ats": "倒",
-            "ou": "小"
-          }
-        ],
-        "homeGames": [
-          {
-            "date": "10/04",
-            "site": "客",
-            "awayShort": "泰坦",
-            "homeShort": "烏鴉",
-            "awayScore": 18,
-            "homeScore": 24,
-            "winner": "home",
-            "spreadText": "烏鴉 -11.5",
-            "totalLine": 42.5,
-            "ats": "過",
-            "ou": "小"
-          }
-        ]
-      },
-      {
         "opponent": "小馬",
         "opponentRecord": "4-11",
         "awayGames": [
@@ -435,6 +401,40 @@
             "winner": "home",
             "spreadText": "泰坦 -1.5",
             "totalLine": 47.5,
+            "ats": "過",
+            "ou": "小"
+          }
+        ]
+      },
+      {
+        "opponent": "烏鴉",
+        "opponentRecord": "5-10-1",
+        "awayGames": [
+          {
+            "date": "12/20",
+            "site": "主",
+            "awayShort": "烏鴉",
+            "homeShort": "鋼人",
+            "awayScore": 13,
+            "homeScore": 13,
+            "winner": "tie",
+            "spreadText": "鋼人 -2.5",
+            "totalLine": 39.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "10/04",
+            "site": "客",
+            "awayShort": "泰坦",
+            "homeShort": "烏鴉",
+            "awayScore": 18,
+            "homeScore": 24,
+            "winner": "home",
+            "spreadText": "烏鴉 -11.5",
+            "totalLine": 42.5,
             "ats": "過",
             "ou": "小"
           }
@@ -1193,6 +1193,22 @@
           "isOL": false,
           "status": "出賽未定",
           "injury": "Quadricep"
+        },
+        {
+          "name": "Donte Kent",
+          "pos": "CB",
+          "posZh": "角衛",
+          "isOL": false,
+          "status": "缺陣",
+          "injury": ""
+        },
+        {
+          "name": "Sean Murphy-Bunting",
+          "pos": "CB",
+          "posZh": "角衛",
+          "isOL": false,
+          "status": "長期傷兵名單",
+          "injury": ""
         }
       ]
     },
@@ -1255,6 +1271,22 @@
           "isOL": false,
           "status": "缺陣",
           "injury": "腳踝"
+        },
+        {
+          "name": "Alontae Taylor",
+          "pos": "CB",
+          "posZh": "角衛",
+          "isOL": false,
+          "status": "長期傷兵名單",
+          "injury": "膝蓋"
+        },
+        {
+          "name": "Cor'Dale Flott",
+          "pos": "CB",
+          "posZh": "角衛",
+          "isOL": false,
+          "status": "缺陣",
+          "injury": "腦震盪"
         }
       ]
     }

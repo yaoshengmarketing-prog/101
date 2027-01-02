@@ -1,10 +1,10 @@
 {
   "schema": "nfl-v2",
-  "builtAt": "2027/01/02 23:56",
+  "builtAt": "2027/01/03 00:12",
   "game": {
     "id": "2026_17_min_nyj",
     "gameId": "2026_17_MIN_NYJ",
-    "espnId": "",
+    "espnId": "401873163",
     "season": 2026,
     "gameType": "REG",
     "week": 17,
@@ -61,11 +61,11 @@
   },
   "odds": {
     "international": {
-      "spreadText": "維京人 -3.5",
-      "spreadLine": -3.5,
-      "totalLine": 38.5,
-      "awayMl": 1.54,
-      "homeMl": 2.54
+      "spreadText": "維京人 -4",
+      "spreadLine": -4.0,
+      "totalLine": 37.5,
+      "awayMl": 1.52,
+      "homeMl": 2.69
     },
     "taiwan": {
       "code": "811",
@@ -501,40 +501,6 @@
         ]
       },
       {
-        "opponent": "比爾",
-        "opponentRecord": "13-2",
-        "awayGames": [
-          {
-            "date": "11/09",
-            "site": "主",
-            "awayShort": "比爾",
-            "homeShort": "維京人",
-            "awayScore": 23,
-            "homeScore": 6,
-            "winner": "away",
-            "spreadText": "比爾 -3",
-            "totalLine": 45.5,
-            "ats": "倒",
-            "ou": "小"
-          }
-        ],
-        "homeGames": [
-          {
-            "date": "11/15",
-            "site": "主",
-            "awayShort": "比爾",
-            "homeShort": "噴射機",
-            "awayScore": 31,
-            "homeScore": 12,
-            "winner": "away",
-            "spreadText": "比爾 -8.5",
-            "totalLine": 50.5,
-            "ats": "倒",
-            "ou": "小"
-          }
-        ]
-      },
-      {
         "opponent": "包裝工",
         "opponentRecord": "8-7",
         "awayGames": [
@@ -577,6 +543,40 @@
             "spreadText": "包裝工 -3.5",
             "totalLine": 44.5,
             "ats": "過",
+            "ou": "小"
+          }
+        ]
+      },
+      {
+        "opponent": "比爾",
+        "opponentRecord": "13-2",
+        "awayGames": [
+          {
+            "date": "11/09",
+            "site": "主",
+            "awayShort": "比爾",
+            "homeShort": "維京人",
+            "awayScore": 23,
+            "homeScore": 6,
+            "winner": "away",
+            "spreadText": "比爾 -3",
+            "totalLine": 45.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "11/15",
+            "site": "主",
+            "awayShort": "比爾",
+            "homeShort": "噴射機",
+            "awayScore": 31,
+            "homeScore": 12,
+            "winner": "away",
+            "spreadText": "比爾 -8.5",
+            "totalLine": 50.5,
+            "ats": "倒",
             "ou": "小"
           }
         ]
@@ -1211,6 +1211,22 @@
           "posZh": "護鋒",
           "isOL": true,
           "status": "出賽未定",
+          "injury": "膝蓋"
+        },
+        {
+          "name": "Blake Freeland",
+          "pos": "OT",
+          "posZh": "截鋒",
+          "isOL": true,
+          "status": "長期傷兵名單",
+          "injury": "背部"
+        },
+        {
+          "name": "Jordan Meredith",
+          "pos": "C",
+          "posZh": "中鋒",
+          "isOL": true,
+          "status": "長期傷兵名單",
           "injury": "膝蓋"
         }
       ],

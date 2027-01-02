@@ -1,10 +1,10 @@
 {
   "schema": "nfl-v2",
-  "builtAt": "2027/01/02 23:56",
+  "builtAt": "2027/01/03 00:12",
   "game": {
     "id": "2026_17_det_chi",
     "gameId": "2026_17_DET_CHI",
-    "espnId": "",
+    "espnId": "401873169",
     "season": 2026,
     "gameType": "REG",
     "week": 17,
@@ -61,11 +61,11 @@
   },
   "odds": {
     "international": {
-      "spreadText": "熊 -6",
-      "spreadLine": 6.0,
-      "totalLine": 48.5,
-      "awayMl": 2.9,
-      "homeMl": 1.44
+      "spreadText": "熊 -5.5",
+      "spreadLine": 5.5,
+      "totalLine": 49.0,
+      "awayMl": 3.07,
+      "homeMl": 1.41
     },
     "taiwan": {
       "code": "816",
@@ -556,40 +556,6 @@
         ]
       },
       {
-        "opponent": "聖徒",
-        "opponentRecord": "5-10",
-        "awayGames": [
-          {
-            "date": "09/13",
-            "site": "主",
-            "awayShort": "聖徒",
-            "homeShort": "獅",
-            "awayScore": 30,
-            "homeScore": 31,
-            "winner": "home",
-            "spreadText": "獅 -7",
-            "totalLine": 49.5,
-            "ats": "倒",
-            "ou": "大"
-          }
-        ],
-        "homeGames": [
-          {
-            "date": "11/22",
-            "site": "主",
-            "awayShort": "聖徒",
-            "homeShort": "熊",
-            "awayScore": 13,
-            "homeScore": 21,
-            "winner": "home",
-            "spreadText": "熊 -11.5",
-            "totalLine": 47.5,
-            "ats": "倒",
-            "ou": "小"
-          }
-        ]
-      },
-      {
         "opponent": "海盜",
         "opponentRecord": "6-9",
         "awayGames": [
@@ -620,6 +586,40 @@
             "totalLine": 47.5,
             "ats": "倒",
             "ou": "大"
+          }
+        ]
+      },
+      {
+        "opponent": "聖徒",
+        "opponentRecord": "5-10",
+        "awayGames": [
+          {
+            "date": "09/13",
+            "site": "主",
+            "awayShort": "聖徒",
+            "homeShort": "獅",
+            "awayScore": 30,
+            "homeScore": 31,
+            "winner": "home",
+            "spreadText": "獅 -7",
+            "totalLine": 49.5,
+            "ats": "倒",
+            "ou": "大"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "11/22",
+            "site": "主",
+            "awayShort": "聖徒",
+            "homeShort": "熊",
+            "awayScore": 13,
+            "homeScore": 21,
+            "winner": "home",
+            "spreadText": "熊 -11.5",
+            "totalLine": 47.5,
+            "ats": "倒",
+            "ou": "小"
           }
         ]
       },
@@ -1265,6 +1265,14 @@
           "isOL": false,
           "status": "缺陣",
           "injury": "腳踝"
+        },
+        {
+          "name": "Jack Campbell",
+          "pos": "LB",
+          "posZh": "線衛",
+          "isOL": false,
+          "status": "長期傷兵名單",
+          "injury": "頸部"
         }
       ]
     },
