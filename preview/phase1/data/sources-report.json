@@ -164,7 +164,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 322,
+      "count": 291,
       "attempts": [
         {
           "httpStatus": 200
@@ -178,7 +178,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 141,
+      "count": 99,
       "attempts": [
         {
           "httpStatus": 200
@@ -249,6 +249,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 12,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.stats.401892107",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -711,7 +725,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1769,
+      "count": 1767,
       "attempts": [
         {
           "httpStatus": 200
@@ -1174,7 +1188,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1488,
+      "count": 1486,
       "attempts": [
         {
           "httpStatus": 200
@@ -1188,7 +1202,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 543,
+      "count": 542,
       "attempts": [
         {
           "httpStatus": 200
@@ -1609,7 +1623,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1278,
+      "count": 1280,
       "attempts": [
         {
           "httpStatus": 200
@@ -1623,7 +1637,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 445,
+      "count": 446,
       "attempts": [
         {
           "httpStatus": 200
@@ -1861,7 +1875,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 39,
+      "count": 38,
       "attempts": [
         {
           "httpStatus": 200
@@ -1872,13 +1886,13 @@
       "item": "hockey.check.injuries.nhl-2026020660",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775006",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 38,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "逾時",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "逾時"
         }
       ]
     },
@@ -2071,7 +2085,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 899,
+      "count": 1182,
       "attempts": [
         {
           "httpStatus": 200
@@ -2085,7 +2099,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 139,
+      "count": 423,
       "attempts": [
         {
           "httpStatus": 200
@@ -2618,7 +2632,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1581,
+      "count": 1580,
       "attempts": [
         {
           "httpStatus": 200
@@ -2991,7 +3005,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 16,
+      "count": 18,
       "attempts": [
         {
           "httpStatus": 200
@@ -3005,7 +3019,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 247,
+      "count": 407,
       "attempts": [
         {
           "httpStatus": 200
@@ -3019,7 +3033,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 11,
+      "count": 183,
       "attempts": [
         {
           "httpStatus": 200
@@ -3146,6 +3160,20 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "nba.tipoff.401910240",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910240",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T04:35:37Z",
+  "builtAt": "2027-01-02T06:36:07Z",
   "game": {
     "id": "401910240",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/02",
     "venue": "Delta Center",
     "city": "鹽湖城",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-02T02:30Z",
-      "status": "進行中",
-      "awayScore": "106",
-      "homeScore": "90",
+      "status": "已結束",
+      "awayScore": 121,
+      "homeScore": 107,
       "period": 4,
-      "clock": "9:25"
+      "clock": "12:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 35,
+          "home": 28
+        },
+        {
+          "period": 2,
+          "away": 39,
+          "home": 36
+        },
+        {
+          "period": 3,
+          "away": 23,
+          "home": 24
+        },
+        {
+          "period": 4,
+          "away": 24,
+          "home": 19
+        }
+      ]
     },
     "away": {
       "key": "BOS",
@@ -696,7 +718,7 @@
       "lastOvertime": false,
       "lastCity": "芝加哥",
       "thisSide": "客場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 1288,
@@ -725,19 +747,24 @@
     },
     "injuries": [
       {
-        "name": "卡特",
-        "status": "缺陣",
-        "updated": "2027-01-01T19:15Z"
-      },
-      {
-        "name": "米契爾·羅賓森",
-        "status": "缺陣",
-        "updated": "2027-01-01T19:13Z"
+        "name": "保羅·喬治",
+        "status": "出賽待定",
+        "updated": "2027-01-02T06:01Z"
       },
       {
         "name": "傑森·塔圖姆",
-        "status": "缺陣",
-        "updated": "2027-01-01T19:11Z"
+        "status": "出賽待定",
+        "updated": "2027-01-02T05:25Z"
+      },
+      {
+        "name": "米契爾·羅賓森",
+        "status": "出賽待定",
+        "updated": "2027-01-02T05:25Z"
+      },
+      {
+        "name": "卡特",
+        "status": "出賽待定",
+        "updated": "2027-01-02T05:25Z"
       }
     ],
     "playersAvailable": true,
@@ -1058,7 +1085,7 @@
           }
         }
       },
-      "todayRoadStreak": 2,
+      "todayRoadStreak": 3,
       "roadStreakStats": {
         "games": 10,
         "wins": 7,
@@ -1162,7 +1189,7 @@
         "net": 12.3
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "home": {
@@ -1648,7 +1675,7 @@
       "lastOvertime": false,
       "lastCity": "鹽湖城",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 1288,
@@ -1677,19 +1704,19 @@
     },
     "injuries": [
       {
-        "name": "喬許·格林",
-        "status": "缺陣",
-        "updated": "2027-01-01T00:13Z"
+        "name": "傑克森·海斯",
+        "status": "出賽待定",
+        "updated": "2027-01-02T05:27Z"
       },
       {
         "name": "艾斯·貝利",
-        "status": "缺陣",
-        "updated": "2027-01-01T00:09Z"
+        "status": "出賽待定",
+        "updated": "2027-01-02T05:26Z"
       },
       {
-        "name": "傑克森·海斯",
+        "name": "喬許·格林",
         "status": "缺陣",
-        "updated": "2027-01-01T00:06Z"
+        "updated": "2027-01-01T00:13Z"
       },
       {
         "name": "尤素夫·努爾基奇",
@@ -2119,7 +2146,7 @@
         "net": -6.0
       }
     },
-    "officialSeasonGames": 34,
+    "officialSeasonGames": 35,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
@@ -2416,8 +2443,8 @@
     "status": "已公布",
     "crew": [
       "John Goble",
-      "John Butler",
-      "JD Ralls"
+      "JD Ralls",
+      "John Butler"
     ],
     "leagueAvgFouls": 42.5,
     "leagueAvgFta": 48.1,
@@ -2430,20 +2457,20 @@
         "avgTotalFta": 48.0
       },
       {
-        "name": "John Butler",
-        "games": 23,
-        "avgTotalFouls": 40.0,
-        "avgTotalFta": 44.2
-      },
-      {
         "name": "JD Ralls",
         "games": 15,
         "avgTotalFouls": 44.5,
         "avgTotalFta": 49.7
+      },
+      {
+        "name": "John Butler",
+        "games": 23,
+        "avgTotalFouls": 40.0,
+        "avgTotalFta": 44.2
       }
     ]
   },
-  "injuryUpdated": "2027/01/02 03:15",
+  "injuryUpdated": "2027/01/02 14:01",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
