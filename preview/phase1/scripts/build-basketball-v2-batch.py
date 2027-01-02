@@ -1869,7 +1869,7 @@ def snapshot_for_game(meta, boxes_by_id, team_games, team_sched, team_names, lin
         "atsCopy": {"cover": "過", "miss": "倒", "push": "走"},
         "lines": {
             "international": line_now or {"status": "暫無資料"},
-            "taiwan": {"status": "待公布"},
+            "taiwan": {"status": ""},
         },
         "h2h": h2h,
         "h2hAverageTotal": rnd(mean([g["total"] for g in h2h_same]), 1) if h2h_same else None,

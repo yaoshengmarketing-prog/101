@@ -236,7 +236,7 @@ test('一次抓台北今天和明天，略過其他聯盟，兩套 NHL 單場頁
     assert.match(markup,/坦帕灣閃電<span class="hockey-market-role">（主）<\/span><\/th>/);
     assert.match(markup,/<th scope="col">大<\/th><th scope="col">小<\/th>/);
     for (const [label,line,away,home,stamp,display] of [
-      ['讓分','主 +1 球','2.65','1.45',at,'01/01 00:15'],
+      ['讓分','蒙特婁加拿大人（客） -1','2.65','1.45',at,'01/01 00:15'],
       ['不讓分','','2.15','2.25',at,'01/01 00:15'],
       ['大小分','6.5 球','1.98','1.62',older,'12/31 23:00'],
       ['第一節大小','1.5 球','1.65','1.89',older,'12/31 23:00']

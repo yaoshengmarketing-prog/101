@@ -2607,6 +2607,7 @@ def snapshot_for_game(game, league, boxes_by_id, team_boxes, team_sched, standin
         "ats": {"away": ats_a, "home": ats_h},
         "odds": {
             "international": upcoming_odds(upcoming_summary, away_name, home_name),
+            # 寫入檔案後由 v2-lottery.mjs 填入已擷取的台灣運彩盤；僅供顯示。
             "taiwan": "",
         },
         "referee": {
@@ -2955,6 +2956,7 @@ def build():
     import subprocess
     import sys
     here = Path(__file__).resolve().parent
+    subprocess.check_call(["node", str(here / "v2-lottery.mjs"), str(DATA)])
     subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
     subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 
@@ -3025,6 +3027,7 @@ def refresh_saved_football():
     import subprocess
     import sys
     here = Path(__file__).resolve().parent
+    subprocess.check_call(["node", str(here / "v2-lottery.mjs"), str(DATA)])
     subprocess.check_call([sys.executable, str(here / "v2_hub_fallback.py")])
     subprocess.check_call(["node", str(here / "prerender-v2.mjs")])
 

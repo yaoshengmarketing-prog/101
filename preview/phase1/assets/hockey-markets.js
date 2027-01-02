@@ -18,8 +18,16 @@
       if (!market) return [];
       const prices = market.prices ?? {};
       const sides = kind in teamMarkets ? ["away", "home", "draw"] : ["over", "under"];
-      const line = Number.isFinite(market.line) && kind !== "moneyline"
-        ? `${kind === "spread" ? "主 " + (market.line > 0 ? "+" : "") : ""}${market.line} 球` : "";
+      let line = Number.isFinite(market.line) && kind !== "moneyline" ? market.line + " 球" : "";
+      if (line && kind === "spread" && lottery) {
+        if (market.line === 0) line = "平手";
+        else {
+          const giver = market.line > 0 ? 0 : 1;
+          line = names[giver] + "（" + (giver === 0 ? "客" : "主") + "） -" + Math.abs(market.line);
+        }
+      } else if (line && kind === "spread") {
+        line = "主 " + (market.line > 0 ? "+" : "") + market.line + " 球";
+      }
       if (!line && !sides.some(side => Number.isFinite(prices[side]))) return [];
       return [{kind, title, line, prices, at:market.updatedAt == null ? legacyTime : Date.parse(market.updatedAt)}];
     });
@@ -37,7 +45,7 @@
         <thead><tr><th scope="col">玩法${showRowTime ? "<small>擷取時間</small>" : ""}</th><th scope="col">盤口</th>
           ${headings.map(heading => `<th scope="col">${heading}</th>`).join("")}</tr></thead>
         <tbody>${group.map(row => `<tr><th scope="row">${row.title}${showRowTime && Number.isFinite(row.at)
-          ? `<small>${time(row.at)}</small>` : ""}</th><td>${row.line || ""}</td>
+          ? `<small>${time(row.at)}</small>` : ""}</th><td>${escape(row.line || "")}</td>
           ${sides.map(side => `<td>${Number.isFinite(row.prices[side]) ? row.prices[side].toFixed(2) : ""}</td>`).join("")}</tr>`).join("")}</tbody>
       </table>`;
     }

@@ -321,7 +321,7 @@ function currentParams() {
             ["甲獨贏", data.odds.jia], ["乙獨贏", data.odds.yi], ["甲讓局", data.odds.spreadJia],
             ["大小局", data.odds.total],
           ], "國際盤") : ""}
-          ${C.statGrid([["台灣運彩盤", data.odds?.taiwan]])}
+          ${C.lotteryOdds(data.odds?.taiwan)}
           <p class="note">運彩盤不參與任何計算。</p>
           <p class="note">${C.ODDS_NOTE}</p>
         </section>

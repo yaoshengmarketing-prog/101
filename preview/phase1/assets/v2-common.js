@@ -1175,6 +1175,23 @@
     return statGrid([[total ? "讓分" : "盤口", spread], ["大小", total], ...wins], "國際盤");
   }
 
+  function lotteryOdds(text) {
+    if (!hasValue(text)) return "";
+    const parts = String(text).split(/(?:^|；)獨贏 /);
+    const cells = [];
+    for (const part of parts[0].split("、").filter(Boolean)) {
+      if (part.startsWith("大小 ")) cells.push(["大小", part.slice(3)]);
+      else cells.push(["讓分", part]);
+    }
+    if (parts[1]) {
+      for (const line of parts[1].split("、")) {
+        const match = /^(.*) (\d+(?:\.\d+)?)$/.exec(line);
+        cells.push(match ? ["不讓分・" + match[1], match[2]] : ["不讓分", line]);
+      }
+    }
+    return statGrid(cells, "台灣運彩盤");
+  }
+
   function marketCounts(text, labels, fallback) {
     const matches = [...String(text ?? "").matchAll(/(\d+) (開大|開小|過|倒|走|大|小)(?=\s|$)/g)];
     return matches.length && matches.map(match => match[1]).join("|") === (String(text).match(/\d+/g) || []).join("|")
@@ -1417,7 +1434,7 @@ const earlyIsNote=el.tag==="p"&&classes.includes("note");
 
   global.V2Common = {
     dedupeScopeLabels,
-    statGrid, oddsStats, marketCounts, marketStats,
+    statGrid, oddsStats, lotteryOdds, marketCounts, marketStats,
     bindHubTabs, siteNav, bindTheme, applyTheme,
     liveGame, previewGame, matchBoard, liveGameLink, watchHub, watchMatch, watchGames, paintGameLinks, bindMatchDetails,
     SITE, BRAND, ODDS_NOTE, LEAGUE_LABELS, FOOTBALL_LEAGUE_PAGES, PAGE_SEO, TITLE_WIDTH_LIMIT,
