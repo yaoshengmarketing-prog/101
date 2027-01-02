@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T23:58:08Z",
+  "builtAt": "2027-01-02T00:14:29Z",
   "dates": [
     "2027/01/02",
     "2027/01/03",
@@ -20,10 +20,10 @@
           "taiwanDate": "2027/01/02",
           "status": "進行中",
           "start": "2027-01-01T22:00Z",
-          "awayScore": "103",
-          "homeScore": "76",
+          "awayScore": "115",
+          "homeScore": "92",
           "period": 4,
-          "clock": "10:40",
+          "clock": "2:59",
           "away": "馬刺",
           "home": "巫師",
           "file": "data/basketball-v2/games/nba-401910235.json"
@@ -319,10 +319,10 @@
           "taiwanDate": "2027/01/02",
           "status": "進行中",
           "start": "2027-01-01T22:00Z",
-          "awayScore": "69",
-          "homeScore": "70",
+          "awayScore": "75",
+          "homeScore": "71",
           "period": 2,
-          "clock": "3:15",
+          "clock": "0:02",
           "away": "查爾斯頓南方大學海盜",
           "home": "朗伍德大學槍騎兵",
           "file": "data/basketball-v2/games/ncaam-401924031.json"
@@ -333,12 +333,24 @@
           "league": "NCAA 美國大學籃球",
           "taiwanTime": "2027/01/02 06:00",
           "taiwanDate": "2027/01/02",
-          "status": "進行中",
+          "status": "已結束",
           "start": "2027-01-01T22:00Z",
-          "awayScore": "64",
-          "homeScore": "78",
+          "awayScore": 66,
+          "homeScore": 78,
           "period": 2,
-          "clock": "0:10",
+          "clock": "0:00",
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 32,
+              "home": 31
+            },
+            {
+              "period": 2,
+              "away": 34,
+              "home": 47
+            }
+          ],
           "away": "伊利諾大學芝加哥分校火焰",
           "home": "貝爾蒙特大學棕熊",
           "file": "data/basketball-v2/games/ncaam-401922527.json"
@@ -629,8 +641,12 @@
           "league": "NCAA 美國大學籃球",
           "taiwanTime": "2027/01/02 08:00",
           "taiwanDate": "2027/01/02",
-          "status": "未開賽",
+          "status": "進行中",
           "start": "2027-01-02T00:00Z",
+          "awayScore": "11",
+          "homeScore": "0",
+          "period": 1,
+          "clock": "15:39",
           "away": "費爾菲爾德大學牡鹿",
           "home": "萊德大學野馬",
           "file": "data/basketball-v2/games/ncaam-401924768.json"

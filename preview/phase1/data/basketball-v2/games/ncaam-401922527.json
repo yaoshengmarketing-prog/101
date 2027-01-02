@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T23:58:56Z",
+  "builtAt": "2027-01-02T00:15:37Z",
   "game": {
     "id": "401922527",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "Curb Event Center Arena",
     "city": "Nashville",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T22:00Z",
-      "status": "進行中",
-      "awayScore": "64",
-      "homeScore": "78",
+      "status": "已結束",
+      "awayScore": 66,
+      "homeScore": 78,
       "period": 2,
-      "clock": "0:10"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 32,
+          "home": 31
+        },
+        {
+          "period": 2,
+          "away": 34,
+          "home": 47
+        }
+      ]
     },
     "away": {
       "key": "82",
@@ -539,7 +551,7 @@
       "lastOvertime": false,
       "lastCity": "Murray",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -861,7 +873,7 @@
           }
         }
       },
-      "todayRoadStreak": 3,
+      "todayRoadStreak": 4,
       "roadStreakStats": {
         "games": 1,
         "wins": 0,
@@ -1358,7 +1370,7 @@
       "lastOvertime": false,
       "lastCity": "Nashville",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },

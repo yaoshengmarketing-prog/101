@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-01T23:58:15Z",
+  "builtAt": "2027-01-02T00:14:38Z",
   "game": {
     "id": "401910238",
     "leagueId": "nba",
@@ -39,7 +39,7 @@
   "lines": {
     "international": {
       "spreadHome": 11.5,
-      "total": 229.5,
+      "total": 229,
       "source": "國際盤"
     },
     "taiwan": {
@@ -1941,45 +1941,45 @@
           }
         },
         "mid": {
-          "games": 16,
+          "games": 17,
           "wins": 3,
-          "losses": 13,
-          "record": "3 勝 13 敗",
+          "losses": 14,
+          "record": "3 勝 14 敗",
           "avg": {
-            "scored": 107.9,
-            "conceded": 118.3
+            "scored": 107.4,
+            "conceded": 117.6
           },
-          "net": -10.4,
+          "net": -10.3,
           "ats": {
-            "spreadOver": 7,
+            "spreadOver": 8,
             "spreadUnder": 9,
             "spreadPush": 0,
-            "spreadCounted": 16,
+            "spreadCounted": 17,
             "totalOver": 6,
-            "totalUnder": 10,
+            "totalUnder": 11,
             "totalPush": 0,
-            "totalCounted": 16
+            "totalCounted": 17
           }
         },
         "bot": {
-          "games": 4,
+          "games": 3,
           "wins": 1,
-          "losses": 3,
-          "record": "1 勝 3 敗",
+          "losses": 2,
+          "record": "1 勝 2 敗",
           "avg": {
-            "scored": 105.2,
-            "conceded": 114.5
+            "scored": 107.3,
+            "conceded": 117.0
           },
-          "net": -9.2,
+          "net": -9.7,
           "ats": {
-            "spreadOver": 2,
+            "spreadOver": 1,
             "spreadUnder": 2,
             "spreadPush": 0,
-            "spreadCounted": 4,
+            "spreadCounted": 3,
             "totalOver": 2,
-            "totalUnder": 2,
+            "totalUnder": 1,
             "totalPush": 0,
-            "totalCounted": 4
+            "totalCounted": 3
           }
         }
       }
@@ -2622,12 +2622,35 @@
   },
   "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
-    "crew": [],
+    "status": "已公布",
+    "crew": [
+      "Marc Davis",
+      "Jonathan Sterling",
+      "Biniam Maru"
+    ],
     "leagueAvgFouls": 42.5,
     "leagueAvgFta": 48.1,
     "leagueGames": 505,
-    "crewStats": []
+    "crewStats": [
+      {
+        "name": "Marc Davis",
+        "games": 23,
+        "avgTotalFouls": 42.1,
+        "avgTotalFta": 46.5
+      },
+      {
+        "name": "Jonathan Sterling",
+        "games": 21,
+        "avgTotalFouls": 43.7,
+        "avgTotalFta": 48.1
+      },
+      {
+        "name": "Biniam Maru",
+        "games": 13,
+        "avgTotalFouls": 39.5,
+        "avgTotalFta": 45.6
+      }
+    ]
   },
   "injuryUpdated": "2027/01/02 07:37",
   "missingNotes": [],
