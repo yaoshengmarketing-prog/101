@@ -2097,6 +2097,33 @@ def overlay_scoreboard(schedule, events: dict, fetched_at: float):
     return {**schedule, "events": rows}
 
 
+def unresolved_scoreboard_dates(schedule, events: dict, fetched_at: float, now: float = None) -> set[str]:
+    """保存時尚未結束、後來離開記分板視窗的比賽：回傳需要補抓的美國日期。"""
+    out = set()
+    if not isinstance(schedule, dict):
+        return out
+    now = time.time() if now is None else now
+    for ev in schedule.get("events") or []:
+        if not isinstance(ev, dict) or str(ev.get("id")) in events:
+            continue
+        comp = (ev.get("competitions") or [{}])[0]
+        st = ((comp.get("status") or ev.get("status") or {}).get("type") or {})
+        if st.get("completed") or st.get("name") in (
+            "STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED", "STATUS_ABANDONED"
+        ):
+            continue
+        try:
+            start = datetime.fromisoformat(str(ev.get("date") or comp.get("date")).replace("Z", "+00:00"))
+            stamp = start.timestamp()
+        except (ValueError, TypeError):
+            continue
+        # 只處理保存前不久或保存後才開打的比賽。
+        if fetched_at - 86400 <= stamp and stamp + 4 * 3600 <= now:
+            from zoneinfo import ZoneInfo
+            out.add(start.astimezone(ZoneInfo("America/New_York")).strftime("%Y%m%d"))
+    return out
+
+
 def slow_fetch_json(url: str, dest: Path, key: str, max_age: float = None):
     """積分榜、排名、球隊清單等慢變資料：保存時間內沿用，不重新抓。"""
     store = espn_persist.basketball_dir()
@@ -2124,6 +2151,31 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
         for season in seasons:
             sched_jobs.append((key, espn_id, season))
 
+    current_season = seasons[-1]
+    # 補抓已離開今天前後視窗的比賽日期；每個聯賽、每個日期只抓一次記分板。
+    store0 = espn_persist.basketball_dir()
+    if store0 is not None:
+        missing_dates = set()
+        known = scoreboard_events.get(espn_path) or {}
+        for _, espn_id, season in sched_jobs:
+            if season != current_season:
+                continue
+            dest = CACHE / "espn" / espn_path.replace("/", "-") / f"sched-{espn_id}-{season}.json"
+            if dest.exists():
+                continue
+            pkey = f"{espn_path.replace('/', '-')}/sched-{espn_id}-{season}"
+            before_hits = espn_persist.STATS["persistHits"]
+            saved = espn_persist.load(store0, pkey, CURRENT_SCHED_MAX_AGE)
+            espn_persist.STATS["persistHits"] = before_hits
+            if saved is not None:
+                missing_dates.update(unresolved_scoreboard_dates(saved[0], known, saved[1]))
+        extra = "&groups=50&limit=300" if espn_path.endswith("mens-college-basketball") else ""
+        for day in sorted(missing_dates):
+            try:
+                remember_scoreboard(espn_path, espn_scoreboard(espn_path, day, extra))
+            except Exception as err:
+                print(f"  {league['name']} 補抓 {day} 記分板失敗", err, flush=True)
+
     def fetch_sched(job):
         key, espn_id, season = job
         dest = CACHE / "espn" / espn_path.replace("/", "-") / f"sched-{espn_id}-{season}.json"
@@ -2136,13 +2188,16 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
         if saved is not None:
             payload = saved[0]
             if season == current_season:
-                payload = overlay_scoreboard(payload, scoreboard_events.get(espn_path) or {}, saved[1])
+                updated = overlay_scoreboard(payload, scoreboard_events.get(espn_path) or {}, saved[1])
+                if updated is not payload and updated != payload:
+                    # 累積保存新賽果，離開顯示日期窗後仍保留；不延長原本的到期時間。
+                    espn_persist.save(store, pkey, updated, fetched_at=saved[1])
+                payload = updated
         else:
             payload = fetch_json(url, dest)
             espn_persist.save(store, pkey, payload)
         return parse_espn_schedule(payload, key, key_fn)
 
-    current_season = seasons[-1]
     sched_map = defaultdict(list)
     started = time.monotonic()
     fetched = map_pool(sched_jobs, fetch_sched)
