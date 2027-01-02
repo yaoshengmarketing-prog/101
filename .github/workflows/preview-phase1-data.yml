@@ -220,12 +220,30 @@ jobs:
         with:
           path: /tmp/football-v2-persistent
           key: football-v2-history-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 還原冰球 v2 完賽快取
+        if: steps.v2_gate.outputs.decision == 'run'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: /tmp/hockey-v2-final-cache
+          key: hockey-v2-final-cache-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hockey-v2-final-cache-v1-${{ runner.os }}-
       - name: 冰球 v2 每日批次
         id: v2_hockey
         if: steps.v2_gate.outputs.decision == 'run'
         continue-on-error: true
-        timeout-minutes: 8
-        run: python3 preview/phase1/scripts/build-hockey-v2-batch.py
+        timeout-minutes: 15
+        env:
+          HOCKEY_V2_FINAL_CACHE: /tmp/hockey-v2-final-cache
+          PYTHONUNBUFFERED: "1"
+        run: python3 -u preview/phase1/scripts/build-hockey-v2-batch.py
+      - name: 保存冰球 v2 完賽快取
+        if: ${{ !cancelled() && steps.v2_gate.outputs.decision == 'run' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /tmp/hockey-v2-final-cache
+          key: hockey-v2-final-cache-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 網球 v2 每日批次
         id: v2_tennis
         if: steps.v2_gate.outputs.decision == 'run'
