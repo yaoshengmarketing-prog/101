@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T01:31:35Z",
+  "builtAt": "2027-01-02T02:02:30Z",
   "game": {
     "id": "401910240",
     "leagueId": "nba",
@@ -2409,12 +2409,35 @@
   },
   "leagueAverageNote": "聯盟平均",
   "referee": {
-    "status": "待公布",
-    "crew": [],
+    "status": "已公布",
+    "crew": [
+      "John Goble",
+      "John Butler",
+      "JD Ralls"
+    ],
     "leagueAvgFouls": 42.5,
     "leagueAvgFta": 48.1,
     "leagueGames": 506,
-    "crewStats": []
+    "crewStats": [
+      {
+        "name": "John Goble",
+        "games": 20,
+        "avgTotalFouls": 42.9,
+        "avgTotalFta": 48.0
+      },
+      {
+        "name": "John Butler",
+        "games": 23,
+        "avgTotalFouls": 40.0,
+        "avgTotalFta": 44.2
+      },
+      {
+        "name": "JD Ralls",
+        "games": 15,
+        "avgTotalFouls": 44.5,
+        "avgTotalFta": 49.7
+      }
+    ]
   },
   "injuryUpdated": "2027/01/02 03:15",
   "missingNotes": [],

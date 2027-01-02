@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T01:32:26Z",
+  "builtAt": "2027-01-02T02:03:23Z",
   "game": {
     "id": "401924768",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "Canastra Hammer Arena",
     "city": "Lawrenceville",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-02T00:00Z",
-      "status": "進行中",
-      "awayScore": "64",
-      "homeScore": "52",
+      "status": "已結束",
+      "awayScore": 87,
+      "homeScore": 67,
       "period": 2,
-      "clock": "11:03"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 42,
+          "home": 37
+        },
+        {
+          "period": 2,
+          "away": 45,
+          "home": 30
+        }
+      ]
     },
     "away": {
       "key": "2217",
@@ -511,7 +523,7 @@
       "lastOvertime": false,
       "lastCity": "Fairfield",
       "thisSide": "客場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -830,7 +842,7 @@
           }
         }
       },
-      "todayRoadStreak": null,
+      "todayRoadStreak": 2,
       "roadStreakStats": {
         "games": 2,
         "wins": 0,
@@ -1326,7 +1338,7 @@
       "lastOvertime": false,
       "lastCity": "Lawrenceville",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },
