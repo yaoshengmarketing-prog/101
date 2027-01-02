@@ -34,7 +34,7 @@ HUB_OUT = OUT_DIR / "hub.json"
 PREVIEW_OUT = DATA / "football-v2-preview.json"
 CACHE = Path(os.environ.get("FOOTBALL_V2_BATCH_CACHE", "/tmp/football-v2-batch"))
 TW = timezone(timedelta(hours=8))
-UA = "Uncai101-Preview/1.0 (public football data batch)"
+UA = "Mozilla/5.0 (compatible; Yuncai101Phase1/1.0)"
 ESPN_OFFLINE = os.environ.get("FOOTBALL_V2_ESPN_OFFLINE") == "1"
 WORKERS = 4
 ESPN_STOPPED = Event()
