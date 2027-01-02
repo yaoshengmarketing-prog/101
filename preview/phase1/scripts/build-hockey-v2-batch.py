@@ -2059,6 +2059,8 @@ def build() -> None:
 
     if not snapshots:
         hub["status"] = "今日無賽事"
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        hub["completeVersion"] = 3
     dump_json(HUB_OUT, hub)
     current_files = {f"nhl-{game['id']}.json" for game, _ in snapshots}
     for old in GAMES_DIR.glob("*.json"):
