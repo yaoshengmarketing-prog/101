@@ -338,3 +338,135 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
 @media (min-width: 1000px) {
   #goalie-detail .stat-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); }
 }
+
+/* T-118 complete hockey sections: compact cells, comparison cards, scope tabs (390px safe) */
+.dual-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (max-width: 520px) {
+  .dual-cards, .common-sides { grid-template-columns: 1fr; }
+}
+.dual-card {
+  min-width: 0;
+  border-radius: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.dual-card.away { background: var(--away-soft); }
+.dual-card.home { background: var(--home-soft); }
+.dual-who {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.dual-card.away .dual-who { color: var(--away); }
+.dual-card.home .dual-who { color: var(--home); }
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.mini-cell {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  min-width: 0;
+}
+.mini-cell small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.mini-cell strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+  word-break: break-word;
+}
+.common-cards-always { display: grid; gap: 10px; margin-top: 10px; }
+.common-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 12px;
+}
+.common-opp { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+.common-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.common-side { min-width: 0; border-radius: 10px; padding: 9px; }
+.common-side.away { background: var(--away-soft); }
+.common-side.home { background: var(--home-soft); }
+.common-side .who { font-size: 12px; font-weight: 700; }
+.common-side.away .who { color: var(--away); }
+.common-side.home .who { color: var(--home); }
+.common-side .record { margin-top: 3px; font-size: 14px; font-weight: 700; }
+.common-side .games { margin-top: 6px; display: grid; gap: 6px; font-size: 12px; }
+.common-game {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.common-game .cg-meta { color: var(--muted); font-size: 11px; }
+.common-game .cg-score { font-size: 13px; font-weight: 600; margin-top: 2px; text-align: center; }
+.common-game .cg-odds { color: var(--muted); font-size: 11px; margin-top: 2px; text-align: center; }
+.scope-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.scope-tab {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: inherit;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scope-tab[aria-selected="true"] {
+  background: var(--away);
+  color: #fff;
+  border-color: var(--away);
+}
+.compact-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.compact-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.compact-table th, .compact-table td {
+  padding: 6px 5px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.compact-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.tag-pill {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.sub-head { margin: 12px 0 6px; font-size: 14px; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .common-sides { grid-template-columns: minmax(0, 1fr); }
+  section.block { scroll-margin-top: 76px; }
+}

@@ -15,6 +15,21 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from hockey_v2_enrichment import (
+    POS_ZH,
+    build_standings_timeline,
+    compute_coach_history,
+    compute_comparisons,
+    compute_extended_pack,
+    compute_goalie_extras,
+    compute_referee_stats,
+    compute_returning_players,
+    compute_skater_assists_map,
+    extract_compact_game,
+    format_toi,
+    wildcard_and_league_stats,
+    _parse_utc_offset_hours,
+)
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -33,9 +48,16 @@ HUB_OUT = OUT_DIR / "hub.json"
 GAMES_DIR = OUT_DIR / "games"
 PREVIEW_OUT = DATA / "hockey-v2-preview.json"
 CACHE = Path(os.environ.get("HOCKEY_V2_BATCH_CACHE", "/tmp/hockey-v2-batch"))
+FINAL_CACHE = Path(os.environ.get("HOCKEY_V2_FINAL_CACHE", "/tmp/hockey-v2-final-cache"))
 TW = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-WORKERS = 6
+WORKERS = 10
+ALL_NHL_TEAMS = [
+    "ANA", "BOS", "BUF", "CGY", "CAR", "CHI", "COL", "CBJ",
+    "DAL", "DET", "EDM", "FLA", "LAK", "MIN", "MTL", "NSH",
+    "NJD", "NYI", "NYR", "OTT", "PHI", "PIT", "SJS", "SEA",
+    "STL", "TBL", "TOR", "UTA", "VAN", "VGK", "WSH", "WPG",
+]
 
 
 def as_dict(value) -> dict:
@@ -743,22 +765,79 @@ def club_schedule(team: str, season: str) -> list[dict]:
     return payload.get("games") or []
 
 
-def game_details(gid: str) -> dict:
+def compact_game(gid: str, allow_final_cache: bool = True) -> dict:
+    final_path = FINAL_CACHE / f"g-{gid}.json"
+    if allow_final_cache and final_path.exists() and final_path.stat().st_size > 20:
+        try:
+            cached = json.loads(final_path.read_text(encoding="utf-8"))
+            if cached.get("v") == 3 and cached.get("final"):
+                return cached
+        except Exception:
+            pass
     landing = fetch_json(NHL + f"gamecenter/{gid}/landing", CACHE / "nhl" / f"landing-{gid}.json")
     rail = fetch_json(NHL + f"gamecenter/{gid}/right-rail", CACHE / "nhl" / f"rail-{gid}.json")
-    return {"landing": landing, "rail": rail}
+    try:
+        box = fetch_json(NHL + f"gamecenter/{gid}/boxscore", CACHE / "nhl" / f"box-{gid}.json")
+    except Exception:
+        box = None
+    compact = extract_compact_game(landing, rail, box, canon)
+    if compact.get("final"):
+        FINAL_CACHE.mkdir(parents=True, exist_ok=True)
+        tmp = final_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(compact, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        tmp.replace(final_path)
+    return compact
+
+
+def game_details(gid: str) -> dict:
+    return compact_game(gid, allow_final_cache=True)
 
 
 def club_stats(team: str) -> dict:
     return fetch_json(NHL + f"club-stats/{nhl_abbr(team)}/now", CACHE / "nhl" / f"club-stats-{team}.json")
 
 
-def player_log(pid: int) -> list[dict]:
-    payload = fetch_json(
-        NHL + f"player/{pid}/game-log/20262027/2",
-        CACHE / "nhl" / f"player-{pid}-20262027.json",
-    )
-    return payload.get("gameLog") or []
+def club_roster(team: str) -> dict[int, dict]:
+    try:
+        payload = fetch_json(NHL + f"roster/{nhl_abbr(team)}/current", CACHE / "nhl" / f"roster-{team}.json")
+    except Exception:
+        return {}
+    out: dict[int, dict] = {}
+    for grp, default_pos in (("forwards", "F"), ("defensemen", "D"), ("goalies", "G")):
+        for p in payload.get(grp) or []:
+            pid = p.get("id")
+            if pid is None:
+                continue
+            eng = f"{(p.get('firstName') or {}).get('default', '')} {(p.get('lastName') or {}).get('default', '')}".strip()
+            pos = p.get("positionCode") or default_pos
+            out[int(pid)] = {"id": int(pid), "english": eng, "pos": pos, "posZh": POS_ZH.get(pos, "前鋒")}
+    return out
+
+
+def player_log(pid: int, season: str = "20262027") -> list[dict]:
+    if season != "20262027":
+        fdest = FINAL_CACHE / f"plog-{pid}-{season}.json"
+        if fdest.exists() and fdest.stat().st_size > 2:
+            try:
+                return json.loads(fdest.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        try:
+            payload = fetch_json(NHL + f"player/{pid}/game-log/{season}/2", CACHE / "nhl" / f"player-{pid}-{season}.json")
+            rows = payload.get("gameLog") or []
+        except Exception:
+            rows = []
+        FINAL_CACHE.mkdir(parents=True, exist_ok=True)
+        fdest.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return rows
+    try:
+        payload = fetch_json(
+            NHL + f"player/{pid}/game-log/{season}/2",
+            CACHE / "nhl" / f"player-{pid}-{season}.json",
+        )
+        return payload.get("gameLog") or []
+    except Exception:
+        return []
 
 
 def espn_injuries() -> dict:
@@ -777,13 +856,34 @@ def espn_injuries() -> dict:
                 continue
             athlete = ((item.get("athlete") or {}).get("displayName")) or ""
             part = PART_ZH.get(((item.get("details") or {}).get("type")) or "", "未公開")
-            rows.append({"name": names().player(athlete), "status": status, "part": part})
+            rows.append({"name": names().player(athlete), "english": athlete, "status": status, "part": part})
         out[key] = rows
     return out
 
 
-def espn_odds_for(dates_tw: list[str]) -> dict:
-    out = {}
+def _fmt_favored_spread(home_line: float | None, away_name: str, home_name: str) -> str:
+    if home_line is None:
+        return ""
+    if home_line < 0:
+        return f"{home_name}讓 {abs(home_line):g} 球"
+    if home_line > 0:
+        return f"{away_name}讓 {abs(home_line):g} 球"
+    return "讓球平手"
+
+
+def _parse_float(val) -> float | None:
+    if val is None:
+        return None
+    try:
+        return float(str(val).replace("+", "").replace("o", "").replace("u", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def espn_odds_for(dates_tw: list[str]) -> tuple[dict, dict, dict]:
+    out_text = {}
+    out_move = {}
+    out_neutral = {}
     days = []
     for day in dates_tw:
         base = datetime.strptime(day, "%Y/%m/%d").date()
@@ -799,85 +899,127 @@ def espn_odds_for(dates_tw: list[str]) -> dict:
         for event in payload.get("events") or []:
             comp = (event.get("competitions") or [{}])[0]
             teams = {c.get("homeAway"): canon(((c.get("team") or {}).get("abbreviation"))) for c in comp.get("competitors") or []}
-            odds = (comp.get("odds") or [None])[0] or {}
-            spread = ((odds.get("pointSpread") or {}).get("home") or {}).get("close") or {}
-            total = ((odds.get("total") or {}).get("over") or {}).get("close") or {}
-            line = spread.get("line")
-            ou = odds.get("overUnder")
-            if line is None and ou is None:
+            away_k, home_k = teams.get("away"), teams.get("home")
+            if not away_k or not home_k:
                 continue
-            key = (teams.get("away"), teams.get("home"), tw_dt(event.get("date")).strftime("%Y/%m/%d"))
+            key = (away_k, home_k, tw_dt(event.get("date")).strftime("%Y/%m/%d"))
+            if comp.get("neutralSite"):
+                out_neutral[key] = True
+            odds = (comp.get("odds") or [None])[0] or {}
+            ps_home = (odds.get("pointSpread") or {}).get("home") or {}
+            tot_over = (odds.get("total") or {}).get("over") or {}
+            open_line = _parse_float((ps_home.get("open") or {}).get("line"))
+            close_line = _parse_float((ps_home.get("close") or {}).get("line"))
+            open_ou = _parse_float((tot_over.get("open") or {}).get("line"))
+            close_ou = _parse_float(odds.get("overUnder")) or _parse_float((tot_over.get("close") or {}).get("line"))
+            if close_line is None and close_ou is None:
+                continue
+            away_name = names().team(away_k)
+            home_name = names().team(home_k)
             text_parts = []
-            try:
-                home_line = float(str(line).replace("+", ""))
-                if home_line < 0:
-                    text_parts.append(f"主隊讓 {abs(home_line)} 球")
-                elif home_line > 0:
-                    text_parts.append(f"主隊受讓 {home_line} 球")
-                else:
-                    text_parts.append("讓球平手")
-            except (TypeError, ValueError):
-                pass
-            if ou is not None:
-                text_parts.append(f"大小 {ou} 球")
+            sp_text = _fmt_favored_spread(close_line, away_name, home_name)
+            if sp_text:
+                text_parts.append(sp_text)
+            if close_ou is not None:
+                text_parts.append(f"大小 {close_ou:g} 球")
             if text_parts:
-                out[key] = "　".join(text_parts)
-    return out
+                out_text[key] = "　".join(text_parts)
+            open_parts = []
+            if open_line is not None:
+                open_parts.append(_fmt_favored_spread(open_line, away_name, home_name))
+            if open_ou is not None:
+                open_parts.append(f"大小 {open_ou:g} 球")
+            if open_parts:
+                out_move[key] = {
+                    "openText": "　".join(open_parts),
+                    "closeText": "　".join(text_parts),
+                    "changed": (open_line != close_line) or (open_ou != close_ou),
+                }
+    return out_text, out_move, out_neutral
 
 
-def enrich_game(raw: dict, history: dict) -> dict | None:
+def enrich_game(raw: dict, history: dict, compact_by_id: dict | None = None) -> dict | None:
     gid = int(raw["id"] if isinstance(raw.get("id"), int) or str(raw.get("id")).isdigit() else 0)
     if not gid:
         return None
     hist = history.get(gid) or {}
-    details = game_details(str(gid))
-    landing = details["landing"]
-    rail = details["rail"]
-    away = canon((landing.get("awayTeam") or {}).get("abbrev") or (raw.get("awayTeam") or {}).get("abbrev"))
-    home = canon((landing.get("homeTeam") or {}).get("abbrev") or (raw.get("homeTeam") or {}).get("abbrev"))
+    c = (compact_by_id or {}).get(gid) or compact_game(str(gid), allow_final_cache=True)
+    if compact_by_id is not None:
+        compact_by_id[gid] = c
+    away = c.get("away") or canon((raw.get("awayTeam") or {}).get("abbrev"))
+    home = c.get("home") or canon((raw.get("homeTeam") or {}).get("abbrev"))
     if not away or not home:
         return None
     score = hist.get("score")
     if not score:
         try:
-            score = [int((landing.get("awayTeam") or {}).get("score")), int((landing.get("homeTeam") or {}).get("score"))]
+            score = [int(c.get("awayScore")), int(c.get("homeScore"))]
         except (TypeError, ValueError):
             return None
-    finish = finish_key(hist.get("finish") or ((landing.get("gameOutcome") or {}).get("lastPeriodType")))
+    finish = finish_key(hist.get("finish") or c.get("lastPeriodType"))
     regulation = hist.get("regulation") or regulation_score(score, finish)
-    periods = hist.get("periods")
-    if not periods:
-        periods = []
-        for item in ((rail.get("linescore") or {}).get("byPeriod") or []):
-            desc = item.get("periodDescriptor") or {}
-            if desc.get("periodType") == "REG":
-                periods.append([int(item.get("away") or 0), int(item.get("home") or 0)])
-        if len(periods) != 3:
-            periods = None
-    goals = []
+    periods = hist.get("periods") or c.get("periods")
+
     en_for = {away: 0, home: 0}
+    ev5_for = {away: 0, home: 0}
+    sh_for = {away: 0, home: 0}
+    pp5v3_for = {away: 0, home: 0}
+    first10 = {away: 0, home: 0}
+    last5m = {away: 0, home: 0}
     first_side = None
-    for period in ((landing.get("summary") or {}).get("scoring") or []):
-        ptype = ((period.get("periodDescriptor") or {}).get("periodType"))
-        if ptype != "REG":
+    running = {away: 0, home: 0}
+    ever_led = {away: False, home: False}
+    ever_trailed = {away: False, home: False}
+    tied_after_trailing = {away: False, home: False}
+
+    for g in c.get("scoring") or []:
+        t = g.get("team")
+        if t not in (away, home):
             continue
-        for goal in period.get("goals") or []:
-            team = canon(((goal.get("teamAbbrev") or {}).get("default")))
-            if first_side is None and team:
-                first_side = team
-            if (goal.get("goalModifier") == "empty-net") and team:
-                en_for[team] = en_for.get(team, 0) + 1
-            goals.append(team)
-    stats = {"shots": [None, None], "pp": [None, None]}
-    for item in rail.get("teamGameStats") or []:
-        if item.get("category") == "sog":
-            stats["shots"] = [item.get("awayValue"), item.get("homeValue")]
-        if item.get("category") == "powerPlay":
-            stats["pp"] = [parse_pair(item.get("awayValue")), parse_pair(item.get("homeValue"))]
-    if as_dict(hist.get("stats")).get("shots") and None in stats["shots"]:
-        stats["shots"] = hist["stats"]["shots"]
-    start = hist.get("start") or landing.get("startTimeUTC") or raw.get("startTimeUTC")
-    zone = hist.get("zone") or landing.get("venueTimezone") or raw.get("venueTimezone")
+        other = home if t == away else away
+        pt = g.get("pt") or "REG"
+        if pt == "REG":
+            if first_side is None:
+                first_side = t
+            if g.get("en"):
+                en_for[t] += 1
+            sit = g.get("sit") or ""
+            if sit == "1551":
+                ev5_for[t] += 1
+            if g.get("str") == "sh":
+                sh_for[t] += 1
+            if (t == away and sit == "1531") or (t == home and sit == "1351"):
+                pp5v3_for[t] += 1
+            sec = g.get("sec")
+            if g.get("p") == 1 and sec is not None and sec < 600:
+                first10[t] += 1
+            if g.get("p") == 3 and sec is not None and sec >= 900:
+                last5m[t] += 1
+        if pt in ("REG", "OT"):
+            running[t] += 1
+            if running[t] > running[other]:
+                ever_led[t] = True
+                ever_trailed[other] = True
+            elif running[t] == running[other]:
+                if ever_trailed[t]:
+                    tied_after_trailing[t] = True
+                if ever_trailed[other]:
+                    tied_after_trailing[other] = True
+
+    tstats = c.get("tstats") or {}
+    shots = tstats.get("sog") or [None, None]
+    pp_raw = tstats.get("powerPlay") or [None, None]
+    pp = [parse_pair(pp_raw[0]), parse_pair(pp_raw[1])]
+    if as_dict(hist.get("stats")).get("shots") and None in shots:
+        shots = hist["stats"]["shots"]
+    fo_raw = tstats.get("faceoffWinningPctg") or [None, None]
+    fo = [round(float(x) * 100, 1) if x is not None and float(x) <= 1.0 else (round(float(x), 1) if x is not None else None) for x in fo_raw]
+    hits = tstats.get("hits") or [None, None]
+    blocked = tstats.get("blockedShots") or [None, None]
+    p_cnt = (c.get("penalties") or {}).get("count") or {}
+    p_min = (c.get("penalties") or {}).get("min") or {}
+    start = hist.get("start") or c.get("start") or raw.get("startTimeUTC")
+    zone = hist.get("zone") or c.get("zone") or raw.get("venueTimezone")
     return {
         "id": gid,
         "start": start,
@@ -887,10 +1029,26 @@ def enrich_game(raw: dict, history: dict) -> dict | None:
         "regulation": [int(regulation[0]), int(regulation[1])],
         "periods": periods,
         "zone": zone,
+        "utcOffset": c.get("utcOffset"),
+        "otDurationSec": c.get("otDurationSec"),
         "first": first_side,
         "en": en_for,
-        "shots": stats["shots"],
-        "pp": stats["pp"],
+        "ev5": ev5_for,
+        "sh": sh_for,
+        "pp5v3": pp5v3_for,
+        "first10": first10,
+        "last5m": last5m,
+        "everLed": ever_led,
+        "everTrailed": ever_trailed,
+        "tiedAfterTrailing": tied_after_trailing,
+        "shots": shots,
+        "shotsByPeriod": c.get("shotsByPeriod"),
+        "pp": pp,
+        "faceoffPct": fo,
+        "hits": hits,
+        "blocked": blocked,
+        "penCount": [p_cnt.get("away"), p_cnt.get("home")],
+        "penMin": [p_min.get("away"), p_min.get("home")],
         "lines": hist.get("lines"),
         "localDate": local_date(start, zone) if start else None,
         "taiwanDate": tw_dt(start).strftime("%Y/%m/%d") if start else None,
@@ -899,40 +1057,73 @@ def enrich_game(raw: dict, history: dict) -> dict | None:
 
 def team_view(game: dict, key: str) -> dict:
     idx = game["teams"].index(key)
-    opp = 1 - idx
+    opp_idx = 1 - idx
+    opp_k = game["teams"][opp_idx]
     rec = game["regulation"]
     fin = game["score"]
     periods = game.get("periods") or [[0, 0], [0, 0], [0, 0]]
     shots = game.get("shots") or [None, None]
     pp = game.get("pp") or [None, None]
     first = game.get("first")
+    sbp = game.get("shotsByPeriod")
+    side_str = "home" if idx == 1 else "away"
+    opp_str = "away" if idx == 1 else "home"
+    fo = game.get("faceoffPct") or [None, None]
+    hits = game.get("hits") or [None, None]
+    blocked = game.get("blocked") or [None, None]
+    pc = game.get("penCount") or [None, None]
+    pm = game.get("penMin") or [None, None]
     return {
         "id": game["id"],
         "start": game["start"],
         "home": idx == 1,
-        "opp": game["teams"][opp],
+        "opp": opp_k,
         "gf": rec[idx],
-        "ga": rec[opp],
+        "ga": rec[opp_idx],
         "fgf": fin[idx],
-        "fga": fin[opp],
+        "fga": fin[opp_idx],
         "finish": game["finish"],
         "p1gf": periods[0][idx],
-        "p1ga": periods[0][opp],
+        "p1ga": periods[0][opp_idx],
         "p2gf": periods[1][idx],
-        "p2ga": periods[1][opp],
+        "p2ga": periods[1][opp_idx],
         "p3gf": periods[2][idx],
-        "p3ga": periods[2][opp],
+        "p3ga": periods[2][opp_idx],
         "sogFor": shots[idx],
-        "sogAgainst": shots[opp],
+        "sogAgainst": shots[opp_idx],
+        "sbpFor": sbp.get(side_str) if sbp else None,
+        "sbpAgainst": sbp.get(opp_str) if sbp else None,
         "pp": pp[idx],
-        "pk": pp[opp],
+        "pk": pp[opp_idx],
         "enFor": (game.get("en") or {}).get(key, 0),
-        "enAgainst": (game.get("en") or {}).get(game["teams"][opp], 0),
+        "enAgainst": (game.get("en") or {}).get(opp_k, 0),
+        "ev5v5Gf": (game.get("ev5") or {}).get(key, 0),
+        "ev5v5Ga": (game.get("ev5") or {}).get(opp_k, 0),
+        "shGf": (game.get("sh") or {}).get(key, 0),
+        "shGa": (game.get("sh") or {}).get(opp_k, 0),
+        "pp5v3Gf": (game.get("pp5v3") or {}).get(key, 0),
+        "pk3v5Ga": (game.get("pp5v3") or {}).get(opp_k, 0),
+        "first10Gf": (game.get("first10") or {}).get(key, 0),
+        "first10Ga": (game.get("first10") or {}).get(opp_k, 0),
+        "last5MinGf": (game.get("last5m") or {}).get(key, 0),
+        "last5MinGa": (game.get("last5m") or {}).get(opp_k, 0),
+        "everLed": bool((game.get("everLed") or {}).get(key)),
+        "everTrailed": bool((game.get("everTrailed") or {}).get(key)),
+        "tiedAfterTrailing": bool((game.get("tiedAfterTrailing") or {}).get(key)),
+        "faceoffPct": fo[idx],
+        "hits": hits[idx],
+        "blocked": blocked[idx],
+        "penTaken": pc[idx],
+        "penDrawn": pc[opp_idx],
+        "pimFor": pm[idx],
+        "pimOpp": pm[opp_idx],
         "scoredFirst": None if first is None else first == key,
         "localDate": game.get("localDate"),
         "taiwanDate": game.get("taiwanDate"),
         "lines": game.get("lines"),
         "zone": game.get("zone"),
+        "utcOffset": game.get("utcOffset"),
+        "otDurationSec": game.get("otDurationSec"),
     }
 
 
@@ -1007,6 +1198,7 @@ def pack_rows(rows: list[dict]) -> dict:
             sum(1 for g in rows if g["p1gf"] == g["p1ga"]),
             sum(1 for g in rows if g["p1gf"] < g["p1ga"]),
         ),
+        **compute_extended_pack(rows),
         "scoredFirst": sum(1 for g in rows if g["scoredFirst"] is True),
         "concededFirst": sum(1 for g in rows if g["scoredFirst"] is False),
         "noGoalGames": sum(1 for g in rows if g["scoredFirst"] is None),
@@ -1071,40 +1263,65 @@ def odds_pack(rows: list[dict], key: str) -> dict:
         lined.append((row, team_line, total_line))
     sample = lined[-10:]
     out_rows = []
-    overs = unders = hits = misses = 0
+    overs = unders = t_push = hits = misses = s_push = 0
+    fav_c = fav_l = fav_p = dog_c = dog_l = dog_p = 0
+    for row, team_line, total_line in lined:
+        sr = settle_spread(row["fgf"], row["fga"], team_line)
+        if team_line < 0:
+            if sr == "過": fav_c += 1
+            elif sr == "倒": fav_l += 1
+            else: fav_p += 1
+        elif team_line > 0:
+            if sr == "過": dog_c += 1
+            elif sr == "倒": dog_l += 1
+            else: dog_p += 1
     for row, team_line, total_line in sample:
         spread_result = settle_spread(row["fgf"], row["fga"], team_line)
         total_result = settle_total(row["fgf"] + row["fga"], total_line)
-        if spread_result == "過":
-            hits += 1
-        elif spread_result == "倒":
-            misses += 1
-        if total_result == "開大":
-            overs += 1
-        elif total_result == "開小":
-            unders += 1
+        if spread_result == "過": hits += 1
+        elif spread_result == "倒": misses += 1
+        else: s_push += 1
+        if total_result == "開大": overs += 1
+        elif total_result == "開小": unders += 1
+        else: t_push += 1
+        tname = names().team(key)
+        oname = names().team(row["opp"])
         if team_line < 0:
-            spread_text = f"讓 {abs(team_line)} 球"
+            spread_text = f"{tname}讓 {abs(team_line):g} 球"
         elif team_line > 0:
-            spread_text = f"受讓 {team_line} 球"
+            spread_text = f"{oname}讓 {abs(team_line):g} 球"
         else:
             spread_text = "讓球平手"
         out_rows.append({
             "date": (row.get("localDate") or "").replace("-", "/"),
             "side": "主" if row["home"] else "客",
-            "opp": names().team(row["opp"]),
+            "opp": oname,
             "score": f"{row['fgf']} 比 {row['fga']}",
             "reg": f"{row['gf']} 比 {row['ga']}",
             "finish": FINISH_ZH[row["finish"]],
             "spreadText": spread_text,
             "spreadResult": spread_result,
-            "totalText": f"大小 {total_line} 球",
+            "totalText": f"大小 {total_line:g} 球",
             "totalResult": total_result,
         })
     n = len(out_rows)
+    ats_txt = (f"{hits} 過 {misses} 倒 {s_push} 走" if s_push else f"{hits} 過 {misses} 倒") if n else "近況國際盤不足，不寫過倒次數"
+    tot_txt = (f"{overs} 開大 {unders} 開小 {t_push} 走" if t_push else f"{overs} 開大 {unders} 開小") if n else "近況大小盤不足"
+    fav_n = fav_c + fav_l + fav_p
+    dog_n = dog_c + dog_l + dog_p
     return {
-        "text": f"{hits} 過 {misses} 倒" if n else "近況國際盤不足，不寫過倒次數",
-        "totalText": f"{overs} 開大 {unders} 開小" if n else "近況大小盤不足",
+        "text": ats_txt,
+        "totalText": tot_txt,
+        "spreadPush": s_push,
+        "totalPush": t_push,
+        "asFavorite": {
+            "games": fav_n,
+            "text": (f"{fav_c} 過 {fav_l} 倒 {fav_p} 走" if fav_p else f"{fav_c} 過 {fav_l} 倒") if fav_n else "",
+        },
+        "asUnderdog": {
+            "games": dog_n,
+            "text": (f"{dog_c} 過 {dog_l} 倒 {dog_p} 走" if dog_p else f"{dog_c} 過 {dog_l} 倒") if dog_n else "",
+        },
         "rows": out_rows,
     }
 
@@ -1119,11 +1336,18 @@ def goalie_pack(team: str) -> tuple[list[dict], list[dict]]:
         recent = log[:5]
         recent_sa = sum(int(x.get("shotsAgainst") or 0) for x in recent)
         recent_ga = sum(int(x.get("goalsAgainst") or 0) for x in recent)
+        sa_tot = int(row.get("shotsAgainst") or 0)
+        sv_tot = int(row.get("saves") or 0)
+        ga_tot = int(row.get("goalsAgainst") or max(sa_tot - sv_tot, 0))
         packed.append({
+            "playerId": int(row["playerId"]),
             "name": names().player(english),
             "role": "主力" if idx == 0 else ("替補" if idx == 1 else "其他"),
             "gp": int(row.get("gamesPlayed") or 0),
             "gs": int(row.get("gamesStarted") or 0),
+            "sa": sa_tot,
+            "saves": sv_tot,
+            "ga": ga_tot,
             "sv": rnd(100 * float(row.get("savePercentage") or 0), 1),
             "gaa": rnd(row.get("goalsAgainstAverage") or 0, 2),
             "shutouts": int(row.get("shutouts") or 0),
@@ -1150,54 +1374,133 @@ def goalie_pack(team: str) -> tuple[list[dict], list[dict]]:
     return packed[:2], packed[2:]
 
 
-def skater_pack(team: str) -> list[dict]:
+def skater_pack(team: str, opp: str = "", team_rows: list[dict] | None = None, compact_by_id: dict | None = None) -> list[dict]:
     stats = club_stats(team)
-    rows = sorted(stats.get("skaters") or [], key=lambda s: (-int(s.get("points") or 0), -int(s.get("goals") or 0)))[:4]
+    assists_map = compute_skater_assists_map(team_rows or [], compact_by_id or {}, team) if team_rows else {}
+    rows = sorted(stats.get("skaters") or [], key=lambda s: (-int(s.get("points") or 0), -int(s.get("goals") or 0)))[:6]
     out = []
     for row in rows:
+        pid = int(row["playerId"])
         english = f"{(row.get('firstName') or {}).get('default', '')} {(row.get('lastName') or {}).get('default', '')}".strip()
-        log = player_log(int(row["playerId"]))[:5]
+        full_log = player_log(pid)
+        log5 = full_log[:5]
+        gp = int(row.get("gamesPlayed") or 0)
+        sog = int(row.get("shots") or 0)
+        avg_toi = format_toi(row.get("avgTimeOnIcePerGame"))
+        vs_opp_rows = [x for x in full_log if opp and (x.get("opponentAbbrev") or "").upper() == opp.upper()]
+        am = assists_map.get(pid) or {"primary": 0, "secondary": 0}
         out.append({
             "name": names().player(english),
-            "gp": int(row.get("gamesPlayed") or 0),
+            "pos": POS_ZH.get(row.get("positionCode") or "", ""),
+            "gp": gp,
             "g": int(row.get("goals") or 0),
             "a": int(row.get("assists") or 0),
             "p": int(row.get("points") or 0),
+            "sog": sog,
+            "avgSog": round(sog / gp, 2) if gp else None,
+            "avgToi": avg_toi,
+            "ppPoints": sum(int(x.get("powerPlayPoints") or 0) for x in full_log),
+            "gamesWithGoal": sum(1 for x in full_log if int(x.get("goals") or 0) > 0),
+            "gamesWithAssist": sum(1 for x in full_log if int(x.get("assists") or 0) > 0),
+            "gamesWithPoint": sum(1 for x in full_log if int(x.get("points") or 0) > 0),
+            "multiPointGames": sum(1 for x in full_log if int(x.get("points") or 0) >= 2),
+            "sogDist": {
+                "ge2": sum(1 for x in full_log if int(x.get("shots") or 0) >= 2),
+                "ge3": sum(1 for x in full_log if int(x.get("shots") or 0) >= 3),
+                "ge4": sum(1 for x in full_log if int(x.get("shots") or 0) >= 4),
+            },
+            "primaryAssists": am["primary"],
+            "secondaryAssists": am["secondary"],
+            "vsOpp": {
+                "gp": len(vs_opp_rows),
+                "g": sum(int(x.get("goals") or 0) for x in vs_opp_rows),
+                "a": sum(int(x.get("assists") or 0) for x in vs_opp_rows),
+                "p": sum(int(x.get("points") or 0) for x in vs_opp_rows),
+                "sog": sum(int(x.get("shots") or 0) for x in vs_opp_rows),
+            } if vs_opp_rows else None,
             "last5": {
-                "played": len(log),
-                "goals": sum(int(x.get("goals") or 0) for x in log),
-                "assists": sum(int(x.get("assists") or 0) for x in log),
-                "points": sum(int(x.get("points") or 0) for x in log),
+                "played": len(log5),
+                "goals": sum(int(x.get("goals") or 0) for x in log5),
+                "assists": sum(int(x.get("assists") or 0) for x in log5),
+                "points": sum(int(x.get("points") or 0) for x in log5),
+                "sog": sum(int(x.get("shots") or 0) for x in log5),
             },
         })
     return out
 
 
-def rest_pack(rows: list[dict], upcoming: dict, key: str, side: str) -> dict:
+def rest_pack(rows: list[dict], upcoming: dict, key: str, side: str, upcoming_utc_offset: str | None = None) -> dict:
     last = rows[-1] if rows else None
     start = upcoming["start"]
+    start_dt = tw_dt(start)
     local = local_date(start, upcoming.get("zone"))
     last_local = last.get("localDate") if last else None
     rest_days = 0
     back = False
+    hours_since_end = None
     if last_local:
         delta = (datetime.strptime(local, "%Y-%m-%d") - datetime.strptime(last_local, "%Y-%m-%d")).days
         rest_days = max(delta - 1, 0)
         back = delta == 1
-    week_ago = tw_dt(start) - timedelta(days=7)
-    games_last7 = sum(1 for row in rows if tw_dt(row["start"]) >= week_ago)
+    if last and last.get("start"):
+        est_end = tw_dt(last["start"]) + timedelta(hours=2.5)
+        hours_since_end = max(0, int(round((start_dt - est_end).total_seconds() / 3600.0)))
+    games_last4 = sum(1 for row in rows if tw_dt(row["start"]) >= start_dt - timedelta(days=4))
+    games_last6 = sum(1 for row in rows if tw_dt(row["start"]) >= start_dt - timedelta(days=6))
+    games_last7 = sum(1 for row in rows if tw_dt(row["start"]) >= start_dt - timedelta(days=7))
     road = 0
+    home_streak = 0
+    road_cities: list[str] = []
     if side == "away":
         road = 1
+        trip_rows = []
         for row in reversed(rows):
             if row["home"]:
                 break
             road += 1
+            trip_rows.append(row)
+        for tr in reversed(trip_rows):
+            c_name = VENUES.get(tr["opp"], ("", ""))[0]
+            if c_name:
+                road_cities.append(c_name)
+        cur_c = VENUES.get(upcoming["home"], ("", ""))[0]
+        if cur_c:
+            road_cities.append(cur_c)
+    else:
+        home_streak = 1
+        for row in reversed(rows):
+            if not row["home"]:
+                break
+            home_streak += 1
+    prev_road_len = 0
+    if side == "home":
+        for row in reversed(rows):
+            if row["home"]:
+                break
+            prev_road_len += 1
+    first_home_after_road = (side == "home" and prev_road_len >= 3)
     city_now = VENUES.get(upcoming["home"], ("本場城市", ""))[0]
     if last:
-        last_city = VENUES.get(last["opp"] if not last["home"] else key, ("上一場城市", ""))[0]
+        last_venue_team = key if last["home"] else last["opp"]
+        last_city = VENUES.get(last_venue_team, ("上一場城市", ""))[0]
         last_side = "主" if last["home"] else "客"
-        travel = f"本場{'客場' if side == 'away' else '主場'}，上一場在{last_city}{last_side}場"
+        venue_changed = last_venue_team != upcoming["home"]
+        cur_off = _parse_utc_offset_hours(upcoming_utc_offset)
+        last_off = _parse_utc_offset_hours(last.get("utcOffset"))
+        tz_diff = None
+        tz_text = ""
+        if cur_off is not None and last_off is not None:
+            tz_diff = int(round(cur_off - last_off))
+            tz_text = "同時區" if tz_diff == 0 else f"時區差 {'+' if tz_diff > 0 else ''}{tz_diff} 小時"
+        ot_sec = last.get("otDurationSec")
+        ot_text = ""
+        if last["finish"] == "so":
+            ot_text = "打滿 5 分鐘延長後進入射門決勝"
+        elif last["finish"] == "ot" and ot_sec:
+            ot_text = f"延長賽打了 {ot_sec // 60} 分 {ot_sec % 60:02d} 秒"
+        travel = f"本場{'客場' if side == 'away' else '主場'}（{city_now}），上一場在{last_city}{last_side}場"
+        if tz_text and venue_changed:
+            travel += f"（{tz_text}）"
         last_result = "勝" if last["gf"] > last["ga"] else ("敗" if last["gf"] < last["ga"] else "和")
         last_final = "勝" if last["fgf"] > last["fga"] else ("敗" if last["fgf"] < last["fga"] else "和")
         return {
@@ -1210,8 +1513,19 @@ def rest_pack(rows: list[dict], upcoming: dict, key: str, side: str) -> dict:
             "lastFinal": f"{last['fgf']} 比 {last['fga']}",
             "lastFinish": FINISH_ZH[last["finish"]],
             "restDays": rest_days,
+            "hoursSinceLastEnd": hours_since_end,
             "backToBack": back,
             "roadStreak": road,
+            "homeStreak": home_streak,
+            "firstHomeAfterRoadTrip": first_home_after_road,
+            "prevRoadTripLen": prev_road_len,
+            "roadTripCities": road_cities,
+            "venueChanged": venue_changed,
+            "tzDiffHours": tz_diff,
+            "tzDiffText": tz_text,
+            "lastOtDurationText": ot_text,
+            "gamesLast4": games_last4,
+            "gamesLast6": games_last6,
             "gamesLast7": games_last7,
             "backToBackText": "是連兩天出賽" if back else "不是連兩天出賽",
             "travel": travel,
@@ -1231,7 +1545,7 @@ def rest_pack(rows: list[dict], upcoming: dict, key: str, side: str) -> dict:
     }
 
 
-def h2h_pack(away: str, home: str, current_start: str) -> dict:
+def h2h_pack(away: str, home: str, current_start: str, history: dict | None = None) -> dict:
     seasons = [("20242025", "前季"), ("20252026", "上季"), ("20262027", "本季")]
     games = []
     for season, label in seasons:
@@ -1254,6 +1568,27 @@ def h2h_pack(away: str, home: str, current_start: str) -> dict:
             finish = finish_key((raw.get("gameOutcome") or {}).get("lastPeriodType"))
             reg = regulation_score(score, finish)
             winner = names().team(a if score[0] > score[1] else h)
+            gid_h = int(raw.get("id") or 0)
+            h_row = (history or {}).get(gid_h) or {}
+            intl_m = (((h_row.get("lines") or {}).get("international") or {}).get("regulation") or {}).get("markets") or {}
+            sp_line = (intl_m.get("spread") or {}).get("line")
+            tot_line = (intl_m.get("total") or {}).get("line")
+            sp_res = ""
+            tot_res = ""
+            if sp_line is not None:
+                try:
+                    hl = float(sp_line)
+                    tline = hl if away == h else -hl
+                    t_sc = score[1] if away == h else score[0]
+                    o_sc = score[0] if away == h else score[1]
+                    sp_res = settle_spread(t_sc, o_sc, tline)
+                except (TypeError, ValueError):
+                    pass
+            if tot_line is not None:
+                try:
+                    tot_res = settle_total(score[0] + score[1], float(tot_line))
+                except (TypeError, ValueError):
+                    pass
             games.append({
                 "season": label,
                 "date": str(raw.get("gameDate") or "").replace("-", "/"),
@@ -1264,8 +1599,11 @@ def h2h_pack(away: str, home: str, current_start: str) -> dict:
                 "regHome": reg[1],
                 "finalAway": score[0],
                 "finalHome": score[1],
+                "finishKey": finish,
                 "finish": FINISH_ZH[finish],
                 "winner": winner,
+                "awaySpreadResult": sp_res,
+                "totalResult": tot_res,
                 "start": start,
             })
     games.sort(key=lambda row: row.get("start") or "")
@@ -1273,8 +1611,31 @@ def h2h_pack(away: str, home: str, current_start: str) -> dict:
     away_wins = sum(1 for g in games if g["winner"] == away_name)
     home_wins = sum(1 for g in games if g["winner"] == home_name)
     draws = sum(1 for g in games if g["regAway"] == g["regHome"])
-    clean = [{k: v for k, v in g.items() if k != "start"} for g in games]
-    return {"played": len(clean), "awayWins": away_wins, "homeWins": home_wins, "draws": draws, "games": clean}
+    ot_g = sum(1 for g in games if g["finishKey"] in ("ot", "overtime"))
+    so_g = sum(1 for g in games if g["finishKey"] in ("so", "shootout"))
+    n_g = len(games)
+    avg_away_reg = round(sum(g["regAway"] if g["away"] == away_name else g["regHome"] for g in games) / n_g, 2) if n_g else None
+    avg_home_reg = round(sum(g["regHome"] if g["home"] == home_name else g["regAway"] for g in games) / n_g, 2) if n_g else None
+    avg_tot_reg = round(sum(g["regAway"] + g["regHome"] for g in games) / n_g, 2) if n_g else None
+    a_cov = sum(1 for g in games if g["awaySpreadResult"] == "過")
+    a_los = sum(1 for g in games if g["awaySpreadResult"] == "倒")
+    h_ovr = sum(1 for g in games if g["totalResult"] == "開大")
+    h_und = sum(1 for g in games if g["totalResult"] == "開小")
+    clean = [{k: v for k, v in g.items() if k not in ("start", "finishKey")} for g in games]
+    return {
+        "played": len(clean),
+        "awayWins": away_wins,
+        "homeWins": home_wins,
+        "draws": draws,
+        "otGames": ot_g,
+        "soGames": so_g,
+        "avgAwayReg": avg_away_reg,
+        "avgHomeReg": avg_home_reg,
+        "avgTotalReg": avg_tot_reg,
+        "awayAtsText": f"{a_cov} 過 {a_los} 倒" if (a_cov + a_los) else "",
+        "totalOuText": f"{h_ovr} 開大 {h_und} 開小" if (h_ovr + h_und) else "",
+        "games": clean,
+    }
 
 
 def rank_text(standing: dict | None) -> str:
@@ -1296,7 +1657,59 @@ def season_label(season) -> str:
     return "本季"
 
 
-def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict, odds_now: dict) -> dict:
+def enrich_injuries(team: str, raw_rows: list[dict], roster: dict[int, dict]) -> list[dict]:
+    stats = club_stats(team)
+    sk_by_name = {}
+    for s in stats.get("skaters") or []:
+        eng = f"{(s.get('firstName') or {}).get('default', '')} {(s.get('lastName') or {}).get('default', '')}".strip()
+        sk_by_name[fold(eng)] = s
+    g_by_name = {}
+    for g in stats.get("goalies") or []:
+        eng = f"{(g.get('firstName') or {}).get('default', '')} {(g.get('lastName') or {}).get('default', '')}".strip()
+        g_by_name[fold(eng)] = g
+    ros_by_name = {fold(v["english"]): v for v in roster.values()}
+    out = []
+    for item in raw_rows:
+        f_eng = fold(item.get("english") or "")
+        row = {"name": item["name"], "status": item["status"], "part": item["part"]}
+        rinfo = ros_by_name.get(f_eng)
+        if rinfo:
+            row["pos"] = rinfo["posZh"]
+        sk = sk_by_name.get(f_eng)
+        gl = g_by_name.get(f_eng)
+        if sk:
+            pid = int(sk["playerId"])
+            row["pos"] = row.get("pos") or POS_ZH.get(sk.get("positionCode") or "", "前鋒")
+            row["gp"] = int(sk.get("gamesPlayed") or 0)
+            row["g"] = int(sk.get("goals") or 0)
+            row["a"] = int(sk.get("assists") or 0)
+            row["p"] = int(sk.get("points") or 0)
+            row["avgToi"] = format_toi(sk.get("avgTimeOnIcePerGame"))
+            log10 = player_log(pid)[:10]
+            if log10:
+                row["l10"] = {
+                    "games": len(log10),
+                    "g": sum(int(x.get("goals") or 0) for x in log10),
+                    "a": sum(int(x.get("assists") or 0) for x in log10),
+                    "sog": sum(int(x.get("shots") or 0) for x in log10),
+                }
+        elif gl:
+            row["pos"] = "守門員"
+            row["gp"] = int(gl.get("gamesPlayed") or 0)
+            row["sv"] = rnd(100 * float(gl.get("savePercentage") or 0), 1)
+            row["gaa"] = rnd(gl.get("goalsAgainstAverage") or 0, 2)
+        out.append(row)
+    return out
+
+
+def build_snapshot(
+    game: dict,
+    team_games: dict,
+    standings: dict,
+    injuries: dict,
+    odds_now: dict,
+    ctx: dict | None = None,
+) -> dict:
     away, home = game["away"], game["home"]
     away_rows = [team_view(g, away) for g in team_games[away] if g["start"] < game["start"]]
     home_rows = [team_view(g, home) for g in team_games[home] if g["start"] < game["start"]]
@@ -1305,14 +1718,77 @@ def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict
     a_season, h_season = pack_rows(away_rows), pack_rows(home_rows)
     a_venue = pack_rows([r for r in away_rows if not r["home"]])
     h_venue = pack_rows([r for r in home_rows if r["home"]])
+    ctx = ctx or {}
+    compact_by_id = ctx.get("compact_by_id") or {}
+    pre_game_tier = ctx.get("pre_game_tier") or {}
+    current_tiers = ctx.get("current_tiers") or {}
+    standings_extra = ctx.get("standings_extra") or {}
+    league_avg = ctx.get("league_avg") or {}
+    odds_move_map = ctx.get("odds_move") or {}
+    neutral_map = ctx.get("neutral_site") or {}
+    history_map = ctx.get("history") or {}
+    rosters = ctx.get("rosters") or {}
+
+    local_today = local_date(game["start"], game.get("zone"))
     a_goalies, a_other = goalie_pack(away)
     h_goalies, h_other = goalie_pack(home)
+    safe_team = lambda ab: names().team(canon(ab)) if canon(ab) else ""
+    a_goalies, a_b2b_goalie = compute_goalie_extras(
+        away, home, away_rows, compact_by_id, pre_game_tier, current_tiers, local_today, a_goalies, player_log, safe_team
+    )
+    h_goalies, h_b2b_goalie = compute_goalie_extras(
+        home, away, home_rows, compact_by_id, pre_game_tier, current_tiers, local_today, h_goalies, player_log, safe_team
+    )
+    # Check upcoming game live landing/rail/boxscore for confirmed starters, referees & UTC offset
+    upcoming_c = compact_by_id.get(int(game["id"]))
+    if upcoming_c is None:
+        try:
+            upcoming_c = compact_game(str(game["id"]), allow_final_cache=(game["status"] == "已結束"))
+        except Exception:
+            upcoming_c = {}
+    starting_goalies = {"away": "尚未公布", "home": "尚未公布"}
+    goalie_confirmed = False
+    for side_k in ("away", "home"):
+        for g_box in ((upcoming_c.get("goalies") or {}).get(side_k) or []):
+            if g_box.get("starter") and g_box.get("name"):
+                team_k = away if side_k == "away" else home
+                full_name = ""
+                for row in (club_stats(team_k).get("goalies") or []):
+                    if row.get("playerId") == g_box.get("id"):
+                        full_name = f"{(row.get('firstName') or {}).get('default', '')} {(row.get('lastName') or {}).get('default', '')}".strip()
+                        break
+                if not full_name and g_box.get("id") is not None:
+                    full_name = ((rosters.get(team_k) or {}).get(int(g_box["id"])) or {}).get("english") or ""
+                if full_name:
+                    display_name = names().player(full_name)
+                else:
+                    surname = str(g_box["name"]).split(". ")[-1]
+                    display_name = names().player(surname)
+                starting_goalies[side_k] = f"{display_name}（已確認先發）"
+                goalie_confirmed = True
+    ref_info = compute_referee_stats(compact_by_id, upcoming_c.get("refs") or [], names().player)
+
     city, venue = VENUES.get(home, ("未提供", "未提供"))
     start_tw = tw_dt(game["start"])
     phase = "季後賽" if int(game.get("gameType") or 2) == 3 else "例行賽"
     odds_key = (away, home, start_tw.strftime("%Y/%m/%d"))
     international = odds_now.get(odds_key) or "尚未開盤"
+    odds_movement = odds_move_map.get(odds_key)
+    is_neutral = bool(neutral_map.get(odds_key))
     a_odds, h_odds = odds_pack(away_rows, away), odds_pack(home_rows, home)
+    a_rest = rest_pack(away_rows, game, away, "away", upcoming_c.get("utcOffset"))
+    h_rest = rest_pack(home_rows, game, home, "home", upcoming_c.get("utcOffset"))
+    comparisons = compute_comparisons(
+        away, home, away_rows, home_rows, pre_game_tier, current_tiers,
+        names().team, a_rest["restDays"], h_rest["restDays"],
+        a_rest.get("roadStreak") or 0, h_rest.get("homeStreak") or 0,
+    )
+    a_inj = enrich_injuries(away, injuries.get(away) or [], rosters.get(away) or {})
+    h_inj = enrich_injuries(home, injuries.get(home) or [], rosters.get(home) or {})
+    a_ret = compute_returning_players(away_rows, compact_by_id, rosters.get(away) or {}, names().player)
+    h_ret = compute_returning_players(home_rows, compact_by_id, rosters.get(home) or {}, names().player)
+    a_coach = compute_coach_history(away_rows, compact_by_id, names().player)
+    h_coach = compute_coach_history(home_rows, compact_by_id, names().player)
     snap = {
         "updatedAt": taiwan_today().strftime("%Y/%m/%d %H:%M"),
         "match": {
@@ -1328,33 +1804,50 @@ def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict
             "localDate": local_date(game["start"], game.get("zone")).replace("-", "/"),
             "venue": venue,
             "city": city,
+            "neutralSite": is_neutral,
+            "pointsRule": "勝 2 分、延長／射門敗 1 分、正規敗 0 分",
             "away": {
                 "name": names().team(away),
                 "rankText": rank_text(standings.get(away)),
+                "playoffGapText": (standings_extra.get(away) or {}).get("playoffGapText") or "",
                 "record": team_record_text(standings.get(away)),
                 "played": (standings.get(away) or {}).get("played") or a_season["played"],
             },
             "home": {
                 "name": names().team(home),
                 "rankText": rank_text(standings.get(home)),
+                "playoffGapText": (standings_extra.get(home) or {}).get("playoffGapText") or "",
                 "record": team_record_text(standings.get(home)),
                 "played": (standings.get(home) or {}).get("played") or h_season["played"],
             },
         },
+        "leagueAvg": league_avg,
         "compareHeader": {
             "away": f"{names().team(away)}（客）",
             "home": f"{names().team(home)}（主）",
         },
-        "goalieStatus": "尚未公布",
-        "goalies": {"away": a_goalies, "home": h_goalies, "awayOther": a_other, "homeOther": h_other},
-        "injuries": {"away": injuries.get(away) or [], "home": injuries.get(home) or []},
+        "goalieStatus": "已確認" if goalie_confirmed else "開賽前約 30 分鐘公布",
+        "startingGoalies": starting_goalies,
+        "goalies": {
+            "away": a_goalies, "home": h_goalies, "awayOther": a_other, "homeOther": h_other,
+            "awayB2bPattern": a_b2b_goalie, "homeB2bPattern": h_b2b_goalie,
+        },
+        "injuries": {"away": a_inj, "home": h_inj},
+        "returning": {"away": a_ret, "home": h_ret},
+        "coach": {"away": a_coach, "home": h_coach},
+        "referees": ref_info,
         "venueForm": {
             "away": a_venue,
             "home": h_venue,
             "awayRows": [form_row(r) for r in away_rows if not r["home"]],
             "homeRows": [form_row(r) for r in home_rows if r["home"]],
         },
-        "h2h": h2h_pack(away, home, game["start"]),
+        "h2h": h2h_pack(away, home, game["start"], history_map),
+        "commonOpponents": comparisons["commonOpponents"],
+        "commonOpponentsSummary": comparisons["commonOpponentsSummary"],
+        "sameTier": comparisons["sameTier"],
+        "venueTierCross": comparisons["venueTierCross"],
+        "sameRest": comparisons["sameRest"],
         "form": {
             "away": {
                 "last5": pack_rows(away_rows[-5:]),
@@ -1370,12 +1863,16 @@ def build_snapshot(game: dict, team_games: dict, standings: dict, injuries: dict
             },
         },
         "rest": {
-            "away": rest_pack(away_rows, game, away, "away"),
-            "home": rest_pack(home_rows, game, home, "home"),
+            "away": a_rest,
+            "home": h_rest,
         },
-        "skaters": {"away": skater_pack(away), "home": skater_pack(home)},
+        "skaters": {
+            "away": skater_pack(away, home, away_rows, compact_by_id),
+            "home": skater_pack(home, away, home_rows, compact_by_id),
+        },
         "odds": {
             "international": international,
+            "movement": odds_movement,
             "taiwan": "尚未開盤",
             "away": a_odds,
             "home": h_odds,
@@ -1433,6 +1930,8 @@ def build() -> None:
     dates_tw = window_dates()
     print("台灣日期窗", dates_tw)
     history = load_repo_history()
+    standings_raw = fetch_json(NHL + "standings/now", CACHE / "nhl" / "standings-now.json")
+    standings_extra, league_avg = wildcard_and_league_stats(standings_raw, canon)
     standings = nhl_standings()
     repo_standings = load_repo_standings()
     for key, row in repo_standings.items():
@@ -1465,12 +1964,35 @@ def build() -> None:
             rows = [g for g in club_schedule(team, "now") if int(g.get("gameType") or 0) == 2 and g.get("gameState") in ("OFF", "FINAL")]
             raw_by_team[team] = rows
             need_ids.update(str(g["id"]) for g in rows)
+        # Build full 32-team pre-game standings timeline (lightweight club-schedule-season calls)
+        all_sched_games = []
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            sched_futs = {pool.submit(club_schedule, t, "now"): t for t in ALL_NHL_TEAMS}
+            for fut in as_completed(sched_futs):
+                try:
+                    all_sched_games.extend(fut.result())
+                except Exception:
+                    pass
+        pre_game_tier, current_tiers = build_standings_timeline(all_sched_games, canon)
+
+        # Prefetch rosters for window teams
+        rosters = {}
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            ros_futs = {pool.submit(club_roster, t): t for t in teams}
+            for fut in as_completed(ros_futs):
+                t = ros_futs[fut]
+                try:
+                    rosters[t] = fut.result()
+                except Exception:
+                    rosters[t] = {}
+
         print("補齊逐場明細", len(need_ids))
         prefetch_details(sorted(need_ids))
+        compact_by_id = {}
         enriched = {}
         for gid in sorted(need_ids):
             hist = history.get(int(gid)) or {"id": int(gid)}
-            row = enrich_game({"id": gid, **hist}, history)
+            row = enrich_game({"id": gid, **hist}, history, compact_by_id)
             if row:
                 enriched[int(gid)] = row
         team_games = {team: [] for team in teams}
@@ -1481,7 +2003,18 @@ def build() -> None:
                     team_games[team].append(item)
             team_games[team].sort(key=lambda g: g["start"])
         injuries = espn_injuries()
-        odds_now = espn_odds_for(dates_tw)
+        odds_now, odds_move, neutral_site = espn_odds_for(dates_tw)
+        ctx = {
+            "compact_by_id": compact_by_id,
+            "pre_game_tier": pre_game_tier,
+            "current_tiers": current_tiers,
+            "standings_extra": standings_extra,
+            "league_avg": league_avg,
+            "odds_move": odds_move,
+            "neutral_site": neutral_site,
+            "history": history,
+            "rosters": rosters,
+        }
         for game in nhl_games:
             result = enriched.get(int(game["id"]))
             if result and game["status"] == "已結束":
@@ -1489,7 +2022,7 @@ def build() -> None:
                     {"period": period, "away": a, "home": h}
                     for period, (a, h) in enumerate(result.get("periods") or [], 1)
                 ]
-            snap = build_snapshot(game, team_games, standings, injuries, odds_now)
+            snap = build_snapshot(game, team_games, standings, injuries, odds_now, ctx)
             snapshots.append((game, snap))
         for game, snap in snapshots:
             dump_json(GAMES_DIR / f"nhl-{game['id']}.json", snap)
@@ -1526,6 +2059,8 @@ def build() -> None:
 
     if not snapshots:
         hub["status"] = "今日無賽事"
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        hub["completeVersion"] = 3
     dump_json(HUB_OUT, hub)
     current_files = {f"nhl-{game['id']}.json" for game, _ in snapshots}
     for old in GAMES_DIR.glob("*.json"):

@@ -249,7 +249,7 @@ test('工作流程維持每小時排程，先抓取及對帳、再提交及發�
   assert.ok(positions[0] >= 0 && positions.every((at,i) => !i || at > positions[i-1]));
   assert.match(workflow,/id: v2_basketball\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
   assert.match(workflow,/id: v2_football\s+if: steps\.v2_gate\.outputs\.football == 'run'\s+continue-on-error: true/);
-  assert.match(workflow,/id: v2_hockey\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
+  assert.match(workflow,/id: v2_hockey\s+if: steps\.v2_gate\.outputs\.decision == 'run' \|\| steps\.v2_gate\.outputs\.hockey == 'run'\s+continue-on-error: true/);
   assert.match(workflow,/id: v2_tennis\s+if: steps\.v2_gate\.outputs\.decision == 'run'\s+continue-on-error: true/);
   const script = workflow.slice(positions.at(-1)).split('\n      - name: ')[0].split('run: |\n')[1];
   const run = (res,leagues) => execFileSync('bash',['-e','-c',script],

@@ -691,6 +691,16 @@
           "id": "odds",
           "title": "本場盤口與近十場過倒",
           "when": "always"
+        },
+        {
+          "id": "common-opponents",
+          "title": "共同對手對照",
+          "when": "always"
+        },
+        {
+          "id": "comparisons",
+          "title": "同等級、主客場與同休息條件對照",
+          "when": "always"
         }
       ],
       "requiredDataFields": [
@@ -722,6 +732,41 @@
         {
           "path": "skaters",
           "label": "主要得分球員",
+          "when": "always"
+        },
+        {
+          "path": "commonOpponents",
+          "label": "共同對手對照",
+          "when": "always"
+        },
+        {
+          "path": "sameTier",
+          "label": "同等級對手對照",
+          "when": "always"
+        },
+        {
+          "path": "venueTierCross",
+          "label": "主客場＋同等級交叉",
+          "when": "always"
+        },
+        {
+          "path": "sameRest",
+          "label": "同休息條件對照",
+          "when": "always"
+        },
+        {
+          "path": "leagueAvg",
+          "label": "聯盟平均進失球對照",
+          "when": "always"
+        },
+        {
+          "path": "coach",
+          "label": "本季總教練與換帥紀錄",
+          "when": "always"
+        },
+        {
+          "path": "referees",
+          "label": "本場主裁判與吹罰統計",
           "when": "always"
         }
       ]
