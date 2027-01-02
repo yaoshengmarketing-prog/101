@@ -988,7 +988,7 @@
         },
         {
           "id": "comparisons",
-          "title": "對同層級對手與季後賽卡位",
+          "title": "對不同強弱球隊與季後賽排名",
           "when": "always"
         },
         {
@@ -998,7 +998,7 @@
         },
         {
           "id": "efficiency",
-          "title": "本季關鍵檔數、紅區、施壓與失誤",
+          "title": "本季突破機會、接近得分區與失誤",
           "when": "always"
         },
         {
@@ -1018,7 +1018,7 @@
         },
         {
           "id": "special",
-          "title": "本季特殊小組、犯規與裁判組",
+          "title": "本季踢球、回攻、犯規與裁判",
           "when": "always"
         },
         {
@@ -1060,22 +1060,22 @@
         },
         {
           "path": "tierSplits.away",
-          "label": "對同層級對手拆解",
+          "label": "對不同強弱球隊拆解",
           "when": "always"
         },
         {
-          "path": "offDef.away.off.epaPerPlay",
-          "label": "每檔得分價值 EPA",
+          "path": "offDef.away.off.yardsPerGame",
+          "label": "每場進攻總碼數",
           "when": "always"
         },
         {
           "path": "offDef.away.off.thirdDownPct",
-          "label": "第 3 檔成功率",
+          "label": "第三次進攻成功比例",
           "when": "always"
         },
         {
           "path": "offDef.away.off.redZoneTdPct",
-          "label": "紅區達陣率",
+          "label": "接近得分區打成達陣比例",
           "when": "always"
         },
         {

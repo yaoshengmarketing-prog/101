@@ -95,7 +95,7 @@ POS_ZH = {
     "DE": "防守端鋒", "DT": "防守截鋒", "NT": "鼻鋒", "DL": "防守線",
     "LB": "線衛", "ILB": "內線衛", "OLB": "外線衛", "MLB": "中線衛", "EDGE": "衝傳手",
     "CB": "角衛", "S": "安全衛", "FS": "游衛", "SS": "強衛", "DB": "防守後衛",
-    "K": "踢球員", "P": "棄踢員", "LS": "長開球員",
+    "K": "踢球員", "PK": "踢球員", "P": "棄踢員", "LS": "長開球員",
 }
 STATUS_ZH = {
     "Out": "缺陣", "Doubtful": "極可能缺陣", "Questionable": "出賽未定",
@@ -1504,6 +1504,8 @@ def main() -> int:
 
     hub_payload = {
         "schema": "nfl-v2-hub",
+        "workflowVersion": 2,
+        "generatedBy": {"workflow": os.environ.get("GITHUB_WORKFLOW", ""), "runId": os.environ.get("GITHUB_RUN_ID", ""), "event": os.environ.get("GITHUB_EVENT_NAME", "")},
         "builtAt": built_at,
         "season": cur_season,
         "activeWeek": active_week,
