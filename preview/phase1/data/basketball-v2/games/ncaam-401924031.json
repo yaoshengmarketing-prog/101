@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T00:15:36Z",
+  "builtAt": "2027-01-02T00:54:06Z",
   "game": {
     "id": "401924031",
     "leagueId": "ncaam",
@@ -11,14 +11,26 @@
     "taiwanDate": "2027/01/02",
     "venue": "Joan Perry Brock Center",
     "city": "Farmville",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-01T22:00Z",
-      "status": "進行中",
-      "awayScore": "75",
-      "homeScore": "71",
+      "status": "已結束",
+      "awayScore": 75,
+      "homeScore": 71,
       "period": 2,
-      "clock": "0:02"
+      "clock": "0:00",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 35,
+          "home": 37
+        },
+        {
+          "period": 2,
+          "away": 40,
+          "home": 34
+        }
+      ]
     },
     "away": {
       "key": "2127",
@@ -553,7 +565,7 @@
       "lastOvertime": false,
       "lastCity": "Norfolk",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0
     },
@@ -878,7 +890,7 @@
           }
         }
       },
-      "todayRoadStreak": 3,
+      "todayRoadStreak": 4,
       "roadStreakStats": {
         "games": 3,
         "wins": 1,
@@ -1381,7 +1393,7 @@
       "lastOvertime": false,
       "lastCity": "Farmville",
       "thisSide": "主場",
-      "venueStreak": 2,
+      "venueStreak": 3,
       "cupSeen": false,
       "cupCount": 0
     },
