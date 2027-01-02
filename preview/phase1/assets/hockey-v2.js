@@ -421,7 +421,7 @@ function currentParams() {
       if (!aPack || !hPack) return "";
       return `<div class="dual-cards">
         <article class="dual-card away">
-          <div class="dual-who">${awayName}（${scopeLabel}・${aPack.played || 0} 場）</div>
+          <div class="dual-who">${awayName}（${aPack.played || 0} 場）</div>
           <div class="mini-grid">
             ${miniCell("正規勝和敗", aPack.record)}
             ${miniCell("含延長總勝敗", aPack.finalRecord)}
@@ -432,7 +432,7 @@ function currentParams() {
           </div>
         </article>
         <article class="dual-card home">
-          <div class="dual-who">${homeName}（${scopeLabel}・${hPack.played || 0} 場）</div>
+          <div class="dual-who">${homeName}（${hPack.played || 0} 場）</div>
           <div class="mini-grid">
             ${miniCell("正規勝和敗", hPack.record)}
             ${miniCell("含延長總勝敗", hPack.finalRecord)}
