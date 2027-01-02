@@ -599,6 +599,24 @@ def main() -> int:
             else:
                 payload = build_one(spec)
             payload["match"]["scoreboard"] = spec.get("scoreboard") or {}
+            # 天氣稍後會重新抓；先保留同一場、同地點、同時間已存的真實天氣，來源逾時也不會遺失。
+            if not payload.get("weather") and game_path.exists():
+                try:
+                    previous = json.loads(game_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    previous = {}
+                old_match = previous.get("match") or {}
+                new_match = payload["match"]
+
+                def match_time(m):
+                    return ((m.get("scoreboard") or {}).get("start") or m.get("start"),
+                            m.get("taiwanTime"))
+
+                if (previous.get("weather")
+                        and str(old_match.get("id")) == str(new_match.get("id"))
+                        and old_match.get("city") == new_match.get("city")
+                        and match_time(old_match) == match_time(new_match)):
+                    payload["weather"] = previous["weather"]
             dump(game_path, payload)
             built.append((spec, payload))
             print("wrote", file_id, payload["jia"]["name"], payload["yi"]["name"])
