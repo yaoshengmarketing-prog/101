@@ -354,6 +354,23 @@ if (warnings.length) {
   }
 }
 
+// 9. 直接從所有已擷取的運彩來源檢查，不使用單場頁配對結果。
+{
+  const { lotteryCoverage, coverageMessage } = await import("./check-lottery-coverage.mjs");
+  const report = lotteryCoverage(path.join(previewDir, "data"));
+  const onSite = report.missing.filter(e => e.pages.length);
+  const elsewhere = report.missing.filter(e => !e.pages.length);
+  for (const e of onSite) errors.push("[運彩盤遺漏] " + coverageMessage(e));
+  if (!onSite.length) checksPassed++;
+  if (elsewhere.length) {
+    console.log("WARN: [運彩盤覆蓋] 網站日期範圍內已擷取 " + report.total + " 場，單場頁未顯示 " +
+      report.missing.length + " 場；以下 " + elsewhere.length + " 場找不到對應單場頁（可能為本站未收錄的聯賽或比賽）：");
+    for (const e of elsewhere) console.log("  - " + coverageMessage(e));
+    if (process.env.GITHUB_ACTIONS === "true")
+      console.log("::warning::運彩盤覆蓋：" + elsewhere.length + " 場已擷取的運彩比賽未在單場頁顯示，清單見上方檢查紀錄。");
+  }
+}
+
 if (errors.length) {
   console.error(`FAIL: 必備數據清單檢查未通過（${errors.length} 項錯誤，${checksPassed} 項通過）：`);
   for (const e of errors) console.error("  ✗", e);
