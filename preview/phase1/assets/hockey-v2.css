@@ -495,3 +495,27 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
     word-break: keep-all;
   }
 }
+
+@media (max-width: 720px) {
+  .metric {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 5px;
+    padding: 7px 0;
+  }
+  .metric .lab {
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 3px 2px;
+    border-radius: 6px;
+    background: var(--away-soft);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .metric .val {
+    min-width: 0;
+    font-size: 12px;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+  }
+}
