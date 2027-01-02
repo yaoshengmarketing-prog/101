@@ -13,6 +13,8 @@ import gzip
 import json
 import os
 import time
+import zlib
+from threading import Lock
 from pathlib import Path
 
 STATS = {"persistHits": 0, "persistSaved": 0}
@@ -89,3 +91,39 @@ def age_seconds(store: Path | None, key: str, now: float | None = None) -> float
         return (time.time() if now is None else now) - _path(store, key).stat().st_mtime
     except OSError:
         return None
+
+
+COLD_START = {}
+_REFRESH_LOCK = Lock()
+_REFRESH_USED = {}
+REFRESH_LIMIT = int(os.environ.get("ESPN_SCHEDULE_REFRESH_LIMIT", "100"))
+
+
+def mark_cold_start(batch: str) -> None:
+    store = basketball_dir() if batch == "basketball" else football_dir()
+    if store is None:
+        return
+    pattern = "*/sched-*.json.gz" if batch == "basketball" else "sched/**/*.json.gz"
+    COLD_START[batch] = not (store.exists() and next(store.glob(pattern), None) is not None)
+
+
+def load_schedule(batch: str, store: Path | None, key: str, max_age: float | None):
+    """分散重抓本季賽程：到期後每輪最多重新抓固定份數，其餘沿用保存資料並由記分板更新。"""
+    if store is None or max_age is None:
+        return load(store, key, max_age)
+    age = age_seconds(store, key)
+    if age is None:
+        return None
+    fraction = (zlib.crc32(key.encode("utf-8")) % 1000) / 999
+    effective = max_age * (0.5 + 0.5 * fraction)
+    if os.environ.get("ESPN_SCHEDULE_STAGGER_DISABLE") == "1":
+        effective = max_age
+    if age <= effective:
+        return load(store, key, max_age)
+    with _REFRESH_LOCK:
+        used = _REFRESH_USED.get(batch, 0)
+        if used < REFRESH_LIMIT:
+            _REFRESH_USED[batch] = used + 1
+            return None
+    # 延後重抓時，保存資料仍會由本輪記分板補上新賽果。
+    return load(store, key, None)

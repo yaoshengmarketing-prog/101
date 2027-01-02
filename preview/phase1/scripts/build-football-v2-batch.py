@@ -548,7 +548,7 @@ def persisted_schedule(league: str, team_id: str, season: int, fixtures: bool, d
     key = f"sched/{league}/{team_id}-{season}" + ("-fixtures" if fixtures else "")
     current = season >= 2026
     if not dest.exists():
-        saved = espn_persist.load(store, key, FOOTBALL_SCHED_MAX_AGE if current else None)
+        saved = espn_persist.load_schedule("football", store, key, FOOTBALL_SCHED_MAX_AGE if current else None)
         if saved is not None:
             count_stat("espnCacheHits")
             payload = saved[0]
@@ -2782,6 +2782,7 @@ def clear_old_games():
 
 
 def build():
+    espn_persist.mark_cold_start("football")
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "games").mkdir(parents=True, exist_ok=True)

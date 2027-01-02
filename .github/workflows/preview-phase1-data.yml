@@ -173,7 +173,7 @@ jobs:
         run: python3 -m pip install --disable-pip-version-check zhconv
       - name: 還原籃球 v2 完賽盒資料
         if: steps.v2_gate.outputs.decision == 'run'
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: /tmp/bball-v2-final-boxes
@@ -185,6 +185,13 @@ jobs:
         continue-on-error: true
         timeout-minutes: 35
         run: python3 -u preview/phase1/scripts/build-basketball-v2-batch.py
+      - name: 保存籃球 v2 完賽盒資料與球隊賽程
+        if: ${{ !cancelled() && steps.v2_gate.outputs.decision == 'run' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: /tmp/bball-v2-final-boxes
+          key: basketball-v2-final-boxes-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: 讀取足球 v2 歷史快取
         id: football_cache
         if: steps.v2_gate.outputs.football == 'run'

@@ -101,6 +101,33 @@ class BudgetTests(unittest.TestCase):
             path = self.write(tmp, {"basketball": {"espnRequests": 40}, "football": {"espnRequests": 150}})
             self.assertEqual(check_espn_budget.check(path), 0)
 
+    def test_cold_start_is_bounded_and_warm_run_is_strict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write(tmp, {"basketball": {"espnRequests": 981, "coldStart": True},
+                                    "football": {"espnRequests": 1011, "coldStart": True}})
+            self.assertEqual(check_espn_budget.check(path), 0)
+            path = self.write(tmp, {"basketball": {"espnRequests": 981, "coldStart": False}})
+            self.assertEqual(check_espn_budget.check(path), 1)
+            path = self.write(tmp, {"basketball": {"espnRequests": 1501, "coldStart": True}})
+            self.assertEqual(check_espn_budget.check(path), 1)
+
+    def test_expired_schedules_refresh_in_small_groups(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Path(tmp)
+            espn_persist._REFRESH_USED.clear()
+            old = time.time() - 4 * 86400
+            for i in range(5):
+                espn_persist.save(store, f"s{i}", {"events": [i]}, fetched_at=old)
+            previous = espn_persist.REFRESH_LIMIT
+            espn_persist.REFRESH_LIMIT = 2
+            try:
+                rows = [espn_persist.load_schedule("test", store, f"s{i}", 3 * 86400) for i in range(5)]
+            finally:
+                espn_persist.REFRESH_LIMIT = previous
+                espn_persist._REFRESH_USED.clear()
+            self.assertEqual(sum(row is None for row in rows), 2)
+            self.assertEqual(sum(row is not None for row in rows), 3)
+
     def test_over_budget_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.write(tmp, {"basketball": {"espnRequests": 981}})

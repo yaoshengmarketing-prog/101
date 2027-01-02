@@ -2165,7 +2165,7 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
                 continue
             pkey = f"{espn_path.replace('/', '-')}/sched-{espn_id}-{season}"
             before_hits = espn_persist.STATS["persistHits"]
-            saved = espn_persist.load(store0, pkey, CURRENT_SCHED_MAX_AGE)
+            saved = espn_persist.load(store0, pkey, None)
             espn_persist.STATS["persistHits"] = before_hits
             if saved is not None:
                 missing_dates.update(unresolved_scoreboard_dates(saved[0], known, saved[1]))
@@ -2184,7 +2184,7 @@ def build_espn_league(league, games, key_fn, team_namer, espn_path, seasons, pla
         pkey = f"{espn_path.replace('/', '-')}/sched-{espn_id}-{season}"
         # 已結束球季的賽程不再變動；本季賽程保存一段時間，期間用本輪記分板更新完賽狀態。
         max_age = None if season < current_season else CURRENT_SCHED_MAX_AGE
-        saved = None if dest.exists() else espn_persist.load(store, pkey, max_age)
+        saved = None if dest.exists() else espn_persist.load_schedule("basketball", store, pkey, max_age)
         if saved is not None:
             payload = saved[0]
             if season == current_season:
@@ -3124,6 +3124,7 @@ def referenced_basketball_games() -> set[str]:
 
 
 def build():
+    espn_persist.mark_cold_start("basketball")
     started = time.monotonic()
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
