@@ -303,7 +303,7 @@ function currentParams() {
         const oddsBits = [g.spreadResult ? `讓分${g.spreadResult}` : "", g.totalResult ? `大小${g.totalResult}` : ""].filter(Boolean).join("・");
         return `<div class="common-game">
           <div class="cg-meta">${g.date}　${g.sideLabel}場${fin}</div>
-          <div class="cg-score">${leftTeam} ${g.teamScore} 比 ${g.oppScore} ${rightTeam}</div>
+          <div class="cg-score">${leftTeam} ${g.teamScore} : ${g.oppScore} ${rightTeam}</div><div class="cg-meta" style="text-align:center">${g.win ? g.teamName : g.oppName}勝</div>
           ${oddsBits ? `<div class="cg-odds">國際盤：${oddsBits}</div>` : ""}
         </div>`;
       };
