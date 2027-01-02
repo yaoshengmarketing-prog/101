@@ -61,7 +61,8 @@ test('運彩賽事清單以 AC米蘭 和 蒙扎 解析後可配對', () => {
 test('別名以 ESPN 編號記錄，顯示名稱跟台灣運彩一致', () => {
   const aliases = readJson('odds-team-aliases.json');
   const names = readJson('team-names.json').football;
-  assert.deepEqual(Object.keys(aliases.footballByEspnId).sort(),['103','110','4007']);
+  assert.deepEqual(Object.keys(aliases.footballByEspnId).sort(),['103','110','3751','4007']);
+  assert.ok(aliases.footballByEspnId['3751'].aliases.includes('艾爾切'));
   assert.ok(aliases.footballByEspnId['103'].aliases.includes('AC米蘭'));
   assert.ok(aliases.footballByEspnId['4007'].aliases.includes('蒙札'));
   assert.deepEqual(aliases.ambiguousFootball['米蘭'],['103','110']);

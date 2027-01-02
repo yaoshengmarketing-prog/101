@@ -567,7 +567,7 @@ function currentParams() {
             ["甲獨贏", data.odds.jia], ["乙獨贏", data.odds.yi], ["甲讓局", data.odds.spreadJia],
             ["大小局", data.odds.total],
           ], "國際盤") : ""}
-          ${C.lotteryOdds(data.odds?.taiwan)}
+          ${C.lotteryOdds(data.odds?.taiwan)} ${data.odds?.taiwan && data.odds?.taiwanNames ? C.statGrid(["jia","yi"].filter(side=>data.odds.taiwanNames[side]).map(side=>[data[side].name+(side==="jia"?"（甲）":"（乙）"),data.odds.taiwanNames[side]]),"台灣運彩投注單名稱") : ""}
           ${(data.jia.oddsSplits?.matchedMatches || data.yi.oddsSplits?.matchedMatches) ? `<h3>近五十二週國際盤熱門與冷門戰績</h3>
           ${compareHead(data)}
           ${metric("身為熱門", data.jia.oddsSplits?.asFavorite?.record ? C.statGrid([["戰績", data.jia.oddsSplits.asFavorite.record], ["樣本", `${data.jia.oddsSplits.asFavorite.matches} 場`]]) : "", data.yi.oddsSplits?.asFavorite?.record ? C.statGrid([["戰績", data.yi.oddsSplits.asFavorite.record], ["樣本", `${data.yi.oddsSplits.asFavorite.matches} 場`]]) : "")}
