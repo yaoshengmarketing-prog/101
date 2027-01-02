@@ -33,6 +33,22 @@ from tennis_v2_names import (
     zh_round,
     zh_tourney,
 )
+from tennis_v2_enrichment import (
+    compute_common_opponents,
+    compute_odds_splits,
+    compute_player_bio,
+    compute_surface_splits,
+    compute_tier_splits,
+    compute_venue_speed_3y,
+    enrich_agg_and_display,
+    enrich_h2h_meetings,
+    enrich_match_hands,
+    enrich_rest_and_same_rest,
+    load_csv_cached,
+    load_hf_odds_index,
+    load_latest_rank_points,
+    load_players_map,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -141,8 +157,7 @@ def fetch(url: str, dest: Path) -> bytes:
 
 
 def load_csv(path: Path) -> list[dict]:
-    with path.open(encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+    return load_csv_cached(path)
 
 
 def parse_ta(path: Path) -> list[list]:
@@ -289,10 +304,11 @@ def ensure_sources():
         fetch(f"{base}/{prefix}_rankings_current.csv", CACHE / f"{prefix}_rankings_current.csv")
     except RuntimeError:
         pass
-    try:
-        fetch(f"{HF_ROOT}/{prefix}_matches_2026.csv", CACHE / f"hf_{prefix}_matches_2026.csv")
-    except RuntimeError:
-        pass
+    for hf_year in (2025, 2026):
+        try:
+            fetch(f"{HF_ROOT}/{prefix}_matches_{hf_year}.csv", CACHE / f"hf_{prefix}_matches_{hf_year}.csv")
+        except RuntimeError:
+            pass
     try:
         fetch(RANK_JS[prefix], CACHE / f"curr_rank_{prefix}.js")
     except RuntimeError:
@@ -1257,6 +1273,7 @@ def event_path(matches):
         })
     return {
         "matches": len(rows),
+        "distinctOpponents": len({m["opp"] for m in rows}),
         "sets": cum_sets,
         "games": cum_games,
         "minutes": cum_min,
@@ -1384,11 +1401,13 @@ def player_profile(name, pid, matches, ta_index):
     for key, label in RANGE_LABELS.items():
         rows = filter_range(matches, key)
         agg = aggregate(rows)
+        disp = display_pack(agg)
+        enrich_agg_and_display(rows, agg, disp)
         ranges[key] = {
             "label": label,
             "recordHeading": RECORD_HEADINGS[key],
             "agg": agg,
-            "display": display_pack(agg),
+            "display": disp,
         }
     recent = recent_list(matches, ta_index, name, 10)
     last10 = recorded(matches)[-10:]
@@ -1465,13 +1484,36 @@ def build_snapshot(spec: dict | None = None) -> dict:
     ta_index = load_ta_index()
     jia_id = JIA_ID or lookup_player_id(JIA)
     yi_id = YI_ID or lookup_player_id(YI)
+    prefix = tour_prefix()
+    players_map = load_players_map(CACHE, prefix)
+    rank_pts_map = load_latest_rank_points(CACHE, prefix, CUTOFF)
+    hf_index = load_hf_odds_index(CACHE, prefix)
     jia_matches = collect_player_matches(all_rows, JIA, ta_index)
     yi_matches = collect_player_matches(all_rows, YI, ta_index)
+    enrich_match_hands(jia_matches, players_map)
+    enrich_match_hands(yi_matches, players_map)
     jia = player_profile(JIA, jia_id, jia_matches, ta_index)
     yi = player_profile(YI, yi_id, yi_matches, ta_index)
+    cutoff_year = int(CUTOFF[:4])
+    jia["bio"] = compute_player_bio(JIA, jia_id, CUTOFF, players_map, rank_pts_map, hf_index, jia_matches)
+    yi["bio"] = compute_player_bio(YI, yi_id, CUTOFF, players_map, rank_pts_map, hf_index, yi_matches)
+    jia["surfaceSplits"] = compute_surface_splits(jia_matches, WINDOW_52, EVENT_KEY, cutoff_year, zh_round)
+    yi["surfaceSplits"] = compute_surface_splits(yi_matches, WINDOW_52, EVENT_KEY, cutoff_year, zh_round)
+    jia["tierSplits"] = compute_tier_splits(jia_matches, yi.get("rank"), WINDOW_52)
+    yi["tierSplits"] = compute_tier_splits(yi_matches, jia.get("rank"), WINDOW_52)
+    jia["sameRest"] = enrich_rest_and_same_rest(jia_matches, jia["rest"], jia["retirements"], CUTOFF, WINDOW_52, SURFACE_PREF, surface_label, zh_player, tw_date)
+    yi["sameRest"] = enrich_rest_and_same_rest(yi_matches, yi["rest"], yi["retirements"], CUTOFF, WINDOW_52, SURFACE_PREF, surface_label, zh_player, tw_date)
+    jia["oddsSplits"] = compute_odds_splits(jia_matches, JIA, hf_index, WINDOW_52)
+    yi["oddsSplits"] = compute_odds_splits(yi_matches, YI, hf_index, WINDOW_52)
+    common_opponents = compute_common_opponents(
+        jia_matches, yi_matches, JIA, YI, CUTOFF, WINDOW_52, hf_index,
+        zh_player, zh_tourney, zh_round, surface_label, score_text_oriented,
+    )
     h2h = h2h_block(all_rows, ta_index)
+    enrich_h2h_meetings(h2h, all_rows, JIA, YI, hf_index, serve_pack, names_match)
     tour = tour_average(all_rows)
-    venue = venue_speed(all_rows)
+    venue3 = compute_venue_speed_3y(all_rows, CACHE, prefix, EVENT_KEY, cutoff_year, parse_score)
+    venue = venue3 if venue3.get("matches") else venue_speed(all_rows)
     jia_zh = zh_player(JIA)
     yi_zh = zh_player(YI)
     meta = spec or {}
@@ -1502,6 +1544,7 @@ def build_snapshot(spec: dict | None = None) -> dict:
         "jia": jia,
         "yi": yi,
         "h2h": h2h,
+        "commonOpponents": common_opponents,
         "tourAverage": tour,
         "venueSpeed": venue,
         "odds": {

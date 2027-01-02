@@ -5,6 +5,9 @@ import re
 
 PLAYERS = {
     "Coco Gauff": "高芙",
+    "Elizara Yaneva": "亞內娃",
+    "Andrea Lazaro Garcia": "拉薩羅·加西亞",
+    "Francesca Jones": "法蘭西絲卡·瓊斯",
     "Yulia Putintseva": "普汀塞娃",
     "Linda Noskova": "諾斯科娃",
     "Victoria Mboko": "姆博科",
@@ -663,6 +666,7 @@ TOURNEYS = {
     "Buenos Aires": "布宜諾斯艾利斯網賽",
     "Bogota 125": "波哥大挑戰賽",
     "United Cup": "聯合盃",
+    "ATP United Cup": "聯合盃",
     "Indian Wells Finals": "印地安泉年終賽",
     "Iasi": "雅西網賽",
     "BJK Cup Qualifiers": "聯邦盃資格賽",
