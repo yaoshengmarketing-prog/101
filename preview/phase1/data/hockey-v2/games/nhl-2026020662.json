@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027/01/02 18:41",
+  "updatedAt": "2027/01/02 19:21",
   "match": {
     "id": "2026020662",
     "scoreboard": {
@@ -43,10 +43,10 @@
     }
   },
   "leagueAvg": {
-    "avgGoalsFor": 3.18,
-    "avgGoalsAgainst": 3.18,
+    "avgGoalsFor": 3.17,
+    "avgGoalsAgainst": 3.17,
     "avgTotalGoals": 6.35,
-    "teamGames": 1298
+    "teamGames": 1308
   },
   "compareHeader": {
     "away": "卡加利火焰（客）",
@@ -743,7 +743,7 @@
     "away": [
       {
         "name": "亞當·克拉普卡",
-        "status": "出賽成疑",
+        "status": "長期傷兵名單",
         "part": "上肢",
         "pos": "右翼",
         "gp": 41,
@@ -760,7 +760,7 @@
       },
       {
         "name": "德文·科利",
-        "status": "缺陣",
+        "status": "出賽成疑",
         "part": "未公開",
         "pos": "守門員",
         "gp": 17,
@@ -2230,6 +2230,45 @@
       }
     },
     {
+      "oppName": "納許維爾掠奪者",
+      "awayTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "date": "12/09",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "卡加利火焰",
+            "oppName": "納許維爾掠奪者",
+            "teamScore": 6,
+            "oppScore": 5,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 0 敗",
+        "games": [
+          {
+            "date": "12/23",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "溫尼伯噴射機",
+            "oppName": "納許維爾掠奪者",
+            "teamScore": 3,
+            "oppScore": 2,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "過",
+            "totalResult": "小"
+          }
+        ]
+      }
+    },
+    {
       "oppName": "達拉斯星辰",
       "awayTeam": {
         "record": "0 勝 1 敗",
@@ -2303,45 +2342,6 @@
             "finish": "正規",
             "spreadResult": "倒",
             "totalResult": "大"
-          }
-        ]
-      }
-    },
-    {
-      "oppName": "納許維爾掠奪者",
-      "awayTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "date": "12/09",
-            "home": true,
-            "sideLabel": "主",
-            "teamName": "卡加利火焰",
-            "oppName": "納許維爾掠奪者",
-            "teamScore": 6,
-            "oppScore": 5,
-            "win": true,
-            "finish": "正規",
-            "spreadResult": "",
-            "totalResult": ""
-          }
-        ]
-      },
-      "homeTeam": {
-        "record": "1 勝 0 敗",
-        "games": [
-          {
-            "date": "12/23",
-            "home": false,
-            "sideLabel": "客",
-            "teamName": "溫尼伯噴射機",
-            "oppName": "納許維爾掠奪者",
-            "teamScore": 3,
-            "oppScore": 2,
-            "win": true,
-            "finish": "正規",
-            "spreadResult": "過",
-            "totalResult": "小"
           }
         ]
       }
@@ -4947,8 +4947,12 @@
     ]
   },
   "odds": {
-    "international": "尚未開盤",
-    "movement": null,
+    "international": "溫尼伯噴射機讓 1.5 球　大小 6.5 球",
+    "movement": {
+      "openText": "溫尼伯噴射機讓 1.5 球　大小 6.5 球",
+      "closeText": "溫尼伯噴射機讓 1.5 球　大小 6.5 球",
+      "changed": false
+    },
     "taiwan": "尚未開盤",
     "away": {
       "text": "3 過 4 倒 1 走",
