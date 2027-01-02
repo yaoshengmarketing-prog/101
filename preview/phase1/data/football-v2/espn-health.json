@@ -1,13 +1,14 @@
 {
-  "status": "persistent_failure",
-  "lastAttemptAt": "2027-01-02T00:59:39Z",
-  "lastSuccessAt": null,
-  "consecutiveFailures": 18,
-  "refreshedGames": 0,
+  "status": "ok",
+  "lastAttemptAt": "2027-01-02T01:51:07Z",
+  "lastSuccessAt": "2027-01-02T01:51:07Z",
+  "consecutiveFailures": 0,
+  "refreshedGames": 41,
   "requests": {
-    "espnRequests": 3,
-    "http403": 3
+    "espnRequests": 5698,
+    "espnResponses": 5698,
+    "espnCacheHits": 88
   },
-  "error": "來源拒絕或失敗 403 https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270101",
-  "nextRetryAt": "2027-01-02T01:29:39Z"
+  "error": null,
+  "nextRetryAt": null
 }

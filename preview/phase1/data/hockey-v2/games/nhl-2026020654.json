@@ -1,15 +1,32 @@
 {
-  "updatedAt": "2027/01/02 09:01",
+  "updatedAt": "2027/01/02 09:53",
   "match": {
     "id": "2026020654",
     "scoreboard": {
       "start": "2027-01-01T23:00:00Z",
-      "status": "進行中",
-      "awayScore": 3,
+      "status": "已結束",
+      "awayScore": 5,
       "homeScore": 2,
       "clock": null,
-      "period": 2,
-      "finish": ""
+      "period": 3,
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 1,
+          "home": 2
+        },
+        {
+          "period": 2,
+          "away": 2,
+          "home": 0
+        },
+        {
+          "period": 3,
+          "away": 2,
+          "home": 0
+        }
+      ],
+      "finish": "正規時間結束"
     },
     "awayAliases": [
       "MIN"
@@ -27,15 +44,15 @@
     "city": "匹茲堡",
     "away": {
       "name": "明尼蘇達荒野",
-      "rankText": "西區第 2　57 分",
-      "record": "25 勝 9 敗 7 延長敗",
-      "played": 41
+      "rankText": "西區第 2　59 分",
+      "record": "26 勝 9 敗 7 延長敗",
+      "played": 42
     },
     "home": {
       "name": "匹茲堡企鵝",
       "rankText": "東區第 15　33 分",
-      "record": "15 勝 22 敗 3 延長敗",
-      "played": 40
+      "record": "15 勝 23 敗 3 延長敗",
+      "played": 41
     }
   },
   "compareHeader": {
@@ -354,11 +371,6 @@
         "name": "葉戈爾·奇納霍夫",
         "status": "長期傷兵名單",
         "part": "下肢"
-      },
-      {
-        "name": "萊恩·葛雷夫斯",
-        "status": "長期傷兵名單",
-        "part": "膝傷"
       }
     ]
   },
