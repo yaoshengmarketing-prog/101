@@ -311,3 +311,8 @@ jobs:
       - name: 足球 ESPN 更新健康檢查
         if: ${{ !cancelled() }}
         run: python3 preview/phase1/scripts/football_espn_state.py check
+      - name: ESPN 請求預算檢查
+        if: ${{ !cancelled() }}
+        run: |
+          python3 preview/phase1/scripts/test-espn-persist.py
+          python3 preview/phase1/scripts/check-espn-budget.py
