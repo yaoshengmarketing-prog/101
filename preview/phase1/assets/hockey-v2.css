@@ -470,3 +470,28 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
   .common-sides { grid-template-columns: minmax(0, 1fr); }
   section.block { scroll-margin-top: 76px; }
 }
+
+
+#odds .match-score .score-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (max-width: 720px) {
+  .metric {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 7px 0;
+  }
+  .metric .lab {
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+  .metric .val {
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: break-word;
+    word-break: keep-all;
+  }
+}

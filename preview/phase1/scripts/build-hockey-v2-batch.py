@@ -19,6 +19,7 @@ from hockey_v2_enrichment import (
     POS_ZH,
     build_standings_timeline,
     compute_coach_history,
+    HOCKEY_COACH_NAMES,
     compute_comparisons,
     compute_extended_pack,
     compute_goalie_extras,
@@ -1787,8 +1788,9 @@ def build_snapshot(
     h_inj = enrich_injuries(home, injuries.get(home) or [], rosters.get(home) or {})
     a_ret = compute_returning_players(away_rows, compact_by_id, rosters.get(away) or {}, names().player)
     h_ret = compute_returning_players(home_rows, compact_by_id, rosters.get(home) or {}, names().player)
-    a_coach = compute_coach_history(away_rows, compact_by_id, names().player)
-    h_coach = compute_coach_history(home_rows, compact_by_id, names().player)
+    coach_name = lambda english: HOCKEY_COACH_NAMES.get(english) or names().player(english)
+    a_coach = compute_coach_history(away_rows, compact_by_id, coach_name)
+    h_coach = compute_coach_history(home_rows, compact_by_id, coach_name)
     snap = {
         "updatedAt": taiwan_today().strftime("%Y/%m/%d %H:%M"),
         "match": {

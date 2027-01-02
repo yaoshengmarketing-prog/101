@@ -128,11 +128,14 @@ function currentParams() {
     }
     function historySpread(text, team, opp) {
       const raw = String(text ?? "");
+      if (!raw) return "";
       if (raw.includes("平手")) return "平手";
       const received = raw.match(/受讓\s*([0-9.]+)/);
-      if (received) return `${opp} -${received[1]}`;
+      if (received) return opp + "讓 " + received[1] + " 球";
+      const named = raw.match(/^(.+?)\s*讓\s*([0-9.]+)\s*球?$/);
+      if (named) return named[1].trim() + "讓 " + named[2] + " 球";
       const gave = raw.match(/讓\s*([0-9.]+)/);
-      if (gave) return `${team} -${gave[1]}`;
+      if (gave) return team + "讓 " + gave[1] + " 球";
       return raw;
     }
     function injuryBlock(list, name) {
@@ -284,7 +287,7 @@ function currentParams() {
         return `<div class="mini"><strong>${x.name}</strong><div class="when">${meta}</div>${stats ? `<div class="when">${stats}</div>` : ""}${l10 ? `<div class="when">${l10}</div>` : ""}</div>`;
       }).join("")}</div>` : `<p class="note">${teamName}目前公開名單無傷停登錄。</p>`;
       const retHtml = (retList || []).length ? `<div class="tag-row">${retList.map(r => `<span class="tag-pill">近期回歸：${r.name}（${r.pos}・${r.note}）</span>`).join("")}</div>` : "";
-      const coachHtml = coach?.current ? `<p class="note">本季總教練：${coach.current}（${coach.changed ? `本季曾換帥，共 ${coach.segments.length} 任` : "本季未換帥"}：${(coach.segments || []).map(s => `${s.coach} ${s.record}`).join(" → ")}）</p>` : "";
+      const coachHtml = coach?.current ? '<div class="mini"><strong>本季總教練：' + coach.current + '</strong><div class="when">' + (coach.changed ? '本季曾換帥，共 ' + coach.segments.length + ' 任' : '本季未換帥') + '</div><div class="mini-grid">' + (coach.segments || []).map(s => miniCell(s.coach + ' 本季帶隊', s.record)).join('') + '</div></div>' : '';
       return injHtml + retHtml + coachHtml;
     }
     function commonOpponentsSection(data, awayName, homeName) {

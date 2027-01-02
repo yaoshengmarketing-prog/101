@@ -1054,6 +1054,43 @@ def compute_goalie_extras(
     return goalies_packed, b2b_pattern
 
 
+HOCKEY_COACH_NAMES = {
+    'Andrew Brunette': '安德魯·布魯內特',
+    'André Tourigny': '安德烈·圖里尼',
+    'Dan Muse': '丹·繆斯',
+    'Gerard Gallant': '傑拉德·蓋倫',
+    'Glen Gulutzan': '格倫·古魯贊',
+    'Jared Bednar': '賈瑞德·貝德納',
+    'Jeff Blashill': '傑夫·布拉希爾',
+    'Jim Hiller': '吉姆·希勒',
+    'Jim Montgomery': '吉姆·蒙哥馬利',
+    'Joel Quenneville': '喬爾·奎內維爾',
+    'John Hynes': '約翰·海因斯',
+    'Jon Cooper': '喬恩·庫柏',
+    'Lane Lambert': '萊恩·蘭伯特',
+    'Lindy Ruff': '林迪·魯夫',
+    'Manny Malhotra': '曼尼·馬爾霍特拉',
+    'Marco Sturm': '馬可·斯圖姆',
+    'Martin St. Louis': '馬丁·聖路易',
+    'Mike Babcock': '麥克·巴布科克',
+    'Mike Sullivan': '麥克·蘇利文',
+    'Paul Maurice': '保羅·莫里斯',
+    'Peter DeBoer': '彼得·德波爾',
+    'Peter Laviolette': '彼得·拉維奧萊特',
+    'Rick Bowness': '里克·邦內斯',
+    'Rick Tocchet': '里克·托切特',
+    "Rod Brind'Amour": '羅德·布蘭達摩',
+    'Ryan Craig': '萊恩·克雷格',
+    'Ryan Huska': '萊恩·胡斯卡',
+    'Ryan Warsofsky': '萊恩·瓦索夫斯基',
+    'Scott Arniel': '史考特·阿尼爾',
+    'Sheldon Keefe': '謝爾登·基夫',
+    'Spencer Carbery': '史賓賽·卡貝里',
+    'Todd McLellan': '陶德·麥克萊倫',
+    'Travis Green': '崔維斯·格林',
+}
+
+
 def compute_coach_history(team_rows: list[dict], compact_by_id: dict[int, dict], name_fn: Callable[[str], str] | None = None) -> dict:
     """從本季完賽 right-rail headCoach 追蹤總教練名單與換帥前後戰績 (#29)。"""
     segments: list[dict] = []
