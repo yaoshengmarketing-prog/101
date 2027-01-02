@@ -2970,6 +2970,11 @@ def run():
         if not isinstance(err, RuntimeError) or not ESPN_STOPPED.is_set() or not any((OUT_DIR / "games").glob("*.json")):
             raise
         refresh_saved_football()
+        try:
+            import football_fallback
+            football_fallback.apply_fallback()
+        except Exception as err:
+            print("德甲備援未完成", err)
         print("足球 ESPN 請求統計", json.dumps(FETCH_STATS, ensure_ascii=False), "本次全新建立 0 場", flush=True)
         return
     refreshed = int(RUN_RESULT.get("refreshedGames") or 0)
