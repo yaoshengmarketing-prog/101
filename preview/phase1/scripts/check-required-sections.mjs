@@ -335,6 +335,25 @@ if (warnings.length) {
   }
 }
 
+// 8. 新版單場頁必須顯示已擷取的台灣運彩盤；沒有盤口時留空。
+{
+  const { checkV2Lottery, checkHockeyV2Lottery } = await import("./v2-lottery.mjs");
+  const dataDir = path.join(previewDir, "data");
+  const lotteryErrors = [...checkV2Lottery(dataDir), ...await checkHockeyV2Lottery(dataDir)];
+  errors.push(...lotteryErrors);
+  if (!lotteryErrors.length) checksPassed++;
+  const need = (ok, message) => { if (ok) checksPassed++; else errors.push(message); };
+  for (const [sport, file, expression] of [
+    ["足球", "football-v2.js", "C.lotteryOdds(data.odds.taiwan)"],
+    ["籃球", "basketball-v2.js", "C.lotteryOdds(data.lines?.taiwan?.status)"],
+    ["網球", "tennis-v2.js", "C.lotteryOdds(data.odds?.taiwan)"],
+    ["冰球", "hockey-v2.js", "taiwanOdds(data.odds.taiwan, [awayName, homeName])"],
+  ]) {
+    const js = fs.readFileSync(path.join(previewDir, "assets", file), "utf8");
+    need(js.includes(expression), "[運彩盤] " + sport + "新版單場頁未渲染運彩盤口");
+  }
+}
+
 if (errors.length) {
   console.error(`FAIL: 必備數據清單檢查未通過（${errors.length} 項錯誤，${checksPassed} 項通過）：`);
   for (const e of errors) console.error("  ✗", e);

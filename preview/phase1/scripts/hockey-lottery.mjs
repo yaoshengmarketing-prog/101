@@ -220,17 +220,32 @@ export async function syncHockeyV2Lottery(dataDir,io = diskFiles) {
   for (const {file,snapshot} of snapshots) {
     const {id,away,home,scoreboard} = snapshot.match;
     const teams = [teamKey(away?.name),teamKey(home?.name)];
-    const market = savedHockeyScoreboard(archive,{start:scoreboard.start,teams});
-    if (!market) continue;
     const current = legacy?.games?.find(game => game.id === 'nhl-' + id && game.away.key === teams[0] &&
       game.home.key === teams[1] && Date.parse(game.start) === Date.parse(scoreboard.start));
+    let market = savedHockeyScoreboard(archive,{start:scoreboard.start,teams});
+    // 舊冰球頁保存的運彩盤口；只有封存檔完全沒有這場時才使用。
+    if (!market && !archive.some(row => matchesHockeyScoreboard(row,{start:scoreboard.start,teams}))) {
+      const saved = current?.hockey?.taiwan;
+      const observed = hockeyLotteryTime(saved);
+      if (saved && /^\d{4}$/.test(saved.code ?? '') && Object.keys(saved.markets ?? {}).length &&
+          Number.isFinite(observed) && observed <= Date.now() && observed < Date.parse(scoreboard.start)) {
+        market = saved;
+      }
+    }
+    if (!market) continue;
     const previous = snapshot.odds?.taiwan;
     let taiwan = mergeHockeyLottery(market,current?.hockey?.taiwan);
     if (previous?.code === taiwan.code) taiwan = mergeHockeyLottery(previous,taiwan);
     if (scoreboard.status !== '未開賽') taiwan = {...taiwan,availability:'closed'};
     if (isDeepStrictEqual(previous,taiwan)) continue;
     snapshot.odds = {...snapshot.odds,taiwan};
-    await io.writeText(file,JSON.stringify(snapshot,null,2) + '\n');
+    let targeted = null;
+    if (io === diskFiles) {
+      const {replaceJsonField} = await import('./json-field.mjs');
+      const {readFile} = await import('node:fs/promises');
+      targeted = replaceJsonField(await readFile(file,'utf8'),['odds','taiwan'],taiwan);
+    }
+    await io.writeText(file,targeted ?? (JSON.stringify(snapshot,null,2) + '\n'));
     updated.push(file);
   }
   return updated;

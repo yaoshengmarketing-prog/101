@@ -536,7 +536,7 @@
         <h1 class="match-heading">${C.matchHeading(heading, game, C.leagueLabel(data.game.leagueId || data.game.league))}</h1>
         ${C.matchBoard(game, badges)}
         <div class="meta">${has(data.game.venue) ? `<span>場館　${C.locationText(data.game.venue)}</span>` : ""}${has(data.game.city) ? `<span>城市　${C.locationText(data.game.city)}</span>` : ""}${data.away.rest?.highAltitude ? `<span class="chip dtd">高海拔主場 ${data.away.rest.venueElevationM} 公尺</span>` : ""}</div>
-        <div class="lines">${line}${C.statGrid([["台灣運彩盤", data.lines?.taiwan?.status]])}</div>
+        <div class="lines">${line}${C.lotteryOdds(data.lines?.taiwan?.status)}</div>
         <p class="note">${C.ODDS_NOTE}</p>
       </header>
 

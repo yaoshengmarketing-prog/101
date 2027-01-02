@@ -761,7 +761,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           ${data.odds.internationalMove ? compactTable(["本場國際盤", "開盤", "目前"],
             [["讓球", data.odds.internationalMove.spread?.open, data.odds.internationalMove.spread?.current],
              ["大小", data.odds.internationalMove.total?.open, data.odds.internationalMove.total?.current]]) : ""}
-          ${C.statGrid([["台灣運彩盤", data.odds.taiwan]])}
+          ${C.lotteryOdds(data.odds.taiwan)}
           <p class="note">運彩盤不參與任何計算。${C.ODDS_NOTE}</p>
           ${C.marketStats(data.ats.away.text, data.ou.away.text, `${data.match.away.name}近 10 場國際盤`)}
           ${C.marketStats(data.ats.home.text, data.ou.home.text, `${data.match.home.name}近 10 場國際盤`)}
