@@ -250,12 +250,25 @@ jobs:
         with:
           path: /tmp/hockey-v2-final-cache
           key: hockey-v2-final-cache-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 還原網球公開對戰檔快取
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/tennis-v2/src
+          key: tennis-v2-src-cache-v1-\${{ runner.os }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+          restore-keys: tennis-v2-src-cache-v1-\${{ runner.os }}-
       - name: 網球 v2 每日批次
         id: v2_tennis
         if: steps.v2_gate.outputs.decision == 'run'
         continue-on-error: true
         timeout-minutes: 10
         run: python3 preview/phase1/scripts/build-tennis-v2-batch.py
+      - name: 保存網球公開對戰檔快取
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/tennis-v2/src
+          key: tennis-v2-src-cache-v1-\${{ runner.os }}-\${{ github.run_id }}-\${{ github.run_attempt }}
+
       - name: 冬季運動 v2 預先寫入可讀 HTML
         run: |
           node preview/phase1/scripts/hockey-lottery.mjs
