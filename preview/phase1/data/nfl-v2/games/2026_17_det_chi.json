@@ -1,6 +1,6 @@
 {
   "schema": "nfl-v2",
-  "builtAt": "2027/01/02 23:12",
+  "builtAt": "2027/01/02 23:27",
   "game": {
     "id": "2026_17_det_chi",
     "gameId": "2026_17_DET_CHI",
@@ -48,7 +48,16 @@
     "roof": "露天球場",
     "surface": "天然草",
     "elevationM": 181,
-    "weather": null
+    "weather": {
+      "tempC": 5.2,
+      "humidityPct": 64,
+      "precipProbPct": 0,
+      "precipMm": 0.0,
+      "snowCm": 0.0,
+      "windKmh": 25.9,
+      "gustKmh": 47.2,
+      "windDir": "東南風"
+    }
   },
   "odds": {
     "international": {
@@ -547,40 +556,6 @@
         ]
       },
       {
-        "opponent": "聖徒",
-        "opponentRecord": "5-10",
-        "awayGames": [
-          {
-            "date": "09/13",
-            "site": "主",
-            "awayShort": "聖徒",
-            "homeShort": "獅",
-            "awayScore": 30,
-            "homeScore": 31,
-            "winner": "home",
-            "spreadText": "獅 -7",
-            "totalLine": 49.5,
-            "ats": "倒",
-            "ou": "大"
-          }
-        ],
-        "homeGames": [
-          {
-            "date": "11/22",
-            "site": "主",
-            "awayShort": "聖徒",
-            "homeShort": "熊",
-            "awayScore": 13,
-            "homeScore": 21,
-            "winner": "home",
-            "spreadText": "熊 -11.5",
-            "totalLine": 47.5,
-            "ats": "倒",
-            "ou": "小"
-          }
-        ]
-      },
-      {
         "opponent": "海盜",
         "opponentRecord": "6-9",
         "awayGames": [
@@ -611,6 +586,40 @@
             "totalLine": 47.5,
             "ats": "倒",
             "ou": "大"
+          }
+        ]
+      },
+      {
+        "opponent": "聖徒",
+        "opponentRecord": "5-10",
+        "awayGames": [
+          {
+            "date": "09/13",
+            "site": "主",
+            "awayShort": "聖徒",
+            "homeShort": "獅",
+            "awayScore": 30,
+            "homeScore": 31,
+            "winner": "home",
+            "spreadText": "獅 -7",
+            "totalLine": 49.5,
+            "ats": "倒",
+            "ou": "大"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "11/22",
+            "site": "主",
+            "awayShort": "聖徒",
+            "homeShort": "熊",
+            "awayScore": 13,
+            "homeScore": 21,
+            "winner": "home",
+            "spreadText": "熊 -11.5",
+            "totalLine": 47.5,
+            "ats": "倒",
+            "ou": "小"
           }
         ]
       },

@@ -1,6 +1,6 @@
 {
   "schema": "nfl-v2",
-  "builtAt": "2027/01/02 23:12",
+  "builtAt": "2027/01/02 23:27",
   "game": {
     "id": "2026_17_phi_sf",
     "gameId": "2026_17_PHI_SF",
@@ -48,7 +48,16 @@
     "roof": "露天球場",
     "surface": "天然草",
     "elevationM": 10,
-    "weather": null
+    "weather": {
+      "tempC": 10.7,
+      "humidityPct": 87,
+      "precipProbPct": 9,
+      "precipMm": 0.7,
+      "snowCm": 0.0,
+      "windKmh": 11.9,
+      "gustKmh": 18.0,
+      "windDir": "西北風"
+    }
   },
   "odds": {
     "international": {
@@ -445,40 +454,6 @@
         ]
       },
       {
-        "opponent": "巨人",
-        "opponentRecord": "8-6-1",
-        "awayGames": [
-          {
-            "date": "11/08",
-            "site": "主",
-            "awayShort": "巨人",
-            "homeShort": "老鷹",
-            "awayScore": 19,
-            "homeScore": 11,
-            "winner": "away",
-            "spreadText": "巨人 -3",
-            "totalLine": 38.5,
-            "ats": "倒",
-            "ou": "小"
-          }
-        ],
-        "homeGames": [
-          {
-            "date": "12/06",
-            "site": "客",
-            "awayShort": "49人",
-            "homeShort": "巨人",
-            "awayScore": 33,
-            "homeScore": 23,
-            "winner": "away",
-            "spreadText": "49人 -7",
-            "totalLine": 47.5,
-            "ats": "過",
-            "ou": "大"
-          }
-        ]
-      },
-      {
         "opponent": "紅雀",
         "opponentRecord": "4-11",
         "awayGames": [
@@ -508,6 +483,40 @@
             "spreadText": "49人 -7.5",
             "totalLine": 48.5,
             "ats": "倒",
+            "ou": "大"
+          }
+        ]
+      },
+      {
+        "opponent": "巨人",
+        "opponentRecord": "8-6-1",
+        "awayGames": [
+          {
+            "date": "11/08",
+            "site": "主",
+            "awayShort": "巨人",
+            "homeShort": "老鷹",
+            "awayScore": 19,
+            "homeScore": 11,
+            "winner": "away",
+            "spreadText": "巨人 -3",
+            "totalLine": 38.5,
+            "ats": "倒",
+            "ou": "小"
+          }
+        ],
+        "homeGames": [
+          {
+            "date": "12/06",
+            "site": "客",
+            "awayShort": "49人",
+            "homeShort": "巨人",
+            "awayScore": 33,
+            "homeScore": 23,
+            "winner": "away",
+            "spreadText": "49人 -7",
+            "totalLine": 47.5,
+            "ats": "過",
             "ou": "大"
           }
         ]
