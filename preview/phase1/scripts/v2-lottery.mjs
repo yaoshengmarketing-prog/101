@@ -7,7 +7,9 @@ import { isDeepStrictEqual } from 'node:util';
 import { previewFootballOdds } from '../../../football/scripts/official-odds.mjs';
 import { capturedNbaMarket } from './nba-line-snapshots.mjs';
 import { lotteryNumber, lotteryPrice, lotterySide } from './lottery-markets.mjs';
-import { replaceJsonField } from './json-field.mjs';
+import { replaceJsonField, setAdjacentJsonField } from './json-field.mjs';
+import { tennisMatches } from './tennis-lottery-match.mjs';
+import { teamNameIndex, rawTeamOrientation, rawFootballMarket } from './lottery-team-names.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const defaultDataDir = path.resolve(here, '../data');
@@ -22,16 +24,6 @@ const taipeiDate = value => {
 };
 const datePattern = /^\d{4}-\d{2}-\d{2}\.json$/;
 const placeholders = /^(?:未提供|待公布|尚未開盤|暫無資料|[-–—]+)$/;
-
-function playerKey(value) {
-  let text = clean(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  if (text.includes(',')) {
-    const [last, ...first] = text.split(',');
-    text = first.join(' ') + ' ' + last;
-  }
-  text = text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  return text === 'aleksandr shevchenko' ? 'alexander shevchenko' : text;
-}
 
 function pageDate(game) {
   const m = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(game.taiwanDate ?? '');
@@ -180,13 +172,15 @@ export function v2LotteryPlan(dataDir = defaultDataDir, options = {}) {
       for (const name of list('lottery-raw', datePattern)) {
         if (!days.has(name.slice(0, 10))) continue;
         for (const row of read('lottery-raw/' + name)?.games ?? []) {
-          if (['TNS', 'BKB'].includes(row.idfosporttype) && (!row.idfoeventtype || row.idfoeventtype === 'MATCH')) raw.push(row);
+          if (['TNS', 'BKB', 'FBL'].includes(row.idfosporttype) && (!row.idfoeventtype || row.idfoeventtype === 'MATCH')) raw.push(row);
         }
       }
     }
     return raw;
   };
 
+  let teamIndex;
+  const teams = (...args) => (teamIndex ??= teamNameIndex(dataDir))(...args);
   const results = [];
   for (const page of pages) {
     const {sport, data, game} = page;
@@ -212,23 +206,27 @@ export function v2LotteryPlan(dataDir = defaultDataDir, options = {}) {
       if (events.size !== 1) return;
       for (const {row, reversed} of matches) {
         const market = rawMarket(row, reversed);
+        if (market && sport === 'tennis') {
+          const original = reversed ? [row.participantname_home, row.participantname_away] : [row.participantname_away, row.participantname_home];
+          const names = {};
+          ['jia','yi'].forEach((side,i)=>{
+            let name=clean(original[i]);
+            if (!/[\u3400-\u9fff]/.test(name)) return;
+            name=name.replace(/^(?:[A-Za-z][.．\s-]+)+/,'').replace(/[.．・]/g,'·');
+            const site=side==='jia'?first:second;
+            const compact=v=>clean(v).replace(/[^\p{L}\p{N}]/gu,'');
+            if(name && !compact(name).includes(compact(site))) names[side]=name;
+          });
+          if(Object.keys(names).length) market.names=names;
+        }
         if (market) add({...market, capturedAt: new Date(row.lastObservedAt ?? row.firstObservedAt).toISOString()});
       }
     };
 
     if (sport === 'tennis') {
-      const aliases = side => new Set([data[side]?.name, ...(game[side === 'jia' ? 'awayAliases' : 'homeAliases'] ?? [])]
-        .map(playerKey).filter(Boolean));
-      const a = aliases('jia'), b = aliases('yi'), date = pageDate(game);
-      const matches = [];
-      for (const row of rawRows()) {
-        if (row.idfosporttype !== 'TNS' || !rawCaptured(row)) continue;
-        const ra = playerKey(row.participantname_away), rh = playerKey(row.participantname_home);
-        const direct = a.has(ra) && b.has(rh), reverse = a.has(rh) && b.has(ra);
-        if (direct === reverse) continue;
-        if (taipeiDate(row.tsstart) !== date && !sameTime(row.tsstart, startText)) continue;
-        matches.push({row, reversed: reverse});
-      }
+      const date = pageDate(game);
+      const matches = tennisMatches(data, date, rawRows().filter(rawCaptured))
+        .filter(({row}) => !Number.isFinite(start) || sameTime(row.tsstart, startText));
       addRaw(matches);
     } else {
       if (sport === 'football' && football[id]) {
@@ -243,12 +241,20 @@ export function v2LotteryPlan(dataDir = defaultDataDir, options = {}) {
         for (const channel of ['taiwan-official', 'taiwan-scoreboard']) {
           add(capturedNbaMarket({games: nba}, target, now, channel));
         }
+        const aw = teams('basketball', league, game.away), hm = teams('basketball', league, game.home);
+        addRaw(rawRows().flatMap(row => {
+          if (row.idfosporttype !== 'BKB' || !['美國職籃','NBA - USA','NBA'].includes(clean(row.tournamentname)) ||
+              !rawCaptured(row) || !sameTime(row.tsstart, startText, 0.25)) return [];
+          const orientation = rawTeamOrientation(game, row, aw, hm, league);
+          return orientation ? [{row, reversed:orientation.reversed}] : [];
+        }));
       } else if (sport === 'basketball' && Number.isFinite(start)) {
-        addRaw(rawRows().filter(row => row.idfosporttype === 'BKB' && rawCaptured(row) &&
-          sameTime(row.tsstart, startText, 0.25) &&
-          clean(row.participantname_away) === clean(game.away?.name) &&
-          clean(row.participantname_home) === clean(game.home?.name))
-          .map(row => ({row, reversed: false})));
+        const aw = teams('basketball', league, game.away), hm = teams('basketball', league, game.home);
+        addRaw(rawRows().flatMap(row => {
+          if (row.idfosporttype !== 'BKB' || !rawCaptured(row) || !sameTime(row.tsstart, startText, 0.25)) return [];
+          const orientation = rawTeamOrientation(game, row, aw, hm, league);
+          return orientation ? [{row, reversed:orientation.reversed}] : [];
+        }));
       }
 
       for (const row of saved.get(key) ?? []) {
@@ -257,6 +263,27 @@ export function v2LotteryPlan(dataDir = defaultDataDir, options = {}) {
         if (game.away?.[field] == null || game.home?.[field] == null) continue;
         if (String(row.away?.[field]) !== String(game.away[field]) || String(row.home?.[field]) !== String(game.home[field])) continue;
         add(row.odds.taiwan);
+      }
+
+      if (sport === 'football' && Number.isFinite(start) && game.away && game.home) {
+        // 已保存的官方快照若與本場球隊不符，不以原始資料繞過該錯誤。
+        const official = football[id];
+        const conflict = official && (String(official.matchedHomeId) !== String(game.home.id) ||
+          String(official.matchedAwayId) !== String(game.away.id));
+        if (!conflict) {
+          const aw = teams('football', league, game.away), hm = teams('football', league, game.home);
+          const matches = [];
+          for (const row of rawRows()) {
+            if (row.idfosporttype !== 'FBL' || !rawCaptured(row) || !sameTime(row.tsstart, startText, 1)) continue;
+            const orientation = rawTeamOrientation(game, row, aw, hm, league);
+            if (orientation) matches.push({row, reversed:orientation.reversed});
+          }
+          const events = new Set(matches.map(({row}) => String(row.idfoevent ?? (row.tsstart + '/' + row.participantname_away + '/' + row.participantname_home))));
+          if (events.size === 1) for (const {row,reversed} of matches) {
+            const market = rawFootballMarket(row,reversed);
+            if (market) add({...market,capturedAt:new Date(time(row.lastObservedAt ?? row.firstObservedAt)).toISOString()});
+          }
+        }
       }
 
       if (!candidates.length) {
@@ -280,7 +307,9 @@ export function v2LotteryPlan(dataDir = defaultDataDir, options = {}) {
     let expected = formatLottery(source, sport, first, second);
     // 來源封存移除後，保留同一場已顯示的盤口。
     if (!expected && typeof previous === 'string' && previous.trim() && !placeholders.test(previous.trim())) expected = previous;
-    results.push({sport, file: page.file, data, expected, previous, source});
+    const taiwanNames = sport === 'tennis' && expected
+      ? (source ? source.names ?? null : container?.taiwanNames ?? null) : null;
+    results.push({sport, file: page.file, data, expected, previous, source, taiwanNames});
   }
   return results;
 }
@@ -324,7 +353,7 @@ export async function checkHockeyV2Lottery(dataDir = defaultDataDir) {
 export async function syncV2Lottery(dataDir = defaultDataDir, options = {}) {
   const changed = [];
   for (const row of v2LotteryPlan(dataDir, options)) {
-    const {sport, file, data, expected} = row;
+    const {sport, file, data, expected, taiwanNames} = row;
     const field = sport === 'basketball' ? 'lines' : 'odds';
     const before = data[field];
     let container;
@@ -337,11 +366,17 @@ export async function syncV2Lottery(dataDir = defaultDataDir, options = {}) {
       } else container = {...(before ?? {}), taiwan};
     } else {
       container = {...(before ?? {}), taiwan: expected};
+      if (sport === 'tennis') {
+        if (taiwanNames) container.taiwanNames = taiwanNames;
+        else delete container.taiwanNames;
+      }
     }
     if (isDeepStrictEqual(before, container)) continue;
     const original = fs.readFileSync(file, 'utf8');
     data[field] = container;
-    const targeted = replaceJsonField(original, [field, 'taiwan'], container.taiwan);
+    let targeted = replaceJsonField(original, [field, 'taiwan'], container.taiwan);
+    if (sport === 'tennis' && !isDeepStrictEqual(before?.taiwanNames, container.taiwanNames))
+      targeted = targeted && setAdjacentJsonField(targeted,[field],'taiwan','taiwanNames',container.taiwanNames);
     fs.writeFileSync(file, targeted ?? (JSON.stringify(data, null, 2) + (original.endsWith('\n') ? '\n' : '')));
     changed.push(file);
   }
