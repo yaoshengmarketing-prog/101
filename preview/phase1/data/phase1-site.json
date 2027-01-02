@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2027-01-02T14:59:14Z",
-  "updatedAt": "2027-01-02T14:49:11.510Z",
-  "updatedAtTaiwan": "2027/01/02 22:49",
+  "builtAt": "2027-01-02T15:12:54Z",
+  "updatedAt": "2027-01-02T15:04:05.166Z",
+  "updatedAtTaiwan": "2027/01/02 23:04",
   "dates": {
     "yesterday": "2027/01/01",
     "today": "2027/01/02",
@@ -254,7 +254,7 @@
       "home": "納許維爾掠奪者",
       "href": "hockey-v2-preview.html?game=nhl-2026020650",
       "file": "data/hockey-v2/games/nhl-2026020650.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "納許維爾掠奪者"
     },
     {
@@ -380,7 +380,7 @@
       "home": "芝加哥黑鷹",
       "href": "hockey-v2-preview.html?game=nhl-2026020651",
       "file": "data/hockey-v2/games/nhl-2026020651.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "芝加哥黑鷹"
     },
     {
@@ -528,7 +528,7 @@
       "home": "安納罕鴨",
       "href": "hockey-v2-preview.html?game=nhl-2026020652",
       "file": "data/hockey-v2/games/nhl-2026020652.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "安納罕鴨"
     },
     {
@@ -577,7 +577,7 @@
       "home": "聖荷西鯊魚",
       "href": "hockey-v2-preview.html?game=nhl-2026020653",
       "file": "data/hockey-v2/games/nhl-2026020653.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "費城飛人"
     },
     {
@@ -744,7 +744,7 @@
       "home": "匹茲堡企鵝",
       "href": "hockey-v2-preview.html?game=nhl-2026020654",
       "file": "data/hockey-v2/games/nhl-2026020654.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "明尼蘇達荒野"
     },
     {
@@ -1317,7 +1317,19 @@
       "homeScore": 1,
       "clock": "90'+5'",
       "period": 2,
-      "winnerSide": "",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 1,
+          "home": 1
+        },
+        {
+          "period": 2,
+          "away": 1,
+          "home": 0
+        }
+      ],
+      "winnerSide": "away",
       "sport": "football",
       "sportLabel": "足球",
       "league": "西甲",
@@ -1326,7 +1338,7 @@
       "fileId": "esp.1-401882750",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "21:00",
-      "status": "進行中",
+      "status": "已結束",
       "away": "馬德里競技",
       "home": "巴列卡諾閃電",
       "href": "football-v2-preview.html?game=esp.1-401882750",
@@ -1348,8 +1360,8 @@
       "start": "2027-01-02T14:00Z",
       "awayScore": 1,
       "homeScore": 2,
-      "clock": "45'+3'",
-      "period": 1,
+      "clock": "47'",
+      "period": 2,
       "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
@@ -1381,8 +1393,8 @@
       "start": "2027-01-02T14:00Z",
       "awayScore": 1,
       "homeScore": 1,
-      "clock": "45'+3'",
-      "period": 1,
+      "clock": "48'",
+      "period": 2,
       "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
@@ -1412,6 +1424,11 @@
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "9'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -1420,7 +1437,7 @@
       "fileId": "eng.1-401879185",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "伊普斯維奇",
       "home": "兵工廠",
       "href": "football-v2-preview.html?game=eng.1-401879185",
@@ -1434,16 +1451,17 @@
         "Arsenal"
       ],
       "espnId": "401879185",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "兵工廠讓一球半、大小 3.5 球；獨贏 伊普斯維奇 16.00、和局 7.00、兵工廠 1.18"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 1,
+      "homeScore": 0,
+      "clock": "10'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -1452,7 +1470,7 @@
       "fileId": "eng.1-401879184",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "水晶宮",
       "home": "布倫特福德",
       "href": "football-v2-preview.html?game=eng.1-401879184",
@@ -1465,17 +1483,17 @@
         "337",
         "Brentford"
       ],
-      "espnId": "401879184",
-      "awayScore": null,
-      "homeScore": null,
-      "winner": "",
+      "winner": "水晶宮",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "布倫特福德讓一球半、大小 2.5 球；獨贏 水晶宮 6.00、和局 4.30、布倫特福德 1.56"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "10'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -1484,7 +1502,7 @@
       "fileId": "eng.1-401879181",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "科芬特里城",
       "home": "利物浦",
       "href": "football-v2-preview.html?game=eng.1-401879181",
@@ -1498,16 +1516,17 @@
         "Liverpool"
       ],
       "espnId": "401879181",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "利物浦讓兩球半、大小 3.5 球；獨贏 科芬特里城 12.00、和局 7.00、利物浦 1.21"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "10'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -1516,7 +1535,7 @@
       "fileId": "eng.1-401879179",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "富勒姆",
       "home": "諾丁漢森林",
       "href": "football-v2-preview.html?game=eng.1-401879179",
@@ -1530,16 +1549,17 @@
         "Nottingham Forest"
       ],
       "espnId": "401879179",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "諾丁漢森林讓半球、大小 2.5 球；獨贏 富勒姆 4.30、和局 3.30、諾丁漢森林 1.95"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "8'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -1548,7 +1568,7 @@
       "fileId": "eng.1-401879178",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "赫爾城",
       "home": "桑德蘭",
       "href": "football-v2-preview.html?game=eng.1-401879178",
@@ -1562,12 +1582,8 @@
         "Sunderland"
       ],
       "espnId": "401879178",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "桑德蘭讓半球、大小 1.5 球；獨贏 赫爾城 4.60、和局 3.20、桑德蘭 1.91"
     },
     {
@@ -1600,7 +1616,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "瓦倫西亞讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.75、和局 3.15、萊萬特 2.75"
+      "oddsLine": "萊萬特讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.85、和局 3.05、萊萬特 2.75"
     }
   ],
   "sportFallbacks": {
@@ -2722,7 +2738,7 @@
       "taiwanTime": "03:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020650",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：客隊阿基拉·施密德（已確認先發）、主隊尤斯圖斯·安努寧（已確認先發）；主隊萊恩·奧賴利（出賽成疑）",
+      "injury": "本場先發門將：客隊阿基拉·施密德（已確認先發）、主隊尤斯圖斯·安努寧（已確認先發）；客隊喬納·加喬維奇（長期傷兵名單）；主隊萊恩·奧賴利（出賽成疑）",
       "injuryLabel": "傷兵／先發",
       "odds": "",
       "away": "佛羅里達美洲豹",
@@ -3499,7 +3515,7 @@
       "taiwanTime": "23:00",
       "href": "football-v2-preview.html?game=eng.1-401879185",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "客隊Saša Lukić（出賽未定）、Darnell Furlong（傷缺）",
+      "injury": "客隊Saša Lukić（出賽未定）、Darnell Furlong（傷缺）；主隊Myles Lewis-Skelly（出賽未定）、Piero Hincapié（出賽未定）",
       "injuryLabel": "傷兵／先發",
       "odds": "兵工廠讓一球半、大小 3.5 球；獨贏 伊普斯維奇 16.00、和局 7.00、兵工廠 1.18",
       "away": "伊普斯維奇",
@@ -3626,7 +3642,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "",
       "injuryLabel": "傷兵／先發",
-      "odds": "瓦倫西亞讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.75、和局 3.15、萊萬特 2.75",
+      "odds": "萊萬特讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.85、和局 3.05、萊萬特 2.75",
       "away": "瓦倫西亞",
       "home": "萊萬特",
       "awayAvg": "客場場均得 1.4、失 1",
@@ -3901,7 +3917,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "",
       "injuryLabel": "傷兵／先發",
-      "odds": "羅馬讓一球半、大小 4.5 球；獨贏 弗羅西諾內 6.00、和局 5.50、羅馬 1.38",
+      "odds": "羅馬讓一球半、大小 4.5 球；獨贏 弗羅西諾內 5.75、和局 5.25、羅馬 1.38",
       "away": "弗羅西諾內",
       "home": "羅馬",
       "awayAvg": "客場場均得 1.7、失 2.3",
@@ -4001,7 +4017,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊傑隆·泰森（缺陣）、賈瑞特·艾倫（出賽待定）；主隊克努佩爾（缺陣）、柯比·懷特（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 2.5、大小 217",
+      "odds": "主隊讓分 2.5、大小 216.5",
       "away": "騎士",
       "home": "黃蜂",
       "awayAvg": "客場場均得 114.4、失 119.3",
@@ -4299,7 +4315,7 @@
       "taiwanTime": "02:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020656",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊伊凡·傑米多夫（長期傷兵名單）、狄倫·拉金（長期傷兵名單）",
+      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊伊凡·傑米多夫（長期傷兵名單）、狄倫·拉金（長期傷兵名單）；主隊喬納·加喬維奇（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "佛羅里達美洲豹讓 1.5 球　大小 6.5 球",
       "away": "蒙特婁加拿大人",
@@ -5376,7 +5392,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "",
       "injuryLabel": "傷兵／先發",
-      "odds": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.50、和局 3.85、洛里昂 1.65",
+      "odds": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.75、和局 3.85、洛里昂 1.62",
       "away": "歐塞爾",
       "home": "洛里昂",
       "awayAvg": "客場場均得 1.4、失 2.9",
@@ -6276,7 +6292,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊蘭德瑞·沙梅特（出賽待定）、克拉克森（缺陣）；主隊克里斯·鄧恩（出賽待定）、德瑞克·瓊斯（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 -4.5、大小 226",
+      "odds": "主隊讓分 -4.5、大小 226.5",
       "away": "尼克",
       "home": "金塊",
       "awayAvg": "客場場均得 108.2、失 108.6",
@@ -7005,7 +7021,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊泰倫斯·香農（缺陣）、邦斯·海蘭德（缺陣）；主隊昆頓·傑克森（缺陣）、哈利伯頓（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 3、大小 226.5",
+      "odds": "主隊讓分 2.5、大小 227.5",
       "away": "灰狼",
       "home": "溜馬",
       "awayAvg": "客場場均得 116.1、失 108.6",
@@ -7030,7 +7046,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊佩勒·拉爾森（出賽待定）、小哈德威（出賽待定）；主隊赫伯特·瓊斯（出賽待定）、薩迪克·貝（出賽待定）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 6.5、大小 230.5",
+      "odds": "主隊讓分 6.5、大小 231.5",
       "away": "熱火",
       "home": "鵜鶘",
       "awayAvg": "客場場均得 110.8、失 118.1",
@@ -7278,7 +7294,7 @@
       "taiwanTime": "08:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020661",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊狄倫·杜貝（長期傷兵名單）；主隊札克·博戈西安（長期傷兵名單）、亞科夫·特列寧（長期傷兵名單）",
+      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊狄倫·杜貝（長期傷兵名單）、托瑞·克魯格（長期傷兵名單）；主隊札克·博戈西安（長期傷兵名單）、亞科夫·特列寧（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "明尼蘇達荒野讓 1.5 球　大小 6.5 球",
       "away": "聖路易藍調",
@@ -7303,7 +7319,7 @@
       "taiwanTime": "08:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020662",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊亞當·克拉普卡（長期傷兵名單）、德文·科利（出賽成疑）；主隊加布里埃爾·維拉爾迪（長期傷兵名單）",
+      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊亞當·克拉普卡（長期傷兵名單）、德文·科利（出賽成疑）；主隊加布里埃爾·維拉爾迪（長期傷兵名單）、尼克·布朱格斯塔德（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "溫尼伯噴射機讓 1.5 球　大小 6.5 球",
       "away": "卡加利火焰",
@@ -7380,7 +7396,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊沃克·凱斯勒（出賽待定）、馬農（出賽待定）；主隊喬許·吉迪（出賽待定）、傑倫·史密斯（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 7、大小 232",
+      "odds": "主隊讓分 7.5、大小 231.5",
       "away": "湖人",
       "home": "公牛",
       "awayAvg": "客場場均得 116.3、失 110.6",
@@ -7405,7 +7421,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊傑克森·海斯（出賽待定）、艾斯·貝利（出賽待定）；主隊切特·霍姆格倫（缺陣）、阿傑·米契爾（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 -12、大小 228.5",
+      "odds": "主隊讓分 -12.5、大小 228.5",
       "away": "爵士",
       "home": "雷霆",
       "awayAvg": "客場場均得 111.6、失 117.6",
@@ -7805,7 +7821,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊諾蘭·特勞雷（缺陣）；主隊德安東尼·梅爾頓（缺陣）、培頓二世（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 -8、大小 226",
+      "odds": "主隊讓分 -7.5、大小 225.5",
       "away": "籃網",
       "home": "勇士",
       "awayAvg": "客場場均得 113.2、失 115.3",
@@ -7880,7 +7896,7 @@
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
       "injury": "客隊狄安德烈·杭特（出賽待定）、利基·布萊克（缺陣）；主隊皮特（缺陣）、狄龍·布魯克斯（缺陣）",
       "injuryLabel": "傷兵／先發",
-      "odds": "主隊讓分 -13、大小 225.5",
+      "odds": "主隊讓分 -13.5、大小 225.5",
       "away": "國王",
       "home": "太陽",
       "awayAvg": "客場場均得 107、失 120.4",
@@ -9590,7 +9606,7 @@
       "taiwanTime": "07:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020670",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊德米特里·沃龍科夫（缺陣）；主隊埃利·托爾瓦寧（長期傷兵名單）、阿爾貝茨·斯密茨（長期傷兵名單）",
+      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊德米特里·沃龍科夫（缺陣）；主隊埃利·托爾瓦寧（長期傷兵名單）、奧利佛·比約克斯特蘭（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "",
       "away": "哥倫布藍衣",
@@ -9769,7 +9785,7 @@
       "taiwanTime": "08:00",
       "href": "hockey-v2-preview.html?game=nhl-2026020671",
       "oddsNote": "國際盤與台灣運彩結算口徑不同",
-      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊亞當·克拉普卡（長期傷兵名單）、德文·科利（出賽成疑）；主隊狄倫·杜貝（長期傷兵名單）",
+      "injury": "本場先發門將：客隊尚未公布、主隊尚未公布；客隊亞當·克拉普卡（長期傷兵名單）、德文·科利（出賽成疑）；主隊狄倫·杜貝（長期傷兵名單）、托瑞·克魯格（長期傷兵名單）",
       "injuryLabel": "傷兵／先發",
       "odds": "",
       "away": "卡加利火焰",
@@ -10846,7 +10862,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 2.5、大小 217"
+          "oddsLine": "主隊讓分 2.5、大小 216.5"
         },
         {
           "start": "2027-01-02T22:00Z",
@@ -10877,7 +10893,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 -4.5、大小 226"
+          "oddsLine": "主隊讓分 -4.5、大小 226.5"
         },
         {
           "start": "2027-01-03T00:00Z",
@@ -10908,7 +10924,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 3、大小 226.5"
+          "oddsLine": "主隊讓分 2.5、大小 227.5"
         },
         {
           "start": "2027-01-03T00:00Z",
@@ -10939,7 +10955,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 6.5、大小 230.5"
+          "oddsLine": "主隊讓分 6.5、大小 231.5"
         },
         {
           "start": "2027-01-03T00:30Z",
@@ -11001,7 +11017,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 7、大小 232"
+          "oddsLine": "主隊讓分 7.5、大小 231.5"
         },
         {
           "start": "2027-01-03T01:00Z",
@@ -11032,7 +11048,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 -12、大小 228.5"
+          "oddsLine": "主隊讓分 -12.5、大小 228.5"
         },
         {
           "start": "2027-01-03T01:30Z",
@@ -11063,7 +11079,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 -8、大小 226"
+          "oddsLine": "主隊讓分 -7.5、大小 225.5"
         },
         {
           "start": "2027-01-03T02:00Z",
@@ -11094,7 +11110,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "主隊讓分 -13、大小 225.5"
+          "oddsLine": "主隊讓分 -13.5、大小 225.5"
         },
         {
           "start": "2027-01-03T03:00Z",
@@ -11744,6 +11760,11 @@
         },
         {
           "start": "2027-01-02T15:00Z",
+          "awayScore": 0,
+          "homeScore": 0,
+          "clock": "9'",
+          "period": 1,
+          "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
           "league": "英超",
@@ -11752,7 +11773,7 @@
           "fileId": "eng.1-401879185",
           "taiwanDate": "2027/01/02",
           "taiwanTime": "23:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "伊普斯維奇",
           "home": "兵工廠",
           "href": "football-v2-preview.html?game=eng.1-401879185",
@@ -11766,16 +11787,17 @@
             "Arsenal"
           ],
           "espnId": "401879185",
-          "awayScore": null,
-          "homeScore": null,
           "winner": "",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "兵工廠讓一球半、大小 3.5 球；獨贏 伊普斯維奇 16.00、和局 7.00、兵工廠 1.18"
         },
         {
           "start": "2027-01-02T15:00Z",
+          "awayScore": 1,
+          "homeScore": 0,
+          "clock": "10'",
+          "period": 1,
+          "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
           "league": "英超",
@@ -11784,7 +11806,7 @@
           "fileId": "eng.1-401879184",
           "taiwanDate": "2027/01/02",
           "taiwanTime": "23:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "水晶宮",
           "home": "布倫特福德",
           "href": "football-v2-preview.html?game=eng.1-401879184",
@@ -11797,17 +11819,17 @@
             "337",
             "Brentford"
           ],
-          "espnId": "401879184",
-          "awayScore": null,
-          "homeScore": null,
-          "winner": "",
+          "winner": "水晶宮",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "布倫特福德讓一球半、大小 2.5 球；獨贏 水晶宮 6.00、和局 4.30、布倫特福德 1.56"
         },
         {
           "start": "2027-01-02T15:00Z",
+          "awayScore": 0,
+          "homeScore": 0,
+          "clock": "10'",
+          "period": 1,
+          "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
           "league": "英超",
@@ -11816,7 +11838,7 @@
           "fileId": "eng.1-401879181",
           "taiwanDate": "2027/01/02",
           "taiwanTime": "23:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "科芬特里城",
           "home": "利物浦",
           "href": "football-v2-preview.html?game=eng.1-401879181",
@@ -11830,16 +11852,17 @@
             "Liverpool"
           ],
           "espnId": "401879181",
-          "awayScore": null,
-          "homeScore": null,
           "winner": "",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "利物浦讓兩球半、大小 3.5 球；獨贏 科芬特里城 12.00、和局 7.00、利物浦 1.21"
         },
         {
           "start": "2027-01-02T15:00Z",
+          "awayScore": 0,
+          "homeScore": 0,
+          "clock": "10'",
+          "period": 1,
+          "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
           "league": "英超",
@@ -11848,7 +11871,7 @@
           "fileId": "eng.1-401879179",
           "taiwanDate": "2027/01/02",
           "taiwanTime": "23:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "富勒姆",
           "home": "諾丁漢森林",
           "href": "football-v2-preview.html?game=eng.1-401879179",
@@ -11862,16 +11885,17 @@
             "Nottingham Forest"
           ],
           "espnId": "401879179",
-          "awayScore": null,
-          "homeScore": null,
           "winner": "",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "諾丁漢森林讓半球、大小 2.5 球；獨贏 富勒姆 4.30、和局 3.30、諾丁漢森林 1.95"
         },
         {
           "start": "2027-01-02T15:00Z",
+          "awayScore": 0,
+          "homeScore": 0,
+          "clock": "8'",
+          "period": 1,
+          "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
           "league": "英超",
@@ -11880,7 +11904,7 @@
           "fileId": "eng.1-401879178",
           "taiwanDate": "2027/01/02",
           "taiwanTime": "23:00",
-          "status": "未開賽",
+          "status": "進行中",
           "away": "赫爾城",
           "home": "桑德蘭",
           "href": "football-v2-preview.html?game=eng.1-401879178",
@@ -11894,12 +11918,8 @@
             "Sunderland"
           ],
           "espnId": "401879178",
-          "awayScore": null,
-          "homeScore": null,
           "winner": "",
           "finish": "",
-          "clock": "",
-          "period": "",
           "oddsLine": "桑德蘭讓半球、大小 1.5 球；獨贏 赫爾城 4.60、和局 3.20、桑德蘭 1.91"
         }
       ],
@@ -12021,7 +12041,19 @@
           "homeScore": 1,
           "clock": "90'+5'",
           "period": 2,
-          "winnerSide": "",
+          "periodScores": [
+            {
+              "period": 1,
+              "away": 1,
+              "home": 1
+            },
+            {
+              "period": 2,
+              "away": 1,
+              "home": 0
+            }
+          ],
+          "winnerSide": "away",
           "sport": "football",
           "sportLabel": "足球",
           "league": "西甲",
@@ -12030,7 +12062,7 @@
           "fileId": "esp.1-401882750",
           "taiwanDate": "2027/01/02",
           "taiwanTime": "21:00",
-          "status": "進行中",
+          "status": "已結束",
           "away": "馬德里競技",
           "home": "巴列卡諾閃電",
           "href": "football-v2-preview.html?game=esp.1-401882750",
@@ -12078,7 +12110,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "瓦倫西亞讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.75、和局 3.15、萊萬特 2.75"
+          "oddsLine": "萊萬特讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.85、和局 3.05、萊萬特 2.75"
         }
       ],
       "tomorrow": [
@@ -12309,6 +12341,15 @@
       ],
       "fallbackResults": [
         {
+          "taiwanDate": "2027/01/02",
+          "taiwanTime": "21:00",
+          "home": "巴列卡諾閃電",
+          "away": "馬德里競技",
+          "homeScore": 1,
+          "awayScore": 2,
+          "winner": "馬德里競技"
+        },
+        {
           "taiwanDate": "2026/12/22",
           "taiwanTime": "04:00",
           "home": "畢爾包",
@@ -12370,15 +12411,6 @@
           "homeScore": 3,
           "awayScore": 0,
           "winner": "巴塞隆納"
-        },
-        {
-          "taiwanDate": "2026/12/20",
-          "taiwanTime": "01:30",
-          "home": "奧薩蘇納",
-          "away": "比亞雷亞爾",
-          "homeScore": 1,
-          "awayScore": 3,
-          "winner": "比亞雷亞爾"
         }
       ],
       "fallbackStandings": [],
@@ -12442,8 +12474,8 @@
           "start": "2027-01-02T14:00Z",
           "awayScore": 1,
           "homeScore": 2,
-          "clock": "45'+3'",
-          "period": 1,
+          "clock": "47'",
+          "period": 2,
           "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
@@ -12475,8 +12507,8 @@
           "start": "2027-01-02T14:00Z",
           "awayScore": 1,
           "homeScore": 1,
-          "clock": "45'+3'",
-          "period": 1,
+          "clock": "48'",
+          "period": 2,
           "winnerSide": "",
           "sport": "football",
           "sportLabel": "足球",
@@ -12536,7 +12568,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "羅馬讓一球半、大小 4.5 球；獨贏 弗羅西諾內 6.00、和局 5.50、羅馬 1.38"
+          "oddsLine": "羅馬讓一球半、大小 4.5 球；獨贏 弗羅西諾內 5.75、和局 5.25、羅馬 1.38"
         },
         {
           "start": "2027-01-02T19:45Z",
@@ -13057,7 +13089,7 @@
           "finish": "",
           "clock": "",
           "period": "",
-          "oddsLine": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.50、和局 3.85、洛里昂 1.65"
+          "oddsLine": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.75、和局 3.85、洛里昂 1.62"
         },
         {
           "start": "2027-01-02T20:00Z",
@@ -13612,7 +13644,7 @@
           "home": "納許維爾掠奪者",
           "href": "hockey-v2-preview.html?game=nhl-2026020650",
           "file": "data/hockey-v2/games/nhl-2026020650.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "納許維爾掠奪者"
         },
         {
@@ -13660,7 +13692,7 @@
           "home": "芝加哥黑鷹",
           "href": "hockey-v2-preview.html?game=nhl-2026020651",
           "file": "data/hockey-v2/games/nhl-2026020651.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "芝加哥黑鷹"
         },
         {
@@ -13709,7 +13741,7 @@
           "home": "安納罕鴨",
           "href": "hockey-v2-preview.html?game=nhl-2026020652",
           "file": "data/hockey-v2/games/nhl-2026020652.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "安納罕鴨"
         },
         {
@@ -13758,7 +13790,7 @@
           "home": "聖荷西鯊魚",
           "href": "hockey-v2-preview.html?game=nhl-2026020653",
           "file": "data/hockey-v2/games/nhl-2026020653.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "費城飛人"
         },
         {
@@ -13806,7 +13838,7 @@
           "home": "匹茲堡企鵝",
           "href": "hockey-v2-preview.html?game=nhl-2026020654",
           "file": "data/hockey-v2/games/nhl-2026020654.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "明尼蘇達荒野"
         }
       ],
@@ -13839,7 +13871,7 @@
           "home": "佛羅里達美洲豹",
           "href": "hockey-v2-preview.html?game=nhl-2026020656",
           "file": "data/hockey-v2/games/nhl-2026020656.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "佛羅里達美洲豹讓 1.5 球　大小 6.5 球"
         },
@@ -13871,7 +13903,7 @@
           "home": "底特律紅翼",
           "href": "hockey-v2-preview.html?game=nhl-2026020655",
           "file": "data/hockey-v2/games/nhl-2026020655.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "愛德蒙頓油人讓 1.5 球　大小 5.5 球"
         },
@@ -13904,7 +13936,7 @@
           "home": "坦帕灣閃電",
           "href": "hockey-v2-preview.html?game=nhl-2026020657",
           "file": "data/hockey-v2/games/nhl-2026020657.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "坦帕灣閃電讓 1.5 球　大小 6.5 球"
         },
@@ -13937,7 +13969,7 @@
           "home": "華盛頓首都",
           "href": "hockey-v2-preview.html?game=nhl-2026020658",
           "file": "data/hockey-v2/games/nhl-2026020658.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "華盛頓首都讓 1.5 球　大小 5.5 球"
         },
@@ -13969,7 +14001,7 @@
           "home": "卡羅萊納颶風",
           "href": "hockey-v2-preview.html?game=nhl-2026020659",
           "file": "data/hockey-v2/games/nhl-2026020659.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "卡羅萊納颶風讓 1.5 球　大小 6.5 球"
         },
@@ -14001,7 +14033,7 @@
           "home": "哥倫布藍衣",
           "href": "hockey-v2-preview.html?game=nhl-2026020660",
           "file": "data/hockey-v2/games/nhl-2026020660.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "哥倫布藍衣讓 1.5 球　大小 6.5 球"
         },
@@ -14033,7 +14065,7 @@
           "home": "明尼蘇達荒野",
           "href": "hockey-v2-preview.html?game=nhl-2026020661",
           "file": "data/hockey-v2/games/nhl-2026020661.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "明尼蘇達荒野讓 1.5 球　大小 6.5 球"
         },
@@ -14065,7 +14097,7 @@
           "home": "溫尼伯噴射機",
           "href": "hockey-v2-preview.html?game=nhl-2026020662",
           "file": "data/hockey-v2/games/nhl-2026020662.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "溫尼伯噴射機讓 1.5 球　大小 6.5 球"
         },
@@ -14098,7 +14130,7 @@
           "home": "聖荷西鯊魚",
           "href": "hockey-v2-preview.html?game=nhl-2026020663",
           "file": "data/hockey-v2/games/nhl-2026020663.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "多倫多楓葉讓 1.5 球　大小 6.5 球"
         },
@@ -14130,7 +14162,7 @@
           "home": "達拉斯星辰",
           "href": "hockey-v2-preview.html?game=nhl-2026020664",
           "file": "data/hockey-v2/games/nhl-2026020664.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "達拉斯星辰讓 1.5 球　大小 5.5 球"
         },
@@ -14164,7 +14196,7 @@
           "home": "洛杉磯國王",
           "href": "hockey-v2-preview.html?game=nhl-2026020665",
           "file": "data/hockey-v2/games/nhl-2026020665.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "洛杉磯國王讓 1.5 球　大小 6.5 球"
         },
@@ -14197,7 +14229,7 @@
           "home": "猶他猛獁",
           "href": "hockey-v2-preview.html?game=nhl-2026020666",
           "file": "data/hockey-v2/games/nhl-2026020666.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "猶他猛獁讓 1.5 球　大小 6.5 球"
         },
@@ -14229,7 +14261,7 @@
           "home": "維加斯金騎士",
           "href": "hockey-v2-preview.html?game=nhl-2026020667",
           "file": "data/hockey-v2/games/nhl-2026020667.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "科羅拉多雪崩讓 1.5 球　大小 6.5 球"
         },
@@ -14261,7 +14293,7 @@
           "home": "西雅圖海怪",
           "href": "hockey-v2-preview.html?game=nhl-2026020668",
           "file": "data/hockey-v2/games/nhl-2026020668.json",
-          "updatedAt": "2027-01-02T14:48:12.287Z",
+          "updatedAt": "2027-01-02T15:03:08.975Z",
           "winner": "",
           "oddsLine": "紐約島人讓 1.5 球　大小 6.5 球"
         }
@@ -18221,44 +18253,11 @@
       "period": ""
     },
     {
-      "start": "2027-01-02T13:00Z",
-      "awayScore": 2,
-      "homeScore": 1,
-      "clock": "90'+5'",
-      "period": 2,
-      "winnerSide": "",
-      "sport": "football",
-      "sportLabel": "足球",
-      "league": "西甲",
-      "leagueId": "esp.1",
-      "id": "401882750",
-      "fileId": "esp.1-401882750",
-      "taiwanDate": "2027/01/02",
-      "taiwanTime": "21:00",
-      "status": "進行中",
-      "away": "馬德里競技",
-      "home": "巴列卡諾閃電",
-      "href": "football-v2-preview.html?game=esp.1-401882750",
-      "file": "data/football-v2/games/esp.1-401882750.json",
-      "awayAliases": [
-        "1068",
-        "Atlético Madrid"
-      ],
-      "homeAliases": [
-        "101",
-        "Rayo Vallecano"
-      ],
-      "espnId": "401882750",
-      "winner": "馬德里競技",
-      "finish": "",
-      "oddsLine": "馬德里競技讓半球、大小 2.5 球；獨贏 馬德里競技 1.67、和局 4.00、巴列卡諾閃電 5.00"
-    },
-    {
       "start": "2027-01-02T14:00Z",
       "awayScore": 1,
       "homeScore": 2,
-      "clock": "45'+3'",
-      "period": 1,
+      "clock": "47'",
+      "period": 2,
       "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
@@ -18290,8 +18289,8 @@
       "start": "2027-01-02T14:00Z",
       "awayScore": 1,
       "homeScore": 1,
-      "clock": "45'+3'",
-      "period": 1,
+      "clock": "48'",
+      "period": 2,
       "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
@@ -18321,6 +18320,11 @@
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "9'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -18329,7 +18333,7 @@
       "fileId": "eng.1-401879185",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "伊普斯維奇",
       "home": "兵工廠",
       "href": "football-v2-preview.html?game=eng.1-401879185",
@@ -18343,16 +18347,17 @@
         "Arsenal"
       ],
       "espnId": "401879185",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "兵工廠讓一球半、大小 3.5 球；獨贏 伊普斯維奇 16.00、和局 7.00、兵工廠 1.18"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 1,
+      "homeScore": 0,
+      "clock": "10'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -18361,7 +18366,7 @@
       "fileId": "eng.1-401879184",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "水晶宮",
       "home": "布倫特福德",
       "href": "football-v2-preview.html?game=eng.1-401879184",
@@ -18374,17 +18379,17 @@
         "337",
         "Brentford"
       ],
-      "espnId": "401879184",
-      "awayScore": null,
-      "homeScore": null,
-      "winner": "",
+      "winner": "水晶宮",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "布倫特福德讓一球半、大小 2.5 球；獨贏 水晶宮 6.00、和局 4.30、布倫特福德 1.56"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "10'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -18393,7 +18398,7 @@
       "fileId": "eng.1-401879181",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "科芬特里城",
       "home": "利物浦",
       "href": "football-v2-preview.html?game=eng.1-401879181",
@@ -18407,16 +18412,17 @@
         "Liverpool"
       ],
       "espnId": "401879181",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "利物浦讓兩球半、大小 3.5 球；獨贏 科芬特里城 12.00、和局 7.00、利物浦 1.21"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "10'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -18425,7 +18431,7 @@
       "fileId": "eng.1-401879179",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "富勒姆",
       "home": "諾丁漢森林",
       "href": "football-v2-preview.html?game=eng.1-401879179",
@@ -18439,16 +18445,17 @@
         "Nottingham Forest"
       ],
       "espnId": "401879179",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "諾丁漢森林讓半球、大小 2.5 球；獨贏 富勒姆 4.30、和局 3.30、諾丁漢森林 1.95"
     },
     {
       "start": "2027-01-02T15:00Z",
+      "awayScore": 0,
+      "homeScore": 0,
+      "clock": "8'",
+      "period": 1,
+      "winnerSide": "",
       "sport": "football",
       "sportLabel": "足球",
       "league": "英超",
@@ -18457,7 +18464,7 @@
       "fileId": "eng.1-401879178",
       "taiwanDate": "2027/01/02",
       "taiwanTime": "23:00",
-      "status": "未開賽",
+      "status": "進行中",
       "away": "赫爾城",
       "home": "桑德蘭",
       "href": "football-v2-preview.html?game=eng.1-401879178",
@@ -18471,12 +18478,8 @@
         "Sunderland"
       ],
       "espnId": "401879178",
-      "awayScore": null,
-      "homeScore": null,
       "winner": "",
       "finish": "",
-      "clock": "",
-      "period": "",
       "oddsLine": "桑德蘭讓半球、大小 1.5 球；獨贏 赫爾城 4.60、和局 3.20、桑德蘭 1.91"
     },
     {
@@ -18509,7 +18512,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "瓦倫西亞讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.75、和局 3.15、萊萬特 2.75"
+      "oddsLine": "萊萬特讓半球、大小 2.5 球；獨贏 瓦倫西亞 2.85、和局 3.05、萊萬特 2.75"
     },
     {
       "start": "2027-01-02T16:00Z",
@@ -18762,7 +18765,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "羅馬讓一球半、大小 4.5 球；獨贏 弗羅西諾內 6.00、和局 5.50、羅馬 1.38"
+      "oddsLine": "羅馬讓一球半、大小 4.5 球；獨贏 弗羅西諾內 5.75、和局 5.25、羅馬 1.38"
     },
     {
       "start": "2027-01-02T17:30Z",
@@ -18878,7 +18881,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 2.5、大小 217"
+      "oddsLine": "主隊讓分 2.5、大小 216.5"
     },
     {
       "start": "2027-01-02T18:00Z",
@@ -19139,7 +19142,7 @@
       "home": "佛羅里達美洲豹",
       "href": "hockey-v2-preview.html?game=nhl-2026020656",
       "file": "data/hockey-v2/games/nhl-2026020656.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "佛羅里達美洲豹讓 1.5 球　大小 6.5 球"
     },
@@ -20088,7 +20091,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.50、和局 3.85、洛里昂 1.65"
+      "oddsLine": "洛里昂讓半球、大小 2.5 球；獨贏 歐塞爾 5.75、和局 3.85、洛里昂 1.62"
     },
     {
       "start": "2027-01-02T20:00Z",
@@ -20266,7 +20269,7 @@
       "home": "底特律紅翼",
       "href": "hockey-v2-preview.html?game=nhl-2026020655",
       "file": "data/hockey-v2/games/nhl-2026020655.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "愛德蒙頓油人讓 1.5 球　大小 5.5 球"
     },
@@ -20887,7 +20890,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 -4.5、大小 226"
+      "oddsLine": "主隊讓分 -4.5、大小 226.5"
     },
     {
       "start": "2027-01-02T22:00Z",
@@ -21524,7 +21527,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 3、大小 226.5"
+      "oddsLine": "主隊讓分 2.5、大小 227.5"
     },
     {
       "start": "2027-01-03T00:00Z",
@@ -21555,7 +21558,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 6.5、大小 230.5"
+      "oddsLine": "主隊讓分 6.5、大小 231.5"
     },
     {
       "start": "2027-01-03T00:00Z",
@@ -21691,7 +21694,7 @@
       "home": "坦帕灣閃電",
       "href": "hockey-v2-preview.html?game=nhl-2026020657",
       "file": "data/hockey-v2/games/nhl-2026020657.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "坦帕灣閃電讓 1.5 球　大小 6.5 球"
     },
@@ -21724,7 +21727,7 @@
       "home": "華盛頓首都",
       "href": "hockey-v2-preview.html?game=nhl-2026020658",
       "file": "data/hockey-v2/games/nhl-2026020658.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "華盛頓首都讓 1.5 球　大小 5.5 球"
     },
@@ -21756,7 +21759,7 @@
       "home": "卡羅萊納颶風",
       "href": "hockey-v2-preview.html?game=nhl-2026020659",
       "file": "data/hockey-v2/games/nhl-2026020659.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "卡羅萊納颶風讓 1.5 球　大小 6.5 球"
     },
@@ -21788,7 +21791,7 @@
       "home": "哥倫布藍衣",
       "href": "hockey-v2-preview.html?game=nhl-2026020660",
       "file": "data/hockey-v2/games/nhl-2026020660.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "哥倫布藍衣讓 1.5 球　大小 6.5 球"
     },
@@ -21820,7 +21823,7 @@
       "home": "明尼蘇達荒野",
       "href": "hockey-v2-preview.html?game=nhl-2026020661",
       "file": "data/hockey-v2/games/nhl-2026020661.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "明尼蘇達荒野讓 1.5 球　大小 6.5 球"
     },
@@ -21852,7 +21855,7 @@
       "home": "溫尼伯噴射機",
       "href": "hockey-v2-preview.html?game=nhl-2026020662",
       "file": "data/hockey-v2/games/nhl-2026020662.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "溫尼伯噴射機讓 1.5 球　大小 6.5 球"
     },
@@ -21885,7 +21888,7 @@
       "home": "聖荷西鯊魚",
       "href": "hockey-v2-preview.html?game=nhl-2026020663",
       "file": "data/hockey-v2/games/nhl-2026020663.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "多倫多楓葉讓 1.5 球　大小 6.5 球"
     },
@@ -21949,7 +21952,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 7、大小 232"
+      "oddsLine": "主隊讓分 7.5、大小 231.5"
     },
     {
       "start": "2027-01-03T01:00Z",
@@ -21980,7 +21983,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 -12、大小 228.5"
+      "oddsLine": "主隊讓分 -12.5、大小 228.5"
     },
     {
       "start": "2027-01-03T01:00Z",
@@ -22283,7 +22286,7 @@
       "home": "達拉斯星辰",
       "href": "hockey-v2-preview.html?game=nhl-2026020664",
       "file": "data/hockey-v2/games/nhl-2026020664.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "達拉斯星辰讓 1.5 球　大小 5.5 球"
     },
@@ -22337,7 +22340,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 -8、大小 226"
+      "oddsLine": "主隊讓分 -7.5、大小 225.5"
     },
     {
       "start": "2027-01-03T01:30Z",
@@ -22410,7 +22413,7 @@
       "finish": "",
       "clock": "",
       "period": "",
-      "oddsLine": "主隊讓分 -13、大小 225.5"
+      "oddsLine": "主隊讓分 -13.5、大小 225.5"
     },
     {
       "start": "2027-01-03T02:00Z",
@@ -22463,7 +22466,7 @@
       "home": "洛杉磯國王",
       "href": "hockey-v2-preview.html?game=nhl-2026020665",
       "file": "data/hockey-v2/games/nhl-2026020665.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "洛杉磯國王讓 1.5 球　大小 6.5 球"
     },
@@ -22671,7 +22674,7 @@
       "home": "猶他猛獁",
       "href": "hockey-v2-preview.html?game=nhl-2026020666",
       "file": "data/hockey-v2/games/nhl-2026020666.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "猶他猛獁讓 1.5 球　大小 6.5 球"
     },
@@ -22703,7 +22706,7 @@
       "home": "維加斯金騎士",
       "href": "hockey-v2-preview.html?game=nhl-2026020667",
       "file": "data/hockey-v2/games/nhl-2026020667.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "科羅拉多雪崩讓 1.5 球　大小 6.5 球"
     },
@@ -22735,7 +22738,7 @@
       "home": "西雅圖海怪",
       "href": "hockey-v2-preview.html?game=nhl-2026020668",
       "file": "data/hockey-v2/games/nhl-2026020668.json",
-      "updatedAt": "2027-01-02T14:48:12.287Z",
+      "updatedAt": "2027-01-02T15:03:08.975Z",
       "winner": "",
       "oddsLine": "紐約島人讓 1.5 球　大小 6.5 球"
     },
