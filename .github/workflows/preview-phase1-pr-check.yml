@@ -28,6 +28,7 @@ jobs:
       - name: 冬季運動 v2 與全站多頁基礎測試
         run: |
           python3 preview/phase1/scripts/test-football-espn.py
+          python3 preview/phase1/scripts/test-espn-persist.py
           python3 preview/phase1/scripts/test-v2-foundations.py
           python3 preview/phase1/scripts/test-phase1-site.py
       - name: 每頁必備數據清單與定案規則檢查

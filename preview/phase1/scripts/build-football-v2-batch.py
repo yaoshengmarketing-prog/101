@@ -26,6 +26,7 @@ from football_coaches import coach_display, refresh_coaches
 from football_venues import VenueCoordinates, coordinate_pair, venue_city
 import football_espn_state as espn_state
 from football_espn_state import STOP_MARKER, persistent_dir
+import espn_persist
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -502,19 +503,77 @@ def espn_summary(league: str, gid: str):
     return fetch_json(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/summary?event={gid}", dest)
 
 
+FOOTBALL_SCHED_MAX_AGE = float(os.environ.get("FOOTBALL_V2_SCHED_MAX_AGE", 3 * 86400))
+FOOTBALL_SLOW_MAX_AGE = float(os.environ.get("FOOTBALL_V2_SLOW_MAX_AGE", 6 * 3600))
+FOOTBALL_SCOREBOARD_EVENTS: dict[str, dict] = defaultdict(dict)
+
+
+def remember_football_scoreboard(league: str, payload) -> None:
+    for ev in (payload or {}).get("events") or []:
+        if isinstance(ev, dict) and ev.get("id"):
+            FOOTBALL_SCOREBOARD_EVENTS[league][str(ev["id"])] = ev
+
+
+def overlay_football_scoreboard(schedule, league: str, fetched_at: float):
+    """用本輪記分板更新已保存的本季球隊賽程／未來賽程：同一場以記分板為準，保存後新增的場次補進去。"""
+    events = FOOTBALL_SCOREBOARD_EVENTS.get(league) or {}
+    if not isinstance(schedule, dict) or not events:
+        return schedule
+    rows = list(schedule.get("events") or [])
+    index = {str(ev.get("id")): i for i, ev in enumerate(rows) if isinstance(ev, dict)}
+    team_id = str(as_dict(schedule.get("team")).get("id") or "")
+    changed = False
+    for gid, ev in events.items():
+        comp = (ev.get("competitions") or [{}])[0]
+        ids = {str(as_dict(c.get("team")).get("id") or c.get("id") or "") for c in comp.get("competitors") or []}
+        if gid in index:
+            rows[index[gid]] = ev
+            changed = True
+        elif team_id and team_id in ids:
+            start = ev.get("date") or comp.get("date")
+            try:
+                stamp = datetime.fromisoformat(str(start).replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+            if stamp >= fetched_at - 86400:
+                rows.append(ev)
+                changed = True
+    if not changed:
+        return schedule
+    return {**schedule, "events": rows}
+
+
+def persisted_schedule(league: str, team_id: str, season: int, fixtures: bool, dest: Path, url: str):
+    store = espn_persist.football_dir()
+    key = f"sched/{league}/{team_id}-{season}" + ("-fixtures" if fixtures else "")
+    current = season >= 2026
+    if not dest.exists():
+        saved = espn_persist.load(store, key, FOOTBALL_SCHED_MAX_AGE if current else None)
+        if saved is not None:
+            count_stat("espnCacheHits")
+            payload = saved[0]
+            if current:
+                payload = overlay_football_scoreboard(payload, league, saved[1])
+            return payload
+    payload = fetch_json(url, dest)
+    if isinstance(payload, dict):
+        espn_persist.save(store, key, payload)
+    return payload
+
+
 def espn_schedule(league: str, team_id: str, season: int):
     dest = CACHE / "espn" / league / "sched" / f"{team_id}-{season}.json"
-    return fetch_json(
+    return persisted_schedule(
+        league, team_id, season, False, dest,
         f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/teams/{team_id}/schedule?season={season}",
-        dest,
     )
 
 
 def espn_fixtures(league: str, team_id: str, season: int):
     dest = CACHE / "espn" / league / "sched" / f"{team_id}-{season}-fixtures.json"
-    return fetch_json(
+    return persisted_schedule(
+        league, team_id, season, True, dest,
         f"https://site.api.espn.com/apis/site/v2/sports/soccer/{league}/teams/{team_id}/schedule?season={season}&fixture=true",
-        dest,
     )
 
 
@@ -630,7 +689,17 @@ def referee_season_detail(ref_en: str | None) -> dict:
 
 def espn_standings(league: str):
     dest = CACHE / "espn" / f"standings-{league}.json"
-    return fetch_json(f"https://site.api.espn.com/apis/v2/sports/soccer/{league}/standings", dest)
+    store = espn_persist.football_dir()
+    key = f"standings/{league}"
+    if not dest.exists():
+        saved = espn_persist.load(store, key, FOOTBALL_SLOW_MAX_AGE)
+        if saved is not None:
+            count_stat("espnCacheHits")
+            return saved[0]
+    payload = fetch_json(f"https://site.api.espn.com/apis/v2/sports/soccer/{league}/standings", dest)
+    if isinstance(payload, dict):
+        espn_persist.save(store, key, payload)
+    return payload
 
 
 def score_value(raw) -> int | None:
@@ -680,6 +749,7 @@ def collect_league_games(league: dict, dates_tw: list[str]) -> list[dict]:
     for date in utc_dates_for_window(dates_tw):
         try:
             payload = espn_scoreboard(league["id"], date)
+            remember_football_scoreboard(league["id"], payload)
         except RuntimeError:
             raise
         except Exception as err:
@@ -2529,6 +2599,46 @@ def hub_game_row(snap):
     }
 
 
+def refresh_football_month_boards(sched_jobs, league) -> None:
+    """本季球隊賽程改為沿用已保存版本時，用每月記分板（每個賽事每月 1 次請求）補上保存後才踢完或改期的場次。
+
+    只在該賽事至少有一份本季賽程來自保存資料時才抓；全部重新抓取時不需要。
+    """
+    store = espn_persist.football_dir()
+    if store is None:
+        return
+    comps = set()
+    for team_id, comp, season in sched_jobs:
+        if season < 2026:
+            continue
+        dest = CACHE / "espn" / comp / "sched" / f"{team_id}-{season}.json"
+        if dest.exists():
+            continue
+        if espn_persist.age_seconds(store, f"sched/{comp}/{team_id}-{season}") is not None:
+            comps.add(comp)
+    if not comps:
+        return
+    today = taiwan_today().date()
+    months = sorted({today.strftime("%Y%m"), (today.replace(day=1) - timedelta(days=1)).strftime("%Y%m"),
+                     (today.replace(day=28) + timedelta(days=4)).strftime("%Y%m")})
+    jobs = [(comp, month) for comp in sorted(comps) for month in months]
+
+    def one(job):
+        comp, month = job
+        try:
+            return espn_scoreboard(comp, month)
+        except RuntimeError:
+            raise
+        except Exception as err:
+            print("  每月記分板失敗", comp, month, err)
+            return None
+
+    for idx, payload in map_pool(jobs, one).items():
+        if payload:
+            remember_football_scoreboard(jobs[idx][0], payload)
+
+
+
 def build_league(league, games, lines, history, corners, cards, coaches, coordinates):
     if not games:
         return []
@@ -2570,6 +2680,7 @@ def build_league(league, games, lines, history, corners, cards, coaches, coordin
                 pass
         return rows
 
+    refresh_football_month_boards(sched_jobs, league)
     fetched = map_pool(sched_jobs, fetch_sched)
     team_sched = defaultdict(list)
     need_boxes = {game["id"]: game for game in games if game.get("completed")}
@@ -2859,6 +2970,11 @@ def run():
         if not isinstance(err, RuntimeError) or not ESPN_STOPPED.is_set() or not any((OUT_DIR / "games").glob("*.json")):
             raise
         refresh_saved_football()
+        try:
+            import football_fallback
+            football_fallback.apply_fallback()
+        except Exception as err:
+            print("德甲備援未完成", err)
         print("足球 ESPN 請求統計", json.dumps(FETCH_STATS, ensure_ascii=False), "本次全新建立 0 場", flush=True)
         return
     refreshed = int(RUN_RESULT.get("refreshedGames") or 0)
@@ -2868,6 +2984,15 @@ def run():
     if not ESPN_OFFLINE:
         espn_state.record(success, FETCH_STATS, refreshed=refreshed if success else 0,
                           error=None if success else f"足球批次未完整更新：{RUN_RESULT}；{PARTIAL_ERRORS[:3]}")
+    try:
+        import espn_request_stats
+        espn_request_stats.write_batch(
+            "football", int(FETCH_STATS.get("espnRequests") or 0),
+            int(FETCH_STATS.get("espnCacheHits") or 0) + espn_persist.STATS["persistHits"],
+            int(FETCH_STATS.get("http403") or 0) + int(FETCH_STATS.get("http429") or 0),
+        )
+    except Exception as err:
+        print("足球請求統計未寫入", err)
     print("足球 ESPN 請求統計", json.dumps(FETCH_STATS, ensure_ascii=False),
           f"本次建立 {refreshed}/{RUN_RESULT.get('expectedGames', 0)} 場",
           "成功更新" if success else "更新不完整", flush=True)

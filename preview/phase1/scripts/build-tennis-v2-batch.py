@@ -54,6 +54,28 @@ VENUE_ZH = {"RAC Arena": "珀斯賽場", "Ken Rosewall Arena": "雪梨賽場"}
 FEATURED_PAIR = {"Coco Gauff", "Yulia Putintseva"}
 
 
+# ESPN 請求統計（供請求預算檢查）
+ESPN_COUNT = {"espnRequests": 0, "espnCacheHits": 0, "failures": 0}
+
+
+def _count_espn_request(url):
+    if ".espn.com/" in str(url):
+        ESPN_COUNT["espnRequests"] += 1
+
+
+def _report_espn_requests():
+    print("網球 ESPN 請求統計", json.dumps(ESPN_COUNT, ensure_ascii=False), flush=True)
+    try:
+        import espn_request_stats
+        espn_request_stats.write_batch("tennis", ESPN_COUNT["espnRequests"], ESPN_COUNT["espnCacheHits"], ESPN_COUNT["failures"])
+    except Exception as err:
+        print("網球請求統計未寫入", err)
+
+
+import atexit
+atexit.register(_report_espn_requests)
+
+
 def fetch(url: str, dest: Path | None = None) -> bytes:
     low = url.lower()
     if any(bad in low for bad in FORBIDDEN):
@@ -62,6 +84,7 @@ def fetch(url: str, dest: Path | None = None) -> bytes:
         return dest.read_bytes()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
     try:
+        _count_espn_request(url)
         with urllib.request.urlopen(req, timeout=40) as resp:
             body = resp.read()
     except urllib.error.HTTPError as err:

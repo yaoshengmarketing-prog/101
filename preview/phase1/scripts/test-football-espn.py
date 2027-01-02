@@ -154,16 +154,17 @@ class FootballEspnTests(unittest.TestCase):
         put("eng.1/sched/1-2025.json", {"events": []})
         put("scoreboard-eng.1-20270102.json", {"events": []})
         put("standings-eng.1.json", {})
-        self.assertEqual(state.save(cache, store, now), 2)
+        # 1/1 12:00 開賽的比賽到 1/2 已超過開賽後 8 小時，視為穩定；未完賽的不保存。
+        self.assertEqual(state.save(cache, store, now), 3)
 
         target = self.root / "next"
-        self.assertEqual(state.restore(target, store, now + timedelta(hours=6)), 2)
+        self.assertEqual(state.restore(target, store, now + timedelta(hours=6)), 3)
         restored = sorted(str(p.relative_to(target / "espn")) for p in target.rglob("*.json"))
-        self.assertEqual(restored, ["eng.1/sched/1-2025.json", "eng.1/summary/1.json"])
+        self.assertEqual(restored, ["eng.1/sched/1-2025.json", "eng.1/summary/1.json", "eng.1/summary/2.json"])
         old = json.loads((target / "eng.1/summary/1.json").read_text() if (target / "eng.1/summary/1.json").exists()
                          else (target / "espn/eng.1/summary/1.json").read_text())
         self.assertEqual(old["rosters"], [{"players": [1]}])
-        self.assertEqual(state.save(target, store, now + timedelta(hours=6)), 2)
+        self.assertEqual(state.save(target, store, now + timedelta(hours=6)), 3)
         self.assertEqual(state.restore(self.root / "later", store, now + timedelta(days=31)), 0)
 
 
