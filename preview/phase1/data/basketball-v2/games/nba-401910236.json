@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T02:43:49Z",
+  "builtAt": "2027-01-02T03:08:37Z",
   "game": {
     "id": "401910236",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/02",
     "venue": "Little Caesars Arena",
     "city": "底特律",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-02T00:30Z",
-      "status": "進行中",
-      "awayScore": "93",
-      "homeScore": "106",
+      "status": "已結束",
+      "awayScore": 104,
+      "homeScore": 119,
       "period": 4,
-      "clock": "7:02"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 23,
+          "home": 34
+        },
+        {
+          "period": 2,
+          "away": 31,
+          "home": 31
+        },
+        {
+          "period": 3,
+          "away": 32,
+          "home": 32
+        },
+        {
+          "period": 4,
+          "away": 18,
+          "home": 22
+        }
+      ]
     },
     "away": {
       "key": "ORL",
@@ -28,7 +50,7 @@
     "home": {
       "key": "DET",
       "name": "活塞",
-      "badge": "東區第 4"
+      "badge": "東區第 3"
     }
   },
   "compareHeader": {
@@ -820,7 +842,7 @@
       "lastOvertime": false,
       "lastCity": "印第安納波利斯",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 183,
@@ -1192,7 +1214,7 @@
           }
         }
       },
-      "todayRoadStreak": 3,
+      "todayRoadStreak": 4,
       "roadStreakStats": {
         "games": 11,
         "wins": 7,
@@ -1296,13 +1318,13 @@
         "net": 6.1
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 7
   },
   "home": {
     "key": "DET",
     "name": "活塞",
-    "badge": "東區第 4",
+    "badge": "東區第 3",
     "season": {
       "games": 33,
       "wins": 20,
@@ -1786,7 +1808,7 @@
       "lastOvertime": false,
       "lastCity": "底特律",
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 183,
@@ -2257,7 +2279,7 @@
         "net": 3.2
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 7
   },
   "commonOpponents": [

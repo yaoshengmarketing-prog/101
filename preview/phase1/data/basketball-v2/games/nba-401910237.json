@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T02:43:49Z",
+  "builtAt": "2027-01-02T03:08:37Z",
   "game": {
     "id": "401910237",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/02",
     "venue": "Scotiabank Arena",
     "city": "多倫多",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-02T00:30Z",
-      "status": "進行中",
-      "awayScore": "84",
-      "homeScore": "105",
+      "status": "已結束",
+      "awayScore": 95,
+      "homeScore": 130,
       "period": 4,
-      "clock": "6:29"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 33
+        },
+        {
+          "period": 2,
+          "away": 18,
+          "home": 27
+        },
+        {
+          "period": 3,
+          "away": 25,
+          "home": 28
+        },
+        {
+          "period": 4,
+          "away": 23,
+          "home": 42
+        }
+      ]
     },
     "away": {
       "key": "LAC",
@@ -28,7 +50,7 @@
     "home": {
       "key": "TOR",
       "name": "暴龍",
-      "badge": "東區第 11"
+      "badge": "東區第 9"
     }
   },
   "compareHeader": {
@@ -703,7 +725,7 @@
       "lastOvertime": false,
       "lastCity": "克里夫蘭",
       "thisSide": "客場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 79,
@@ -734,7 +756,7 @@
       {
         "name": "皮克特",
         "status": "出賽待定",
-        "updated": "2027-01-02T02:29Z"
+        "updated": "2027-01-02T02:35Z"
       },
       {
         "name": "米勒",
@@ -1075,7 +1097,7 @@
           }
         }
       },
-      "todayRoadStreak": 3,
+      "todayRoadStreak": 4,
       "roadStreakStats": {
         "games": 9,
         "wins": 1,
@@ -1179,13 +1201,13 @@
         "net": -16.0
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "home": {
     "key": "TOR",
     "name": "暴龍",
-    "badge": "東區第 11",
+    "badge": "東區第 9",
     "season": {
       "games": 33,
       "wins": 14,
@@ -1668,7 +1690,7 @@
       "lastOvertime": false,
       "lastCity": "多倫多",
       "thisSide": "主場",
-      "venueStreak": 3,
+      "venueStreak": 4,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 79,
@@ -1696,11 +1718,6 @@
       "missLabel": "倒"
     },
     "injuries": [
-      {
-        "name": "柯林·莫瑞博伊爾斯",
-        "status": "出賽待定",
-        "updated": "2027-01-02T02:24Z"
-      },
       {
         "name": "雅各布·波爾特爾",
         "status": "缺陣",
@@ -2144,7 +2161,7 @@
         "net": -4.3
       }
     },
-    "officialSeasonGames": 33,
+    "officialSeasonGames": 34,
     "priorSeasonH2hGames": 4
   },
   "commonOpponents": [
@@ -2507,7 +2524,7 @@
       }
     ]
   },
-  "injuryUpdated": "2027/01/02 10:29",
+  "injuryUpdated": "2027/01/02 10:35",
   "missingNotes": [],
   "notes": {
     "estimated": "進攻節奏快慢由單場技術統計估算，兩隊同一算法。",
