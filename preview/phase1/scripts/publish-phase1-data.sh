@@ -99,3 +99,12 @@ for attempt in 1 2 3 4; do
       git rebase --abort
       retry_workflow
       exit 0
+    else
+      exit 1
+    fi
+  fi
+  if [ "$(git rev-parse HEAD)" = "$upstream" ]; then
+    exit 0
+  fi
+done
+exit 1
