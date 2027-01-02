@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "builtAt": "2027-01-02T03:08:37Z",
+  "builtAt": "2027-01-02T03:30:02Z",
   "game": {
     "id": "401910238",
     "leagueId": "nba",
@@ -11,14 +11,36 @@
     "taiwanDate": "2027/01/02",
     "venue": "Fiserv Forum",
     "city": "密爾瓦基",
-    "status": "進行中",
+    "status": "已結束",
     "scoreboard": {
       "start": "2027-01-02T01:00Z",
-      "status": "進行中",
-      "awayScore": "96",
-      "homeScore": "92",
+      "status": "已結束",
+      "awayScore": 113,
+      "homeScore": 101,
       "period": 4,
-      "clock": "5:16"
+      "clock": "0.0",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 29,
+          "home": 19
+        },
+        {
+          "period": 2,
+          "away": 24,
+          "home": 32
+        },
+        {
+          "period": 3,
+          "away": 30,
+          "home": 29
+        },
+        {
+          "period": 4,
+          "away": 30,
+          "home": 21
+        }
+      ]
     },
     "away": {
       "key": "PHI",
@@ -867,7 +889,7 @@
       "lastOvertime": false,
       "lastCity": "鳳凰城",
       "thisSide": "客場",
-      "venueStreak": 5,
+      "venueStreak": 6,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 188,
@@ -1229,7 +1251,7 @@
           }
         }
       },
-      "todayRoadStreak": 5,
+      "todayRoadStreak": 6,
       "roadStreakStats": {
         "games": 7,
         "wins": 4,
@@ -1333,7 +1355,7 @@
         "net": 5.0
       }
     },
-    "officialSeasonGames": 34,
+    "officialSeasonGames": 35,
     "priorSeasonH2hGames": 8
   },
   "home": {
@@ -1822,7 +1844,7 @@
       "lastOvertime": false,
       "lastCity": "亞特蘭大",
       "thisSide": "主場",
-      "venueStreak": 1,
+      "venueStreak": 2,
       "cupSeen": false,
       "cupCount": 0,
       "venueElevationM": 188,
@@ -2293,7 +2315,7 @@
         "net": -11.3
       }
     },
-    "officialSeasonGames": 35,
+    "officialSeasonGames": 36,
     "priorSeasonH2hGames": 8
   },
   "commonOpponents": [

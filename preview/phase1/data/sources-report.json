@@ -3,20 +3,6 @@
   "missingOddsTeams": [],
   "requests": [
     {
-      "item": "aus.1.fixture-index",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 156,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
       "item": "aus.1.football.schedule.5322",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5322/schedule?season=2026",
@@ -217,24 +203,10 @@
       "item": "aus.1.lineup.401892107",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892107",
-      "status": "unavailable",
+      "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 0,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "aus.1.lineup.401892107",
-      "source": "FotMob",
-      "url": "https://www.fotmob.com/matches/newcastle-jets-vs-wellington-phoenix/1o2z1ph",
-      "status": "unavailable",
-      "httpStatus": 200,
-      "error": null,
-      "count": 0,
+      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
@@ -781,7 +753,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1769,
+      "count": 1770,
       "attempts": [
         {
           "httpStatus": 200
@@ -2057,7 +2029,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -3075,7 +3047,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 435,
+      "count": 246,
       "attempts": [
         {
           "httpStatus": 200
@@ -3089,7 +3061,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 15,
+      "count": 13,
       "attempts": [
         {
           "httpStatus": 200
@@ -3223,23 +3195,9 @@
       ]
     },
     {
-      "item": "nba.tipoff.401910236",
+      "item": "nba.tipoff.401910238",
       "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910236",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910237",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910237",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910238",
       "status": "ok",
       "httpStatus": 200,
       "error": null,
