@@ -428,6 +428,31 @@ def sync_schedule_status() -> None:
                 changed = True
         if changed:
             dump_json(path, snapshot)
+        if filename == "today.json":
+            daily = DATA / "daily" / (str(snapshot.get("date")) + ".json") if snapshot.get("date") else None
+            js = DATA / "today.js"
+            if daily is not None and daily.exists() and (changed or load_json(daily) != snapshot):
+                dump_json(daily, snapshot)
+            if js.exists():
+                existing = js.read_text(encoding="utf-8")
+                need_js = changed
+                if not need_js:
+                    prefix = "window.__PHASE1__="
+                    try:
+                        need_js = (not existing.startswith(prefix) or
+                                   json.loads(existing[len(prefix):].strip().removesuffix(";")) != snapshot)
+                    except ValueError:
+                        need_js = True
+                if need_js:
+                    import subprocess
+                    script = (
+                        "const fs=require('fs');"
+                        "const value=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));"
+                        "const text=JSON.stringify(value).replaceAll('<',String.fromCharCode(92)+'u003c');"
+                        "process.stdout.write('window.__PHASE1__='+text+';'+String.fromCharCode(10));"
+                    )
+                    body = subprocess.check_output(["node", "-e", script, str(path)])
+                    atomic_write(js, body)
 
 
 def enrich_preview_ids() -> None:

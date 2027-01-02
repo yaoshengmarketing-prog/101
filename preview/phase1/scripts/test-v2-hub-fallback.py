@@ -58,6 +58,35 @@ class FallbackTests(unittest.TestCase):
         fallback.sync_schedule_status()
         self.assertEqual(self.read("hockey.json")["games"], [incomplete])
 
+    def test_schedule_sync_updates_daily_archive_and_offline_script(self):
+        import json
+        import subprocess
+        nba = {"id": "401910201", "status": "scheduled", "score": None, "note": "<test>", "value": 1.0}
+        today = {"date": "2027-01-02", "leagues": [{"id": "nba", "games": [nba]}]}
+        self.write("today.json", today)
+        self.write("daily/2027-01-02.json", today)
+        script = self.data / "today.js"
+        initial = "window.__PHASE1__=" + json.dumps(today, ensure_ascii=False) + ";" + "\n"
+        script.write_text(initial, encoding="utf-8")
+        self.write("basketball-v2/hub.json", {"upcoming": [
+            {"id": nba["id"], "leagueId": "nba", "status": "已結束", "awayScore": 100, "homeScore": 98}
+        ]})
+        fallback.sync_schedule_status()
+        updated = self.read("today.json")
+        self.assertEqual(updated["leagues"][0]["games"][0]["status"], "final")
+        self.assertEqual(self.read("daily/2027-01-02.json"), updated)
+        expected = subprocess.check_output(["node", "-e",
+            "const v=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));"
+            "process.stdout.write('window.__PHASE1__='+JSON.stringify(v).replaceAll('<',String.fromCharCode(92)+'u003c')+';'+String.fromCharCode(10))",
+            str(self.data / "today.json")])
+        self.assertEqual(script.read_bytes(), expected)
+
+        self.write("daily/2027-01-02.json", today)
+        script.write_text(initial, encoding="utf-8")
+        fallback.sync_schedule_status()
+        self.assertEqual(self.read("daily/2027-01-02.json"), updated)
+        self.assertEqual(script.read_bytes(), expected)
+
     def test_empty_tennis_games_use_existing_then_weekly_rankings(self):
         saved = fallback.load_json(HERE.parent / "data/tennis-v2/rankings.json")
         (self.data / "tennis-v2/games").mkdir(parents=True)
