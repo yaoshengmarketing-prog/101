@@ -465,3 +465,8 @@ html[data-theme="dark"] .tabs a[aria-selected="true"] {
   background: var(--card);
 }
 .sub-head { margin: 12px 0 6px; font-size: 14px; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .common-sides { grid-template-columns: minmax(0, 1fr); }
+  section.block { scroll-margin-top: 76px; }
+}
