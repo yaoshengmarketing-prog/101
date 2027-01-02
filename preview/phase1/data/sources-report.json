@@ -3,6 +3,20 @@
   "missingOddsTeams": [],
   "requests": [
     {
+      "item": "aus.1.fixture-index",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/leagues/113/overview/a-league-men",
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 156,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
       "item": "aus.1.football.schedule.5322",
       "source": "ESPN",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/teams/5322/schedule?season=2026",
@@ -151,6 +165,34 @@
       "httpStatus": 200,
       "error": null,
       "count": 1,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892106",
+      "source": "ESPN",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892106",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
+      "attempts": [
+        {
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "item": "aus.1.lineup.401892106",
+      "source": "FotMob",
+      "url": "https://www.fotmob.com/matches/brisbane-roar-fc-vs-sydney-fc/2ri8nx",
+      "status": "unavailable",
+      "httpStatus": 200,
+      "error": null,
+      "count": 0,
       "attempts": [
         {
           "httpStatus": 200
@@ -1833,7 +1875,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 38,
+      "count": 39,
       "attempts": [
         {
           "httpStatus": 200
@@ -1886,13 +1928,13 @@
       "item": "hockey.check.injuries.nhl-2026020660",
       "source": "365Scores",
       "url": "https://webws.365scores.com/web/game/?langId=1&gameId=4775006",
-      "status": "failed",
-      "httpStatus": null,
-      "error": "逾時",
-      "count": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "error": null,
+      "count": 38,
       "attempts": [
         {
-          "error": "逾時"
+          "httpStatus": 200
         }
       ]
     },
@@ -2085,7 +2127,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 1182,
+      "count": 1180,
       "attempts": [
         {
           "httpStatus": 200
@@ -2099,7 +2141,7 @@
       "status": "ok",
       "httpStatus": 200,
       "error": null,
-      "count": 423,
+      "count": 421,
       "attempts": [
         {
           "httpStatus": 200
@@ -2891,12 +2933,15 @@
       "source": "加州彩券",
       "url": "https://www.calottery.com/api/v1.5/drawgames/8",
       "status": "failed",
-      "httpStatus": 200,
-      "error": "找不到有效開獎紀錄",
+      "httpStatus": 403,
+      "error": "HTTP 403",
       "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -2904,13 +2949,16 @@
       "item": "lottery.fantasy5",
       "source": "Lottery.net",
       "url": "https://www.lottery.net/california/fantasy-5/numbers",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 30,
+      "status": "failed",
+      "httpStatus": null,
+      "error": "UND_ERR_CONNECT_TIMEOUT",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "error": "UND_ERR_CONNECT_TIMEOUT"
+        },
+        {
+          "error": "UND_ERR_CONNECT_TIMEOUT"
         }
       ]
     },
@@ -2918,13 +2966,16 @@
       "item": "lottery.fantasy5",
       "source": "LotteryUSA",
       "url": "https://www.lotteryusa.com/california/fantasy-5/",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 10,
+      "status": "failed",
+      "httpStatus": 403,
+      "error": "HTTP 403",
+      "count": 0,
       "attempts": [
         {
-          "httpStatus": 200
+          "httpStatus": 403
+        },
+        {
+          "httpStatus": 403
         }
       ]
     },
@@ -3160,20 +3211,6 @@
       "httpStatus": 200,
       "error": null,
       "count": 30,
-      "attempts": [
-        {
-          "httpStatus": 200
-        }
-      ]
-    },
-    {
-      "item": "nba.tipoff.401910240",
-      "source": "ESPN",
-      "url": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910240",
-      "status": "ok",
-      "httpStatus": 200,
-      "error": null,
-      "count": 2,
       "attempts": [
         {
           "httpStatus": 200
