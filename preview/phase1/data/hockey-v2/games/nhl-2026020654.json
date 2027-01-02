@@ -1,32 +1,15 @@
 {
-  "updatedAt": "2027/01/02 18:17",
+  "updatedAt": "2027/01/02 18:41",
   "match": {
     "id": "2026020654",
     "scoreboard": {
       "start": "2027-01-01T23:00:00Z",
-      "status": "已結束",
-      "awayScore": 5,
-      "homeScore": 2,
+      "status": "未開賽",
+      "awayScore": null,
+      "homeScore": null,
       "clock": null,
-      "period": 3,
-      "periodScores": [
-        {
-          "period": 1,
-          "away": 1,
-          "home": 2
-        },
-        {
-          "period": 2,
-          "away": 2,
-          "home": 0
-        },
-        {
-          "period": 3,
-          "away": 2,
-          "home": 0
-        }
-      ],
-      "finish": "正規時間結束"
+      "period": 1,
+      "finish": ""
     },
     "awayAliases": [
       "MIN"
@@ -42,48 +25,58 @@
     "localDate": "2027/01/01",
     "venue": "油漆匠競技場",
     "city": "匹茲堡",
+    "neutralSite": false,
+    "pointsRule": "勝 2 分、延長／射門敗 1 分、正規敗 0 分",
     "away": {
       "name": "明尼蘇達荒野",
-      "rankText": "西區第 2　59 分",
-      "record": "26 勝 9 敗 7 延長敗",
-      "played": 42
+      "rankText": "西區第 2　57 分",
+      "playoffGapText": "季後賽區內（領先外卡線 +10 分）",
+      "record": "25 勝 9 敗 7 延長敗",
+      "played": 41
     },
     "home": {
       "name": "匹茲堡企鵝",
       "rankText": "東區第 15　33 分",
-      "record": "15 勝 23 敗 3 延長敗",
-      "played": 41
+      "playoffGapText": "落後外卡線 13 分",
+      "record": "15 勝 22 敗 3 延長敗",
+      "played": 40
     }
+  },
+  "leagueAvg": {
+    "avgGoalsFor": 3.18,
+    "avgGoalsAgainst": 3.18,
+    "avgTotalGoals": 6.35,
+    "teamGames": 1298
   },
   "compareHeader": {
     "away": "明尼蘇達荒野（客）",
     "home": "匹茲堡企鵝（主）"
   },
-  "goalieStatus": "尚未公布",
+  "goalieStatus": "已確認",
+  "startingGoalies": {
+    "away": "傑·瓦爾斯特德特（已確認先發）",
+    "home": "斯·穆拉什奧夫（已確認先發）"
+  },
   "goalies": {
     "away": [
       {
+        "playerId": 8482661,
         "name": "傑斯柏·瓦爾斯特",
         "role": "主力",
-        "gp": 34,
-        "gs": 33,
-        "sv": 90.5,
-        "gaa": 2.42,
+        "gp": 33,
+        "gs": 32,
+        "sa": 822,
+        "saves": 743,
+        "ga": 79,
+        "sv": 90.4,
+        "gaa": 2.43,
         "shutouts": 0,
-        "record": "21 勝 6 敗 6 延長敗",
+        "record": "20 勝 6 敗 6 延長敗",
         "recentPlayed": 5,
         "recentSv": 86.0,
-        "recentGaa": 3.0,
+        "recentGaa": 2.8,
         "recentShutouts": 0,
         "recentRows": [
-          {
-            "date": "2027/01/01",
-            "opp": "匹茲堡企鵝",
-            "side": "客",
-            "ga": 2,
-            "sa": 28,
-            "sv": 92.9
-          },
           {
             "date": "2026/12/26",
             "opp": "溫尼伯噴射機",
@@ -115,14 +108,98 @@
             "ga": 2,
             "sa": 14,
             "sv": 85.7
+          },
+          {
+            "date": "2026/12/12",
+            "opp": "溫尼伯噴射機",
+            "side": "主",
+            "ga": 1,
+            "sa": 21,
+            "sv": 95.2
           }
-        ]
+        ],
+        "reliefAppearances": 1,
+        "last10Starts": 9,
+        "lastGame": {
+          "date": "2026/12/26",
+          "restDays": 5,
+          "opp": "溫尼伯噴射機",
+          "saves": 26,
+          "sa": 29,
+          "ga": 3,
+          "toi": "57:42",
+          "decision": "敗"
+        },
+        "last3Days": {
+          "games": 0,
+          "toi": "0:00",
+          "sa": 0
+        },
+        "vsOpp": null,
+        "strengthSplits": {
+          "ev": {
+            "sv": 0.912,
+            "saves": 631,
+            "sa": 692
+          },
+          "pk": {
+            "sv": 0.858,
+            "saves": 91,
+            "sa": 106
+          },
+          "pp": {
+            "sv": 0.875,
+            "saves": 21,
+            "sa": 24
+          }
+        },
+        "tierSplits": {
+          "todayOppTierLabel": "後段球隊（後 1/3）",
+          "vsTodayTier": {
+            "games": 13,
+            "record": "8 勝 2 敗 2 延長敗",
+            "sv": 0.894,
+            "gaa": 2.42,
+            "saves": 252,
+            "sa": 282
+          },
+          "byTier": {
+            "top": {
+              "games": 12,
+              "record": "8 勝 2 敗 2 延長敗",
+              "sv": 0.928,
+              "gaa": 2.06,
+              "saves": 324,
+              "sa": 349
+            },
+            "mid": {
+              "games": 8,
+              "record": "4 勝 2 敗 2 延長敗",
+              "sv": 0.874,
+              "gaa": 3.02,
+              "saves": 167,
+              "sa": 191
+            },
+            "bot": {
+              "games": 13,
+              "record": "8 勝 2 敗 2 延長敗",
+              "sv": 0.894,
+              "gaa": 2.42,
+              "saves": 252,
+              "sa": 282
+            }
+          }
+        }
       },
       {
+        "playerId": 8479406,
         "name": "菲利普·古斯塔夫森",
         "role": "替補",
         "gp": 7,
         "gs": 6,
+        "sa": 125,
+        "saves": 105,
+        "ga": 20,
         "sv": 84.0,
         "gaa": 3.47,
         "shutouts": 0,
@@ -172,15 +249,99 @@
             "sa": 17,
             "sv": 94.1
           }
-        ]
+        ],
+        "reliefAppearances": 1,
+        "last10Starts": 6,
+        "lastGame": {
+          "date": "2026/12/28",
+          "restDays": 3,
+          "opp": "維加斯金騎士",
+          "saves": 17,
+          "sa": 20,
+          "ga": 3,
+          "toi": "60:32",
+          "decision": "勝"
+        },
+        "last3Days": {
+          "games": 0,
+          "toi": "0:00",
+          "sa": 0
+        },
+        "vsOpp": {
+          "games": 2,
+          "record": "1 勝 1 敗 0 延長敗",
+          "sv": 0.942,
+          "gaa": 1.5,
+          "saves": 49,
+          "sa": 52,
+          "ga": 3
+        },
+        "strengthSplits": {
+          "ev": {
+            "sv": 0.892,
+            "saves": 91,
+            "sa": 102
+          },
+          "pk": {
+            "sv": 0.571,
+            "saves": 12,
+            "sa": 21
+          },
+          "pp": {
+            "sv": 1.0,
+            "saves": 2,
+            "sa": 2
+          }
+        },
+        "tierSplits": {
+          "todayOppTierLabel": "後段球隊（後 1/3）",
+          "vsTodayTier": {
+            "games": 4,
+            "record": "2 勝 1 敗 0 延長敗",
+            "sv": 0.861,
+            "gaa": 3.02,
+            "saves": 62,
+            "sa": 72
+          },
+          "byTier": {
+            "top": {
+              "games": 1,
+              "record": "1 勝 0 敗 0 延長敗",
+              "sv": 0.85,
+              "gaa": 2.97,
+              "saves": 17,
+              "sa": 20
+            },
+            "mid": {
+              "games": 1,
+              "record": "1 勝 0 敗 0 延長敗",
+              "sv": 0.917,
+              "gaa": 2.02,
+              "saves": 22,
+              "sa": 24
+            },
+            "bot": {
+              "games": 4,
+              "record": "2 勝 1 敗 0 延長敗",
+              "sv": 0.861,
+              "gaa": 3.02,
+              "saves": 62,
+              "sa": 72
+            }
+          }
+        }
       }
     ],
     "home": [
       {
+        "playerId": 8481668,
         "name": "阿圖爾斯·西洛夫斯",
         "role": "主力",
         "gp": 23,
         "gs": 23,
+        "sa": 603,
+        "saves": 524,
+        "ga": 79,
         "sv": 86.9,
         "gaa": 3.48,
         "shutouts": 2,
@@ -230,30 +391,106 @@
             "sa": 27,
             "sv": 96.3
           }
-        ]
+        ],
+        "reliefAppearances": 0,
+        "last10Starts": 10,
+        "lastGame": {
+          "date": "2026/12/31",
+          "restDays": 0,
+          "opp": "渥太華參議員",
+          "saves": 17,
+          "sa": 22,
+          "ga": 5,
+          "toi": "52:30",
+          "decision": "敗"
+        },
+        "last3Days": {
+          "games": 1,
+          "toi": "52:30",
+          "sa": 22
+        },
+        "vsOpp": {
+          "games": 1,
+          "record": "0 勝 1 敗 0 延長敗",
+          "sv": 0.6,
+          "gaa": 11.37,
+          "saves": 6,
+          "sa": 10,
+          "ga": 4
+        },
+        "strengthSplits": {
+          "ev": {
+            "sv": 0.87,
+            "saves": 423,
+            "sa": 486
+          },
+          "pk": {
+            "sv": 0.845,
+            "saves": 87,
+            "sa": 103
+          },
+          "pp": {
+            "sv": 1.0,
+            "saves": 14,
+            "sa": 14
+          }
+        },
+        "tierSplits": {
+          "todayOppTierLabel": "前段強隊（前 1/3）",
+          "vsTodayTier": {
+            "games": 10,
+            "record": "2 勝 8 敗 0 延長敗",
+            "sv": 0.842,
+            "gaa": 4.2,
+            "saves": 218,
+            "sa": 259
+          },
+          "byTier": {
+            "top": {
+              "games": 10,
+              "record": "2 勝 8 敗 0 延長敗",
+              "sv": 0.842,
+              "gaa": 4.2,
+              "saves": 218,
+              "sa": 259
+            },
+            "mid": {
+              "games": 8,
+              "record": "4 勝 3 敗 1 延長敗",
+              "sv": 0.897,
+              "gaa": 2.91,
+              "saves": 201,
+              "sa": 224
+            },
+            "bot": {
+              "games": 5,
+              "record": "3 勝 2 敗 0 延長敗",
+              "sv": 0.875,
+              "gaa": 2.97,
+              "saves": 105,
+              "sa": 120
+            }
+          }
+        }
       },
       {
+        "playerId": 8483703,
         "name": "謝爾蓋·穆拉紹夫",
         "role": "替補",
-        "gp": 18,
-        "gs": 18,
-        "sv": 88.7,
-        "gaa": 3.32,
+        "gp": 17,
+        "gs": 17,
+        "sa": 499,
+        "saves": 443,
+        "ga": 56,
+        "sv": 88.8,
+        "gaa": 3.28,
         "shutouts": 0,
-        "record": "6 勝 10 敗 2 延長敗",
+        "record": "6 勝 9 敗 2 延長敗",
         "recentPlayed": 5,
-        "recentSv": 88.1,
-        "recentGaa": 3.6,
+        "recentSv": 87.9,
+        "recentGaa": 3.4,
         "recentShutouts": 0,
         "recentRows": [
-          {
-            "date": "2027/01/01",
-            "opp": "明尼蘇達荒野",
-            "side": "主",
-            "ga": 4,
-            "sa": 31,
-            "sv": 87.1
-          },
           {
             "date": "2026/12/29",
             "opp": "卡羅萊納颶風",
@@ -285,16 +522,108 @@
             "ga": 1,
             "sa": 23,
             "sv": 95.7
+          },
+          {
+            "date": "2026/12/08",
+            "opp": "芝加哥黑鷹",
+            "side": "主",
+            "ga": 3,
+            "sa": 21,
+            "sv": 85.7
           }
-        ]
+        ],
+        "reliefAppearances": 0,
+        "last10Starts": 10,
+        "lastGame": {
+          "date": "2026/12/29",
+          "restDays": 2,
+          "opp": "卡羅萊納颶風",
+          "saves": 25,
+          "sa": 31,
+          "ga": 6,
+          "toi": "59:30",
+          "decision": "敗"
+        },
+        "last3Days": {
+          "games": 1,
+          "toi": "59:30",
+          "sa": 31
+        },
+        "vsOpp": {
+          "games": 1,
+          "record": "0 勝 0 敗 0 延長敗",
+          "sv": 0.909,
+          "gaa": 1.54,
+          "saves": 10,
+          "sa": 11,
+          "ga": 1
+        },
+        "strengthSplits": {
+          "ev": {
+            "sv": 0.884,
+            "saves": 375,
+            "sa": 424
+          },
+          "pk": {
+            "sv": 0.902,
+            "saves": 55,
+            "sa": 61
+          },
+          "pp": {
+            "sv": 0.929,
+            "saves": 13,
+            "sa": 14
+          }
+        },
+        "tierSplits": {
+          "todayOppTierLabel": "前段強隊（前 1/3）",
+          "vsTodayTier": {
+            "games": 6,
+            "record": "1 勝 5 敗 0 延長敗",
+            "sv": 0.864,
+            "gaa": 3.87,
+            "saves": 146,
+            "sa": 169
+          },
+          "byTier": {
+            "top": {
+              "games": 6,
+              "record": "1 勝 5 敗 0 延長敗",
+              "sv": 0.864,
+              "gaa": 3.87,
+              "saves": 146,
+              "sa": 169
+            },
+            "mid": {
+              "games": 3,
+              "record": "1 勝 2 敗 0 延長敗",
+              "sv": 0.849,
+              "gaa": 3.79,
+              "saves": 62,
+              "sa": 73
+            },
+            "bot": {
+              "games": 8,
+              "record": "4 勝 2 敗 2 延長敗",
+              "sv": 0.914,
+              "gaa": 2.67,
+              "saves": 235,
+              "sa": 257
+            }
+          }
+        }
       }
     ],
     "awayOther": [
       {
+        "playerId": 8475717,
         "name": "卡爾文·皮卡德",
         "role": "其他",
         "gp": 3,
         "gs": 3,
+        "sa": 76,
+        "saves": 65,
+        "ga": 11,
         "sv": 85.5,
         "gaa": 3.6,
         "shutouts": 0,
@@ -331,36 +660,91 @@
         ]
       }
     ],
-    "homeOther": []
+    "homeOther": [],
+    "awayB2bPattern": {
+      "total": 4,
+      "split": 4,
+      "same": 0,
+      "text": "本季連兩天共 4 次：換門將 4 次、連守 0 次"
+    },
+    "homeB2bPattern": {
+      "total": 7,
+      "split": 7,
+      "same": 0,
+      "text": "本季連兩天共 7 次：換門將 7 次、連守 0 次"
+    }
   },
   "injuries": {
     "away": [
       {
         "name": "札克·博戈西安",
         "status": "長期傷兵名單",
-        "part": "下肢"
+        "part": "下肢",
+        "pos": "後衛",
+        "gp": 39,
+        "g": 3,
+        "a": 5,
+        "p": 8,
+        "avgToi": "14:39",
+        "l10": {
+          "games": 10,
+          "g": 1,
+          "a": 3,
+          "sog": 11
+        }
       },
       {
         "name": "亞科夫·特列寧",
         "status": "長期傷兵名單",
-        "part": "下肢"
+        "part": "下肢",
+        "pos": "中鋒",
+        "gp": 30,
+        "g": 0,
+        "a": 5,
+        "p": 5,
+        "avgToi": "12:50",
+        "l10": {
+          "games": 10,
+          "g": 0,
+          "a": 3,
+          "sog": 8
+        }
       }
     ],
     "home": [
       {
-        "name": "葉夫根尼·馬爾金",
-        "status": "缺陣",
-        "part": "未公開"
-      },
-      {
         "name": "里卡德·拉凱爾",
         "status": "長期傷兵名單",
-        "part": "上肢"
+        "part": "上肢",
+        "pos": "右翼",
+        "gp": 34,
+        "g": 11,
+        "a": 8,
+        "p": 19,
+        "avgToi": "19:11",
+        "l10": {
+          "games": 10,
+          "g": 2,
+          "a": 2,
+          "sog": 11
+        }
       },
       {
         "name": "布雷克·利佐特",
         "status": "長期傷兵名單",
-        "part": "下肢"
+        "part": "下肢",
+        "pos": "中鋒",
+        "gp": 34,
+        "g": 2,
+        "a": 8,
+        "p": 10,
+        "avgToi": "13:36",
+        "l10": {
+          "games": 10,
+          "g": 2,
+          "a": 3,
+          "sog": 13
+        }
       },
       {
         "name": "歐文·皮克林",
@@ -370,40 +754,119 @@
       {
         "name": "葉戈爾·奇納霍夫",
         "status": "長期傷兵名單",
-        "part": "下肢"
+        "part": "下肢",
+        "pos": "右翼",
+        "gp": 19,
+        "g": 3,
+        "a": 4,
+        "p": 7,
+        "avgToi": "15:17",
+        "l10": {
+          "games": 10,
+          "g": 1,
+          "a": 2,
+          "sog": 25
+        }
       }
     ]
   },
+  "returning": {
+    "away": [
+      {
+        "name": "麥特·基爾斯特德",
+        "pos": "後衛",
+        "note": "近 5 場曾缺席 5 場，上一場已復出"
+      },
+      {
+        "name": "里格·洛倫茨",
+        "pos": "左翼",
+        "note": "近 5 場曾缺席 5 場，上一場已復出"
+      }
+    ],
+    "home": [
+      {
+        "name": "葉夫根尼·馬爾金",
+        "pos": "中鋒",
+        "note": "近 5 場曾缺席 3 場，上一場已復出"
+      },
+      {
+        "name": "特雷弗·瑞斯迪克",
+        "pos": "後衛",
+        "note": "近 5 場曾缺席 4 場，上一場已復出"
+      },
+      {
+        "name": "塞繆爾·吉拉德",
+        "pos": "後衛",
+        "note": "近 5 場曾缺席 3 場，上一場已復出"
+      }
+    ]
+  },
+  "coach": {
+    "away": {
+      "current": "約翰·赫伊內斯",
+      "changed": false,
+      "segments": [
+        {
+          "coach": "約翰·赫伊內斯",
+          "from": "2026-10-01",
+          "games": 41,
+          "w": 25,
+          "l": 16,
+          "ot": 0,
+          "record": "25 勝 16 敗 0 延長敗"
+        }
+      ]
+    },
+    "home": {
+      "current": "達恩·穆塞",
+      "changed": false,
+      "segments": [
+        {
+          "coach": "達恩·穆塞",
+          "from": "2026-09-30",
+          "games": 40,
+          "w": 15,
+          "l": 25,
+          "ot": 0,
+          "record": "15 勝 25 敗 0 延長敗"
+        }
+      ]
+    }
+  },
+  "referees": {
+    "status": "開賽前約 1 小時公布",
+    "assigned": []
+  },
   "venueForm": {
     "away": {
-      "played": 23,
-      "record": "13 勝 5 和 5 敗",
-      "avgFor": 3.57,
-      "avgAgainst": 2.35,
-      "sogFor": 28.61,
-      "sogAgainst": 25.96,
-      "shotPct": 12.5,
-      "enFor": 11,
+      "played": 22,
+      "record": "12 勝 5 和 5 敗",
+      "avgFor": 3.5,
+      "avgAgainst": 2.36,
+      "sogFor": 28.45,
+      "sogAgainst": 25.86,
+      "shotPct": 12.3,
+      "enFor": 10,
       "enAgainst": 1,
       "ppGoals": 14,
       "ppOpp": 70,
       "ppPct": 20.0,
-      "ppPerGame": 3.04,
-      "pkPct": 75.0,
-      "pkOpp": 64,
-      "pkStopped": 48,
-      "pkPerGame": 2.78,
+      "ppPerGame": 3.18,
+      "pkPct": 74.6,
+      "pkOpp": 63,
+      "pkStopped": 47,
+      "pkPerGame": 2.86,
       "firstCount": 16,
       "firstWinPct": 81.2,
       "periodAvgFor": [
         1.0,
-        1.3,
-        1.26
+        1.27,
+        1.23
       ],
       "periodAvgAgainst": [
-        0.87,
-        0.7,
-        0.78
+        0.82,
+        0.73,
+        0.82
       ],
       "scores": {
         "3 比 1": 2,
@@ -416,7 +879,7 @@
         "5 比 1": 2,
         "4 比 2": 2,
         "1 比 1": 1,
-        "5 比 2": 3,
+        "5 比 2": 2,
         "6 比 2": 1,
         "4 比 4": 1,
         "5 比 3": 1,
@@ -424,7 +887,7 @@
       },
       "winMargins": {
         "2": 5,
-        "3": 5,
+        "3": 4,
         "4": 3
       },
       "lossMargins": {
@@ -432,24 +895,188 @@
         "3": 2
       },
       "ties": 5,
-      "finalWins": 15,
+      "finalWins": 14,
       "finalLosses": 8,
       "otGames": 4,
       "soGames": 1,
       "otSoGames": 5,
-      "finalRecord": "15 勝 8 敗",
+      "finalRecord": "14 勝 8 敗",
       "blankFor": 0,
       "blankAgainst": 0,
-      "bothScored": 23,
+      "bothScored": 22,
       "p1Wins": 9,
       "p1Draws": 8,
-      "p1Losses": 6,
-      "p1Record": "9 勝 8 和 6 敗",
+      "p1Losses": 5,
+      "p1Record": "9 勝 8 和 5 敗",
+      "medianFor": 4.0,
+      "medianAgainst": 2.0,
+      "medianTotalReg": 6.0,
+      "medianTotalFinal": 6.0,
+      "nonEnAvgFor": 3.05,
+      "nonEnAvgAgainst": 2.32,
+      "enWidenedWin": 3,
+      "enWidenedLoss": 0,
+      "totalGoalsDist": {
+        "le4": 4,
+        "g5": 5,
+        "g6": 4,
+        "g7": 5,
+        "ge8": 4,
+        "ge6": 13,
+        "ge7": 9
+      },
+      "gfDist": {
+        "g01": 2,
+        "g2": 4,
+        "g3": 4,
+        "ge4": 12
+      },
+      "gaDist": {
+        "g01": 7,
+        "g2": 7,
+        "g3": 5,
+        "ge4": 3
+      },
+      "both2Plus": 14,
+      "winBy2Plus": 12,
+      "loseBy2Plus": 2,
+      "periodWdl": [
+        {
+          "p": 1,
+          "w": 9,
+          "d": 8,
+          "l": 5,
+          "text": "9 勝 8 和 5 敗"
+        },
+        {
+          "p": 2,
+          "w": 12,
+          "d": 5,
+          "l": 5,
+          "text": "12 勝 5 和 5 敗"
+        },
+        {
+          "p": 3,
+          "w": 12,
+          "d": 4,
+          "l": 6,
+          "text": "12 勝 4 和 6 敗"
+        }
+      ],
+      "periodBothScored": [
+        7,
+        9,
+        8
+      ],
+      "p1ZeroZero": 4,
+      "scoredFirstRecord": {
+        "games": 16,
+        "regWins": 12,
+        "regTies": 4,
+        "regLosses": 0,
+        "finalWins": 13,
+        "finalLosses": 3
+      },
+      "concededFirstRecord": {
+        "games": 6,
+        "regWins": 0,
+        "regTies": 1,
+        "regLosses": 5,
+        "finalWins": 1,
+        "finalLosses": 5
+      },
+      "after2": {
+        "lead": {
+          "games": 13,
+          "finalWins": 11,
+          "finalLosses": 2
+        },
+        "tied": {
+          "games": 4,
+          "finalWins": 3,
+          "finalLosses": 1
+        },
+        "trail": {
+          "games": 5,
+          "finalWins": 0,
+          "finalLosses": 5
+        }
+      },
+      "first10": {
+        "gf": 15,
+        "ga": 6,
+        "avgFor": 0.68,
+        "avgAgainst": 0.27,
+        "scoredGames": 11
+      },
+      "last5Min": {
+        "gf": 13,
+        "ga": 7,
+        "avgFor": 0.59,
+        "avgAgainst": 0.32
+      },
+      "flow": {
+        "everLed": 17,
+        "heldLeadWins": 14,
+        "heldLeadPct": 82.4,
+        "everTrailed": 10,
+        "comebackTie": 6,
+        "comebackWin": 3,
+        "comebackTiePct": 60.0,
+        "comebackWinPct": 30.0
+      },
+      "oppShotPct": 9.1,
+      "shotsByPeriod": [
+        {
+          "p": 1,
+          "sog": 9.6,
+          "sa": 8.0
+        },
+        {
+          "p": 2,
+          "sog": 9.1,
+          "sa": 8.0
+        },
+        {
+          "p": 3,
+          "sog": 9.3,
+          "sa": 9.2
+        }
+      ],
+      "sogDist": {
+        "lt25": 6,
+        "b25_29": 7,
+        "b30_34": 5,
+        "ge35": 4
+      },
+      "saDist": {
+        "lt25": 9,
+        "b25_29": 9,
+        "b30_34": 3,
+        "ge35": 1
+      },
+      "faceoffPct": 47.8,
+      "avgHits": 23.7,
+      "avgBlocked": 15.5,
+      "ev5v5": {
+        "gf": 53,
+        "ga": 33,
+        "avgFor": 2.41,
+        "avgAgainst": 1.5
+      },
+      "shGf": 0,
+      "shGa": 0,
+      "pp5v3Gf": 1,
+      "pk3v5Ga": 2,
+      "avgPenTaken": 3.55,
+      "avgPenDrawn": 4.0,
+      "avgPimFor": 8.4,
+      "avgPimOpp": 10.5,
       "scoredFirst": 16,
-      "concededFirst": 7,
+      "concededFirst": 6,
       "noGoalGames": 0,
       "marginBuckets": {
-        "winBy2Plus": 13,
+        "winBy2Plus": 12,
         "winBy1": 0,
         "draw": 5,
         "lossBy1": 3,
@@ -457,34 +1084,34 @@
       }
     },
     "home": {
-      "played": 22,
-      "record": "3 勝 8 和 11 敗",
-      "avgFor": 2.91,
-      "avgAgainst": 3.68,
-      "sogFor": 27.59,
-      "sogAgainst": 28.86,
-      "shotPct": 10.5,
+      "played": 21,
+      "record": "3 勝 8 和 10 敗",
+      "avgFor": 2.95,
+      "avgAgainst": 3.62,
+      "sogFor": 27.57,
+      "sogAgainst": 28.71,
+      "shotPct": 10.7,
       "enFor": 4,
-      "enAgainst": 8,
+      "enAgainst": 7,
       "ppGoals": 6,
-      "ppOpp": 59,
-      "ppPct": 10.2,
-      "ppPerGame": 2.68,
+      "ppOpp": 58,
+      "ppPct": 10.3,
+      "ppPerGame": 2.76,
       "pkPct": 82.2,
       "pkOpp": 45,
       "pkStopped": 37,
-      "pkPerGame": 2.05,
-      "firstCount": 17,
-      "firstWinPct": 41.2,
+      "pkPerGame": 2.14,
+      "firstCount": 16,
+      "firstWinPct": 43.8,
       "periodAvgFor": [
-        1.09,
-        0.91,
-        0.91
+        1.05,
+        0.95,
+        0.95
       ],
       "periodAvgAgainst": [
         0.95,
-        1.05,
-        1.68
+        1.0,
+        1.67
       ],
       "scores": {
         "5 比 5": 1,
@@ -495,7 +1122,7 @@
         "3 比 3": 1,
         "2 比 6": 1,
         "1 比 4": 1,
-        "2 比 5": 2,
+        "2 比 5": 1,
         "3 比 6": 1,
         "3 比 5": 1,
         "4 比 7": 2,
@@ -511,24 +1138,188 @@
       "lossMargins": {
         "1": 3,
         "4": 1,
-        "3": 6,
+        "3": 5,
         "2": 1
       },
       "ties": 8,
       "finalWins": 9,
-      "finalLosses": 13,
+      "finalLosses": 12,
       "otGames": 7,
       "soGames": 1,
       "otSoGames": 8,
-      "finalRecord": "9 勝 13 敗",
+      "finalRecord": "9 勝 12 敗",
       "blankFor": 0,
       "blankAgainst": 1,
-      "bothScored": 21,
-      "p1Wins": 11,
+      "bothScored": 20,
+      "p1Wins": 10,
       "p1Draws": 5,
       "p1Losses": 6,
-      "p1Record": "11 勝 5 和 6 敗",
-      "scoredFirst": 17,
+      "p1Record": "10 勝 5 和 6 敗",
+      "medianFor": 3.0,
+      "medianAgainst": 3.0,
+      "medianTotalReg": 7.0,
+      "medianTotalFinal": 7.0,
+      "nonEnAvgFor": 2.76,
+      "nonEnAvgAgainst": 3.29,
+      "enWidenedWin": 1,
+      "enWidenedLoss": 2,
+      "totalGoalsDist": {
+        "le4": 2,
+        "g5": 7,
+        "g6": 0,
+        "g7": 3,
+        "ge8": 9,
+        "ge6": 12,
+        "ge7": 12
+      },
+      "gfDist": {
+        "g01": 2,
+        "g2": 8,
+        "g3": 4,
+        "ge4": 7
+      },
+      "gaDist": {
+        "g01": 2,
+        "g2": 5,
+        "g3": 4,
+        "ge4": 10
+      },
+      "both2Plus": 18,
+      "winBy2Plus": 3,
+      "loseBy2Plus": 7,
+      "periodWdl": [
+        {
+          "p": 1,
+          "w": 10,
+          "d": 5,
+          "l": 6,
+          "text": "10 勝 5 和 6 敗"
+        },
+        {
+          "p": 2,
+          "w": 7,
+          "d": 6,
+          "l": 8,
+          "text": "7 勝 6 和 8 敗"
+        },
+        {
+          "p": 3,
+          "w": 5,
+          "d": 4,
+          "l": 12,
+          "text": "5 勝 4 和 12 敗"
+        }
+      ],
+      "periodBothScored": [
+        8,
+        7,
+        11
+      ],
+      "p1ZeroZero": 2,
+      "scoredFirstRecord": {
+        "games": 16,
+        "regWins": 3,
+        "regTies": 5,
+        "regLosses": 8,
+        "finalWins": 7,
+        "finalLosses": 9
+      },
+      "concededFirstRecord": {
+        "games": 5,
+        "regWins": 0,
+        "regTies": 3,
+        "regLosses": 2,
+        "finalWins": 2,
+        "finalLosses": 3
+      },
+      "after2": {
+        "lead": {
+          "games": 6,
+          "finalWins": 4,
+          "finalLosses": 2
+        },
+        "tied": {
+          "games": 6,
+          "finalWins": 3,
+          "finalLosses": 3
+        },
+        "trail": {
+          "games": 9,
+          "finalWins": 2,
+          "finalLosses": 7
+        }
+      },
+      "first10": {
+        "gf": 9,
+        "ga": 6,
+        "avgFor": 0.43,
+        "avgAgainst": 0.29,
+        "scoredGames": 9
+      },
+      "last5Min": {
+        "gf": 8,
+        "ga": 14,
+        "avgFor": 0.38,
+        "avgAgainst": 0.67
+      },
+      "flow": {
+        "everLed": 20,
+        "heldLeadWins": 9,
+        "heldLeadPct": 45.0,
+        "everTrailed": 17,
+        "comebackTie": 11,
+        "comebackWin": 5,
+        "comebackTiePct": 64.7,
+        "comebackWinPct": 29.4
+      },
+      "oppShotPct": 12.6,
+      "shotsByPeriod": [
+        {
+          "p": 1,
+          "sog": 8.8,
+          "sa": 8.3
+        },
+        {
+          "p": 2,
+          "sog": 9.6,
+          "sa": 10.3
+        },
+        {
+          "p": 3,
+          "sog": 8.2,
+          "sa": 9.7
+        }
+      ],
+      "sogDist": {
+        "lt25": 8,
+        "b25_29": 3,
+        "b30_34": 7,
+        "ge35": 3
+      },
+      "saDist": {
+        "lt25": 6,
+        "b25_29": 5,
+        "b30_34": 5,
+        "ge35": 5
+      },
+      "faceoffPct": 52.1,
+      "avgHits": 13.4,
+      "avgBlocked": 14.0,
+      "ev5v5": {
+        "gf": 48,
+        "ga": 55,
+        "avgFor": 2.29,
+        "avgAgainst": 2.62
+      },
+      "shGf": 1,
+      "shGa": 1,
+      "pp5v3Gf": 0,
+      "pk3v5Ga": 0,
+      "avgPenTaken": 2.71,
+      "avgPenDrawn": 3.38,
+      "avgPimFor": 5.8,
+      "avgPimOpp": 7.0,
+      "scoredFirst": 16,
       "concededFirst": 5,
       "noGoalGames": 0,
       "marginBuckets": {
@@ -536,7 +1327,7 @@
         "winBy1": 0,
         "draw": 8,
         "lossBy1": 3,
-        "lossBy2Plus": 8
+        "lossBy2Plus": 7
       }
     },
     "awayRows": [
@@ -825,19 +1616,6 @@
         "extra": "",
         "finalGf": 4,
         "finalGa": 7
-      },
-      {
-        "date": "2027/01/01",
-        "taiwanDate": "2027/01/02",
-        "side": "客",
-        "opp": "匹茲堡企鵝",
-        "gf": 5,
-        "ga": 2,
-        "result": "勝",
-        "finish": "正規時間結束",
-        "extra": "",
-        "finalGf": 5,
-        "finalGa": 2
       }
     ],
     "homeRows": [
@@ -1113,19 +1891,6 @@
         "extra": "",
         "finalGf": 4,
         "finalGa": 7
-      },
-      {
-        "date": "2027/01/01",
-        "taiwanDate": "2027/01/02",
-        "side": "主",
-        "opp": "明尼蘇達荒野",
-        "gf": 2,
-        "ga": 5,
-        "result": "敗",
-        "finish": "正規時間結束",
-        "extra": "",
-        "finalGf": 2,
-        "finalGa": 5
       }
     ]
   },
@@ -1134,6 +1899,13 @@
     "awayWins": 2,
     "homeWins": 2,
     "draws": 0,
+    "otGames": 0,
+    "soGames": 0,
+    "avgAwayReg": 3.0,
+    "avgHomeReg": 2.5,
+    "avgTotalReg": 5.5,
+    "awayAtsText": "",
+    "totalOuText": "",
     "games": [
       {
         "season": "前季",
@@ -1146,7 +1918,9 @@
         "finalAway": 5,
         "finalHome": 3,
         "finish": "正規時間結束",
-        "winner": "明尼蘇達荒野"
+        "winner": "明尼蘇達荒野",
+        "awaySpreadResult": "",
+        "totalResult": ""
       },
       {
         "season": "前季",
@@ -1159,7 +1933,9 @@
         "finalAway": 3,
         "finalHome": 1,
         "finish": "正規時間結束",
-        "winner": "匹茲堡企鵝"
+        "winner": "匹茲堡企鵝",
+        "awaySpreadResult": "",
+        "totalResult": ""
       },
       {
         "season": "上季",
@@ -1172,7 +1948,9 @@
         "finalAway": 4,
         "finalHome": 1,
         "finish": "正規時間結束",
-        "winner": "匹茲堡企鵝"
+        "winner": "匹茲堡企鵝",
+        "awaySpreadResult": "",
+        "totalResult": ""
       },
       {
         "season": "上季",
@@ -1185,36 +1963,702 @@
         "finalAway": 5,
         "finalHome": 0,
         "finish": "正規時間結束",
-        "winner": "明尼蘇達荒野"
+        "winner": "明尼蘇達荒野",
+        "awaySpreadResult": "",
+        "totalResult": ""
       }
     ]
+  },
+  "commonOpponents": [
+    {
+      "oppName": "維加斯金騎士",
+      "awayTeam": {
+        "record": "2 勝 0 敗",
+        "games": [
+          {
+            "date": "10/13",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "維加斯金騎士",
+            "teamScore": 4,
+            "oppScore": 2,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "12/29",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "維加斯金騎士",
+            "teamScore": 4,
+            "oppScore": 3,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "過",
+            "totalResult": "大"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "0 勝 2 敗",
+        "games": [
+          {
+            "date": "10/18",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "維加斯金騎士",
+            "teamScore": 2,
+            "oppScore": 6,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "11/04",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "維加斯金騎士",
+            "teamScore": 2,
+            "oppScore": 3,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          }
+        ]
+      }
+    },
+    {
+      "oppName": "溫尼伯噴射機",
+      "awayTeam": {
+        "record": "1 勝 2 敗",
+        "games": [
+          {
+            "date": "10/14",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "溫尼伯噴射機",
+            "teamScore": 2,
+            "oppScore": 5,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "12/13",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "溫尼伯噴射機",
+            "teamScore": 3,
+            "oppScore": 1,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "過",
+            "totalResult": "小"
+          },
+          {
+            "date": "12/27",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "溫尼伯噴射機",
+            "teamScore": 2,
+            "oppScore": 3,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "倒",
+            "totalResult": "小"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "date": "10/06",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "溫尼伯噴射機",
+            "teamScore": 2,
+            "oppScore": 3,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          }
+        ]
+      }
+    },
+    {
+      "oppName": "洛杉磯國王",
+      "awayTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "date": "12/04",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "洛杉磯國王",
+            "teamScore": 5,
+            "oppScore": 3,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "12/23",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "洛杉磯國王",
+            "teamScore": 3,
+            "oppScore": 9,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "倒",
+            "totalResult": "大"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "date": "11/08",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "洛杉磯國王",
+            "teamScore": 5,
+            "oppScore": 2,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "12/18",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "洛杉磯國王",
+            "teamScore": 2,
+            "oppScore": 3,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "倒",
+            "totalResult": "小"
+          }
+        ]
+      }
+    },
+    {
+      "oppName": "水牛城軍刀",
+      "awayTeam": {
+        "record": "0 勝 1 敗",
+        "games": [
+          {
+            "date": "10/07",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "水牛城軍刀",
+            "teamScore": 2,
+            "oppScore": 3,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "date": "11/28",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "水牛城軍刀",
+            "teamScore": 6,
+            "oppScore": 3,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "12/23",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "水牛城軍刀",
+            "teamScore": 3,
+            "oppScore": 4,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "倒",
+            "totalResult": "大"
+          }
+        ]
+      }
+    },
+    {
+      "oppName": "蒙特婁加拿大人",
+      "awayTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "date": "11/11",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "蒙特婁加拿大人",
+            "teamScore": 2,
+            "oppScore": 1,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "12/20",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "明尼蘇達荒野",
+            "oppName": "蒙特婁加拿大人",
+            "teamScore": 3,
+            "oppScore": 4,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "倒",
+            "totalResult": "大"
+          }
+        ]
+      },
+      "homeTeam": {
+        "record": "1 勝 1 敗",
+        "games": [
+          {
+            "date": "10/04",
+            "home": true,
+            "sideLabel": "主",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "蒙特婁加拿大人",
+            "teamScore": 6,
+            "oppScore": 5,
+            "win": true,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          },
+          {
+            "date": "11/01",
+            "home": false,
+            "sideLabel": "客",
+            "teamName": "匹茲堡企鵝",
+            "oppName": "蒙特婁加拿大人",
+            "teamScore": 4,
+            "oppScore": 5,
+            "win": false,
+            "finish": "正規",
+            "spreadResult": "",
+            "totalResult": ""
+          }
+        ]
+      }
+    }
+  ],
+  "commonOpponentsSummary": {
+    "opponentCount": 5,
+    "totalCommonCount": 21,
+    "away": {
+      "games": 10,
+      "record": "3 勝 4 和 3 敗",
+      "finalRecord": "5 勝 5 敗",
+      "avgFor": 2.8,
+      "avgAgainst": 3.2,
+      "atsRecord": "2 過 3 倒",
+      "atsSample": 5,
+      "ouRecord": "3 大 2 小",
+      "ouSample": 5
+    },
+    "home": {
+      "games": 9,
+      "record": "2 勝 2 和 5 敗",
+      "finalRecord": "3 勝 6 敗",
+      "avgFor": 3.44,
+      "avgAgainst": 3.67,
+      "atsRecord": "0 過 2 倒",
+      "atsSample": 2,
+      "ouRecord": "1 大 1 小",
+      "ouSample": 2
+    }
+  },
+  "sameTier": {
+    "away": {
+      "todayOppTierLabel": "後段球隊（後 1/3）",
+      "vsTodayTier": {
+        "games": 17,
+        "record": "9 勝 4 和 4 敗",
+        "finalRecord": "11 勝 6 敗",
+        "avgFor": 3.18,
+        "avgAgainst": 2.76,
+        "atsRecord": "2 過 2 倒",
+        "atsSample": 4,
+        "ouRecord": "2 大 2 小",
+        "ouSample": 4
+      },
+      "byTier": {
+        "top": {
+          "games": 15,
+          "record": "7 勝 5 和 3 敗",
+          "finalRecord": "9 勝 6 敗",
+          "avgFor": 3.27,
+          "avgAgainst": 2.33,
+          "atsRecord": "1 過 0 倒",
+          "atsSample": 1,
+          "ouRecord": "1 大 0 小",
+          "ouSample": 1
+        },
+        "mid": {
+          "games": 9,
+          "record": "5 勝 2 和 2 敗",
+          "finalRecord": "5 勝 4 敗",
+          "avgFor": 3.78,
+          "avgAgainst": 2.67,
+          "atsRecord": "1 過 2 倒",
+          "atsSample": 3,
+          "ouRecord": "1 大 2 小",
+          "ouSample": 3
+        },
+        "bot": {
+          "games": 17,
+          "record": "9 勝 4 和 4 敗",
+          "finalRecord": "11 勝 6 敗",
+          "avgFor": 3.18,
+          "avgAgainst": 2.76,
+          "atsRecord": "2 過 2 倒",
+          "atsSample": 4,
+          "ouRecord": "2 大 2 小",
+          "ouSample": 4
+        }
+      }
+    },
+    "home": {
+      "todayOppTierLabel": "前段強隊（前 1/3）",
+      "vsTodayTier": {
+        "games": 16,
+        "record": "1 勝 2 和 13 敗",
+        "finalRecord": "3 勝 13 敗",
+        "avgFor": 2.62,
+        "avgAgainst": 4.44,
+        "atsRecord": "2 過 3 倒",
+        "atsSample": 5,
+        "ouRecord": "3 大 2 小",
+        "ouSample": 5
+      },
+      "byTier": {
+        "top": {
+          "games": 16,
+          "record": "1 勝 2 和 13 敗",
+          "finalRecord": "3 勝 13 敗",
+          "avgFor": 2.62,
+          "avgAgainst": 4.44,
+          "atsRecord": "2 過 3 倒",
+          "atsSample": 5,
+          "ouRecord": "3 大 2 小",
+          "ouSample": 5
+        },
+        "mid": {
+          "games": 11,
+          "record": "4 勝 2 和 5 敗",
+          "finalRecord": "5 勝 6 敗",
+          "avgFor": 3.55,
+          "avgAgainst": 3.18,
+          "atsRecord": "1 過 1 倒",
+          "atsSample": 2,
+          "ouRecord": "2 大 0 小",
+          "ouSample": 2
+        },
+        "bot": {
+          "games": 13,
+          "record": "2 勝 7 和 4 敗",
+          "finalRecord": "7 勝 6 敗",
+          "avgFor": 2.69,
+          "avgAgainst": 3.0,
+          "atsRecord": "0 過 1 倒",
+          "atsSample": 1,
+          "ouRecord": "0 大 1 小",
+          "ouSample": 1
+        }
+      }
+    }
+  },
+  "venueTierCross": {
+    "away": {
+      "todayOppTierLabel": "後段球隊（後 1/3）",
+      "vsTodayTier": {
+        "games": 11,
+        "record": "5 勝 3 和 3 敗",
+        "finalRecord": "6 勝 5 敗",
+        "avgFor": 3.45,
+        "avgAgainst": 2.82,
+        "atsRecord": "0 過 1 倒",
+        "atsSample": 1,
+        "ouRecord": "1 大 0 小",
+        "ouSample": 1
+      },
+      "byTier": {
+        "top": {
+          "games": 9,
+          "record": "5 勝 2 和 2 敗",
+          "finalRecord": "6 勝 3 敗",
+          "avgFor": 3.44,
+          "avgAgainst": 2.0,
+          "atsRecord": "",
+          "atsSample": 0,
+          "ouRecord": "",
+          "ouSample": 0
+        },
+        "mid": {
+          "games": 2,
+          "record": "2 勝 0 和 0 敗",
+          "finalRecord": "2 勝 0 敗",
+          "avgFor": 4.0,
+          "avgAgainst": 1.5,
+          "atsRecord": "",
+          "atsSample": 0,
+          "ouRecord": "",
+          "ouSample": 0
+        },
+        "bot": {
+          "games": 11,
+          "record": "5 勝 3 和 3 敗",
+          "finalRecord": "6 勝 5 敗",
+          "avgFor": 3.45,
+          "avgAgainst": 2.82,
+          "atsRecord": "0 過 1 倒",
+          "atsSample": 1,
+          "ouRecord": "1 大 0 小",
+          "ouSample": 1
+        }
+      }
+    },
+    "home": {
+      "todayOppTierLabel": "前段強隊（前 1/3）",
+      "vsTodayTier": {
+        "games": 8,
+        "record": "1 勝 1 和 6 敗",
+        "finalRecord": "2 勝 6 敗",
+        "avgFor": 3.25,
+        "avgAgainst": 4.62,
+        "atsRecord": "1 過 0 倒",
+        "atsSample": 1,
+        "ouRecord": "1 大 0 小",
+        "ouSample": 1
+      },
+      "byTier": {
+        "top": {
+          "games": 8,
+          "record": "1 勝 1 和 6 敗",
+          "finalRecord": "2 勝 6 敗",
+          "avgFor": 3.25,
+          "avgAgainst": 4.62,
+          "atsRecord": "1 過 0 倒",
+          "atsSample": 1,
+          "ouRecord": "1 大 0 小",
+          "ouSample": 1
+        },
+        "mid": {
+          "games": 5,
+          "record": "1 勝 2 和 2 敗",
+          "finalRecord": "2 勝 3 敗",
+          "avgFor": 3.2,
+          "avgAgainst": 3.2,
+          "atsRecord": "1 過 1 倒",
+          "atsSample": 2,
+          "ouRecord": "2 大 0 小",
+          "ouSample": 2
+        },
+        "bot": {
+          "games": 8,
+          "record": "1 勝 5 和 2 敗",
+          "finalRecord": "5 勝 3 敗",
+          "avgFor": 2.5,
+          "avgAgainst": 2.88,
+          "atsRecord": "0 過 1 倒",
+          "atsSample": 1,
+          "ouRecord": "0 大 1 小",
+          "ouSample": 1
+        }
+      }
+    }
+  },
+  "sameRest": {
+    "away": {
+      "todayBucketLabel": "休 3 天以上",
+      "inTodayBucket": {
+        "games": 2,
+        "record": "1 勝 0 和 1 敗",
+        "finalRecord": "1 勝 1 敗",
+        "avgFor": 2.5,
+        "avgAgainst": 2.0,
+        "atsRecord": "0 過 1 倒",
+        "atsSample": 1,
+        "ouRecord": "0 大 1 小",
+        "ouSample": 1
+      },
+      "byBucket": {
+        "b2b": {
+          "games": 4,
+          "record": "1 勝 2 和 1 敗",
+          "finalRecord": "1 勝 3 敗",
+          "avgFor": 3.0,
+          "avgAgainst": 3.25,
+          "atsRecord": "0 過 1 倒",
+          "atsSample": 1,
+          "ouRecord": "1 大 0 小",
+          "ouSample": 1
+        },
+        "rest1": {
+          "games": 25,
+          "record": "14 勝 6 和 5 敗",
+          "finalRecord": "16 勝 9 敗",
+          "avgFor": 3.6,
+          "avgAgainst": 2.48,
+          "atsRecord": "2 過 1 倒",
+          "atsSample": 3,
+          "ouRecord": "2 大 1 小",
+          "ouSample": 3
+        },
+        "rest2": {
+          "games": 10,
+          "record": "5 勝 3 和 2 敗",
+          "finalRecord": "7 勝 3 敗",
+          "avgFor": 3.0,
+          "avgAgainst": 2.7,
+          "atsRecord": "2 過 1 倒",
+          "atsSample": 3,
+          "ouRecord": "1 大 2 小",
+          "ouSample": 3
+        },
+        "rest3plus": {
+          "games": 2,
+          "record": "1 勝 0 和 1 敗",
+          "finalRecord": "1 勝 1 敗",
+          "avgFor": 2.5,
+          "avgAgainst": 2.0,
+          "atsRecord": "0 過 1 倒",
+          "atsSample": 1,
+          "ouRecord": "0 大 1 小",
+          "ouSample": 1
+        }
+      },
+      "roadStreak": 1
+    },
+    "home": {
+      "todayBucketLabel": "背靠背（休 0 天）",
+      "inTodayBucket": {
+        "games": 7,
+        "record": "0 勝 4 和 3 敗",
+        "finalRecord": "4 勝 3 敗",
+        "avgFor": 1.86,
+        "avgAgainst": 3.0,
+        "atsRecord": "1 過 0 倒",
+        "atsSample": 1,
+        "ouRecord": "1 大 0 小",
+        "ouSample": 1
+      },
+      "byBucket": {
+        "b2b": {
+          "games": 7,
+          "record": "0 勝 4 和 3 敗",
+          "finalRecord": "4 勝 3 敗",
+          "avgFor": 1.86,
+          "avgAgainst": 3.0,
+          "atsRecord": "1 過 0 倒",
+          "atsSample": 1,
+          "ouRecord": "1 大 0 小",
+          "ouSample": 1
+        },
+        "rest1": {
+          "games": 17,
+          "record": "4 勝 4 和 9 敗",
+          "finalRecord": "6 勝 11 敗",
+          "avgFor": 2.94,
+          "avgAgainst": 3.41,
+          "atsRecord": "1 過 3 倒",
+          "atsSample": 4,
+          "ouRecord": "1 大 3 小",
+          "ouSample": 4
+        },
+        "rest2": {
+          "games": 11,
+          "record": "2 勝 2 和 7 敗",
+          "finalRecord": "4 勝 7 敗",
+          "avgFor": 3.27,
+          "avgAgainst": 4.18,
+          "atsRecord": "1 過 0 倒",
+          "atsSample": 1,
+          "ouRecord": "1 大 0 小",
+          "ouSample": 1
+        },
+        "rest3plus": {
+          "games": 5,
+          "record": "1 勝 1 和 3 敗",
+          "finalRecord": "1 勝 4 敗",
+          "avgFor": 3.4,
+          "avgAgainst": 4.0,
+          "atsRecord": "0 過 2 倒",
+          "atsSample": 2,
+          "ouRecord": "2 大 0 小",
+          "ouSample": 2
+        }
+      },
+      "homeStreak": 1
+    }
   },
   "form": {
     "away": {
       "last5": {
         "played": 5,
         "record": "1 勝 2 和 2 敗",
-        "avgFor": 3.2,
+        "avgFor": 2.8,
         "avgAgainst": 4.0,
-        "sogFor": 34.0,
-        "sogAgainst": 24.4,
-        "shotPct": 9.4,
-        "enFor": 1,
+        "sogFor": 32.6,
+        "sogAgainst": 23.2,
+        "shotPct": 8.6,
+        "enFor": 0,
         "enAgainst": 0,
-        "ppGoals": 3,
-        "ppOpp": 12,
-        "ppPct": 25.0,
-        "ppPerGame": 2.4,
-        "pkPct": 55.6,
-        "pkOpp": 9,
+        "ppGoals": 6,
+        "ppOpp": 15,
+        "ppPct": 40.0,
+        "ppPerGame": 3.0,
+        "pkPct": 50.0,
+        "pkOpp": 10,
         "pkStopped": 5,
-        "pkPerGame": 1.8,
+        "pkPerGame": 2.0,
         "firstCount": 1,
         "firstWinPct": 100.0,
         "periodAvgFor": [
           1.0,
-          1.4,
-          0.8
+          1.2,
+          0.6
         ],
         "periodAvgAgainst": [
           2.0,
@@ -1222,13 +2666,13 @@
           1.0
         ],
         "scores": {
+          "3 比 2": 1,
           "3 比 3": 2,
           "3 比 9": 1,
-          "2 比 3": 1,
-          "5 比 2": 1
+          "2 比 3": 1
         },
         "winMargins": {
-          "3": 1
+          "1": 1
         },
         "lossMargins": {
           "6": 1,
@@ -1248,12 +2692,176 @@
         "p1Draws": 0,
         "p1Losses": 4,
         "p1Record": "1 勝 0 和 4 敗",
+        "medianFor": 3.0,
+        "medianAgainst": 3.0,
+        "medianTotalReg": 6.0,
+        "medianTotalFinal": 7.0,
+        "nonEnAvgFor": 2.8,
+        "nonEnAvgAgainst": 4.0,
+        "enWidenedWin": 0,
+        "enWidenedLoss": 0,
+        "totalGoalsDist": {
+          "le4": 0,
+          "g5": 2,
+          "g6": 0,
+          "g7": 2,
+          "ge8": 1,
+          "ge6": 3,
+          "ge7": 3
+        },
+        "gfDist": {
+          "g01": 0,
+          "g2": 1,
+          "g3": 4,
+          "ge4": 0
+        },
+        "gaDist": {
+          "g01": 0,
+          "g2": 1,
+          "g3": 3,
+          "ge4": 1
+        },
+        "both2Plus": 5,
+        "winBy2Plus": 0,
+        "loseBy2Plus": 1,
+        "periodWdl": [
+          {
+            "p": 1,
+            "w": 1,
+            "d": 0,
+            "l": 4,
+            "text": "1 勝 0 和 4 敗"
+          },
+          {
+            "p": 2,
+            "w": 4,
+            "d": 0,
+            "l": 1,
+            "text": "4 勝 0 和 1 敗"
+          },
+          {
+            "p": 3,
+            "w": 2,
+            "d": 0,
+            "l": 3,
+            "text": "2 勝 0 和 3 敗"
+          }
+        ],
+        "periodBothScored": [
+          2,
+          1,
+          1
+        ],
+        "p1ZeroZero": 0,
+        "scoredFirstRecord": {
+          "games": 1,
+          "regWins": 0,
+          "regTies": 1,
+          "regLosses": 0,
+          "finalWins": 1,
+          "finalLosses": 0
+        },
+        "concededFirstRecord": {
+          "games": 4,
+          "regWins": 1,
+          "regTies": 1,
+          "regLosses": 2,
+          "finalWins": 1,
+          "finalLosses": 3
+        },
+        "after2": {
+          "lead": {
+            "games": 1,
+            "finalWins": 1,
+            "finalLosses": 0
+          },
+          "tied": {
+            "games": 2,
+            "finalWins": 1,
+            "finalLosses": 1
+          },
+          "trail": {
+            "games": 2,
+            "finalWins": 0,
+            "finalLosses": 2
+          }
+        },
+        "first10": {
+          "gf": 1,
+          "ga": 6,
+          "avgFor": 0.2,
+          "avgAgainst": 1.2,
+          "scoredGames": 1
+        },
+        "last5Min": {
+          "gf": 0,
+          "ga": 2,
+          "avgFor": 0.0,
+          "avgAgainst": 0.4
+        },
+        "flow": {
+          "everLed": 2,
+          "heldLeadWins": 2,
+          "heldLeadPct": 100.0,
+          "everTrailed": 4,
+          "comebackTie": 4,
+          "comebackWin": 1,
+          "comebackTiePct": 100.0,
+          "comebackWinPct": 25.0
+        },
+        "oppShotPct": 17.2,
+        "shotsByPeriod": [
+          {
+            "p": 1,
+            "sog": 13.0,
+            "sa": 7.8
+          },
+          {
+            "p": 2,
+            "sog": 10.2,
+            "sa": 6.6
+          },
+          {
+            "p": 3,
+            "sog": 9.2,
+            "sa": 8.6
+          }
+        ],
+        "sogDist": {
+          "lt25": 0,
+          "b25_29": 2,
+          "b30_34": 2,
+          "ge35": 1
+        },
+        "saDist": {
+          "lt25": 3,
+          "b25_29": 2,
+          "b30_34": 0,
+          "ge35": 0
+        },
+        "faceoffPct": 57.4,
+        "avgHits": 24.4,
+        "avgBlocked": 13.2,
+        "ev5v5": {
+          "gf": 7,
+          "ga": 14,
+          "avgFor": 1.4,
+          "avgAgainst": 2.8
+        },
+        "shGf": 1,
+        "shGa": 1,
+        "pp5v3Gf": 1,
+        "pk3v5Ga": 0,
+        "avgPenTaken": 2.4,
+        "avgPenDrawn": 3.4,
+        "avgPimFor": 6.0,
+        "avgPimOpp": 8.0,
         "scoredFirst": 1,
         "concededFirst": 4,
         "noGoalGames": 0,
         "marginBuckets": {
-          "winBy2Plus": 1,
-          "winBy1": 0,
+          "winBy2Plus": 0,
+          "winBy1": 1,
           "draw": 2,
           "lossBy1": 1,
           "lossBy2Plus": 1
@@ -1262,34 +2870,35 @@
       "last10": {
         "played": 10,
         "record": "3 勝 3 和 4 敗",
-        "avgFor": 2.9,
-        "avgAgainst": 3.7,
-        "sogFor": 33.0,
-        "sogAgainst": 23.4,
-        "shotPct": 8.8,
-        "enFor": 1,
+        "avgFor": 2.6,
+        "avgAgainst": 3.6,
+        "sogFor": 32.0,
+        "sogAgainst": 22.3,
+        "shotPct": 8.1,
+        "enFor": 0,
         "enAgainst": 1,
         "ppGoals": 7,
-        "ppOpp": 23,
-        "ppPct": 30.4,
-        "ppPerGame": 2.3,
+        "ppOpp": 24,
+        "ppPct": 29.2,
+        "ppPerGame": 2.4,
         "pkPct": 55.6,
         "pkOpp": 18,
         "pkStopped": 10,
         "pkPerGame": 1.8,
-        "firstCount": 2,
+        "firstCount": 3,
         "firstWinPct": 100.0,
         "periodAvgFor": [
-          1.1,
-          1.1,
-          0.7
+          1.0,
+          1.0,
+          0.6
         ],
         "periodAvgAgainst": [
-          2.1,
-          0.8,
+          1.9,
+          0.9,
           0.8
         ],
         "scores": {
+          "2 比 1": 1,
           "1 比 5": 1,
           "4 比 7": 1,
           "3 比 1": 1,
@@ -1297,13 +2906,11 @@
           "3 比 2": 1,
           "3 比 3": 2,
           "3 比 9": 1,
-          "2 比 3": 1,
-          "5 比 2": 1
+          "2 比 3": 1
         },
         "winMargins": {
-          "2": 1,
-          "1": 1,
-          "3": 1
+          "1": 2,
+          "2": 1
         },
         "lossMargins": {
           "4": 1,
@@ -1322,49 +2929,213 @@
         "blankAgainst": 0,
         "bothScored": 10,
         "p1Wins": 2,
-        "p1Draws": 0,
-        "p1Losses": 8,
-        "p1Record": "2 勝 0 和 8 敗",
-        "scoredFirst": 2,
-        "concededFirst": 8,
+        "p1Draws": 1,
+        "p1Losses": 7,
+        "p1Record": "2 勝 1 和 7 敗",
+        "medianFor": 3.0,
+        "medianAgainst": 3.0,
+        "medianTotalReg": 5.5,
+        "medianTotalFinal": 5.5,
+        "nonEnAvgFor": 2.6,
+        "nonEnAvgAgainst": 3.5,
+        "enWidenedWin": 0,
+        "enWidenedLoss": 0,
+        "totalGoalsDist": {
+          "le4": 2,
+          "g5": 3,
+          "g6": 1,
+          "g7": 2,
+          "ge8": 2,
+          "ge6": 5,
+          "ge7": 4
+        },
+        "gfDist": {
+          "g01": 1,
+          "g2": 3,
+          "g3": 5,
+          "ge4": 1
+        },
+        "gaDist": {
+          "g01": 2,
+          "g2": 2,
+          "g3": 3,
+          "ge4": 3
+        },
+        "both2Plus": 7,
+        "winBy2Plus": 1,
+        "loseBy2Plus": 3,
+        "periodWdl": [
+          {
+            "p": 1,
+            "w": 2,
+            "d": 1,
+            "l": 7,
+            "text": "2 勝 1 和 7 敗"
+          },
+          {
+            "p": 2,
+            "w": 5,
+            "d": 3,
+            "l": 2,
+            "text": "5 勝 3 和 2 敗"
+          },
+          {
+            "p": 3,
+            "w": 5,
+            "d": 0,
+            "l": 5,
+            "text": "5 勝 0 和 5 敗"
+          }
+        ],
+        "periodBothScored": [
+          6,
+          3,
+          1
+        ],
+        "p1ZeroZero": 1,
+        "scoredFirstRecord": {
+          "games": 3,
+          "regWins": 1,
+          "regTies": 2,
+          "regLosses": 0,
+          "finalWins": 3,
+          "finalLosses": 0
+        },
+        "concededFirstRecord": {
+          "games": 7,
+          "regWins": 2,
+          "regTies": 1,
+          "regLosses": 4,
+          "finalWins": 2,
+          "finalLosses": 5
+        },
+        "after2": {
+          "lead": {
+            "games": 2,
+            "finalWins": 2,
+            "finalLosses": 0
+          },
+          "tied": {
+            "games": 3,
+            "finalWins": 2,
+            "finalLosses": 1
+          },
+          "trail": {
+            "games": 5,
+            "finalWins": 1,
+            "finalLosses": 4
+          }
+        },
+        "first10": {
+          "gf": 3,
+          "ga": 10,
+          "avgFor": 0.3,
+          "avgAgainst": 1.0,
+          "scoredGames": 3
+        },
+        "last5Min": {
+          "gf": 1,
+          "ga": 3,
+          "avgFor": 0.1,
+          "avgAgainst": 0.3
+        },
+        "flow": {
+          "everLed": 5,
+          "heldLeadWins": 5,
+          "heldLeadPct": 100.0,
+          "everTrailed": 8,
+          "comebackTie": 7,
+          "comebackWin": 3,
+          "comebackTiePct": 87.5,
+          "comebackWinPct": 37.5
+        },
+        "oppShotPct": 16.1,
+        "shotsByPeriod": [
+          {
+            "p": 1,
+            "sog": 11.5,
+            "sa": 8.0
+          },
+          {
+            "p": 2,
+            "sog": 10.3,
+            "sa": 6.4
+          },
+          {
+            "p": 3,
+            "sog": 9.5,
+            "sa": 7.7
+          }
+        ],
+        "sogDist": {
+          "lt25": 2,
+          "b25_29": 2,
+          "b30_34": 2,
+          "ge35": 4
+        },
+        "saDist": {
+          "lt25": 7,
+          "b25_29": 2,
+          "b30_34": 1,
+          "ge35": 0
+        },
+        "faceoffPct": 54.9,
+        "avgHits": 24.3,
+        "avgBlocked": 11.6,
+        "ev5v5": {
+          "gf": 17,
+          "ga": 24,
+          "avgFor": 1.7,
+          "avgAgainst": 2.4
+        },
+        "shGf": 1,
+        "shGa": 2,
+        "pp5v3Gf": 1,
+        "pk3v5Ga": 0,
+        "avgPenTaken": 2.1,
+        "avgPenDrawn": 2.7,
+        "avgPimFor": 4.8,
+        "avgPimOpp": 6.0,
+        "scoredFirst": 3,
+        "concededFirst": 7,
         "noGoalGames": 0,
         "marginBuckets": {
-          "winBy2Plus": 2,
-          "winBy1": 1,
+          "winBy2Plus": 1,
+          "winBy1": 2,
           "draw": 3,
           "lossBy1": 1,
           "lossBy2Plus": 3
         }
       },
       "season": {
-        "played": 42,
-        "record": "22 勝 11 和 9 敗",
-        "avgFor": 3.38,
-        "avgAgainst": 2.57,
-        "sogFor": 29.38,
-        "sogAgainst": 25.05,
-        "shotPct": 11.5,
-        "enFor": 13,
+        "played": 41,
+        "record": "21 勝 11 和 9 敗",
+        "avgFor": 3.34,
+        "avgAgainst": 2.59,
+        "sogFor": 29.32,
+        "sogAgainst": 24.98,
+        "shotPct": 11.4,
+        "enFor": 12,
         "enAgainst": 1,
         "ppGoals": 31,
         "ppOpp": 129,
         "ppPct": 24.0,
-        "ppPerGame": 3.07,
-        "pkPct": 74.1,
-        "pkOpp": 108,
-        "pkStopped": 80,
-        "pkPerGame": 2.57,
+        "ppPerGame": 3.15,
+        "pkPct": 73.8,
+        "pkOpp": 107,
+        "pkStopped": 79,
+        "pkPerGame": 2.61,
         "firstCount": 26,
         "firstWinPct": 76.9,
         "periodAvgFor": [
-          1.14,
-          1.21,
-          1.02
+          1.15,
+          1.2,
+          1.0
         ],
         "periodAvgAgainst": [
-          0.95,
-          0.83,
-          0.79
+          0.93,
+          0.85,
+          0.8
         ],
         "scores": {
           "3 比 1": 3,
@@ -1379,7 +3150,7 @@
           "1 比 2": 1,
           "5 比 1": 2,
           "1 比 1": 1,
-          "5 比 2": 3,
+          "5 比 2": 2,
           "6 比 2": 1,
           "7 比 3": 1,
           "3 比 4": 1,
@@ -1392,7 +3163,7 @@
         },
         "winMargins": {
           "2": 7,
-          "3": 7,
+          "3": 6,
           "1": 4,
           "4": 4
         },
@@ -1403,24 +3174,188 @@
           "6": 1
         },
         "ties": 11,
-        "finalWins": 26,
+        "finalWins": 25,
         "finalLosses": 16,
         "otGames": 9,
         "soGames": 2,
         "otSoGames": 11,
-        "finalRecord": "26 勝 16 敗",
+        "finalRecord": "25 勝 16 敗",
         "blankFor": 0,
         "blankAgainst": 0,
-        "bothScored": 42,
+        "bothScored": 41,
         "p1Wins": 17,
         "p1Draws": 11,
-        "p1Losses": 14,
-        "p1Record": "17 勝 11 和 14 敗",
+        "p1Losses": 13,
+        "p1Record": "17 勝 11 和 13 敗",
+        "medianFor": 3.0,
+        "medianAgainst": 2.0,
+        "medianTotalReg": 6.0,
+        "medianTotalFinal": 6.0,
+        "nonEnAvgFor": 3.05,
+        "nonEnAvgAgainst": 2.56,
+        "enWidenedWin": 4,
+        "enWidenedLoss": 0,
+        "totalGoalsDist": {
+          "le4": 7,
+          "g5": 10,
+          "g6": 6,
+          "g7": 11,
+          "ge8": 7,
+          "ge6": 24,
+          "ge7": 18
+        },
+        "gfDist": {
+          "g01": 3,
+          "g2": 8,
+          "g3": 13,
+          "ge4": 17
+        },
+        "gaDist": {
+          "g01": 12,
+          "g2": 10,
+          "g3": 12,
+          "ge4": 7
+        },
+        "both2Plus": 27,
+        "winBy2Plus": 17,
+        "loseBy2Plus": 4,
+        "periodWdl": [
+          {
+            "p": 1,
+            "w": 17,
+            "d": 11,
+            "l": 13,
+            "text": "17 勝 11 和 13 敗"
+          },
+          {
+            "p": 2,
+            "w": 20,
+            "d": 11,
+            "l": 10,
+            "text": "20 勝 11 和 10 敗"
+          },
+          {
+            "p": 3,
+            "w": 20,
+            "d": 8,
+            "l": 13,
+            "text": "20 勝 8 和 13 敗"
+          }
+        ],
+        "periodBothScored": [
+          15,
+          16,
+          12
+        ],
+        "p1ZeroZero": 5,
+        "scoredFirstRecord": {
+          "games": 26,
+          "regWins": 17,
+          "regTies": 9,
+          "regLosses": 0,
+          "finalWins": 20,
+          "finalLosses": 6
+        },
+        "concededFirstRecord": {
+          "games": 15,
+          "regWins": 4,
+          "regTies": 2,
+          "regLosses": 9,
+          "finalWins": 5,
+          "finalLosses": 10
+        },
+        "after2": {
+          "lead": {
+            "games": 23,
+            "finalWins": 19,
+            "finalLosses": 4
+          },
+          "tied": {
+            "games": 8,
+            "finalWins": 5,
+            "finalLosses": 3
+          },
+          "trail": {
+            "games": 10,
+            "finalWins": 1,
+            "finalLosses": 9
+          }
+        },
+        "first10": {
+          "gf": 26,
+          "ga": 18,
+          "avgFor": 0.63,
+          "avgAgainst": 0.44,
+          "scoredGames": 20
+        },
+        "last5Min": {
+          "gf": 18,
+          "ga": 14,
+          "avgFor": 0.44,
+          "avgAgainst": 0.34
+        },
+        "flow": {
+          "everLed": 31,
+          "heldLeadWins": 25,
+          "heldLeadPct": 80.6,
+          "everTrailed": 22,
+          "comebackTie": 16,
+          "comebackWin": 8,
+          "comebackTiePct": 72.7,
+          "comebackWinPct": 36.4
+        },
+        "oppShotPct": 10.4,
+        "shotsByPeriod": [
+          {
+            "p": 1,
+            "sog": 10.4,
+            "sa": 7.9
+          },
+          {
+            "p": 2,
+            "sog": 9.8,
+            "sa": 7.6
+          },
+          {
+            "p": 3,
+            "sog": 8.7,
+            "sa": 8.8
+          }
+        ],
+        "sogDist": {
+          "lt25": 10,
+          "b25_29": 13,
+          "b30_34": 8,
+          "ge35": 10
+        },
+        "saDist": {
+          "lt25": 19,
+          "b25_29": 15,
+          "b30_34": 6,
+          "ge35": 1
+        },
+        "faceoffPct": 49.3,
+        "avgHits": 23.3,
+        "avgBlocked": 14.8,
+        "ev5v5": {
+          "gf": 92,
+          "ga": 67,
+          "avgFor": 2.24,
+          "avgAgainst": 1.63
+        },
+        "shGf": 1,
+        "shGa": 3,
+        "pp5v3Gf": 4,
+        "pk3v5Ga": 2,
+        "avgPenTaken": 3.29,
+        "avgPenDrawn": 3.85,
+        "avgPimFor": 7.7,
+        "avgPimOpp": 9.5,
         "scoredFirst": 26,
-        "concededFirst": 16,
+        "concededFirst": 15,
         "noGoalGames": 0,
         "marginBuckets": {
-          "winBy2Plus": 18,
+          "winBy2Plus": 17,
           "winBy1": 4,
           "draw": 11,
           "lossBy1": 5,
@@ -1428,6 +3363,19 @@
         }
       },
       "rows": [
+        {
+          "date": "2026/12/05",
+          "taiwanDate": "2026/12/06",
+          "side": "主",
+          "opp": "費城飛人",
+          "gf": 2,
+          "ga": 1,
+          "result": "勝",
+          "finish": "正規時間結束",
+          "extra": "",
+          "finalGf": 2,
+          "finalGa": 1
+        },
         {
           "date": "2026/12/08",
           "taiwanDate": "2026/12/09",
@@ -1544,73 +3492,60 @@
           "extra": "延長賽，終場 4 比 3",
           "finalGf": 4,
           "finalGa": 3
-        },
-        {
-          "date": "2027/01/01",
-          "taiwanDate": "2027/01/02",
-          "side": "客",
-          "opp": "匹茲堡企鵝",
-          "gf": 5,
-          "ga": 2,
-          "result": "勝",
-          "finish": "正規時間結束",
-          "extra": "",
-          "finalGf": 5,
-          "finalGa": 2
         }
       ]
     },
     "home": {
       "last5": {
         "played": 5,
-        "record": "0 勝 0 和 5 敗",
-        "avgFor": 2.8,
-        "avgAgainst": 6.0,
-        "sogFor": 24.8,
-        "sogAgainst": 27.6,
-        "shotPct": 11.3,
+        "record": "0 勝 1 和 4 敗",
+        "avgFor": 3.2,
+        "avgAgainst": 5.8,
+        "sogFor": 27.2,
+        "sogAgainst": 28.0,
+        "shotPct": 11.8,
         "enFor": 0,
-        "enAgainst": 3,
+        "enAgainst": 2,
         "ppGoals": 2,
         "ppOpp": 14,
         "ppPct": 14.3,
         "ppPerGame": 2.8,
-        "pkPct": 70.0,
-        "pkOpp": 10,
-        "pkStopped": 7,
-        "pkPerGame": 2.0,
+        "pkPct": 69.2,
+        "pkOpp": 13,
+        "pkStopped": 9,
+        "pkPerGame": 2.6,
         "firstCount": 4,
-        "firstWinPct": 0.0,
+        "firstWinPct": 25.0,
         "periodAvgFor": [
           1.2,
-          1.0,
-          0.6
+          1.2,
+          0.8
         ],
         "periodAvgAgainst": [
           2.0,
           1.6,
-          2.4
+          2.2
         ],
         "scores": {
+          "4 比 4": 1,
           "3 比 4": 1,
           "2 比 8": 1,
           "4 比 7": 1,
-          "3 比 6": 1,
-          "2 比 5": 1
+          "3 比 6": 1
         },
         "winMargins": {},
         "lossMargins": {
           "1": 1,
           "6": 1,
-          "3": 3
+          "3": 2
         },
-        "ties": 0,
-        "finalWins": 0,
-        "finalLosses": 5,
-        "otGames": 0,
+        "ties": 1,
+        "finalWins": 1,
+        "finalLosses": 4,
+        "otGames": 1,
         "soGames": 0,
-        "otSoGames": 0,
-        "finalRecord": "0 勝 5 敗",
+        "otSoGames": 1,
+        "finalRecord": "1 勝 4 敗",
         "blankFor": 0,
         "blankAgainst": 0,
         "bothScored": 5,
@@ -1618,48 +3553,213 @@
         "p1Draws": 2,
         "p1Losses": 2,
         "p1Record": "1 勝 2 和 2 敗",
+        "medianFor": 3.0,
+        "medianAgainst": 6.0,
+        "medianTotalReg": 9.0,
+        "medianTotalFinal": 9.0,
+        "nonEnAvgFor": 3.2,
+        "nonEnAvgAgainst": 5.4,
+        "enWidenedWin": 0,
+        "enWidenedLoss": 0,
+        "totalGoalsDist": {
+          "le4": 0,
+          "g5": 0,
+          "g6": 0,
+          "g7": 1,
+          "ge8": 4,
+          "ge6": 5,
+          "ge7": 5
+        },
+        "gfDist": {
+          "g01": 0,
+          "g2": 1,
+          "g3": 2,
+          "ge4": 2
+        },
+        "gaDist": {
+          "g01": 0,
+          "g2": 0,
+          "g3": 0,
+          "ge4": 5
+        },
+        "both2Plus": 5,
+        "winBy2Plus": 0,
+        "loseBy2Plus": 3,
+        "periodWdl": [
+          {
+            "p": 1,
+            "w": 1,
+            "d": 2,
+            "l": 2,
+            "text": "1 勝 2 和 2 敗"
+          },
+          {
+            "p": 2,
+            "w": 1,
+            "d": 1,
+            "l": 3,
+            "text": "1 勝 1 和 3 敗"
+          },
+          {
+            "p": 3,
+            "w": 1,
+            "d": 1,
+            "l": 3,
+            "text": "1 勝 1 和 3 敗"
+          }
+        ],
+        "periodBothScored": [
+          4,
+          3,
+          2
+        ],
+        "p1ZeroZero": 0,
+        "scoredFirstRecord": {
+          "games": 4,
+          "regWins": 0,
+          "regTies": 1,
+          "regLosses": 3,
+          "finalWins": 1,
+          "finalLosses": 3
+        },
+        "concededFirstRecord": {
+          "games": 1,
+          "regWins": 0,
+          "regTies": 0,
+          "regLosses": 1,
+          "finalWins": 0,
+          "finalLosses": 1
+        },
+        "after2": {
+          "lead": {
+            "games": 0,
+            "finalWins": 0,
+            "finalLosses": 0
+          },
+          "tied": {
+            "games": 3,
+            "finalWins": 1,
+            "finalLosses": 2
+          },
+          "trail": {
+            "games": 2,
+            "finalWins": 0,
+            "finalLosses": 2
+          }
+        },
+        "first10": {
+          "gf": 3,
+          "ga": 2,
+          "avgFor": 0.6,
+          "avgAgainst": 0.4,
+          "scoredGames": 3
+        },
+        "last5Min": {
+          "gf": 1,
+          "ga": 4,
+          "avgFor": 0.2,
+          "avgAgainst": 0.8
+        },
+        "flow": {
+          "everLed": 4,
+          "heldLeadWins": 1,
+          "heldLeadPct": 25.0,
+          "everTrailed": 5,
+          "comebackTie": 4,
+          "comebackWin": 1,
+          "comebackTiePct": 80.0,
+          "comebackWinPct": 20.0
+        },
+        "oppShotPct": 20.7,
+        "shotsByPeriod": [
+          {
+            "p": 1,
+            "sog": 8.2,
+            "sa": 9.2
+          },
+          {
+            "p": 2,
+            "sog": 8.4,
+            "sa": 10.8
+          },
+          {
+            "p": 3,
+            "sog": 10.2,
+            "sa": 8.0
+          }
+        ],
+        "sogDist": {
+          "lt25": 2,
+          "b25_29": 1,
+          "b30_34": 1,
+          "ge35": 1
+        },
+        "saDist": {
+          "lt25": 2,
+          "b25_29": 0,
+          "b30_34": 3,
+          "ge35": 0
+        },
+        "faceoffPct": 51.3,
+        "avgHits": 14.8,
+        "avgBlocked": 11.2,
+        "ev5v5": {
+          "gf": 13,
+          "ga": 22,
+          "avgFor": 2.6,
+          "avgAgainst": 4.4
+        },
+        "shGf": 0,
+        "shGa": 2,
+        "pp5v3Gf": 0,
+        "pk3v5Ga": 0,
+        "avgPenTaken": 2.6,
+        "avgPenDrawn": 2.8,
+        "avgPimFor": 5.2,
+        "avgPimOpp": 5.6,
         "scoredFirst": 4,
         "concededFirst": 1,
         "noGoalGames": 0,
         "marginBuckets": {
           "winBy2Plus": 0,
           "winBy1": 0,
-          "draw": 0,
+          "draw": 1,
           "lossBy1": 1,
-          "lossBy2Plus": 4
+          "lossBy2Plus": 3
         }
       },
       "last10": {
         "played": 10,
-        "record": "1 勝 3 和 6 敗",
-        "avgFor": 2.7,
-        "avgAgainst": 4.1,
-        "sogFor": 24.9,
-        "sogAgainst": 29.1,
-        "shotPct": 10.8,
-        "enFor": 2,
-        "enAgainst": 4,
+        "record": "2 勝 3 和 5 敗",
+        "avgFor": 3.0,
+        "avgAgainst": 3.9,
+        "sogFor": 24.0,
+        "sogAgainst": 28.0,
+        "shotPct": 12.5,
+        "enFor": 3,
+        "enAgainst": 3,
         "ppGoals": 4,
         "ppOpp": 31,
         "ppPct": 12.9,
         "ppPerGame": 3.1,
-        "pkPct": 81.8,
-        "pkOpp": 22,
-        "pkStopped": 18,
-        "pkPerGame": 2.2,
+        "pkPct": 83.3,
+        "pkOpp": 24,
+        "pkStopped": 20,
+        "pkPerGame": 2.4,
         "firstCount": 8,
-        "firstWinPct": 37.5,
+        "firstWinPct": 50.0,
         "periodAvgFor": [
-          1.2,
+          1.3,
           0.9,
-          0.6
+          0.8
         ],
         "periodAvgAgainst": [
-          1.2,
           1.1,
-          1.8
+          0.9,
+          1.9
         ],
         "scores": {
+          "5 比 3": 1,
           "0 比 2": 1,
           "1 比 1": 1,
           "6 比 2": 1,
@@ -1668,25 +3768,25 @@
           "3 比 4": 1,
           "2 比 8": 1,
           "4 比 7": 1,
-          "3 比 6": 1,
-          "2 比 5": 1
+          "3 比 6": 1
         },
         "winMargins": {
+          "2": 1,
           "4": 1
         },
         "lossMargins": {
           "2": 1,
           "1": 1,
           "6": 1,
-          "3": 3
+          "3": 2
         },
         "ties": 3,
-        "finalWins": 3,
-        "finalLosses": 7,
+        "finalWins": 4,
+        "finalLosses": 6,
         "otGames": 2,
         "soGames": 1,
         "otSoGames": 3,
-        "finalRecord": "3 勝 7 敗",
+        "finalRecord": "4 勝 6 敗",
         "blankFor": 1,
         "blankAgainst": 0,
         "bothScored": 9,
@@ -1694,46 +3794,210 @@
         "p1Draws": 4,
         "p1Losses": 2,
         "p1Record": "4 勝 4 和 2 敗",
+        "medianFor": 3.0,
+        "medianAgainst": 3.5,
+        "medianTotalReg": 8.0,
+        "medianTotalFinal": 8.0,
+        "nonEnAvgFor": 2.7,
+        "nonEnAvgAgainst": 3.6,
+        "enWidenedWin": 1,
+        "enWidenedLoss": 1,
+        "totalGoalsDist": {
+          "le4": 2,
+          "g5": 1,
+          "g6": 0,
+          "g7": 1,
+          "ge8": 6,
+          "ge6": 7,
+          "ge7": 7
+        },
+        "gfDist": {
+          "g01": 2,
+          "g2": 2,
+          "g3": 2,
+          "ge4": 4
+        },
+        "gaDist": {
+          "g01": 1,
+          "g2": 3,
+          "g3": 1,
+          "ge4": 5
+        },
+        "both2Plus": 8,
+        "winBy2Plus": 2,
+        "loseBy2Plus": 4,
+        "periodWdl": [
+          {
+            "p": 1,
+            "w": 4,
+            "d": 4,
+            "l": 2,
+            "text": "4 勝 4 和 2 敗"
+          },
+          {
+            "p": 2,
+            "w": 3,
+            "d": 4,
+            "l": 3,
+            "text": "3 勝 4 和 3 敗"
+          },
+          {
+            "p": 3,
+            "w": 2,
+            "d": 1,
+            "l": 7,
+            "text": "2 勝 1 和 7 敗"
+          }
+        ],
+        "periodBothScored": [
+          5,
+          4,
+          4
+        ],
+        "p1ZeroZero": 2,
+        "scoredFirstRecord": {
+          "games": 8,
+          "regWins": 2,
+          "regTies": 3,
+          "regLosses": 3,
+          "finalWins": 4,
+          "finalLosses": 4
+        },
+        "concededFirstRecord": {
+          "games": 2,
+          "regWins": 0,
+          "regTies": 0,
+          "regLosses": 2,
+          "finalWins": 0,
+          "finalLosses": 2
+        },
+        "after2": {
+          "lead": {
+            "games": 4,
+            "finalWins": 3,
+            "finalLosses": 1
+          },
+          "tied": {
+            "games": 4,
+            "finalWins": 1,
+            "finalLosses": 3
+          },
+          "trail": {
+            "games": 2,
+            "finalWins": 0,
+            "finalLosses": 2
+          }
+        },
+        "first10": {
+          "gf": 6,
+          "ga": 2,
+          "avgFor": 0.6,
+          "avgAgainst": 0.2,
+          "scoredGames": 6
+        },
+        "last5Min": {
+          "gf": 4,
+          "ga": 7,
+          "avgFor": 0.4,
+          "avgAgainst": 0.7
+        },
+        "flow": {
+          "everLed": 8,
+          "heldLeadWins": 4,
+          "heldLeadPct": 50.0,
+          "everTrailed": 7,
+          "comebackTie": 4,
+          "comebackWin": 1,
+          "comebackTiePct": 57.1,
+          "comebackWinPct": 14.3
+        },
+        "oppShotPct": 13.9,
+        "shotsByPeriod": [
+          {
+            "p": 1,
+            "sog": 7.6,
+            "sa": 8.1
+          },
+          {
+            "p": 2,
+            "sog": 7.5,
+            "sa": 10.1
+          },
+          {
+            "p": 3,
+            "sog": 8.1,
+            "sa": 9.6
+          }
+        ],
+        "sogDist": {
+          "lt25": 6,
+          "b25_29": 2,
+          "b30_34": 1,
+          "ge35": 1
+        },
+        "saDist": {
+          "lt25": 5,
+          "b25_29": 1,
+          "b30_34": 3,
+          "ge35": 1
+        },
+        "faceoffPct": 49.9,
+        "avgHits": 13.4,
+        "avgBlocked": 14.7,
+        "ev5v5": {
+          "gf": 22,
+          "ga": 31,
+          "avgFor": 2.2,
+          "avgAgainst": 3.1
+        },
+        "shGf": 0,
+        "shGa": 2,
+        "pp5v3Gf": 0,
+        "pk3v5Ga": 0,
+        "avgPenTaken": 3.4,
+        "avgPenDrawn": 4.2,
+        "avgPimFor": 7.6,
+        "avgPimOpp": 9.0,
         "scoredFirst": 8,
         "concededFirst": 2,
         "noGoalGames": 0,
         "marginBuckets": {
-          "winBy2Plus": 1,
+          "winBy2Plus": 2,
           "winBy1": 0,
           "draw": 3,
           "lossBy1": 1,
-          "lossBy2Plus": 5
+          "lossBy2Plus": 4
         }
       },
       "season": {
-        "played": 41,
-        "record": "7 勝 11 和 23 敗",
-        "avgFor": 2.88,
-        "avgAgainst": 3.66,
-        "sogFor": 27.37,
-        "sogAgainst": 27.93,
-        "shotPct": 10.5,
+        "played": 40,
+        "record": "7 勝 11 和 22 敗",
+        "avgFor": 2.9,
+        "avgAgainst": 3.62,
+        "sogFor": 27.35,
+        "sogAgainst": 27.82,
+        "shotPct": 10.6,
         "enFor": 6,
-        "enAgainst": 12,
+        "enAgainst": 11,
         "ppGoals": 19,
-        "ppOpp": 112,
-        "ppPct": 17.0,
-        "ppPerGame": 2.73,
+        "ppOpp": 111,
+        "ppPct": 17.1,
+        "ppPerGame": 2.77,
         "pkPct": 78.2,
         "pkOpp": 101,
         "pkStopped": 79,
-        "pkPerGame": 2.46,
-        "firstCount": 26,
-        "firstWinPct": 42.3,
+        "pkPerGame": 2.52,
+        "firstCount": 25,
+        "firstWinPct": 44.0,
         "periodAvgFor": [
-          1.05,
-          0.93,
-          0.9
+          1.02,
+          0.95,
+          0.93
         ],
         "periodAvgAgainst": [
           1.07,
-          1.2,
-          1.39
+          1.18,
+          1.38
         ],
         "scores": {
           "7 比 0": 1,
@@ -1742,7 +4006,7 @@
           "3 比 5": 3,
           "2 比 2": 6,
           "1 比 1": 2,
-          "2 比 5": 4,
+          "2 比 5": 3,
           "2 比 6": 2,
           "4 比 5": 2,
           "4 比 0": 1,
@@ -1771,25 +4035,189 @@
         "lossMargins": {
           "1": 7,
           "2": 4,
-          "3": 9,
+          "3": 8,
           "4": 2,
           "6": 1
         },
         "ties": 11,
         "finalWins": 15,
-        "finalLosses": 26,
+        "finalLosses": 25,
         "otGames": 7,
         "soGames": 4,
         "otSoGames": 11,
-        "finalRecord": "15 勝 26 敗",
+        "finalRecord": "15 勝 25 敗",
         "blankFor": 2,
         "blankAgainst": 2,
-        "bothScored": 37,
-        "p1Wins": 16,
+        "bothScored": 36,
+        "p1Wins": 15,
         "p1Draws": 12,
         "p1Losses": 13,
-        "p1Record": "16 勝 12 和 13 敗",
-        "scoredFirst": 26,
+        "p1Record": "15 勝 12 和 13 敗",
+        "medianFor": 3.0,
+        "medianAgainst": 3.5,
+        "medianTotalReg": 7.0,
+        "medianTotalFinal": 7.0,
+        "nonEnAvgFor": 2.75,
+        "nonEnAvgAgainst": 3.35,
+        "enWidenedWin": 1,
+        "enWidenedLoss": 4,
+        "totalGoalsDist": {
+          "le4": 5,
+          "g5": 10,
+          "g6": 0,
+          "g7": 8,
+          "ge8": 17,
+          "ge6": 25,
+          "ge7": 25
+        },
+        "gfDist": {
+          "g01": 5,
+          "g2": 14,
+          "g3": 9,
+          "ge4": 12
+        },
+        "gaDist": {
+          "g01": 5,
+          "g2": 10,
+          "g3": 5,
+          "ge4": 20
+        },
+        "both2Plus": 33,
+        "winBy2Plus": 6,
+        "loseBy2Plus": 15,
+        "periodWdl": [
+          {
+            "p": 1,
+            "w": 15,
+            "d": 12,
+            "l": 13,
+            "text": "15 勝 12 和 13 敗"
+          },
+          {
+            "p": 2,
+            "w": 10,
+            "d": 13,
+            "l": 17,
+            "text": "10 勝 13 和 17 敗"
+          },
+          {
+            "p": 3,
+            "w": 13,
+            "d": 7,
+            "l": 20,
+            "text": "13 勝 7 和 20 敗"
+          }
+        ],
+        "periodBothScored": [
+          18,
+          18,
+          17
+        ],
+        "p1ZeroZero": 5,
+        "scoredFirstRecord": {
+          "games": 25,
+          "regWins": 5,
+          "regTies": 7,
+          "regLosses": 13,
+          "finalWins": 11,
+          "finalLosses": 14
+        },
+        "concededFirstRecord": {
+          "games": 15,
+          "regWins": 2,
+          "regTies": 4,
+          "regLosses": 9,
+          "finalWins": 4,
+          "finalLosses": 11
+        },
+        "after2": {
+          "lead": {
+            "games": 11,
+            "finalWins": 9,
+            "finalLosses": 2
+          },
+          "tied": {
+            "games": 9,
+            "finalWins": 4,
+            "finalLosses": 5
+          },
+          "trail": {
+            "games": 20,
+            "finalWins": 2,
+            "finalLosses": 18
+          }
+        },
+        "first10": {
+          "gf": 22,
+          "ga": 17,
+          "avgFor": 0.55,
+          "avgAgainst": 0.42,
+          "scoredGames": 19
+        },
+        "last5Min": {
+          "gf": 14,
+          "ga": 25,
+          "avgFor": 0.35,
+          "avgAgainst": 0.62
+        },
+        "flow": {
+          "everLed": 31,
+          "heldLeadWins": 15,
+          "heldLeadPct": 48.4,
+          "everTrailed": 32,
+          "comebackTie": 20,
+          "comebackWin": 7,
+          "comebackTiePct": 62.5,
+          "comebackWinPct": 21.9
+        },
+        "oppShotPct": 13.0,
+        "shotsByPeriod": [
+          {
+            "p": 1,
+            "sog": 8.4,
+            "sa": 9.0
+          },
+          {
+            "p": 2,
+            "sog": 9.2,
+            "sa": 10.0
+          },
+          {
+            "p": 3,
+            "sog": 9.0,
+            "sa": 8.5
+          }
+        ],
+        "sogDist": {
+          "lt25": 14,
+          "b25_29": 10,
+          "b30_34": 11,
+          "ge35": 5
+        },
+        "saDist": {
+          "lt25": 14,
+          "b25_29": 12,
+          "b30_34": 7,
+          "ge35": 7
+        },
+        "faceoffPct": 49.0,
+        "avgHits": 13.6,
+        "avgBlocked": 13.8,
+        "ev5v5": {
+          "gf": 83,
+          "ga": 105,
+          "avgFor": 2.08,
+          "avgAgainst": 2.62
+        },
+        "shGf": 2,
+        "shGa": 2,
+        "pp5v3Gf": 0,
+        "pk3v5Ga": 0,
+        "avgPenTaken": 3.08,
+        "avgPenDrawn": 3.35,
+        "avgPimFor": 6.5,
+        "avgPimOpp": 7.0,
+        "scoredFirst": 25,
         "concededFirst": 15,
         "noGoalGames": 0,
         "marginBuckets": {
@@ -1797,10 +4225,23 @@
           "winBy1": 1,
           "draw": 11,
           "lossBy1": 7,
-          "lossBy2Plus": 16
+          "lossBy2Plus": 15
         }
       },
       "rows": [
+        {
+          "date": "2026/12/08",
+          "taiwanDate": "2026/12/09",
+          "side": "主",
+          "opp": "芝加哥黑鷹",
+          "gf": 5,
+          "ga": 3,
+          "result": "勝",
+          "finish": "正規時間結束",
+          "extra": "",
+          "finalGf": 5,
+          "finalGa": 3
+        },
         {
           "date": "2026/12/10",
           "taiwanDate": "2026/12/11",
@@ -1917,65 +4358,76 @@
           "extra": "",
           "finalGf": 3,
           "finalGa": 6
-        },
-        {
-          "date": "2027/01/01",
-          "taiwanDate": "2027/01/02",
-          "side": "主",
-          "opp": "明尼蘇達荒野",
-          "gf": 2,
-          "ga": 5,
-          "result": "敗",
-          "finish": "正規時間結束",
-          "extra": "",
-          "finalGf": 2,
-          "finalGa": 5
         }
       ]
     }
   },
   "rest": {
     "away": {
-      "lastDate": "2027/01/01",
-      "lastTaiwanDate": "2027/01/02",
-      "lastLocalDate": "2027-01-01",
-      "lastSide": "客",
-      "lastOpp": "匹茲堡企鵝",
-      "lastReg": "5 比 2",
-      "lastFinal": "5 比 2",
-      "lastFinish": "正規時間結束",
-      "restDays": 0,
+      "lastDate": "2026/12/28",
+      "lastTaiwanDate": "2026/12/29",
+      "lastLocalDate": "2026-12-28",
+      "lastSide": "主",
+      "lastOpp": "維加斯金騎士",
+      "lastReg": "3 比 3",
+      "lastFinal": "4 比 3",
+      "lastFinish": "延長賽",
+      "restDays": 3,
+      "hoursSinceLastEnd": 98,
       "backToBack": false,
-      "roadStreak": 2,
-      "gamesLast7": 3,
+      "roadStreak": 1,
+      "homeStreak": 0,
+      "firstHomeAfterRoadTrip": false,
+      "prevRoadTripLen": 0,
+      "roadTripCities": [
+        "匹茲堡"
+      ],
+      "venueChanged": true,
+      "tzDiffHours": 1,
+      "tzDiffText": "時區差 +1 小時",
+      "lastOtDurationText": "",
+      "gamesLast4": 0,
+      "gamesLast6": 2,
+      "gamesLast7": 2,
       "backToBackText": "不是連兩天出賽",
-      "travel": "本場客場，上一場在匹茲堡客場",
-      "lastGf": 5,
-      "lastGa": 2,
-      "lastFinalGf": 5,
-      "lastFinalGa": 2,
-      "lastResult": "勝",
+      "travel": "本場客場（匹茲堡），上一場在聖保羅主場（時區差 +1 小時）",
+      "lastGf": 3,
+      "lastGa": 3,
+      "lastFinalGf": 4,
+      "lastFinalGa": 3,
+      "lastResult": "和",
       "lastFinalResult": "勝"
     },
     "home": {
-      "lastDate": "2027/01/01",
-      "lastTaiwanDate": "2027/01/02",
-      "lastLocalDate": "2027-01-01",
-      "lastSide": "主",
-      "lastOpp": "明尼蘇達荒野",
-      "lastReg": "2 比 5",
-      "lastFinal": "2 比 5",
+      "lastDate": "2026/12/31",
+      "lastTaiwanDate": "2027/01/01",
+      "lastLocalDate": "2026-12-31",
+      "lastSide": "客",
+      "lastOpp": "渥太華參議員",
+      "lastReg": "3 比 6",
+      "lastFinal": "3 比 6",
       "lastFinish": "正規時間結束",
       "restDays": 0,
-      "backToBack": false,
+      "hoursSinceLastEnd": 26,
+      "backToBack": true,
       "roadStreak": 0,
-      "gamesLast7": 4,
-      "backToBackText": "不是連兩天出賽",
-      "travel": "本場主場，上一場在匹茲堡主場",
-      "lastGf": 2,
-      "lastGa": 5,
-      "lastFinalGf": 2,
-      "lastFinalGa": 5,
+      "homeStreak": 1,
+      "firstHomeAfterRoadTrip": false,
+      "prevRoadTripLen": 1,
+      "roadTripCities": [],
+      "venueChanged": true,
+      "tzDiffHours": 0,
+      "tzDiffText": "同時區",
+      "lastOtDurationText": "",
+      "gamesLast4": 2,
+      "gamesLast6": 3,
+      "gamesLast7": 3,
+      "backToBackText": "是連兩天出賽",
+      "travel": "本場主場（匹茲堡），上一場在渥太華客場（同時區）",
+      "lastGf": 3,
+      "lastGa": 6,
+      "lastFinalGf": 3,
+      "lastFinalGa": 6,
       "lastResult": "敗",
       "lastFinalResult": "敗"
     }
@@ -1984,118 +4436,419 @@
     "away": [
       {
         "name": "基里爾·卡普里佐夫",
-        "gp": 39,
+        "pos": "左翼",
+        "gp": 38,
         "g": 23,
-        "a": 37,
-        "p": 60,
-        "last5": {
-          "played": 5,
-          "goals": 2,
-          "assists": 6,
-          "points": 8
-        }
-      },
-      {
-        "name": "昆恩·休斯",
-        "gp": 36,
-        "g": 12,
         "a": 35,
-        "p": 47,
+        "p": 58,
+        "sog": 98,
+        "avgSog": 2.58,
+        "avgToi": "21:28",
+        "ppPoints": 18,
+        "gamesWithGoal": 18,
+        "gamesWithAssist": 22,
+        "gamesWithPoint": 31,
+        "multiPointGames": 17,
+        "sogDist": {
+          "ge2": 26,
+          "ge3": 21,
+          "ge4": 11
+        },
+        "primaryAssists": 20,
+        "secondaryAssists": 15,
+        "vsOpp": null,
         "last5": {
           "played": 5,
-          "goals": 4,
+          "goals": 3,
           "assists": 4,
-          "points": 8
+          "points": 7,
+          "sog": 11
         }
       },
       {
         "name": "麥特·博爾迪",
-        "gp": 42,
+        "pos": "左翼",
+        "gp": 41,
         "g": 19,
         "a": 27,
         "p": 46,
+        "sog": 149,
+        "avgSog": 3.63,
+        "avgToi": "21:18",
+        "ppPoints": 14,
+        "gamesWithGoal": 14,
+        "gamesWithAssist": 22,
+        "gamesWithPoint": 27,
+        "multiPointGames": 13,
+        "sogDist": {
+          "ge2": 36,
+          "ge3": 30,
+          "ge4": 19
+        },
+        "primaryAssists": 18,
+        "secondaryAssists": 9,
+        "vsOpp": null,
+        "last5": {
+          "played": 5,
+          "goals": 3,
+          "assists": 4,
+          "points": 7,
+          "sog": 19
+        }
+      },
+      {
+        "name": "昆恩·休斯",
+        "pos": "後衛",
+        "gp": 35,
+        "g": 10,
+        "a": 34,
+        "p": 44,
+        "sog": 97,
+        "avgSog": 2.77,
+        "avgToi": "28:05",
+        "ppPoints": 16,
+        "gamesWithGoal": 10,
+        "gamesWithAssist": 28,
+        "gamesWithPoint": 31,
+        "multiPointGames": 12,
+        "sogDist": {
+          "ge2": 26,
+          "ge3": 20,
+          "ge4": 10
+        },
+        "primaryAssists": 18,
+        "secondaryAssists": 16,
+        "vsOpp": null,
         "last5": {
           "played": 5,
           "goals": 2,
-          "assists": 3,
-          "points": 5
+          "assists": 4,
+          "points": 6,
+          "sog": 16
         }
       },
       {
         "name": "喬爾·埃克",
-        "gp": 42,
+        "pos": "中鋒",
+        "gp": 41,
         "g": 14,
         "a": 18,
         "p": 32,
+        "sog": 125,
+        "avgSog": 3.05,
+        "avgToi": "19:27",
+        "ppPoints": 10,
+        "gamesWithGoal": 12,
+        "gamesWithAssist": 14,
+        "gamesWithPoint": 22,
+        "multiPointGames": 7,
+        "sogDist": {
+          "ge2": 37,
+          "ge3": 25,
+          "ge4": 12
+        },
+        "primaryAssists": 8,
+        "secondaryAssists": 10,
+        "vsOpp": null,
+        "last5": {
+          "played": 5,
+          "goals": 1,
+          "assists": 1,
+          "points": 2,
+          "sog": 12
+        }
+      },
+      {
+        "name": "布雷克·科爾曼",
+        "pos": "左翼",
+        "gp": 41,
+        "g": 14,
+        "a": 11,
+        "p": 25,
+        "sog": 81,
+        "avgSog": 1.98,
+        "avgToi": "16:19",
+        "ppPoints": 4,
+        "gamesWithGoal": 12,
+        "gamesWithAssist": 11,
+        "gamesWithPoint": 21,
+        "multiPointGames": 4,
+        "sogDist": {
+          "ge2": 24,
+          "ge3": 12,
+          "ge4": 5
+        },
+        "primaryAssists": 9,
+        "secondaryAssists": 2,
+        "vsOpp": {
+          "gp": 1,
+          "g": 0,
+          "a": 1,
+          "p": 1,
+          "sog": 0
+        },
         "last5": {
           "played": 5,
           "goals": 0,
-          "assists": 1,
-          "points": 1
+          "assists": 2,
+          "points": 2,
+          "sog": 6
+        }
+      },
+      {
+        "name": "馬克西姆·沙巴諾夫",
+        "pos": "右翼",
+        "gp": 40,
+        "g": 13,
+        "a": 11,
+        "p": 24,
+        "sog": 62,
+        "avgSog": 1.55,
+        "avgToi": "15:09",
+        "ppPoints": 13,
+        "gamesWithGoal": 12,
+        "gamesWithAssist": 9,
+        "gamesWithPoint": 20,
+        "multiPointGames": 3,
+        "sogDist": {
+          "ge2": 20,
+          "ge3": 9,
+          "ge4": 0
+        },
+        "primaryAssists": 6,
+        "secondaryAssists": 5,
+        "vsOpp": {
+          "gp": 1,
+          "g": 0,
+          "a": 0,
+          "p": 0,
+          "sog": 1
+        },
+        "last5": {
+          "played": 5,
+          "goals": 1,
+          "assists": 0,
+          "points": 1,
+          "sog": 8
         }
       }
     ],
     "home": [
       {
         "name": "葉夫根尼·馬爾金",
+        "pos": "中鋒",
         "gp": 33,
         "g": 11,
         "a": 22,
         "p": 33,
+        "sog": 71,
+        "avgSog": 2.15,
+        "avgToi": "17:56",
+        "ppPoints": 10,
+        "gamesWithGoal": 11,
+        "gamesWithAssist": 15,
+        "gamesWithPoint": 21,
+        "multiPointGames": 10,
+        "sogDist": {
+          "ge2": 19,
+          "ge3": 12,
+          "ge4": 5
+        },
+        "primaryAssists": 11,
+        "secondaryAssists": 11,
+        "vsOpp": null,
         "last5": {
           "played": 5,
           "goals": 0,
           "assists": 4,
-          "points": 4
+          "points": 4,
+          "sog": 8
         }
       },
       {
         "name": "艾瑞克·卡爾松",
-        "gp": 41,
+        "pos": "後衛",
+        "gp": 40,
         "g": 6,
         "a": 27,
         "p": 33,
+        "sog": 82,
+        "avgSog": 2.05,
+        "avgToi": "22:55",
+        "ppPoints": 12,
+        "gamesWithGoal": 5,
+        "gamesWithAssist": 23,
+        "gamesWithPoint": 24,
+        "multiPointGames": 7,
+        "sogDist": {
+          "ge2": 23,
+          "ge3": 11,
+          "ge4": 7
+        },
+        "primaryAssists": 11,
+        "secondaryAssists": 16,
+        "vsOpp": null,
         "last5": {
           "played": 5,
-          "goals": 0,
-          "assists": 1,
-          "points": 1
+          "goals": 2,
+          "assists": 2,
+          "points": 4,
+          "sog": 10
         }
       },
       {
         "name": "席德尼·克羅斯比",
-        "gp": 41,
+        "pos": "中鋒",
+        "gp": 40,
         "g": 14,
         "a": 14,
         "p": 28,
+        "sog": 83,
+        "avgSog": 2.08,
+        "avgToi": "19:26",
+        "ppPoints": 6,
+        "gamesWithGoal": 10,
+        "gamesWithAssist": 12,
+        "gamesWithPoint": 21,
+        "multiPointGames": 6,
+        "sogDist": {
+          "ge2": 25,
+          "ge3": 13,
+          "ge4": 6
+        },
+        "primaryAssists": 10,
+        "secondaryAssists": 4,
+        "vsOpp": null,
         "last5": {
           "played": 5,
           "goals": 3,
           "assists": 0,
-          "points": 3
+          "points": 3,
+          "sog": 10
         }
       },
       {
         "name": "湯米·諾瓦克",
-        "gp": 41,
+        "pos": "中鋒",
+        "gp": 40,
         "g": 14,
         "a": 11,
         "p": 25,
+        "sog": 77,
+        "avgSog": 1.93,
+        "avgToi": "16:09",
+        "ppPoints": 6,
+        "gamesWithGoal": 12,
+        "gamesWithAssist": 10,
+        "gamesWithPoint": 17,
+        "multiPointGames": 7,
+        "sogDist": {
+          "ge2": 23,
+          "ge3": 13,
+          "ge4": 6
+        },
+        "primaryAssists": 6,
+        "secondaryAssists": 5,
+        "vsOpp": null,
+        "last5": {
+          "played": 5,
+          "goals": 2,
+          "assists": 1,
+          "points": 3,
+          "sog": 13
+        }
+      },
+      {
+        "name": "班·金德爾",
+        "pos": "中鋒",
+        "gp": 37,
+        "g": 7,
+        "a": 15,
+        "p": 22,
+        "sog": 82,
+        "avgSog": 2.22,
+        "avgToi": "17:56",
+        "ppPoints": 2,
+        "gamesWithGoal": 7,
+        "gamesWithAssist": 14,
+        "gamesWithPoint": 16,
+        "multiPointGames": 6,
+        "sogDist": {
+          "ge2": 27,
+          "ge3": 12,
+          "ge4": 8
+        },
+        "primaryAssists": 8,
+        "secondaryAssists": 7,
+        "vsOpp": {
+          "gp": 1,
+          "g": 0,
+          "a": 0,
+          "p": 0,
+          "sog": 6
+        },
+        "last5": {
+          "played": 5,
+          "goals": 0,
+          "assists": 0,
+          "points": 0,
+          "sog": 16
+        }
+      },
+      {
+        "name": "里卡德·拉凱爾",
+        "pos": "右翼",
+        "gp": 34,
+        "g": 11,
+        "a": 8,
+        "p": 19,
+        "sog": 79,
+        "avgSog": 2.32,
+        "avgToi": "19:11",
+        "ppPoints": 7,
+        "gamesWithGoal": 10,
+        "gamesWithAssist": 8,
+        "gamesWithPoint": 15,
+        "multiPointGames": 4,
+        "sogDist": {
+          "ge2": 24,
+          "ge3": 14,
+          "ge4": 7
+        },
+        "primaryAssists": 4,
+        "secondaryAssists": 4,
+        "vsOpp": null,
         "last5": {
           "played": 5,
           "goals": 1,
-          "assists": 0,
-          "points": 1
+          "assists": 1,
+          "points": 2,
+          "sog": 5
         }
       }
     ]
   },
   "odds": {
-    "international": "尚未開盤",
+    "international": "明尼蘇達荒野讓 1.5 球　大小 6.5 球",
+    "movement": {
+      "openText": "明尼蘇達荒野讓 1.5 球　大小 6.5 球",
+      "closeText": "明尼蘇達荒野讓 1.5 球　大小 6.5 球",
+      "changed": false
+    },
     "taiwan": "尚未開盤",
     "away": {
-      "text": "5 過 4 倒",
-      "totalText": "5 開大 4 開小",
+      "text": "4 過 4 倒",
+      "totalText": "4 開大 4 開小",
+      "spreadPush": 0,
+      "totalPush": 0,
+      "asFavorite": {
+        "games": 7,
+        "text": "4 過 3 倒"
+      },
+      "asUnderdog": {
+        "games": 0,
+        "text": ""
+      },
       "rows": [
         {
           "date": "2026/12/10",
@@ -2106,7 +4859,7 @@
           "finish": "正規時間結束",
           "spreadText": "讓球平手",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         },
         {
@@ -2116,9 +4869,9 @@
           "score": "3 比 1",
           "reg": "3 比 1",
           "finish": "正規時間結束",
-          "spreadText": "讓 0.5 球",
+          "spreadText": "明尼蘇達荒野讓 0.5 球",
           "spreadResult": "過",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2128,9 +4881,9 @@
           "score": "3 比 2",
           "reg": "2 比 2",
           "finish": "延長賽",
-          "spreadText": "讓 0.5 球",
+          "spreadText": "明尼蘇達荒野讓 0.5 球",
           "spreadResult": "過",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2140,9 +4893,9 @@
           "score": "3 比 2",
           "reg": "3 比 2",
           "finish": "正規時間結束",
-          "spreadText": "讓 0.5 球",
+          "spreadText": "明尼蘇達荒野讓 0.5 球",
           "spreadResult": "過",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2152,9 +4905,9 @@
           "score": "3 比 4",
           "reg": "3 比 3",
           "finish": "延長賽",
-          "spreadText": "讓 0.5 球",
+          "spreadText": "明尼蘇達荒野讓 0.5 球",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         },
         {
@@ -2164,9 +4917,9 @@
           "score": "3 比 9",
           "reg": "3 比 9",
           "finish": "正規時間結束",
-          "spreadText": "讓 1.0 球",
+          "spreadText": "明尼蘇達荒野讓 1 球",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         },
         {
@@ -2176,9 +4929,9 @@
           "score": "2 比 3",
           "reg": "2 比 3",
           "finish": "正規時間結束",
-          "spreadText": "讓 1.0 球",
+          "spreadText": "明尼蘇達荒野讓 1 球",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2188,28 +4941,26 @@
           "score": "4 比 3",
           "reg": "3 比 3",
           "finish": "延長賽",
-          "spreadText": "讓 0.5 球",
+          "spreadText": "明尼蘇達荒野讓 0.5 球",
           "spreadResult": "過",
-          "totalText": "大小 6.0 球",
-          "totalResult": "開大"
-        },
-        {
-          "date": "2027/01/01",
-          "side": "客",
-          "opp": "匹茲堡企鵝",
-          "score": "5 比 2",
-          "reg": "5 比 2",
-          "finish": "正規時間結束",
-          "spreadText": "讓 1.0 球",
-          "spreadResult": "過",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         }
       ]
     },
     "home": {
-      "text": "3 過 6 倒",
-      "totalText": "6 開大 3 開小",
+      "text": "3 過 5 倒",
+      "totalText": "5 開大 3 開小",
+      "spreadPush": 0,
+      "totalPush": 0,
+      "asFavorite": {
+        "games": 1,
+        "text": "1 過 0 倒"
+      },
+      "asUnderdog": {
+        "games": 5,
+        "text": "2 過 3 倒"
+      },
       "rows": [
         {
           "date": "2026/12/10",
@@ -2218,9 +4969,9 @@
           "score": "0 比 2",
           "reg": "0 比 2",
           "finish": "正規時間結束",
-          "spreadText": "受讓 1.0 球",
+          "spreadText": "佛羅里達美洲豹讓 1 球",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2230,9 +4981,9 @@
           "score": "2 比 1",
           "reg": "1 比 1",
           "finish": "射門決勝",
-          "spreadText": "受讓 0.5 球",
+          "spreadText": "坦帕灣閃電讓 0.5 球",
           "spreadResult": "過",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2242,9 +4993,9 @@
           "score": "6 比 2",
           "reg": "6 比 2",
           "finish": "正規時間結束",
-          "spreadText": "受讓 0.5 球",
+          "spreadText": "坦帕灣閃電讓 0.5 球",
           "spreadResult": "過",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         },
         {
@@ -2256,7 +5007,7 @@
           "finish": "延長賽",
           "spreadText": "讓球平手",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開小"
         },
         {
@@ -2266,7 +5017,7 @@
           "score": "5 比 4",
           "reg": "4 比 4",
           "finish": "延長賽",
-          "spreadText": "讓 0.5 球",
+          "spreadText": "匹茲堡企鵝讓 0.5 球",
           "spreadResult": "過",
           "totalText": "大小 6.5 球",
           "totalResult": "開大"
@@ -2290,9 +5041,9 @@
           "score": "2 比 8",
           "reg": "2 比 8",
           "finish": "正規時間結束",
-          "spreadText": "受讓 1.0 球",
+          "spreadText": "卡羅萊納颶風讓 1 球",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         },
         {
@@ -2302,21 +5053,9 @@
           "score": "3 比 6",
           "reg": "3 比 6",
           "finish": "正規時間結束",
-          "spreadText": "受讓 1.0 球",
+          "spreadText": "渥太華參議員讓 1 球",
           "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
-          "totalResult": "開大"
-        },
-        {
-          "date": "2027/01/01",
-          "side": "主",
-          "opp": "明尼蘇達荒野",
-          "score": "2 比 5",
-          "reg": "2 比 5",
-          "finish": "正規時間結束",
-          "spreadText": "受讓 1.0 球",
-          "spreadResult": "倒",
-          "totalText": "大小 6.0 球",
+          "totalText": "大小 6 球",
           "totalResult": "開大"
         }
       ]
@@ -2324,7 +5063,7 @@
   },
   "notes": {
     "rule": "本場先比 60 分鐘正規時間。正規時間平手才進入延長賽，仍平手再射門決勝。本頁勝和敗、平均進球與平均失球都以 60 分鐘正規時間計算，射門決勝多算的 1 球不計入。",
-    "sample": "本季例行賽：明尼蘇達荒野 42 場、匹茲堡企鵝 41 場。同場地近況是明尼蘇達荒野客場 23 場、匹茲堡企鵝主場 22 場。",
+    "sample": "本季例行賽：明尼蘇達荒野 41 場、匹茲堡企鵝 40 場。同場地近況是明尼蘇達荒野客場 22 場、匹茲堡企鵝主場 21 場。",
     "noPrediction": "本頁只整理已核對的公開數據，不做勝負預測，也不提供投注建議。",
     "odds": "過盤與開大開小只用各場當時的國際盤收盤，含延長賽與射門決勝的終場比分。本場國際盤與台灣運彩盤若尚未開盤會直接標明。運彩盤不參與任何計算。",
     "sources": "資料來源：NHL 北美冰球官方公開賽程、逐場紀錄與守門員數據，並與公開比分、傷兵名單、國際盤收盤交叉核對。"
