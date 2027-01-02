@@ -230,6 +230,28 @@ def looks_like_captcha(body: bytes) -> bool:
     return any(token in text for token in ("captcha", "access denied", "attention required", "cf-challenge"))
 
 
+# ESPN 請求統計（供請求預算檢查）
+ESPN_COUNT = {"espnRequests": 0, "espnCacheHits": 0, "failures": 0}
+
+
+def _count_espn_request(url):
+    if ".espn.com/" in str(url):
+        ESPN_COUNT["espnRequests"] += 1
+
+
+def _report_espn_requests():
+    print("冰球 ESPN 請求統計", json.dumps(ESPN_COUNT, ensure_ascii=False), flush=True)
+    try:
+        import espn_request_stats
+        espn_request_stats.write_batch("hockey", ESPN_COUNT["espnRequests"], ESPN_COUNT["espnCacheHits"], ESPN_COUNT["failures"])
+    except Exception as err:
+        print("冰球請求統計未寫入", err)
+
+
+import atexit
+atexit.register(_report_espn_requests)
+
+
 def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
     if dest and dest.exists() and dest.stat().st_size > 20:
         cached = dest.read_bytes()
@@ -238,6 +260,7 @@ def fetch(url: str, dest: Path | None = None, pause: float = 0.04) -> bytes:
         return cached
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.1"})
     try:
+        _count_espn_request(url)
         with urllib.request.urlopen(req, timeout=30) as resp:
             body = resp.read()
             if body[:2] == b"\x1f\x8b":

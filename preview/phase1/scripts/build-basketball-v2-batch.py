@@ -3259,6 +3259,16 @@ def build():
     print(f"籃球 v2 批次耗時 {time.monotonic() - started:.1f} 秒")
     print("籃球 ESPN 請求統計", json.dumps({**FETCH_STATS, "byKind": dict(FETCH_BY_KIND),
           "persistHits": espn_persist.STATS["persistHits"]}, ensure_ascii=False), flush=True)
+    try:
+        import espn_request_stats
+        espn_request_stats.write_batch(
+            "basketball", FETCH_STATS["espnRequests"],
+            FETCH_STATS["espnCacheHits"] + espn_persist.STATS["persistHits"],
+            FETCH_STATS["espnFailures"] + FETCH_STATS["http403"] + FETCH_STATS["http429"],
+            dict(FETCH_BY_KIND),
+        )
+    except Exception as err:
+        print("籃球請求統計未寫入", err)
 
 
 def publish_preview_pages():

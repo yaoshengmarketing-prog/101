@@ -2599,6 +2599,46 @@ def hub_game_row(snap):
     }
 
 
+def refresh_football_month_boards(sched_jobs, league) -> None:
+    """本季球隊賽程改為沿用已保存版本時，用每月記分板（每個賽事每月 1 次請求）補上保存後才踢完或改期的場次。
+
+    只在該賽事至少有一份本季賽程來自保存資料時才抓；全部重新抓取時不需要。
+    """
+    store = espn_persist.football_dir()
+    if store is None:
+        return
+    comps = set()
+    for team_id, comp, season in sched_jobs:
+        if season < 2026:
+            continue
+        dest = CACHE / "espn" / comp / "sched" / f"{team_id}-{season}.json"
+        if dest.exists():
+            continue
+        if espn_persist.age_seconds(store, f"sched/{comp}/{team_id}-{season}") is not None:
+            comps.add(comp)
+    if not comps:
+        return
+    today = taiwan_today().date()
+    months = sorted({today.strftime("%Y%m"), (today.replace(day=1) - timedelta(days=1)).strftime("%Y%m"),
+                     (today.replace(day=28) + timedelta(days=4)).strftime("%Y%m")})
+    jobs = [(comp, month) for comp in sorted(comps) for month in months]
+
+    def one(job):
+        comp, month = job
+        try:
+            return espn_scoreboard(comp, month)
+        except RuntimeError:
+            raise
+        except Exception as err:
+            print("  每月記分板失敗", comp, month, err)
+            return None
+
+    for idx, payload in map_pool(jobs, one).items():
+        if payload:
+            remember_football_scoreboard(jobs[idx][0], payload)
+
+
+
 def build_league(league, games, lines, history, corners, cards, coaches, coordinates):
     if not games:
         return []
@@ -2640,6 +2680,7 @@ def build_league(league, games, lines, history, corners, cards, coaches, coordin
                 pass
         return rows
 
+    refresh_football_month_boards(sched_jobs, league)
     fetched = map_pool(sched_jobs, fetch_sched)
     team_sched = defaultdict(list)
     need_boxes = {game["id"]: game for game in games if game.get("completed")}
@@ -2938,6 +2979,15 @@ def run():
     if not ESPN_OFFLINE:
         espn_state.record(success, FETCH_STATS, refreshed=refreshed if success else 0,
                           error=None if success else f"足球批次未完整更新：{RUN_RESULT}；{PARTIAL_ERRORS[:3]}")
+    try:
+        import espn_request_stats
+        espn_request_stats.write_batch(
+            "football", int(FETCH_STATS.get("espnRequests") or 0),
+            int(FETCH_STATS.get("espnCacheHits") or 0) + espn_persist.STATS["persistHits"],
+            int(FETCH_STATS.get("http403") or 0) + int(FETCH_STATS.get("http429") or 0),
+        )
+    except Exception as err:
+        print("足球請求統計未寫入", err)
     print("足球 ESPN 請求統計", json.dumps(FETCH_STATS, ensure_ascii=False),
           f"本次建立 {refreshed}/{RUN_RESULT.get('expectedGames', 0)} 場",
           "成功更新" if success else "更新不完整", flush=True)
