@@ -293,7 +293,14 @@ for (const [key, cfg] of Object.entries(spec.pages)) {
     ["裁判組（本季執法統計）"],
   ];
   for (const group of labels) {
-    const missing = group.filter((label) => !renderer.includes(label) || !html.includes(label));
+    // 兩隊先發都有變動時，頁面改列新進先發與退出先發，不會出現「變動狀態」。
+    const cards = html.split("<article ").filter(card => card.startsWith('class="dual-card ')).map(card => card.split("</article>")[0]);
+    const showsChangedLineup = cards.some(card =>
+      card.includes('<span class="starter-lab">上一場先發</span>') &&
+      card.includes('<span class="starter-lab">新進先發</span>') &&
+      card.includes('<span class="starter-lab">退出先發</span>'));
+    const missing = group.filter((label) => !renderer.includes(label) ||
+      (!html.includes(label) && !(label === "變動狀態" && showsChangedLineup)));
     if (missing.length) {
       errors.push("[NBA 完整版] 籃球頁缺少 " + missing.join("、"));
     } else {
