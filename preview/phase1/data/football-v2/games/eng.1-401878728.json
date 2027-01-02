@@ -1,15 +1,27 @@
 {
-  "updatedAt": "2027/01/02 21:50",
+  "updatedAt": "2027/01/02 22:55",
   "match": {
     "id": "401878728",
     "scoreboard": {
       "start": "2027-01-02T12:30Z",
-      "status": "進行中",
+      "status": "已結束",
       "awayScore": 2,
-      "homeScore": 2,
-      "clock": "62'",
+      "homeScore": 4,
+      "clock": "90'+7'",
       "period": 2,
-      "winnerSide": ""
+      "winnerSide": "home",
+      "periodScores": [
+        {
+          "period": 1,
+          "away": 0,
+          "home": 1
+        },
+        {
+          "period": 2,
+          "away": 2,
+          "home": 3
+        }
+      ]
     },
     "league": "英超",
     "leagueId": "eng.1",
@@ -4790,6 +4802,16 @@
   "injuries": {
     "away": [
       {
+        "name": "Youri Tielemans",
+        "status": "出賽未定",
+        "apps": 17,
+        "starts": 17,
+        "goals": 2,
+        "assists": 1,
+        "minutes": 1302,
+        "note": "膝部受傷・預計上場機會 75%"
+      },
+      {
         "name": "巴萊巴",
         "status": "傷缺",
         "apps": 4,
@@ -4798,16 +4820,6 @@
         "assists": 0,
         "minutes": 232,
         "note": "大腿後側受傷・預計復出 2 月 1 日"
-      },
-      {
-        "name": "Andrey Nascimento dos Santos",
-        "status": "停賽",
-        "apps": 13,
-        "starts": 8,
-        "goals": 0,
-        "assists": 0,
-        "minutes": 672,
-        "note": "停賽至 1 月 7 日"
       },
       {
         "name": "Matthijs de Ligt",
@@ -4955,7 +4967,8 @@
     "returning": {
       "away": [
         "Ayden Heaven",
-        "Luke Shaw"
+        "Luke Shaw",
+        "Youri Tielemans"
       ],
       "home": []
     }
@@ -5837,7 +5850,7 @@
           "key": true,
           "subIns": 11,
           "unused": 4,
-          "minutes": 349,
+          "minutes": 358,
           "minutesEstimated": false,
           "avgSubOffMin": 54.0,
           "goalGames": 1,
@@ -5846,9 +5859,9 @@
           "penGoals": 0,
           "nonPenGoals": 1,
           "goalShare": 4.0,
-          "per90Goals": 0.26,
-          "per90Shots": 3.87,
-          "per90Sot": 1.03,
+          "per90Goals": 0.25,
+          "per90Shots": 3.77,
+          "per90Sot": 1.01,
           "avgFouls": 0.86,
           "asStarter": {
             "apps": 3,
@@ -6682,7 +6695,7 @@
           "key": false,
           "subIns": 2,
           "unused": 4,
-          "minutes": 498,
+          "minutes": 510,
           "minutesEstimated": false,
           "avgSubOffMin": 64.33,
           "goalGames": 0,
@@ -6692,8 +6705,8 @@
           "nonPenGoals": 0,
           "goalShare": 0.0,
           "per90Goals": 0.0,
-          "per90Shots": 2.71,
-          "per90Sot": 0.9,
+          "per90Shots": 2.65,
+          "per90Sot": 0.88,
           "avgFouls": 0.56,
           "asStarter": {
             "apps": 7,
@@ -6928,7 +6941,7 @@
           "key": false,
           "subIns": 7,
           "unused": 9,
-          "minutes": 98,
+          "minutes": 99,
           "minutesEstimated": false,
           "avgSubOffMin": null,
           "goalGames": 0,
@@ -6938,8 +6951,8 @@
           "nonPenGoals": 0,
           "goalShare": 0.0,
           "per90Goals": 0.0,
-          "per90Shots": 5.51,
-          "per90Sot": 2.76,
+          "per90Shots": 5.45,
+          "per90Sot": 2.73,
           "avgFouls": 0.29,
           "asStarter": {
             "apps": 0,
@@ -8917,7 +8930,7 @@
           "key": true,
           "subIns": 11,
           "unused": 4,
-          "minutes": 349,
+          "minutes": 358,
           "minutesEstimated": false,
           "avgSubOffMin": 54.0,
           "goalGames": 1,
@@ -8926,9 +8939,9 @@
           "penGoals": 0,
           "nonPenGoals": 1,
           "goalShare": 4.0,
-          "per90Goals": 0.26,
-          "per90Shots": 3.87,
-          "per90Sot": 1.03,
+          "per90Goals": 0.25,
+          "per90Shots": 3.77,
+          "per90Sot": 1.01,
           "avgFouls": 0.86,
           "asStarter": {
             "apps": 3,
@@ -9764,7 +9777,7 @@
           "key": false,
           "subIns": 2,
           "unused": 4,
-          "minutes": 498,
+          "minutes": 510,
           "minutesEstimated": false,
           "avgSubOffMin": 64.33,
           "goalGames": 0,
@@ -9774,8 +9787,8 @@
           "nonPenGoals": 0,
           "goalShare": 0.0,
           "per90Goals": 0.0,
-          "per90Shots": 2.71,
-          "per90Sot": 0.9,
+          "per90Shots": 2.65,
+          "per90Sot": 0.88,
           "avgFouls": 0.56,
           "asStarter": {
             "apps": 7,
@@ -10010,7 +10023,7 @@
           "key": false,
           "subIns": 7,
           "unused": 9,
-          "minutes": 98,
+          "minutes": 99,
           "minutesEstimated": false,
           "avgSubOffMin": null,
           "goalGames": 0,
@@ -10020,8 +10033,8 @@
           "nonPenGoals": 0,
           "goalShare": 0.0,
           "per90Goals": 0.0,
-          "per90Shots": 5.51,
-          "per90Sot": 2.76,
+          "per90Shots": 5.45,
+          "per90Sot": 2.73,
           "avgFouls": 0.29,
           "asStarter": {
             "apps": 0,
@@ -11434,7 +11447,7 @@
           "key": true,
           "subIns": 5,
           "unused": 0,
-          "minutes": 1072,
+          "minutes": 1084,
           "minutesEstimated": false,
           "avgSubOffMin": 75.5,
           "goalGames": 4,
@@ -11443,9 +11456,9 @@
           "penGoals": 0,
           "nonPenGoals": 4,
           "goalShare": 10.8,
-          "per90Goals": 0.34,
-          "per90Shots": 2.94,
-          "per90Sot": 1.01,
+          "per90Goals": 0.33,
+          "per90Shots": 2.91,
+          "per90Sot": 1.0,
           "avgFouls": 0.53,
           "asStarter": {
             "apps": 12,
@@ -12295,7 +12308,7 @@
           "key": false,
           "subIns": 7,
           "unused": 8,
-          "minutes": 205,
+          "minutes": 217,
           "minutesEstimated": false,
           "avgSubOffMin": null,
           "goalGames": 1,
@@ -12304,9 +12317,9 @@
           "penGoals": 0,
           "nonPenGoals": 1,
           "goalShare": 2.7,
-          "per90Goals": 0.44,
-          "per90Shots": 0.88,
-          "per90Sot": 0.44,
+          "per90Goals": 0.41,
+          "per90Shots": 0.83,
+          "per90Sot": 0.41,
           "avgFouls": 0.62,
           "asStarter": {
             "apps": 1,
@@ -12418,7 +12431,7 @@
           "key": false,
           "subIns": 10,
           "unused": 1,
-          "minutes": 450,
+          "minutes": 474,
           "minutesEstimated": false,
           "avgSubOffMin": 73.0,
           "goalGames": 0,
@@ -12428,8 +12441,8 @@
           "nonPenGoals": 0,
           "goalShare": 0.0,
           "per90Goals": 0.0,
-          "per90Shots": 3.8,
-          "per90Sot": 1.4,
+          "per90Shots": 3.61,
+          "per90Sot": 1.33,
           "avgFouls": 0.29,
           "asStarter": {
             "apps": 4,
@@ -14525,7 +14538,7 @@
           "key": true,
           "subIns": 5,
           "unused": 0,
-          "minutes": 1072,
+          "minutes": 1084,
           "minutesEstimated": false,
           "avgSubOffMin": 75.5,
           "goalGames": 4,
@@ -14534,9 +14547,9 @@
           "penGoals": 0,
           "nonPenGoals": 4,
           "goalShare": 10.8,
-          "per90Goals": 0.34,
-          "per90Shots": 2.94,
-          "per90Sot": 1.01,
+          "per90Goals": 0.33,
+          "per90Shots": 2.91,
+          "per90Sot": 1.0,
           "avgFouls": 0.53,
           "asStarter": {
             "apps": 12,
@@ -15388,7 +15401,7 @@
           "key": false,
           "subIns": 7,
           "unused": 8,
-          "minutes": 205,
+          "minutes": 217,
           "minutesEstimated": false,
           "avgSubOffMin": null,
           "goalGames": 1,
@@ -15397,9 +15410,9 @@
           "penGoals": 0,
           "nonPenGoals": 1,
           "goalShare": 2.7,
-          "per90Goals": 0.44,
-          "per90Shots": 0.88,
-          "per90Sot": 0.44,
+          "per90Goals": 0.41,
+          "per90Shots": 0.83,
+          "per90Sot": 0.41,
           "avgFouls": 0.62,
           "asStarter": {
             "apps": 1,
@@ -15511,7 +15524,7 @@
           "key": false,
           "subIns": 10,
           "unused": 1,
-          "minutes": 450,
+          "minutes": 474,
           "minutesEstimated": false,
           "avgSubOffMin": 73.0,
           "goalGames": 0,
@@ -15521,8 +15534,8 @@
           "nonPenGoals": 0,
           "goalShare": 0.0,
           "per90Goals": 0.0,
-          "per90Shots": 3.8,
-          "per90Sot": 1.4,
+          "per90Shots": 3.61,
+          "per90Sot": 1.33,
           "avgFouls": 0.29,
           "asStarter": {
             "apps": 4,
@@ -17213,10 +17226,10 @@
   },
   "referee": {
     "status": "本場主裁判 保羅・泰亞尼",
-    "domestic": "本季 9 場，場均黃牌 4.22 張、紅牌 0.11 張",
+    "domestic": "本季 10 場，場均黃牌 4.00 張、紅牌 0.10 張",
     "international": "",
     "cup": "",
-    "detail": "本季 9 場，場均黃牌 4.22 張、紅牌 0.11 張",
+    "detail": "本季 10 場，場均黃牌 4.00 張、紅牌 0.10 張",
     "name": "保羅・泰亞尼",
     "stats": {
       "domestic": {
@@ -18666,12 +18679,12 @@
   },
   "weather": {
     "indoor": false,
-    "tempC": 2.7,
+    "tempC": 2.9,
     "rainMm": 0.0,
-    "windKmh": 16.9,
+    "windKmh": 17.6,
     "elevationM": 105.0,
-    "humidityPct": 86,
-    "windDirDeg": 318,
+    "humidityPct": 85,
+    "windDirDeg": 316,
     "hourUtc": "2027-01-02T12:00",
     "source": "Open-Meteo",
     "venue": "American Express Stadium"
