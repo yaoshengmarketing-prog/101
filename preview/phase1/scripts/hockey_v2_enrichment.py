@@ -1171,6 +1171,10 @@ def compute_returning_players(
     return returning[:5]
 
 
+# 只收錄台灣主流媒體使用的中文譯名；沒有譯名時留空，頁面只顯示數據。
+HOCKEY_REFEREE_TAIWAN_NAMES: dict[str, str] = {}
+
+
 def compute_referee_stats(compact_by_id: dict[int, dict], upcoming_refs: list[str], name_fn: Callable[[str], str] | None = None) -> dict:
     """彙整本季所有快取完賽的主裁判平均吹罰次數，並對照本場主裁判 (#79)。"""
     ref_games: dict[str, list[tuple[int, int]]] = defaultdict(list)
@@ -1190,8 +1194,10 @@ def compute_referee_stats(compact_by_id: dict[int, dict], upcoming_refs: list[st
     assigned = []
     for rname in upcoming_refs:
         hist = ref_games.get(rname) or []
+        translated = HOCKEY_REFEREE_TAIWAN_NAMES.get(rname, "")
         assigned.append({
-            "name": name_fn(rname) if name_fn else rname,
+            "name": translated,
+            "taiwanName": translated,
             "games": len(hist),
             "avgPenalties": round(sum(x[0] for x in hist) / len(hist), 2) if hist else None,
             "avgPim": round(sum(x[1] for x in hist) / len(hist), 1) if hist else None,

@@ -497,7 +497,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
       const a = form.away, h = form.home;
       const seasonA = data.forms.away.all, seasonH = data.forms.home.all;
       const pressed = (key) => state.range === key ? "true" : "false";
-      app.innerHTML = `
+      app.innerHTML = C.dedupeScopeLabels(`
         ${C.siteNav("football-v2-preview.html")}
         <header class="hero">
           <p class="note"><a href="football-v2-hub.html">回聯賽總覽</a></p>
@@ -560,11 +560,12 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <h3>全場合計進球分布</h3>${distributions(a.totalGoalsDist, h.totalGoalsDist)}
           <h3>本隊進球分布</h3>${distributions(a.scoredDist, h.scoredDist)}
           <h3>本隊失球分布</h3>${distributions(a.concededDist, h.concededDist)}
-          <h3>本場球場戰績與全季積分</h3>
+          <h3>本場球場戰績</h3>
           ${metric("相同球場戰績", ...sides.map(side => {
             const row = data.match.venueRecord?.[side];
             return row ? `${escapeCell(row.record)}（${row.games} 場）` : missing;
           }))}
+          <h3>全季積分</h3>
           ${diffRows([["全季已踢", "played", " 場"], ["全季剩餘", "remaining", " 場"]], data.match.away, data.match.home)}
           ${diffRows([[data.match.leagueId === "uefa.champions" ? "歐冠聯賽階段區域" : "目前積分榜區域", "tableZone"],
             [{ "uefa.champions": "歐冠直接晉級線", "aus.1": "直接進四強線" }[data.match.leagueId] || "歐冠區／前四線", "top4Gap"],
@@ -785,7 +786,7 @@ const FALLBACK_URL = "data/football-v2-preview.json";
           <p>${data.notes.noPrediction}</p>
           <p>資料來源：公開賽事紀錄、公開歷史盤口、公開傷停名單與公開球季頁。更新時間：台灣時間 ${data.updatedAt}</p>
         </footer>
-      `;
+      `);
 
       document.querySelectorAll("[data-range]").forEach(btn => {
         btn.addEventListener("click", () => {
