@@ -9,6 +9,7 @@
     euroleague: "歐洲籃球聯賽",
     easl: "東亞超級聯賽",
     nhl: "NHL 北美冰球",
+    nfl: "NFL 美式足球",
     ncaa: "NCAA 美國大學冰球",
     atp: "ATP 男子職網",
     wta: "WTA 女子職網",
@@ -31,6 +32,8 @@
     "中國職籃": "CBA 中國職籃",
     "北美職冰": "NHL 北美冰球",
     "NHL": "NHL 北美冰球",
+    "美式足球": "NFL 美式足球",
+    "NFL": "NFL 美式足球",
   };
 
   function leagueLabel(idOrName) {
@@ -1138,6 +1141,7 @@
         ${item("football-v2-hub.html", "足球總覽")}
         ${item("tennis-v2-hub.html", "網球總覽")}
         ${item("nhl-v2.html", "NHL 北美冰球")}
+        ${item("nfl-v2.html", "NFL 美式足球")}
       </div>
       <div class="nav-tier"><span class="nav-label">主力聯賽</span>
         ${item("nba-v2.html", "NBA 美國職籃")}

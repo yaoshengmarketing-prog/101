@@ -15,12 +15,12 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 STATS = DATA / "espn-request-stats.json"
-DEFAULT_BUDGET = {"basketball": 350, "football": 350, "hockey": 60, "tennis": 30}
+DEFAULT_BUDGET = {"basketball": 350, "football": 350, "hockey": 60, "tennis": 30, "nfl": 30}
 DEFAULT_TOTAL = 600
 # 只在完全沒有跨次球隊賽程、第一次建立快取時放寬；仍有上限。
 COLD_BUDGET = {"basketball": 1500, "football": 1500}
 DEFAULT_NORMAL_TOTAL = DEFAULT_TOTAL
-LABEL = {"basketball": "籃球", "football": "足球", "hockey": "冰球", "tennis": "網球"}
+LABEL = {"basketball": "籃球", "football": "足球", "hockey": "冰球", "tennis": "網球", "nfl": "美式足球"}
 
 
 def budget_for(batch: str) -> int:

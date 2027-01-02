@@ -959,6 +959,136 @@
         "<main",
         "assets/format.js"
       ]
+    },
+    "nfl-single": {
+      "label": "美式足球單場頁（NFL 美式足球）",
+      "htmlFile": "preview/phase1/nfl-v2-preview.html",
+      "renderer": "preview/phase1/assets/nfl-v2.js",
+      "dataGlob": "preview/phase1/data/nfl-v2/games/*.json",
+      "requiredSectionIds": [
+        {
+          "id": "first",
+          "title": "兩隊大對決頁首與先發四分衛",
+          "when": "always"
+        },
+        {
+          "id": "weather",
+          "title": "場地、屋頂與天氣",
+          "when": "always"
+        },
+        {
+          "id": "form",
+          "title": "全季主客場與近五場",
+          "when": "always"
+        },
+        {
+          "id": "common-opponents",
+          "title": "共同對手對照",
+          "when": "always"
+        },
+        {
+          "id": "comparisons",
+          "title": "對同層級對手與季後賽卡位",
+          "when": "always"
+        },
+        {
+          "id": "offdef",
+          "title": "本季進攻與防守對照",
+          "when": "always"
+        },
+        {
+          "id": "efficiency",
+          "title": "本季關鍵檔數、紅區、施壓與失誤",
+          "when": "always"
+        },
+        {
+          "id": "players",
+          "title": "先發四分衛與本季核心球員",
+          "when": "always"
+        },
+        {
+          "id": "injuries",
+          "title": "傷兵名單與進攻線傷停",
+          "when": "always"
+        },
+        {
+          "id": "rest",
+          "title": "休息天數、輪休週與季中變動",
+          "when": "always"
+        },
+        {
+          "id": "special",
+          "title": "本季特殊小組、犯規與裁判組",
+          "when": "always"
+        },
+        {
+          "id": "h2h",
+          "title": "歷史交手紀錄",
+          "when": "always"
+        },
+        {
+          "id": "odds",
+          "title": "盤口參考",
+          "when": "always"
+        }
+      ],
+      "requiredDataFields": [
+        {
+          "path": "game.away.name",
+          "label": "客隊名稱",
+          "when": "always"
+        },
+        {
+          "path": "game.home.name",
+          "label": "主隊名稱",
+          "when": "always"
+        },
+        {
+          "path": "venue.stadium",
+          "label": "球場名稱",
+          "when": "always"
+        },
+        {
+          "path": "form.away.away.record",
+          "label": "客隊客場戰績",
+          "when": "always"
+        },
+        {
+          "path": "form.home.home.record",
+          "label": "主隊主場戰績",
+          "when": "always"
+        },
+        {
+          "path": "tierSplits.away",
+          "label": "對同層級對手拆解",
+          "when": "always"
+        },
+        {
+          "path": "offDef.away.off.epaPerPlay",
+          "label": "每檔得分價值 EPA",
+          "when": "always"
+        },
+        {
+          "path": "offDef.away.off.thirdDownPct",
+          "label": "第 3 檔成功率",
+          "when": "always"
+        },
+        {
+          "path": "offDef.away.off.redZoneTdPct",
+          "label": "紅區達陣率",
+          "when": "always"
+        },
+        {
+          "path": "players.away.qb.name",
+          "label": "先發四分衛",
+          "when": "always"
+        },
+        {
+          "path": "rest.away.days",
+          "label": "休息天數",
+          "when": "always"
+        }
+      ]
     }
   }
 }
